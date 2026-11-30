@@ -59,6 +59,30 @@ prompted it a **note**: a claim-scope rule was admitted, the incident was not. T
 brief-shape entry was accepted in reply to the session that proposed it, after a durability review kept
 one candidate, merged one into it and demoted one to a note (2026-11-17, "review suggested lessons before
 write. test for durability").
+The 2026-11-30 markup-reading entry was accepted in reply to the session that proposed it (2026-11-30, "accept"),
+after the durability review returned KEEP as an entry: the mock-build skill owns building a mock, §14 owns managing
+one and `component-first.md` owns extraction, so a rule about reading a drawing to author a spec sentence had no home,
+and the durable core - the markup, not the bitmap - outlives any generator.
+
+## 2026-11-30 — A drawing's layout is read from its markup, not its thumbnail
+
+**Rule.** A rendered bitmap is a lossy projection of the markup that produced it, and a thumbnail is lossier still: the
+same full-page PNG was read as showing the opposite arrangement from its own HTML twice in one round - once by the
+parent, once by a seat - and each misreading reached a spec sentence before the owner corrected it. Before writing a
+sentence that names where a control sits, open that state's `.html` and read the structure; if the image is still
+wanted, crop the control's region at full resolution. Never settle a layout claim from a thumbnail.
+
+**Evidence.** `mockups/v2-events/21-event-create-period-recurring.html:864-895` stacks the named period and the
+frequency in the first `.ef-stack` column of `.ef-grid.two` with the day field in the second column - the owner's
+"keep frequency directly under named period dropdown … move 'days inside period' to current frequency radios".
+`git show e595409` (#245) introduced `periodRow`/`frequencyRow`, the build's arrangement, while the drawings v1-v7
+drew the other one; the drift survived four days because the drawings were compared as thumbnails. Round
+`event-form-days-toggle`'s `## Review` records four `0813` passes, the last reopened by the owner re-drawing the
+order after a layout claim was read from an image.
+
+**Trigger.** Writing or reviewing a spec sentence, a round-doc claim or a review finding that names where a control
+sits (before/after, above/beneath, first column): read the state's `.html` and, if a crop is needed, the full-resolution
+region - never the thumbnail.
 
 ## 2026-11-17 — A brief instantiates the seat's shape; it never amends it
 
