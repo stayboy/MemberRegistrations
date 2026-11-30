@@ -56,6 +56,9 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-11-30: FR-42f takes the multi-day period (round `event-period-multi-day`, parked on both gates): `period_days` on the API and `days` on the wire, a Fluent |
 | multiselect whose empty selection means the whole period, one occurrence per chosen day per cycle, and                                                          |
 | generation for new cycles only - no stored occurrence is rewritten (multi-day round).                                                                           |
+| 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels, |
+| so four or more days are visible at once; the period select and the frequency share the first row, with the field the frequency unlocks after them; and the     |
+| period line lists three or more days with a comma and `&`, never a count (round `event-form-days-toggle`).                                                      |
 
 ---
 
@@ -790,11 +793,23 @@ Mock: local `mockups/v2-imports/` (git-ignored; 1440×1150), screens `01-members
   interval of 1-7, so "every other day" is `INTERVAL=2`), **weekly**, **fortnightly** and **monthly on the day** taken
   from the chosen `effectiveFrom`, with an optional `endsOn`, plus a weekday set for weekly rules — and a **named
   period** mode (owner, 2026-11-24): pick the period, then either **one cycle** (a month, resolved once) or **monthly**
-  (one occurrence per chosen day, per cycle, in date order), and where the period is a week, an optional **multiselect of
-  days inside it**, so "Miracle Sunday" is Communion Week + Sunday + monthly and a Communion Week that meets Tuesday and
-  Thursday is both days. The day control MUST be **one Fluent multiselect** listing the seven codes in `MON`-`SUN` order;
-  **an empty selection means the whole period**, which amends the earlier "one-or-more" wording (owner, 2026-11-30, grill
-  Q5), so an empty selection is never invalid. The period mode never mixes with the cadence vocabulary: choosing a period
+  (one occurrence per chosen day, per cycle, in date order), and where the period is a week, an optional **set of days
+  inside it**, so "Miracle Sunday" is Communion Week + Sunday + monthly and a Communion Week that meets Tuesday and
+  Thursday is both days. The day control MUST be **one group of seven Fluent toggle buttons** listing the seven codes in
+  `MON`-`SUN` order, each button's accessible name its full day name and the group labelled **Days inside the period** -
+  the same toggle-button-group pattern the weekly rule uses, over the period's own `MON`-`SUN` labels and values and never
+  the weekly rule's `MO`-`SU` `WEEKDAY_LABELS`, so four or more chosen days are all visible at once
+  (owner, 2026-11-30, replacing the multiselect the multi-day cut specified); **an empty selection means the whole
+  period**, which amends the earlier "one-or-more" wording (owner, 2026-11-30, grill Q5), so an empty selection is never
+  invalid. The seven buttons MUST sit on **their own row beneath** the period select and the frequency, spanning the
+  form's main column, because seven day names do not fit beside the period select. On the **create** form the period
+  arm's **frequency shares the first row with the period select**, to its right, and the field the frequency unlocks
+  follows it - the **cycle month** beside the frequency on the one-cycle arm, the **day row** beneath on the monthly arm
+  (owner, 2026-11-30) - so the choice that decides which field appears comes before it; the edit route keeps that order
+  but does not offer the arm selector, naming the stored arm in its place, and its `days` stay editable (FR-42h). The period line
+  names the days in the plural, in the period's canonical order: an empty selection as `whole week`, one day as
+  `Tuesdays`, two as `Tuesdays & Thursdays`, and three or more as a comma list closed with `&` -
+  `Tuesdays, Thursdays & Fridays` - never a count, because the line is the record of what recurs (owner, 2026-11-30). The period mode never mixes with the cadence vocabulary: choosing a period
   replaces the cadence controls, and the form submits the period (never an rrule), which is why a period event has no
   schedule version. The period control MUST carry **its own seven day labels** rather than the schedule builder's
   `MO`-`SU` constants: the API's period `days` are `MON`-`SUN` (owner, 2026-11-25), and **no value crosses** between the

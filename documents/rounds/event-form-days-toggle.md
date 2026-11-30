@@ -100,7 +100,17 @@ gate-run 2026-11-30T18:46:59.666Z profile=fast steps=4/4 lines=4 bytes=922
 
 ## Review
 
-Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window.
+Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window. Step-1b spec review, three passes on the
+amended text before any worker was dispatched.
+
+| Pass | Verdict    | Findings it raised                                                                                                                                                                                                                                                                                                                                                                      | Disposition                                                                                                             |
+| ---- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1    | rework     | P1: a second normative "multiselect" sentence survived in the periods spec's shipped-rules section; P2s: "the same control the weekly rule uses" licensed reusing `WEEKDAYS`, the cycle-month clause was unscoped to the create form, the head paragraph claimed to be "the whole of the amendment"; nits: no zero-day rendering in FR-42f, the order rule absent from the periods body | all six fixed                                                                                                           |
+| 2    | rework     | P1: the new "frequency read-only on a monthly one" over-claimed — the spec's own comparison keeps `frequency` and `days` editable, and the build only removes the **arm selector** (`frequencyLocked = fixedArm === 'period'`)                                                                                                                                                          | clause rewritten to "does not offer the arm selector, naming the stored arm in its place, and its `days` stay editable" |
+| 3    | consistent | none                                                                                                                                                                                                                                                                                                                                                                                    | the amended text is the text the owner is asked to approve                                                              |
+
+The seat's one remaining note is out of scope and already planned: `ScheduleBuilder.tsx` still carries "one multiselect"
+comments at `:188-189` and `:458`, and "the frequency cannot change (FR-42h)" at `:411` — AC-7 covers those.
 
 ## Mock sign-off
 
