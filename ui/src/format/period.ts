@@ -37,14 +37,17 @@ export function isPeriodDay(value: string | undefined): value is PeriodDay {
 export type PeriodLineSource = Pick<EventPeriodProvenance, 'name' | 'frequency' | 'days'>;
 
 /**
- * One day's plural label, or several joined with `&` in the order given: the
- * line reads `Sundays` for one day and `Tuesdays & Thursdays` for two
- * (member-registrations-event-periods.md, "The detail read carries it"; owner,
- * 2026-11-30). A **single** day renders exactly as it always has, so the
- * owner-signed `16-event-edit-cycle` line does not move.
+ * The day line's labels: one day as `Sundays`, two as `Tuesdays & Thursdays`,
+ * and three or more as a comma list closed with `&` -
+ * `Tuesdays, Thursdays & Fridays` (member-registrations-event-periods.md, "The
+ * detail read carries it"; owner, 2026-11-30). A **single** day renders exactly
+ * as it always has, so the owner-signed `16-event-edit-cycle` line does not move.
+ * Zero is never passed: the caller renders `whole week` for an empty set.
  */
 function pluralDayLabels(days: readonly PeriodDay[]): string {
-  return days.map((day) => `${PERIOD_DAY_LABELS[day]}s`).join(' & ');
+  const labels = days.map((day) => `${PERIOD_DAY_LABELS[day]}s`);
+  if (labels.length <= 2) return labels.join(' & ');
+  return `${labels.slice(0, -1).join(', ')} & ${labels[labels.length - 1] ?? ''}`;
 }
 
 /**

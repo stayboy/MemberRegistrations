@@ -22,6 +22,16 @@ whole period, and generation applies to new cycles only - no stored occurrence i
 named for the round** (owner, 2026-11-30: "take A", the option whose text names the round and both gates), and the
 commissioned paragraph in "Named periods" becomes the rule the round ships.
 
+**Amended 2026-11-30 for round `event-form-days-toggle`** (owner, attended): the UI's day control is a **group of
+seven Fluent toggle buttons** over the period's own `MON`-`SUN` labels rather than the multiselect the multi-day cut
+specified, so four or more chosen days are all visible instead of summarised in one field; the day control sits in the
+second column of the period's row, the frequency directly beneath the named period with its radios inline, and the
+period line lists three or more days with a comma and `&` rather than counting them. **No wire, API or storage change**:
+`days` and the resolver are untouched. The amendment is three edits - this paragraph, the day-control sentence and the
+commissioned paragraph under "Named periods", and the detail line rule above. **Approved by the owner 2026-11-30** ("approve") for the control and
+the line, and **re-drawn the same day** for the order - the arm field in the period's second column, the frequency
+beneath the named period with its radios inline ("this is what I want", 2026-11-30).
+
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
 **Date:** 2026-11-24
@@ -367,10 +377,11 @@ stops describing its rule is renamed with it.
     definition**, with the resolution mechanics - week start, resolved at save, no rrule - in a tooltip after it (owner,
     2026-11-26): for a one-off period
     event it is "Communion Week - 29 Nov - 5 Dec 2026", and for a recurring period event it is the **period - days or span - frequency**: "Communion Week - Sundays - monthly" when
-    `days` names one day, "Communion Week - Tuesdays & Thursdays - monthly" when it names several (each plural label, in
-    `MON`-`SUN` order, joined with `&`; a single day renders exactly as it does today), "Communion Week - whole week -
-    monthly" when `days` is empty, and "Home Cells - monthly" for a
-    single-date period (which cannot take a day). A recurring period event names no single cycle. **The line never
+    `days` names one day, "Communion Week - Tuesdays & Thursdays - monthly" when it names two, and "Communion Week -
+    Tuesdays, Thursdays & Fridays - monthly" when it names three or more - each plural label in `MON`-`SUN` order, two
+    joined with `&` and three or more as a comma list closed with `&`, so the line lists the days and never counts them,
+    and a single day renders exactly as it does today (owner, 2026-11-30) - "Communion Week - whole week - monthly" when
+    `days` is empty, and "Home Cells - monthly" for a single-date period (which cannot take a day). A recurring period event names no single cycle. **The line never
     claims a span the read cannot support**: when `dates` is null - the event holds no occurrence - it names the period
     and the frequency only, because a sentence true of both shapes beats one true of one (owner, 2026-11-26).
   - **A period can recur, not only resolve once** (owner, 2026-11-24): an event may be scheduled **by period** instead of
@@ -396,7 +407,7 @@ stops describing its rule is renamed with it.
     (owner, 2026-11-25). **A chosen day still requires a `period_frequency`**: without one the event is a one-cycle
     event and the day/frequency coupling refuses the write. Duplicates are refused and the stored and returned order is that
     canonical `MON`-`SUN` order, so one selection cannot be spelled two ways. **The UI's day control is therefore a
-    multiselect over its own seven labels** and does not reuse the schedule
+    group of seven toggle buttons over its own seven labels** and does not reuse the schedule
     builder's `WeekdayCode`/`WEEKDAY_LABELS` (`MO`-`SU`). **No value crosses between the two vocabularies** - the period
     control reads and writes `MON`-`SUN`, the rule control `MO`-`SU` - so there is no mapping to keep in step; if a later
     surface ever needs a translation, it belongs in that surface's adapter and never in a shared helper
@@ -530,10 +541,14 @@ stops describing its rule is renamed with it.
   write only**, as a one-element `days`, and a request carrying both keys is refused `422` naming both - **a `days` key present, even empty, counts as both sent**. The resolver
   emits **one occurrence per chosen day, per cycle, in date order**, and `dates` keeps its derivation: one date per
   cycle inside the week reads `date`, **two or more inside the same week read `week`**, because the property names the
-  resolver's shape, not the count. The form's day control is **one Fluent multiselect** of the seven codes in
-  `MON`-`SUN` order; **an empty selection means the whole period**, which **amends the commission's "one-or-more"
-  wording** (owner, 2026-11-30, grill Q5), and a `dates: 'date'` period (Home Cells) refuses any day, so the control is
-  hidden for it. **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
+  resolver's shape, not the count. The form's day control is **one group of seven Fluent toggle buttons** over the seven
+  codes in `MON`-`SUN` order, the same pattern the weekly rule's weekday set uses over its own `MO`-`SU` labels and
+  values and never that control's labels; **an empty selection means the whole period**, which **amends the commission's
+  "one-or-more" wording** (owner, 2026-11-30, grill Q5), and a `dates: 'date'` period (Home Cells) refuses any day, so the
+  control is hidden for it. The **named period** keeps its label above its select and the day control sits in the
+  **second column of that row**, label above its toggles; the **frequency sits directly beneath the named period**, its
+  radios inline on the create form and the stored arm named in their place on an edit (FR-42h), and the create form's
+  one-cycle arm puts the cycle month in that second column instead (owner, 2026-11-30). **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
   never rewrites one. The round **`event-period-multi-day`** follows the one-cycle repair (`event-period-repair`) and
   **precedes** the refresh that re-cuts `16-event-edit-cycle`; **both §17 gates** - the migration and the wire
   contract - are named for it. The register held **no existing data**, but the migration backfills defensively -

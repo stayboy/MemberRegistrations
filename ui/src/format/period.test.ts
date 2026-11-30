@@ -88,6 +88,15 @@ describe('the period provenance line', () => {
     );
   });
 
+  it('lists three or more days with a comma and closes the list with &', () => {
+    expect(periodProvenanceLine(monthly(['TUE', 'THU', 'FRI']), '', 'week')).toBe(
+      'Communion Week · Tuesdays, Thursdays & Fridays · monthly',
+    );
+    expect(periodProvenanceLine(monthly([...PERIOD_DAYS]), '', 'week')).toBe(
+      'Communion Week · Mondays, Tuesdays, Wednesdays, Thursdays, Fridays, Saturdays & Sundays · monthly',
+    );
+  });
+
   it('says whole week for a monthly week period with no day chosen', () => {
     expect(periodProvenanceLine(monthly([]), '', 'week')).toBe(
       'Communion Week · whole week · monthly',

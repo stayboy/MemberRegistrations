@@ -262,6 +262,14 @@ test('events new period', async ({ page }) => {
   await openScreen(page, '/events/new', { width: 1440, height: 1123 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
   await chooseNamedPeriod(page, 'Communion Week');
+  // The one-cycle arm resolves its own week server-side. Wait for that body, not for the empty
+  // line, which the previous preview body also renders - that race is what shot the old state.
+  await page.waitForResponse(
+    (response) =>
+      response.url().includes('/v1/events/preview') &&
+      (response.request().postData() ?? '').includes('"cycleMonth"'),
+  );
+  await expect(page.getByText(/7 dates ·/)).toBeVisible();
   await capture(page, 'events-new-period');
 });
 
@@ -269,21 +277,38 @@ test('events new period monthly', async ({ page }) => {
   await openScreen(page, '/events/new', { width: 1440, height: 1123 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
   await chooseNamedPeriod(page, 'Communion Week');
-  // The monthly arm: one date per cycle, so the day inside the period replaces
-  // the cycle month (the second drawing in the pair).
   await page.getByRole('radio', { name: 'Monthly' }).click();
-  await page.getByRole('combobox', { name: 'Days inside the period' }).click();
-  // A multiselect lists its days as checkable menu items, not single-select options.
-  await page.getByRole('menuitemcheckbox', { name: 'Sunday' }).click();
-  // It stays open after its first pick; close it so the shot shows the chosen
-  // day, not the list.
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox', { name: 'Days inside the period' })).toContainText(
-    'Sunday',
-  );
+  const group = page.getByRole('group', { name: /Days inside the period/ });
+  await group.getByRole('button', { name: 'Tuesday' }).click();
+  await group.getByRole('button', { name: 'Thursday' }).click();
   await expect(page.getByLabel(/^Cycle month/)).toHaveCount(0);
-  await expect(page.getByText('No dates resolve in the next 90 days')).toBeVisible();
+  // The monthly arm resolves one date per chosen day per cycle; wait for that body.
+  await page.waitForResponse(
+    (response) =>
+      response.url().includes('/v1/events/preview') &&
+      (response.request().postData() ?? '').includes('"frequency":"monthly"'),
+  );
+  await expect(page.getByText(/\d+ dates ·/)).toBeVisible();
   await capture(page, 'events-new-period-monthly');
+});
+
+test('events new period four days', async ({ page }) => {
+  await openScreen(page, '/events/new', { width: 1440, height: 1123 });
+  await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
+  await chooseNamedPeriod(page, 'Communion Week');
+  await page.getByRole('radio', { name: 'Monthly' }).click();
+  const group = page.getByRole('group', { name: /Days inside the period/ });
+  for (const day of ['Monday', 'Tuesday', 'Thursday', 'Friday']) {
+    await group.getByRole('button', { name: day }).click();
+  }
+  await page.waitForResponse(
+    (response) =>
+      response.url().includes('/v1/events/preview') &&
+      (response.request().postData() ?? '').includes('"frequency":"monthly"'),
+  );
+  await expect(page.getByText(/Mondays, Tuesdays, Thursdays & Fridays/)).toBeVisible();
+  await expect(page.getByText(/\d+ dates ·/)).toBeVisible();
+  await capture(page, 'events-new-period-four-days');
 });
 
 test('event edit', async ({ page }) => {
