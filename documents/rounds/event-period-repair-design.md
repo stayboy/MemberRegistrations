@@ -1,23 +1,23 @@
 # Round — event-period-repair-design
 
-|                        |                                                                                                                                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | CLOSED                                                                                                                                                                         |
-| Tier                   | 1                                                                                                                                                                              |
-| Mode                   | `attended` (owner: "all as recommended", 2026-11-30)                                                                                                                           |
-| Base                   | `f9cf896` (stacked on `chore/claims-reconcile`)                                                                                                                                |
-| Review rounds          | 0                                                                                                                                                                              |
-| Gate runs in parent    | 0                                                                                                                                                                              |
-| Spec                   | `documents/specs/member-registrations-event-periods.md` (the re-resolve arm)                                                                                                   |
-| Workers                | `single`                                                                                                                                                                       |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, catalogue, sign-off); worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (the drawing, on the mock-builder seat)` |
-| Verbs this round needs | `n/a - no git writes`                                                                                                                                                          |
+|                        |                                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | CLOSED                                                                                                                        |
+| Tier                   | 2 - Reviewed (raised for the branch floor, see Deviations)                                                                    |
+| Mode                   | `attended` (owner: "all as recommended", 2026-11-30)                                                                          |
+| Base                   | `f9cf896` (stacked on `chore/claims-reconcile`)                                                                               |
+| Review rounds          | 1                                                                                                                             |
+| Gate runs in parent    | 0                                                                                                                             |
+| Spec                   | `documents/specs/member-registrations-event-periods.md` (the re-resolve arm)                                                  |
+| Workers                | `single`                                                                                                                      |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, catalogue, the drawing via mockups/build-event-form.mjs, sign-off)` |
+| Verbs this round needs | `branch, commit`                                                                                                              |
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                           | Basis                                                       |
-| ------------ | -------------- | ------ | -------------- | ---------------------------------------------------------- | ----------------------------------------------------------- |
-| mock-builder | `2026-11-30`   | in     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — pending | unclocked class; `cline-pass` leads its `anyWindow` ranking |
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                                    | Basis                                                                                               |
+| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| mock-builder | `2026-11-30`   | in     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — never dispatched | unclocked class; the set is generated by `mockups/build-event-form.mjs`, so no model cut the pixels |
 
 ## Grill
 
@@ -52,6 +52,22 @@ One new drawing, one signature request, no code.
 4. The signature request names the absolute folder holding the images, the state, its hash and what changed.
 5. No code changes in this round.
 
+## Review
+
+Seat: consistent — `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`): no phantom seat — the table says "never dispatched", the Implementer row names the parent alone, and `0813` differs from the sole author.
+
+`reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`), a different model from the recorded author, read this record
+against the catalogue and the commits on 2026-11-30.
+
+- **P1 (fixed here)** — the Seats table recorded the `mock-builder` candidate as "pending" while the Implementer row
+  credited that model with the drawing. The set is generated by `mockups/build-event-form.mjs`, so no model cut the
+  pixels; the row now names the parent alone and the seats table says the candidate was never dispatched.
+- **P2 (fixed here)** — the sign-off table said "target — awaiting the owner" while the catalogue committed beside it
+  (`53c96c9`) records `signed` at `326882e0`; and the header said no git writes while the Git-writes table below
+  records a branch and a commit.
+- **Nit (fixed here)** — acceptance row 3 cited `6ff850d6…`, a hash that appears nowhere else; the attestation recorded
+  at that commit is `c09d023d…`.
+
 ## Verification
 
 | Gate                       | Command                                                  | Result                                                                     |
@@ -72,10 +88,19 @@ gate-run 2026-11-30T08:29:07.316Z profile=fast steps=4/4 lines=4 bytes=719
 
 ## Mock sign-off
 
-| Surface                                | Mock                                           | Capture                                   | sha256     | Signer | Date | Verdict                         |
-| -------------------------------------- | ---------------------------------------------- | ----------------------------------------- | ---------- | ------ | ---- | ------------------------------- |
-| event edit, one-cycle period event     | `mockups/v2-events/16-event-edit-cycle.png`    | none until the build round                | `326882e0` | —      | —    | **target — awaiting the owner** |
-| event detail, period event (unchanged) | `mockups/v2-events/22-event-detail-period.png` | `ui/e2e/baseline/event-detail-period.png` | `3b81db68` | —      | —    | **target — awaiting the owner** |
+| Surface                            | Mock                                        | Capture                    | sha256     | Signer | Date       | Verdict                                                                     |
+| ---------------------------------- | ------------------------------------------- | -------------------------- | ---------- | ------ | ---------- | --------------------------------------------------------------------------- |
+| event edit, one-cycle period event | `mockups/v2-events/16-event-edit-cycle.png` | none until the build round | `326882e0` | owner  | 2026-11-30 | **signed** — re-cut to v3 `141572c2` and re-signed in `event-period-repair` |
+
+This table was written before the signature and read "target — awaiting the owner" for the new state; the catalogue
+committed beside it (`53c96c9`) already records it `signed` at `326882e0`, so the row is corrected to match. The build
+round then re-cut the drawing: the catalogue now pins v3 at `141572c2`, and the signature row lives in
+`event-period-repair.md`.
+
+`22-event-detail-period` stayed `target` and left the signature request when the audit found 22 drifts in it. It is a
+line of this round's Plan, never a state this round signed.
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the branch's surface state, scored in `event-period-repair`).
 
 ## Mock parity
 
@@ -94,8 +119,18 @@ gate-run 2026-11-30T08:29:07.316Z profile=fast steps=4/4 lines=4 bytes=719
 | ----------------------------------------------------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | The new drawing is on the shared shell and shows the picker with the resolved dates | yes | `16-event-edit-cycle.png`, 1440×1164, `326882e0…`; the preview reads "7 dates · Mon 30 Nov – Sun 6 Dec 2026"                                       | ACCEPTED |
 | It offers no control the model cannot hold                                          | yes | one `Cycle month` input and nothing else in the schedule block; no frequency, day or per-date control (`0813` confirmed against the HTML)          | ACCEPTED |
-| Catalogued as `target` with a matching hash, reviewed                               | yes | `v2-events.json` state 32; `protected-doc-reviews.json` attestation at `6ff850d6…`; the parent computed the PNG hash independently of the reviewer | ACCEPTED |
+| Catalogued as `target` with a matching hash, reviewed                               | yes | `v2-events.json` state 32; `protected-doc-reviews.json` attestation at `c09d023d…`; the parent computed the PNG hash independently of the reviewer | ACCEPTED |
 | The signature request names the folder, the states, their hashes and what changed   | yes | the request names the absolute folder and both states                                                                                              | ACCEPTED |
 | No code changes                                                                     | yes | `git status` carries documents only; `mockups/` is git-ignored                                                                                     | ACCEPTED |
 
 ## Deviations
+
+- Tier 2 parent-authored: the round produced one drawing and one signature request and no code, so no worker was
+  dispatched; the reviewer's seat verdict is in `## Review`.
+- **The Tier was raised to 2 on 2026-11-30, and not during the round.** The branch that carries this record changes
+  `src/schemas/events.ts` and `ui/src/`, so the round-doc gate (`scripts/check-round.mjs`, R4) holds every round doc in
+  the change set to that floor; the tier states the level the change set is reviewed at.
+- **The Implementer row overstated the mock-builder seat.** It credited `cline-pass/…flash-1017` with the drawing while
+  the seats table recorded the candidate as pending. The drawing is produced by the set's generator
+  (`mockups/build-event-form.mjs`), so the row now names the parent alone, and the seats table says the candidate was
+  never dispatched.

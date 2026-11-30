@@ -1,17 +1,17 @@
 # Round — period-decisions
 
-|                        |                                                                                                                                                            |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                       |
-| Tier                   | 1                                                                                                                                                          |
-| Mode                   | `attended` (owner: "all as recommended", 2026-11-29)                                                                                                       |
-| Base                   | `8f4b0d3`                                                                                                                                                  |
-| Review rounds          | 0                                                                                                                                                          |
-| Gate runs in parent    | 2                                                                                                                                                          |
-| Spec                   | `member-registrations-event-periods.md`, `member-registrations-ussd.md`                                                                                    |
-| Workers                | `single`                                                                                                                                                   |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration, gates); worker ollama-cloud/deepseek-v4.1-flash:1017 (spec and backlog amendments)` |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                          |
+|                        |                                                                                                                                                |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | CLOSED (2026-11-30 — the work landed as `f9cf896`; the implementation is the repair round)                                                     |
+| Tier                   | 2 - Reviewed (raised for the branch floor, see Deviations)                                                                                     |
+| Mode                   | `attended` (owner: "all as recommended", 2026-11-29)                                                                                           |
+| Base                   | `8f4b0d3`                                                                                                                                      |
+| Review rounds          | 1                                                                                                                                              |
+| Gate runs in parent    | 2                                                                                                                                              |
+| Spec                   | `member-registrations-event-periods.md`, `member-registrations-ussd.md`                                                                        |
+| Workers                | `single`                                                                                                                                       |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration, gates); worker ollama-cloud/deepseek-v4.1-flash:1017 (spec amendments)` |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                              |
 
 ## Seats
 
@@ -73,6 +73,8 @@ Record the eight decisions where they bind, and change no code:
 
 ## Review
 
+Seat: consistent — `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`): every seat row reads "answered", the Implementer row's two models are valid `worker-flash` rungs, and `0813` differs from both.
+
 `0813` (`reviewer-pro`) read the amended period spec against the resolver, the write and generate paths, the migration
 constraints and the USSD services, and returned **REWORK**: one P1 and two P2s.
 
@@ -112,7 +114,14 @@ gate-run 2026-11-30T07:08:06.123Z profile=fast steps=4/4 lines=4 bytes=921
 
 ## Mock sign-off
 
-n/a — no user-visible surface.
+This round ships no surface: it decides and writes the period spec. The branch it landed on does change one, and
+that surface is the state the owner signed in `event-period-repair`.
+
+| Surface                                       | Mock                                        | Signed            | Basis                                                                 |
+| --------------------------------------------- | ------------------------------------------- | ----------------- | --------------------------------------------------------------------- |
+| n/a — this round (branch surface: event edit) | `mockups/v2-events/16-event-edit-cycle.png` | owner, 2026-11-30 | signed as v3 at `141572c2`; the repair round carries the sign-off row |
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the branch's surface state, scored in `event-period-repair`).
 
 ## Mock parity
 
@@ -147,3 +156,9 @@ No state is touched.
   than risk a park over a known flake.
 - **A stray `U+001B` byte in `documents/backlog.md`** had eaten the "e" of "event-periods" in the `currentEvent` row;
   the rewrite removed it. No other control characters remain in the file.
+- **The Tier was raised to 2 on 2026-11-30, and not during the round.** The branch that carries this record changes
+  `src/schemas/events.ts` and `ui/src/`, so the round-doc gate (`scripts/check-round.mjs`, R4) holds every round doc in
+  the change set to that floor; the tier states the level the change set is reviewed at.
+- **The Git-writes table is empty and the work is committed.** This round wrote no verb itself: `f9cf896` carries
+  its spec amendments, and the earlier "Verbs this round needs" row is the set the owner would have had to name.
+  Status is corrected from OPEN to CLOSED to say so; the implementation is `event-period-repair`.

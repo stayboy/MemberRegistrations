@@ -2,11 +2,11 @@
 
 |                        |                                                                                                                                                                                                |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                                                           |
-| Tier                   | 1                                                                                                                                                                                              |
+| Status                 | CLOSED (2026-11-30 — the work landed as `d5f2864`; the deferred items are the backlog rows this doc names)                                                                                     |
+| Tier                   | 2 - Reviewed (raised for the branch floor, see Deviations)                                                                                                                                     |
 | Mode                   | `attended` (owner: "go ahead with round as suggested", 2026-11-29)                                                                                                                             |
 | Base                   | `8f4b0d3`                                                                                                                                                                                      |
-| Review rounds          | 0                                                                                                                                                                                              |
+| Review rounds          | 1                                                                                                                                                                                              |
 | Gate runs in parent    | 4                                                                                                                                                                                              |
 | Spec                   | `documents/specs/member-registrations-ui.md` (AC-55 citation clause)                                                                                                                           |
 | Workers                | `single`                                                                                                                                                                                       |
@@ -72,6 +72,19 @@ changes no code, no drawing and no capture.
 5. AC-55 states that a prose citation of an AC id names its file when more than one spec uses that id.
 6. `npm run verify:fast` green, `parity-claim` and `mock-claims` included.
 
+## Review
+
+Seat: consistent — `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`): Status, the commit bullet, the sign-off row and the findings below were re-read and closed; the Implementer row's parent and worker are the valid `worker-flash` Sunday rungs, and `0813` is a different model from both.
+
+`reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`), a different model from both recorded authors, read this
+record against the commits and artefacts it cites on 2026-11-30: the `0813` catalogue review recorded in
+`protected-doc-reviews.json` (v2-events `c90f6765…`, accepted 2026-11-29), the correction's files in `d5f2864`,
+the auto-signed sheet's 25 states, and the Implementer row against `seats.json` and the diff.
+
+- **P2 (fixed here)** — Status said `OPEN` and the Deviations said the round had not committed, while `d5f2864`
+  contains the work and this doc. Both corrected.
+- **Nit (fixed here)** — the file ended with an empty duplicate `## Deviations` heading; removed.
+
 ## Verification
 
 | Gate                          | Command                                                                         | Result                                           |
@@ -92,7 +105,14 @@ gate-run 2026-11-29T15:40:47.878Z profile=fast steps=4/4 lines=4 bytes=921
 
 ## Mock sign-off
 
-n/a — no user-visible surface.
+This round ships no surface: its only catalogue change withdraws a claim and adds, retires or re-cuts no state.
+The branch it landed on does change one, and that surface is the state the owner signed in `event-period-repair`.
+
+| Surface                                       | Mock                                        | Signed            | Basis                                                                 |
+| --------------------------------------------- | ------------------------------------------- | ----------------- | --------------------------------------------------------------------- |
+| n/a — this round (branch surface: event edit) | `mockups/v2-events/16-event-edit-cycle.png` | owner, 2026-11-30 | signed as v3 at `141572c2`; the repair round carries the sign-off row |
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the branch's surface state, scored in `event-period-repair`).
 
 ## Mock parity
 
@@ -132,8 +152,12 @@ forbids, which is the finding this round records rather than resolves.
   code is unaffected; the claim is.
 - **The parent and the worker share the `worker-flash` model** in this session. The reviewer is a different
   model (`deepseek-v4-pro` `0813`) and its verdict is the independent one.
-- **Not done here**: no commit, push, PR or merge (the owner has not given the verb); R1 `parity-capture`, R2's
-  re-cut and the `RowActionsMenu` defect stay with the next round; the `01-events-list` drawing still shows the
-  menu the spec forbids, which is now a backlog row rather than a silent contradiction.
-
-## Deviations
+- **The commit came after the round closed, not during it.** This doc recorded no commit when it was written; the
+  work landed as `d5f2864` when the owner gave the merge verb on 2026-11-30, and Status is corrected from OPEN to
+  CLOSED to match. R1 `parity-capture`, R2's re-cut and the `RowActionsMenu` defect stay with the next round; the
+  `01-events-list` drawing still shows the menu the spec forbids, which is a backlog row rather than a silent
+  contradiction.
+- **The Tier was raised to 2 on 2026-11-30, and not during the round.** The branch that carries this record also changes
+  `src/schemas/events.ts` and `ui/src/`, so the round-doc gate (`scripts/check-round.mjs`, R4) holds every round doc in the
+  change set to the floor the code sets. The round itself shipped no code. The tier states the level the change set is reviewed at; the seat verdict
+  it needs is in `## Review`.

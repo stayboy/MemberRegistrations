@@ -3,14 +3,14 @@
 |                        |                                                                                                    |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
 | Status                 | CLOSED                                                                                             |
-| Tier                   | 1                                                                                                  |
+| Tier                   | 2 - Reviewed (raised for the branch floor, see Deviations)                                         |
 | Mode                   | `attended` (owner: "all as recommended", 2026-11-30)                                               |
 | Base                   | `f9cf896` (stacked on `chore/claims-reconcile`)                                                    |
-| Review rounds          | 0                                                                                                  |
+| Review rounds          | 1                                                                                                  |
 | Gate runs in parent    | 0                                                                                                  |
 | Spec                   | `member-registrations-ui.md` (FR-39, AC-3, AC-56, AC-63a), `member-registrations-event-periods.md` |
 | Workers                | `single`                                                                                           |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, decisions, catalogue, sign-off)`         |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, decisions)`                              |
 | Verbs this round needs | `branch, commit, push, pr, merge`                                                                  |
 
 ## Seats
@@ -57,6 +57,8 @@ both directions and three code defects. This round records the decisions; the wo
 
 ## Review
 
+Seat: consistent — `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`): `98fd0e8` carries only document work and nothing is credited to a seat that never ran; `0813` differs from the recorded author.
+
 `0813` reviewed the two behavioural amendments and returned **REWORK**: one P1, two P2s, two nits - all real.
 
 - **P1** - retiring the offerings panel left FR-4 and the Solution bullet still requiring "the read-only offerings
@@ -92,6 +94,11 @@ gate-run 2026-11-30T09:16:46.440Z profile=fast steps=4/4 lines=4 bytes=921
 | Surface                            | Mock                                        | Capture                    | sha256     | Signer | Date       | Verdict    |
 | ---------------------------------- | ------------------------------------------- | -------------------------- | ---------- | ------ | ---------- | ---------- |
 | event edit, one-cycle period event | `mockups/v2-events/16-event-edit-cycle.png` | none until the build round | `326882e0` | owner  | 2026-11-30 | **signed** |
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the branch's surface state, scored in `event-period-repair`).
+
+The pin is the v1 the owner signed in the design round; the build round re-cut it to v3 at `141572c2` and holds
+the current signature row.
 
 ## Mock parity
 
@@ -133,3 +140,8 @@ n/a — no comparison ran in this round.
   vocabulary. Corrected in the decision table.
 - **`22-event-detail-period` was withdrawn from the design round mid-sitting**, after the audit found 22 drifts in it;
   the design round's Plan and its acceptance line for that state were corrected to say so.
+- Tier 2 parent-authored: the round produced decisions and documents and no code, so no worker was dispatched; the
+  reviewer's seat verdict is in `## Review`.
+- **The Tier was raised to 2 on 2026-11-30, and not during the round.** The branch that carries this record changes
+  `src/schemas/events.ts` and `ui/src/`, so the round-doc gate (`scripts/check-round.mjs`, R4) holds every round doc in
+  the change set to that floor; the tier states the level the change set is reviewed at.
