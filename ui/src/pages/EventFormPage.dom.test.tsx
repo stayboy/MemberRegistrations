@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAudience, listAudiences, type AudienceItem } from '../api/audiences';
 import { ApiError } from '../api/errors';
 import {
@@ -16,7 +16,7 @@ import {
   type EventPreview,
   type EventScheduleWriteResult,
 } from '../api/events';
-import { DateTimeProvider } from '../shell/DateTimeProvider';
+import { DATE_TIME_STORAGE_KEY, DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
 import { EventFormPage } from './EventFormPage';
@@ -139,6 +139,43 @@ const PREVIEW: EventPreview = {
     { id: 'aud-choir', count: 12 },
   ],
 };
+
+/**
+ * Communion Week resolved for two cycle months, written out as the server resolves
+ * it - week 1 of the cycle month, the seven days ending on that month's first
+ * Sunday. `ui/e2e/fixtures.ts` recomputes the same dates for the capture, so these
+ * literals are the second opinion on that copy.
+ */
+const COMMUNION_WEEK_DECEMBER = [
+  '2026-11-30',
+  '2026-12-01',
+  '2026-12-02',
+  '2026-12-03',
+  '2026-12-04',
+  '2026-12-05',
+  '2026-12-06',
+];
+
+const COMMUNION_WEEK_JANUARY = [
+  '2026-12-28',
+  '2026-12-29',
+  '2026-12-30',
+  '2026-12-31',
+  '2027-01-01',
+  '2027-01-02',
+  '2027-01-03',
+];
+
+/** A resolved-dates preview over literal dates, with one intersection count. */
+function previewOf(dates: readonly string[]): EventPreview {
+  return {
+    occurrences: dates.map((date) => ({ date, expected: 7 })),
+    audienceCounts: [
+      { id: 'aud-choir', count: 7 },
+      { id: 'aud-youth', count: 22 },
+    ],
+  };
+}
 
 const DRAFT: EventParentDetailItem = {
   id: 'created-1',
@@ -367,6 +404,13 @@ beforeEach(() => {
   previewMock.mockResolvedValue(PREVIEW);
   scheduleMock.mockReset();
   scheduleMock.mockResolvedValue(SCHEDULE_RESULT);
+});
+
+afterEach(() => {
+  // The cycle-repair test pins the clock and the date style; neither may leak into
+  // the next test.
+  vi.useRealTimers();
+  window.localStorage.removeItem(DATE_TIME_STORAGE_KEY);
 });
 
 function renderCreate(): void {
@@ -982,8 +1026,13 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     renderEdit();
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Edit event' })).toBeVisible();
-    expect(screen.getByLabelText(/^Event number/)).toHaveValue('EVT-2026-014');
-    expect(screen.getByLabelText(/^Event number/)).toHaveAttribute('readonly');
+    const eventNumber = screen.getByLabelText(/^Event number/);
+    expect(eventNumber).toHaveValue('EVT-2026-014');
+    expect(eventNumber).toHaveAttribute('readonly');
+    // The muted read-only treatment (the drawing's `ef-readonly`): the field's
+    // root carries the house hook, so a future edit cannot quietly re-enable the
+    // editable look by dropping the style class.
+    expect(eventNumber.closest('.ef-readonly')).not.toBeNull();
     expect(screen.getByLabelText(/^Name/)).toHaveValue('Sunday Celebration');
     expect(screen.getByRole('switch', { name: 'Members tracking' })).toBeDisabled();
 
@@ -1054,6 +1103,13 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     renderEdit();
 
     await screen.findByRole('heading', { level: 1, name: 'Edit event' });
+    // The subtitle names what this screen edits on every shape; it never names a
+    // rule, which a period or standalone event does not have.
+    expect(
+      screen.getByText(
+        'Update the event’s identity and when/where fields; once a date has history, only those stay editable.',
+      ),
+    ).toBeVisible();
     const cadence = screen.getByRole('combobox', { name: 'Repeats' });
     expect(cadence).toBeEnabled();
     expect(cadence).toHaveTextContent('Fortnightly');
@@ -1130,6 +1186,14 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
 
     await screen.findByRole('heading', { level: 1, name: 'Edit event' });
     expect(screen.getByText('The schedule cannot change')).toBeVisible();
+    // The header keeps the fixed-type sentence the drawing shows
+    // (`17-event-edit-locked.html`); the cause is the banner's own sentence, said
+    // once, never copied into the header.
+    expect(
+      screen.getByText(
+        'This event repeats. Its type was chosen when it was created and is not part of an edit.',
+      ),
+    ).toBeVisible();
     expect(screen.getAllByText(/An occurrence started on/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/an offering is attached to the event/).length).toBeGreaterThan(0);
 
@@ -1165,7 +1229,11 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     // The frequency is the stored rule's, not a choice on edit: the same inline
     // row, with the value where the radios would be.
     expect(screen.queryByRole('radiogroup', { name: 'Frequency' })).toBeNull();
-    expect(screen.getByText('Monthly — one date per cycle, generated')).toBeVisible();
+    expect(screen.getByText('Monthly — dates generated from the period each cycle')).toBeVisible();
+    // The header keeps the fixed-type sentence: the frequency is stored, not
+    // chosen here, so the event still repeats (drawing 17's header, applied to
+    // the monthly arm).
+    expect(screen.getByText(/This event repeats. Its type was chosen/)).toBeVisible();
     expect(screen.getByLabelText('What the frequency means')).toBeInTheDocument();
     const day = screen.getByRole('combobox', { name: 'Day inside the period' });
     expect(day).toHaveTextContent('Sunday');
@@ -1215,15 +1283,94 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     );
   });
 
-  it('keeps a one-cycle period read-only, because the write has no cycle arm', async () => {
+  it('repairs a one-cycle period through the cycle arm, and offers nothing else', async () => {
+    // A pinned clock and an ISO date style, so the picker's `min` and the dates the
+    // preview renders are literals rather than whatever day the suite runs on.
+    // `toFake: ['Date']` keeps the timers real, as the member-detail lane does.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-18T12:00:00.000Z'));
+    window.localStorage.setItem(
+      DATE_TIME_STORAGE_KEY,
+      JSON.stringify({ dateStyle: 'iso', timeCycle: 'h24' }),
+    );
+    // The dates the API resolves, written out instead of computed: `ui/e2e/fixtures.ts`
+    // keeps its own copy of the resolver for the capture, and these literals are what
+    // make a drift between that copy and the server visible here.
+    previewMock.mockImplementation(async (_baseUrl, _token, input) => {
+      const cycle = (input as { period?: { cycleMonth?: string } }).period?.cycleMonth;
+      const dates = cycle === '2027-01' ? COMMUNION_WEEK_JANUARY : COMMUNION_WEEK_DECEMBER;
+      return previewOf(dates);
+    });
+    getParentMock.mockResolvedValue(PERIOD_ONE_CYCLE);
+    const user = userEvent.setup();
+    renderEdit('event-period-once');
+
+    await screen.findByRole('heading', { level: 1, name: 'Edit event' });
+
+    // Exactly one period control: the cycle month. A one-cycle event stores no
+    // rule, so the picker, the frequency and the day are all absent - not
+    // disabled - and there is no per-date table on the edit form.
+    const cycleMonth = screen.getByLabelText(/^Cycle month/);
+    expect(cycleMonth).toHaveValue('2026-12');
+    // A month that has already ended is not offered: the write refuses it, so the
+    // picker's minimum is the event's own current month.
+    expect(cycleMonth).toHaveAttribute('min', '2026-11');
+    expect(screen.queryByRole('combobox', { name: 'Named period' })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'Frequency' })).toBeNull();
+    expect(screen.queryByText('Monthly — dates generated from the period each cycle')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Day inside the period' })).toBeNull();
+    expect(screen.queryByRole('table', { name: 'Event dates' })).toBeNull();
+
+    // The preview is the create's own call: `{ period: { id, cycleMonth } }`, and the
+    // row under the picker names the dates the month resolves to.
+    await waitFor(() => expect(previewMock).toHaveBeenCalled());
+    expect(previewMock.mock.calls[0]?.[2]).toEqual({
+      audienceIds: ['aud-choir', 'aud-youth'],
+      period: { id: 'communion-week', cycleMonth: '2026-12' },
+    });
+    expect(await screen.findByText('Resolves to 7 dates · 2026-11-30 – 2026-12-06')).toBeVisible();
+
+    fireEvent.change(cycleMonth, { target: { value: '2027-01' } });
+    expect(await screen.findByText('Resolves to 7 dates · 2026-12-28 – 2027-01-03')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Created event detail' }),
+    ).toBeVisible();
+    expect(scheduleMock).toHaveBeenCalledTimes(1);
+    expect(scheduleMock).toHaveBeenCalledWith(
+      expect.any(String),
+      'dom-lane-session',
+      'event-period-once',
+      { period: { cycleMonth: '2027-01' } },
+    );
+  });
+
+  it('claims no repeat for a one-cycle period, whose dates the cycle repair manages', async () => {
     getParentMock.mockResolvedValue(PERIOD_ONE_CYCLE);
     renderEdit('event-period-once');
 
     await screen.findByRole('heading', { level: 1, name: 'Edit event' });
-    expect(screen.queryByRole('combobox', { name: 'Day inside the period' })).toBeNull();
-    expect(screen.getByText(/resolved once and stores no rule/)).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Preview dates' })).toBeNull();
-    expect(previewMock).not.toHaveBeenCalled();
+    // A one-cycle period resolves once and does not repeat, so the header must
+    // not borrow the rrule sentence; the cycle repair below is what says how its
+    // dates are managed.
+    expect(screen.queryByText(/This event repeats/)).toBeNull();
+    expect(screen.queryByText(/does not repeat/)).toBeNull();
+    expect(screen.getByText(/Changing the month replaces the week in force/)).toBeVisible();
+  });
+
+  it('sends no cycle write when the month is unchanged', async () => {
+    getParentMock.mockResolvedValue(PERIOD_ONE_CYCLE);
+    const user = userEvent.setup();
+    renderEdit('event-period-once');
+
+    await screen.findByRole('heading', { level: 1, name: 'Edit event' });
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Created event detail' }),
+    ).toBeVisible();
+    expect(scheduleMock).not.toHaveBeenCalled();
   });
 
   it('names the held range, not the cycle month, for a one-off edit', async () => {

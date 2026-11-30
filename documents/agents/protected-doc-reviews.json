@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "c09d023d3a75350818c79714f67d927f2277cd41413c520a5440af0f241411b9",
+      "sha256": "1f33d97d41a5ff918fba3033b48375f71f1c53ce195e9c1fb2916f3b67bf9715",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: `16-event-edit-cycle` moves from `target` to `signed` with the owner signature dated 2026-11-30 on the compacted image; no other state, entry or inventory row moved and the pin is unchanged. why: the owner signed it answering the 2026-11-30 round \"all as recommended\" - the design round that draws the one-cycle repair's Cycle month picker before the code, as the mock-first gate requires. rejected: signing the pre-compaction cut `e636684f`, which is archived as v1 in `history.json`, and holding the signature for the first date's member count, which AC-63a does not require (it requires the summary's numbers to come from the preview, not a particular set of them).",
+      "reason": "changes: v2-events gains the `event-edit` surface, its two claims (`EVE-SUMMARY` on AC-63a, `EVE-READONLY` on AC-56) and its inventory block, and the signed state names its capture as its baseline. why: R6 refuses a round that changes a UI surface unless it names a signed mock and a coverage line, and the claims selection refuses a paired state with no spec control - the state had none, which is exactly the \"capture with no claim\" seam the 2026-11-30 inventory found across the set. rejected: committing without the claims (the guard refuses it), and a prose note in place of an entry (the probe cannot read prose).",
       "verdict": "accepted",
-      "attestation": "The entry is internally consistent: coverage `signed`, owner signature dated 2026-11-30, and `signed.sha256` equal to `mock.sha256` and to `history.json`'s v2 entry, with v1 archived. The Dates section of the HTML is the compacted one-row cut the owner saw - Cycle month, the dates it resolves to, Preview dates, and one replacement sentence - and a null baseline with `signed` matches the other events states. The parent recomputed the PNG hash independently: `326882e0787a977319bdeca59fec521578a3817aebd49a59bb10ee0b90761b05`.",
-      "at": "2026-11-30T09:10:11Z"
+      "attestation": "Both quotes occur verbatim under the ACs they name - AC-56 at `member-registrations-ui.md:1193` and AC-63a at `:1205` - and the `acsMatch` patterns select exactly those two ACs, because the `#/events/:id/edit` route on AC-51 is body text rather than a heading. The inventory is complete with each AC cited once, the entries reuse the existing `EVE-EDIT` story, name the existing signed state and carry `assert: image` with `control: spec`, and `ui/e2e/baseline/event-edit-cycle.png` exists. The pin `141572c2` is the re-cut the previous pass reviewed and equals `mock.sha256` and `signed.sha256`; the image checks rest on the signed record and the residue row because this seat has no image input.",
+      "at": "2026-11-30T11:06:33.507Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

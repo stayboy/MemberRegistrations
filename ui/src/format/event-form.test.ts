@@ -899,7 +899,8 @@ describe('canEditSchedule', () => {
     // A standalone event has no rule to rewrite.
     expect(canEditSchedule({ ...PARENT, recurrence: null })).toBe(false);
 
-    // A monthly period rule is writable; a one-cycle period stores no rule.
+    // A monthly period rule is writable; a one-cycle period offers the cycle
+    // month, which the repair arm rewrites under the same guard.
     expect(
       canEditSchedule({
         ...PARENT,
@@ -925,7 +926,7 @@ describe('canEditSchedule', () => {
           day: null,
         },
       }),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -969,7 +970,7 @@ describe('toScheduleWrite (FR-42h)', () => {
     ).toEqual({ period: { frequency: 'monthly', day: 'MON' } });
   });
 
-  it('never writes a one-cycle period: the contract has no cycle arm', () => {
+  it('sends the changed cycle month for a one-cycle period, and nothing when unchanged', () => {
     const oneCycle: EventParentItem = {
       ...PARENT,
       recurrence: null,
@@ -983,12 +984,13 @@ describe('toScheduleWrite (FR-42h)', () => {
     };
     const seeded = fromEventParent(oneCycle, '2026-11-22');
 
+    expect(toScheduleWrite(seeded, oneCycle)).toBeNull();
     expect(
       toScheduleWrite(
         { ...seeded, schedule: { ...seeded.schedule, cycleMonth: '2027-01' } },
         oneCycle,
       ),
-    ).toBeNull();
+    ).toEqual({ period: { cycleMonth: '2027-01' } });
   });
 
   it('drops a day for a single-date period because the catalogue shape says date', () => {

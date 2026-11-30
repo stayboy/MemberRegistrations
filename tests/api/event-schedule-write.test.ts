@@ -1,5 +1,6 @@
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { periodById, resolve as resolvePeriod } from '../../src/domain/periods.js';
 import { shiftDate, todayIn } from '../../src/domain/series.js';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
@@ -646,5 +647,284 @@ describe('PATCH /v1/events/{eventId} keeps refusing the schedule', () => {
       .send({ period: { id: 'home-cells', cycleMonth: '2027-01' } });
     expect(period.status).toBe(422);
     expect(period.body.detail).toContain('period');
+  });
+});
+
+/**
+ * The one-cycle re-resolve arm (member-registrations-event-periods.md, "A
+ * one-cycle period event's dates are repaired on the event, and only that way";
+ * owner, 2026-11-29): `{ period: { cycleMonth } }` replaces the future scheduled
+ * rows with the month the period resolves, rewrites `period_cycle`, and changes
+ * nothing else. The arm that does not match the event's type is refused `422`,
+ * and the guard refuses a date that is today or earlier with `409`.
+ */
+describe('PUT /v1/events/{eventId}/schedule over a one-cycle period', () => {
+  let repairId: string;
+  let monthlyId: string;
+  let pastId: string;
+  let pastCycle: string;
+  let cycleA: string;
+  let cycleB: string;
+  let pastDates: string[];
+
+  /** A `YYYY-MM` this many calendar months from the event's UTC today. */
+  function monthOffset(months: number): string {
+    const [year, month] = todayIn('UTC').split('-').map(Number) as [number, number];
+    const index = year * 12 + (month - 1) + months;
+    return `${String(Math.floor(index / 12)).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`;
+  }
+
+  function createPeriodEvent(name: string, period: Record<string, unknown>) {
+    return request(app)
+      .post('/v1/events')
+      .set(writeHeaders)
+      .send({
+        name,
+        audienceIds: [everyoneId],
+        timezone: 'UTC',
+        venueType: 'auditorium',
+        startTime: '09:00',
+        period,
+      });
+  }
+
+  beforeAll(async () => {
+    cycleA = monthOffset(2);
+    cycleB = monthOffset(3);
+    pastCycle = monthOffset(-1);
+    pastDates = resolvePeriod('communion-week', pastCycle);
+
+    const repair = await createPeriodEvent('Repair Gathering', {
+      id: 'communion-week',
+      cycleMonth: cycleA,
+    });
+    expect(repair.status).toBe(201);
+    repairId = repair.body.id as string;
+
+    const monthly = await createPeriodEvent('Repair Monthly Gathering', {
+      id: 'communion-week',
+      frequency: 'monthly',
+      day: 'SUN',
+      effectiveFrom: `${cycleA}-01`,
+    });
+    expect(monthly.status).toBe(201);
+    monthlyId = monthly.body.id as string;
+
+    const past = await createPeriodEvent('Repair Past Gathering', {
+      id: 'communion-week',
+      cycleMonth: pastCycle,
+    });
+    expect(past.status).toBe(201);
+    pastId = past.body.id as string;
+  });
+
+  it('re-resolves the month and rewrites only the cycle and its dates', async () => {
+    const before = await parentDetail(repairId);
+    expect(before.body.period).toMatchObject({
+      id: 'communion-week',
+      name: 'Communion Week',
+      cycle: cycleA,
+      frequency: null,
+    });
+
+    const response = await putSchedule(repairId, { period: { cycleMonth: cycleB } });
+
+    expect(response.status).toBe(200);
+    expect(response.body.recurrence).toBeNull();
+    // The response carries the cycle it was re-resolved to and neither the
+    // frequency nor the day, which a one-cycle event cannot store.
+    expect(response.body.period).toEqual({
+      id: 'communion-week',
+      name: 'Communion Week',
+      cycle: cycleB,
+    });
+    expect(response.body.generated).toBe(true);
+    const expected = resolvePeriod('communion-week', cycleB);
+    expect(response.body.occurrences.map((row: { date: string }) => row.date)).toEqual(expected);
+    expect(response.body.occurrences.map((row: { status: string }) => row.status)).toEqual(
+      expected.map(() => 'scheduled'),
+    );
+
+    const after = await parentDetail(repairId);
+    expect(after.body.period).toMatchObject({ cycle: cycleB, name: 'Communion Week' });
+    expect(after.body.occurrences.map((row: { date: string }) => row.date)).toEqual(expected);
+    expect(after.body.startDate).toBe(expected[0]);
+    expect(after.body.endDate).toBe(expected[expected.length - 1]);
+
+    // The identity did not move: only the cycle and the dates did.
+    const [row] = await harness.db.query<{
+      period_id: string;
+      period_cycle: string;
+      period_name: string;
+      period_definition: string | null;
+      period_frequency: string | null;
+      period_day: string | null;
+    }>(
+      `select period_id, period_cycle, period_name, period_definition,
+              period_frequency, period_day
+         from events where id = $1`,
+      [repairId],
+    );
+    expect(row).toEqual({
+      period_id: 'communion-week',
+      period_cycle: cycleB,
+      period_name: 'Communion Week',
+      period_definition: periodById('communion-week').definition,
+      period_frequency: null,
+      period_day: null,
+    });
+  });
+
+  it('refuses cycleMonth on a monthly period event, naming the field', async () => {
+    const response = await putSchedule(monthlyId, { period: { cycleMonth: cycleB } });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('validation_error');
+    expect(response.body.detail).toContain('period.cycleMonth');
+  });
+
+  it('refuses a day-bearing body rather than silently dropping the day', async () => {
+    const response = await putSchedule(repairId, {
+      period: { cycleMonth: cycleB, day: 'SUN' },
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('validation_error');
+  });
+
+  it('refuses the monthly arm on a one-cycle event', async () => {
+    const response = await putSchedule(repairId, { period: { frequency: 'monthly' } });
+
+    expect(response.status).toBe(422);
+    expect(response.body.detail).toContain('period');
+  });
+
+  it('refuses the recurrence arm on a one-cycle event', async () => {
+    const response = await putSchedule(repairId, {
+      recurrence: { rrule: 'FREQ=WEEKLY;BYDAY=SU' },
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.detail).toContain('recurrence:');
+  });
+
+  it('refuses the repair once a date is today or earlier, leaving the event as it was', async () => {
+    const response = await putSchedule(pastId, { period: { cycleMonth: cycleB } });
+
+    expect(response.status).toBe(409);
+    expect(response.headers['content-type']).toContain('application/problem+json');
+    expect(response.body.code).toBe('recurrence_locked');
+    expect(response.body.reasons).toEqual([{ code: 'occurrence_started', date: pastDates[0] }]);
+
+    // A wide read: the past cycle's week predates the file's default window.
+    const after = await request(app)
+      .get(`/v1/events/${pastId}`)
+      .query({ view: 'parent', from: shiftDate(TODAY, -400), to: shiftDate(TODAY, 130) })
+      .set(readHeaders);
+    expect(after.body.period).toMatchObject({ cycle: pastCycle });
+    expect(after.body.occurrences.map((row: { date: string }) => row.date)).toEqual(pastDates);
+  });
+
+  it('refuses `cycleMonth` on a standalone event and on an rrule event', async () => {
+    const standalone = await putSchedule(standaloneEventId, { period: { cycleMonth: cycleB } });
+    expect(standalone.status).toBe(422);
+    expect(standalone.body.code).toBe('validation_error');
+    expect(standalone.body.detail).toContain('period.cycleMonth');
+
+    const recurring = await putSchedule(rewriteEventId, { period: { cycleMonth: cycleB } });
+    expect(recurring.status).toBe(422);
+    expect(recurring.body.code).toBe('validation_error');
+    expect(recurring.body.detail).toContain('period.cycleMonth');
+  });
+
+  /**
+   * "Future" is literal for the **month**, not only for the rows (owner,
+   * 2026-11-30): a month that is not wholly future is refused before anything is
+   * deleted, so a spent month cannot empty the event and a straddling month
+   * cannot store a truncated week. The clock is pinned so the two cases are the
+   * same on every run: 30 November 2026 sits inside `2026-12`'s week (30 Nov - 6
+   * Dec) and after `2026-10`'s (28 Sep - 4 Oct).
+   */
+  describe('a cycle month that is not wholly future', () => {
+    const PINNED = '2026-11-30T12:00:00.000Z';
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(PINNED));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function freshCycleEvent(): Promise<{
+      id: string;
+      cycle: string;
+      dates: string[];
+      status: string;
+    }> {
+      const response = await createPeriodEvent('Refusal Gathering', {
+        id: 'communion-week',
+        cycleMonth: '2027-01',
+      });
+      expect(response.status).toBe(201);
+      return {
+        id: response.body.id as string,
+        cycle: '2027-01',
+        dates: resolvePeriod('communion-week', '2027-01'),
+        status: response.body.status as string,
+      };
+    }
+
+    async function stored(id: string) {
+      const detail = await request(app)
+        .get(`/v1/events/${id}`)
+        .query({ view: 'parent', from: '2026-01-01', to: '2027-12-31' })
+        .set(readHeaders);
+      const [row] = await harness.db.query<{
+        period_cycle: string;
+        status: string;
+      }>('select period_cycle, status from events where id = $1', [id]);
+      return { detail, row: row! };
+    }
+
+    it('refuses a wholly past month, naming the range it resolves', async () => {
+      const event = await freshCycleEvent();
+      const response = await putSchedule(event.id, { period: { cycleMonth: '2026-10' } });
+
+      expect(response.status).toBe(422);
+      expect(response.headers['content-type']).toContain('application/problem+json');
+      expect(response.body.code).toBe('validation_error');
+      expect(response.body.detail).toBe(
+        'period.cycleMonth: 2026-10 resolves to 28 Sep - 4 Oct 2026, which has already passed.',
+      );
+
+      // Nothing ran: the cycle, the dates and the status are the create's.
+      const after = await stored(event.id);
+      expect(after.row.period_cycle).toBe(event.cycle);
+      expect(after.row.status).toBe(event.status);
+      expect(after.detail.body.period).toMatchObject({ cycle: event.cycle });
+      expect(after.detail.body.occurrences.map((row: { date: string }) => row.date)).toEqual(
+        event.dates,
+      );
+    });
+
+    it('refuses a month whose week has already begun, so no truncated week is stored', async () => {
+      const event = await freshCycleEvent();
+      const response = await putSchedule(event.id, { period: { cycleMonth: '2026-12' } });
+
+      expect(response.status).toBe(422);
+      expect(response.body.code).toBe('validation_error');
+      expect(response.body.detail).toBe(
+        'period.cycleMonth: 2026-12 resolves to 30 Nov - 6 Dec 2026, which has already passed.',
+      );
+
+      const after = await stored(event.id);
+      expect(after.row.period_cycle).toBe(event.cycle);
+      expect(after.row.status).toBe(event.status);
+      expect(after.detail.body.occurrences.map((row: { date: string }) => row.date)).toEqual(
+        event.dates,
+      );
+    });
   });
 });

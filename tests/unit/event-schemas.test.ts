@@ -268,8 +268,11 @@ describe('event schedule write contract', () => {
     expect(result.data?.generated).toBe(false);
   });
 
-  it('answers an after-write period without a cycle', () => {
-    const result = eventScheduleWriteResultSchema.safeParse({
+  it('refuses an after-write period that blends the two shapes', () => {
+    // A recurring provenance carries its rule and no cycle; a one-cycle repair
+    // carries the stored cycle and no rule. Both shapes are `.strict()`, so a
+    // blend is refused by the schema instead of silently stripped to one.
+    const blended = eventScheduleWriteResultSchema.safeParse({
       recurrence: null,
       period: {
         id: 'communion-week',
@@ -282,8 +285,15 @@ describe('event schedule write contract', () => {
       generated: true,
     });
 
-    expect(result.success).toBe(true);
-    expect(result.data?.period).not.toHaveProperty('cycle');
+    expect(blended.success).toBe(false);
+
+    const cycleOnly = eventScheduleWriteResultSchema.safeParse({
+      recurrence: null,
+      period: { id: 'communion-week', name: 'Communion Week', cycle: '2026-12' },
+      occurrences: [],
+      generated: true,
+    });
+    expect(cycleOnly.success).toBe(true);
   });
 });
 

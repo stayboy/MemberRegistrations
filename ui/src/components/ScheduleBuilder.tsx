@@ -38,7 +38,7 @@ import {
  * (the owner's drawing): the radios say only what they are named.
  */
 const FREQUENCY_EXPLANATION =
-  'One cycle resolves the period once, for a single month. Monthly stores the period rule and generates one date per cycle over the same 90-day window a recurrence uses.';
+  'One cycle resolves the period once, for a single month. Monthly stores the period rule and generates every date the period resolves in each cycle — or one date per cycle when a day inside it is chosen — over the same 90-day window a recurrence uses.';
 
 /** The info glyph's accessible name; its tooltip is {@link FREQUENCY_EXPLANATION}. */
 const FREQUENCY_INFO_LABEL = 'What the frequency means';
@@ -487,7 +487,7 @@ function PeriodControls({
         </span>
 
         {frequencyLocked ? (
-          <Text size={200}>Monthly — one date per cycle, generated</Text>
+          <Text size={200}>Monthly — dates generated from the period each cycle</Text>
         ) : (
           <RadioGroup
             aria-labelledby="event-period-frequency"
@@ -511,7 +511,7 @@ function PeriodControls({
       <Text size={200} className={styles.hint}>
         {frequency === 'one-cycle'
           ? 'One cycle resolves once, on the server, into that month’s dates; the event stores the period it came from and its name as it was written.'
-          : 'Monthly stores the period rule on the event and generates one date per cycle over the same 90-day window a recurrence uses; no rrule is involved.'}
+          : 'Monthly stores the period rule on the event and generates every date the period resolves in each cycle — or one date per cycle when a day inside it is chosen — over the same 90-day window a recurrence uses; no rrule is involved.'}
       </Text>
     </div>
   );

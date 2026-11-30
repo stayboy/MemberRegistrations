@@ -20,6 +20,12 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-11-30: **the schedule verb has three arms** (owner, 2026-11-30, grill Q3; detailed in
+  `member-registrations-event-periods.md`): in addition to `{ recurrence: { rrule, endsOn? } }` and
+  `{ period: { frequency, day? } }`, `PUT /v1/events/{eventId}/schedule` takes `{ period: { cycleMonth } }`
+  for an event that carries a period and no frequency. That arm re-resolves the claimed cycle's dates,
+  rewrites only `period_cycle`, and is refused when the month is not wholly future. The route table and the
+  create/schedule paragraph name all three.
 - 2026-11-27: **the notification routes join the route list**, with `member-registrations-event-notifications.md`:
   the plan and its verbs, the flier and the public `/fliers/{token}` outside `/v1`, the member preferences, inbox
   and block routes, the page's summary, cross-event deliveries, live preferences, on-demand digest and message
@@ -1473,7 +1479,7 @@ is the plain alias. There is no series list, series create or series schedule ro
 | `POST`   | `/v1/events`                                        | Create the parent with exactly one of manual occurrences, one recurrence, or a `period` (one cycle, or a monthly rule) the server resolves; `201` + `Location` |
 | `GET`    | `/v1/events/{eventId}?from&to`                      | Parent, recurrence, occurrences in the window, offerings and stats                                                                                             |
 | `PATCH`  | `/v1/events/{eventId}`                              | Update the parent (partial); refuses `recurrence`/`period` by name; stale `If-Match` → `409`                                                                   |
-| `PUT`    | `/v1/events/{eventId}/schedule`                     | Replace the event rule under the edit guard, one arm (`recurrence` or `period`); `409 recurrence_locked` when closed                                           |
+| `PUT`    | `/v1/events/{eventId}/schedule`                     | Replace the event rule under the edit guard, one arm: `recurrence`, monthly `period`, or one-cycle `period`; `409 recurrence_locked` when closed               |
 | `PUT`    | `/v1/events/{eventId}`                              | The legacy per-instance update during the transition; it retires when the UI moves                                                                             |
 | `POST`   | `/v1/events/{eventId}/archive`                      | Archive the parent; history stays readable                                                                                                                     |
 | `POST`   | `/v1/events/{eventId}/occurrences/{date}/cancel`    | Cancel one occurrence with a reason; history stays readable                                                                                                    |
@@ -1495,8 +1501,10 @@ server mints it when absent) and exactly **one** of **manual `occurrences`**, **
 (one cycle, or a monthly rule) the server resolves, never more than one: the derived
 range is not accepted, and `startDate`/`endDate` are read-only. `PATCH` carries the parent fields and **refuses
 `recurrence` and `period` by name** (`422`), as it refuses `eventNo`, because a stripped key is a lost edit (owner,
-2026-11-25); the schedule has its own verb, `PUT /v1/events/{eventId}/schedule`, taking exactly one arm
-(`{ recurrence: { rrule, endsOn? } }` or `{ period: { frequency, day? } }`) and answering
+2026-11-25); the schedule has its own verb, `PUT /v1/events/{eventId}/schedule`, taking exactly one arm -
+`{ recurrence: { rrule, endsOn? } }`, `{ period: { frequency, day? } }`, or `{ period: { cycleMonth } }`, the third
+only for an event that carries a period and no frequency, where it re-resolves the claimed cycle's dates, rewrites
+only `period_cycle`, and is refused when the month is not wholly future - and answering
 `{ recurrence, period, occurrences, generated }` under the edit guard. The legacy `PUT /v1/events/{eventId}` stays only
 for the per-instance form until
 that form moves. The attendance, headcount, offering-count and import routes keep `{eventId}` as the

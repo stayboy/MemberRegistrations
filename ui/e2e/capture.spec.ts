@@ -231,6 +231,20 @@ test('event edit', async ({ page }) => {
   await capture(page, 'event-edit');
 });
 
+test('event edit cycle', async ({ page }) => {
+  // Drawing 16: a one-cycle period event offers one control - the Cycle month
+  // picker - beside the range it resolves to and Preview dates, with no
+  // frequency, day or per-date input. The fixture seeds the December cycle, all
+  // of it ahead of the pinned today, so the guard is open.
+  await openScreen(page, '/events/event-period-cycle/edit', { width: 1440, height: 1123 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Edit event' })).toBeVisible();
+  await expect(page.getByLabel(/^Cycle month/)).toBeVisible();
+  await expect(page.getByText(/^Resolves to 7 dates/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Preview dates' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Monthly' })).toHaveCount(0);
+  await capture(page, 'event-edit-cycle');
+});
+
 test('event detail', async ({ page }) => {
   await openScreen(page, '/events/event-1', { width: 1440, height: 900 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();

@@ -83,6 +83,18 @@ export const eventPeriodRuleInputSchema = z
   })
   .strict();
 
+/**
+ * The edit's re-resolve shape (owner, 2026-11-29): a one-cycle period event
+ * carries the period id already, so the repair takes **only** the cycle month.
+ * It is strict and carries no day: `events_period_day_frequency_check` forbids a
+ * `period_day` without a `period_frequency`, which a one-cycle event cannot have.
+ */
+export const eventPeriodCycleRepairSchema = z
+  .object({
+    cycleMonth: cycleMonthSchema,
+  })
+  .strict();
+
 export const eventPeriodInputSchema = z.union([
   eventPeriodCycleInputSchema,
   eventPeriodRuleInputSchema,
@@ -810,8 +822,8 @@ export const cancelOccurrenceSchema = z.object({
  * `PUT /v1/events/{eventId}/schedule`: the edit form's save, under the guard.
  * The request takes **exactly one arm**, and the arm must match the event's
  * type - `recurrence` for an rrule event, `period` for a period event - because
- * the type is fixed at create. Both arms are strict, so a body carrying both
- * keys, or neither, is refused `422` rather than having the extra key silently
+ * the type is fixed at create. Every arm is strict, so a body carrying more than
+ * one key, or none, is refused `422` rather than having the extra key silently
  * stripped. `effectiveFrom` is **not** part of the edit body: the server
  * derives it from the version in force, and the create's schema requires the
  * field, so the edit's input is a distinct shape that omits it.
@@ -838,10 +850,21 @@ export const eventSchedulePeriodArmSchema = z
   })
   .strict();
 
+/** The one-cycle repair arm: the event's period id is fixed, only the month moves. */
+export const eventSchedulePeriodCycleArmSchema = z
+  .object({
+    period: eventPeriodCycleRepairSchema,
+  })
+  .strict();
+
 export const eventScheduleWriteSchema = z
-  .union([eventScheduleRecurrenceArmSchema, eventSchedulePeriodArmSchema])
+  .union([
+    eventScheduleRecurrenceArmSchema,
+    eventSchedulePeriodArmSchema,
+    eventSchedulePeriodCycleArmSchema,
+  ])
   .describe(
-    'Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, or `{ period: { frequency, day? } }` for a period event. The arm that does not match the event type is refused 422, and so is a body carrying both arms or neither.',
+    'Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none.',
   );
 
 /**
@@ -849,22 +872,45 @@ export const eventScheduleWriteSchema = z
  * after it, the regenerated window and whether the window could be produced.
  * The rule and the period are what is stored, never an echo of the request, so
  * the form renders `recurrence`/`period` rather than what it sent.
+ *
+ * The after-write provenance has two shapes, never a blend: a recurring period
+ * carries its rule and no cycle, a one-cycle event carries the cycle it was
+ * re-resolved to and neither frequency nor day.
  */
-export const eventSchedulePeriodStateSchema = z.object({
-  id: eventPeriodIdSchema,
-  /** The name snapshot taken at save. */
-  name: z.string(),
-  frequency: eventPeriodFrequencySchema,
-  /** A weekday inside each cycle; null when the whole period is generated. */
-  day: eventPeriodDaySchema.nullable(),
-});
+export const eventSchedulePeriodStateSchema = z.union([
+  z
+    .object({
+      id: eventPeriodIdSchema,
+      /** The name snapshot taken at save. */
+      name: z.string(),
+      frequency: eventPeriodFrequencySchema,
+      /** A weekday inside each cycle; null when the whole period is generated. */
+      day: eventPeriodDaySchema.nullable(),
+    })
+    .strict(),
+  z
+    .object({
+      id: eventPeriodIdSchema,
+      name: z.string(),
+      /** The stored cycle after a one-cycle repair. */
+      cycle: cycleMonthSchema,
+    })
+    .strict(),
+]);
 
 export const eventScheduleWriteResultSchema = z.object({
   /** The rule in force after the write; null for a period event. */
   recurrence: eventRecurrenceSchema.nullable(),
-  /** The provenance after the write, carrying no `cycle`; null for an rrule event. */
+  /**
+   * The provenance after the write - `{ id, name, cycle }` for a one-cycle
+   * event, `{ id, name, frequency, day }` for a recurring period, null for an
+   * rrule event.
+   */
   period: eventSchedulePeriodStateSchema.nullable(),
-  /** The regenerated window; the write never extends the event's horizon. */
+  /**
+   * The regenerated window. A rule rewrite never extends the event's horizon; a
+   * one-cycle repair's window follows the dates it moved to.
+   */
   occurrences: z.array(eventOccurrenceSchema),
   /** False when the window could not be produced; the rule is still saved. */
   generated: z.boolean(),

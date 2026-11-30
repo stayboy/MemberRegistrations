@@ -49,6 +49,10 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | does (`productCode`, `paidBy?`, `coveredMemberNos?`), matching the create form.                              |
 | 2026-11-27: FR-42e/AC-62 gain the locked banner's **Return to draft** and the Notifications card.            |
 | 2026-11-30: FR-42's citation of the retired `11-series-create.png` now names `10-event-create.html`.         |
+| 2026-11-30: FR-42h now names the one-cycle repair form: a one-cycle period event offers exactly one          |
+| schedule control, the **Cycle month** picker, with the resolved-dates summary and **Preview** and no         |
+| frequency, day or per-date control, and draws **Event number** and **Members tracking** read-only            |
+| (period repair round).                                                                                       |
 
 ---
 
@@ -808,6 +812,10 @@ Mock: local `mockups/v2-imports/` (git-ignored; 1440×1150), screens `01-members
   rrule mapping - an unchanged rule is not a write - and a stored rule outside the vocabulary stays read-only, as it
   already renders. For a **period** event the comparison is over its `cycleMonth` (one-off) or `frequency`/`day`
   (rule) fields instead, since a period event stores no rrule. The edit form offers **no Repeats switch**: the event's type is fixed at create.
+  A one-cycle period event - one that carries a period and no frequency - MUST offer exactly **one** schedule control,
+  the **Cycle month** picker, beside the resolved-dates summary and **Preview**, and MUST offer no frequency, day or
+  per-date control, because those are fields the event cannot store; its read-only **Event number** and **Members
+  tracking** MUST be drawn read-only (period repair round, owner 2026-11-30).
 - FR-43: Occurrences and the recurrence MUST be read from `GET /v1/events?from&to` for the list and
   `GET /v1/events/:id` for the detail; the UI MUST NOT recompute RRULEs locally. During the read transition those
   calls, and the read-back after every write, MUST send `view=parent`: the legacy per-instance shape is still the

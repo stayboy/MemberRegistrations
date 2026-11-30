@@ -537,14 +537,16 @@ export function toScheduleRrule(schedule: EventScheduleForm, effectiveFrom: stri
 /**
  * Whether the edit route may offer the builder (FR-42h, AC-66). The event must
  * be recurring, its read must report the guard open, and its stored schedule
- * must be one the write can express: an rrule inside the closed vocabulary, or a
- * monthly period rule. A one-cycle period resolved once and stores no rule - the
- * API's period arm requires a stored `frequency` - and a rule outside the
- * vocabulary stays read-only, as it already renders.
+ * must be one the write can express: an rrule inside the closed vocabulary, a
+ * monthly period rule, or - for a one-cycle period event - the cycle month,
+ * which the re-resolve arm moves under the same guard (owner, 2026-11-29).
+ * A rule outside the vocabulary stays read-only, as it already renders.
  */
 export function canEditSchedule(parent: EventParentItem): boolean {
   if (parent.schedule.locked) return false;
-  if (parent.period) return parent.period.frequency === 'monthly';
+  if (parent.period) {
+    return parent.period.frequency === null || parent.period.frequency === 'monthly';
+  }
   const stored = latestSchedule(parent);
   return stored !== null && parseSchedule(stored.rrule) !== null;
 }
@@ -579,11 +581,11 @@ export function periodShapeOf(
 /**
  * FR-42h: the rule is sent **only when the authored one differs from the stored
  * one**, compared through the mapping that authored it (never the raw string, so
- * a stored rule with its keys in another order is still the same rule). A period
- * event compares `frequency`/`day`; a one-cycle period has no edit arm in the
- * contract and therefore never produces a write. `periodDates` is the resolved
- * period shape (see {@link periodShapeOf}); the caller passes the catalogue's
- * when it has it. Null means "nothing to send".
+ * a stored rule with its keys in another order is still the same rule). A
+ * monthly period event compares `frequency`/`day`; a one-cycle event compares
+ * the cycle month, which the re-resolve arm rewrites under the same guard.
+ * `periodDates` is the resolved period shape (see {@link periodShapeOf}); the
+ * caller passes the catalogue's when it has it. Null means "nothing to send".
  */
 export function toScheduleWrite(
   values: EventFormValues,
@@ -593,9 +595,13 @@ export function toScheduleWrite(
   if (!canEditSchedule(parent)) return null;
 
   if (parent.period) {
-    // A one-cycle period stores no frequency, and the write's period arm requires
-    // one: the cycle it resolved in is fixed. `canEditSchedule` refuses it first.
-    if (parent.period.cycle !== null) return null;
+    // A one-cycle event stores no rule: the one field it can get wrong is the
+    // month, and the repair arm moves the dates it resolves (owner, 2026-11-29).
+    if (parent.period.frequency === null) {
+      const cycleMonth = values.schedule.cycleMonth.trim();
+      if (cycleMonth === parent.period.cycle) return null;
+      return { period: { cycleMonth } };
+    }
 
     const day = periodDates === 'date' ? '' : values.schedule.periodDay;
     const nextDay: PeriodDay | null = day === '' ? null : day;

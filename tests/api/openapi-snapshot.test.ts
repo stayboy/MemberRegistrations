@@ -57,7 +57,7 @@ describe('OpenAPI contract snapshot', () => {
     const components = document.components as {
       schemas: Record<string, { anyOf?: unknown[]; required?: string[] }>;
     };
-    expect(components.schemas.EventScheduleWrite!.anyOf).toHaveLength(2);
+    expect(components.schemas.EventScheduleWrite!.anyOf).toHaveLength(3);
     expect(components.schemas.EventParent!.required).toContain('schedule');
   });
 });

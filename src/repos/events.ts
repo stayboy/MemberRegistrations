@@ -35,6 +35,7 @@ import { audienceRules, eventAudiences, replaceEventAudiences } from './event-au
 import { parseAudienceRule, parseTextArray } from './row-values.js';
 import type { AudienceRule } from '../schemas/audiences.js';
 import type { SeriesSummary } from '../schemas/reference.js';
+import { EVENT_PERIOD_IDS } from '../schemas/events.js';
 import type {
   CreateEventParentInput,
   EventListQuery,
@@ -508,6 +509,18 @@ function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** The stored period id, or null when the stored value names no period. */
+function storedPeriodId(value: string | null | undefined): EventPeriodId | null {
+  return (EVENT_PERIOD_IDS as readonly string[]).includes(value ?? '')
+    ? (value as EventPeriodId)
+    : null;
+}
+
+/** A stored cycle is the contract's calendar month (`YYYY-MM`), nothing else. */
+function isCycleMonth(value: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
 /** The stored period provenance, or null for an event not created from one. */
 function periodProvenance(row: {
   period_id: string | null;
@@ -516,9 +529,15 @@ function periodProvenance(row: {
   period_frequency: string | null;
   period_day: string | null;
 }): EventPeriodProvenance | null {
-  if (!row.period_id || !row.period_name) return null;
+  // `0029` constrains neither the id nor the cycle's shape, so a hand-written row
+  // can carry a value the catalogue does not name. A provenance no period answers
+  // is no provenance: the read shows the event without a period rather than
+  // failing on the way to its own detail.
+  const id = storedPeriodId(row.period_id);
+  if (!id || !row.period_name) return null;
+  if (row.period_cycle !== null && !isCycleMonth(row.period_cycle)) return null;
   return {
-    id: row.period_id as EventPeriodId,
+    id,
     name: row.period_name,
     cycle: row.period_cycle,
     frequency: row.period_frequency === 'monthly' ? 'monthly' : null,
@@ -534,8 +553,9 @@ function periodProvenance(row: {
  *
  * Nothing here is a live catalogue lookup and nothing is stored twice: the prose
  * is what the create wrote beside the name snapshot, so a renamed definition never
- * rewrites an event, and the shape is measured from the two dates the range query
- * already returns. The list never calls this.
+ * rewrites an event, and the shape is measured from the two dates the parent read
+ * carries - the event's own first two rows, or, for a one-cycle period event, the
+ * cycle it claims. The list never calls this.
  */
 function periodDetail(
   row: {
@@ -571,7 +591,9 @@ function periodDetail(
  *
  * The two dates come from the event's whole set, not from the read's window: a
  * window that misses the event would otherwise make the answer depend on the query
- * string. Null only when the event holds no occurrence at all - there is no row to
+ * string. A one-cycle period event is the exception and reads them from the cycle
+ * it claims (owner, 2026-11-30): an orphaned `cancelled` row must not decide its
+ * shape. Null only when the event holds no occurrence at all - there is no row to
  * measure, and the UI then makes no span claim rather than guessing.
  */
 function periodDatesKind(first: string | null, second: string | null): EventPeriodDetail['dates'] {
@@ -581,6 +603,20 @@ function periodDatesKind(first: string | null, second: string | null): EventPeri
   if (second === null) return 'date';
   // `shiftDate(second, -6) <= first` is "the second falls inside the first's week".
   return shiftDate(second, -6) <= first ? 'week' : 'date';
+}
+
+/**
+ * The period resolved against a stored cycle, or no dates when the stored cycle is
+ * not a calendar month. The column carries no format constraint (`0029`), so a
+ * malformed value must read as "no claim" rather than fail the event's own detail
+ * with the resolver's `RangeError`.
+ */
+function resolveStoredCycle(period: EventPeriodId, cycle: string): string[] {
+  try {
+    return resolvePeriod(period, cycle);
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -846,6 +882,42 @@ function resolvePeriodWrite(period: EventPeriodInput): ResolvedPeriodWrite {
       day: period.day ?? null,
     },
   };
+}
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/**
+ * The span a cycle month resolves to, for the refusal's words: `28 Sep - 4 Oct
+ * 2026`, `28 Dec 2026 - 3 Jan 2027`, or one date. Never a list, and never a
+ * timezone shift - the resolved dates are UTC calendar dates (AGENTS.md §4).
+ */
+function cycleRangeLabel(dates: readonly string[]): string {
+  const first = dates[0]!;
+  const last = dates[dates.length - 1]!;
+  const [fromYear, fromMonth, fromDay] = first.split('-').map(Number) as [number, number, number];
+  const [toYear, toMonth, toDay] = last.split('-').map(Number) as [number, number, number];
+  const month = (index: number): string => SHORT_MONTHS[index - 1] ?? String(index);
+  if (first === last) return `${fromDay} ${month(fromMonth)} ${fromYear}`;
+  if (fromYear === toYear && fromMonth === toMonth) {
+    return `${fromDay} - ${toDay} ${month(fromMonth)} ${fromYear}`;
+  }
+  if (fromYear === toYear) {
+    return `${fromDay} ${month(fromMonth)} - ${toDay} ${month(toMonth)} ${fromYear}`;
+  }
+  return `${fromDay} ${month(fromMonth)} ${fromYear} - ${toDay} ${month(toMonth)} ${toYear}`;
 }
 
 function assertOccurrenceDates(dates: string[]): void {
@@ -1525,6 +1597,9 @@ export class EventRepository {
     secondOccurrence: string | null;
   }> {
     const [row] = await db.query<{
+      period_id: string | null;
+      period_cycle: string | null;
+      period_frequency: string | null;
       first_occ: unknown;
       second_occ: unknown;
       last_occ: unknown;
@@ -1533,7 +1608,7 @@ export class EventRepository {
       unbounded: boolean;
       is_recurring: boolean;
     }>(
-      `select
+      `select e.period_id, e.period_cycle, e.period_frequency,
          (select min(o.date) from event_occurrences o where o.event_id = $1) as first_occ,
          (select o.date from event_occurrences o where o.event_id = $1
            order by o.date offset 1 limit 1) as second_occ,
@@ -1548,9 +1623,43 @@ export class EventRepository {
          ) as unbounded,
          exists (
            select 1 from event_recurrence_versions rv where rv.event_id = $1
-         ) as is_recurring`,
+         ) as is_recurring
+         from events e
+        where e.id = $1`,
       [id],
     );
+
+    // A one-cycle period event's range is the cycle it claims, not the widest row
+    // it holds (owner, 2026-11-30). A `cancelled` row that outlived the cycle it
+    // was repaired away from is still the officer's decision, but it is not this
+    // event's range: measuring min/max over every row would widen the span across
+    // two months and could flip the shape from `week` to `date`. A recurring or
+    // rrule event keeps the derived min/max, where the rows are the record.
+    // An event holding **no rows at all** keeps making no claim - the cycle is a
+    // provenance, and a shape or range with nothing behind it is the guess the
+    // 2026-11-27 rule exists to avoid.
+    // A stored id no period names is a malformed provenance, not a period: the
+    // range falls through to the rows it holds, as if the event had none.
+    const periodId = storedPeriodId(row?.period_id);
+    if (
+      row &&
+      periodId !== null &&
+      row.period_frequency === null &&
+      row.period_cycle &&
+      isoOptionalDate(row.first_occ) !== null
+    ) {
+      const dates = resolveStoredCycle(periodId, row.period_cycle);
+      if (dates.length > 0) {
+        return {
+          startDate: dates[0]!,
+          endDate: dates[dates.length - 1]!,
+          isRecurring: row.is_recurring === true,
+          firstOccurrence: dates[0]!,
+          secondOccurrence: dates[1] ?? null,
+        };
+      }
+    }
+
     const starts = [isoOptionalDate(row?.first_occ), isoOptionalDate(row?.first_sch)]
       .filter((value): value is string => value !== null)
       .sort();
@@ -2059,13 +2168,17 @@ export class EventRepository {
   /**
    * `PUT /v1/events/{eventId}/schedule`: the edit form's save, under the guard.
    * The body takes exactly one arm and the arm must match the event's type,
-   * which is fixed at create. In one transaction the write replaces the rule
+   * which is fixed at create: `recurrence` for an rrule event, `period` with a
+   * frequency for a monthly period event, or `period` with a cycle month for a
+   * one-cycle event's re-resolve. In one transaction the write replaces the rule
    * that is in force - the version row for an rrule event, the stored fields for
-   * a period event - deletes only future `scheduled` occurrences, and resolves
-   * the new rule over the window the calendar already held, never extending it.
-   * A future `cancelled` row survives, and `extra`/`cancelled` exceptions
-   * re-apply on regeneration. `generated` is false when the new rule produces
-   * no future date: the rule is still saved, so the form can say so.
+   * a monthly period, the cycle and its resolved dates for a one-cycle event -
+   * deletes only future `scheduled` occurrences, and resolves the new rule over
+   * the window the calendar already held, never extending a rule's horizon (a
+   * one-cycle repair's window follows the dates it moved to). A future
+   * `cancelled` row survives, and `extra`/`cancelled` exceptions re-apply on
+   * regeneration. `generated` is false when the new rule produces no future
+   * date: the rule is still saved, so the form can say so.
    */
   async writeSchedule(
     id: string,
@@ -2074,6 +2187,9 @@ export class EventRepository {
   ): Promise<EventScheduleWriteResult> {
     const recurrenceInput = 'recurrence' in input ? input.recurrence : null;
     const periodInput = 'period' in input ? input.period : null;
+    // The period arm has two shapes: the monthly rule and the one-cycle repair,
+    // which moves the cycle and the dates it resolves and stores nothing else.
+    const cycleInput = periodInput && 'cycleMonth' in periodInput ? periodInput.cycleMonth : null;
 
     const written = await this.db.transaction(async (tx) => {
       const [event] = await tx.query<{
@@ -2105,6 +2221,15 @@ export class EventRepository {
             'recurrence: this event has no schedule version; only a recurring event’s rule can be rewritten',
           );
         }
+      } else if (cycleInput !== null) {
+        // The re-resolve arm moves a one-cycle event's dates. A monthly event
+        // has a stored rule and no cycle claim, so `cycleMonth` there would be a
+        // silent edit of a field the model does not give it.
+        if (storedPeriodId(event.period_id) === null || event.period_frequency) {
+          throw new ValidationError(
+            'period.cycleMonth: only a one-cycle period event’s dates can be re-resolved',
+          );
+        }
       } else if (!event.period_frequency) {
         throw new ValidationError(
           'period: this event has no stored period rule; only a recurring period event’s rule can be rewritten',
@@ -2112,6 +2237,34 @@ export class EventRepository {
       }
 
       const today = todayIn(event.timezone);
+
+      // "Future" is literal for the **month**, not only for the rows: a cycle
+      // month whose dates have already begun cannot be repaired into, because the
+      // write would delete the event's future rows and store nothing (a wholly
+      // past month) or a truncated week (a straddling one) - the event would be
+      // emptied or misrepresented with no way back (owner, 2026-11-30, grill Q5).
+      // A period id the catalogue does not name is no period, so a repair cannot
+      // resolve one; the arm check above already refused that case.
+      const repairPeriod = cycleInput !== null ? storedPeriodId(event.period_id) : null;
+      const cycleDates =
+        cycleInput !== null && repairPeriod !== null
+          ? resolvePeriod(repairPeriod, cycleInput)
+          : null;
+      // The create refuses a period that resolves to no dates (`period: the period
+      // resolves to no dates in the window`); the repair makes the same refusal,
+      // or a quarterly rule given a month outside its quarter would delete the
+      // event's future rows and store a cycle that resolves nothing.
+      if (cycleInput !== null && cycleDates !== null && cycleDates.length === 0) {
+        throw new ValidationError(
+          `period.cycleMonth: ${cycleInput} resolves to no dates for this period.`,
+        );
+      }
+      if (cycleInput !== null && cycleDates && cycleDates.some((date) => date <= today)) {
+        throw new ValidationError(
+          `period.cycleMonth: ${cycleInput} resolves to ${cycleRangeLabel(cycleDates)}, which has already passed.`,
+        );
+      }
+
       // The read and the write call the same function, so the form can never
       // offer an edit this write refuses (owner, 2026-11-25).
       const guard = await scheduleGuardFor(tx, event);
@@ -2153,14 +2306,29 @@ export class EventRepository {
            ) values ($1,$2,$3,$4,$5)`,
           [id, effectiveFrom, validateRrule(recurrenceInput.rrule), endsOn, actor],
         );
+      } else if (cycleInput !== null) {
+        // The re-resolve arm: only the cycle claim and the dates it resolves
+        // change. `period_id`, `period_name`, `period_definition`,
+        // `period_frequency` and `period_day` stay as the create wrote them - the
+        // event's identity does not move, and a day is not a field a one-cycle
+        // event can store (`events_period_day_frequency_check`).
+        await tx.query(
+          `update events
+              set period_cycle = $2, updated_at = now()
+            where id = $1`,
+          [id, cycleInput],
+        );
       } else {
         const periodId = event.period_id as EventPeriodId | null;
         if (!periodId) {
           throw new ConflictError('period: the event has no period to rewrite');
         }
+        if (!periodInput || !('frequency' in periodInput)) {
+          throw new ConflictError('period: the event has no period rule to rewrite');
+        }
         const named = periodById(periodId);
-        const frequency = periodInput!.frequency;
-        day = periodInput!.day ?? null;
+        const frequency = periodInput.frequency;
+        day = periodInput.day ?? null;
         if (day !== null && named.rule.kind === 'date') {
           throw new ValidationError(
             `period.day: ${named.name} resolves to a single date and takes no day`,
@@ -2179,13 +2347,17 @@ export class EventRepository {
       const resolved =
         recurrenceInput !== null
           ? await resolveSeriesOccurrences(tx, id, window.from, window.to)
-          : generateMonthlyPeriodInWindow(event.period_id as EventPeriodId, {
-              day: day ?? undefined,
-              from: window.from,
-              to: window.to,
-            });
-      // A date on or before the event's today is never produced: an open guard
-      // means no such occurrence exists, and regeneration must not invent one.
+          : cycleDates !== null
+            ? cycleDates
+            : generateMonthlyPeriodInWindow(event.period_id as EventPeriodId, {
+                day: day ?? undefined,
+                from: window.from,
+                to: window.to,
+              });
+      // A date on or before the event's today is never produced: the cycle
+      // refusal above already rejects a month that is not wholly future, and an
+      // open guard means no such occurrence exists; the filter is defence, not
+      // the rule (owner, 2026-11-30).
       const generated = resolved.filter((date) => date > today);
 
       // Only future `scheduled` rows are replaced. A future `cancelled` row is
@@ -2204,23 +2376,39 @@ export class EventRepository {
         );
       }
 
-      return { window, generated: generated.length > 0 };
+      return {
+        // A one-cycle repair moves the event's whole range, so its window is the
+        // one the new dates define; a rule rewrite keeps the window the calendar
+        // already held and never extends it.
+        window: cycleInput !== null ? await this.parentWindow(tx, id) : window,
+        generated: generated.length > 0,
+      };
     });
 
     // The answer is read through the parent read, so it is the state after the
-    // write and never an echo of the request.
+    // write and never an echo of the request. A one-cycle repair answers the
+    // cycle it was re-resolved to and carries neither frequency nor day; a
+    // recurring period answers the rule in force.
     const parent = await this.getParent(id, written.window.from, written.window.to);
     if (!parent) throw new NotFoundError(`Event ${id} was not found`);
-    // The wire's period carries no `cycle`: the write is offered only for a
-    // recurring event, so this is the rule in force, not a one-off provenance.
     const period =
-      periodInput && parent.period?.frequency
-        ? {
-            id: parent.period.id,
-            name: parent.period.name,
-            frequency: parent.period.frequency,
-            day: parent.period.day,
-          }
+      periodInput && parent.period
+        ? cycleInput !== null
+          ? parent.period.cycle !== null
+            ? {
+                id: parent.period.id,
+                name: parent.period.name,
+                cycle: parent.period.cycle,
+              }
+            : null
+          : parent.period.frequency
+            ? {
+                id: parent.period.id,
+                name: parent.period.name,
+                frequency: parent.period.frequency,
+                day: parent.period.day,
+              }
+            : null
         : null;
     return {
       recurrence: recurrenceInput ? parent.recurrence : null,
