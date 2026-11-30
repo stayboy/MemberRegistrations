@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN                                                                                                                                                                           |
+| Status                 | CLOSED                                                                                                                                                                         |
 | Tier                   | 1                                                                                                                                                                              |
 | Mode                   | `attended` (owner: "all as recommended", 2026-11-30)                                                                                                                           |
 | Base                   | `f9cf896` (stacked on `chore/claims-reconcile`)                                                                                                                                |
@@ -65,8 +65,10 @@ gate-run 2026-11-30T08:29:07.316Z profile=fast steps=4/4 lines=4 bytes=719
 
 ## Git writes
 
-| Brief | Actor | Verb | Variant | Reason |
-| ----- | ----- | ---- | ------- | ------ |
+| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                  |
+| ----- | --------------------- | ------ | ------------------------------ | --------------------------------------------------------------------------------------- |
+| 1     | `parent`              | branch | -                              | cut before any edit (AGENTS.md section 9); the git seat was not dispatched for a branch |
+| 2     | `git-executor rung 2` | commit | `ollama-cloud/mimo-v2.6-flash` | rung 1 (`opencode/beam-free`) had exhausted its free tier earlier in the session        |
 
 ## Mock sign-off
 

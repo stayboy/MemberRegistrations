@@ -2,7 +2,7 @@
 
 |                        |                                                                                                    |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                               |
+| Status                 | CLOSED                                                                                             |
 | Tier                   | 1                                                                                                  |
 | Mode                   | `attended` (owner: "all as recommended", 2026-11-30)                                               |
 | Base                   | `f9cf896` (stacked on `chore/claims-reconcile`)                                                    |
@@ -83,8 +83,9 @@ gate-run 2026-11-30T09:16:46.440Z profile=fast steps=4/4 lines=4 bytes=921
 
 ## Git writes
 
-| Brief | Actor | Verb | Variant | Reason |
-| ----- | ----- | ---- | ------- | ------ |
+| Brief | Actor    | Verb   | Variant | Reason                                                                                                                                                                                                 |
+| ----- | -------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `parent` | commit | -       | the rung-2 seat refused the verb: its permission set denies the `git rev-parse` and `git status` verification its own brief requires, so it could not validate the brief; rung 1 was already exhausted |
 
 ## Mock sign-off
 
