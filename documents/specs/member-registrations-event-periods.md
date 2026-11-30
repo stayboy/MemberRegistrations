@@ -24,11 +24,13 @@ commissioned paragraph in "Named periods" becomes the rule the round ships.
 
 **Amended 2026-11-30 for round `event-form-days-toggle`** (owner, attended): the UI's day control is a **group of
 seven Fluent toggle buttons** over the period's own `MON`-`SUN` labels rather than the multiselect the multi-day cut
-specified, so four or more chosen days are all visible instead of summarised in one field; the buttons sit on their
-own row beneath the period select and the frequency; and the period line lists three or more days with a comma and
-`&` rather than counting them. **No wire, API or storage change**: `days` and the resolver are untouched. The amendment
-is three edits - this paragraph, the day-control sentence under "Named periods", and the detail line rule above.
-**Approved by the owner 2026-11-30** ("approve"), after the `0813` review returned `consistent` on the third pass.
+specified, so four or more chosen days are all visible instead of summarised in one field; the day control sits in the
+second column of the period's row, the frequency directly beneath the named period with its radios inline, and the
+period line lists three or more days with a comma and `&` rather than counting them. **No wire, API or storage change**:
+`days` and the resolver are untouched. The amendment is three edits - this paragraph, the day-control sentence and the
+commissioned paragraph under "Named periods", and the detail line rule above. **Approved by the owner 2026-11-30** ("approve") for the control and
+the line, and **re-drawn the same day** for the order - the arm field in the period's second column, the frequency
+beneath the named period with its radios inline ("this is what I want", 2026-11-30).
 
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
@@ -543,8 +545,10 @@ stops describing its rule is renamed with it.
   codes in `MON`-`SUN` order, the same pattern the weekly rule's weekday set uses over its own `MO`-`SU` labels and
   values and never that control's labels; **an empty selection means the whole period**, which **amends the commission's
   "one-or-more" wording** (owner, 2026-11-30, grill Q5), and a `dates: 'date'` period (Home Cells) refuses any day, so the
-  control is hidden for it. The buttons sit on **their own row beneath** the period select and the frequency, which share
-  the first row, with the field the frequency unlocks after them on the create form (owner, 2026-11-30). **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
+  control is hidden for it. The **named period** keeps its label above its select and the day control sits in the
+  **second column of that row**, label above its toggles; the **frequency sits directly beneath the named period**, its
+  radios inline on the create form and the stored arm named in their place on an edit (FR-42h), and the create form's
+  one-cycle arm puts the cycle month in that second column instead (owner, 2026-11-30). **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
   never rewrites one. The round **`event-period-multi-day`** follows the one-cycle repair (`event-period-repair`) and
   **precedes** the refresh that re-cuts `16-event-edit-cycle`; **both §17 gates** - the migration and the wire
   contract - are named for it. The register held **no existing data**, but the migration backfills defensively -

@@ -26,17 +26,20 @@
 The seat posed six questions; the owner answered **"all other as recommended"** and added one instruction
 of their own (2026-11-30). The answers, as recorded:
 
-1. **Which arrangement is the design of record — A, the drawings?** Yes. The period select and the **frequency**
-   share the first row; the field the frequency unlocks follows it. The build moves, not the drawings.
-   The drift is `e595409` (#245, 2026-11-25), whose message claimed it matched the two signed drawings and did
+1. **Which arrangement is the design of record?** The owner's row, corrected the same day: the **named period** with the
+   **frequency directly beneath it** (radios inline), and **the field the frequency decides in the row's second column** -
+   the day toggles on monthly, the cycle month on the one-cycle create arm. This item first recorded the frequency
+   beside the period; the owner re-drew it after seeing the cuts, and the spec, the drawings and the code follow the
+   re-draw. The drift is `e595409` (#245, 2026-11-25), whose message claimed it matched the two signed drawings and did
    not; R2 then shipped the capture that made it visible.
 2. **Where the day field lives at four to seven days, and how wide?** (a) keep the drawn width and make the text
    fit — superseded by the owner's instruction below, which removes the field text entirely.
 3. **The 3+ rendering.** Two renderings, one rule: order and cut are shared. The **line** (form and detail) reads
    `Tuesdays`, `Tuesdays & Thursdays`, `Tuesdays, Thursdays & Fridays`, never a count; seven days is listed, not
    collapsed to "whole week" (the stored value differs: `NULL` vs seven).
-4. **Which states move, and whose signature?** A new four-day state, drawn, catalogued and captured; `21` re-cut
-   to the new control; the owner signs both. The edit route's locked monthly arm follows the same order in code.
+4. **Which states move, and whose signature?** Three: `10` and `21` re-cut to the owner's row and the new four-day state
+   `24`; all rest at `target` and only the owner signs them. The edit route's locked monthly arm follows the same row in
+   code and has no drawing.
 5. **What the records must say.** The `ScheduleBuilder` comment states the rule and drops the false
    "the owner's drawing" attribution; the protected catalogue note records the arrangement and names #245 as the
    drift's origin. R2's round doc is not rewritten.
@@ -54,11 +57,12 @@ dispatched against the amended text; the approval commit is the pin.
 
 ## Plan
 
-**Goal.** One day-selection idiom on the event form, in the order an officer authors it: period, frequency, then the
-field the frequency unlocks — the cycle month beside them on one cycle, the day row beneath on a monthly arm.
+**Goal.** One day-selection idiom on the event form, in the order an officer reads it: the named period with the
+frequency directly beneath it, and the field the frequency decides in the row's second column - the day toggles on a
+monthly arm, the cycle month on a one-cycle one.
 
-**Scope.** Two spec sentences and their changelog lines, one component change (`PeriodControls` plus the day
-control), one shared formatter (`pluralDayLabels`), the two re-cut/added drawings, three captures, the protected
+**Scope.** Three spec edits and their changelog lines, one component change (`PeriodControls` plus the day
+control), one shared formatter (`pluralDayLabels`), the three re-cut/added drawings, three captures, the protected
 catalogue and its review. No migration, no wire change, no API change.
 
 **Expected files.**
@@ -74,18 +78,20 @@ catalogue and its review. No migration, no wire change, no API change.
 
 **Acceptance criteria.**
 
-1. FR-42f and the periods spec require the toggle group in `MON`–`SUN` order, the frequency-first order and the
-   day line rule; each carries a changelog line; the amendment is reviewed by a higher-model session before the
-   worker builds, and the owner approves the amended spec.
-2. The period arm renders `Named period` and `Frequency` on one row, then the unlocked field: the cycle month
-   beside them on the one-cycle arm, the day row beneath, spanning the card, on the monthly arm. The edit route
-   keeps the order with the frequency read-only.
+1. FR-42f and the periods spec require the toggle group in `MON`–`SUN` order, the arm's field in the period row's
+   second column, the frequency directly beneath the named period with inline radios, and the day line rule; each
+   carries a changelog line; the amendment is reviewed by a higher-model session before the worker builds, and the
+   owner approves the amended spec.
+2. The period row puts `Named period` in the first column with `Frequency` directly beneath it, and the arm's field in
+   the second column, level with the period select: the day toggle row on the monthly create arm, the cycle month on
+   the one-cycle create arm. The edit route keeps the row and names the stored arm instead of the radios, its one-cycle
+   repair keeps FR-42h's arrangement, and its `days` stay editable.
 3. The day control is one group of seven Fluent toggle buttons, `MON`–`SUN` order, full-name accessible labels,
    the group labelled `Days inside the period`; empty means the whole period; all seven is stored as seven.
 4. The period line reads `Tuesdays`, `Tuesdays & Thursdays`, `Tuesdays, Thursdays & Fridays`; the one-day rendering
    is unchanged and `format/period.test.ts`'s pinned single-day line still passes.
-5. `21` is re-cut to the toggle row; a new four-day state is drawn, catalogued and captured; both rest at `target`
-   until the owner signs them. `10-event-create-period` does not move — it already draws the order.
+5. `10`, `21` and `24` are cut to the re-drawn order and rest at `target` until the owner signs them; `24` is the new
+   four-day state. No other events drawing moves.
 6. The preview stub resolves a monthly period with `days`, and each period capture waits for the settled body, so
    no period capture can land on the previous empty preview.
 7. The `ScheduleBuilder` comment and the catalogue note state the arrangement and name #245; the catalogue's §10a
@@ -95,32 +101,51 @@ catalogue and its review. No migration, no wire change, no API change.
 
 ## Verification
 
-| Gate                                            | Command               | Result   |
-| ----------------------------------------------- | --------------------- | -------- |
-| base gate (round doc only, no spec or code yet) | `npm run verify:fast` | pass 4/4 |
+| Gate                                            | Command                                                                   | Result                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------- |
+| base gate (round doc only, no spec or code yet) | `npm run verify:fast`                                                     | pass 4/4                                                |
+| the form change, unit and DOM lanes             | `npm --prefix ui run test` / `npm --prefix ui run test:dom`               | 573 passed / 279 passed                                 |
+| the code change on the branch                   | `npm run verify:fast`                                                     | pass 4/4                                                |
+| the two drawings and their captures             | `node mockups/v2-events/build-event-form.mjs`, `capture-event-create.mjs` | 21 v8 `fe9a0aad`, 24 v1 `f477e37e`; 10 unchanged at v12 |
+| the rework, its own lanes                       | `npm --prefix ui run typecheck` / `lint` / `test` / `test:dom`            | pass / pass / 573 / 279                                 |
+| the rework on the branch                        | `npm run verify:fast`                                                     | pass 4/4                                                |
+| the protected catalogue after the signature     | `npx vitest run tests/meta`                                               | 213 passed                                              |
+| the claim catalogue                             | `npx vitest run tests/meta/mock-claims.test.ts`                           | 77 passed                                               |
 
-gate-run 2026-11-30T18:46:59.666Z profile=fast steps=4/4 lines=4 bytes=922
+gate-run 2026-11-30T19:57:26.381Z profile=fast steps=4/4 lines=4 bytes=921
 
 ## Review
 
-Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window. Step-1b spec review, three passes on the
-amended text before any worker was dispatched.
+Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window. Step-1b spec review, four passes on the
+amended text before any worker was dispatched (the last after the owner re-drew the order).
 
-| Pass | Verdict    | Findings it raised                                                                                                                                                                                                                                                                                                                                                                      | Disposition                                                                                                             |
-| ---- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1    | rework     | P1: a second normative "multiselect" sentence survived in the periods spec's shipped-rules section; P2s: "the same control the weekly rule uses" licensed reusing `WEEKDAYS`, the cycle-month clause was unscoped to the create form, the head paragraph claimed to be "the whole of the amendment"; nits: no zero-day rendering in FR-42f, the order rule absent from the periods body | all six fixed                                                                                                           |
-| 2    | rework     | P1: the new "frequency read-only on a monthly one" over-claimed — the spec's own comparison keeps `frequency` and `days` editable, and the build only removes the **arm selector** (`frequencyLocked = fixedArm === 'period'`)                                                                                                                                                          | clause rewritten to "does not offer the arm selector, naming the stored arm in its place, and its `days` stay editable" |
-| 3    | consistent | none                                                                                                                                                                                                                                                                                                                                                                                    | the amended text is the text the owner is asked to approve                                                              |
+| Pass | Verdict                 | Findings it raised                                                                                                                                                                                                                                                                                                                                                                      | Disposition                                                                                                                                              |
+| ---- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | rework                  | P1: a second normative "multiselect" sentence survived in the periods spec's shipped-rules section; P2s: "the same control the weekly rule uses" licensed reusing `WEEKDAYS`, the cycle-month clause was unscoped to the create form, the head paragraph claimed to be "the whole of the amendment"; nits: no zero-day rendering in FR-42f, the order rule absent from the periods body | all six fixed                                                                                                                                            |
+| 2    | rework                  | P1: the new "frequency read-only on a monthly one" over-claimed — the spec's own comparison keeps `frequency` and `days` editable, and the build only removes the **arm selector** (`frequencyLocked = fixedArm === 'period'`)                                                                                                                                                          | clause rewritten to "does not offer the arm selector, naming the stored arm in its place, and its `days` stay editable"                                  |
+| 3    | consistent              | none                                                                                                                                                                                                                                                                                                                                                                                    | the amended text is the text the owner is asked to approve                                                                                               |
+| 4    | rework, then consistent | P2: the create one-cycle cycle month was placed in the column FR-42h already gives the edit repair; nits: the periods body lost its create-form scope, and the head amendment mis-listed the edited sentences                                                                                                                                                                           | scoped by surface - the create arms take the row, the edit names its arm, the one-cycle repair keeps FR-42h - and the round doc's ACs rewritten to match |
 
 The seat's one remaining note is out of scope and already planned: `ScheduleBuilder.tsx` still carries "one multiselect"
 comments at `:188-189` and `:458`, and "the frequency cannot change (FR-42h)" at `:411` — AC-7 covers those.
 
+**The protected catalogue** was reviewed by the same seat at pin `2912e627…` (the third pass on it, the fifth in the
+round): one P2 - `24`'s note still ended "At `target`: the owner signs it" after the signature - was fixed and
+confirmed; the verdict is `accepted`, and the record is pinned to the text that ships.
+
 ## Mock sign-off
 
-| State | Mock | Capture | sha256 | Signer | Date | Verdict |
-| ----- | ---- | ------- | ------ | ------ | ---- | ------- |
+| State                              | Mock                                                     | Capture                     | sha256     | Signer | Date       | Verdict    |
+| ---------------------------------- | -------------------------------------------------------- | --------------------------- | ---------- | ------ | ---------- | ---------- |
+| `10-event-create-period`           | `mockups/v2-events/10-event-create-period.png`           | none until the capture lane | `d2fe5e9d` | owner  | 2026-11-30 | **signed** |
+| `21-event-create-period-recurring` | `mockups/v2-events/21-event-create-period-recurring.png` | none until the capture lane | `b2d21526` | owner  | 2026-11-30 | **signed** |
+| `24-event-create-period-four-days` | `mockups/v2-events/24-event-create-period-four-days.png` | none until the capture lane | `76a675d3` | owner  | 2026-11-30 | **signed** |
 
-Mock coverage: claimed 0 · e2e-only 0 · deferred 0 · prose 0 — to be completed with the drawings.
+All three are `target`: the round is attended, so a re-cut does not inherit the `auto-signed` value R2 gave `10` and
+`21`, and `24` has never been signed. `10` moved because the re-drawn order puts its cycle month in the period row and
+its frequency beneath the period, which the v12 did not draw.
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0. Neither re-cut state pairs: a `target` has no baseline.
 
 ## Acceptance
 

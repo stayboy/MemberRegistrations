@@ -225,19 +225,18 @@
     "10-event-create-period": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-period.png",
-        "sha256": "be7f11f9d79f2e8b6a848d389fa1aab2445c2f91d1f3320b28bd02013d4a2e21",
+        "sha256": "d2fe5e9d11a6acf0826142400935247c6a1ca41e0caca252da2098fe6486c534",
         "source": "mockups/v2-events/10-event-create-period.html"
       },
-      "baseline": "ui/e2e/baseline/events-new-period.png",
-      "coverage": "auto-signed",
+      "baseline": null,
+      "coverage": "signed",
       "previousBaseline": "events-new-period.png",
       "signed": {
-        "by": "unattended",
+        "by": "owner",
         "at": "2026-11-30",
-        "sha256": "be7f11f9d79f2e8b6a848d389fa1aab2445c2f91d1f3320b28bd02013d4a2e21",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "sha256": "d2fe5e9d11a6acf0826142400935247c6a1ca41e0caca252da2098fe6486c534"
       },
-      "note": "R2: the period arm keeps Named period first, its Cycle month picker (now marked required) and its resolved-dates preview, and takes the residues and the order; re-cut again from the multi-day v11, whose hashes stay in history and the archive. Re-cut here from the earlier v11/v6 auto-signed cut without a fresh `target` transit: section 17 voids the owner's signature through `target`, and this value was never the owner's."
+      "note": "Re-cut by round `event-form-days-toggle` to the owner's row (2026-11-30): `Named period` keeps its label above its select, the frequency sits directly beneath it with its two radios inline, and the cycle month takes the row's second column - the one-cycle arm. The R2 cut (`be7f11f9`) stays in history.json and `_archive`; an attended re-cut puts the state at `target`, and only the owner restores a signature."
     },
     "10-event-create-no-match": {
       "mock": {
@@ -341,19 +340,17 @@
     "21-event-create-period-recurring": {
       "mock": {
         "path": "mockups/v2-events/21-event-create-period-recurring.png",
-        "sha256": "6119d1210ffcfff5d1e8b7e9fd8d3f38ac8516bde9484f1c30a8125dbdda5ece",
+        "sha256": "b2d21526782cb576124e8bb07a8a9b9972bf1d54a569057dafa957bb5d74ed14",
         "source": "mockups/v2-events/21-event-create-period-recurring.html"
       },
-      "baseline": "ui/e2e/baseline/events-new-period-monthly.png",
-      "coverage": "auto-signed",
-      "previousBaseline": "events-new-period-monthly.png",
+      "baseline": null,
+      "coverage": "signed",
+      "note": "Re-cut by round `event-form-days-toggle` to the owner's row (2026-11-30): `Named period` keeps its label above its select, the frequency sits directly beneath it with its two radios inline, and the day toggle row takes the row's second column, reading Tuesday and Thursday pressed on the seven toggles. The owner's day-selection instruction replaced the multiselect - its closed field joined the labels and clipped past three - and the re-draw moved the frequency beneath the period. The R2 cut (`6119d121`) stays in history.json and `_archive`; an attended re-cut puts the state at `target`, and only the owner restores a signature.",
       "signed": {
-        "by": "unattended",
+        "by": "owner",
         "at": "2026-11-30",
-        "sha256": "6119d1210ffcfff5d1e8b7e9fd8d3f38ac8516bde9484f1c30a8125dbdda5ece",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the monthly arm keeps its day multiselect reading Tuesday, Thursday, its cycle line and its six resolved dates, and takes the residues and the order; re-cut again from the multi-day v6. Re-cut here from the earlier v11/v6 auto-signed cut without a fresh `target` transit: section 17 voids the owner's signature through `target`, and this value was never the owner's."
+        "sha256": "b2d21526782cb576124e8bb07a8a9b9972bf1d54a569057dafa957bb5d74ed14"
+      }
     },
     "22-event-detail-period": {
       "mock": {
@@ -516,6 +513,21 @@
         "by": "owner",
         "at": "2026-11-27",
         "sha256": "39465f65201c9be47341de88c9e05e266799b4cb378a3c29befb31f1f77570c2"
+      }
+    },
+    "24-event-create-period-four-days": {
+      "mock": {
+        "path": "mockups/v2-events/24-event-create-period-four-days.png",
+        "sha256": "76a675d32304915515e9b4d749a4c2f4df6923a1751980855f039db062221f3d",
+        "source": "mockups/v2-events/24-event-create-period-four-days.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "note": "A new value variant of the monthly arm (round `event-form-days-toggle`): four days chosen - Monday, Tuesday, Thursday and Friday - all four pressed and visible on the toggle row where the multiselect joined the labels into one field and clipped past three; the row is the owner's, the frequency directly beneath the named period with inline radios, and the provenance line lists the days with a comma and `&` rather than counting them. The twelve resolved dates cover the three cycles the 90-day window holds.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-11-30",
+        "sha256": "76a675d32304915515e9b4d749a4c2f4df6923a1751980855f039db062221f3d"
       }
     }
   },

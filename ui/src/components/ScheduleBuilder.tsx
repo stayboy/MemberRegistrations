@@ -13,7 +13,7 @@ import {
   tokens,
 } from '@fluentui/react-components';
 import type { ReactNode } from 'react';
-import { type EventPeriodItem } from '../api/events';
+import type { EventPeriodItem, PeriodDay } from '../api/events';
 import { InfoTooltip } from './InfoTooltip';
 import {
   defaultCycleMonth,
@@ -23,7 +23,7 @@ import {
   type EventScheduleForm,
   type PeriodFrequency,
 } from '../format/event-form';
-import { PERIOD_DAY_LABELS, PERIOD_DAYS, isPeriodDay } from '../format/period';
+import { PERIOD_DAY_LABELS, PERIOD_DAYS } from '../format/period';
 import {
   CADENCE_OPTIONS,
   MONTH_POSITIONS,
@@ -90,21 +90,31 @@ const useStyles = makeStyles({
     flexWrap: 'wrap',
   },
   /**
-   * The period arm's one row: the named period stretches and the arm's own field
-   * (the cycle month or the day inside it) sits beside it, as drawn.
+   * The period arm's row (the owner's drawing, 2026-11-30): two columns, the
+   * named period with the frequency stacked directly beneath it on the left, and
+   * the field the frequency unlocks - the cycle month on one cycle, the day
+   * toggles on monthly - on the right, its top level with the period select's.
    */
-  periodRow: {
+  periodLayout: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr)',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
     gap: tokens.spacingHorizontalL,
     alignItems: 'start',
+    '@media (max-width: 720px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
   },
-  /** The frequency row sits under that one: label, explanation, then the radios. */
-  frequencyRow: {
+  /** The left column: the named period, then the frequency beneath it. */
+  periodColumn: {
     display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalL,
-    flexWrap: 'wrap',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+  },
+  /** The frequency: its label line, then the radios on one line. */
+  frequencyField: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
   },
   /** A visible label with its info glyph after it, on one line. */
   labelWithInfo: {
@@ -185,9 +195,14 @@ export interface ScheduleBuilderProps {
  * arm reads the catalogue's `dates` projection to hide the day control for a
  * single-date period, and it carries its own seven labels (`MON`-`SUN`, from
  * `format/period`) rather than the rrule's `MO`-`SU` set, so no day value ever
- * crosses between the two vocabularies. The period control is one multiselect:
- * **an empty selection is the whole period**, not an invalid one. It never accepts a raw rule and never
- * resolves a date: the preview endpoint is the only resolver (AC-63a).
+ * crosses between the two vocabularies. The day control is one group of seven
+ * toggle buttons - the idiom the weekly rule uses, over the period's own values -
+ * and **an empty selection is the whole period**, not an invalid one. The period
+ * arm's row is two columns: the period select with the frequency directly
+ * beneath it on the left, and the field the frequency unlocks - the cycle month
+ * on one cycle, the day toggles on monthly - on the right (the owner's drawing,
+ * 2026-11-30). It never accepts a raw rule and never resolves a date: the
+ * preview endpoint is the only resolver (AC-63a).
  *
  * Presentational by design: the call site owns the catalogue read, because the
  * form's cycle line and the dialog both name the selected period too.
@@ -386,10 +401,12 @@ function NamedPeriodField({
 
 /**
  * The period arm: one cycle, or a monthly period recurrence inside the period.
- * The owner's drawing puts the period select and the arm's own field on one row
- * (the select stretching, the arm's field beside it) and the frequency directly
- * beneath it, inline — label, an info glyph with the explanation, then the two
- * radios, which carry only their own names.
+ * The order is the owner's: two columns. The named period sits on the left with
+ * the frequency directly beneath it (label and info glyph above the two radios,
+ * which carry only their own names); the field the frequency unlocks - the cycle
+ * month on one cycle, the day toggles on monthly - is the right column, its top
+ * level with the period select's. The edit route has no period control, so its
+ * frequency (or the stored arm's text) and that field stack in one column.
  */
 function PeriodControls({
   value,
@@ -408,7 +425,10 @@ function PeriodControls({
   readonly dates: 'week' | 'date' | null;
   /** The shared period select, or null on the edit route, where the period is fixed. */
   readonly namedPeriod: ReactNode;
-  /** The edit route's stored period rule: the frequency cannot change (FR-42h). */
+  /**
+   * The edit route's stored arm: it does not offer the arm selector, naming the
+   * stored arm in its place, and its `days` stay editable (FR-42h).
+   */
   readonly frequencyLocked: boolean;
   readonly errors: EventFormErrors;
   readonly readOnly: boolean;
@@ -416,98 +436,124 @@ function PeriodControls({
   const styles = useStyles();
   const frequency = frequencyLocked ? 'monthly' : value.periodFrequency;
 
+  function togglePeriodDay(day: PeriodDay): void {
+    const next = value.periodDays.includes(day)
+      ? value.periodDays.filter((chosen) => chosen !== day)
+      : [...value.periodDays, day];
+    onChange({ periodDays: orderPeriodDays(next) });
+  }
+
+  // The frequency field: label and info glyph on one line, the two radios (or
+  // the edit route's stored-arm text) beneath it.
+  const frequencyField = (
+    <div className={styles.frequencyField}>
+      <span className={styles.labelWithInfo}>
+        <Label id="event-period-frequency" size="small">
+          Frequency
+        </Label>
+        {/*
+          The info glyph is the field's only explanation: it carries the sentence
+          on both frequencies, so the radios never repeat it as sub-labels.
+        */}
+        <InfoTooltip name={FREQUENCY_INFO_LABEL} explanation={FREQUENCY_EXPLANATION} />
+      </span>
+
+      {frequencyLocked ? (
+        <Text size={200}>Monthly — dates generated from the period each cycle</Text>
+      ) : (
+        <RadioGroup
+          aria-labelledby="event-period-frequency"
+          layout="horizontal"
+          value={value.periodFrequency}
+          disabled={readOnly}
+          onChange={(_, data) => onChange({ periodFrequency: data.value as PeriodFrequency })}
+        >
+          <Radio value="one-cycle" label="One cycle" />
+          <Radio value="monthly" label="Monthly" />
+        </RadioGroup>
+      )}
+    </div>
+  );
+
+  // The arm's own field, the row's second column: the cycle month on one cycle,
+  // the day toggles on monthly, and the single-date hint where there is no day.
+  const armField =
+    frequency === 'one-cycle' ? (
+      <Field
+        label="Cycle month"
+        required
+        hint="The month the period resolves in; it defaults to the next cycle, never a past one."
+        validationState={errors.cycleMonth ? 'error' : 'none'}
+        validationMessage={errors.cycleMonth}
+      >
+        <Input
+          type="month"
+          value={value.cycleMonth}
+          readOnly={readOnly}
+          onChange={(_, data) => onChange({ cycleMonth: data.value })}
+        />
+      </Field>
+    ) : dates === 'date' ? (
+      // A single-date period resolves to one date, so there is no day inside it
+      // to choose: the control is absent, not disabled (FR-42f).
+      <Text size={200} className={styles.hint}>
+        {period?.name ?? 'This period'} resolves to a single date, so there is no day inside it to
+        choose.
+      </Text>
+    ) : (
+      <Field
+        label={
+          <span className={styles.labelWithInfo}>
+            <span id="event-period-days-label">Days inside the period (optional)</span>
+            <InfoTooltip name={PERIOD_DAY_INFO_LABEL} explanation={PERIOD_DAY_EXPLANATION} />
+          </span>
+        }
+        validationState={errors.periodDays ? 'error' : 'none'}
+        validationMessage={errors.periodDays}
+      >
+        {/*
+          One group of seven Fluent toggles over the period's own labels (§16),
+          the same idiom as the weekly rule's `Repeat on` row: the empty
+          selection is the whole period, never a validation error.
+        */}
+        <div className={styles.days} role="group" aria-labelledby="event-period-days-label">
+          {PERIOD_DAYS.map((day) => (
+            <ToggleButton
+              key={day}
+              size="small"
+              aria-label={PERIOD_DAY_LABELS[day]}
+              title={PERIOD_DAY_LABELS[day]}
+              checked={value.periodDays.includes(day)}
+              disabled={readOnly}
+              onClick={() => togglePeriodDay(day)}
+            >
+              {day}
+            </ToggleButton>
+          ))}
+        </div>
+      </Field>
+    );
+
   return (
     <div className={styles.stack}>
-      <div className={namedPeriod ? styles.periodRow : styles.grid}>
-        {namedPeriod}
-
-        {frequency === 'one-cycle' ? (
-          <Field
-            label="Cycle month"
-            required
-            hint="The month the period resolves in; it defaults to the next cycle, never a past one."
-            validationState={errors.cycleMonth ? 'error' : 'none'}
-            validationMessage={errors.cycleMonth}
-          >
-            <Input
-              type="month"
-              value={value.cycleMonth}
-              readOnly={readOnly}
-              onChange={(_, data) => onChange({ cycleMonth: data.value })}
-            />
-          </Field>
-        ) : dates === 'date' ? (
-          // A single-date period resolves to one date, so there is no day inside
-          // it to choose: the control is absent, not disabled (FR-42f).
-          <Text size={200} className={styles.hint}>
-            {period?.name ?? 'This period'} resolves to a single date, so there is no day inside it
-            to choose.
-          </Text>
-        ) : (
-          <Field
-            label={
-              <span className={styles.labelWithInfo}>
-                Days inside the period (optional)
-                <InfoTooltip name={PERIOD_DAY_INFO_LABEL} explanation={PERIOD_DAY_EXPLANATION} />
-              </span>
-            }
-            validationState={errors.periodDays ? 'error' : 'none'}
-            validationMessage={errors.periodDays}
-          >
-            {/*
-              One Fluent multiselect over the period's own seven labels (§16):
-              the empty selection is the whole period, never a validation error.
-            */}
-            <Dropdown
-              aria-label="Days inside the period"
-              multiselect
-              placeholder="Whole period"
-              value={value.periodDays.map((day) => PERIOD_DAY_LABELS[day]).join(', ')}
-              selectedOptions={[...value.periodDays]}
-              disabled={readOnly}
-              onOptionSelect={(_, data) =>
-                onChange({
-                  periodDays: orderPeriodDays(data.selectedOptions.filter(isPeriodDay)),
-                })
-              }
-            >
-              {PERIOD_DAYS.map((day) => (
-                <Option key={day} value={day} text={PERIOD_DAY_LABELS[day]}>
-                  {PERIOD_DAY_LABELS[day]}
-                </Option>
-              ))}
-            </Dropdown>
-          </Field>
-        )}
-      </div>
-
-      <div className={styles.frequencyRow}>
-        <span className={styles.labelWithInfo}>
-          <Label id="event-period-frequency" size="small">
-            Frequency
-          </Label>
-          {/*
-            The info glyph is the row's only explanation: it carries the sentence
-            on both frequencies, so the radios never repeat it as sub-labels.
-          */}
-          <InfoTooltip name={FREQUENCY_INFO_LABEL} explanation={FREQUENCY_EXPLANATION} />
-        </span>
-
-        {frequencyLocked ? (
-          <Text size={200}>Monthly — dates generated from the period each cycle</Text>
-        ) : (
-          <RadioGroup
-            aria-labelledby="event-period-frequency"
-            layout="horizontal"
-            value={value.periodFrequency}
-            disabled={readOnly}
-            onChange={(_, data) => onChange({ periodFrequency: data.value as PeriodFrequency })}
-          >
-            <Radio value="one-cycle" label="One cycle" />
-            <Radio value="monthly" label="Monthly" />
-          </RadioGroup>
-        )}
-      </div>
+      {namedPeriod ? (
+        // The create form: the period and the frequency share the left column,
+        // the arm's own field is the right one.
+        <div className={styles.periodLayout}>
+          <div className={styles.periodColumn}>
+            {namedPeriod}
+            {frequencyField}
+          </div>
+          {armField}
+        </div>
+      ) : (
+        // The edit route: no period control, so the frequency and the arm's
+        // field stack in one column.
+        <div className={styles.stack}>
+          {frequencyField}
+          {armField}
+        </div>
+      )}
 
       {period ? (
         <Text size={200} className={styles.definition}>

@@ -16,6 +16,8 @@ import {
   type EventPreview,
   type EventScheduleWriteResult,
 } from '../api/events';
+import { ScheduleBuilder } from '../components/ScheduleBuilder';
+import { createEmptySchedule } from '../format/event-form';
 import { DATE_TIME_STORAGE_KEY, DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
@@ -834,8 +836,27 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     const tooltip = await screen.findByRole('tooltip');
     await waitFor(() => expect(tooltip).toBeVisible());
     expect(tooltip).toHaveTextContent(/One cycle resolves the period once, for a single month\./);
-    // The period row holds the one period select and the arm's own field beside it.
+    // The row is two columns: the one period select with the frequency directly
+    // beneath it in the first, the cycle month in the same row's second. One
+    // cycle offers no day control at all.
     expect(screen.getAllByRole('combobox', { name: 'Named period' })).toHaveLength(1);
+    const frequencyField = screen.getByRole('radiogroup', { name: 'Frequency' }).parentElement;
+    const firstColumn = frequencyField?.parentElement ?? null;
+    const row = firstColumn?.parentElement ?? null;
+    expect(firstColumn).not.toBeNull();
+    expect(row).not.toBeNull();
+    // The frequency is stacked under the period, never beside it.
+    const periodCell = firstColumn?.firstElementChild as HTMLElement | null;
+    const frequencyCell = firstColumn?.lastElementChild as HTMLElement | null;
+    expect(periodCell).not.toBeNull();
+    expect(frequencyCell).not.toBeNull();
+    expect(periodCell).toContainElement(screen.getByRole('combobox', { name: 'Named period' }));
+    expect(frequencyCell).toContainElement(screen.getByRole('radiogroup', { name: 'Frequency' }));
+    // The arm's own field is the row's second column.
+    const armColumn = row?.lastElementChild as HTMLElement | null;
+    expect(armColumn).not.toBeNull();
+    expect(armColumn).toContainElement(screen.getByLabelText(/^Cycle month/));
+    expect(screen.queryByRole('group', { name: /Days inside the period/ })).toBeNull();
     // The cycle defaults to the start date's month when it is still ahead.
     expect(screen.getByLabelText(/^Cycle month/)).toHaveValue('2027-03');
 
@@ -885,9 +906,10 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     await setStartDate('2027-03-04');
     await choosePeriod('Communion Week');
     await user.click(screen.getByRole('radio', { name: 'Monthly' }));
-    // Monthly swaps the arm's own field: the cycle month leaves, the day arrives.
+    // Monthly swaps the arm's own field: the cycle month leaves, the day group
+    // arrives in the row's second column, beside the period and the frequency.
     expect(screen.queryByLabelText(/^Cycle month/)).toBeNull();
-    // The day's copy rides its own info glyph: no hint line under the select,
+    // The day's copy rides its own info glyph: no hint line under the control,
     // and the sentence appears when its trigger is hovered.
     expect(screen.queryByText(/Leave blank for the whole period/)).not.toBeVisible();
     await user.hover(screen.getByLabelText('What the days inside the period mean'));
@@ -896,10 +918,23 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     expect(dayTooltip).toHaveTextContent(
       'Leave blank for the whole period; pick one or more weekdays for those dates each cycle.',
     );
-    await user.click(screen.getByRole('combobox', { name: 'Days inside the period' }));
-    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Sunday' }));
-    // A multiselect keeps its menu open; close it before reaching Save.
-    await user.keyboard('{Escape}');
+    const dayGroup = screen.getByRole('group', { name: /Days inside the period/ });
+    const frequency = screen.getByRole('radiogroup', { name: 'Frequency' });
+    const firstColumn = frequency.parentElement?.parentElement ?? null;
+    const row = firstColumn?.parentElement ?? null;
+    expect(firstColumn).not.toBeNull();
+    expect(firstColumn).toContainElement(frequency);
+    expect(row).not.toBeNull();
+    // The day group is the same row's second column, never the first.
+    const armColumn = row?.lastElementChild as HTMLElement | null;
+    expect(armColumn).not.toBeNull();
+    expect(armColumn).toContainElement(dayGroup);
+    expect(armColumn).not.toContainElement(frequency);
+    await user.click(within(dayGroup).getByRole('button', { name: 'Sunday' }));
+    expect(within(dayGroup).getByRole('button', { name: 'Sunday' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
     await screen.findByRole('heading', { level: 1, name: 'Created event detail' });
@@ -913,7 +948,7 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     });
   });
 
-  it('offers one multiselect of the seven period days, whose empty selection is whole period', async () => {
+  it('offers one group of seven period toggles, whose empty selection is whole period', async () => {
     const user = userEvent.setup();
     renderCreate();
     await waitForDefaultAudience();
@@ -924,13 +959,21 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     await choosePeriod('Communion Week');
     await user.click(screen.getByRole('radio', { name: 'Monthly' }));
 
-    const control = screen.getByRole('combobox', { name: 'Days inside the period' });
-    expect(control).toHaveTextContent('Whole period');
-    await user.click(control);
-    // One Fluent multiselect, not seven toggles: the period's own labels in
-    // `MON`-`SUN` order (FR-42f). A multiselect lists its options as checkable
-    // menu items rather than single-select options.
-    for (const label of [
+    // One group of seven Fluent toggles, not a multiselect: the period's own
+    // labels in `MON`-`SUN` order, each button's text the code and its accessible
+    // name the full day (FR-42f).
+    const group = screen.getByRole('group', { name: /Days inside the period/ });
+    const toggles = within(group).getAllByRole('button');
+    expect(toggles.map((toggle) => toggle.textContent)).toEqual([
+      'MON',
+      'TUE',
+      'WED',
+      'THU',
+      'FRI',
+      'SAT',
+      'SUN',
+    ]);
+    expect(toggles.map((toggle) => toggle.getAttribute('aria-label'))).toEqual([
       'Monday',
       'Tuesday',
       'Wednesday',
@@ -938,13 +981,12 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
       'Friday',
       'Saturday',
       'Sunday',
-    ]) {
-      expect(await screen.findByRole('menuitemcheckbox', { name: label })).toBeVisible();
-    }
+    ]);
     // Closing without a choice keeps the whole period, and the create sends no
     // `days` key at all.
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('menuitemcheckbox', { name: 'Monday' })).toBeNull();
+    for (const toggle of toggles) {
+      expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    }
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
     await screen.findByRole('heading', { level: 1, name: 'Created event detail' });
@@ -956,6 +998,45 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
       effectiveFrom: '2027-03-04',
     });
     expect(period).not.toHaveProperty('days');
+  });
+
+  it('stores four chosen days in canonical order however they are clicked', async () => {
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Communion choir');
+    await user.click(screen.getByRole('switch', { name: 'Repeats' }));
+    await setStartDate('2027-03-04');
+    await choosePeriod('Communion Week');
+    await user.click(screen.getByRole('radio', { name: 'Monthly' }));
+
+    // Four days is the case the multiselect could not show; all four stay
+    // pressed, and the stored set is the period's canonical `MON`-`SUN` order.
+    const group = screen.getByRole('group', { name: /Days inside the period/ });
+    for (const day of ['Friday', 'Tuesday', 'Thursday', 'Monday']) {
+      await user.click(within(group).getByRole('button', { name: day }));
+    }
+    for (const day of ['Monday', 'Tuesday', 'Thursday', 'Friday']) {
+      expect(within(group).getByRole('button', { name: day })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    }
+    expect(within(group).getByRole('button', { name: 'Wednesday' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await screen.findByRole('heading', { level: 1, name: 'Created event detail' });
+
+    expect(lastCreatePayload().period).toEqual({
+      id: 'communion-week',
+      frequency: 'monthly',
+      days: ['MON', 'TUE', 'THU', 'FRI'],
+      effectiveFrom: '2027-03-04',
+    });
   });
 
   it('hides the day control for a single-date period and submits it with no day', async () => {
@@ -970,9 +1051,9 @@ describe('EventFormPage create - the named period (FR-42f, AC-18)', () => {
     await user.click(screen.getByRole('radio', { name: 'Monthly' }));
 
     // `dates: "date"` means one date, so there is no day control to offer, and
-    // the one-line hint takes the field's place in the row.
+    // the one-line hint takes the arm column's place in the row.
     expect(screen.queryByLabelText(/^Cycle month/)).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Days inside the period' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /Days inside the period/ })).toBeNull();
     expect(screen.getByText(/resolves to a single date/)).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
@@ -1285,15 +1366,20 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     // A single-day period renders exactly as it always has - the line the
     // owner-signed `16-event-edit-cycle` draws must not move.
     expect(screen.getByText('Communion Week · Sundays · monthly.')).toBeVisible();
-    const days = screen.getByRole('combobox', { name: 'Days inside the period' });
-    expect(days).toHaveTextContent('Sunday');
+    const days = screen.getByRole('group', { name: /Days inside the period/ });
+    expect(within(days).getByRole('button', { name: 'Sunday' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(days).getByRole('button', { name: 'Monday' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
 
-    // The multiselect adds a day; removing Sunday leaves Monday alone, so the
+    // The toggle row adds a day; removing Sunday leaves Monday alone, so the
     // write carries the new set rather than a union of old and new.
-    await user.click(days);
-    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Monday' }));
-    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Sunday' }));
-    await user.keyboard('{Escape}');
+    await user.click(within(days).getByRole('button', { name: 'Monday' }));
+    await user.click(within(days).getByRole('button', { name: 'Sunday' }));
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(
@@ -1519,5 +1605,50 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     await user.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(await screen.findByText('Each date must be unique.')).toBeVisible();
     expect(createMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The builder's inert state (FR-42h, AC-19): a read-only monthly period renders
+ * the same seven toggles, disabled, with the stored set still pressed. The page
+ * does not mount the builder when the schedule is locked, so the state is
+ * exercised on the component.
+ */
+describe('ScheduleBuilder - the read-only period arm', () => {
+  it('disables every period toggle but still shows the stored set', () => {
+    renderWithProviders(
+      <ThemeProvider>
+        <ScheduleBuilder
+          value={{
+            ...createEmptySchedule('2027-03-04'),
+            mode: 'period',
+            periodId: 'communion-week',
+            periodDates: 'week',
+            periodFrequency: 'monthly',
+            periodDays: ['TUE', 'THU'],
+          }}
+          onChange={() => undefined}
+          effectiveFrom="2027-03-04"
+          endsOn=""
+          onEndsOnChange={() => undefined}
+          errors={{}}
+          periods={PERIODS}
+          readOnly
+        />
+      </ThemeProvider>,
+    );
+
+    const days = screen.getByRole('group', { name: /Days inside the period/ });
+    for (const toggle of within(days).getAllByRole('button')) {
+      expect(toggle).toBeDisabled();
+    }
+    expect(within(days).getByRole('button', { name: 'Tuesday' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(days).getByRole('button', { name: 'Monday' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
   });
 });
