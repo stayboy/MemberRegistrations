@@ -9,7 +9,7 @@ rejects drops to `target` and is re-cut.
 The one-line note beside each set says what moved it out of `target`; the round doc named in the
 per-set line carries the full reason.
 
-**40 states** across 4 sets.
+**38 states** across 4 sets.
 
 What moved each set, in one line:
 
@@ -66,7 +66,7 @@ owner's - a refresh voids a signature through `target`, and only the owner resto
 | `v2-settings/02-date-time-sidebar` | `e2d7cb056baaf8ca…` |
 | `v2-settings/02b-display-menu`     | `071da92a6e430a93…` |
 
-### v2-events (15)
+### v2-events (13)
 
 | State                                        | sha256              |
 | -------------------------------------------- | ------------------- |
@@ -86,4 +86,4 @@ owner's - a refresh voids a signature through `target`, and only the owner resto
 | `v2-events/21-event-create-period-recurring` | `6119d1210ffcfff5…` |
 | `v2-events/22-event-detail-period`           | `fcfef9db451a7fb9…` |
 
-Re-cut by `events-mock-refresh-r2`: the set catching up with the build - the retired `Actions` menu and offerings panel, the eight form residues, one field order across the create family, and the linked period with its provenance line. `16-event-edit-cycle` is deliberately absent: it rests at `target`.
+Thirteen as of 2026-11-30: `10-event-create-period` and `21-event-create-period-recurring` were owner-signed in round `event-form-days-toggle`, and `01-events-list` was re-cut and auto-signed in round `period-date-complete`. Re-cut by `events-mock-refresh-r2`: the set catching up with the build - the retired `Actions` menu and offerings panel, the eight form residues, one field order across the create family, and the linked period with its provenance line. `16-event-edit-cycle` is deliberately absent: it rests at `target`.

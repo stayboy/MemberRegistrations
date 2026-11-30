@@ -94,6 +94,8 @@ gate-run 2026-11-30T21:13:10.925Z profile=fast steps=4/4 lines=4 bytes=719
 ## Review
 
 Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window.
+Verdict: `consistent` on the four spec passes, `accepted` on the catalogue at `22945c9a` (the `01` re-cut),
+`accepted` on the `24` claims at `9bd23c4c`, `accepted` on the `22` pairing at `41ba182f`.
 
 ## Mock sign-off
 
@@ -107,5 +109,12 @@ Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0.
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                      | Met                          | Evidence                                                                                                     | Verdict                                        |
+| ---------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| 1. The period row carries `Period` and the count names three kinds; tests and a signed drawing | yes                          | `EventsListPage.tsx` (badge, footer, period line); DOM 279; `01` v14 `0315c99f`, auto-signed for the sitting | ACCEPTED (record; the owner sits at the close) |
+| 2. The guard asserts the signed block; fixtures updated; meta passes                           | yes                          | `scripts/round/mock-claims.mjs`; 77 then 213 meta                                                            | ACCEPTED                                       |
+| 3. `24` carries a PRESENT and an ABSENT control                                                | yes                          | `EVP-PREVIEW-FOUR`, `EVP-NO-INLINE-TABLE-FOUR`, AC-63a                                                       | ACCEPTED                                       |
+| 4. Period captures at their drawings’ frames; every moved baseline read                        | yes                          | 1176 / 1242 / 1259; `ui:capture` 37                                                                          | ACCEPTED                                       |
+| 5. The seam names its capture per period state                                                 | yes                          | `22` paired with `event-detail-period.png`; `10`/`21`/`24` paired                                            | ACCEPTED                                       |
+| 6. `16`, `22`, `20` owner-signed or each records why it is `target`                            | yes, as the criterion allows | `16` and `20` are `target` with their rows and the sitting named; `22` is auto-signed for the second look    | ACCEPTED                                       |
+| 7. The gates pass; the spec sentence reviewed before the worker built                          | yes                          | `verify:fast` 4/4; unit 573; DOM 279; e2e 93; meta 213; `0813` on the spec and the catalogue                 | ACCEPTED                                       |
