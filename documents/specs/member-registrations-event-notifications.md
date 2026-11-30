@@ -1,13 +1,20 @@
 # Spec — event notifications, publication and member alert preferences
 
-**Status:** **APPROVED by the owner on 2026-11-25.** Five grill rounds (37 questions) are answered and written into
-this text; the answers are summarised under **Decided**. Approval authorises the build only after the reviewer seat
-has passed this text (AGENTS.md §2), and it does not authorise a commit (AGENTS.md §9). The round record is
-`documents/rounds/event-notifications-spec.md`.
+**Status:** **APPROVED.** Approved by the owner on 2026-11-25; amended 2026-11-29 and 2026-11-30 and **approved again on
+2026-11-30**, so the text below is the approved amendment. Any further behavioural change to it needs re-approval
+(AGENTS.md §2), and this approval authorises no commit (AGENTS.md §9). The five grill rounds of the first approval
+(37 questions) are written into this text. Five further rounds - the template library, the four channel records, scoped
+slot patterns, per-channel format and schedules, and the page's navigation - were written in as one text on 2026-11-29,
+and a sixth round on 2026-11-30 settled the findings they left open; the record is
+`documents/rounds/event-notifications-templates-amendment.md`. The amendment is **behavioural**: N-7's closed node set
+changes, the plan-scoped body table is retired, and a new wire contract is declared, which is why it was put to the
+owner again before any build. The reviewer seat's independent pass is **waived for this round by the owner on
+2026-11-30** because no compliant reviewer was reachable, and is carried to the first build PR; that is a waiver, never
+a review.
 
 **Author:** Solomon Owoo (synthesised by the agent with the `to-spec` template, into this repository's spec format)
 
-**Date:** 2026-11-25
+**Date:** 2026-11-25, amended 2026-11-29 and 2026-11-30
 
 **Related:** `member-registrations-events-offerings.md` (events, occurrences, offerings),
 `member-registrations-event-audience.md` (the audience predicate and visibility rule),
@@ -48,17 +55,31 @@ That costs five things:
 
 ## Solution
 
-Make the **inbox** the system of record, and treat every channel as a delivery of an inbox message.
+Make the **inbox** the system of record, and treat every channel as a delivery for a recipient of an instance,
+whose inbox row is that record whenever one is written (FR-7).
 
+- A **template library** holds one-channel records: a plan's content is four templates, one per channel - email's
+  subject and rich body, WhatsApp's approved names per slot kind, and the plain SMS and USSD texts. A template is
+  **content only** - no audience, no schedule, no publish verb - and a plan pins `(template_id, template_revision)`,
+  so a sent message can never change underneath.
 - An officer authors a **notification plan** on the event: a small set of **slots** (`announce`, `reminder`,
-  `starts`, `last`, `change`), a template per channel, and an optional **flier**.
+  `starts`, `last`) resolved from a **slot pattern** or entered on the plan, a **pinned template per channel**, and
+  an optional **flier**.
+- **Slot patterns** are named, scoped, revisioned shapes shared across events. A plan resolves one into its own
+  draft slots and keeps the provenance; a later pattern revision never moves an existing plan, and an explicit
+  re-take is the only way to follow it.
+- **Scope filters and pre-selects.** A template or pattern names the periods and events it is for, and the ones it
+  is not, so the right texts are offered first. It is never permission, never the audience and never the send
+  window.
 - **Publishing** the plan is the only send trigger. Activating an event never sends. A plan is published as a
-  **revision**, so a later edit cannot rewrite a message that was already sent.
+  **revision**, pinning its template revisions, its pattern revision and the content-bearing defaults, so a later
+  edit cannot rewrite a message that was already sent.
 - **pg-boss** carries the queued work: one job per slot instance (fan-out) and one job per delivery. The vendor is
   behind a small port so the queue can move to a Vercel-native trigger later without touching the domain.
 - A due slot becomes one **inbox message per targeted member**, then one **delivery per channel the member permits**.
-  The inbox message is always written; a mute, a channel block or a cadence filter changes the deliveries, never the
-  inbox.
+  A mute, a channel block or a cadence filter changes the deliveries, never the inbox. The inbox row is written for
+  every recipient with a contact, with **two stated exceptions**: a member reachable only through a guardian (N-4), and
+  a plan with no `ussd` pin, where the delivery is `skipped/no_template` (FR-7, FR-9).
 - **Preferences expire.** A mute and a channel block both carry a duration — 30 days, 90 days or a year — so a member
   who silences SMS while roaming is not silenced for ever.
 - The member reads the inbox in **USSD**, manages cadence and mutes there, asks the office to block a channel, and
@@ -68,13 +89,35 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
 
 ## Vocabulary
 
-- **Notification plan** — the officer's authored schedule and content for one event. It is not the event's status.
-- **Slot** — a rule in the plan: `announce`, `reminder`, `starts`, `last` or `change`, with an anchor and an offset.
+- **Notification plan** — the officer's sending for one event: its slots, the audience resolved at publish, its
+  publication and revisions, the change notice, instances, `notification_messages`, deliveries, counts, retry and
+  replay. It is not the event's status, and it is not the content: it **borrows** template revisions and pins them.
+- **Template** — one channel's media and text, held in the **library**. It has **no relationship to sending**: no
+  audience, no schedule and no publish verb. A plan uses four, one per channel, and each is an independent record; the
+  channel is the discriminator and there is no parent.
+- **Template revision** — an immutable version of a template. An edit writes `revision + 1`, nothing is deleted, and
+  a plan pins `(template_id, template_revision)` so a sent message cannot change underneath.
+- **Slot pattern** — a named, scoped, revisioned set of slots (kind, anchor, offset, order) with **no channel
+  content**. A plan resolves one into its own draft slots on save and records the provenance; the pattern revision
+  is pinned at publish.
+- **Pin** — the `(template_id, template_revision)` a plan revision carries for one channel. One pin per channel; a
+  fifth channel would be data, not a migration.
+- **Scope** — a definition revision's **include** and **exclude** targets (`period_id`, `event_id`). No include rows
+  means **global**. Scope filters and pre-selects; it never refuses.
+- **Discontinue** — a template's or pattern's **exclusion target**: "everywhere except the Carol Service". It is
+  distinct from archive, which retires the record.
+- **Archive** — retirement. An archived definition is hidden from new picks, still renders on every plan that pins
+  it, and answers `422 template_archived` when a new publish names it.
+- **Slot** — a rule in the plan: `announce`, `reminder`, `starts` or `last`, with an anchor and an offset. It is
+  resolved from a slot pattern or entered on the plan, and kept as the plan's own row.
 - **Slot instance** — a slot resolved to one date and time (one per occurrence for occurrence-anchored slots). The
   unit the fan-out job turns into inbox messages.
-- **Inbox message** — the member-facing record of one slot instance. It is written for every targeted member, before
-  any delivery, and is what USSD and a future app read.
-- **Delivery** — one channel attempt for one inbox message. A skipped delivery is a recorded outcome, not an absence.
+- **Inbox message** — the member-facing record of one slot instance. It is written for every targeted member with a
+  contact, before any delivery, and is what USSD and a future app read. It is **not** written for a member reachable
+  only through a guardian (N-4) or when the plan carries no `ussd` pin (FR-7).
+- **Delivery** — one channel attempt for one recipient on one instance. It normally follows an inbox message, but
+  exists without one for a guardian-routed recipient and for a channel with no pinned template (`no_template`). A
+  skipped delivery is a recorded outcome, not an absence.
 - **Mute** — a member's instruction to stop **deliveries** for one event or one named period, **for a stated
   duration**. The inbox message still exists.
 - **Channel block** — an officer-recorded switch that stops one channel's deliveries for a member, **for a stated
@@ -82,6 +125,11 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
 - **Cadence** — `all`, `essential` or `minimal`.
 - **Alert settings** — the member's cadence and mutes. Deliberately **not** called a "subscription": in this register
   `subscription` is a welfare product (USSD spec, "Subscriptions and claims").
+- **Standard pattern** — the slot pattern a new plan pre-selects from, held by **pointer**
+  (`notification_defaults.standard_slot_pattern_id`), never by its name, so renaming it detaches nothing. It cannot be
+  archived while the pointer holds it.
+- **Church defaults** — the standard slot pattern **pointer**, church name, signature, reply-to, SMS threshold, digest
+  recipient, the WhatsApp allowlist and the send mode, hours and zone. They are **policy and chrome, not content**.
 - **Flier store** — the `FlierStore` port; the `s3` adapter (MinIO, R2, any S3) or the `db` adapter (`bytea`).
 
 ## User Stories
@@ -119,7 +167,7 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
     failure without opening the page.
 17. As an events officer, I want the event detail to say "Not announced" when an active event has no published plan,
     so that activation is not mistaken for publication.
-18. As a church administrator, I want to set the standard slot template, signature, SMS confirmation threshold,
+18. As a church administrator, I want to set the standard slot pattern, signature, SMS confirmation threshold,
     digest recipient and WhatsApp template names, so that every officer starts from the same shape.
 19. As a church administrator, I want a cross-event delivery log, so that I can answer "did the notices go out?"
     without opening every event.
@@ -173,6 +221,20 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
     deployment run the same code.
 46. As a reviewer, I want a member purge to erase alert settings, mutes, blocks and inbox messages, so that PII
     erasure stays complete.
+47. As an events officer, I want to write a template once and reuse it for every event it fits, so that the
+    Convention's wording is not retyped for each service.
+48. As an events officer, I want to see which events a shared template is used by, so that I can change it without
+    guessing who depends on it.
+49. As an events officer, I want a standard shape for slots I can reuse across a season, so that every Communion Week
+    event starts from the same run-up.
+50. As an events officer, I want to be told when a pattern or template has moved on, so that I can choose to take the
+    new revision rather than discover the difference after publishing.
+51. As an events officer, I want to exclude one event from a shared template without editing the template, so that
+    "everywhere except the Carol Service" is one decision.
+52. As a reviewer, I want an archived template to refuse a new publish, so that retirement cannot be undone by
+    accident.
+53. As a reviewer, I want one validation rule at save, preview and render, so that a body cannot be accepted by one
+    surface and refused by another.
 
 ## Implementation Decisions
 
@@ -184,6 +246,9 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
   (`draft | published | superseded | cancelled`) with its publish and cancel stamps. An event has at most one plan, so
   a second announcement is a slot or a new revision. Publishing revision N+1 supersedes N in the same transaction, so
   exactly one revision is published at a time while an existing instance keeps the revision it pinned.
+- **The plan owns the sending and borrows the content.** Its revision carries its own slots and pins one template
+  revision per channel (N-3, N-12); it never copies a template's text into itself, so a later template edit cannot
+  change a published revision or a sent message.
 - **Activation stays the existing transition**: `PATCH /v1/events/{id}` with `status: "active"`, which UI AC-56 already
   defines. The lock below begins at that write and does not change it; `return-to-draft` is the one new verb.
 - Publishing requires an `active` event. A `draft` or `archived` event's plan may be authored, previewed and
@@ -209,7 +274,7 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
   officer cancels the plan first and nothing can be scheduled from an event being edited. `Save and activate`
   republishes, and the next notification publish is a new revision.
 
-### N-2. Slots and resolution
+### N-2. Slots, patterns and resolution
 
 | Kind       | Allowed anchors                                | Default offset | Repeats per occurrence?                  | Cadence tier |
 | ---------- | ---------------------------------------------- | -------------- | ---------------------------------------- | ------------ |
@@ -218,38 +283,67 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
 | `starts`   | `occurrence_start`                             | `0`            | yes                                      | essential    |
 | `last`     | `occurrence_end`, `event_end`                  | `-1440`        | yes, when anchored to `occurrence_end`   | essential    |
 
-- `offsetMinutes` is an integer in `[-10080, 10080]` (one week either way). Time is computed in `events.timezone`
-  (the only override for "today", events FR-12) and stored as `timestamptz`; the queue is UTC.
+- `offsetMinutes` is an integer in `[-20160, 20160]` (a fortnight either way), and a plan may carry at most **20
+  slots**, so N-6's "daily run-up for a fortnight" is expressible. The two numbers must agree: N-6 may not promise a
+  run-up the offset range or the slot cap cannot hold.
+- A plan's slots are its **own rows**. Saving a draft that names a slot pattern **resolves** the pattern's slots into
+  those rows and records the provenance (`slot_pattern_id`, `slot_pattern_revision`); the plan keeps rendering,
+  editing and reordering its own rows from then on. A slot entered by hand carries no provenance.
+- **One resolver, two moments.** The same resolver turns a pattern into draft slots on save and a slot into instances
+  at publish; it is the only place an instant is computed, so a preview and a fan-out cannot disagree.
+- **Resolve, pin, never propagate.** A pattern revision does **not** move an existing plan, drafts included. The plan
+  shows "from Communion Week pattern, revision 4" with a `differs` chip when its slots no longer match that revision,
+  and offers an explicit **"Use the Communion Week pattern (r5)"** action when the pattern's latest revision is newer;
+  taking it re-resolves the draft and records r5. The pattern's screen lists the plans that pin it and at which
+  revision. **The pattern revision is pinned at publish** on the plan revision, so a plan spanning a later pattern
+  change keeps the shape it was published with.
 - A slot resolves to **one instance per occurrence** when its anchor is `occurrence_*`, and to one instance otherwise.
   Repetition is derived from the anchor and nothing else: there is no repeat flag to store, so a `reminder` anchored to
   `occurrence_start` repeats and one anchored to `event_start` does not. A cancelled occurrence produces no instance.
+- Time is computed in `events.timezone` (the only override for "today", events FR-12) and stored as `timestamptz`; the
+  queue is UTC.
 - A slot that resolves into the past **at publish** is refused with `422 slot_in_past`, naming the slot. The
-  exception is `announce` and `change` at offset 0, which are "now" by construction.
+  exception is `announce` at offset 0 and a change notice, which are "now" by construction.
   A **change notice** is one-off and publish-anchored. It is a `notification_change_notices` row, **not a slot**: it exists so an officer can tell everyone already notified that
   a service is cancelled, moved or postponed. Its body is officer-written; the event's fields cannot supply "what
   changed".
 - Two slots that resolve to the same instant for the same occurrence are `422 duplicate_slot_time`.
-- A plan may have at most **12 slots**.
 - The plan's horizon is the event's occurrences from the publish instant to the event's end, capped at **90 days**;
   the queue extends the horizon as time moves, through a daily `horizon` job: it calls the occurrence generation the
   events API uses (`POST /v1/events/generate`) **once for the whole register** - that call takes no event id and
   expands every active recurring event - then materialises instances for any occurrence that has none, per published
   plan. Without that job a weekly series would fall silent after 90 days, which is why it is part of the queue rather
-  than the publish.
+  than the publish. **An occurrence generated after publish materialises**: the plan says "every occurrence", so a
+  weekly series must not fall silent, and instances are capped at **366 per plan** with the horizon named on the plan
+  detail.
 
-### N-3. Revisions
+### N-3. Revisions and pins
 
 - A plan has a monotonically increasing `revision`. The first publish is revision 1.
 - A draft revision is editable in place. A published revision is **frozen**: any edit writes `revision + 1` with its
-  own slots and templates.
+  own slots and pins.
 - **The ETag a draft carries is a content token, not its revision number.** A draft edits in place, so two different
   drafts share one revision and a revision-shaped ETag cannot tell them apart; publish pins the content token it was
   asked to publish, which is what makes "publish what you previewed" true.
 - **Slots are revision-keyed** (`notification_plan_slots.revision`, unique `(plan_id, revision, sort_order)`), so a
-  new revision carries a complete slot set and an old one keeps its own. Templates already carry `revision`.
+  new revision carries a complete slot set and an old one keeps its own.
+- **Templates are pinned, never copied.** Each revision carries one pin per channel in `notification_plan_templates`
+  - `(plan_id, revision, channel, template_id, template_revision)`, primary key `(plan_id, revision, channel)`. The
+    pin names a library revision, so the plan's own rows never hold a second copy of the text. A template edit writes a
+    new library revision; the plan keeps the one it pinned until the officer re-pins it on a new plan revision.
+- **One pin per plan per channel.** A plan never switches revision by itself. A plan spanning a window boundary warns
+  "pins revision 3, which stops being current on 1 Dec" and needs a republish as a new plan revision; the pinned
+  revision keeps rendering until then.
+- **Publish freezes the content-bearing defaults** on the revision as a snapshot (`default_snapshot`: the church
+  name, the signature, the reply-to and the WhatsApp name map), because those are content the member's message
+  carries. Send mode, hours and thresholds stay **live**, because they are policy and apply to the queue, not to the
+  text.
 - Every slot instance pins the revision it was created from. An instance already created keeps its revision; future
   instances use the latest published revision.
 - No revision with a created instance is deleted, and no sent message is rewritten.
+- **Republish shows the instance diff** - added, moved, removed and unchanged - before the officer commits it, and a
+  revision that **moves a future instant** requires the typed confirmation, because it is a second message at a time
+  nobody was told about. The confirmation names the old and the new instant, as FR-46's does.
 - **A large SMS blast needs a typed confirmation in the UI.** When the SMS recipient count exceeds
   `notification_defaults.sms_confirm_threshold` (default 250), the publish request carries `confirmed: true`; the UI
   requires the officer to type the count before it sends one. The threshold is a UI guard, not a server-side cap,
@@ -297,7 +391,10 @@ Make the **inbox** the system of record, and treat every channel as a delivery o
   SMS after thirty days, or re-muting an event, revokes the previous row before inserting the new one. Nothing is
   updated in place and nothing is deleted (AGENTS §5), so the history reads as a sequence of periods.
 - **Skip precedence is fixed and tested**: `channel_blocked` → `event_muted` → `period_muted` → `cadence_filtered` →
-  `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried.
+  `no_template` → `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried.
+  `no_template` sits after cadence because a channel the cadence already filtered never needs a body, and before
+  `no_contact` because a recipient who has a contact but no pinned revision is a different fact from one with no
+  destination at all.
 - **Two failure codes, two fates.** `channel_unconfigured` is terminal on the first attempt (no provider is wired);
   `transport_unavailable` is retryable and backs off (a provider 5xx, a timeout, an unreachable flier store). Collapsing
   them into one code would either retry a missing provider for ever or drop a transient outage.
@@ -320,36 +417,72 @@ Three values, all evaluated **per occurrence**:
 - A standalone event with one occurrence collapses all three settings to "two or three messages", which is the point:
   the difference only matters for a plan that repeats.
 
-### N-7. Templates, the renderer and the WYSIWYG editor
+### N-7. Templates, the library, the formats and the editors
 
-- A published revision carries one template per channel that has recipients, and always the `ussd` inbox template
-  (`422 template_required` otherwise).
-- **Three of the four channels are plain, and the fourth is a template.** Email is the only rich surface (TipTap JSON
-  rendered to HTML); SMS and USSD are plain text; WhatsApp is an **approved template**, not free-form content and not
-  HTML. Saying "email and WhatsApp may be rich" was the draft's error and is withdrawn.
-- **Email** — HTML from the structured body in an inline-styled shell, a required subject, a plain-text alternative,
-  and the **flier attached** (inline `cid:` plus a downloadable attachment). The footer carries the church name, a
-  "Manage alerts in USSD" line and a reply-to.
-- **WhatsApp** — an approved template with an **image header**: `template_name` names it, and `parameter_map` maps each
-  closed variable to its ordered body slot (`{"firstName": 1, "eventName": 2, …}`), so the provider receives
-  `{{1}}…{{n}}` rather than prose. The flier is the header media, so the poster is **shown in the chat, never pasted as
-  a link** (owner, 2026-11-25). A plan with no flier uses the text-only variant of the same template.
-- **SMS** — plain text, GSM-7 or UCS-2 detected, segment count computed (160/153 or 70/67) and shown.
-- **USSD / inbox** — plain text rendered as a paginated screen sequence under the whole-screen budget, with the
-  adapter's own cap and `pageSize` applied (Nalo 120, `{2,3}`).
-- **Variables.** Closed and server-substituted: `{{firstName}}`, `{{fullName}}`, `{{eventName}}`, `{{eventDate}}`,
-  `{{startTime}}`, `{{endTime}}`, `{{venue}}`, `{{periodName}}`, `{{memberNo}}`, `{{churchName}}`. `{{flierUrl}}` is
-  available to email's plain-text alternative only: no channel body carries the flier as a link, because the image is
-  attached (email) or shown as the template header (WhatsApp), and SMS and USSD cannot show it. Unknown is
-  `422 unknown_variable`; a null field renders empty; `{{firstName}}` falls back to `{{fullName}}`, then "friend". Each
+- **A template is one channel's media and text, and nothing else.** It has no audience, no schedule and no publish
+  verb; those belong to a plan. A plan's content is **four templates, one per channel** (`email`, `whatsapp`, `sms`,
+  `ussd`). The library holds each as an **independent record** with its own name, scope and revisions, and any number
+  may exist per channel; there is no parent template and no grouping table, the channel is the discriminator, and a
+  fifth channel would be data rather than a migration. USSD is both a channel and the member's inbox body.
+- **A revision is immutable.** An edit writes `revision + 1`; nothing is deleted, and an archived record is hidden
+  from new picks while every plan that pins it still renders its pinned revision (AGENTS §5). A plan pins
+  `(template_id, template_revision)` (N-3), so a sent message can never change underneath the officer's text.
+- **Scope filters and pre-selects; it never refuses.** A revision's scope is a set of **include** targets
+  (`period_id` text, `event_id` uuid) and **exclude** targets; no include rows means **global**. A target keyed to a
+  `period_id` reaches every event carrying that period in any cycle, as a period mute does. Scope is not permission,
+  not the audience and not the send window. Two verbs carry the lifecycle and are **visibly named apart**:
+  **Discontinue** writes an exclusion ("everywhere except the Carol Service") and **Archive** retires the record.
+- **`effective_from` / `effective_to`** (both nullable) sit on a **template revision**, not on a pattern. A named
+  period is a scope target and is never a window; the range is the ad-hoc "1-26 December" case. The two compose: a
+  revision is **current** while today is inside its window, and scope decides which events and periods it is offered
+  for. Patterns get exclusions and **no windows** - a pattern is a shape, not a season.
+- **The formats.**
+  - **Email** — a `subject` and a TipTap body drawn from the closed node set, plus a stored plain-text alternative.
+    It renders in an inline-styled shell and carries the **flier attached** (inline `cid:` plus a downloadable
+    attachment); the footer carries the church name, a "Manage alerts in USSD" line and a reply-to.
+  - **WhatsApp** — the provider-approved template name **per slot kind**, with an ordered parameter map and an
+    optional image header; never free text and never HTML. A revision carries `kind → (name, ordered parameters)`,
+    seeded from `notification_defaults.whatsapp_templates`, which stays **the allowlist and the pre-fill**.
+    Validation refuses a name outside the allowlist, or a map that misses a variable. The flier is the header media,
+    so the poster is **shown in the chat, never pasted as a link** (owner, 2026-11-25); a plan with no flier uses the
+    text-only variant of the same template. The map's entries are the four slot kinds; a change notice is not a slot
+    and carries its own authored bodies, whose WhatsApp name is still checked against the allowlist.
+  - **SMS** — plain text, GSM-7 or UCS-2 detected, segment count computed (160/153 or 70/67) and shown.
+  - **USSD / inbox** — plain text rendered as a paginated screen sequence under the whole-screen budget, with the
+    adapter's own cap and `pageSize` applied (Nalo 120, `{2,3}`).
+- **Variables are an inline atom**, an allowlisted name, not literal `{{…}}` text, so an editor can delete one as a
+  unit and the validator can see it. The closed set is `firstName`, `fullName`, `eventName`, `eventDate`,
+  `startTime`, `endTime`, `venue`, `periodName`, `memberNo` and `churchName`. **`image` leaves the closed node set**:
+  the flier is the image, attached to email and shown as WhatsApp's header, so a pasted image would be a second,
+  unattributed copy. `link` admits `https:` and `mailto:` only. `{{flierUrl}}` is available to email's plain-text
+  alternative only. A null field renders empty; `{{firstName}}` falls back to `{{fullName}}`, then "friend"; each
   channel escapes for its own syntax.
-- **The editor.** Fluent UI v9 has no rich-text editor, so a bespoke one is a §16 finding. The engine is **TipTap**
-  (MIT core, headless, ProseMirror) with a closed extension set: paragraph, heading 2 and 3, bold, italic, underline,
-  strike, bullet list, ordered list, link, image, hard break, history. The toolbar composes Fluent `Button`,
-  `ToggleButton`, `Menu` and `Tooltip`; no second component library.
-- **SMS, USSD and WhatsApp are not HTML surfaces.** Plain composers with a variable palette, a live character and
-  segment counter, and a preview; WhatsApp shows the approved template it will send, its ordered parameters and the
-  header image, and offers no formatting buttons because the channel's formatting lives in the template.
+- **One validator, three points.** A single shared validator refuses an unknown node, mark or attribute at **save**,
+  at **preview** and at **render**, with `422 body_not_allowed` naming the offending node; an atom whose name is
+  outside the allowlist is `422 unknown_variable`. The renderer accepts only a validated document and never
+  sanitises: sanitising at render would be a second rule, and the one at the end would win silently.
+- **The plain-text alternative is generated on save unless the officer has edited it**, with an explicit
+  **Regenerate**; the saved revision records which of the two it holds (`body_text_generated`).
+- **Injected chrome is email-only**: the signature, the reply-to and the manage-alerts footer. SMS and USSD carry no
+  signature, because every character is billed and the sender ID names the church; WhatsApp's church name is an
+  ordered parameter and is therefore counted.
+- **Budgets.** Publish refuses a WhatsApp ordered parameter that resolves empty, and a USSD body above **four
+  screens**. SMS segments are shown live and refuse only above `sms_max_segments` (default **3**, a new default);
+  `sms_confirm_threshold` stays the spend guard, not a length guard.
+- **Zero recipients needs no template at all**: the publish succeeds (EC-3 governs). An empty or whitespace-only body
+  is refused **at save** with `422 template_empty` on any channel the officer touches.
+- **Preview is a synthetic sample**: the event's real values with a fixed placeholder name, and a **segment range**
+  computed over the audience's shortest and longest names, because one name's length is not the blast's. The WhatsApp
+  preview is ours - the name, the ordered parameters and a header thumbnail - with a caption that the provider's
+  spacing may differ.
+- **Editors: one shell, four forms.** The channel selector swaps the form. Email is the only rich surface (a WYSIWYG
+  over the closed node set); SMS and USSD are plain with counters; WhatsApp is a structured form over the kind map
+  and offers no formatting buttons, because the channel's formatting lives in the approved template.
+- **The editor engine.** Fluent UI v9 has no rich-text editor, so a bespoke one is a §16 finding. The engine is
+  **TipTap** (MIT core, headless, ProseMirror) with a closed extension set: paragraph, heading 2 and 3, bold, italic,
+  underline, strike, bullet list, ordered list, link, hard break, history. The `image` extension is **removed** with
+  the node, since the flier is the only image. The toolbar composes Fluent `Button`, `ToggleButton`, `Menu` and
+  `Tooltip`; no second component library.
 
 ### N-8. The queue: pg-boss behind a port
 
@@ -424,8 +557,13 @@ per budget reasons").
   deployed configuration, so a mode cannot change it at runtime; the Admin page shows the deployed cadence read-only
   and warns when a mode cannot realise its saving until the trigger changes. The mode always governs _delivery_; it
   governs the _bill_ only when the trigger agrees.
-- **A policy change applies to jobs enqueued after it.** The plan detail shows the resolved send instant per instance,
-  so an officer sees what the current mode does before publishing.
+- **A policy change applies to jobs enqueued after it, and a mode or hours change also re-enqueues the future.**
+  Saving a new `send_mode`, `send_from`, `send_to` or `send_hour` runs **one bounded, audited pass** over every
+  not-yet-due `scheduled` instance inside the horizon: it recomputes `delivery_at` and re-enqueues each one, so
+  "daily from tomorrow" is true tomorrow. An instant already due, claimed or sent is untouched, the pass records the
+  actor and the count it moved, and a threshold-only change moves nothing.
+- **The plan detail shows the resolved send instant per instance**, so an officer sees what the current mode does
+  before publishing.
 - **Two zones, two jobs.** A slot's **instant** is computed in `events.timezone` (events FR-12). The **window** is then
   applied in `church_timezone`, and only asks one question: does that instant fall inside the sending hours of the
   church's own day? A per-event zone that differs from the church zone therefore shifts when a slot is due, not how the
@@ -437,6 +575,12 @@ per budget reasons").
 
 - One active flier per **plan revision**: `image/webp`, `image/jpeg` or `image/png`, at most **2 MB**, magic-byte
   sniffed as the member photo is (`src/domain/photos.ts`).
+- **Animated media is refused** (settled by the owner 2026-11-30, sixth grill round, Q10). A poster is WebP, JPEG or
+  PNG, at most 2 MiB, stored exactly as uploaded and never converted; a GIF or an animated WebP is refused at upload
+  and the dialog says so plainly, so a church whose only poster is a GIF knows to export a still. A moving poster is
+  a different asset with a different cost: v1 has no conversion pipeline, and accepting animation would also need a
+  size rule for motion and a second decision about how WhatsApp renders a moving header. That is a later decision,
+  not an upload flag.
 - **Storage is a port, not a table.** `FlierStore` has two adapters:
   - `s3` — any S3-compatible target: **MinIO** in Compose (AGPL-3.0, self-hosted, no account) and **Cloudflare R2**
     in a hosted deployment (10 GB-month, 1 M Class A and 10 M Class B operations free, zero egress — verified
@@ -518,39 +662,47 @@ per budget reasons").
 - **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
 - The USSD session service calls the same domain service as the API.
 
-### N-12. The Notifications page, the event card, and defaults
+### N-12. The Notifications section, its sub-nav and its pages
 
-- **Notifications is a standalone page under the Events section** (`#/notifications`), not a panel on the event
-  detail (owner, 2026-11-27: "merging notifications to event detail puts too much on the form; event detail currently
-  also has its own cards"). The event detail carries a **summary card only**: plan status and revision, the next send,
-  and a link to the plan. Nothing is authored from the detail.
-- **The page is the operations home.** It shows, per channel, four counts over a chosen range (default seven days,
+- **The sidebar section stays Notifications**, and its **landing page is Notification templates**. The section
+  carries a **header sub-nav**: **Templates · Deliveries · Mutes & blocks · Defaults**. The sub-nav is rendered by
+  the app shell, so every notification route carries it, including the event's plan page.
+- **Templates is the landing, and it holds both kinds of definition.** It lists one row per library record - a
+  **template** or a **slot pattern** - with its **name**, **scope**, a **kind** chip, its **channel** or slot count,
+  "used by N events", last edited, and one **New** menu offering **New template** and **New slot pattern**. A
+  template row opens its editor and revision history; a pattern row opens the **pattern editor** and its
+  **plans-that-pin** list. There is no fifth sub-nav item and no second library page: a record whose whole point is
+  reuse would otherwise be reachable only from inside one event. The channel stays a template row's discriminator
+  because four independent records have no parent to group them under. An archived row is marked archived and
+  offers no new pick.
+- **Deliveries is the operations home.** It shows, per channel, four counts over a chosen range (default seven days,
   dates in UTC): **sent**, **skipped**, **failed**, **queued**. A skipped delivery is never counted as a failure.
-  Below the counts sits a **grid of deliveries** - member, event, kind, channel, status, attempts, masked destination,
-  created and sent - filtered by **channel tabs, status and date range**, and searchable by event name and member
-  number. Failed rows carry one audited retry each, and the view carries **Retry all failed** (FR-53). The member cell
-  opens that member's **notification drawer** (FR-51): the inbox with its rendered bodies, and the deliveries grouped by
-  event. A sent delivery offers **Replay** one at a time (FR-52); a skipped one offers the lift that unblocks it
-  (FR-50) rather than a replay.
-- **The failure digest can be sent on demand** from the page, composed by the same code the daily job uses, refused
+  Below the counts sits the **grid of deliveries** - member, event, kind, channel, status, attempts, masked
+  destination, created and sent - filtered by **channel tabs, status and date range**, and searchable by event name
+  and member number. Failed rows carry one audited retry each, and the view carries **Retry all failed** (FR-53). The
+  member cell opens that member's **notification drawer** (FR-51): the inbox with its rendered bodies, and the
+  deliveries grouped by event. A sent delivery offers **Replay** one at a time (FR-52); a skipped one offers the lift
+  that unblocks it (FR-50) rather than a replay. The grid's **Event cell links to that event's plan page**, and the
+  plan page gains a **back link to its event**.
+- **Mutes & blocks** is the live list with its lift: the named mutes and channel blocks, their end date and how each
+  was set, and the authorisation a lift records (FR-44, FR-50).
+- **Defaults links to the Admin surface FR-31 already gives the church defaults.** There is **one editor and no
+  second one**: the Notifications section links to it and never edits a default itself.
+- **The failure digest can be sent on demand** from Deliveries, composed by the same code the daily job uses, refused
   when `failure_digest_to` is unset, and audited with the actor so a manual send is not mistaken for the scheduled one.
-- **Plan authoring is its own event-scoped page** (`#/events/:id/notifications`): slots, the channel editors with
-  preview, the flier, **Preview**, **Publish**, **Cancel**, the change notice, and that plan's own per-instance counts
-  and failed deliveries.
+- **Plan authoring is its own event-scoped page** (`#/events/:id/notifications`): slots (resolved from a pattern or
+  entered by hand, with the pattern's provenance and the re-take), the pinned template per channel with preview, the
+  flier, **Preview**, **Publish**, **Cancel**, the change notice, and that plan's own per-instance counts and failed
+  deliveries.
 - **The lock is visible.** While the event is `active`, the detail carries a locked banner naming the publish time and
   the revision with a **Return to draft** action (refused `409 plan_published` while a plan is published), so the lock
   has a stated, findable release. The events list shows the lock beside the Announced mark.
 - **Mute and block counts are aggregate only.** The event's card shows "12 muted · 4 blocked", never a list of names
   (owner, 2026-11-25): a named list of who declined the Convention is a privacy breach dressed as an explanation. The
-  named list lives on the member record, one member at a time.
-- **Defaults** stay on the page as its settings section: the standard slot template, `churchName`, the email signature
-  and reply-to, `sms_confirm_threshold`, the send mode and its hours, `church_timezone`, the **deployed trigger
-  cadence** (read-only, from config), the **failure-digest recipient** and switch, the USSD cap (read-only) and the
-  approved WhatsApp template names per variant.
+  named list lives on the member record and on Mutes & blocks, one member at a time.
 - **Message search** - an advanced search across every inbox message by member, event, date range, read state and
-  text - also lives here. Nothing is ever removed by a member, so this searches the full history rather than a hidden
-  subset.
-- There is **no reusable template library** in v1; the per-event plan is the authoring surface.
+  text - lives under Deliveries. Nothing is ever removed by a member, so this searches the full history rather than a
+  hidden subset.
 
 ### N-13. The failure digest
 
@@ -567,12 +719,136 @@ per budget reasons").
 
 Migrations `0030_event_notifications` (the plan side: plans, plan revisions, slots, templates, fliers, defaults),
 `0031_pgboss_schema` (generated from pg-boss's own DDL), `0032_notification_send` (the send side: instances,
-messages, deliveries, settings, blocks, mutes, preference events) and `0034_notification_replay` (the replay column,
-its partial indexes and the delivery audit) and `0035_notification_lift_authorisation` (`authorised_via` and
-`reference`). The schema is split across rounds because a table lands with the code that uses it: R2 cannot publish, so
-it has no instances, and R3 builds the send path against the tables it consumes.
+messages, deliveries, settings, blocks, mutes, preference events), `0034_notification_replay` (the replay column,
+its partial indexes and the delivery audit), `0035_notification_lift_authorisation` (`authorised_via` and
+`reference`), `0036_notification_templates` (the library shapes, scope and slot patterns, the global "Church standard"
+pattern seeded from `notification_defaults.slots`, and the pointer that names it) and
+`0037_notification_plan_templates` (the pins, the backfill and the drops). The first five are landed; the last two are this amendment's. The schema is split across
+rounds because a table lands with the code that uses it: R2 cannot publish, so it has no instances, and R3 builds
+the send path against the tables it consumes.
+
+The library is an **expand-and-contract** move, because `notification_templates` is already the plan-scoped body
+table's name. `0036` renames that table to `notification_templates_legacy` and creates the library, the scope targets
+and the patterns beside it. `0037` reads each legacy row as a **template at revision 1**, scoped to its plan's event
+and **pinned by the plan revision that carried it**, writes `notification_plan_templates`, then drops the legacy
+table and `notification_defaults.slots`. Nothing publishes against the legacy table in between, and no plan loses a
+body: its pin points at the row its own revision held.
+
+**The backfill has to invent a name, and it must do so deterministically** (settled 2026-11-30, Q7). The legacy table
+has **no name column at all** - it carries one body per `(plan_id, revision, channel)` - while the library's
+`unique (channel, name)` needs a name unique within a channel across the whole register, so two plans both called
+"Sunday reminder" would collide. `0037` therefore derives `<event name> · <channel> · r<revision>`, appending the
+plan's short id only when two events share a name. Every legacy row becomes a record, because a pin must keep pointing
+at the body its revision actually carried (§5, AC-29); only the naming was open. `name` sits on the record, not the
+revision, so an officer's rename costs no revision.
+
+**Sequencing.** (1) The **library**: the schema, the repository, the API and the frozen template and slot-pattern
+snapshot. (2) The **plan rewiring**: the template pins, the ETag content token, the **re-pin** - a plan taking a
+library record's revision instead of its own copy - send-time resolution and FR-12, with the old per-plan body
+columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its first code commit.
 
 ```sql
+-- The slot patterns: a named, scoped, revisioned shape with no channel content.
+create table notification_slot_patterns (
+  id uuid primary key default gen_random_uuid(),
+  name text not null unique,
+  next_revision int not null default 1 check (next_revision > 0),
+  archived_at timestamptz, archived_by text,
+  created_by text not null, created_at timestamptz not null default now(),
+  updated_by text not null, updated_at timestamptz not null default now()
+);
+
+create table notification_slot_pattern_revisions (
+  slot_pattern_id uuid not null references notification_slot_patterns(id),
+  revision int not null check (revision > 0),
+  created_by text not null, created_at timestamptz not null default now(),
+  primary key (slot_pattern_id, revision)
+);
+
+create table notification_slot_pattern_slots (
+  id uuid primary key default gen_random_uuid(),
+  slot_pattern_id uuid not null,
+  revision int not null,
+  kind text not null check (kind in ('announce', 'reminder', 'starts', 'last')),
+  anchor text not null check (anchor in
+    ('publish', 'event_start', 'event_end', 'occurrence_start', 'occurrence_end')),
+  offset_minutes int not null check (offset_minutes between -20160 and 20160),
+  sort_order int not null,
+  unique (slot_pattern_id, revision, sort_order),
+  foreign key (slot_pattern_id, revision)
+    references notification_slot_pattern_revisions (slot_pattern_id, revision)
+);
+-- Slots are rows per revision, not jsonb: the shape is edited a slot at a time and a plan
+-- is diffed against it.
+
+-- The library: independent records, each carrying exactly one channel. No parent, no grouping.
+create table notification_templates (
+  id uuid primary key default gen_random_uuid(),
+  channel text not null check (channel in ('email', 'whatsapp', 'sms', 'ussd')),
+  name text not null,
+  next_revision int not null default 1 check (next_revision > 0),
+  archived_at timestamptz, archived_by text,
+  created_by text not null, created_at timestamptz not null default now(),
+  updated_by text not null, updated_at timestamptz not null default now(),
+  unique (channel, name),
+  unique (id, channel)              -- lets a revision and a pin carry the channel
+);
+
+create table notification_template_revisions (
+  template_id uuid not null,
+  channel text not null,
+  revision int not null check (revision > 0),
+  subject text,                     -- email: the required subject
+  body_json jsonb,                  -- email: the TipTap document, validated against the closed node set
+  body_text text,                   -- sms/ussd body; email's stored plain-text alternative
+  body_text_generated boolean not null default true,  -- false once the officer edits the alternative
+  whatsapp_kinds jsonb,             -- whatsapp: kind -> { name, parameters: [variable, ...] }
+  effective_from date,              -- the ad-hoc window; both null means always current
+  effective_to date,
+  created_by text not null, created_at timestamptz not null default now(),
+  primary key (template_id, revision),
+  unique (template_id, channel, revision),
+  foreign key (template_id, channel) references notification_templates (id, channel),
+  check (effective_to is null or effective_from is null or effective_to >= effective_from),
+  check (channel = 'email' or subject is null),
+  check (channel = 'email' or body_json is null),
+  check (channel <> 'email' or (subject is not null and body_json is not null and body_text is not null)),
+  check (channel <> 'whatsapp' or
+    (body_json is null and body_text is null and whatsapp_kinds is not null)),
+  check (channel = 'whatsapp' or whatsapp_kinds is null),
+  check (channel in ('email', 'whatsapp') or (body_text is not null and subject is null))
+);
+-- A revision is immutable: an edit inserts revision + 1. A plan pins
+-- (template_id, revision), so a sent message can never change underneath.
+
+-- Scope hangs off a definition revision. No include rows means global; excludes subtract,
+-- which is what "everywhere except the Carol Service" is.
+create table notification_scope_targets (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid, slot_pattern_id uuid,
+  revision int not null check (revision > 0),
+  mode text not null check (mode in ('include', 'exclude')),
+  target_type text not null check (target_type in ('period', 'event')),
+  period_id text,                   -- a named period, text like events.period_id
+  event_id uuid references events(id),
+  created_by text not null, created_at timestamptz not null default now(),
+  check ((template_id is not null) <> (slot_pattern_id is not null)),
+  check ((target_type = 'period') = (period_id is not null)),
+  check ((target_type = 'event') = (event_id is not null)),
+  -- MATCH SIMPLE: the foreign key for the definition kind that is null passes, and the
+  -- other one is enforced against that definition's revisions.
+  foreign key (template_id, revision)
+    references notification_template_revisions (template_id, revision),
+  foreign key (slot_pattern_id, revision)
+    references notification_slot_pattern_revisions (slot_pattern_id, revision)
+);
+create unique index notification_scope_targets_key on notification_scope_targets (
+  coalesce(template_id, '00000000-0000-0000-0000-000000000000'::uuid),
+  coalesce(slot_pattern_id, '00000000-0000-0000-0000-000000000000'::uuid),
+  revision, mode, target_type,
+  coalesce(period_id, ''), coalesce(event_id, '00000000-0000-0000-0000-000000000000'::uuid)
+);
+
 create table notification_plans (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null unique references events(id),
@@ -590,9 +866,16 @@ create table notification_plan_revisions (
   published_by text, published_at timestamptz,
   cancelled_by text, cancelled_at timestamptz,
   acknowledgement jsonb,           -- the typed publish acknowledgement, when one was required
+  warnings jsonb not null default '[]'::jsonb,  -- superseded or excluded pins a publish proceeded past
+  default_snapshot jsonb,          -- church name, signature, reply-to, the WhatsApp map: frozen at publish
+  slot_pattern_id uuid references notification_slot_patterns(id),
+  slot_pattern_revision int,       -- the pattern revision pinned at publish
   created_by text not null, created_at timestamptz not null default now(),
   updated_by text not null, updated_at timestamptz not null default now(),
   primary key (plan_id, revision),
+  foreign key (slot_pattern_id, slot_pattern_revision)
+    references notification_slot_pattern_revisions (slot_pattern_id, revision),
+  check ((slot_pattern_id is null) = (slot_pattern_revision is null)),
   constraint notification_plan_revisions_published_check
     -- A superseded or cancelled revision keeps the time it was published, so the
     -- check is one-way: a published row must carry a stamp, the others need not.
@@ -610,29 +893,32 @@ create table notification_plan_slots (
   kind text not null check (kind in ('announce', 'reminder', 'starts', 'last')),
   anchor text not null check (anchor in
     ('publish', 'event_start', 'event_end', 'occurrence_start', 'occurrence_end')),
-  offset_minutes int not null check (offset_minutes between -10080 and 10080),
+  offset_minutes int not null check (offset_minutes between -20160 and 20160),
+  slot_pattern_id uuid references notification_slot_patterns(id),
+  slot_pattern_revision int,
   sort_order int not null,
   unique (plan_id, revision, sort_order),
-  foreign key (plan_id, revision) references notification_plan_revisions (plan_id, revision)
+  foreign key (plan_id, revision) references notification_plan_revisions (plan_id, revision),
+  foreign key (slot_pattern_id, slot_pattern_revision)
+    references notification_slot_pattern_revisions (slot_pattern_id, revision),
+  -- Provenance: the plan resolved these rows from that pattern revision, or they were
+  -- entered by hand and carry none.
+  check ((slot_pattern_id is null) = (slot_pattern_revision is null))
 );
 
-create table notification_templates (
-  id uuid primary key default gen_random_uuid(),
+-- One pin per channel per plan revision. The pair names a library revision, never a copy
+-- of its text, so an old revision keeps its own content.
+create table notification_plan_templates (
   plan_id uuid not null,
   revision int not null,
   channel text not null check (channel in ('email', 'whatsapp', 'sms', 'ussd')),
-  subject text,                     -- email: required, the message subject
-  body_json jsonb,                  -- TipTap document, email only
-  body_text text,                   -- the sms/ussd body, and email's plain-text alternative (stored, not derived at send)
-  template_name text,               -- whatsapp: the approved template
-  parameter_map jsonb,              -- whatsapp: variable -> ordered slot, e.g. {"firstName": 1}
+  template_id uuid not null,
+  template_revision int not null check (template_revision > 0),
   created_by text not null, created_at timestamptz not null default now(),
-  unique (plan_id, revision, channel),
+  primary key (plan_id, revision, channel),
   foreign key (plan_id, revision) references notification_plan_revisions (plan_id, revision),
-  check (channel = 'email' or body_json is null),
-  check (channel <> 'email' or (subject is not null and body_json is not null and body_text is not null)),
-  check (channel <> 'whatsapp' or body_text is null),
-  check ((channel = 'whatsapp') = (template_name is not null))
+  foreign key (template_id, channel, template_revision)
+    references notification_template_revisions (template_id, channel, revision)
 );
 
 create table event_fliers (
@@ -732,7 +1018,7 @@ create table notification_deliveries (
   status text not null default 'pending'
     check (status in ('pending', 'sending', 'sent', 'failed', 'skipped')),
   skip_reason text check (skip_reason in
-    ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_contact')),
+    ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_template', 'no_contact')),
   attempts int not null default 0,
   last_error_code text check (last_error_code in ('channel_unconfigured', 'transport_unavailable', 'provider_rejected')),
   provider_ref text,
@@ -814,12 +1100,16 @@ create index notification_delivery_events_delivery
 
 create table notification_defaults (
   id text primary key default 'church' check (id = 'church'),
-  slots jsonb not null,
+  -- slots is gone. The standard shape is a slot pattern like any other, held by the pointer below
+  -- (added by 0036, which seeds it to the global "Church standard" pattern; 0037 drops the legacy
+  -- payload). A name is not an identity: renaming the pattern must not detach every new plan.
+  standard_slot_pattern_id uuid references notification_slot_patterns(id),
   church_name text not null,
   email_signature text not null default '',
   email_reply_to text,
   sms_confirm_threshold int not null default 250 check (sms_confirm_threshold >= 0),
-  whatsapp_templates jsonb not null default '{}'::jsonb,
+  sms_max_segments int not null default 3 check (sms_max_segments > 0),
+  whatsapp_templates jsonb not null default '{}'::jsonb,  -- the allowlist and the pre-fill
   send_mode text not null default 'window' check (send_mode in ('always', 'window', 'daily')),
   send_from time not null default '08:00',
   send_to time not null default '20:00',
@@ -842,90 +1132,124 @@ when there is no message to point at — the uncontactable member, or a row a pu
 `anonymised_at` — which is exactly what the check allows and nothing more.
 
 Every new table carries the Drizzle mirror in `src/db/schema.ts` for the drift check; the SQL migration stays the owner.
-The `pgboss` schema is the documented exception (N-8) and has its own drift check.
+The `pgboss` schema is the documented exception (N-8) and has its own drift check. The library, the patterns, the
+scope targets and the pins are new tables in the same sense: the mirror lands with `0036`/`0037`, and
+`notification_defaults.slots` loses its column and its reader in the same change.
 
-| Method   | Path                                                    | Result                                                                                                                            |
-| -------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`    | `/v1/events/{eventId}/notification-plan`                | Plan, revisions, slots, templates, flier meta, counts                                                                             |
-| `PUT`    | `/v1/events/{eventId}/notification-plan`                | Create or edit the draft revision; `If-Match` on the revision                                                                     |
-| `POST`   | `/v1/events/{eventId}/notification-plan/preview`        | Four rendered bodies, per-channel counts, segments, exclusions                                                                    |
-| `POST`   | `/v1/events/{eventId}/notification-plan/publish`        | Publish; `409 event_not_active`, `409 cadence_too_coarse`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_required` |
-| `POST`   | `/v1/events/{eventId}/notification-plan/cancel`         | Cancel the published revision; future instances stop                                                                              |
-| `POST`   | `/v1/events/{eventId}/notification-plan/change`         | Publish a one-off `change` slot                                                                                                   |
-| `GET`    | `/v1/events/{eventId}/notification-plan/deliveries`     | Delivery log, `?status=`, cursor-paged                                                                                            |
-| `POST`   | `/v1/notification-deliveries/{id}/retry`                | One audited retry of a `failed` delivery                                                                                          |
-| `POST`   | `/v1/notification-deliveries/{id}/replay`               | Replay one original as a new row; `409 replay_not_valid` naming the failed checks                                                 |
-| `POST`   | `/v1/notification-deliveries/retry`                     | Retry up to 100 `failed` deliveries by explicit id; actor recorded per row                                                        |
-| `PUT`    | `/v1/events/{eventId}/flier`                            | Binary upload (max 2 MB, multipart)                                                                                               |
-| `DELETE` | `/v1/events/{eventId}/flier`                            | Remove the draft revision's flier                                                                                                 |
-| `GET`    | `/v1/events/{eventId}/flier`                            | Flier meta (type, size, hash, URL)                                                                                                |
-| `GET`    | `/fliers/{token}`                                       | Public immutable image; no bearer, outside `/v1`                                                                                  |
-| `POST`   | `/v1/events/{eventId}/return-to-draft`                  | Release the lock; `409 plan_published` while a plan is published                                                                  |
-| `GET`    | `/v1/members/{memberNo}/notifications`                  | Inbox, pending first then read, cursor-paged, `no-store`                                                                          |
-| `GET`    | `/v1/members/{memberNo}/notification-deliveries`        | That member's deliveries, cursor-paged, masked destinations                                                                       |
-| `POST`   | `/v1/members/{memberNo}/notifications/{id}/read`        | Mark read once                                                                                                                    |
-| `POST`   | `/v1/members/{memberNo}/notifications/read-all`         | Mark every pending message read                                                                                                   |
-| `GET`    | `/v1/members/{memberNo}/notification-settings`          | Cadence, live mutes, live blocks                                                                                                  |
-| `PUT`    | `/v1/members/{memberNo}/notification-settings`          | Set the cadence; audited                                                                                                          |
-| `POST`   | `/v1/members/{memberNo}/notification-mutes`             | Mute an event or a period for 30/90/365 days                                                                                      |
-| `POST`   | `/v1/members/{memberNo}/notification-mutes/{id}/revoke` | Revoke a mute                                                                                                                     |
-| `POST`   | `/v1/members/{memberNo}/channel-blocks`                 | Block a channel for 30/90/365 days; sends the notice                                                                              |
-| `POST`   | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`     | Revoke a block                                                                                                                    |
-| `GET`    | `/v1/notification-summary?from&to`                      | Overall and per-channel sent, skipped, failed and queued in one payload                                                           |
-| `GET`    | `/v1/notification-deliveries?channel&status&q&cursor`   | Cross-event deliveries, member joined, masked, cursor-paged                                                                       |
-| `GET`    | `/v1/notification-preferences?live=true`                | Live mutes and channel blocks with member, scope or channel, end date and source                                                  |
-| `POST`   | `/v1/notification-digest`                               | The failure report on demand, composed by the daily job's code; audited                                                           |
-| `GET`    | `/v1/notification-messages`                             | Admin advanced search over the full history                                                                                       |
-| `GET`    | `/v1/notification-defaults`                             | Church defaults, including the trigger cadence (read-only)                                                                        |
-| `PUT`    | `/v1/notification-defaults`                             | Edit defaults                                                                                                                     |
-| `GET`    | `/internal/notifications/tick`                          | The hosted worker entry; `CRON_SECRET`                                                                                            |
+| Method   | Path                                                    | Result                                                                                                                                                                                                                                                                                                                                          |
+| -------- | ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/v1/notification-templates?channel&scope&q`            | The library: name, channel, scope, used-by count, last edited                                                                                                                                                                                                                                                                                   |
+| `POST`   | `/v1/notification-templates`                            | Create one channel's record; a duplicate name within the channel is `409 template_name_in_use`                                                                                                                                                                                                                                                  |
+| `GET`    | `/v1/notification-templates/{id}`                       | The record, its current revision and its scope                                                                                                                                                                                                                                                                                                  |
+| `PUT`    | `/v1/notification-templates/{id}`                       | Write `revision + 1`; `422 body_not_allowed`, `422 template_empty`, `If-Match` on the current revision                                                                                                                                                                                                                                          |
+| `POST`   | `/v1/notification-templates/{id}/archive`               | Retire it; every plan that pins a revision still renders it                                                                                                                                                                                                                                                                                     |
+| `GET`    | `/v1/notification-slot-patterns`                        | The patterns with their latest revision and used-by count                                                                                                                                                                                                                                                                                       |
+| `POST`   | `/v1/notification-slot-patterns`                        | Create a pattern and its first revision; a duplicate name is `409 pattern_name_in_use`                                                                                                                                                                                                                                                          |
+| `GET`    | `/v1/notification-slot-patterns/{id}`                   | A pattern, its current revision and its scope                                                                                                                                                                                                                                                                                                   |
+| `PUT`    | `/v1/notification-slot-patterns/{id}`                   | Write `revision + 1`; `If-Match` on the current revision                                                                                                                                                                                                                                                                                        |
+| `POST`   | `/v1/notification-slot-patterns/{id}/archive`           | Retire the pattern; pinned plans keep their rows; the standard pattern is `422 standard_pattern_in_use` until another is chosen                                                                                                                                                                                                                 |
+| `GET`    | `/v1/notification-slot-patterns/{id}/plans`             | The plans that pin it, and at which revision                                                                                                                                                                                                                                                                                                    |
+| `GET`    | `/v1/events/{eventId}/notification-plan`                | Plan, revisions, slots with their pattern provenance, template pins, flier meta, counts                                                                                                                                                                                                                                                         |
+| `PUT`    | `/v1/events/{eventId}/notification-plan`                | Create or edit the draft; pins `(templateId, templateRevision)` per channel, resolves a named pattern; `If-Match` on the revision                                                                                                                                                                                                               |
+| `POST`   | `/v1/events/{eventId}/notification-plan/preview`        | Four rendered bodies, per-channel counts, segments, the synthetic sample, the exclusions, and `instanceDiff { added, moved, removed, unchanged }` (`null` on a first publish)                                                                                                                                                                   |
+| `POST`   | `/v1/events/{eventId}/notification-plan/publish`        | Publish, pinning template and pattern revisions; `409 event_not_active`, `409 cadence_too_coarse`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_required`, `422 template_archived`, `422 body_not_allowed`, `422 acknowledgement_required` when an `instanceDiff` moves a future instant and no typed `acknowledgement` is sent |
+| `POST`   | `/v1/events/{eventId}/notification-plan/cancel`         | Cancel the published revision; future instances stop                                                                                                                                                                                                                                                                                            |
+| `POST`   | `/v1/events/{eventId}/notification-plan/change`         | Publish a one-off `change` notice                                                                                                                                                                                                                                                                                                               |
+| `GET`    | `/v1/events/{eventId}/notification-plan/deliveries`     | Delivery log, `?status=`, cursor-paged                                                                                                                                                                                                                                                                                                          |
+| `POST`   | `/v1/notification-deliveries/{id}/retry`                | One audited retry of a `failed` delivery                                                                                                                                                                                                                                                                                                        |
+| `POST`   | `/v1/notification-deliveries/{id}/replay`               | Replay one original as a new row; `409 replay_not_valid` naming the failed checks                                                                                                                                                                                                                                                               |
+| `POST`   | `/v1/notification-deliveries/retry`                     | Retry up to 100 `failed` deliveries by explicit id; actor recorded per row                                                                                                                                                                                                                                                                      |
+| `PUT`    | `/v1/events/{eventId}/flier`                            | Binary upload (max 2 MB, multipart)                                                                                                                                                                                                                                                                                                             |
+| `DELETE` | `/v1/events/{eventId}/flier`                            | Remove the draft revision's flier                                                                                                                                                                                                                                                                                                               |
+| `GET`    | `/v1/events/{eventId}/flier`                            | Flier meta (type, size, hash, URL)                                                                                                                                                                                                                                                                                                              |
+| `GET`    | `/fliers/{token}`                                       | Public immutable image; no bearer, outside `/v1`                                                                                                                                                                                                                                                                                                |
+| `POST`   | `/v1/events/{eventId}/return-to-draft`                  | Release the lock; `409 plan_published` while a plan is published                                                                                                                                                                                                                                                                                |
+| `GET`    | `/v1/members/{memberNo}/notifications`                  | Inbox, pending first then read, cursor-paged, `no-store`                                                                                                                                                                                                                                                                                        |
+| `GET`    | `/v1/members/{memberNo}/notification-deliveries`        | That member's deliveries, cursor-paged, masked destinations                                                                                                                                                                                                                                                                                     |
+| `POST`   | `/v1/members/{memberNo}/notifications/{id}/read`        | Mark read once                                                                                                                                                                                                                                                                                                                                  |
+| `POST`   | `/v1/members/{memberNo}/notifications/read-all`         | Mark every pending message read                                                                                                                                                                                                                                                                                                                 |
+| `GET`    | `/v1/members/{memberNo}/notification-settings`          | Cadence, live mutes, live blocks                                                                                                                                                                                                                                                                                                                |
+| `PUT`    | `/v1/members/{memberNo}/notification-settings`          | Set the cadence; audited                                                                                                                                                                                                                                                                                                                        |
+| `POST`   | `/v1/members/{memberNo}/notification-mutes`             | Mute an event or a period for 30/90/365 days                                                                                                                                                                                                                                                                                                    |
+| `POST`   | `/v1/members/{memberNo}/notification-mutes/{id}/revoke` | Revoke a mute                                                                                                                                                                                                                                                                                                                                   |
+| `POST`   | `/v1/members/{memberNo}/channel-blocks`                 | Block a channel for 30/90/365 days; sends the notice                                                                                                                                                                                                                                                                                            |
+| `POST`   | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`     | Revoke a block                                                                                                                                                                                                                                                                                                                                  |
+| `GET`    | `/v1/notification-summary?from&to`                      | Overall and per-channel sent, skipped, failed and queued in one payload                                                                                                                                                                                                                                                                         |
+| `GET`    | `/v1/notification-deliveries?channel&status&q&cursor`   | Cross-event deliveries, member joined, masked, cursor-paged                                                                                                                                                                                                                                                                                     |
+| `GET`    | `/v1/notification-preferences?live=true`                | Live mutes and channel blocks with member, scope or channel, end date and source                                                                                                                                                                                                                                                                |
+| `POST`   | `/v1/notification-digest`                               | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                         |
+| `GET`    | `/v1/notification-messages`                             | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                     |
+| `GET`    | `/v1/notification-defaults`                             | Church defaults; no `slots` (the standard pattern is a record, named by `standardSlotPatternId`), the WhatsApp allowlist, the trigger cadence (read-only)                                                                                                                                                                                       |
+| `PUT`    | `/v1/notification-defaults`                             | Edit policy and chrome, including which pattern is the standard; a send-mode or hours change runs the audited re-enqueue                                                                                                                                                                                                                        |
+| `GET`    | `/internal/notifications/tick`                          | The hosted worker entry; `CRON_SECRET`                                                                                                                                                                                                                                                                                                          |
 
 ## Functional Requirements
 
 - **FR-1 (separation).** An event's status and its notification plan MUST be separate. Activating an event MUST NOT
   send a message.
 - **FR-2 (one plan).** An event MUST have at most one notification plan. Each revision MUST carry a `status`
-  (`draft | published | superseded | cancelled`), its own slots and templates, and exactly one revision per plan MAY be
-  `published` at a time.
-- **FR-3 (slots).** A plan MUST have 1–12 slots of a kind in `announce | reminder | starts | last`, each with
-  an allowed anchor, an offset in `[-10080, 10080]` and an order. No two slots of one plan MAY resolve to the same
+  (`draft | published | superseded | cancelled`), its own slots and its **pinned template revisions**, and exactly
+  one revision per plan MAY be `published` at a time.
+- **FR-3 (slots).** A plan MUST have 1–20 slots of a kind in `announce | reminder | starts | last`, each with
+  an allowed anchor, an offset in `[-20160, 20160]` and an order. A slot resolved from a pattern MUST record its
+  provenance (`slotPatternId`, `slotPatternRevision`). No two slots of one plan MAY resolve to the same
   instant for the same occurrence.
-- **FR-4 (resolution).** A slot MUST resolve in `events.timezone` and be stored as `timestamptz`. A slot resolved into
-  the past at publish MUST be refused `422 slot_in_past`, except `announce` at offset 0 and a change notice, which is published at "now" by construction.
+- **FR-4 (resolution).** A slot MUST resolve in `events.timezone` and be stored as `timestamptz`. Resolving a
+  pattern into a draft MUST write the plan's own slot rows, and a later pattern revision MUST NOT move the plan. A
+  slot resolved into the past at publish MUST be refused `422 slot_in_past`, except `announce` at offset 0 and a
+  change notice, which is published at "now" by construction.
 - **FR-5 (instances).** A published plan MUST materialise one instance per slot and occurrence (or per slot for
-  event-anchored slots), capped to a 90-day horizon. A cancelled occurrence MUST NOT produce an instance.
+  event-anchored slots), capped to a 90-day horizon and **366 instances per plan**. A cancelled occurrence MUST NOT
+  produce an instance, and an occurrence generated after publish MUST materialise inside that cap.
 - **FR-6 (recipients).** Recipients MUST be the members the event's audience intersection covers at the instance's
   date, deduplicated, excluding purged and archived members and members who had not joined. A `tracksMembers = false`
   event MUST use the visibility predicate, not a roster. A first-time visitor MUST NOT receive an inbox message.
 - **FR-7 (inbox).** Every eligible recipient who owns at least one contact MUST receive exactly one inbox message per
   instance, written before any delivery, regardless of blocks, mutes or cadence. A member who owns no contact at all is
-  reachable only through a guardian and MUST NOT receive an inbox row (N-4).
-- **FR-8 (deliveries).** A delivery row MUST exist for every inbox message and every channel, with status
-  `pending | sending | sent | failed | skipped`; every `skipped` row MUST carry a `skipReason` from the closed set.
+  reachable only through a guardian and MUST NOT receive an inbox row (N-4). **Second exception**: when the plan
+  carries no `ussd` pin there is no inbox body to write - a plan published at zero recipients (EC-3) or one whose
+  audience gained a recipient later (FR-9) - so no row is written, the delivery is `skipped/no_template`, and both
+  the instance count and the failure report show it rather than dropping it silently.
+- **FR-8 (deliveries).** A delivery row MUST exist for every recipient-channel an instance resolves, whether or not an
+  inbox row was written (FR-7, N-4), with status `pending | sending | sent | failed | skipped`; every `skipped` row
+  MUST carry a `skipReason` from the closed set.
 - **FR-9 (precedence).** The skip reason MUST be the first applicable of `channel_blocked`, `event_muted`,
-  `period_muted`, `cadence_filtered`, `no_contact`, evaluated at delivery time. A skipped delivery MUST NOT be
-  retried.
+  `period_muted`, `cadence_filtered`, `no_template`, `no_contact`, evaluated at delivery time. `no_template`
+  covers a channel that has a recipient at the instance but no pinned revision - the channel gained one after publish,
+  or the plan published with none (FR-12, FR-58) - because the pinned revision is the only body a send may use and
+  resolving a different one at send time would break the one-pin rule. A skipped delivery MUST NOT be retried.
 - **FR-10 (cadence).** `all` MUST deliver every instance; `essential` MUST deliver `announce`, `change`, `starts` and
   `last` and skip every `reminder`; `minimal` MUST deliver only the occurrence's `starts` and `last`. All three are
   per occurrence, and the inbox MUST receive every instance.
 - **FR-11 (channel resolution).** Email MUST resolve to an owned email contact, WhatsApp to an owned WhatsApp contact
   and SMS to an owned phone contact, falling back to the resolved guardian chain. A verified contact MUST be
   preferred, then the lowest display order. The delivery MUST record the contact id and a masked destination.
-- **FR-12 (templates).** A published revision MUST carry one template per channel with recipients and MUST always
-  carry the `ussd` template; a missing one MUST be `422 template_required`.
-- **FR-13 (renderer).** The server MUST render email as HTML plus a plain-text alternative **with the flier
-  attached**, WhatsApp as an approved template whose **header is the flier image itself** (no URL in the body),
+- **FR-12 (templates pinned).** A published revision MUST pin exactly one library template per channel that has
+  recipients, as a `(templateId, templateRevision)` pair in `notification_plan_templates`, and, when the plan has at
+  least one recipient, MUST always pin the `ussd` one; a missing one MUST be `422 template_required`. A pin MUST name
+  a template of its own channel, and an archived template named by a **new** pin MUST be `422 template_archived`.
+- **FR-13 (renderer).** The server MUST render email as HTML plus a stored plain-text alternative **with the flier
+  attached**, WhatsApp as the approved template whose name and ordered parameters come from the pinned revision's
+  map for the instance's slot kind, with the **header carrying the flier image itself** (no URL in the body),
   SMS as plain text with an encoding and segment count, and USSD as a plain screen sequence within the screen
   budget.
-- **FR-14 (variables).** The variable set MUST be closed and server-substituted; an unknown variable MUST be `422`; a
-  null value MUST render empty; each channel MUST escape for its own syntax.
-- **FR-15 (no client HTML).** The browser MUST send structured JSON or plain text, never HTML; the server MUST
-  validate and render.
+- **FR-14 (variables).** A variable MUST be an inline atom with an allowlisted name, never literal `{{…}}` text. The
+  set MUST be closed and server-substituted; an unknown name MUST be `422 unknown_variable`, an unknown node, mark
+  or attribute MUST be `422 body_not_allowed` naming it; a null value MUST render empty; each channel MUST escape for
+  its own syntax.
+- **FR-15 (no client HTML).** The browser MUST send structured JSON or plain text, never HTML; **one shared
+  validator** MUST run at save, preview and render, and the renderer MUST accept only a validated document rather
+  than sanitise it.
 - **FR-16 (preview).** A preview MUST return the four rendered bodies, the per-channel recipient count, the SMS
-  segment count, the excluded counts **by reason**, and a named sample **only of the `no_contact` exclusions** - FR-44
-  forbids naming the members who muted or blocked - and MUST write nothing and call no provider.
-- **FR-17 (publish).** Publishing MUST require an active event and a valid plan, MUST pin the draft's content token so
-  a stale preview cannot be published, and MUST be idempotent per revision.
+  **segment range** over the audience's shortest and longest names, the excluded counts **by reason**, a synthetic
+  sample built from the event's real values with a fixed placeholder name, and a named sample **only of the
+  `no_contact` exclusions** - FR-44 forbids naming the members who muted or blocked. The WhatsApp preview MUST be
+  ours (name, ordered parameters, header thumbnail) with a caption that the provider's spacing may differ. It MUST
+  write nothing and call no provider.
+- **FR-17 (publish).** Publishing MUST require an active event and a valid plan, MUST pin the draft's content token,
+  its template revisions and its slot-pattern revision, and MUST record on the revision any warning it proceeded
+  past - a superseded or excluded pin. It MUST be idempotent per revision, and a revision that **moves a future
+  instant** MUST carry the typed confirmation.
 - **FR-18 (cancel).** Cancelling MUST cancel future instances; created inbox messages and sent deliveries MUST remain.
 - **FR-19 (change notice).** An officer MUST be able to publish a one-off `change` notice to an already-published
   plan's audience without editing the slots.
@@ -935,9 +1259,10 @@ The `pgboss` schema is the documented exception (N-8) and has its own drift chec
 - **FR-21 (retry).** `transport_unavailable` MUST back off through pg-boss for at most 5 attempts, then dead-letter;
   provider_rejected and channel_unconfigured MUST be terminal on the first attempt; a stored error MUST be one of
   those closed codes, never the provider body.
-- **FR-22 (flier).** A plan revision MUST carry at most one flier of the three accepted types at most 2 MB, held in
-  the configured `FlierStore` and served at an unguessable immutable public URL outside `/v1`. Email MUST attach it
-  and WhatsApp MUST **display it as the template header**, never as a link; SMS and USSD MUST NOT carry an image.
+- **FR-22 (flier).** A plan revision MUST carry at most one flier of the three accepted raster types (WebP, JPEG,
+  PNG) at most 2 MiB; an **animated image MUST be refused at upload**. It is held in the configured `FlierStore`
+  and served at an unguessable immutable public URL outside `/v1`. Email MUST attach it and WhatsApp MUST **display
+  it as the template header**, never as a link; SMS and USSD MUST NOT carry an image.
 - **FR-23 (inbox read).** The inbox read MUST be member-scoped, cursor-paged, `no-store`, return **pending items
   first and then read** within each group by `created_at desc, id desc`, and carry the event summary, the rendered
   body, the read state and the pending count. The cursor MUST be `(readAtIsNull, createdAt, id)` and an index MUST
@@ -958,16 +1283,23 @@ The `pgboss` schema is the documented exception (N-8) and has its own drift chec
 - **FR-29 (expiry).** A mute or block MUST stop applying at its `expires_at` without an officer's action, and MUST be
   evaluated at delivery time.
 - **FR-30 (verification exempt).** Verification and OTP messages MUST bypass settings, blocks and mutes.
-- **FR-31 (defaults).** The church defaults (slot template, church name, signature, reply-to, SMS threshold, digest
-  recipient and switch, WhatsApp template names) MUST be editable on the Admin page and copied into a new plan.
-- **FR-32 (delivery log).** The **Notifications page** MUST show per-instance counts and a grid of deliveries with
-  channel, status and search filters, and MUST offer one audited retry per failed delivery through `POST
-/v1/notification-deliveries/{id}/retry`. The event-scoped plan page shows that plan's own counts and failures.
+- **FR-31 (defaults).** The church defaults - the **standard slot pattern pointer**, church name, signature,
+  reply-to, SMS threshold and segment cap, digest recipient and switch, the WhatsApp allowlist, and the send mode,
+  hours and zone - MUST be **policy and chrome, not content**. They MUST be editable on the **Admin page**, and there
+  MUST be one editor: a new plan MUST **pre-select** its slots from the standard pattern and its templates from the
+  library by scope, and no notification surface MUST carry a second defaults editor. The standard is named by
+  `notification_defaults.standard_slot_pattern_id`, **never by its display name**, so a rename cannot detach it; the
+  standard MUST NOT be archived while the pointer holds it (`422 standard_pattern_in_use`), and the editor MUST
+  choose a replacement first.
+- **FR-32 (delivery log).** The **Deliveries** page MUST show per-instance counts and a grid of deliveries with
+  channel, status and search filters, MUST link each row's event cell to that event's plan page, and MUST offer one
+  audited retry per failed delivery through `POST /v1/notification-deliveries/{id}/retry`. The event-scoped plan page
+  shows that plan's own counts and failures and links back to its event.
 - **FR-33 (digest).** The queue MUST email a compiled failed-send digest to the configured officer address, daily,
-  only when failures exist; the **Notifications page MUST offer the same digest on demand**, composed by the same
+  only when failures exist; the **Deliveries** sub-page MUST offer the same digest on demand, composed by the same
   code, refused when no address is configured, and audited with the actor.
 - **FR-34 (advanced search).** An administrator MUST be able to search every inbox message by member, event, date
-  range, read state and text, from the **Notifications page**.
+  range, read state and text, from **Deliveries**.
 - **FR-35 (privacy).** Destinations MUST be masked in every response, log and error; the flier URL MUST be
   unguessable; the hosted worker entry MUST use `CRON_SECRET`, not the API bearer.
 - **FR-36 (purge).** A member purge MUST erase settings, mutes, blocks and inbox messages, clear delivery destinations,
@@ -999,9 +1331,10 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 - **FR-44 (aggregate only).** The **event** surface MUST show mute and block **counts**, never a list of the members who
   set them. The named list MUST exist on the member record, one member at a time, and - as one exception - on the
-  **Notifications page**, which lists live mutes and channel blocks with name, member number, scope or channel, end date
-  and how it was set, because lifting one early means finding the person who asked (owner, 2026-11-27). That page's list
-  MUST NOT be reachable from an event, and no other surface may name who declined.
+  **Mutes & blocks** page of the Notifications section, which lists live mutes and channel blocks with name, member
+  number, scope or channel, end date and how it was set, because lifting one early means finding the person who asked
+  (owner, 2026-11-27). That page's list MUST NOT be reachable from an event, and no other surface may name who
+  declined.
 - **FR-50 (lifting a mute or block).** Lifting a live mute or block before its end date MUST require the member's
   authorisation, and the request MUST record **how** it was given - in person, by phone, or by USSD code - with the
   actor, the reference and the time, in `notification_preference_events`. That table MUST carry `authorised_via`
@@ -1015,7 +1348,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   (`provider_rejected`, `channel_unconfigured`) with `409 delivery_not_retryable`, because a retry cannot fix a rejected
   destination or a missing provider. It MUST re-enqueue through the audited path and MUST record the actor in
   `notification_delivery_events`.
-- **FR-51 (member notification drawer).** From the Notifications page an officer MUST be able to open one member's
+- **FR-51 (member notification drawer).** From the Deliveries sub-page an officer MUST be able to open one member's
   notification history without leaving the page: an **Inbox** tab of that member's messages - pending first, then read,
   each with the **rendered body**, because an event notification is a broadcast and not private (owner, 2026-11-27) -
   and a **Deliveries** tab grouped by event, each group carrying its channel rows and a **Retry all failed** action.
@@ -1040,6 +1373,51 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   actor per retried row in `notification_delivery_events`. A delivery that is no longer `failed`, is terminal, or
   no longer exists MUST be reported as refused - `delivery_not_failed`, `delivery_not_retryable` and `not_found`
   respectively - rather than silently retried, and the response MUST name both counts and every id's outcome.
+- **FR-54 (template library).** A template MUST be one channel's content and MUST have no audience, no schedule and
+  no publish verb. A plan's content MUST be four templates, one per channel, each held as an independent library
+  record with no parent and no grouping table; the channel MUST be the discriminator, and any number of records MAY
+  exist per channel. An edit MUST write `revision + 1` and MUST NOT update or delete a revision. An archived record
+  MUST be hidden from new picks, MUST still render every revision a plan pins, and MUST answer `422 template_archived`
+  when a new pin names it. A duplicate template name within a channel MUST be `409 template_name_in_use` and a
+  duplicate pattern name MUST be `409 pattern_name_in_use`, mapped in the repository so no driver error reaches a
+  route (§12).
+- **FR-55 (scope and windows).** A template revision and a pattern revision MAY carry **include** and **exclude**
+  targets of type `period` or `event`; no include rows MUST mean global. Scope MUST filter and pre-select what the
+  library offers, and MUST NOT refuse a pin, change the audience or move a send window. A `period_id` target MUST
+  reach every event carrying that period in any cycle. `effective_from`/`effective_to` MUST sit on a **template
+  revision**, MUST be nullable, and MUST compose with scope; a pattern MUST carry exclusions and **no window**. When
+  more than one template of the same channel is current for an event's dates, the picker MUST pre-select the **most
+  recently revised template that is not excluded** for that event and MUST show the others with their scope, so the
+  pre-selection is explainable rather than arbitrary; the officer's pin is the record either way. **Current** means
+  only that the event's occurrence dates fall inside the revision's window - never "today is inside it" - so a plan
+  spanning a boundary is not both current and not current depending on which sentence is read.
+- **FR-56 (slot patterns).** A slot pattern MUST be a named, scoped, revisioned record of slots with no channel
+  content, and its slots MUST be rows per revision. Saving a plan that names one
+  MUST resolve it into the plan's own draft rows with provenance; a pattern revision MUST NOT move an existing plan,
+  and the plan MUST offer the explicit re-take when a newer revision exists. The pattern's read MUST name the plans
+  that pin it and at which revision, and publish MUST pin the pattern revision on the plan revision.
+- **FR-57 (length and content budgets).** Publish MUST refuse a WhatsApp ordered parameter that resolves empty. A
+  USSD body above **four screens** MUST be refused. An SMS body above `sms_max_segments` (default 3) MUST be refused
+  at save, and the segment count MUST be shown live. An empty or whitespace-only body MUST be `422 template_empty`
+  at save on any channel the officer touches.
+- **FR-58 (no recipients).** A plan with zero recipients MUST publish and succeed with no template required (EC-3),
+  and MUST write no inbox rows.
+- **FR-59 (policy change re-enqueue).** Saving a new send mode or send hours MUST run one bounded, audited pass that
+  recomputes `delivery_at` and re-enqueues every not-yet-due `scheduled` instance inside the horizon; a due, claimed
+  or sent instant MUST NOT move, and a threshold-only change MUST move nothing.
+- **FR-60 (republish diff).** A republish MUST show the instance diff - added, moved, removed and unchanged - before
+  it commits, carried by the preview as `instanceDiff` so the page publishes what it previewed without a second
+  round trip, and a revision that **moves a future instant** MUST answer `422 acknowledgement_required` without the
+  typed confirmation, which the request carries as `acknowledgement`:
+  `{ kind: 'deferred_instant' | 'moved_instant', oldInstant, newInstant }`. The SMS spend guard keeps its own
+  `confirmed: true` (N-3); the two are different promises and MUST NOT share a field.
+- **FR-61 (email alternative and chrome).** The plain-text alternative MUST be generated on save unless the officer
+  has edited it, MUST offer an explicit **Regenerate**, and the revision MUST record which of the two it holds. The
+  signature, reply-to and manage-alerts footer MUST be injected on **email only**; SMS, USSD and WhatsApp MUST NOT
+  carry a signature.
+- **FR-62 (WhatsApp per slot kind).** A WhatsApp revision MUST carry a `kind → (name, ordered parameters)` map,
+  seeded from `notification_defaults.whatsapp_templates`, which stays the allowlist and the pre-fill. Publish MUST
+  refuse a name outside the allowlist, or a map that misses a variable.
 - **FR-46 (acknowledgement).** When a **`starts` or `change`** slot's resolved send instant differs from its anchor
   instant — `daily` mode, or a `window` deferral of a time-critical slot — publishing MUST record a typed
   acknowledgement on the revision (`acknowledgement`) and MUST refuse the publish without it. A routine `announce` or
@@ -1050,21 +1428,22 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 - **FR-48 (gates declared).** The migration, the wire contract, the public `/fliers/{token}` surface and the queue
   library's own schema MUST each be declared as a hard gate under AGENTS.md §17; publishing approval MUST NOT be
   read as pre-authorising them.
-- **FR-49 (Notifications page).** Notifications MUST have a **standalone page under the Events section**, not a panel
-  on the event detail. Its top row MUST carry the overall counts across all channels over the chosen range - **sent**,
-  **skipped**, **failed** and **queued** - and the four MUST partition that range's deliveries: `sent` is a delivery
-  a provider accepted, `failed` and `skipped` are their own statuses, and **`queued` is `pending` or `sending`**, so
-  every delivery is exactly one of them. `sent` carries no receipt claim, because no delivery receipt exists (owner,
-  2026-11-27). A skipped delivery MUST NOT be counted as a failure: a mute is a member's choice, not an outage. A
-  right-hand rail MUST show the same four per channel (`email`, `sms`, `whatsapp`) in an accordion. The deliveries grid
-  MUST name the **member** - name and member number - beside the event, channel, status and **masked** destination,
-  because a masked destination says what number failed but not who to ask, and the member cell MUST open that member's
-  notification drawer (FR-51). Below it the page MUST list live **mutes and channel blocks** (FR-44's exception) and
-  offer to lift one under FR-50. It MUST offer **retry for every retryable failed delivery in view** (FR-53) and the failure
-  digest on demand. The event detail carries a **summary card only**: plan status, the next send, and a link to the
-  plan. The counts MUST be computed live from `notification_deliveries` over the range - no rollup table - and the
-  search MUST be a server-side join over event name and member number, never a client-side filter. Plan authoring,
-  preview, publish, cancel and the change notice live at `#/events/:id/notifications`.
+- **FR-49 (the Notifications section).** The sidebar section MUST stay **Notifications**, its **landing page MUST be
+  Notification templates**, and it MUST carry a header sub-nav - **Templates · Deliveries · Mutes & blocks ·
+  Defaults** - rendered by the app shell, so every notification route carries it. **Templates** MUST list one row
+  per library definition - a template or a slot pattern - with its name, scope, a kind chip, its channel or slot
+  count, "used by N events" and last edit, and one **New** menu offering **New template** and **New slot pattern**; a
+  pattern row MUST open the pattern editor and its plans-that-pin list rather than a fifth sub-nav item.
+  **Deliveries** MUST carry the four counts across all channels over the chosen range - **sent**, **skipped**,
+  **failed**, **queued** - which MUST partition that range's deliveries (`queued` is `pending` or `sending`) and MUST
+  NOT count a skip as a failure, the per-channel rail, the deliveries grid with the member column and its drawer,
+  retry (FR-53), replay (FR-52), the on-demand digest and the message search. **Mutes & blocks** MUST carry the live
+  list and its lift. **Defaults** MUST link to the Admin editor FR-31 owns and MUST NOT edit a default itself. The
+  grid's Event cell MUST link to that event's plan page, and the plan page MUST link back to its event. The counts
+  MUST be computed live from `notification_deliveries` over the range - no rollup table - and the search MUST be a
+  server-side join over event name and member number, never a client-side filter. Plan authoring, preview, publish,
+  cancel and the change notice live at `#/events/:id/notifications`; the event detail carries a **summary card
+  only**: plan status, the next send, and a link to the plan.
 
 ## Acceptance Criteria
 
@@ -1124,7 +1503,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-28: **Given** the hosted worker entry, **When** it is called without `CRON_SECRET`, **Then** it answers `401` and claims nothing. (FR-35)
 
-### AC-29: **Given** a published plan, **When** an officer edits a template, **Then** a new revision is written with its own slots, instances already created keep theirs, and no sent message changes. (FR-2, N-3)
+### AC-29: **Given** a published plan, **When** an officer edits a template, **Then** the library writes evision + 1 and touches no plan, the plan keeps pinning the revision it published, instances already created keep theirs, and no sent message changes. (FR-54, N-3)
 
 ### AC-30: **Given** an anonymous USSD caller, **When** the main menu renders, **Then** it carries no Notifications entry. (FR-25)
 
@@ -1146,7 +1525,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-39: **Given** a published plan, **When** it is cancelled, **Then** future instances stop, existing inbox messages stay readable, sent deliveries keep their rows, and no new delivery is created. (FR-18)
 
-### AC-40: **Given** the church defaults with a standard slot template, **When** an officer creates a plan, **Then** the slots are copied from the defaults and can be edited, and the defaults row is unchanged. (FR-31)
+### AC-40: **Given** the church defaults with the standard slot pattern, **When** an officer creates a plan, **Then** its slots are pre-selected from the pattern and its templates are pre-selected from the library by scope, both can be edited on the plan, and neither record is changed. (FR-31)
 
 ### AC-41: **Given** an administrator searches messages by member, event, date range, read state and text, **Then** the response is cursor-paged, `no-store` and includes read and pending messages alike. (FR-34)
 
@@ -1164,11 +1543,11 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-48: **Given** a member with both pending and read messages, **When** the first inbox page is read, **Then** every pending item precedes every read item, the page carries `pendingCount`, and the cursor resumes at the right group boundary. (FR-23)
 
-### AC-49: **Given** the Notifications page, **When** it loads over the default seven days, **Then** the top row shows sent, skipped, failed and queued across all channels, the right rail shows the same four per channel, and the four partition that range's deliveries - every delivery is exactly one of them, with `queued` covering `pending` and `sending` - while skipped is not counted as a failure. (FR-49)
+### AC-49: **Given** the Deliveries sub-page, **When** it loads over the default seven days, **Then** the top row shows sent, skipped, failed and queued across all channels, the right rail shows the same four per channel, and the four partition that range's deliveries - every delivery is exactly one of them, with `queued` covering `pending` and `sending` - while skipped is not counted as a failure. (FR-49)
 
 ### AC-53: **Given** the deliveries grid, **When** it lists a row, **Then** it names the member and their number beside the event, channel, status and a masked destination, so a failed row can be traced to the person without exposing a contact value. (FR-49)
 
-### AC-54: **Given** a live mute or channel block, **When** the Notifications page lists it, **Then** it shows the member, the kind, the scope or channel, the end date and how it was set; **When** an officer lifts it, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
+### AC-54: **Given** a live mute or channel block, **When** the Mutes & blocks sub-page lists it, **Then** it shows the member, the kind, the scope or channel, the end date and how it was set; **When** an officer lifts it, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
 ### AC-55: **Given** a delivery row, **When** an officer opens the member cell, **Then** the drawer lists that member's messages pending-first with their rendered bodies and their deliveries grouped by event, shows the cadence and live mutes and blocks, and opening a message sets no `read_at`. (FR-51)
 
@@ -1181,6 +1560,46 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 ### AC-51: **Given** failures exist and a digest recipient is configured, **When** the officer sends the failure report on demand, **Then** the same digest the daily job would send is emailed once, the actor is recorded, and a second click while it is in flight does not send twice; **Given** no recipient is configured, **Then** the action is refused `409 digest_unconfigured` and nothing is sent. (FR-33)
 
 ### AC-52: **Given** an active event with a published plan, **When** its detail loads, **Then** it carries a summary card - status, revision, next send, a link to the plan - and no authoring controls, because authoring lives on the event's notifications page. (FR-49)
+
+### AC-58: **Given** the template library, **When** it lists, **Then** every row carries exactly one channel, its own name, its scope and its revision count, and two records of the same channel can be created and listed beside each other with no grouping row above them; **When** an officer edits one, **Then** `revision + 1` is written, the previous revision is unchanged and the list shows the new revision count; **When** one is archived, **Then** it leaves new picks, still renders every revision a plan pins, and a new pin answers `422 template_archived`. (FR-54)
+
+### AC-59: **Given** a plan revision being published, **When** it names its templates, **Then** one pin per channel with recipients exists as `(template_id, template_revision)` plus the `ussd` pin, and a missing one is `422 template_required`; **When** the library writes a newer revision of a pinned template, **Then** the published plan and every created instance still render the pinned revision. (FR-12, FR-54)
+
+### AC-60: **Given** a plan saved from the Communion Week pattern at revision 4, **When** the pattern gains revision 5, **Then** the plan's slots and their provenance stay at revision 4, the plan shows "from Communion Week pattern, revision 4" with a `differs` chip, and **Use the Communion Week pattern (r5)** re-resolves the draft and records r5; **When** the plan is published, **Then** the pattern revision is pinned on the plan revision, and the pattern's screen lists that plan at that revision. (FR-56)
+
+### AC-61: **Given** a template with an exclude target for the Carol Service, **When** an officer authors that event's plan, **Then** the template is not pre-selected but may still be pinned, the preview warns, publish proceeds, and the warning is recorded on the revision; **Given** a superseded pin, **Then** the same warn-and-proceed holds; **Given** an archived template, **Then** a new pin is refused `422 template_archived` while an existing pin still renders. (FR-54, FR-55, FR-17)
+
+### AC-62: **Given** a template revision whose `effective_to` is 1 December and a plan spanning that date, **When** publish is attempted, **Then** the plan warns "pins revision 3, which stops being current on 1 Dec" and needs a republish as a new plan revision; the pinned revision keeps rendering until it is republished. (FR-55, N-3)
+
+### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a variable atom whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
+
+### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** publish is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body above `sms_max_segments` (default 3), **Then** save is refused and the response names the segment count it measured, so the editor's live counter and the server agree. (FR-57)
+
+### AC-65: **Given** a plan whose audience has zero recipients, **When** it is published, **Then** it succeeds with zero counts, no template is required and no inbox row is written; **Given** an empty or whitespace-only body on any channel the officer touches, **Then** save answers `422 template_empty`. (FR-57, FR-58, EC-3)
+
+### AC-66: **Given** a preview, **Then** the sample uses the event's real values with a fixed placeholder name, the SMS **segment range** is computed over the audience's shortest and longest names, the WhatsApp preview shows the approved name, the ordered parameters and a header thumbnail with the provider-spacing caption, and the preview writes nothing and calls no provider. (FR-16)
+
+### AC-67: **Given** an officer authors a daily run-up for a fortnight, **When** the plan is saved, **Then** fourteen `reminder` slots fit within the `[-20160, 20160]` offset range and the 20-slot cap and each resolves, so N-6's promise and N-2's limits agree. (FR-3, N-6)
+
+### AC-68: **Given** a published plan with scheduled instances, **When** the send mode or its hours change, **Then** one audited pass recomputes `delivery_at` and re-enqueues every not-yet-due `scheduled` instance inside the horizon, a due, claimed or sent instant does not move, and a threshold-only change moves nothing. (FR-59)
+
+### AC-69: **Given** a published weekly series and an occurrence generated after the publish, **When** the horizon job runs, **Then** an instance materialises for it, the plan never exceeds 366 instances, and the plan detail names the horizon. (FR-5)
+
+### AC-70: **Given** a republish, **When** its instances differ, **Then** the diff shows added, moved, removed and unchanged before it commits, and a revision that moves a future instant refuses without the typed confirmation naming the old and the new instant. (FR-17, FR-60, N-3)
+
+### AC-71: **Given** any notification route, **When** it renders, **Then** the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav; the landing is **Notification templates**; **Defaults** opens the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page, which links back to its event. (FR-31, FR-49)
+
+### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the kind map for the instance's slot kind and no signature is injected. (FR-61, FR-62)
+
+### AC-73: **Given** the standard slot pattern is renamed, **When** an officer creates a new plan, **Then** its slots are still pre-selected from that pattern, because the standard is held by `standardSlotPatternId` and not by the name; **When** an attempt is made to archive the standard, **Then** the API answers `422 standard_pattern_in_use`, and it succeeds only after another pattern is chosen as the standard. (FR-31)
+
+### AC-74: **Given** the Notification templates landing, **When** it lists, **Then** both templates and slot patterns appear, each with a kind chip, and the **New** menu offers both; **When** a pattern row is opened, **Then** the pattern editor and its plans-that-pin list render at that route, with no fifth sub-nav item and no second library page. (FR-49, FR-56)
+
+### AC-75: **Given** a plan published when no member was reachable on WhatsApp, **When** a member becomes reachable there before the instance, **Then** that member's WhatsApp delivery is `skipped` with reason `no_template`, it is counted as skipped and never retried, the instance count and the failure report both show it, and no send resolves a template other than the pinned one. (FR-7, FR-9, FR-12)
+
+### AC-76: **Given** an existing template named "Sunday reminder" in email, **When** another email template is created with the same name, **Then** the API answers `409 template_name_in_use` and stores nothing, while the same name in another channel is accepted; **Given** two patterns share a name, **Then** the second is `409 pattern_name_in_use`. (FR-54)
+
+### AC-77: **Given** a plan with a published revision, **When** the preview is called before a republish, **Then** it carries `instanceDiff` with added, moved, removed and unchanged instances, and a first publish carries it as null; **When** the diff moves a future instant and the request carries no `acknowledgement`, **Then** publish answers `422 acknowledgement_required`; **When** it carries `{ kind: 'moved_instant', oldInstant, newInstant }`, **Then** it proceeds and records the acknowledgement on the revision. (FR-46, FR-60)
 
 ## Edge Cases
 
@@ -1213,14 +1632,31 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   allowed to finish and its row is anonymised.
 - **EC-15.** The flier is replaced on a published revision: the sent message's URL still resolves to the old object;
   the new revision carries a new token.
-- **EC-16.** The mode changes after a plan is published: already-enqueued jobs keep their instant, later instances
-  use the new mode, and the plan detail shows which instant each instance holds.
+- **EC-16.** The mode or its hours change after a plan is published: one audited pass moves every not-yet-due
+  scheduled instance inside the horizon to its new `delivery_at`, a due, claimed or sent instant keeps its own, and
+  the plan detail shows which instant each instance holds.
 - **EC-17.** A `window` opening falls in a DST-shifted zone: the wall-clock hour is preserved in `church_timezone`, and
   the stored instant moves with the offset.
 - **EC-18.** An officer tries `Return to draft` on an announced event: `409 plan_published` names the plan, and the
   officer cancels it first, accepting that the cancellation stops future sends.
 - **EC-19.** The S3 store is unreachable when an email attachment is rendered: the delivery is
   `failed/transport_unavailable` and retried with backoff, rather than sent with a broken image.
+- **EC-20.** A template that a plan pins is archived: the plan keeps rendering its pinned revision, a new plan
+  cannot pick it, and publishing against it as a **new** pin answers `422 template_archived`.
+- **EC-21.** A template excludes the Carol Service: the Carol Service's plan does not pre-select it, but an officer
+  may still pin it. The preview warns, publish proceeds, and the warning is stored on the revision - the officer's
+  pin is the record.
+- **EC-22.** A pattern gains revision 5 while a draft pins revision 4: the draft does not move, shows the `differs`
+  chip, and only the explicit re-take writes r5's slots into the draft.
+- **EC-23.** A template revision's window ends inside a plan's horizon: publish warns "pins revision 3, which stops
+  being current on 1 Dec", the plan renders revision 3 until it is republished as a new plan revision, and the next
+  plan revision may pin a current revision.
+- **EC-24.** A WhatsApp revision's map has no entry for `starts` but the plan has a `starts` slot: publish refuses
+  the WhatsApp pin while the other channels publish (EC-7 governs a provider name).
+- **EC-25.** A plan has zero recipients and no template pinned at all: publish succeeds, the counts are zero and no
+  template is asked for; an officer who typed only spaces into a body is refused `422 template_empty` at save.
+- **EC-26.** An officer edits a template while another officer has it open: the second save is refused on the stale
+  revision and re-reads, rather than overwriting the new revision.
 
 ## Testing Decisions
 
@@ -1228,10 +1664,19 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   string, the computed count, the provider call that did or did not happen. The fake providers count calls and capture
   `{ to, subject, html, text, mediaUrl, template, attachments }`, so "no SMS was sent" is a fact.
 - **Domain, `tests/domain/notification-slots.test.ts` and `tests/unit/notification-renderer.test.ts`.** Anchors,
-  offsets, `events.timezone` resolution, past-slot refusal, duplicate resolution, the `change` kind, the 90-day
-  horizon; variable substitution and escaping, SMS encoding and segments, USSD screen pagination, attachments.
-- **API plans, `tests/api/notification-plans.test.ts`.** Create, edit, `If-Match`, slot validation, preview, publish,
-  idempotent republish, cancel, the change notice, revision pinning.
+  offsets to the fortnight bound, the 20-slot cap, `events.timezone` resolution, past-slot refusal, duplicate
+  resolution, the `change` kind, the 90-day horizon and the 366 cap; variable substitution and escaping, SMS
+  encoding and segments, USSD screen pagination, attachments.
+- **Domain, `tests/domain/notification-templates.test.ts`.** The library's immutability (`revision + 1`, no update),
+  scope include and exclude with no includes meaning global, the window's composition with scope, the validator's
+  three call sites (`body_not_allowed` naming the node, `unknown_variable`), the WhatsApp kind map and its allowlist,
+  and plain-text generation versus an edited alternative.
+- **API library, `tests/api/notification-templates.test.ts`.** Create, edit, archive, `422 template_archived` on a
+  new pin, name uniqueness within a channel, the used-by count, the scope editor, and a pattern's re-take leaving an
+  existing plan untouched.
+- **API plans, `tests/api/notification-plans.test.ts`.** Create, edit, `If-Match`, slot validation, a pattern
+  resolved into the draft with its provenance, template pins by `(templateId, templateRevision)`, preview, publish,
+  idempotent republish, the instance diff and its confirmation, cancel, the change notice, revision pinning.
 - **API queue, `tests/api/notification-queue.test.ts`.** Seed a due instance, run the worker handler on PGlite, and
   assert inbox rows, the skip precedence, provider calls, the singleton-key idempotency, the dead letter after five
   attempts, and the schedule rewrite's cancellation.
@@ -1262,8 +1707,11 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 - **Push notifications** (APNs/FCM/Web Push).
 - **Two-way replies, inbound WhatsApp/SMS, delivery receipts and provider webhooks.** A provider 2xx is the delivery
   fact.
-- **A reusable template library, A/B testing, send-time optimisation and per-member personalisation beyond the closed
-  variable set.**
+- **A/B testing, send-time optimisation and per-member personalisation beyond the closed variable set.** The
+  template library itself is in v1 (N-7).
+- **A scheduled format switch, a real-member preview sample and a media library with more than one image.** They are
+  deferred to `documents/backlog.md`. **Animated media is not deferred but refused**: a GIF or animated WebP is
+  refused at upload and never converted (N-9, settled 2026-11-30).
 - **A separate approver or per-officer permission for publishing.**
 - **Image resizing, cropping, CDN transforms or signed upload URLs.** The flier is stored and served as uploaded.
 - **A permanent mute and a global "all notifications off" switch.** Mutes and blocks always expire.
@@ -1282,10 +1730,15 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   notifications lock, or the guard must be retired in its favour.
 - **`member-registrations-ui.md`** — FR-42e and AC-62 give the activity detail its write verbs; they gain
   **Activate**, **Return to draft** and the Notifications panel, and the 2026-11-23 "archived is terminal" ruling is
-  untouched by this round.
-- **`member-registrations-api.md`** — the route list gains the plan, preferences, inbox, flier, search, retry,
-  bulk-retry and replay routes, the `delivery_not_retryable`, `replay_not_valid` and `batch_too_large` codes, and
-  `/fliers/{token}` sits outside `/v1` with `/ussd/*`.
+  untouched by this round. Its navigation map gains the Notifications section's **Templates · Deliveries · Mutes &
+  blocks · Defaults** sub-nav, the template and pattern editors, and the Admin defaults page FR-31 now owns as the
+  **only** defaults editor.
+- **`member-registrations-api.md`** — the route list gains the template and slot-pattern reads and writes, the plan,
+  preferences, inbox, flier, search, retry, bulk-retry and replay routes, the `delivery_not_retryable`,
+  `replay_not_valid`, `batch_too_large`, `template_archived`, `body_not_allowed` and `template_empty` codes, and
+  `/fliers/{token}` sits outside `/v1` with `/ussd/*`. Its `GET`/`PUT /v1/notification-defaults` entries lose `slots`, which becomes the standard pattern
+  record, and gain `standardSlotPatternId`; the error list also gains `template_name_in_use`,
+  `pattern_name_in_use`, `standard_pattern_in_use` and `acknowledgement_required`.
 - **`member-registrations-ussd.md`** — the identified menu gains Notifications before My Profile, and the display
   glossary gains the `menu.notifications` and `notifications.*` keys that its completeness test requires, and its
   `pageSize` map gains the inbox list (5 at 182, 3 at Nalo's 120).
@@ -1297,11 +1750,19 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
 Under AGENTS.md §17 these are **hard gates**: they park for the owner unless the owner names _that round_ and the gate.
 Approving this spec is not that authorisation, and this section says so plainly rather than leaving it implied.
 
-- **A migration** — `0030_event_notifications`, `0031_pgboss_schema`, and this round's `0034_notification_replay`
-  (`replay_of`, the partial unit index and `notification_delivery_events`) and `0035_notification_lift_authorisation`
-  (`authorised_via` and `reference`).
-- **A wire contract** — the plan, preference, inbox, flier, search, retry, bulk-retry and replay routes, the summary,
-  cross-event deliveries, live preferences and on-demand digest, and the two event transitions.
+- **A migration** — `0036_notification_templates` (the library shapes, the scope targets, the slot patterns, the
+  seeded global "Church standard" pattern and the `standard_slot_pattern_id` pointer) and
+  `0037_notification_plan_templates` (the pins, the backfill and the drops of the legacy body table and
+  `notification_defaults.slots`), beside the landed `0030`-`0035`. The
+  expand-and-contract rename means a code revert alone cannot undo it, so it is a gate in its own right.
+- **A second wire contract — templates and patterns.** The library reads and writes, the scope editor, the pattern's
+  plan list, and `slots` leaving `GET`/`PUT /v1/notification-defaults` form their own contract behind the plan's,
+  because a UI track cannot build an editor against a shape that is still moving.
+- **A wire contract** — the plan's template pins and pattern resolution, the preference, inbox, flier, search,
+  retry, bulk-retry and replay routes, the summary, cross-event deliveries, live preferences and on-demand digest,
+  and the two event transitions.
+- **A behavioural re-approval** — N-7's closed node set changes (the variable atom, `image` out), and the node set is
+  part of the approved text. The owner must re-approve this amendment before the build continues (AGENTS.md §2).
 - **A new unauthenticated surface** — `GET /fliers/{token}`, outside `/v1`.
 - **Security-adjacent** — the queue library installing its own schema under the one-tracked-runner rule (§12), handled
   by the vendored DDL in N-8 but still a gate.
@@ -1482,7 +1943,9 @@ removes the only place to record a revision, a cancellation and a delivery log.
 
 The channels have different syntax, different limits and different external approval rules. One body with a "strip
 the formatting" switch produces a worse SMS than a plain composer and cannot express the WhatsApp template's ordered
-parameters. Four variants make the cost and the truncation visible at authoring time.
+parameters. Four variants make the cost and the truncation visible at authoring time. **They are four library
+records**, one per channel, because the channel is the discriminator: a parent would only exist to hold them
+together, and the plan's pins are what bring them together for a send.
 
 ### The vocabulary collision
 
@@ -1492,9 +1955,10 @@ reader should not have to guess which subscription is meant.
 
 ### Deferred decisions
 
-- The rich body's node set (`image`, `link`) and how a variable is represented in the stored JSON — email only, and
-  deferred because the closed extension set is fixed above.
-- A reusable template library with naming and versioning.
+- The rich body's node set beyond the closed set above, and how a variable atom is stored in future JSON shapes.
+- A **media library with more than one image**: the flier is the only image a plan carries.
+- A **scheduled format switch**, where a template changes its own format on a date rather than being re-pinned.
+- A **real-member preview sample**, as a recipient-and-consent question beside the synthetic one.
 - A test send that calls a provider.
 - One-click unsubscribe, `List-Unsubscribe` and a public signed preferences page.
 - Whether a retry of a failed delivery re-evaluates mutes and blocks set after the failure.
@@ -1512,10 +1976,24 @@ migration and API rounds and are exempt, because none of them alters a screen.
   then writes code. One round, one gate, one record. Owner, 2026-11-25.
 - **Which set each surface joins.** A surface joins the set that already owns its route. **Notifications is the one
   specialised set**, under the policy's specialised-surface exception in `documents/agents/orchestrator-policy.md`: it is
-  a standalone page with its own operations home, so the ten notification states - the page, the plan form, the preview,
-  the publish acknowledgement, the change notice, the summary card, the lift, the drawer, the replay and the retry-all -
-  live in `mockups/notifications/`, named for the surface and not for the round (owner, 2026-11-27). The Admin defaults
-  and the member's notifications view stay in `mockups/v2-shell/`; the member USSD screens go into `mockups/ussd/`.
+  a section with its own operations home, so its states - the **templates landing**, the **template editor** with its
+  channel selector, the **scope editor**, the **slot-pattern editor** and its plans-that-pin list (reached from the templates landing, not a fifth sub-nav item),
+  the plan form with
+  its template assignment and its **stale-pattern chip**, the preview, the publish acknowledgement, the change notice,
+  the summary card, the lift, the drawer, the replay and the retry-all - live in `mockups/notifications/`, named for
+  the surface and not for the round (owner, 2026-11-27). The Admin defaults page and the member's notifications view
+  stay in `mockups/v2-shell/`; the member USSD screens go into `mockups/ussd/`.
+- **The tab-switch landing was withdrawn.** The 2026-11-29 request to compose the deliveries grid and the muted list
+  as one section with a tab switch was reverted on 2026-11-30 (sixth grill round, Q1): this spec gives **Mutes &
+  blocks its own sub-nav item**, so a tab between the two cannot survive on that page, and the revert returns six
+  states to their recorded signatures without a protected-document change. The archived composition is kept under
+  `mockups/_archive/notifications/`; the landing that ships is cut fresh in the UI round.
+- **Which states are re-cut.** The plan states that carried the per-plan body editors - states 28-30 of the round's
+  record - are **voided** by this amendment and re-cut against the library before the UI round's first code commit:
+  the plan form now assigns a pinned template and shows the pattern's provenance rather than editing four bodies. The
+  new library states (the templates landing, the editor with its channel selector, the scope editor, the pattern
+  editor and the stale-pattern chip) are cut and signed in the same pass, because a library surface that is not drawn
+  is the drift the mock gate exists to catch.
 - **Which states.** Success where a table can be empty, an empty state where the list is genuinely empty, and no
   loading or error images: those states are reviewed in code. The USSD set is cut at the 182 budget, with the item
   body and the settings list also cut at Nalo's 120 as `target` states, because those two are the ones that overflow.
@@ -1628,3 +2106,44 @@ migration and API rounds and are exempt, because none of them alters a screen.
   cancel would have been to erase when the plan was published. `delivery_at` is written at materialisation rather than
   left null until enqueue, so the plan detail can show the instant immediately after publish and the sweep enqueues at
   the stored value.
+- **2026-11-29 (the template library, patterns, scope and the section's navigation).** Five settled rounds are
+  written into this text as one amendment. A **template is content only** - one channel's media and text, no audience,
+  no schedule, no publish verb - and the library holds **any number of independent records per channel**, with no parent (a plan pins exactly four, one per channel)
+  and no grouping table (N-7, FR-54). A plan pins `(template_id, template_revision)` in
+  `notification_plan_templates`, one per channel (N-3, FR-12), and **slot patterns** become first-class scoped,
+  revisioned records with provenance, resolve-into-the-draft, no propagation and an explicit re-take (N-2, FR-56).
+  **Scope** is include and exclude targets on a definition revision, global when there is no include row, and
+  **windows** (`effective_from`/`effective_to`) sit on template revisions only; patterns are a shape, not a season
+  (N-7, FR-55). **Discontinue is an exclusion, archive is retirement**: an archived template refuses a new pin
+  `422 template_archived`, while a superseded or excluded pin warns, proceeds and is recorded on the publish
+  (N-7, FR-17). The format pipeline is restated: variables are an inline atom, `image` leaves the closed node set,
+  `link` admits `https:` and `mailto:` only, one validator runs at save, preview and render with
+  `422 body_not_allowed`, the plain-text alternative is generated unless edited, chrome is email-only, and the budgets
+  are a WhatsApp empty parameter, four USSD screens and `sms_max_segments` (default 3) (N-7, FR-13..FR-15, FR-57,
+  FR-61, FR-62). Schedules widen to `[-20160, 20160]` and 20 slots so N-6's fortnight is expressible, a mode or hours
+  change re-enqueues the not-yet-due instances in one audited pass, late occurrences materialise inside a 366 cap,
+  and a republish shows its diff and confirms a moved future instant (N-3, N-8, FR-59, FR-60). The Notifications
+  section keeps its name, lands on **Notification templates** and gains the **Templates · Deliveries · Mutes &
+  blocks · Defaults** sub-nav; Defaults links to the single Admin editor, and the grid's event cell and the plan page
+  link to each other (N-12, FR-31, FR-49). The old plan-scoped body table is retired by `0036`/`0037` as an
+  expand-and-contract move, the template and pattern wire contract is a second gate, and FR-31 and AC-40 now say
+  **pre-selected from the library** rather than copied. Two defects in the approved text are fixed: N-2's seven-day
+  offset could not hold N-6's fortnight, and EC-16 said a mode change left enqueued jobs alone. GIFs are refused
+  without conversion, left flagged in that amendment and **settled on 2026-11-30** (below).
+  Rounds: the five template rounds' record is `documents/rounds/event-notifications-templates-amendment.md`.
+- **2026-11-30 (sixth grill round - the findings, answered).** Six decisions settle what the amendment left open. The
+  **standard slot pattern is held by a pointer** (`notification_defaults.standard_slot_pattern_id`), never by its
+  display name, and cannot be archived while the pointer holds it (`422 standard_pattern_in_use`) (FR-31, AC-73).
+  The **pattern editor lives on the Templates landing**, which lists both kinds of definition behind a kind chip and a
+  **New** menu, rather than reopening the four-item sub-nav (FR-49, AC-74). A channel that **gains a recipient after
+  publish** has no pinned revision, so the delivery is `skipped/no_template`, counted and reported, and the inbox's
+  "always written" rule gains its second stated exception (FR-7, FR-9, AC-75). The **`0037` backfill derives each
+  legacy record's name** (`<event name> · <channel> · r<revision>`, the plan's short id appended on a collision),
+  because the legacy table has no name column and the library's key is unique per channel (N-14). Duplicate names
+  answer **`409 template_name_in_use`** and **`409 pattern_name_in_use`**, mapped in the repository (FR-54, AC-76).
+  The **preview carries `instanceDiff`** and publish refuses a moved future instant `422 acknowledgement_required`
+  unless the request carries a typed `acknowledgement`; the SMS spend guard keeps its own `confirmed` field
+  (FR-60, AC-77). **Animated media is settled as refused** rather than flagged, and the backlog row closes (N-9).
+  Four readings the implementer had flagged - the library holding any number per channel, one channel per landing row,
+  change notices keeping their own bodies, and two migrations - are **ratified as written** (FR-54, N-12, FR-62,
+  N-14).
