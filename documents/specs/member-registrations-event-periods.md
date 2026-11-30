@@ -8,7 +8,9 @@ for round `event-edit-guard`: the guard's clock, the read's `schedule`, the `PUT
 the unguarded audience shrink; reviewed by `0813`. **Both hard gates were granted for round `event-periods` on
 2026-11-24** ("unattended for round `event-periods`, and the migration and wire contract are approved"), and this round's
 wire-contract change is granted on 2026-11-25 ("Round `event-edit-guard` is unattended, and its wire-contract change is
-approved"). No code lands against an ungranted change.
+approved"). **Amended 2026-11-29** on the owner's grill answers: a one-cycle period event gains a re-resolve arm,
+the period id becomes immutable on edit, and periods are stated never to be a member-facing feed axis; the catalogue
+draft is re-priced as a design round. No code lands against an ungranted change.
 
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
@@ -216,9 +218,10 @@ Four changes to the event surface, and none to the money, attendance or import p
     shrink, and `expected` and the window's `rate` are recomputed from the **current** set for every date, including
     past ones, so a shrink after attendance exists already moves what a past occurrence reports. That debt is recorded
     in the backlog rather than guarded here; the guard's reasons never name an audience cause.
-- **Saving the edited rule is one verb with two arms** (owner, 2026-11-25): **`PUT /v1/events/{id}/schedule`** takes
-  either `{ recurrence: { rrule, endsOn? } }` or `{ period: { frequency, day? } }`, and the arm that does not match the
-  event's type is refused `422`. **`effectiveFrom` is not part of the edit request body; the server derives it**, and
+- **Saving the edited rule is one verb with three arms** (owner, 2026-11-25; the third added 2026-11-29):
+  **`PUT /v1/events/{id}/schedule`** takes `{ recurrence: { rrule, endsOn? } }` for a recurring event,
+  `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period
+  event - the re-resolve arm in "Named periods" - and the arm that does not match the event's type is refused `422`. **`effectiveFrom` is not part of the edit request body; the server derives it**, and
   the create's schema requires the field, so the edit's input is a distinct shape that omits it. In **one transaction** the server **deletes the version in force - the newest `effective_from` at or before today
   (api.md) - and inserts the new one with the same `effective_from`**, then regenerates the window, so the preview and the calendar agree. **Only future rows with status `scheduled` are replaced**: a future `cancelled` row
   survives a rewrite - the officer's decision outlives the rule that produced it, and the calendar truthfully shows a
@@ -226,11 +229,14 @@ Four changes to the event surface, and none to the money, attendance or import p
   regeneration. The response is `{ recurrence, period, occurrences, generated }` and it **never extends the horizon**;
   `generate` remains the calendar's own job. `recurrence` is the rule **in force after the write**
   (`{ schedules, exceptions }`, or null for a period event) and `period` is the provenance **after** it
-  (`{ id, name, frequency, day }` - the written values, never the previous ones - or null for an rrule event), so the
-  form renders what is stored rather than what it sent; the write is offered only for a **recurring** event, so this
-  `period` carries no `cycle` and a `day` only when the rule names one; `occurrences` is the regenerated window and `generated` is
-  false when it could not be produced. A period rule needs no route of its own: the period arm replaces the stored
-  `frequency`/`day` in the same transaction, because there is no version row to supersede. That delete is
+  (`{ id, name, cycle?, frequency?, day? }` - the written values, never the previous ones - or null for an rrule
+  event), so the
+  form renders what is stored rather than what it sent; for a **recurring** event this `period` carries no `cycle` and a
+  `day` only when the rule names one, and for a **one-cycle** event it carries the `cycle` it was re-resolved to and
+  neither `frequency` nor `day`; `occurrences` is the regenerated window and `generated` is
+  false when it could not be produced. A period rule needs no route of its own: the period arms replace the stored
+  `frequency`/`day` - or, for a one-cycle event, rewrite `period_cycle` and the dates it resolves - in the same
+  transaction, because there is no version row to supersede. That delete is
   permitted precisely because the guard is open: the guard is the test for "nothing has happened against these dates
   yet", so the version being replaced is not history (§5 protects records that have history, and this one provably has
   none). The `(event_id, effective_from)` unique index is satisfied because the old row is gone in the same
@@ -407,7 +413,32 @@ stops describing its rule is renamed with it.
 - **A one-cycle event whose dates were edited keeps its range and loses its cycle claim** (owner, 2026-11-26). The
   line names the period and the range the event actually holds; when the held dates no longer fall inside
   `period_cycle`'s month, the line drops the cycle claim and keeps the range, because the cycle is creation
-  provenance and the dates are the record. Recorded now; it is testable when an occurrence date can be edited.
+  provenance and the dates are the record. Recorded now; it becomes testable when the one-cycle re-resolve arm below
+  ships.
+- **A one-cycle period event's dates are repaired on the event, and only that way** (owner, 2026-11-29, grill Q3). An
+  event that carries a period and no `frequency` takes a **re-resolve** arm on the schedule write -
+  `{ period: { cycleMonth } }` - which replaces its future `scheduled` occurrences with the dates the period resolves
+  for that month, under the same guard as every other date write (nothing has happened against those dates), and
+  rewrites `period_cycle`, the one provenance the officer actually corrected. It takes **no `day`**: the create's
+  one-cycle arm is `{ id, cycleMonth }` too, and `events_period_day_frequency_check` forbids a `period_day` without a
+  `period_frequency`, so a day on a one-cycle event is not a field the model has (review, 2026-11-29). The event's
+  identity therefore does not move: `period_id`, `period_name` and `period_definition` stay, and nothing but the
+  cycle and the dates it resolves changes. Past rows, `held` rows and `cancelled` rows are never touched. **There is no
+  general occurrence editing and no re-resolution of a recurring period event**: the month is the only field an officer
+  can get wrong on a one-cycle event, and the arm exists so the correction is not archive-and-recreate, which would
+  strand the event number and every offering, attendance and count recorded against the event it replaces.
+- **The period id is the event's identity, never an edit** (owner, 2026-11-29, grill Q4). An existing event's period
+  picker is read-only; a monthly period event may still change its `frequency` and its `day`, but the period itself
+  never changes, because `period_id` is exactly the scope a member's period mute covers - rewriting it would move a
+  live mute onto a different period. The write already sends only `{ frequency, day }` for a monthly period event, so a
+  picker offering a different period was offering an edit the write dropped in silence; the control becomes read-only
+  and the silent drop goes, rather than the write growing a capability the mute scope forbids.
+- **Periods are an authoring and notification concept, not a member-facing feed axis** (owner, 2026-11-29, grill
+  Q5-Q6). The member's view of upcoming events is the USSD activities read and nothing else: it already folds the
+  viewer's identity and the event's audience at each occurrence's date, and a second "my upcoming events" read would be
+  a second implementation of that predicate. Nor is a period a filter on it - an event's detail already names its
+  period, so a period-scoped member list would answer a question the date-ordered list answers. The only period a
+  member sees as a concept is the mute, which ships against a stable id and a name snapshot.
 - **Creating and editing named periods is another round**: an admin screen and a catalogue table are deferred, with
   the backlog row "named-period catalogue and authoring screen", triggered by a fourth period or a definition change
   that must not need a deploy.
@@ -419,8 +450,16 @@ definition must change without a deploy"). It moves the catalogue from code cons
 that manages it. It needs its own grill round, the owner's approval, a `0813` review, and **both §17 gates** — a
 migration and a wire contract — before any of it is built.
 
-**The move is mechanical, and that is why it was designed for.** The three periods today are code constants with a
-quoted definition; they become rows in a `named_periods` table seeded from those constants, each row carrying:
+**The move is a design round, not a mechanical one** (owner, 2026-11-29, grill Q2). It was priced as mechanical
+because the table is simple; its rule vocabulary is not. The shipped resolver (`src/domain/periods.ts`) carries a
+`cadence` (`monthly` | `quarterly`) with a quarter position, a `monthOffset`, a `week` of `1 | 2 | 3 | 4 | 'last'`, a
+`weekStartsOn` of `monday` | `sunday`, and a `kind` of `week` | `date`. The draft's `rule_kind` and `rule_params`
+(`weekday`, `weeksBack`) can express none of the first four: Communion Week's span is not derivable without the week
+start, a quarterly period cannot be authored at all, and a period placed on its own month's last week cannot be
+stated. Built as written, the move would drop capability that ships today and force a second rule-model round, so the
+catalogue round is a **design round** - the rule model is its first question, and the table below is its starting
+point rather than its specification. The three periods still become rows in a `named_periods` table seeded from the
+constants, each row carrying:
 
 | field         | meaning                                                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -491,6 +530,13 @@ lifecycle of a period belongs with its row, beside Show archived. It follows the
 It follows the **events landing page** (owner, 2026-11-25): the same grid, the same
 header and filter row, and the same **kebab row menu** for actions — so a period row and an event row read the same way
 and one learned menu serves both. The create and edit dialog follows `FR-42c`'s shape.
+
+**Two things the catalogue round must settle before a rule may change** (2026-11-29, grill D4). First, whether a
+changed rule **follows** to an event's future dates or **freezes** them: `generate` resolves a recurring period
+event's future occurrences from the live code rule (`src/repos/events.ts:2506`) while `period_definition` keeps the
+prose captured at save, so the first rule change would make a detail describe dates the event no longer follows - the
+one place where "nothing is retroactive" and the generator disagree. Second, and only after that answer, what
+`period_definition` means for an event created before the change.
 
 ## Acceptance Criteria
 
@@ -625,6 +671,10 @@ missing one as blocking:
   venue - with `409 event_locked` before this spec's schedule guard is consulted, so `409 recurrence_locked` is the
   refusal for a parent that is not `active`. No other behaviour changes; the guard, its closed reasons and the
   extension/rewrite split are untouched.
+- **Changelog 2026-11-29 (owner, grill - behaviour):** the one-cycle repair arm (§ "Named periods"), the immutable
+  period id and the read-only picker, and the statement that periods are not a member-facing feed axis; the catalogue
+  draft is re-priced as a design round with its rule vocabulary named, and the rule-change question (D4) is recorded as
+  owed to that round. No code changes with this entry.
 - **Rejected by the owner or the grill**, recorded so they are not rediscovered: a new exclusion clause type
   (`excludeClauses`) - intersection composes a positive and a negative audience instead; union composition; a set-based
   replacement of the primary in this round (the shim keeps it revertible); a period authoring screen in this round;

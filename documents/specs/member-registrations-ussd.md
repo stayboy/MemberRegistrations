@@ -535,8 +535,11 @@ shepherd: { memberNo, name, gender, age } | null, attendance: { status: 'regular
 expected, window: 5, lastAttendedOn: string | null } }`. `attendance` counts the member's **tracked** attendance
   across the events that apply to them: a session is in scope when the member **matches that event's
   audience at the session's date** - the same predicate the roster and every other member-facing read use
-  (`member-registrations-event-audience.md`, A-3 and A-4), so there is one rule and one read - and only where the
-  event is **member-trackable** (`tracksMembers = true`). The window is the last five **held** scoped sessions
+  (`member-registrations-event-audience.md`, A-3 and A-4), so there is one rule and one read. **The exception is the
+  Give entry and the code-redeem fallback**, which resolve their event through the `findCurrentEvent` pick behind
+  `currentEvent` (`src/ussd/services.ts:100`, wrapper at `:394`) without the viewer: folding the audience there is a
+  backlogged defect, due in the next round that touches the USSD screens, and it is not a licence for a second rule. A
+  session counts only where the event is **member-trackable** (`tracksMembers = true`). The window is the last five **held** scoped sessions
   ending today: a session is held when its date is on or before the event's today in the event's timezone and the
   session is not cancelled; sessions are ordered by date, then event `start_time`, then event id. **Floor:** the
   register's own join rule applies and nothing else - a member is in the register from its member record's creation
@@ -907,6 +910,9 @@ remains a review artifact.
   durable record is this spec and the round docs, never the mock files.
 
 ## Change log
+
+- 2026-11-29 (owner, grill Q7): the profile's attendance predicate is stated as the one rule, and the Give entry and
+  code-redeem fallback are named as its one exception - a backlogged visibility defect, not a second rule.
 
 - 2026-11-27: the notifications surfaces join this spec, from `member-registrations-event-notifications.md`
   (N-11): the identified member's menu gains **Notifications** immediately before My Profile (the anonymous menu
