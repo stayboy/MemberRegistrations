@@ -49,6 +49,9 @@ labels, `aria-label` the full day name, the group labelled **Days inside the per
 That is why the front of this round is a spec amendment: FR-42f and the periods spec both _require_ a multiselect
 today, and a toggle row is illegal until they move.
 
+**Approved 2026-11-30** ("approve"), after the `0813` review returned `consistent` on the third pass. The worker is
+dispatched against the amended text; the approval commit is the pin.
+
 ## Plan
 
 **Goal.** One day-selection idiom on the event form, in the order an officer authors it: period, frequency, then the

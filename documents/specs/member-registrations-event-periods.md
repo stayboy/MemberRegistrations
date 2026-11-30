@@ -28,6 +28,7 @@ specified, so four or more chosen days are all visible instead of summarised in 
 own row beneath the period select and the frequency; and the period line lists three or more days with a comma and
 `&` rather than counting them. **No wire, API or storage change**: `days` and the resolver are untouched. The amendment
 is three edits - this paragraph, the day-control sentence under "Named periods", and the detail line rule above.
+**Approved by the owner 2026-11-30** ("approve"), after the `0813` review returned `consistent` on the third pass.
 
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 

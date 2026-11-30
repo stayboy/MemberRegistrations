@@ -59,6 +59,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels, |
 | so four or more days are visible at once; the period select and the frequency share the first row, with the field the frequency unlocks after them; and the     |
 | period line lists three or more days with a comma and `&`, never a count (round `event-form-days-toggle`).                                                      |
+| Approved by the owner 2026-11-30, after the `0813` review returned `consistent`.                                                                                |
 
 ---
 
