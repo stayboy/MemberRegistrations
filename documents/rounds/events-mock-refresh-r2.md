@@ -9,7 +9,7 @@
 | Review rounds          | 0                                                                                                                                                                             |
 | Gate runs in parent    | 1                                                                                                                                                                             |
 | Spec                   | none - the specs do not move; `documents/mock-claims/v2-events.json` (protected) and the parity sheets are the records                                                        |
-| Workers                | `single` (eleven drawings share one builder and one bundle)                                                                                                                   |
+| Workers                | `single` (sixteen drawings share one builder and one bundle)                                                                                                                  |
 | Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (records, catalogue, parity, gates); worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (the eleven drawings, the captures)` |
 | Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                             |
 
@@ -62,34 +62,39 @@ answer selects the recommendation in every case, including **B** for Q1, which v
 
 **Goal.** The events set catches up with the build, once, and the parity claims become readable again.
 
-**The eleven drawings**, each `target` today, each with the change the audit named:
+**The sixteen drawings**, each `target` today, each with the change the audit named:
 
-| State                        | What moves                                                                                                                                                                                                                                          |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `01-events-list`             | the page `Actions` menu becomes one `New event` button with `Refresh` as a bare icon; the `Actions` column and the row kebabs go; `Recurring` / `Standalone` badges; the set's 1440x900 frame                                                       |
-| `02-event-detail`            | the seven-column offerings panel becomes the meta line `Offerings 2 (Sunday offering · Building fund)`; the `Actions` menu stays                                                                                                                    |
-| `13-event-detail-draft`      | the same panel to the same line; Activate first, Archive disabled, Cancel with reason                                                                                                                                                               |
-| `14-event-detail-archived`   | the same panel to the same line; no page verbs, no Restore, row controls disabled by session state                                                                                                                                                  |
-| `16-event-edit`              | the eight residues (required markers, the combobox-with-chips audience, the split hint, `is minted`, the divider, grey `Preview dates`, the 325 px month field, the H1), plus the provenance line in the rail and `Named period` before the cadence |
-| `17-event-edit-locked`       | keeps `Preview dates` available with the builder inert; the fixed-type Dates sentence with its subtitle; the cause banner names the offering; the same residues                                                                                     |
-| `18-event-create-standalone` | the eight residues and the field order; the Repeats switch and the date rows stay                                                                                                                                                                   |
-| `19-event-edit-standalone`   | the date rows become read-only and `Add date` goes; no Repeats switch; type stated as fixed at create; the same residues                                                                                                                            |
-| `22-event-detail-period`     | the `Schedule` panel and its `Preview dates` button go; `Expected` becomes `Roster`; the occurrence table takes the shipped verbs and counts; the provenance line stays                                                                             |
-| `10-event-create`            | the build's one field order and the same markers; the subject does not move                                                                                                                                                                         |
-| `16-event-edit-cycle`        | the eight residues, redrawn to the build; **cut and left `target`** - the signature is the owner's                                                                                                                                                  |
+| State                              | What moves                                                                                                                                                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `01-events-list`                   | the page `Actions` menu becomes one `New event` button with `Refresh` as a bare icon; the `Actions` column and the row kebabs go; `Recurring` / `Standalone` badges; the set's 1440x900 frame                                                       |
+| `02-event-detail`                  | the seven-column offerings panel becomes the meta line `Offerings 2 (Sunday offering · Building fund)`; the `Actions` menu stays                                                                                                                    |
+| `13-event-detail-draft`            | the same panel to the same line; Activate first, Archive disabled, Cancel with reason                                                                                                                                                               |
+| `14-event-detail-archived`         | the same panel to the same line; no page verbs, no Restore, row controls disabled by session state                                                                                                                                                  |
+| `16-event-edit`                    | the eight residues (required markers, the combobox-with-chips audience, the split hint, `is minted`, the divider, grey `Preview dates`, the 325 px month field, the H1), plus the provenance line in the rail and `Named period` before the cadence |
+| `17-event-edit-locked`             | keeps `Preview dates` available with the builder inert; the fixed-type Dates sentence with its subtitle; the cause banner names the offering; the same residues                                                                                     |
+| `18-event-create-standalone`       | the eight residues and the field order; the Repeats switch and the date rows stay                                                                                                                                                                   |
+| `19-event-edit-standalone`         | the date rows become read-only and `Add date` goes; no Repeats switch; type stated as fixed at create; the same residues                                                                                                                            |
+| `22-event-detail-period`           | the `Schedule` panel and its `Preview dates` button go; `Expected` becomes `Roster`; the occurrence table takes the shipped verbs and counts; the provenance line stays                                                                             |
+| `10-event-create`                  | the build's one field order and the same markers; the subject does not move                                                                                                                                                                         |
+| `10-event-create-daily`            | the same order, markers and residues, so the family reads as one screen; the daily arm is unchanged                                                                                                                                                 |
+| `10-event-create-monthly`          | the same order, markers and residues; the positional monthly arm is unchanged                                                                                                                                                                       |
+| `10-event-create-no-match`         | the same order, markers and residues; the empty-intersection warning and its zero count stay                                                                                                                                                        |
+| `10-event-create-period`           | the same order and residues; keeps Cycle month and the resolved-dates preview (re-cut from the multi-day v11)                                                                                                                                       |
+| `21-event-create-period-recurring` | the same order and residues; keeps the day multiselect and six resolved dates (re-cut from the multi-day v6)                                                                                                                                        |
+| `16-event-edit-cycle`              | the eight residues, redrawn to the build; **cut and left `target`** - the signature is the owner's                                                                                                                                                  |
 
 **The captures.** `events-new` re-shot; `events-new-daily`, `events-new-monthly`, `events-new-no-match` created;
 `events-new-period` and `events-new-period-monthly` re-shot because the multi-day round changed the form and committed no
 baseline afterwards.
 
-**Records.** The catalogue (hashes, notes, `auto-signed` blocks for ten states and `target` for the cycle state), the
+**Records.** The catalogue (hashes, notes, `auto-signed` blocks for fifteen states and `target` for the cycle state), the
 parity sheet, `auto-signed-review.md`, the capture README, and the backlog: close the AC-50 row, close the residue row at
 zero, close line 40 as a duplicate, and open the `06-record-headcount-dialog` row.
 
 **Acceptance criteria.**
 
-1. Eleven drawings re-cut; each catalogue state's `mock.sha256` equals its file and any `signed` block's hash.
-2. Ten states `auto-signed` with `by: "unattended"` and the §17 basis; `16-event-edit-cycle` at `target`, its v3 in
+1. Sixteen drawings re-cut; each catalogue state's `mock.sha256` equals its file and any `signed` block's hash.
+2. Fifteen states `auto-signed` with `by: "unattended"` and the §17 basis; `16-event-edit-cycle` at `target`, its v3 in
    `history.json` and `_archive`, and no `signed` block.
 3. The six captures exist, each with a README row, and the states that gain a baseline name it.
 4. The residue row reads zero, and the catalogue note no longer claims "ten remaining differences".
@@ -100,11 +105,14 @@ zero, close line 40 as a duplicate, and open the `06-record-headcount-dialog` ro
 
 ## Verification
 
-| Gate                                         | Command               | Result                                                      |
-| -------------------------------------------- | --------------------- | ----------------------------------------------------------- |
-| base gate (records only, no drawing cut yet) | `npm run verify:fast` | pass 4/4 - 1424 passed / 56 skipped, after one flake re-run |
+| Gate                                         | Command                     | Result                                                      |
+| -------------------------------------------- | --------------------------- | ----------------------------------------------------------- |
+| base gate (records only, no drawing cut yet) | `npm run verify:fast`       | pass 4/4 - 1424 passed / 56 skipped, after one flake re-run |
+| the capture lane                             | `npm run ui:capture`        | 36 passed - 33 existing plus the three new cases            |
+| the e2e suite (the fixture is shared)        | `npm --prefix ui run e2e`   | 93 passed                                                   |
+| the records                                  | `npx vitest run tests/meta` | 213 passed                                                  |
 
-gate-run 2026-11-30T17:15:56.733Z profile=fast steps=4/4 lines=4 bytes=719
+gate-run 2026-11-30T18:02:21.662Z profile=fast steps=4/4 lines=4 bytes=920
 
 ## Review
 
@@ -115,8 +123,32 @@ gate-run 2026-11-30T17:15:56.733Z profile=fast steps=4/4 lines=4 bytes=719
 
 ## Mock sign-off
 
-| Surface | Mock | Capture | sha256 | Signer | Date | Verdict |
-| ------- | ---- | ------- | ------ | ------ | ---- | ------- |
+| State                              | Mock                                                     | Capture                     | sha256     | Signer     | Date       | Verdict                     |
+| ---------------------------------- | -------------------------------------------------------- | --------------------------- | ---------- | ---------- | ---------- | --------------------------- |
+| `01-events-list`                   | `mockups/v2-events/01-events-list.png`                   | none until the capture lane | `0c4fd78d` | unattended | 2026-11-30 | **auto-signed**             |
+| `02-event-detail`                  | `mockups/v2-events/02-event-detail.png`                  | none until the capture lane | `f2f702b4` | unattended | 2026-11-30 | **auto-signed**             |
+| `13-event-detail-draft`            | `mockups/v2-events/13-event-detail-draft.png`            | none until the capture lane | `7094790b` | unattended | 2026-11-30 | **auto-signed**             |
+| `14-event-detail-archived`         | `mockups/v2-events/14-event-detail-archived.png`         | none until the capture lane | `cfdad8da` | unattended | 2026-11-30 | **auto-signed**             |
+| `16-event-edit`                    | `mockups/v2-events/16-event-edit.png`                    | none until the capture lane | `da5d5009` | unattended | 2026-11-30 | **auto-signed**             |
+| `16-event-edit-cycle`              | `mockups/v2-events/16-event-edit-cycle.png`              | none until the capture lane | `226b439a` | —          | 2026-11-30 | **target — signature owed** |
+| `17-event-edit-locked`             | `mockups/v2-events/17-event-edit-locked.png`             | none until the capture lane | `910e11f5` | unattended | 2026-11-30 | **auto-signed**             |
+| `18-event-create-standalone`       | `mockups/v2-events/18-event-create-standalone.png`       | none until the capture lane | `200e941a` | unattended | 2026-11-30 | **auto-signed**             |
+| `19-event-edit-standalone`         | `mockups/v2-events/19-event-edit-standalone.png`         | none until the capture lane | `d2300254` | unattended | 2026-11-30 | **auto-signed**             |
+| `22-event-detail-period`           | `mockups/v2-events/22-event-detail-period.png`           | none until the capture lane | `fcfef9db` | unattended | 2026-11-30 | **auto-signed**             |
+| `10-event-create`                  | `mockups/v2-events/10-event-create.png`                  | none until the capture lane | `21e33045` | unattended | 2026-11-30 | **auto-signed**             |
+| `10-event-create-daily`            | `mockups/v2-events/10-event-create-daily.png`            | none until the capture lane | `34dc6788` | unattended | 2026-11-30 | **auto-signed**             |
+| `10-event-create-monthly`          | `mockups/v2-events/10-event-create-monthly.png`          | none until the capture lane | `aa922165` | unattended | 2026-11-30 | **auto-signed**             |
+| `10-event-create-no-match`         | `mockups/v2-events/10-event-create-no-match.png`         | none until the capture lane | `e1a85a5d` | unattended | 2026-11-30 | **auto-signed**             |
+| `10-event-create-period`           | `mockups/v2-events/10-event-create-period.png`           | none until the capture lane | `be7f11f9` | unattended | 2026-11-30 | **auto-signed**             |
+| `21-event-create-period-recurring` | `mockups/v2-events/21-event-create-period-recurring.png` | none until the capture lane | `6119d121` | unattended | 2026-11-30 | **auto-signed**             |
+
+Fifteen `auto-signed` states, each with `by: "unattended"` and the §17 basis in the catalogue, and the cycle state cut
+and left at `target` because only the owner restores a signature. Full hashes are in
+`documents/mock-claims/v2-events.json`; eight hex characters are enough to check a row against the file.
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the set's paired state was `16-event-edit-cycle` until this
+round voided its signature; with the state at `target` nothing in the set pairs until the capture lane lands and the
+owner restores v5).
 
 ## Mock parity
 
@@ -130,18 +162,31 @@ gate-run 2026-11-30T17:15:56.733Z profile=fast steps=4/4 lines=4 bytes=719
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                      | Met | Evidence                                                                                                                                                   | Verdict  |
+| ------------------------------------------------------------------------------ | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| Sixteen drawings re-cut; each pin equals its file                              | yes | all sixteen recomputed against disk by the parent, zero mismatches; each also equals its `history.json` live entry                                         | ACCEPTED |
+| Fifteen `auto-signed` with the §17 basis; the cycle state at `target`          | yes | one row each in `## Mock sign-off`; the cycle state carries no `signed` block and no baseline, and v3 is in `history.json` and `_archive`                  | ACCEPTED |
+| Six captures exist with README rows and a baseline on the states that gain one | yes | `events-new` re-shot, three new cases, `events-new-period` and `-monthly` re-shot; seven states now name a baseline                                        | ACCEPTED |
+| The residue row reads zero                                                     | yes | closed in `documents/backlog.md`, all ten items named                                                                                                      | ACCEPTED |
+| `01` carries no `Actions` menu and `EVA-NO-ACTIONS` asserts it                 | yes | the drawing, and the ABSENT atom on AC-50 quoting "no Actions menu is rendered"                                                                            | ACCEPTED |
+| The catalogue asserts a `signed` block's hash equals `mock.sha256`             | no  | not done this round: the meta suite validates hashes and coverage but no assertion ties a `signed` block to the mock. Recorded as owed rather than claimed | OWED     |
+| `sign-unattended.mjs --list v2-events` reports zero to sign and zero stale     | yes | zero and zero after the re-record                                                                                                                          | ACCEPTED |
+| `verify:fast` passes and the capture diff was read image by image              | yes | the four gate rows above; every moved baseline carries its cause, and two antialias-only files were restored to their committed bytes                      | ACCEPTED |
 
 ## Deviations
 
+- **The count is sixteen, not eleven, and fifteen are auto-signed.** The plan said eleven because the brief listed
+  `10-event-create` alone; the moment that state took the build's field order its five variants contradicted it on the
+  same screen, so the whole create family moved, as audit decision 6 requires. The protected review then found one more
+  residue in the cycle drawing - the rail's date-count line - which is now drawn to the build.
+
 - **Three facts in the trail did not survive a check, and the seat corrected them beside the round rather than by
   rewriting it.** (a) The ten already include `16-event-edit-cycle` - the residue row and `event-periods:537-538` both
-  say so - so no tenth member had to be reconstructed. (b) The count is **eleven**, because `10-event-create` shows the
+  say so - so no tenth member had to be reconstructed. (b) The count became **sixteen**, because `10-event-create` shows the
   retired field order and cannot be capture-only. (c) "Four captures" was too few: the multi-day round changed the form
   and the fixtures and committed no baseline afterwards, so six images are stale and three have no case at all.
 - **The owner chose B for the signed state**, which is their act and not an inference: the drawing is re-cut, the
   signature voids through `target`, and v3 stays in `history.json` and `_archive`. The set therefore ends this round with
   **no owner-signed form state**, and the completion report says so.
 - **The residue row's "count cannot drift" sentence is amended, not edited silently**: it said ten, the set re-cuts
-  eleven, and the row now says which eleven and why.
+  sixteen, and the row now says which sixteen and why.

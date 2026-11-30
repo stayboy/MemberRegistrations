@@ -24,11 +24,14 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `member-add.png`                    | Add member, step 1 of the step flow                                    | 1440 × 1123 | `v2-shell/21-add-person-contact.png`             |
 | `events-list.png`                   | Events list, venue and attendance columns                              | 1440 × 900  | `v2-events/01-events-list.png`                   |
 | `events-new.png`                    | New event form, identity, audience, per-date rows                      | 1440 × 1123 | `v2-events/10-event-create.png`                  |
+| `events-new-daily.png`              | The same form, the daily rule at interval 1                            | 1440 × 1148 | `v2-events/10-event-create-daily.png`            |
+| `events-new-monthly.png`            | The same form, monthly on the first Saturday                           | 1440 × 1215 | `v2-events/10-event-create-monthly.png`          |
+| `events-new-no-match.png`           | The same form, Everyone ∩ Visitors, the empty intersection             | 1440 × 1237 | `v2-events/10-event-create-no-match.png`         |
 | `events-new-period.png`             | The same form, named period, one cycle                                 | 1440 × 1123 | `v2-events/10-event-create-period.png`           |
 | `events-new-period-monthly.png`     | The same form, period recurrence, monthly on Sunday                    | 1440 × 1123 | `v2-events/21-event-create-period-recurring.png` |
-| `event-edit.png`                    | The same form in edit mode, read-only fields                           | 1440 × 1123 | none (no edit-state drawing)                     |
+| `event-edit.png`                    | The same form in edit mode, read-only fields                           | 1440 × 1123 | `v2-events/16-event-edit.png`                    |
 | `event-detail.png`                  | Event detail, sessions table                                           | 1440 × 900  | `v2-events/02-event-detail.png`                  |
-| `event-detail-period.png`           | Event detail of a period event, the line inside the identity card      | 1440 x 900  | `v2-events/22-event-detail-period.png` (target)  |
+| `event-detail-period.png`           | Event detail of a period event, the line inside the identity card      | 1440 x 900  | `v2-events/22-event-detail-period.png`           |
 | `event-headcount-dialog.png`        | Event detail, the headcount capture dialog                             | 1440 x 900  | `v2-events/06-record-headcount-dialog.png`       |
 | `event-import-panel.png`            | Event detail, the attendance import panel                              | 1440 x 900  | `v2-events/07-import-attendance-panel.png`       |
 | `event-attendance-dialog.png`       | Attendance dialog for the first session                                | 1440 × 900  | `v2-events/06-attendance-rows.png`               |

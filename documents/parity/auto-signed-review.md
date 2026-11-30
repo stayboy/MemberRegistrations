@@ -9,7 +9,7 @@ rejects drops to `target` and is re-cut.
 The one-line note beside each set says what moved it out of `target`; the round doc named in the
 per-set line carries the full reason.
 
-**25 states** across 3 sets.
+**40 states** across 4 sets.
 
 What moved each set, in one line:
 
@@ -18,12 +18,13 @@ What moved each set, in one line:
 | `v2-shell`    | the shell states were rebuilt from the spec on one shared source; the roster gained FR-59a's columns and a pinned actions edge | `mock-shell-recut`, `roster-eleven-columns`           |
 | `v2-imports`  | the four attendance-capture states were adopted as records and remain the design for the capture states                        | `mock-catalogues-v2`                                  |
 | `v2-settings` | the settings screen was rebuilt on the shell, then re-cut to the radios and inline preview the build has                       | `activity-dialogs-and-settings`, `mock-recuts-parity` |
+| `v2-events`   | sixteen drawings caught up with the build in one refresh; fifteen are auto-signed and the signed cycle state rests at `target` | `events-mock-refresh-r2`                              |
 
-**The nine `v2-events` states the old sheet carried have left it.** `05-offerings-landing`,
-`07-offering-terms` and `07-import-attendance-panel` are owner-signed; `03/04/05-activity-detail-*` were
-retired with the series screens; and `01-events-list`, `02-event-detail` and
-`06-record-headcount-dialog` were voided to `target` by the 2026-11-27 re-cut. `v2-events` therefore holds
-no auto-signed state and has no section here.
+**`v2-events` is on the sheet again, with fifteen states from the R2 refresh** (2026-11-30). The set
+held none after the 2026-11-27 re-cut voided them to `target`; the refresh re-cut sixteen drawings,
+auto-signed fifteen of them, and left `16-event-edit-cycle` at `target` because its signature is the
+owner's - a refresh voids a signature through `target`, and only the owner restores it (v3 at
+`141572c2...` is in `history.json` and `_archive`).
 
 ### v2-shell (17)
 
@@ -64,3 +65,25 @@ no auto-signed state and has no section here.
 | `v2-settings/date-time-settings`   | `f6b66b7f834175cb…` |
 | `v2-settings/02-date-time-sidebar` | `e2d7cb056baaf8ca…` |
 | `v2-settings/02b-display-menu`     | `071da92a6e430a93…` |
+
+### v2-events (15)
+
+| State                                        | sha256              |
+| -------------------------------------------- | ------------------- |
+| `v2-events/01-events-list`                   | `0c4fd78d7ca29629…` |
+| `v2-events/02-event-detail`                  | `f2f702b4f779c131…` |
+| `v2-events/10-event-create`                  | `21e330455199080c…` |
+| `v2-events/10-event-create-daily`            | `34dc6788da3cfbbf…` |
+| `v2-events/10-event-create-monthly`          | `aa92216599cbe97d…` |
+| `v2-events/10-event-create-no-match`         | `e1a85a5de9e96558…` |
+| `v2-events/10-event-create-period`           | `be7f11f9d79f2e8b…` |
+| `v2-events/13-event-detail-draft`            | `7094790bcef4d394…` |
+| `v2-events/14-event-detail-archived`         | `cfdad8daccf4882e…` |
+| `v2-events/16-event-edit`                    | `da5d500986e4dc00…` |
+| `v2-events/17-event-edit-locked`             | `910e11f594b63ed0…` |
+| `v2-events/18-event-create-standalone`       | `200e941a3ce3a370…` |
+| `v2-events/19-event-edit-standalone`         | `d2300254514fb1d4…` |
+| `v2-events/21-event-create-period-recurring` | `6119d1210ffcfff5…` |
+| `v2-events/22-event-detail-period`           | `fcfef9db451a7fb9…` |
+
+Re-cut by `events-mock-refresh-r2`: the set catching up with the build - the retired `Actions` menu and offerings panel, the eight form residues, one field order across the create family, and the linked period with its provenance line. `16-event-edit-cycle` is deliberately absent: it rests at `target`.
