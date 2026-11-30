@@ -1,0 +1,217 @@
+# Round — event-period-multi-day
+
+|                        |                                                                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN                                                                                                                                                                                         |
+| Tier                   | 2 - Reviewed (migration, wire contract, resolver, UI)                                                                                                                                        |
+| Mode                   | `unattended (auto-accept recommendations)`, scope: this round; from "grill-me on this for best recommendations going unattended" and "all other as recommended" (2026-11-30)                 |
+| Base                   | `8b788b5`                                                                                                                                                                                    |
+| Review rounds          | 0                                                                                                                                                                                            |
+| Gate runs in parent    | 1                                                                                                                                                                                            |
+| Spec                   | `documents/specs/member-registrations-event-periods.md`, `member-registrations-api.md`, `member-registrations-ui.md`                                                                         |
+| Workers                | `single` (serial: the migration, the wire and the form share `periodProvenanceLine`)                                                                                                         |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (records, integration, gates); worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (the migration, the wire, the resolver, the form, tests)` |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                                            |
+
+## Seats
+
+| Seat     | Picked (local) | Window | Class          | Candidate probed                                            | Basis                                                                          |
+| -------- | -------------- | ------ | -------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| grill    | `2026-11-30`   | in     | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered | in-window ranking puts `cline-pass` first; it wrote the nine-question frontier |
+| worker   | `2026-11-30`   | in     | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — pending  | the same in-window ranking                                                     |
+| reviewer | `2026-11-30`   | in     | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813` — pending               | the Tier 2 gate and the spec review                                            |
+
+## Grill
+
+Mode: unattended. The owner said "grill-me on this for best recommendations going unattended" (2026-11-30); the seat
+posed the nine questions below, and the owner answered **"9: there's no existing data / all other as recommended"**.
+
+**Gate cover — parked.** The owner answered "all other as recommended", which accepts Q7 as written, and Q7 says the
+migration and the wire change **need the owner's naming** and are not covered by unattended. Accepting that sentence
+cannot supply the naming it asks for, so this round **parks before the first migration or wire write** until the
+owner names this round and both gates. The `event-parent-migration` precedent is not a substitute: its instruction
+was a different verb, and §17 says "go unattended" never covers a hard gate. Everything up to that write — this doc
+and the three spec amendments — written on the branch, and landing as one commit that records this park.
+
+The required sentence, in the owner's own words: "`event-period-multi-day` is unattended, and the `period_days`
+migration and the `day` → `days` wire change are approved."
+
+The owner's Q9 answer removes the backfill-rewrite question entirely.
+
+1. **Does `event-period-multi-day` run before the refresh round (R2), and does R2's scope change?** — Recommendation:
+   keep the commissioned order — multi-day first, then R2 — and re-baseline R2 in the same breath, because three of
+   R2's twelve re-cuts (`10-event-create-period`, `21-event-create-period-recurring`, `16-event-edit`) are the states
+   this round redraws, so R2 inherits **nine** re-cuts plus its four captures. Cost: R2 waits one round, and its plan
+   must be re-cut (twelve → nine) or it will redraw the old day picker; the alternative — R2 first — cuts those three
+   states twice and forces a second pass on `16-event-edit-cycle` once the shared `periodProvenanceLine` changes.
+
+2. **What shape does the migration take — a set column or a child table?** — Recommendation: a **`text[]` column
+   `period_days` on `events`**, not a child table: `0029`'s day rules are cross-column constraints on `events`, and a
+   child table cannot express "a day implies a frequency" without a trigger. Add `period_days`; backfill
+   `array[period_day]`; drop the single-value day check and the day/frequency check; add a per-element check, a
+   cardinality check (1–7) and the frequency coupling; **drop `period_day`** in the same migration; Drizzle mirrors it
+   and the drift check guards it. Cost: duplicates and canonical order are refused in Zod and a repository test, not by
+   a CHECK; no zero-migration revert.
+
+   **Corrected beside the round:** the backfill as written above - `array[period_day]` - would insert `{NULL}` for a
+   whole-week event (a null `period_day`), which the new per-element check rejects. The migration uses
+   `case when period_day is null then null else array[period_day] end`, and the spec states it; the Deviations bullet
+   below records the correction.
+
+3. **Is `day` → `days` a hard break with a legacy alias, or a versioned addition?** — Recommendation: **hard rename on
+   every period surface with a write-only one-element alias**, mirroring the `audienceId` precedent: the four schemas in
+   `src/schemas/events.ts`, regenerated `openapi.json`, a legacy `day` accepted as a one-element `days` **on write
+   only**, both sent → `422` naming both, and no `day` echoed on reads. Cost: an old bundle reading a two-day event
+   ignores `period.days` and falls back to "Whole period" until it reloads; a versioned addition avoids that but keeps
+   two truths alive.
+
+4. **What does the resolver generate for N days per cycle, and how does it meet the cycle-claimed range and the "no
+   dates in the window" refusal?** — Recommendation: change `generateMonthlyPeriodInWindow` from `find(…)` to a
+   `filter` over the chosen weekdays, emitting **one occurrence per chosen day per cycle, in date order**. `dates` needs
+   no change (`periodDatesKind` already answers `week` for a pair inside six days), and a one-cycle event stores no day
+   at all, so the cycle-claimed range is orthogonal. The create's refusal stays a **no-cycle-in-window** refusal, and a
+   `date` period still refuses any day. Cost: the 90-day window truncates a straddling cycle to one of its two dates,
+   and the form must not print "two per cycle".
+
+5. **What control replaces the day picker, what does the preview show, and is the mock cut before or after the
+   build?** — Recommendation: a Fluent v9 **`Dropdown` with `multiselect`** in `ScheduleBuilder.tsx`, seven canonical
+   labels MON→SUN, and **empty selection still means "Whole period"**, so the commission's "one-or-more" is amended to
+   "a non-empty selection is valid, and a `dates: 'date'` period takes none". The preview needs no new route. Cost:
+   amending "one-or-more" deviates from the commission's words, and "all seven days" is sayable only as whole-period.
+
+6. **Which catalogue states move, what must the owner sign, and what may unattended auto-sign?** — Recommendation:
+   three `target` states change and are **auto-signable** under §17 — `10-event-create-period`,
+   `21-event-create-period-recurring`, `16-event-edit` — each recorded with `by: "unattended"` and its hash and listed
+   here for the closing review. **`16-event-edit-cycle` must not be re-cut** (a one-cycle event stores no day), provided
+   `periodProvenanceLine` renders a single day exactly as it does today. Cost: the three are a stand-in until the
+   reviewer inspects them; if the single-day rendering changes at all, the v3 signature voids through `target` and only
+   the owner restores it.
+
+7. **What tier and seats run it, and what does "unattended" cover for a migration plus a wire change?** —
+   Recommendation: **Tier 2**, **serial** — one `worker-flash` track, because migrations serialise and the three period
+   surfaces share `periodProvenanceLine`. Seats: `grill-flash` (done), `worker-flash`, `reviewer-pro` for the Standards
+   - Spec pass **and** the spec review before the worker builds; parent integrates, runs `npm run verify` and
+     `npm run smoke`, then commit/push/PR/merge. Unattended covers those mechanics, the auto-accept and the three
+     auto-signed mocks; it does not cover the migration or the wire change, which need the owner's naming. Cost: a "go
+     unattended" without that naming stalls the round at its first write.
+
+8. **What must the specs retire or restate, and does any existing AC become false?** — Recommendation: amend, before
+   any code, the periods spec (the one-value sentence, the provenance shapes `day?` → `days?`, the "a round is
+   commissioned" paragraph becomes the shipped rule), the API spec (the provenance object, "generates **one date per
+   cycle**", the `PUT …/schedule` arm `{ frequency, day? }` → `days?`) and the UI spec FR-42f/FR-42h. AC-63a, AC-66 and
+   AC-56 survive. Cost: three specs change in one round, so each needs its review; skipping the api/ui edits leaves the
+   contract's prose contradicting the shipped schema.
+
+9. **What happens to an existing recurring period event whose stored dates predate multi-day?** — Recommendation:
+   **nothing is rewritten**; the migration backfills only `period_days` and the resolver affects only _new_ generation.
+   Cost: an event can read "Tuesdays & Thursdays · monthly" while the current window holds only Tuesdays.
+   **Owner, 2026-11-30: there is no existing data**, so the caveat is unreachable; the rule — the rows are the record —
+   is still stated in the spec, and the backfill stays because a migration may not assume an empty environment.
+
+## Plan
+
+**Goal.** A period event can hold more than one day inside its period: Thursday _and_ Friday of a Communion Week.
+
+**Scope.** One migration, one wire rename, one resolver change, one form control, three re-cut mocks, three spec
+amendments. R2 is **re-baselined, not run** here: its twelve re-cuts become nine.
+
+**Expected files.**
+
+- `src/db/migrations.ts` (the `period_days` migration), `src/db/schema.ts` (the Drizzle mirror).
+- `src/schemas/events.ts` (four period shapes, the write alias), `openapi.json`.
+- `src/domain/periods.ts` (`generateMonthlyPeriodInWindow`), `src/repos/events.ts` (the write arm, the read).
+- `ui/src/api/events.ts`, `ui/src/format/period.ts`, `ui/src/format/event-form.ts`,
+  `ui/src/components/ScheduleBuilder.tsx`, `ui/src/pages/EventFormPage.tsx`.
+- Tests: `tests/db/` (both drivers), `tests/api/event-schedule-write.test.ts`, `tests/unit/event-schemas.test.ts`, the
+  OpenAPI snapshot, the DOM lane, `ui/e2e/fixtures.ts`.
+- `documents/specs/…` (three), `documents/backlog.md` (two rows),
+  `documents/mock-claims/v2-events.json`, `protected-doc-reviews.json`.
+
+**Acceptance criteria.**
+
+1. `events.period_days` is a `text[]`; `period_day` is gone; the per-element, cardinality and frequency-coupling checks
+   exist and refuse what the old checks refused plus a non-weekday element; the migration runs on `pg` and PGlite.
+2. The four period shapes carry `days`; a legacy `day` on write becomes a one-element `days`; both sent is `422`; no read
+   returns `day`; `openapi.json` is regenerated and its snapshot test passes.
+3. The resolver emits one occurrence per chosen day per cycle, in date order; `dates` stays `week` for a pair inside a
+   week; a `date` period refuses a day; a month that resolves to nothing still refuses `422`.
+4. The form offers one Fluent multiselect for the days, empty meaning whole period, and the preview comes from
+   `POST /v1/events/preview`; a one-cycle event still offers no day control at all.
+5. Three states are re-cut and auto-signed (`10-event-create-period`, `21-event-create-period-recurring`,
+   `16-event-edit`); `16-event-edit-cycle` is not re-cut, and a test proves its single-day line is unchanged.
+6. The three specs are amended **before** the worker builds, reviewed on `reviewer-pro`, and carry changelog lines.
+7. `npm run verify` and `npm run smoke` pass; the repository tests pass on both drivers in the same run.
+8. The backlog row for this round is closed, and the residue row says R2 re-cuts **nine** states.
+
+## Verification
+
+| Gate                                            | Command                           | Result                              |
+| ----------------------------------------------- | --------------------------------- | ----------------------------------- |
+| base gate (records and specs only, no code yet) | `npm run verify:fast`             | pass 4/4 - 1413 passed / 54 skipped |
+| the round's own gates (migration + wire)        | `npm run verify`, `npm run smoke` | after the worker builds             |
+
+gate-run 2026-11-30T13:20:41.937Z profile=fast steps=4/4 lines=4 bytes=920
+
+## Review
+
+One spec review on `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`), three passes; the third approved with no P1
+and no P2.
+
+- **Pass 1 — not approved**, two P1s and two P2s. The stated `array[period_day]` backfill would insert `{NULL}` for a
+  whole-week event and fail the new per-element check; and the gate cover read the owner's "all other as recommended"
+  as naming both §17 gates, which is circular, because Q7 - the sentence that phrase accepts - says the gates need the
+  owner's own naming. The P2s: duplicates were attributed to the column checks, and the `days: []` + `day` corner was
+  unstated.
+- **Pass 2 — not approved** for residuals: the status header still said the gates "are named" and the paragraph "is now
+  the shipped rule", the changelog repeated the old backfill, and Q2 carried the wrong expression with no note beside
+  it (§2).
+- **Pass 3 — approved**, one nit: "are named for it" beside the header's "not yet given" now reads "are to be named
+  for it".
+
+Seat: consistent — the Implementer row correctly splits the parent (records/integration/gates) from the still-pending
+worker, whose `cline-pass/cline-pass/deepseek-v4.1-flash-1017` matches the seats table's inside-window pick, and no
+worker has built yet so nothing is mis-attributed at the spec stage.
+
+## Git writes
+
+| Brief | Actor | Verb | Variant | Reason |
+| ----- | ----- | ---- | ------- | ------ |
+
+## Mock sign-off
+
+| Surface | Mock | Capture | sha256 | Signer | Date | Verdict |
+| ------- | ---- | ------- | ------ | ------ | ---- | ------- |
+
+## Mock parity
+
+| Claim | Type | State | Answer (max prob) | Threshold | Confirmed by | Disposition |
+| ----- | ---- | ----- | ----------------- | --------- | ------------ | ----------- |
+
+## Parity
+
+| State | mock.sha256 | Capture (baseline path) | Capture hash | Mechanism | Verdict |
+| ----- | ----------- | ----------------------- | ------------ | --------- | ------- |
+
+## Acceptance
+
+| Criterion | Met | Evidence | Verdict |
+| --------- | --- | -------- | ------- |
+
+## Deviations
+
+- **Q5's basis was wrong, and its outcome stands.** The seat said the mock-first gate was parked in the backlog waiting
+  on a protected review; that row was **closed on 2026-11-25** and the amendment is on `main`. The gate is live, so the
+  three mocks are cut and auto-signed **before** the UI change lands, with §17's `auto-signed` value doing the work a
+  signature would.
+- **Q2's backfill shape was wrong, and the spec corrects it.** `array[period_day]` maps a null `period_day` (a
+  whole-week event) to `{NULL}`, which the new per-element check rejects; the migration uses
+  `case when period_day is null then null else array[period_day] end`. Recorded beside Q2 as well.
+- **Q2's constraint list was incomplete.** `0029` also carries `events_period_frequency_check`,
+  `events_period_shape_check`, `events_period_rule_identity_check` and `events_period_identity_check`; the migration
+  restates each rather than dropping two and assuming the rest follow.
+- **Q5 amends the commission's words** ("one-or-more" → an empty selection means whole period). It goes into the spec as
+  a stated amendment, not as a form detail.
+- **The gate cover is a park, not a reading.** An earlier draft treated the owner's "all other as recommended" as
+  naming both gates on the `event-parent-migration` precedent. The spec review refused it: Q7's recommendation, which
+  that phrase accepts, is that the gates need the owner's own naming, so the reading is circular and `event-parent-migration`
+  used a different verb. The paragraph in `## Grill` now records the park and the sentence that lifts it.
