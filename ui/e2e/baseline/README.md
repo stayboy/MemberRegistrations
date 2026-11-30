@@ -27,9 +27,9 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `events-new-daily.png`              | The same form, the daily rule at interval 1                            | 1440 × 1148 | `v2-events/10-event-create-daily.png`            |
 | `events-new-monthly.png`            | The same form, monthly on the first Saturday                           | 1440 × 1215 | `v2-events/10-event-create-monthly.png`          |
 | `events-new-no-match.png`           | The same form, Everyone ∩ Visitors, the empty intersection             | 1440 × 1237 | `v2-events/10-event-create-no-match.png`         |
-| `events-new-period.png`             | The same form, named period, one cycle                                 | 1440 × 1123 | `v2-events/10-event-create-period.png`           |
-| `events-new-period-monthly.png`     | The same form, period recurrence, monthly on Sunday                    | 1440 × 1123 | `v2-events/21-event-create-period-recurring.png` |
-| `events-new-period-four-days.png`   | The same form, four days chosen, the resolved dates listed             | 1440 × 1123 | `v2-events/24-event-create-period-four-days.png` |
+| `events-new-period.png`             | The same form, named period, one cycle                                 | 1440 × 1176 | `v2-events/10-event-create-period.png`           |
+| `events-new-period-monthly.png`     | The same form, period recurrence, monthly on Sunday                    | 1440 × 1242 | `v2-events/21-event-create-period-recurring.png` |
+| `events-new-period-four-days.png`   | The same form, four days chosen, the resolved dates listed             | 1440 × 1259 | `v2-events/24-event-create-period-four-days.png` |
 | `event-edit.png`                    | The same form in edit mode, read-only fields                           | 1440 × 1123 | `v2-events/16-event-edit.png`                    |
 | `event-detail.png`                  | Event detail, sessions table                                           | 1440 × 900  | `v2-events/02-event-detail.png`                  |
 | `event-detail-period.png`           | Event detail of a period event, the line inside the identity card      | 1440 x 900  | `v2-events/22-event-detail-period.png`           |

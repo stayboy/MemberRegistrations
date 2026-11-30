@@ -259,7 +259,7 @@ test('events new no match', async ({ page }) => {
 });
 
 test('events new period', async ({ page }) => {
-  await openScreen(page, '/events/new', { width: 1440, height: 1123 });
+  await openScreen(page, '/events/new', { width: 1440, height: 1176 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
   await chooseNamedPeriod(page, 'Communion Week');
   // The one-cycle arm resolves its own week server-side. Wait for that body, not for the empty
@@ -274,7 +274,7 @@ test('events new period', async ({ page }) => {
 });
 
 test('events new period monthly', async ({ page }) => {
-  await openScreen(page, '/events/new', { width: 1440, height: 1123 });
+  await openScreen(page, '/events/new', { width: 1440, height: 1242 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
   await chooseNamedPeriod(page, 'Communion Week');
   await page.getByRole('radio', { name: 'Monthly' }).click();
@@ -293,7 +293,7 @@ test('events new period monthly', async ({ page }) => {
 });
 
 test('events new period four days', async ({ page }) => {
-  await openScreen(page, '/events/new', { width: 1440, height: 1123 });
+  await openScreen(page, '/events/new', { width: 1440, height: 1259 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
   await chooseNamedPeriod(page, 'Communion Week');
   await page.getByRole('radio', { name: 'Monthly' }).click();

@@ -56,6 +56,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-11-30: FR-42f takes the multi-day period (round `event-period-multi-day`, parked on both gates): `period_days` on the API and `days` on the wire, a Fluent         |
 | multiselect whose empty selection means the whole period, one occurrence per chosen day per cycle, and                                                                  |
 | generation for new cycles only - no stored occurrence is rewritten (multi-day round).                                                                                   |
+| 2026-11-30: the events list gains a third mark - a **period** row reads **Period** and the count line names the three kinds (round `period-date-complete`).             |
 | 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels,         |
 | so four or more days are visible at once; the day control sits in the period's second column with the frequency beneath the named period and its radios inline; and the |
 | period line lists three or more days with a comma and `&`, never a count (round `event-form-days-toggle`).                                                              |
@@ -317,7 +318,9 @@ The event create form is an **action, not a submenu item**: **New event** opens 
 recurrence and its dates. The events list holds one row per event, and `#/events/:id` serves that event -
 its recurrence's schedule versions and exceptions, its occurrences, per-session attendance, the recorded
 **headcount**, and the attendance import on that page. A recurring row carries a **Repeats** mark and its
-schedule; a standalone row carries its dates. There is no `?kind=` discriminator: the list links every
+schedule; a **period** row carries a **Period** mark and, under the name, its period line - the period's name and, on a monthly period, its frequency, and its name alone on a one-cycle one; a standalone row carries its dates.
+The list's count line names the three kinds - `n events in this window · r recurring · p period · s standalone` -
+so a period event is never counted as standalone (owner, 2026-11-30). There is no `?kind=` discriminator: the list links every
 row to the same read, `GET /v1/events/:id`. The retired routes **redirect, never 404** - the exact
 mapping is AC-51. The USSD **channel** is unaffected: what retires is the operator's duplicate headcount
 page, not the phone flow.

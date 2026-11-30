@@ -62,17 +62,26 @@ function percentLabel(rate: number): string {
   }).format(rate);
 }
 
-/** The event number and, after it, the venue the mock's first cell carries. */
+/** The event number and, after it, the period's line or the venue the mock's first cell carries. */
 function identityLine(event: EventParentItem): string {
   const number = event.eventNo || 'No number yet';
+  if (event.period) {
+    const period =
+      event.period.frequency === 'monthly' ? `${event.period.name} · monthly` : event.period.name;
+    return `${number} · ${period}`;
+  }
   const venue = event.venueName?.trim() || venueLabel(event.venueType);
   return `${number} · ${venue}`;
 }
 
-/** `4 events in this window · 3 recurring · 1 standalone`, counted from the rows. */
+/** `4 events in this window · 3 recurring · 1 period · 0 standalone`, counted from the rows. */
 function footerLabel(events: readonly EventParentItem[]): string {
-  const recurring = events.filter((event) => event.recurrence !== null).length;
-  return `${events.length} ${events.length === 1 ? 'event' : 'events'} in this window · ${recurring} recurring · ${events.length - recurring} standalone`;
+  const period = events.filter((event) => event.period !== null).length;
+  const recurring = events.filter(
+    (event) => event.period === null && event.recurrence !== null,
+  ).length;
+  const standalone = events.length - period - recurring;
+  return `${events.length} ${events.length === 1 ? 'event' : 'events'} in this window · ${recurring} recurring · ${period} period · ${standalone} standalone`;
 }
 
 /**
@@ -229,10 +238,20 @@ export function EventsListPage() {
                                 </Link>
                                 <Badge
                                   appearance="tint"
-                                  color={event.recurrence ? 'informative' : 'subtle'}
+                                  color={
+                                    event.period
+                                      ? 'brand'
+                                      : event.recurrence
+                                        ? 'informative'
+                                        : 'subtle'
+                                  }
                                   size="small"
                                 >
-                                  {event.recurrence ? 'Repeats' : 'Standalone'}
+                                  {event.period
+                                    ? 'Period'
+                                    : event.recurrence
+                                      ? 'Repeats'
+                                      : 'Standalone'}
                                 </Badge>
                               </div>
                               <Text size={200} className={styles.muted}>

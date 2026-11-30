@@ -32,7 +32,9 @@ test('the events list shows one parent row with its audience, next occurrence an
   await expect(table.getByText('EVT-2026-777 · Main auditorium', { exact: true })).toBeVisible();
   // The footer counts the loaded rows themselves.
   await expect(
-    page.getByText('4 events in this window · 1 recurring · 3 standalone', { exact: true }),
+    page.getByText('4 events in this window · 1 recurring · 0 period · 3 standalone', {
+      exact: true,
+    }),
   ).toBeVisible();
   // The dead series filter is gone; the window is the only list control.
   await expect(page.getByRole('combobox', { name: 'Series filter' })).toHaveCount(0);

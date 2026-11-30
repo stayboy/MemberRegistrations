@@ -43,6 +43,8 @@ interface Story {
 interface MockState {
   mock: { path: string; sha256: string };
   baseline: string | null;
+  /** The signature pin the guard now enforces: a signed state names the mock it signs. */
+  signed?: { by: string; at: string; sha256: string; basis?: string };
   coverage: string;
 }
 
@@ -202,16 +204,19 @@ function validCatalogue(): Catalogue {
         mock: { path: 'mockups/fixture/live.png', sha256: 'a'.repeat(64) },
         baseline: 'fixture-capture.png',
         coverage: 'signed',
+        signed: { by: 'owner', at: '2026-11-15', sha256: 'a'.repeat(64) },
       },
       ended: {
         mock: { path: 'mockups/fixture/ended.png', sha256: 'b'.repeat(64) },
         baseline: 'fixture-capture.png',
         coverage: 'signed',
+        signed: { by: 'owner', at: '2026-11-15', sha256: 'b'.repeat(64) },
       },
       'not-live': {
         mock: { path: 'mockups/fixture/not-live.png', sha256: 'c'.repeat(64) },
         baseline: null,
         coverage: 'signed',
+        signed: { by: 'owner', at: '2026-11-15', sha256: 'c'.repeat(64) },
       },
       future: {
         mock: { path: 'mockups/fixture/future.png', sha256: 'd'.repeat(64) },
