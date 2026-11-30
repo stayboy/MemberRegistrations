@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "33d6019ca27b9e4c05730598cc5c723f708533d13a4d83f6cd9bc0f5d2f96742",
+      "sha256": "9bd23c4c3d8a357deab9a8fa5e2adac167fe2c0f47c111fc9c994131428267a0",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the capture lane pairs the three signed period states with their captures - 10 with ui/e2e/baseline/events-new-period.png, 21 with events-new-period-monthly.png (re-shot on a resolved summary instead of the empty one) and 24 with the new events-new-period-four-days.png - and 10 loses the previousBaseline that would have equalled its baseline. why: the round's acceptance criterion 6 requires the states to name the capture they pair with, and the stub now resolves a monthly period so the monthly and four-day captures are not shot on an empty preview. rejected: leaving the empty-preview captures paired (they showed a state the form no longer reaches); keeping 10's previousBaseline (self-contradictory once the baseline moved); a bare filename for the three (the newer entries carry the ui/e2e/baseline/ prefix).",
+      "reason": "changes: two claim entries for 24-event-create-period-four-days (EVP-PREVIEW-FOUR PRESENT and EVP-NO-INLINE-TABLE-FOUR ABSENT, both anchored on AC-63a), cloned from its sibling 21 and differing only in id and state. why: 24 is signed with no controls, so the decision probe refused it outright and the state could not be scored. rejected: inventing a new claim rather than the sibling's, and leaving 24 unscorable.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed each baseline file exists and pairs with its own arm, that the three filenames are distinct, that no target state pairs, and that only the three baseline fields moved against the previously accepted text; one P1 (10's previousBaseline equalling its baseline) and one nit (bare filenames) were fixed and confirmed. The three baseline images are re-shot once more after the seat accepted the text, because the build wrapped the seven day toggles onto a second line while the drawing draws one row; the filenames and the catalogue text are unchanged.",
-      "at": "2026-11-30T20:04:28.481Z"
+      "attestation": "The seat confirmed both entries bind to 24 with unique ids, their quotes are verbatim in AC-63a, and the drawing carries the one-line summary with Preview dates and no inline table. 24 now has one PRESENT and one ABSENT spec control, which is what the probe requires.",
+      "at": "2026-11-30T21:38:13.971Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

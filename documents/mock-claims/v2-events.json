@@ -1006,6 +1006,40 @@
         "quote": "**Event number** and **Members tracking** are read-only"
       },
       "control": "spec"
+    },
+    {
+      "id": "EVP-PREVIEW-FOUR",
+      "story": "EVP-PERIOD",
+      "state": "24-event-create-period-four-days",
+      "claim": "A one-line resolved-dates summary and a Preview dates control close the schedule area.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-63a"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-63a",
+        "quote": "the resolved dates appear only as a one-line summary plus a **Preview dates** control"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "EVP-NO-INLINE-TABLE-FOUR",
+      "story": "EVP-PERIOD",
+      "state": "24-event-create-period-four-days",
+      "claim": "An inline table of resolved dates on the form.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-63a"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-63a",
+        "quote": "no inline table lengthens the form"
+      },
+      "control": "spec"
     }
   ]
 }
