@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "9bd23c4c3d8a357deab9a8fa5e2adac167fe2c0f47c111fc9c994131428267a0",
+      "sha256": "41ba182feedabcc04f4c08b5840e1975ab4b1c42ef26b33f0302192b605b3793",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: two claim entries for 24-event-create-period-four-days (EVP-PREVIEW-FOUR PRESENT and EVP-NO-INLINE-TABLE-FOUR ABSENT, both anchored on AC-63a), cloned from its sibling 21 and differing only in id and state. why: 24 is signed with no controls, so the decision probe refused it outright and the state could not be scored. rejected: inventing a new claim rather than the sibling's, and leaving 24 unscorable.",
+      "reason": "changes: 22-event-detail-period pairs with the capture it already had on disk, ui/e2e/baseline/event-detail-period.png, and drops the previousBaseline that named the same file. why: the state was paired in the README but not in the catalogue, so the seam could not report it; an auto-signed state may pair and this one's capture has existed since the detail round. rejected: leaving the baseline null (the seam stays unrecorded) and keeping previousBaseline (self-contradictory, the same defect the seat caught on 10).",
       "verdict": "accepted",
-      "attestation": "The seat confirmed both entries bind to 24 with unique ids, their quotes are verbatim in AC-63a, and the drawing carries the one-line summary with Preview dates and no inline table. 24 now has one PRESENT and one ABSENT spec control, which is what the probe requires.",
-      "at": "2026-11-30T21:38:13.971Z"
+      "attestation": "The seat confirmed the file exists, no other state claims it, the pairing is legal for an auto-signed state, and the previousBaseline removal leaves the baseline, mock hash, signed block and note intact.",
+      "at": "2026-11-30T21:42:13.741Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

@@ -357,9 +357,8 @@
         "sha256": "fcfef9db451a7fb982dfdfcb3d78d673ecdc13cdc09f517b145368f421924811",
         "source": "mockups/v2-events/22-event-detail-period.html"
       },
-      "baseline": null,
+      "baseline": "ui/e2e/baseline/event-detail-period.png",
       "coverage": "auto-signed",
-      "previousBaseline": "event-detail-period.png",
       "signed": {
         "by": "unattended",
         "at": "2026-11-30",
