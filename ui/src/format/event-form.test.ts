@@ -342,10 +342,10 @@ describe('validateEventForm', () => {
           ...period.schedule,
           periodFrequency: 'monthly',
           periodDates: 'date',
-          periodDay: 'MON',
+          periodDays: ['MON'],
         },
-      }).periodDay,
-    ).toBe('This period is a single date, so it takes no day inside it.');
+      }).periodDays,
+    ).toBe('This period is a single date, so it takes no days inside it.');
   });
 
   it('addresses every row error by row and field', () => {
@@ -556,14 +556,14 @@ describe('toCreateEventPayload', () => {
         periodId: 'communion-week',
         periodFrequency: 'monthly',
         periodDates: 'week',
-        periodDay: 'SUN',
+        periodDays: ['SUN'],
       },
     });
     expect(monthly).toMatchObject({
       period: {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: '2026-01-15',
       },
     });
@@ -582,7 +582,7 @@ describe('toCreateEventPayload', () => {
         periodId: 'home-cells',
         periodFrequency: 'monthly',
         periodDates: 'date',
-        periodDay: 'MON',
+        periodDays: ['MON'],
       },
     });
 
@@ -591,7 +591,7 @@ describe('toCreateEventPayload', () => {
       frequency: 'monthly',
       effectiveFrom: '2026-01-15',
     });
-    expect(payload.period).not.toHaveProperty('day');
+    expect(payload.period).not.toHaveProperty('days');
   });
 
   it('never sends both a recurrence and date rows', () => {
@@ -624,10 +624,10 @@ describe('toCreateEventPayload', () => {
           periodId: 'communion-week',
           periodFrequency: 'monthly',
           periodDates: 'week',
-          periodDay: 'SUN',
+          periodDays: ['SUN'],
         },
       }).period,
-    ).toMatchObject({ day: 'SUN' });
+    ).toMatchObject({ days: ['SUN'] });
   });
 });
 
@@ -645,7 +645,7 @@ describe('toPeriodInput', () => {
       ),
     ).toEqual({ id: 'communion-week', cycleMonth: '2026-12' });
     expect(
-      toPeriodInput({ ...schedule, periodFrequency: 'monthly', periodDay: '' }, '2026-11-24'),
+      toPeriodInput({ ...schedule, periodFrequency: 'monthly', periodDays: [] }, '2026-11-24'),
     ).toEqual({
       id: 'communion-week',
       frequency: 'monthly',
@@ -661,7 +661,7 @@ describe('toPeriodInput', () => {
     };
     expect(
       toPeriodInput(
-        { ...schedule, periodFrequency: 'monthly', periodDates: 'date', periodDay: 'MON' },
+        { ...schedule, periodFrequency: 'monthly', periodDates: 'date', periodDays: ['MON'] },
         '2026-11-24',
       ),
     ).toEqual({ id: 'home-cells', frequency: 'monthly', effectiveFrom: '2026-11-24' });
@@ -673,11 +673,11 @@ describe('toPeriodInput', () => {
           periodId: 'communion-week',
           periodFrequency: 'monthly',
           periodDates: 'week',
-          periodDay: 'SUN',
+          periodDays: ['THU', 'TUE'],
         },
         '2026-11-24',
       ),
-    ).toMatchObject({ day: 'SUN' });
+    ).toMatchObject({ days: ['TUE', 'THU'] });
   });
 });
 
@@ -719,7 +719,7 @@ describe('toPreviewInput', () => {
           periodId: 'communion-week',
           periodFrequency: 'monthly',
           periodDates: 'week',
-          periodDay: 'SUN',
+          periodDays: ['SUN'],
         },
       }),
     ).toEqual({
@@ -727,7 +727,7 @@ describe('toPreviewInput', () => {
       period: {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: '2026-01-15',
       },
     });
@@ -824,7 +824,7 @@ describe('fromEventParent', () => {
           name: 'Communion Week',
           cycle: null,
           frequency: 'monthly',
-          day: 'SUN',
+          days: ['SUN'],
         },
       },
       '2026-11-22',
@@ -834,7 +834,7 @@ describe('fromEventParent', () => {
     expect(values.schedule.mode).toBe('period');
     expect(values.schedule.periodId).toBe('communion-week');
     expect(values.schedule.periodFrequency).toBe('monthly');
-    expect(values.schedule.periodDay).toBe('SUN');
+    expect(values.schedule.periodDays).toEqual(['SUN']);
   });
 
   it('leaves the builder at its default for a rule outside the vocabulary', () => {
@@ -910,7 +910,7 @@ describe('canEditSchedule', () => {
           name: 'Communion Week',
           cycle: null,
           frequency: 'monthly',
-          day: 'SUN',
+          days: ['SUN'],
         },
       }),
     ).toBe(true);
@@ -923,7 +923,7 @@ describe('canEditSchedule', () => {
           name: 'Communion Week',
           cycle: '2026-12',
           frequency: null,
-          day: null,
+          days: [],
         },
       }),
     ).toBe(true);
@@ -947,7 +947,7 @@ describe('toScheduleWrite (FR-42h)', () => {
     });
   });
 
-  it('compares a period rule by frequency and day, in the period vocabulary', () => {
+  it('compares a period rule by frequency and days, in the period vocabulary', () => {
     const periodParent: EventParentItem = {
       ...PARENT,
       recurrence: null,
@@ -956,7 +956,7 @@ describe('toScheduleWrite (FR-42h)', () => {
         name: 'Communion Week',
         cycle: null,
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
       },
     };
     const seeded = fromEventParent(periodParent, '2026-11-22');
@@ -964,10 +964,10 @@ describe('toScheduleWrite (FR-42h)', () => {
     expect(toScheduleWrite(seeded, periodParent)).toBeNull();
     expect(
       toScheduleWrite(
-        { ...seeded, schedule: { ...seeded.schedule, periodDay: 'MON' } },
+        { ...seeded, schedule: { ...seeded.schedule, periodDays: ['MON'] } },
         periodParent,
       ),
-    ).toEqual({ period: { frequency: 'monthly', day: 'MON' } });
+    ).toEqual({ period: { frequency: 'monthly', days: ['MON'] } });
   });
 
   it('sends the changed cycle month for a one-cycle period, and nothing when unchanged', () => {
@@ -979,7 +979,7 @@ describe('toScheduleWrite (FR-42h)', () => {
         name: 'Communion Week',
         cycle: '2026-12',
         frequency: null,
-        day: null,
+        days: [],
       },
     };
     const seeded = fromEventParent(oneCycle, '2026-11-22');
@@ -1006,7 +1006,7 @@ describe('toScheduleWrite (FR-42h)', () => {
         name: 'Home Cells',
         cycle: null,
         frequency: 'monthly',
-        day: 'MON',
+        days: ['MON'],
       },
     };
     const seeded = fromEventParent(homeCells, '2026-11-22');

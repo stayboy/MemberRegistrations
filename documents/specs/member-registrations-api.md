@@ -20,9 +20,16 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-11-30: **a period event's days are a set** (owner, 2026-11-30, all as recommended; detailed in
+  `member-registrations-event-periods.md`): `events.period_day` becomes `events.period_days text[]`, and every period
+  shape on the wire carries `days` instead of `day` - the provenance object, the create's monthly arm, the
+  `PUT /v1/events/{eventId}/schedule` monthly arm and the preview. A legacy `day` is accepted **on write only**, as a
+  one-element `days`; a request sending both is refused `422` naming both; **no read returns `day`**. An empty `days`
+  means the whole period, and a `dates: 'date'` period takes no day. The resolver emits one occurrence per chosen day,
+  per cycle, in date order, for new cycles only: **no stored occurrence is rewritten**.
 - 2026-11-30: **the schedule verb has three arms** (owner, 2026-11-30, grill Q3; detailed in
   `member-registrations-event-periods.md`): in addition to `{ recurrence: { rrule, endsOn? } }` and
-  `{ period: { frequency, day? } }`, `PUT /v1/events/{eventId}/schedule` takes `{ period: { cycleMonth } }`
+  `{ period: { frequency, days? } }`, `PUT /v1/events/{eventId}/schedule` takes `{ period: { cycleMonth } }`
   for an event that carries a period and no frequency. That arm re-resolves the claimed cycle's dates,
   rewrites only `period_cycle`, and is refused when the month is not wholly future. The route table and the
   create/schedule paragraph name all three.
@@ -742,19 +749,23 @@ has no recurrence; a **recurring** event owns one recurrence and the occurrences
     `audienceIds`. If both are sent, `audienceIds` wins and `audienceId` must equal its first element,
     else `422` naming both. The read carries `audiences[]` (each with its rendered `summary`) plus the
     legacy `audienceId` and `audience` for the primary (first) audience.
-- `period` is the **provenance of a period-created event** (owner, 2026-11-24): `{ id, name, cycle?, frequency?, day? }` on the
+- `period` is the **provenance of a period-created event** (owner, 2026-11-24): `{ id, name, cycle?, frequency?, days? }` on the
   list read, and the **same object plus `dates` and `definition` on the single event read** (owner, 2026-11-27, amended on
   review): `dates` is `week` or `date`, **derived from the event's own stored dates** (`null` only for an event with no
   occurrence at all), and `definition` is the **snapshot** stored at save beside `period_name`. The list
   carries neither, because it reuses the same schema and would pay both on every row. The rest of the object is unchanged,
   where
   `cycle` is the `YYYY-MM` chosen at create and `name` is the **snapshot** taken at save, so a renamed definition never
-  rewrites a stored name or date. `day` is `MON`-`SUN` - three-letter upper case, deliberately not the schedule
-  vocabulary's `MO`-`SU`, so a stored period day can never be read as an rrule fragment (owner, 2026-11-25) - and is
-  null when the whole week is generated. It is null for an event not created from a period. The create period arm takes
+  rewrites a stored name or date. **`days` replaces `day`** (owner, 2026-11-30, grill Q2-Q3): an array of `MON`-`SUN`
+  codes in canonical order - three-letter upper case, deliberately not the schedule vocabulary's `MO`-`SU`, so a stored
+  period day can never be read as an rrule fragment (owner, 2026-11-25) - holding the weekdays chosen inside the period,
+  and **empty (or absent) when the whole period is generated**. **No read ever returns `day`.** A legacy `day` is accepted
+  **on write only**, as a one-element `days`; a request sending both keys is refused `422 validation_error` naming both, and a `days` key present, even empty, counts as both sent.
+  It is null for an event not created from a period. The create period arm takes
   **one of two forms**: `{ id, cycleMonth }` for a single cycle, or
-  `{ id, frequency: 'monthly', day?, effectiveFrom? }` for a period-relative recurrence that generates one date per
-  cycle; `effectiveFrom` anchors the 90-day window, is input-only and is never stored, and the first generated date is
+  `{ id, frequency: 'monthly', days?, effectiveFrom? }` for a period-relative recurrence that generates **one occurrence
+  per chosen day, per cycle, in date order** (every date the period resolves when `days` is empty); `effectiveFrom`
+  anchors the 90-day window, is input-only and is never stored, and the first generated date is
   the first matching date **on or after** it. Sending both forms is refused, and so is sending a period alongside
   `occurrences` **or** a `recurrence`. Either form is resolved on the server with the same function
   `POST /v1/events/preview` uses, so preview and create cannot diverge. `GET /v1/events?period=<id>` filters on it.
@@ -1502,10 +1513,12 @@ server mints it when absent) and exactly **one** of **manual `occurrences`**, **
 range is not accepted, and `startDate`/`endDate` are read-only. `PATCH` carries the parent fields and **refuses
 `recurrence` and `period` by name** (`422`), as it refuses `eventNo`, because a stripped key is a lost edit (owner,
 2026-11-25); the schedule has its own verb, `PUT /v1/events/{eventId}/schedule`, taking exactly one arm -
-`{ recurrence: { rrule, endsOn? } }`, `{ period: { frequency, day? } }`, or `{ period: { cycleMonth } }`, the third
+`{ recurrence: { rrule, endsOn? } }`, `{ period: { frequency, days? } }`, or `{ period: { cycleMonth } }`, the third
 only for an event that carries a period and no frequency, where it re-resolves the claimed cycle's dates, rewrites
 only `period_cycle`, and is refused when the month is not wholly future - and answering
-`{ recurrence, period, occurrences, generated }` under the edit guard. The legacy `PUT /v1/events/{eventId}` stays only
+`{ recurrence, period, occurrences, generated }` under the edit guard, where `period` carries `days` and never `day`.
+The monthly arm accepts a legacy `day` as a one-element `days` on write, and a request sending both is refused `422
+validation_error` naming both. The legacy `PUT /v1/events/{eventId}` stays only
 for the per-instance form until
 that form moves. The attendance, headcount, offering-count and import routes keep `{eventId}` as the
 **parent** and take the date. The list's `?ministry=` filter selects events whose **legacy projection's** ministry is that code - an `allOf`
@@ -1623,7 +1636,11 @@ export interface EventPeriodProvenance {
   name: string;
   cycle: string | null;
   frequency: 'monthly' | null;
-  day: 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN' | null;
+  /**
+   * The weekdays chosen inside the period, in canonical `MON`-`SUN` order; empty (or absent) when the
+   * whole period is generated. A read never carries `day`.
+   */
+  days?: ('MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN')[];
 }
 
 /** The **single event read**: a list row's `Event` plus the period's shape and definition. */

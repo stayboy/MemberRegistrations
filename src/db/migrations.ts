@@ -2636,4 +2636,49 @@ update events
  where period_id = 'home-cells' and period_definition is null;
 `,
   },
+  {
+    version: '0034_event_period_days',
+    sql: `
+-- A period event's days are a set (member-registrations-event-periods.md, "Named
+-- periods"; owner, 2026-11-30). The wire's \`days\` is the array, the whole period
+-- is null, and the single-value column retires with its two checks. The owner
+-- records no existing data, and the backfill is still written defensively because
+-- a migration may not assume an empty environment.
+alter table events
+  add column if not exists period_days text[];
+
+-- A whole-week event stores no day at all: the CASE keeps a null \`period_day\`
+-- null, so the backfill can never write \`{NULL}\`, which the element check rejects.
+update events
+   set period_days = case when period_day is null then null else array[period_day] end;
+
+-- The single-value checks are replaced, not extended. Every one below names the
+-- column, so the old pair is dropped explicitly rather than assumed to follow.
+alter table events drop constraint if exists events_period_day_check;
+alter table events drop constraint if exists events_period_day_frequency_check;
+
+-- Every element is a period day, never an rrule fragment (three letters, upper
+-- case, MON-SUN).
+alter table events drop constraint if exists events_period_days_check;
+alter table events add constraint events_period_days_check
+  check (
+    period_days is null
+    or period_days <@ array['MON','TUE','WED','THU','FRI','SAT','SUN']::text[]
+  );
+
+-- A present set holds at least one day and at most the seven there are; the whole
+-- period is the null set, never an empty one. Duplicates and order are the Zod
+-- schema's and a repository test's, because no CHECK can express either.
+alter table events drop constraint if exists events_period_days_cardinality_check;
+alter table events add constraint events_period_days_cardinality_check
+  check (period_days is null or cardinality(period_days) between 1 and 7);
+
+-- A day is only meaningful inside a recurring rule; Home Cells takes none.
+alter table events drop constraint if exists events_period_days_frequency_check;
+alter table events add constraint events_period_days_frequency_check
+  check (period_days is null or period_frequency is not null);
+
+alter table events drop column if exists period_day;
+`,
+  },
 ];

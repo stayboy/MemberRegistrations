@@ -176,12 +176,19 @@
     "10-event-create-period": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-period.png",
-        "sha256": "54a1330e00298c55b42621ee8dbb04ac136234bc7c77790c9321164b3e0b848c",
+        "sha256": "676987664c4640b14a6f002533f456e58ff351436940a9fead0b0d280436d748",
         "source": "mockups/v2-events/10-event-create-period.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "previousBaseline": "events-new-period.png"
+      "coverage": "auto-signed",
+      "previousBaseline": "events-new-period.png",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "676987664c4640b14a6f002533f456e58ff351436940a9fead0b0d280436d748",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "multi-day round: the Monthly arm's sub-label no longer reads 'one date per cycle, generated' but 'the period's dates, each cycle', which is what the resolver does; the one-cycle arm still draws no day control, because a one-cycle event stores no day. Auto-signed 2026-11-30."
     },
     "10-event-create-no-match": {
       "mock": {
@@ -255,12 +262,19 @@
     "21-event-create-period-recurring": {
       "mock": {
         "path": "mockups/v2-events/21-event-create-period-recurring.png",
-        "sha256": "fef7f94456126b60fc3e8f02ea668d0a03891ce94cb33855a1da70a9811b7290",
+        "sha256": "32a5f27a12c7c06c10122d0e8b9059579f1b1b6c111355cfeb31324c8bbcf15b",
         "source": "mockups/v2-events/21-event-create-period-recurring.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "previousBaseline": "events-new-period-monthly.png"
+      "coverage": "auto-signed",
+      "previousBaseline": "events-new-period-monthly.png",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "32a5f27a12c7c06c10122d0e8b9059579f1b1b6c111355cfeb31324c8bbcf15b",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "multi-day round: the day control is one Fluent multiselect reading 'Tuesday, Thursday'; the cycle line reads 'Communion Week · Tuesdays & Thursdays · monthly.' and the 90-day window resolves six dates, with the January cycle landing on 29 and 31 Dec 2026 because a week belongs to the month of its Sunday. Auto-signed 2026-11-30."
     },
     "22-event-detail-period": {
       "mock": {

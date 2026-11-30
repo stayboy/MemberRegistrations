@@ -270,6 +270,12 @@ describe('ORM schema drift', () => {
     }
   });
 
+  it('matches the events check names', async () => {
+    // The events table's invariants live in CHECKs (period shape, day set, frequency coupling);
+    // the column comparison above cannot see them, so a mirror that drifted here would pass.
+    expect(await dbCheckNames(db, 'events')).toEqual(schemaCheckNames(events));
+  });
+
   it('matches the officer-title foreign keys and checks', async () => {
     expect(await dbCheckNames(db, 'presbyter_titles')).toEqual(schemaCheckNames(presbyterTitles));
     expect(await dbForeignKeys(db, 'members')).toEqual(schemaForeignKeys(members));

@@ -33,6 +33,53 @@ export const PERIOD_DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as 
 export const eventPeriodDaySchema = z.enum(PERIOD_DAYS);
 export type PeriodDay = (typeof PERIOD_DAYS)[number];
 
+/**
+ * A period's days on write: any subset of the seven codes, **in canonical
+ * `MON`-`SUN` order** whatever order the client sent, with a duplicate refused
+ * because one selection must not be spelled two ways. An empty array is the
+ * whole period and is stored as `null`.
+ */
+const periodDaysWriteSchema = z
+  .array(eventPeriodDaySchema)
+  .superRefine((days, ctx) => {
+    if (new Set(days).size !== days.length) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'days must not repeat a weekday; a period day is chosen once',
+      });
+    }
+  })
+  .transform((days) => PERIOD_DAYS.filter((day) => days.includes(day)));
+
+/**
+ * A legacy `day` is accepted **on write only**, as a one-element `days`; a
+ * request sending both keys is refused `422` naming both. A `days` key present,
+ * even empty, counts as sent, so `{ days: [], day: 'SUN' }` is refused rather
+ * than silently choosing one (owner, 2026-11-30, grill Q3).
+ */
+function checkPeriodDayAlias(
+  value: { days?: readonly PeriodDay[]; day?: PeriodDay },
+  ctx: z.RefinementCtx,
+): void {
+  if (value.day !== undefined && value.days !== undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['day'],
+      message:
+        'period.day and period.days: supply one; day is the legacy one-element form of days, and a days key present, even empty, counts as sent',
+    });
+  }
+}
+
+/** Drops the write-only alias and folds it into `days` when `days` was absent. */
+function foldPeriodDayAlias<T extends { days?: PeriodDay[]; day?: PeriodDay }>(
+  value: T,
+): Omit<T, 'day'> {
+  const { day, ...rest } = value;
+  if (rest.days === undefined && day !== undefined) return { ...rest, days: [day] };
+  return rest;
+}
+
 /** A closed enum that starts with monthly; a new cadence is a new value. */
 export const PERIOD_FREQUENCIES = ['monthly'] as const;
 export const eventPeriodFrequencySchema = z.enum(PERIOD_FREQUENCIES);
@@ -57,11 +104,13 @@ const cycleMonthSchema = z
 
 /**
  * The create's period arm has exactly two forms. `{ id, cycleMonth }` resolves
- * one cycle once; `{ id, frequency: 'monthly', day?, effectiveFrom? }` generates
- * one date per cycle over the create's 90-day window. Both arms are strict, so
- * sending **both** `cycleMonth` and `frequency` is a 422 by name rather than a
- * silently stripped key. `effectiveFrom` anchors the window only: it is
- * input-only and never stored.
+ * one cycle once; `{ id, frequency: 'monthly', days?, effectiveFrom? }` generates
+ * one occurrence per chosen day per cycle over the create's 90-day window, and
+ * **every date the period resolves when `days` is absent or empty**. Both arms
+ * are strict, so sending **both** `cycleMonth` and `frequency` is a 422 by name
+ * rather than a silently stripped key. `effectiveFrom` anchors the window only:
+ * it is input-only and never stored. A legacy `day` is the write-only one-element
+ * alias of `days`.
  */
 export const eventPeriodCycleInputSchema = z
   .object({
@@ -74,20 +123,27 @@ export const eventPeriodRuleInputSchema = z
   .object({
     id: eventPeriodIdSchema,
     frequency: eventPeriodFrequencySchema,
+    days: periodDaysWriteSchema
+      .optional()
+      .describe(
+        'The weekdays chosen inside the period, MON-SUN in canonical order; absent or empty generates the whole period, and a single-date period takes none.',
+      ),
     day: eventPeriodDaySchema
       .optional()
-      .describe('A weekday inside the period; refused for a single-date period.'),
+      .describe('Legacy write-only one-element alias of `days`; never returned on a read.'),
     effectiveFrom: dateStringSchema
       .optional()
       .describe('Anchors the first 90-day window; input-only, never stored.'),
   })
-  .strict();
+  .strict()
+  .superRefine(checkPeriodDayAlias)
+  .transform(foldPeriodDayAlias);
 
 /**
  * The edit's re-resolve shape (owner, 2026-11-29): a one-cycle period event
  * carries the period id already, so the repair takes **only** the cycle month.
- * It is strict and carries no day: `events_period_day_frequency_check` forbids a
- * `period_day` without a `period_frequency`, which a one-cycle event cannot have.
+ * It is strict and carries no day: `events_period_days_frequency_check` forbids
+ * `period_days` without a `period_frequency`, which a one-cycle event cannot have.
  */
 export const eventPeriodCycleRepairSchema = z
   .object({
@@ -103,9 +159,12 @@ export const eventPeriodInputSchema = z.union([
 /**
  * The provenance a period-created event carries on **every** read: the id, the
  * name snapshot taken at save, the cycle (a one-off) or the frequency (a
- * recurrence), and the day inside each cycle. It is deliberately the whole
+ * recurrence), and the days inside each cycle. It is deliberately the whole
  * object the list carries: the catalogue's shape and prose are the detail's
  * alone, because the list reuses this schema on every row.
+ *
+ * The set is always present on a read and **empty when the whole period is
+ * generated**; a read never returns the write-only `day` alias.
  */
 export const eventPeriodProvenanceSchema = z.object({
   id: eventPeriodIdSchema,
@@ -114,8 +173,8 @@ export const eventPeriodProvenanceSchema = z.object({
   /** The chosen cycle for a one-off period event; null for a recurring one. */
   cycle: z.string().nullable(),
   frequency: eventPeriodFrequencySchema.nullable(),
-  /** A weekday inside each cycle; null for a whole week or a single date. */
-  day: eventPeriodDaySchema.nullable(),
+  /** The weekdays inside each cycle, MON-SUN in canonical order; empty for a whole week. */
+  days: z.array(eventPeriodDaySchema),
 });
 
 /**
@@ -650,7 +709,7 @@ export const eventPreviewInputSchema = z
     period: eventPeriodInputSchema
       .optional()
       .describe(
-        'The create period in either shape: `{ id, cycleMonth }` or `{ id, frequency: "monthly", day?, effectiveFrom? }`.',
+        'The create period in either shape: `{ id, cycleMonth }` or `{ id, frequency: "monthly", days?, effectiveFrom? }`.',
       ),
   })
   .superRefine((value, ctx) => {
@@ -725,7 +784,7 @@ export const createEventParentSchema = z
     period: eventPeriodInputSchema
       .optional()
       .describe(
-        'A named period the server resolves: `{ id, cycleMonth }` for one cycle, `{ id, frequency: "monthly", day?, effectiveFrom? }` for a monthly rule.',
+        'A named period the server resolves: `{ id, cycleMonth }` for one cycle, `{ id, frequency: "monthly", days?, effectiveFrom? }` for a monthly rule.',
       ),
   })
   .superRefine((value, ctx) => {
@@ -839,14 +898,21 @@ export const eventScheduleRecurrenceArmSchema = z
 
 export const eventSchedulePeriodArmSchema = z
   .object({
-    period: z.object({
-      frequency: eventPeriodFrequencySchema,
-      day: eventPeriodDaySchema
-        .optional()
-        .describe(
-          'A weekday inside each cycle, MON-SUN (never the rrule MO-SU); refused for a single-date period.',
-        ),
-    }),
+    period: z
+      .object({
+        frequency: eventPeriodFrequencySchema,
+        days: periodDaysWriteSchema
+          .optional()
+          .describe(
+            'The weekdays inside each cycle, MON-SUN in canonical order (never the rrule MO-SU); absent or empty generates the whole period, and a single-date period takes none.',
+          ),
+        day: eventPeriodDaySchema
+          .optional()
+          .describe('Legacy write-only one-element alias of `days`; never returned on a read.'),
+      })
+      .strict()
+      .superRefine(checkPeriodDayAlias)
+      .transform(foldPeriodDayAlias),
   })
   .strict();
 
@@ -864,7 +930,7 @@ export const eventScheduleWriteSchema = z
     eventSchedulePeriodCycleArmSchema,
   ])
   .describe(
-    'Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none.',
+    'Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, days? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none.',
   );
 
 /**
@@ -875,7 +941,7 @@ export const eventScheduleWriteSchema = z
  *
  * The after-write provenance has two shapes, never a blend: a recurring period
  * carries its rule and no cycle, a one-cycle event carries the cycle it was
- * re-resolved to and neither frequency nor day.
+ * re-resolved to and neither frequency nor days.
  */
 export const eventSchedulePeriodStateSchema = z.union([
   z
@@ -884,8 +950,8 @@ export const eventSchedulePeriodStateSchema = z.union([
       /** The name snapshot taken at save. */
       name: z.string(),
       frequency: eventPeriodFrequencySchema,
-      /** A weekday inside each cycle; null when the whole period is generated. */
-      day: eventPeriodDaySchema.nullable(),
+      /** The chosen days; absent when the whole period is generated. */
+      days: z.array(eventPeriodDaySchema).optional(),
     })
     .strict(),
   z
@@ -903,7 +969,7 @@ export const eventScheduleWriteResultSchema = z.object({
   recurrence: eventRecurrenceSchema.nullable(),
   /**
    * The provenance after the write - `{ id, name, cycle }` for a one-cycle
-   * event, `{ id, name, frequency, day }` for a recurring period, null for an
+   * event, `{ id, name, frequency, days? }` for a recurring period, null for an
    * rrule event.
    */
   period: eventSchedulePeriodStateSchema.nullable(),

@@ -242,15 +242,15 @@ export function resolve(period: EventPeriodId, cycle: string): string[] {
   return resolveRule(CATALOGUE[period].rule, cycle);
 }
 
-/** The three-letter period day as `Date#getUTCDay` counts it. */
-const PERIOD_DAY_WEEKDAY: Record<PeriodDay, Weekday> = {
-  SUN: 0,
-  MON: 1,
-  TUE: 2,
-  WED: 3,
-  THU: 4,
-  FRI: 5,
-  SAT: 6,
+/** The inverse map: a weekday's period code, for filtering a cycle's dates. */
+const PERIOD_DAY_BY_WEEKDAY: Record<Weekday, PeriodDay> = {
+  0: 'SUN',
+  1: 'MON',
+  2: 'TUE',
+  3: 'WED',
+  4: 'THU',
+  5: 'FRI',
+  6: 'SAT',
 };
 
 /** The create's forward window: 90 days inclusive, the same span a recurrence uses. */
@@ -281,9 +281,9 @@ function shiftCycle(cycle: string, months: number): string {
 /**
  * A monthly period resolved over an explicit window, in ascending order.
  * Pure: no clock, no timezone. Each cycle that lands in `[from, to]` contributes
- * the named weekday inside its period, or the whole period when `day` is
- * absent; every date before `from` is skipped - a cycle whose date has passed is
- * never emitted. A single-date period takes no `day`.
+ * **one occurrence per chosen day, in date order**, or the whole period when
+ * `days` is absent or empty; every date before `from` is skipped - a cycle whose
+ * date has passed is never emitted. A single-date period takes no day.
  *
  * A cycle can resolve outside its own month (Communion Week of `2027-01` begins
  * on 28 December; Gospel Week resolves in the month before), so the walk starts
@@ -292,28 +292,27 @@ function shiftCycle(cycle: string, months: number): string {
  */
 export function generateMonthlyPeriodInWindow(
   period: EventPeriodId,
-  options: PeriodWindow & { day?: PeriodDay },
+  options: PeriodWindow & { days?: readonly PeriodDay[] },
 ): string[] {
-  const { day, from, to } = options;
+  const { days, from, to } = options;
   const rule = CATALOGUE[period].rule;
-  if (day !== undefined && rule.kind === 'date') {
+  if (days !== undefined && days.length > 0 && rule.kind === 'date') {
     throw new RangeError(`${period} resolves to a single date and takes no day`);
   }
   if (from > to) return [];
 
+  const chosen = days === undefined || days.length === 0 ? null : new Set(days);
   const lastCycle = shiftCycle(to.slice(0, 7), 1);
   const dates: string[] = [];
   for (let cycle = from.slice(0, 7); cycle <= lastCycle; cycle = shiftCycle(cycle, 1)) {
     const resolved = resolveRule(rule, cycle);
-    if (day === undefined) {
-      for (const date of resolved) {
-        if (date >= from && date <= to) dates.push(date);
-      }
-      continue;
+    for (const date of resolved) {
+      if (date < from || date > to) continue;
+      // One occurrence per chosen day, per cycle: the resolver filters the
+      // cycle's own dates rather than finding a single weekday, so a pair inside
+      // one period yields both dates.
+      if (chosen === null || chosen.has(PERIOD_DAY_BY_WEEKDAY[weekdayOf(date)])) dates.push(date);
     }
-    const target = PERIOD_DAY_WEEKDAY[day];
-    const match = resolved.find((date) => weekdayOf(date) === target);
-    if (match !== undefined && match >= from && match <= to) dates.push(match);
   }
   return [...new Set(dates)].sort();
 }
@@ -324,18 +323,19 @@ export function periodCreateWindow(effectiveFrom: string): PeriodWindow {
 }
 
 /**
- * The monthly period generator the create and the preview share: one date per
- * cycle (or the whole period when `day` is absent) inside the create's 90-day
- * window, with the first matching date **on or after** `effectiveFrom`. The
- * anchor is input-only, defaults to today (UTC), and is never stored.
+ * The monthly period generator the create and the preview share: one occurrence
+ * per chosen day (or the whole period when `days` is absent or empty) inside the
+ * create's 90-day window, with the first matching date **on or after**
+ * `effectiveFrom`. The anchor is input-only, defaults to today (UTC), and is
+ * never stored.
  */
 export function generateMonthlyPeriod(
   period: EventPeriodId,
-  options: { day?: PeriodDay; effectiveFrom?: string } = {},
+  options: { days?: readonly PeriodDay[]; effectiveFrom?: string } = {},
 ): string[] {
   const effectiveFrom = options.effectiveFrom ?? utcToday();
   return generateMonthlyPeriodInWindow(period, {
-    day: options.day,
+    days: options.days,
     ...periodCreateWindow(effectiveFrom),
   });
 }

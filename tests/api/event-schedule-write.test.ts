@@ -238,13 +238,12 @@ beforeAll(async () => {
       period: {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: periodAnchor,
       },
     });
   expect(period.status).toBe(201);
   periodEventId = period.body.id as string;
-
   // The same rule on a second event, which the guard tests close with history.
   const lockedPeriod = await request(app)
     .post('/v1/events')
@@ -258,7 +257,7 @@ beforeAll(async () => {
       period: {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: periodAnchor,
       },
     });
@@ -444,7 +443,7 @@ describe('PUT /v1/events/{eventId}/schedule under a closed guard', () => {
     );
 
     const response = await putSchedule(lockedPeriodEventId, {
-      period: { frequency: 'monthly', day: 'MON' },
+      period: { frequency: 'monthly', days: ['MON'] },
     });
     expect(response.status).toBe(409);
     expect(response.body.code).toBe('recurrence_locked');
@@ -455,7 +454,7 @@ describe('PUT /v1/events/{eventId}/schedule under a closed guard', () => {
 describe('PUT /v1/events/{eventId}/schedule arm matching', () => {
   it('refuses the period arm on a recurring event, naming the arm', async () => {
     const response = await putSchedule(rewriteEventId, {
-      period: { frequency: 'monthly', day: 'SUN' },
+      period: { frequency: 'monthly', days: ['SUN'] },
     });
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('validation_error');
@@ -590,14 +589,14 @@ describe('PUT /v1/events/{eventId}/schedule over a recurrence rule', () => {
 });
 
 describe('PUT /v1/events/{eventId}/schedule over a period rule', () => {
-  it('replaces the stored frequency and day, and the calendar follows', async () => {
+  it('replaces the stored frequency and days, and the calendar follows', async () => {
     const before = await parentDetail(periodEventId);
     const beforeDates = before.body.occurrences.map((row: { date: string }) => row.date);
     expect(beforeDates.length).toBeGreaterThan(0);
     expect(beforeDates.every(isSunday)).toBe(true);
 
     const response = await putSchedule(periodEventId, {
-      period: { frequency: 'monthly', day: 'MON' },
+      period: { frequency: 'monthly', days: ['MON'] },
     });
 
     expect(response.status).toBe(200);
@@ -606,7 +605,7 @@ describe('PUT /v1/events/{eventId}/schedule over a period rule', () => {
       id: 'communion-week',
       name: 'Communion Week',
       frequency: 'monthly',
-      day: 'MON',
+      days: ['MON'],
     });
     expect(response.body.period).not.toHaveProperty('cycle');
     expect(response.body.generated).toBe(true);
@@ -617,18 +616,42 @@ describe('PUT /v1/events/{eventId}/schedule over a period rule', () => {
     for (const old of beforeDates) expect(dates).not.toContain(old);
 
     const after = await parentDetail(periodEventId);
-    expect(after.body.period).toMatchObject({ id: 'communion-week', day: 'MON', cycle: null });
+    expect(after.body.period).toMatchObject({
+      id: 'communion-week',
+      days: ['MON'],
+      cycle: null,
+    });
     expect(after.body.occurrences.map((row: { date: string }) => row.date)).toEqual(dates);
   });
 
-  it('refuses a day on a single-date period', async () => {
-    const response = await putSchedule(homeCellsEventId, {
-      period: { frequency: 'monthly', day: 'MON' },
+  it('honours the legacy day alias on the period arm', async () => {
+    const response = await putSchedule(periodEventId, {
+      period: { frequency: 'monthly', day: 'TUE' },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.period.days).toEqual(['TUE']);
+    expect(response.body.period).not.toHaveProperty('day');
+  });
+
+  it('refuses both day and days on the period arm', async () => {
+    const response = await putSchedule(periodEventId, {
+      period: { frequency: 'monthly', days: [], day: 'TUE' },
     });
 
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('validation_error');
-    expect(response.body.detail).toContain('period.day');
+    expect(response.body.detail).toContain('period.day and period.days');
+  });
+
+  it('refuses days on a single-date period', async () => {
+    const response = await putSchedule(homeCellsEventId, {
+      period: { frequency: 'monthly', days: ['MON'] },
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('validation_error');
+    expect(response.body.detail).toContain('period.days');
   });
 });
 
@@ -704,7 +727,7 @@ describe('PUT /v1/events/{eventId}/schedule over a one-cycle period', () => {
     const monthly = await createPeriodEvent('Repair Monthly Gathering', {
       id: 'communion-week',
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
       effectiveFrom: `${cycleA}-01`,
     });
     expect(monthly.status).toBe(201);
@@ -758,10 +781,10 @@ describe('PUT /v1/events/{eventId}/schedule over a one-cycle period', () => {
       period_name: string;
       period_definition: string | null;
       period_frequency: string | null;
-      period_day: string | null;
+      period_days: string[] | null;
     }>(
       `select period_id, period_cycle, period_name, period_definition,
-              period_frequency, period_day
+              period_frequency, period_days
          from events where id = $1`,
       [repairId],
     );
@@ -771,7 +794,7 @@ describe('PUT /v1/events/{eventId}/schedule over a one-cycle period', () => {
       period_name: 'Communion Week',
       period_definition: periodById('communion-week').definition,
       period_frequency: null,
-      period_day: null,
+      period_days: null,
     });
   });
 
@@ -785,7 +808,7 @@ describe('PUT /v1/events/{eventId}/schedule over a one-cycle period', () => {
 
   it('refuses a day-bearing body rather than silently dropping the day', async () => {
     const response = await putSchedule(repairId, {
-      period: { cycleMonth: cycleB, day: 'SUN' },
+      period: { cycleMonth: cycleB, days: ['SUN'] },
     });
 
     expect(response.status).toBe(422);

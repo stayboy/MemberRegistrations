@@ -84,9 +84,9 @@ function registerPeriodRepairSuite(label: string, connect: () => Promise<Db>, sk
         period_name: string;
         period_definition: string | null;
         period_frequency: string | null;
-        period_day: string | null;
+        period_days: string[] | null;
       }>(
-        `select period_id, period_name, period_definition, period_frequency, period_day
+        `select period_id, period_name, period_definition, period_frequency, period_days
            from events where id = $1`,
         [created.id],
       );
@@ -114,10 +114,10 @@ function registerPeriodRepairSuite(label: string, connect: () => Promise<Db>, sk
         period_name: string;
         period_definition: string | null;
         period_frequency: string | null;
-        period_day: string | null;
+        period_days: string[] | null;
       }>(
         `select period_id, period_cycle, period_name, period_definition,
-                period_frequency, period_day
+                period_frequency, period_days
            from events where id = $1`,
         [created.id],
       );
@@ -128,7 +128,7 @@ function registerPeriodRepairSuite(label: string, connect: () => Promise<Db>, sk
         period_name: before!.period_name,
         period_definition: before!.period_definition,
         period_frequency: before!.period_frequency,
-        period_day: before!.period_day,
+        period_days: before!.period_days,
       });
     });
 

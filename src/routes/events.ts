@@ -65,6 +65,28 @@ function refuseLegacyProjections(body: unknown): void {
   }
 }
 
+/**
+ * `day` is the write-only one-element alias of `days`; a request sending both is
+ * refused by name (owner, 2026-11-30, grill Q3). A `days` key present, even
+ * empty, counts as sent, so the raw body is checked before the schema's union
+ * can report only the arm it happened to try.
+ */
+function refusePeriodDayAlias(body: unknown): void {
+  if (!body || typeof body !== 'object') return;
+  const period = (body as Record<string, unknown>).period;
+  if (!period || typeof period !== 'object') return;
+  const record = period as Record<string, unknown>;
+  if (
+    Object.prototype.hasOwnProperty.call(record, 'day') &&
+    Object.prototype.hasOwnProperty.call(record, 'days')
+  ) {
+    throw new ValidationError(
+      'period.day and period.days: supply one; day is the legacy one-element form of days, and a days key present, even empty, counts as sent',
+      'validation_error',
+    );
+  }
+}
+
 async function sendParent(
   repo: EventRepository,
   res: Response,
@@ -109,6 +131,7 @@ export function eventsRouter(
 
   router.post('/', async (req, res) => {
     refuseLegacyProjections(req.body);
+    refusePeriodDayAlias(req.body);
     const input = createEventParentSchema.parse(req.body);
     const parent = await repo.createParent(input, actorOf(req));
     res.setHeader('Location', `/v1/events/${encodeURIComponent(parent.id)}`);
@@ -132,6 +155,7 @@ export function eventsRouter(
   // Non-persistent: the form's dates and counts, with nothing written. Before
   // /:id for the same reason as /generate.
   router.post('/preview', async (req, res) => {
+    refusePeriodDayAlias(req.body);
     const input = eventPreviewInputSchema.parse(req.body);
     res.setHeader('Cache-Control', 'no-store');
     res.json(await repo.preview(input));
@@ -276,6 +300,7 @@ export function eventsRouter(
   // repository's `409 recurrence_locked` carrying the reasons.
   router.put('/:id/schedule', async (req, res) => {
     const id = eventIdSchema.parse(req.params.id);
+    refusePeriodDayAlias(req.body);
     const input = eventScheduleWriteSchema.parse(req.body);
     const result = await repo.writeSchedule(id, input, actorOf(req));
     res.setHeader('Cache-Control', 'no-store');

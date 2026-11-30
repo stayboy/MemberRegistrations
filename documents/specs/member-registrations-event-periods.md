@@ -16,6 +16,12 @@ draft is re-priced as a design round. No code lands against an ungranted change.
 one-cycle re-resolve arm is pre-approved by name, and no migration is expected (the arm writes `period_cycle`, which
 exists). If that round turns out to need a migration, the migration parks until the owner names it.
 
+**Amended 2026-11-30** for round `event-period-multi-day`, on the owner's grill answers ("all other as recommended",
+with no existing data): a period event holds a set of days (`period_days`, the wire's `days`), an empty selection is the
+whole period, and generation applies to new cycles only - no stored occurrence is rewritten. **Both hard gates are
+named for the round** (owner, 2026-11-30: "take A", the option whose text names the round and both gates), and the
+commissioned paragraph in "Named periods" becomes the rule the round ships.
+
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
 **Date:** 2026-11-24
@@ -226,8 +232,10 @@ Four changes to the event surface, and none to the money, attendance or import p
     in the backlog rather than guarded here; the guard's reasons never name an audience cause.
 - **Saving the edited rule is one verb with three arms** (owner, 2026-11-25; the third added 2026-11-29):
   **`PUT /v1/events/{id}/schedule`** takes `{ recurrence: { rrule, endsOn? } }` for a recurring event,
-  `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period
-  event - the re-resolve arm in "Named periods" - and the arm that does not match the event's type is refused `422`. **`effectiveFrom` is not part of the edit request body; the server derives it**, and
+  `{ period: { frequency, days? } }` for a monthly period event (a legacy `day` is accepted on this arm as a
+  one-element `days`, and a request sending both is refused `422` naming both), or `{ period: { cycleMonth } }` for a
+  one-cycle period event - the re-resolve arm in "Named periods" - and the arm that does not match the event's type is
+  refused `422`. **`effectiveFrom` is not part of the edit request body; the server derives it**, and
   the create's schema requires the field, so the edit's input is a distinct shape that omits it. In **one transaction** the server **deletes the version in force - the newest `effective_from` at or before today
   (api.md) - and inserts the new one with the same `effective_from`**, then regenerates the window, so the preview and the calendar agree. **Only future rows with status `scheduled` are replaced**: a future `cancelled` row
   survives a rewrite - the officer's decision outlives the rule that produced it, and the calendar truthfully shows a
@@ -235,13 +243,13 @@ Four changes to the event surface, and none to the money, attendance or import p
   regeneration. The response is `{ recurrence, period, occurrences, generated }` and it **never extends the horizon**;
   `generate` remains the calendar's own job. `recurrence` is the rule **in force after the write**
   (`{ schedules, exceptions }`, or null for a period event) and `period` is the provenance **after** it
-  (`{ id, name, cycle?, frequency?, day? }` - the written values, never the previous ones - or null for an rrule
+  (`{ id, name, cycle?, frequency?, days? }` - the written values, never the previous ones - or null for an rrule
   event), so the
-  form renders what is stored rather than what it sent; for a **recurring** event this `period` carries no `cycle` and a
-  `day` only when the rule names one, and for a **one-cycle** event it carries the `cycle` it was re-resolved to and
-  neither `frequency` nor `day`; `occurrences` is the regenerated window and `generated` is
+  form renders what is stored rather than what it sent; for a **recurring** event this `period` carries no `cycle` and
+  `days` only when the rule names days, and for a **one-cycle** event it carries the `cycle` it was re-resolved to and
+  neither `frequency` nor `days`; `occurrences` is the regenerated window and `generated` is
   false when it could not be produced. A period rule needs no route of its own: the period arms replace the stored
-  `frequency`/`day` - or, for a one-cycle event, rewrite `period_cycle` and the dates it resolves - in the same
+  `frequency`/`days` - or, for a one-cycle event, rewrite `period_cycle` and the dates it resolves - in the same
   transaction, because there is no version row to supersede. That delete is
   permitted precisely because the guard is open: the guard is the test for "nothing has happened against these dates
   yet", so the version being replaced is not history (§5 protects records that have history, and this one provably has
@@ -345,37 +353,50 @@ stops describing its rule is renamed with it.
     a period that sends both `cycleMonth` and `frequency`. `POST /v1/events/preview` keeps taking
     the same shape, so the form previews exactly what the create will store.
   - **The detail read carries it, and only the detail.** The single event read gains
-    `period: { id, name, cycle?, frequency?, day?, dates, definition }` (null for events not
+    `period: { id, name, cycle?, frequency?, days?, dates, definition }` (null for events not
     created from one): **`dates`** is `week`, `date` or null, **derived from the event’s own stored dates** - the first
     two dates fall inside one week (`week`) or a month apart (`date`), and null only when the event holds no occurrence at
-    all - so it describes _this event’s spacing_, never today’s catalogue. A week period carrying a `day` stores one
-    date per cycle, so it derives `date`; the detail still names the day from `day`, and a client reading `dates` alone
+    all - so it describes _this event’s spacing_, never today’s catalogue. A week period with one `days` entry stores one
+    date per cycle, so it derives `date`; **two or more entries inside the same week store two or more dates in it and
+    still derive `week`**, because the property names the resolver's shape, not the count (owner, 2026-11-30, grill Q4).
+    The detail still names the days from `days`, and a client reading `dates` alone
     must treat `date` as "one date per cycle", not as "Home Cells" (owner, 2026-11-27); **`definition`** is the **snapshot** taken at save beside the name, so a renamed or redefined period leaves
     the event reading as it did (owner, 2026-11-27). **The list read carries neither**: it reuses the same parent schema, so a field
     there would be paid on every row for a fact only the detail draws (owner, 2026-11-27). `GET /v1/events?period=<id>`
     filters on it, and the event detail shows the period under its **identity** (not beside when and where) as the period’s **name and its
     definition**, with the resolution mechanics - week start, resolved at save, no rrule - in a tooltip after it (owner,
     2026-11-26): for a one-off period
-    event it is "Communion Week - 29 Nov - 5 Dec 2026", and for a recurring period event it is the **period - day or span - frequency**: "Communion Week - Sundays - monthly" when
-    `day` is given, "Communion Week - whole week - monthly" when it is not, and "Home Cells - monthly" for a
+    event it is "Communion Week - 29 Nov - 5 Dec 2026", and for a recurring period event it is the **period - days or span - frequency**: "Communion Week - Sundays - monthly" when
+    `days` names one day, "Communion Week - Tuesdays & Thursdays - monthly" when it names several (each plural label, in
+    `MON`-`SUN` order, joined with `&`; a single day renders exactly as it does today), "Communion Week - whole week -
+    monthly" when `days` is empty, and "Home Cells - monthly" for a
     single-date period (which cannot take a day). A recurring period event names no single cycle. **The line never
     claims a span the read cannot support**: when `dates` is null - the event holds no occurrence - it names the period
     and the frequency only, because a sentence true of both shapes beats one true of one (owner, 2026-11-26).
   - **A period can recur, not only resolve once** (owner, 2026-11-24): an event may be scheduled **by period** instead of
     on literal dates — the create's period arm takes either `{ id, cycleMonth }` (one cycle, resolved once, as above) or
-    `{ id, frequency: 'monthly', day?, effectiveFrom? }`, which **generates every date the period resolves in each
-    cycle**, or **one date per cycle** when `day` names a day inside it. The optional
+    `{ id, frequency: 'monthly', days?, effectiveFrom? }`, which **generates every date the period resolves in each
+    cycle** when `days` is empty, or **one occurrence per chosen day, per cycle, in date order** when it names days. The optional
     `effectiveFrom` anchors the 90-day window the generator walks - defaulting to today, so "Miracle Sunday from January"
     means what the officer chose rather than whatever the clock says this morning. **It is input-only and never
     stored**: it anchors the initial window, and once occurrences exist `generate` walks `from&to` instead; it is not
-    derivable from the first occurrence, because the anchor may precede it. With `day` given it is that weekday
-    inside each cycle's period ("Miracle Sunday" is the Sunday of Communion Week, every month); without it the whole
-    period is generated (seven dates for Communion Week). **The read's `dates` follows the dates stored, not the
-    period's name**: a monthly Communion Week event with no day stores its seven dates and reads `week`, while monthly
-    Communion Sunday (`day: 'SUN'`) stores one date and reads `date`. Home Cells is a single date, so `day` is refused there.
-    **`day` is one of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`** - three-letter upper-case codes, deliberately
+    derivable from the first occurrence, because the anchor may precede it. With `days` given, each cycle yields one
+    occurrence for each chosen day inside its period, in date order ("Miracle Sunday" is the Sunday of Communion Week,
+    every month; a Communion Week that meets Tuesday and Thursday yields both dates each cycle); with `days` empty the whole
+    period is generated (seven dates for Communion Week). **An empty `days` means the whole period, not an invalid
+    selection** - this **amends the commission's "one-or-more" wording**, which required at least one day chosen
+    (owner, 2026-11-30, grill Q5). **A legacy `day` is accepted on write only**, as a one-element `days`; a request that
+    sends both keys is refused `422` naming both, and no read ever returns `day` (owner, 2026-11-30, grill Q3).
+    **The read's `dates` follows the dates stored, not the
+    period's name**: a monthly Communion Week event with no day stores its seven dates and reads `week`; a single entry
+    (`days: ['SUN']`) stores one date a cycle and reads `date`; two or more entries inside the week store two or more
+    dates in it and still read `week`. Home Cells is a single date, so `days` is refused there.
+    **`days` is a subset of `MON`, `TUE`, `WED`, `THU`, `FRI`, `SAT`, `SUN`** - three-letter upper-case codes, deliberately
     not the rrule's two-letter `MO`-`SU`, so a stored period day can never be read as a fragment of an rrule
-    (owner, 2026-11-25). **The UI's period control therefore owns its own seven labels** and does not reuse the schedule
+    (owner, 2026-11-25). **A chosen day still requires a `period_frequency`**: without one the event is a one-cycle
+    event and the day/frequency coupling refuses the write. Duplicates are refused and the stored and returned order is that
+    canonical `MON`-`SUN` order, so one selection cannot be spelled two ways. **The UI's day control is therefore a
+    multiselect over its own seven labels** and does not reuse the schedule
     builder's `WeekdayCode`/`WEEKDAY_LABELS` (`MO`-`SU`). **No value crosses between the two vocabularies** - the period
     control reads and writes `MON`-`SUN`, the rule control `MO`-`SU` - so there is no mapping to keep in step; if a later
     surface ever needs a translation, it belongs in that surface's adapter and never in a shared helper
@@ -390,16 +411,18 @@ stops describing its rule is renamed with it.
       different span, and the generated occurrences materialise
       through the same forward window every recurrence uses, so past dates are never rewritten.
     - **The period rule is stored on the event, not as an rrule version** (owner, 2026-11-24): field-based rules
-      (`period_id`, `period_frequency`, `period_day`) live with the event because they are not an RFC 5545 string, and
+      (`period_id`, `period_frequency`, `period_days`) live with the event because they are not an RFC 5545 string, and
       `event_recurrence_versions` stays what it is - the version history of **rrule** schedules. There is **one generator**:
       `POST /v1/events/generate` walks both kinds through a common expand step (rrule version, or period rule), over the
       same forward window, so a period event materialises exactly as a recurrence does and past dates are never rewritten.
+      A period rule's expand step emits **one occurrence per chosen day of each new cycle, in date order**, and it applies
+      to **new cycles only**: a stored occurrence is the record and is never rewritten by the days a period now names.
     - **The period rule is editable under the same guard, and replaced rather than versioned** (AC 19): while the event
-      has no history the stored `frequency`/`day` may change, and saving replaces those fields in one transaction through
+      has no history the stored `frequency`/`days` may change, and saving replaces those fields in one transaction through
       the same `PUT /v1/events/{id}/schedule` period arm, because there is no version row to supersede; once the guard
       closes the rule is read-only and a write answers `recurrence_locked`. There is no "extend" operation for a period
       rule - a future change is a new event.
-    - **Provenance for a recurring period event** records what generates it: `period { id, name, frequency, day? }`,
+    - **Provenance for a recurring period event** records what generates it: `period { id, name, frequency, days? }`,
       with no single `cycle` — the cycle belongs to each occurrence, not to the event. A one-off period event keeps
       `period { id, name, cycle }` and no frequency.
   - **A period can still be added, edited or removed without rewriting an event**: the reference is to what was
@@ -411,10 +434,12 @@ stops describing its rule is renamed with it.
 - **Two read-only contract entries:** `GET /v1/events/periods` (`id`, `name`, `definition`, **`dates`**) served from the code
   constants, registered before `/:id`; and `POST /v1/events/preview` - no persistence - accepting either the create's
   `recurrence` or the create's `period` in **either** shape (`{ id, cycleMonth }` or
-  `{ id, frequency: 'monthly', day?, effectiveFrom? }`), returning
-  `{ occurrences: [{ date, expected }], audienceCounts: [{ id, count }] }` within the create's 90-day window.
-  **`dates` is `week` or `date`** (owner, 2026-11-25): a `week` period returns seven dates and may take a `day`; a
-  `date` period returns one date and refuses `day` - the form hides the `day` control for it rather than offering a
+  `{ id, frequency: 'monthly', days?, effectiveFrom? }`), returning
+  `{ occurrences: [{ date, expected }], audienceCounts: [{ id, count }] }` within the create's 90-day window, with one
+  row per chosen day of every cycle inside it.
+  **`dates` is `week` or `date`** (owner, 2026-11-25): a `week` period returns seven dates and may take `days` (every
+  chosen day inside it); a `date` period returns one date and refuses any `days` - the form hides the days control for
+  it rather than offering a
   control the server must reject, and the property is what makes that possible without the form re-deriving the rule.
   **`dates` is the wire projection of the resolver's `kind`** (`src/domain/periods.ts`), derived from the same rule the
   resolver reads and never hand-written, so the catalogue and the resolver cannot disagree about a period's shape
@@ -431,9 +456,9 @@ stops describing its rule is renamed with it.
   event that carries a period and no `frequency` takes a **re-resolve** arm on the schedule write -
   `{ period: { cycleMonth } }` - which replaces its future `scheduled` occurrences with the dates the period resolves
   for that month, under the same guard as every other date write (nothing has happened against those dates), and
-  rewrites `period_cycle`, the one provenance the officer actually corrected. It takes **no `day`**: the create's
-  one-cycle arm is `{ id, cycleMonth }` too, and `events_period_day_frequency_check` forbids a `period_day` without a
-  `period_frequency`, so a day on a one-cycle event is not a field the model has (review, 2026-11-29). The event's
+  rewrites `period_cycle`, the one provenance the officer actually corrected. It takes **no `days`**: the create's
+  one-cycle arm is `{ id, cycleMonth }` too, and the day/frequency coupling forbids a non-empty `period_days` without a
+  `period_frequency`, so days on a one-cycle event are not a field the model has (review, 2026-11-29). The event's
   identity therefore does not move: `period_id`, `period_name` and `period_definition` stay, and nothing but the
   cycle and the dates it resolves changes. Past rows and `cancelled` rows are never touched - and `held` is a
   **derived** read value, never a stored status, so it is not a class this write can preserve or destroy.
@@ -478,9 +503,9 @@ stops describing its rule is renamed with it.
   insert is `on conflict (event_id, date) do nothing` - so a repaired event never reschedules a date the officer
   cancelled.
 - **The period id is the event's identity, never an edit** (owner, 2026-11-29, grill Q4). An existing event's period
-  picker is read-only; a monthly period event may still change its `frequency` and its `day`, but the period itself
+  picker is read-only; a monthly period event may still change its `frequency` and its `days`, but the period itself
   never changes, because `period_id` is exactly the scope a member's period mute covers - rewriting it would move a
-  live mute onto a different period. The write already sends only `{ frequency, day }` for a monthly period event, so a
+  live mute onto a different period. The write already sends only `{ frequency, days }` for a monthly period event, so a
   picker offering a different period was offering an edit the write dropped in silence; the control becomes read-only
   and the silent drop goes, rather than the write growing a capability the mute scope forbids.
 - **Periods are an authoring and notification concept, not a member-facing feed axis** (owner, 2026-11-29, grill
@@ -492,19 +517,29 @@ stops describing its rule is renamed with it.
 - **Creating and editing named periods is another round**: an admin screen and a catalogue table are deferred, with
   the backlog row "named-period catalogue and authoring screen", triggered by a fourth period or a definition change
   that must not need a deploy.
-- **A period event's day is one value today; more than one day inside a period is not expressible, and a round is
-  commissioned for it** (owner, 2026-11-30, all as recommended). An event names at most one weekday inside its period
-  (`period_day`, a single value under `events_period_day_frequency_check`), so a Communion Week that meets on Tuesday
-  _and_ Thursday cannot be authored - it is two events today. The round **`event-period-multi-day`** is commissioned
-  for after the one-cycle repair (`event-period-repair`) and **before** the refresh that re-cuts
-  `16-event-edit-cycle`. It carries, in one round: a **migration** making the days a set (`period_days`, replacing the
-  single-value CHECK and the day/frequency constraint, backfilled from `period_day`, and passing on both drivers); the
-  **wire change** `day` -> `days`, with a legacy-alias treatment (a single `day` read as a one-element `days`) and a
-  regenerated OpenAPI snapshot; the resolver yielding **N matches per cycle** (one occurrence per chosen day the period
-  resolves); the form's **multi-select with one-or-more validation**; and the `dates` derivation line for a pair inside
-  one week - two or more dates inside the period's week still derive `dates: 'week'`, because the property names the
-  resolver's shape, not the count. **Both §17 gates apply** - the migration and the wire contract - and the round parks
-  unless the owner names it and both gates in one instruction.
+- **A period event's days are a set** (owner, 2026-11-30, all as recommended; the rule the round
+  `event-period-multi-day` ships). An event names a **subset of the weekdays inside its period** instead of one:
+  `events.period_days` is a `text[]` whose elements are `MON`-`SUN`, **a day still requires a `period_frequency`**, and
+  a **one-cycle event still takes no day at all**. `period_day` is gone. The column carries a per-element check, a
+  cardinality check of 1-7 on a **non-null** `period_days` and the day/frequency coupling, so a non-weekday element,
+  an eighth day and days without a frequency are refused by the column. **An absent or empty `days` is stored as
+  `NULL`**, which is the whole period - not as `{}` - and a duplicate or a non-canonical order is refused by the Zod
+  schema and a repository test, because no CHECK can express either. The
+  **wire is `days` on every period shape** - the provenance object the detail carries, the create's monthly arm, the
+  schedule write's monthly arm and the preview - and **no read ever returns `day`**; a legacy `day` is accepted **on
+  write only**, as a one-element `days`, and a request carrying both keys is refused `422` naming both - **a `days` key present, even empty, counts as both sent**. The resolver
+  emits **one occurrence per chosen day, per cycle, in date order**, and `dates` keeps its derivation: one date per
+  cycle inside the week reads `date`, **two or more inside the same week read `week`**, because the property names the
+  resolver's shape, not the count. The form's day control is **one Fluent multiselect** of the seven codes in
+  `MON`-`SUN` order; **an empty selection means the whole period**, which **amends the commission's "one-or-more"
+  wording** (owner, 2026-11-30, grill Q5), and a `dates: 'date'` period (Home Cells) refuses any day, so the control is
+  hidden for it. **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
+  never rewrites one. The round **`event-period-multi-day`** follows the one-cycle repair (`event-period-repair`) and
+  **precedes** the refresh that re-cuts `16-event-edit-cycle`; **both §17 gates** - the migration and the wire
+  contract - are named for it. The register held **no existing data**, but the migration backfills defensively -
+  `period_days = case when period_day is null then null else array[period_day] end` - because a migration may not
+  assume an empty environment; a whole-week event (a null `period_day`) backfills to `NULL`, never to `{NULL}`, which
+  would violate the per-element check. The rule above - the rows are the record - holds whatever the data volume.
 
 ## Managing the period catalogue (draft, 2026-11-24)
 
@@ -633,11 +668,13 @@ one place where "nothing is retroactive" and the generator disagree. Second, and
     lowest tier among the projecting audiences.
 17. A daily rule with `INTERVAL=3` resolves every third day from its start date, the list labels it "Every 3 days", and
     a daily rule with `INTERVAL=1` labels "Daily"; both are authorable in the builder.
-18. A **period-relative recurrence** (`period { id, frequency: 'monthly', day }`) generates one date per cycle —
-    Communion Week's Sunday in every month for "Miracle Sunday" — previews across several months rather than one
+18. A **period-relative recurrence** (`period { id, frequency: 'monthly', days }`) generates **one occurrence per
+    chosen day, per cycle, in date order** — Communion Week's Sunday in every month for "Miracle Sunday", and both its
+    Tuesday and Thursday when both are chosen — previews across several months rather than one
     window, and materialises forward without rewriting past dates. It is refused when sent alongside `occurrences` or
-    a `recurrence`, and refused when both `cycleMonth` and `frequency` are sent; without `day` it generates the whole
-    period, and `day` is refused on Home Cells.
+    a `recurrence`, and refused when both `cycleMonth` and `frequency` are sent; with an empty `days` it generates the whole
+    period, and any day is refused on Home Cells. A legacy `day` on write is accepted as a one-element `days`, and
+    sending both is refused.
 19. The event type is chosen at create and the edit form offers no Repeats switch at all. **For an rrule schedule** the rule is editable while no occurrence is dated today or earlier, no offering is attached or counted,
     and no headcount, attendance row or import suppression exists; saving it replaces the version in force - the
     current row is deleted and the replacement inserted with the same `effective_from` in one transaction, allowed
@@ -680,8 +717,8 @@ missing one as blocking:
   carve-out, while §24d's guarded rewrite deletes the version in force. The row now states the carve-out and the
   reason, matching the `event_recurrence_exceptions` row's existing reasoning about records that carry no history.
 - **The period wire (this amendment, 2026-11-25)** - `member-registrations-api.md`'s event create and read rows gain the
-  `period` arm (`{ id, cycleMonth }` | `{ id, frequency: 'monthly', day?, effectiveFrom? }`), the read's
-  `period { id, name, cycle?, frequency?, day? }`, the `day` codes `MON`-`SUN`, and `dates` on the periods catalogue row;
+  `period` arm (`{ id, cycleMonth }` | `{ id, frequency: 'monthly', days?, effectiveFrom? }`), the read's
+  `period { id, name, cycle?, frequency?, days? }`, the `days` codes `MON`-`SUN`, and `dates` on the periods catalogue row;
   `member-registrations-ui.md` FR-42f states that the period control carries its own day labels and does not reuse the
   schedule builder's `MO`-`SU` constants.
 
@@ -768,6 +805,15 @@ missing one as blocking:
   touched. `held` is a derived read value and never a stored status (see the occurrence status note in
   `member-registrations-api.md`), so the clause now names past and `cancelled` rows and says why the write's scope is
   those two. No behaviour change.
+- **Changelog 2026-11-30 (behaviour, multi-day round):** round `event-period-multi-day` takes the note above: a period
+  event now stores `period_days` (`text[]`) instead of `period_day`, and the wire carries `days` on every period shape,
+  with a write-only legacy `day` as a one-element `days` (both sent is `422`). **An empty day selection means the whole
+  period**, which amends the commission's "one-or-more"; a `dates: 'date'` period takes no day at all. The resolver
+  emits one occurrence per chosen day per cycle in date order, and `dates` is unchanged: one date per cycle inside the
+  week reads `date`, two or more inside it read `week`. **No stored occurrence is rewritten**: generation applies to new
+  cycles only, and the rows are the record. The migration backfills `period_day` defensively -
+  `case when period_day is null then null else array[period_day] end` - although the owner records no existing data, so
+  a whole-week event backfills to `NULL` and never to `{NULL}`.
 - **Rejected by the owner or the grill**, recorded so they are not rediscovered: a new exclusion clause type
   (`excludeClauses`) - intersection composes a positive and a negative audience instead; union composition; a set-based
   replacement of the primary in this round (the shim keeps it revertible); a period authoring screen in this round;

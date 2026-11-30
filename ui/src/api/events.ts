@@ -185,8 +185,8 @@ export interface EventPeriodItem {
   readonly definition: string;
   /**
    * The wire projection of the resolver's shape, served by the catalogue: a
-   * `week` period returns seven dates and may take a `day`; a `date` period
-   * (Home Cells) returns one date and refuses it. Required, because the form
+   * `week` period returns seven dates and may take `days`; a `date` period
+   * (Home Cells) returns one date and refuses them. Required, because the form
    * hides the day control for a `date` period rather than offer one the server
    * would reject.
    */
@@ -202,8 +202,8 @@ export interface EventPeriodProvenance {
   readonly cycle: string | null;
   /** `monthly` for a period recurrence; null for a one-off. */
   readonly frequency: 'monthly' | null;
-  /** A weekday inside each cycle's period (`MON`-`SUN`); null for a whole week or a single date. */
-  readonly day: PeriodDay | null;
+  /** The weekdays inside each cycle (`MON`-`SUN`, canonical order); empty for the whole period. */
+  readonly days: readonly PeriodDay[];
 }
 
 /**
@@ -226,8 +226,9 @@ export interface EventPeriodDetail extends EventPeriodProvenance {
 /**
  * The create's period arm, exactly as the contract reads it: `{ id, cycleMonth }`
  * resolves one cycle once, on the server, into that month's dates;
- * `{ id, frequency: 'monthly', day?, effectiveFrom? }` stores a period rule that
- * generates one date per cycle. `day` is the period's own `MON`-`SUN` vocabulary
+ * `{ id, frequency: 'monthly', days?, effectiveFrom? }` stores a period rule that
+ * generates one occurrence per chosen day per cycle, or the whole period when
+ * `days` is absent or empty. `days` is the period's own `MON`-`SUN` vocabulary
  * and is refused for a single-date period; `effectiveFrom` anchors the 90-day
  * window and is input-only.
  */
@@ -236,7 +237,7 @@ export type CreateEventPeriodInput =
   | {
       readonly id: string;
       readonly frequency: 'monthly';
-      readonly day?: PeriodDay;
+      readonly days?: readonly PeriodDay[];
       readonly effectiveFrom?: string;
     };
 
@@ -705,7 +706,7 @@ export async function cancelEventOccurrence(
  * `PUT /v1/events/:id/schedule`: the edit form's save, one arm only (FR-42h).
  * `effectiveFrom` is not part of the body - the server derives it from the
  * version in force - and the arm that does not match the event's type is
- * refused `422`. `day` is the period's own `MON`-`SUN` vocabulary.
+ * refused `422`. `days` is the period's own `MON`-`SUN` vocabulary.
  */
 export interface EventScheduleWriteRecurrenceArm {
   readonly recurrence: {
@@ -717,7 +718,7 @@ export interface EventScheduleWriteRecurrenceArm {
 export interface EventScheduleWritePeriodArm {
   readonly period: {
     readonly frequency: 'monthly';
-    readonly day?: PeriodDay;
+    readonly days?: readonly PeriodDay[];
   };
 }
 
@@ -733,15 +734,15 @@ export type EventScheduleWriteInput =
 
 /**
  * Mirrors `eventSchedulePeriodStateSchema`: the provenance after the write, in
- * one of two shapes - a recurring rule (no cycle) or a one-cycle repair (the
- * cycle, no frequency or day).
+ * one of two shapes - a recurring rule (no cycle, `days` only when the rule names
+ * days) or a one-cycle repair (the cycle, no frequency or days).
  */
 export type EventSchedulePeriodState =
   | {
       readonly id: string;
       readonly name: string;
       readonly frequency: 'monthly';
-      readonly day: PeriodDay | null;
+      readonly days?: readonly PeriodDay[];
     }
   | {
       readonly id: string;

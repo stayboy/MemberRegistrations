@@ -36,6 +36,7 @@ import type {
 import type { ChurchReport, OfficerSummary, Roster } from '../src/api/shepherding';
 import type { OccurrenceListDto, SeriesDto, SeriesSummaryDto } from '../src/api/series';
 import { dateInZone } from '../src/format/capture';
+import { isPeriodDay } from '../src/format/period';
 import type { AccentId, Scheme } from '../src/theme/brand';
 
 export const SESSION_STORAGE_KEY = 'mr.session.v1';
@@ -1810,7 +1811,7 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
       name: 'Communion Week',
       cycle: null,
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
       // The single event read carries the definition snapshot and the shape
       // measured from the event's own dates (owner, 2026-11-27; see
       // `src/repos/events.ts`, `periodDetail`). A named day stores one date per
@@ -1841,7 +1842,7 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
       name: 'Communion Week',
       cycle: '2026-12',
       frequency: null,
-      day: null,
+      days: [],
       definition:
         'The week of the monthly communion service: week 1 of the cycle month, the seven days ending on that month’s first Sunday.',
       dates: 'week',
@@ -3161,9 +3162,17 @@ function buildRoutes(
         }
 
         const arm = asRecord(body.period);
-        const requestedDay = optionalText(arm.day);
-        const day: PeriodDay | null = requestedDay === null ? null : (requestedDay as PeriodDay);
-        const period = { ...current.period, cycle: null, frequency: 'monthly' as const, day };
+        const requestedDays = Array.isArray(arm.days)
+          ? arm.days
+              .map((entry) => text(entry))
+              .filter((entry): entry is PeriodDay => isPeriodDay(entry))
+          : [];
+        const period = {
+          ...current.period,
+          cycle: null,
+          frequency: 'monthly' as const,
+          days: requestedDays,
+        };
         storeParent({ ...current, period });
         return reply({
           recurrence: null,
@@ -3171,7 +3180,7 @@ function buildRoutes(
             id: period.id,
             name: period.name,
             frequency: period.frequency,
-            day: period.day,
+            ...(period.days.length > 0 ? { days: period.days } : {}),
           },
           occurrences: current.occurrences,
           generated: true,

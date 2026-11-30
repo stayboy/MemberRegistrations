@@ -38,7 +38,6 @@ import {
   type EventPeriodItem,
   type EventPreview,
   type EventScheduleWriteInput,
-  type PeriodDay,
   type UpdateEventParentInput,
 } from '../api/events';
 import { useSession } from '../auth/SessionProvider';
@@ -436,7 +435,7 @@ export function EventFormPage() {
         'position',
         'period',
         'cycleMonth',
-        'periodDay',
+        'periodDays',
         'endsOn',
       ] as const) {
         delete next[key];
@@ -1383,7 +1382,7 @@ function buildCycleLine({
     const period = {
       name: selectedPeriod?.name ?? 'No period chosen',
       frequency: values.schedule.periodFrequency === 'monthly' ? ('monthly' as const) : null,
-      day: (values.schedule.periodDay || null) as PeriodDay | null,
+      days: values.schedule.periodDays,
     };
     const shape = selectedPeriod?.dates ?? null;
     if (period.frequency === 'monthly') return `${periodProvenanceLine(period, '', shape)}.`;
@@ -1473,7 +1472,7 @@ function describeSchedule({
     const period = {
       name: selectedPeriod?.name ?? 'Named period',
       frequency: values.schedule.periodFrequency === 'monthly' ? ('monthly' as const) : null,
-      day: (values.schedule.periodDay || null) as PeriodDay | null,
+      days: values.schedule.periodDays,
     };
     const span = period.frequency === 'monthly' ? '' : `one cycle, ${values.schedule.cycleMonth}`;
     return periodProvenanceLine(period, span, selectedPeriod?.dates ?? null);

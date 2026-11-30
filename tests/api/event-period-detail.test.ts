@@ -64,7 +64,7 @@ describe('the single event read carries the period’s shape and prose', () => {
         name: seeded.name,
         cycle: '2027-01',
         frequency: null,
-        day: null,
+        days: [],
         dates: seeded.dates,
         definition: seeded.definition,
       });
@@ -76,7 +76,12 @@ describe('the single event read carries the period’s shape and prose', () => {
     // `date` even though the period's rule spans a week: `dates` describes the
     // event, and the line uses the day rather than the span when one is named.
     const withDay = await createPeriodEvent(
-      { id: 'communion-week', frequency: 'monthly', day: 'SUN', effectiveFrom: '2027-01-01' },
+      {
+        id: 'communion-week',
+        frequency: 'monthly',
+        days: ['SUN'],
+        effectiveFrom: '2027-01-01',
+      },
       'Detail Monthly Communion Sunday',
     );
     expect(withDay.status).toBe(201);
@@ -85,7 +90,7 @@ describe('the single event read carries the period’s shape and prose', () => {
     expect(dayRead.body.period).toMatchObject({
       id: 'communion-week',
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
       dates: 'date',
     });
 
@@ -100,7 +105,7 @@ describe('the single event read carries the period’s shape and prose', () => {
     expect(weekRead.body.period).toMatchObject({
       id: 'communion-week',
       frequency: 'monthly',
-      day: null,
+      days: [],
       dates: 'week',
     });
   });
@@ -142,7 +147,7 @@ describe('the list rows carry the provenance alone', () => {
       name: 'Communion Week',
       cycle: '2027-01',
       frequency: null,
-      day: null,
+      days: [],
     });
     expect(row?.period).not.toHaveProperty('dates');
     expect(row?.period).not.toHaveProperty('definition');

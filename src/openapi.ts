@@ -552,7 +552,7 @@ const periodEventDetailExample = {
     name: communionWeek.name,
     cycle: '2026-12',
     frequency: null,
-    day: null,
+    days: [],
     dates: communionWeek.rule.kind,
     definition: communionWeek.definition,
   },
@@ -579,7 +579,7 @@ const periodEventListExample = {
         name: communionWeek.name,
         cycle: '2026-12',
         frequency: null,
-        day: null,
+        days: [],
       },
     },
   ],
@@ -1067,7 +1067,7 @@ const eventScheduleWriteExample = {
 /** A period rewrite: the stored provenance (no `cycle`) and the regenerated window. */
 const eventSchedulePeriodWriteExample = {
   recurrence: null,
-  period: { id: 'communion-week', name: 'Communion Week', frequency: 'monthly', day: 'SUN' },
+  period: { id: 'communion-week', name: 'Communion Week', frequency: 'monthly', days: ['SUN'] },
   occurrences: [
     { ...scheduleWriteOccurrenceExample, date: '2026-11-29' },
     {
@@ -2862,7 +2862,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Create the parent, with manual occurrences, one recurrence or one period',
           description:
-            'Creates the parent as a draft. Supply exactly one of manual `occurrences` (standalone), one `recurrence` (recurring) or a `period` - `{ id, cycleMonth }` for one cycle or `{ id, frequency: "monthly", day?, effectiveFrom? }` for a monthly rule the server resolves - never more than one; the range is derived from them and is not accepted, so `startDate`/`endDate` are read-only. A period resolves to ordinary occurrences in the same transaction and records its provenance (`period { id, name, cycle?, frequency?, day? }`); `effectiveFrom` anchors the 90-day window and is never stored, and a day on a single-date period is refused by name. `audienceIds` is the ordered applicability set (at least one, duplicates refused) and defaults to the seeded Everyone audience; `audienceId` remains a one-element alias for one round and, when both are sent, `audienceIds` wins and the alias must equal its first element. Composition is intersection: a member is in the event when they match every audience. `tracksMembers` defaults to true and `timezone` to UTC. `eventNo` is minted by the server and refused here by name (`422`); the retired `ministry` and `presbyterOnly` fields are likewise not part of the payload. 201 with Location naming the new detail URL.',
+            'Creates the parent as a draft. Supply exactly one of manual `occurrences` (standalone), one `recurrence` (recurring) or a `period` - `{ id, cycleMonth }` for one cycle or `{ id, frequency: "monthly", days?, effectiveFrom? }` for a monthly rule the server resolves - never more than one; the range is derived from them and is not accepted, so `startDate`/`endDate` are read-only. A period resolves to ordinary occurrences in the same transaction and records its provenance (`period { id, name, cycle?, frequency?, days }`); `effectiveFrom` anchors the 90-day window and is never stored, and a day on a single-date period is refused by name. `days` is the weekdays chosen inside the period, `MON`-`SUN` in canonical order; absent or empty generates the whole period, a legacy `day` is accepted on write only as a one-element `days`, and a request sending both is refused by name. `audienceIds` is the ordered applicability set (at least one, duplicates refused) and defaults to the seeded Everyone audience; `audienceId` remains a one-element alias for one round and, when both are sent, `audienceIds` wins and the alias must equal its first element. Composition is intersection: a member is in the event when they match every audience. `tracksMembers` defaults to true and `timezone` to UTC. `eventNo` is minted by the server and refused here by name (`422`); the retired `ministry` and `presbyterOnly` fields are likewise not part of the payload. 201 with Location naming the new detail URL.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -2920,7 +2920,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'List the named periods the event form can choose',
           description:
-            'The three declared periods - Communion Week, Gospel Week and Home Cells - as `{ id, name, definition, dates }`, served from the code catalogue. `dates` is the resolver’s `kind` projected onto the wire: `week` resolves to seven dates and may take a `day`; `date` resolves to one date and refuses it. A period resolves to UTC calendar dates and is stored as ordinary occurrences, so this is a read-only choice list, not a resource.',
+            'The three declared periods - Communion Week, Gospel Week and Home Cells - as `{ id, name, definition, dates }`, served from the code catalogue. `dates` is the resolver’s `kind` projected onto the wire: `week` resolves to seven dates and may take `days`; `date` resolves to one date and refuses them. A period resolves to UTC calendar dates and is stored as ordinary occurrences, so this is a read-only choice list, not a resource.',
           responses: {
             200: {
               description: 'The three periods with their declared definitions.',
@@ -2945,7 +2945,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Resolve a recurrence or a named period to dates, without persisting',
           description:
-            'Resolves `recurrence` or a `period` - exactly one - to the dates the event would be created with. A period takes either create shape: `{ id, cycleMonth }` resolves one cycle once, and `{ id, frequency: "monthly", day?, effectiveFrom? }` walks the create’s 90-day window from `effectiveFrom` (default today, UTC), skipping dates that have passed. Nothing is written. `occurrences[].expected` is the intersection count for the supplied audience set at that date; `audienceCounts[]` carries each audience’s own count, which is a secondary label and does not sum to `expected`. An empty intersection is a real answer, not an error.',
+            'Resolves `recurrence` or a `period` - exactly one - to the dates the event would be created with. A period takes either create shape: `{ id, cycleMonth }` resolves one cycle once, and `{ id, frequency: "monthly", days?, effectiveFrom? }` walks the create’s 90-day window from `effectiveFrom` (default today, UTC), skipping dates that have passed, with one occurrence per chosen day per cycle in date order (every date the period resolves when `days` is absent or empty). Nothing is written. `occurrences[].expected` is the intersection count for the supplied audience set at that date; `audienceCounts[]` carries each audience’s own count, which is a secondary label and does not sum to `expected`. An empty intersection is a real answer, not an error.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -3143,7 +3143,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         put: {
           summary: 'Replace an event’s rule under the edit guard',
           description:
-            'The edit form’s save. The body takes exactly one arm - `{ recurrence: { rrule, endsOn? } }` for a recurring event, or `{ period: { frequency, day? } }` for a period event - and the arm must match the event’s type, which is fixed at create (`422` otherwise). `day` is `MON`-`SUN`, never the rrule’s `MO`-`SU`. The guard is enforced server-side: the parent read’s `schedule.locked` is computed by the same function this write calls, and a write while it is closed answers `409 recurrence_locked`. `effectiveFrom` is derived from the version in force, never sent. The write replaces the version in force with the same `effectiveFrom` (or the stored period fields) in one transaction, deletes only future `scheduled` rows - a future `cancelled` row survives, and exceptions re-apply on regeneration - then regenerates the event’s current window; it never extends the horizon, and `generated: false` says the window could not be produced. The answer carries the rule and provenance stored after the write, not an echo of the request.',
+            'The edit form’s save. The body takes exactly one arm - `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, days? } }` for a period event, or `{ period: { cycleMonth } }` for a one-cycle period event - and the arm must match the event’s type, which is fixed at create (`422` otherwise). `days` is `MON`-`SUN`, never the rrule’s `MO`-`SU`; absent or empty means the whole period, and a legacy `day` is accepted on write only as a one-element `days` (both sent is `422` naming both). The guard is enforced server-side: the parent read’s `schedule.locked` is computed by the same function this write calls, and a write while it is closed answers `409 recurrence_locked`. `effectiveFrom` is derived from the version in force, never sent. The write replaces the version in force with the same `effectiveFrom` (or the stored period fields) in one transaction, deletes only future `scheduled` rows - a future `cancelled` row survives, and exceptions re-apply on regeneration - then regenerates the event’s current window; it never extends the horizon, and `generated: false` says the window could not be produced. The answer carries the rule and provenance stored after the write, not an echo of the request.',
           parameters: [actorHeader],
           requestBody: {
             required: true,

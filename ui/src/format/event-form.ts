@@ -12,6 +12,7 @@ import type {
 } from '../api/events';
 import { VENUE_LABELS } from './events';
 import { utcToday } from './member-form';
+import { PERIOD_DAYS } from './period';
 import {
   dayOfMonthOf,
   parseSchedule,
@@ -85,10 +86,16 @@ export interface EventScheduleForm {
   /** `YYYY-MM` for a one-cycle period. */
   readonly cycleMonth: string;
   /**
-   * A weekday inside each cycle's period, in the period's own `MON`-`SUN`
-   * vocabulary, never the rrule's `MO`-`SU`; empty schedules the whole period.
+   * The weekdays inside each cycle's period, in the period's own `MON`-`SUN`
+   * vocabulary (never the rrule's `MO`-`SU`), canonically ordered. An empty set
+   * schedules the whole period; a `dates: 'date'` period takes none.
    */
-  readonly periodDay: '' | PeriodDay;
+  readonly periodDays: readonly PeriodDay[];
+}
+
+/** The period set in its only canonical spelling: `MON`-`SUN` order. */
+export function orderPeriodDays(days: readonly PeriodDay[]): PeriodDay[] {
+  return PERIOD_DAYS.filter((day) => days.includes(day));
 }
 
 export interface EventFormValues {
@@ -134,7 +141,7 @@ export type EventFormField =
   | 'position'
   | 'period'
   | 'cycleMonth'
-  | 'periodDay'
+  | 'periodDays'
   | `occurrence-${number}-date`
   | `occurrence-${number}-start`
   | `occurrence-${number}-end`;
@@ -246,8 +253,8 @@ function validateSchedule(values: EventFormValues, errors: EventFormErrors): voi
       errors.effectiveFrom = 'The start date must be a real date in YYYY-MM-DD form.';
     }
 
-    if (schedule.periodDates === 'date' && schedule.periodDay !== '') {
-      errors.periodDay = 'This period is a single date, so it takes no day inside it.';
+    if (schedule.periodDates === 'date' && schedule.periodDays.length > 0) {
+      errors.periodDays = 'This period is a single date, so it takes no days inside it.';
     }
     return;
   }
@@ -403,7 +410,7 @@ export function createEmptySchedule(today: string = utcToday()): EventScheduleFo
     periodDates: null,
     periodFrequency: 'one-cycle',
     cycleMonth: defaultCycleMonth(today, today),
-    periodDay: '',
+    periodDays: [],
   };
 }
 
@@ -475,10 +482,11 @@ export function fromEventParent(
         periodId: period.id,
         periodFrequency: period.frequency === 'monthly' ? 'monthly' : 'one-cycle',
         cycleMonth: period.cycle ?? base.cycleMonth,
-        // The provenance's `day` is already the period vocabulary; the catalogue
-        // row (and so `periodDates`) is not carried by the parent read - the edit
-        // route seeds it from the fetched catalogue once that arrives.
-        periodDay: period.day ?? '',
+        // The provenance's `days` is already the period vocabulary in canonical
+        // order; the catalogue row (and so `periodDates`) is not carried by the
+        // parent read - the edit route seeds it from the fetched catalogue once
+        // that arrives.
+        periodDays: [...period.days],
       }
     : parsed
       ? {
@@ -582,7 +590,7 @@ export function periodShapeOf(
  * FR-42h: the rule is sent **only when the authored one differs from the stored
  * one**, compared through the mapping that authored it (never the raw string, so
  * a stored rule with its keys in another order is still the same rule). A
- * monthly period event compares `frequency`/`day`; a one-cycle event compares
+ * monthly period event compares `frequency`/`days`; a one-cycle event compares
  * the cycle month, which the re-resolve arm rewrites under the same guard.
  * `periodDates` is the resolved period shape (see {@link periodShapeOf}); the
  * caller passes the catalogue's when it has it. Null means "nothing to send".
@@ -603,12 +611,12 @@ export function toScheduleWrite(
       return { period: { cycleMonth } };
     }
 
-    const day = periodDates === 'date' ? '' : values.schedule.periodDay;
-    const nextDay: PeriodDay | null = day === '' ? null : day;
-    const unchanged = parent.period.frequency === 'monthly' && parent.period.day === nextDay;
+    const days = periodDates === 'date' ? [] : orderPeriodDays(values.schedule.periodDays);
+    const unchanged =
+      parent.period.frequency === 'monthly' && parent.period.days.join(',') === days.join(',');
     if (unchanged) return null;
 
-    return { period: { frequency: 'monthly', ...(nextDay ? { day: nextDay } : {}) } };
+    return { period: { frequency: 'monthly', ...(days.length > 0 ? { days } : {}) } };
   }
 
   const stored = latestSchedule(parent);
@@ -634,10 +642,11 @@ export function toScheduleWrite(
 
 /**
  * The period arm's wire body (FR-42f): exactly `{ id, cycleMonth }` for one
- * cycle, or `{ id, frequency: 'monthly', day?, effectiveFrom? }` for a monthly
- * period recurrence. `day` is in the period vocabulary (`MON`-`SUN`) and is never
- * sent for a `date` period - the control is hidden there and the server refuses
- * it - so a stale value cannot ride a period it does not belong to.
+ * cycle, or `{ id, frequency: 'monthly', days?, effectiveFrom? }` for a monthly
+ * period recurrence. `days` is in the period vocabulary (`MON`-`SUN`, canonical
+ * order) and is never sent for a `date` period - the control is hidden there and
+ * the server refuses it - so a stale value cannot ride a period it does not
+ * belong to.
  */
 export function toPeriodInput(
   schedule: EventScheduleForm,
@@ -649,11 +658,11 @@ export function toPeriodInput(
   }
 
   const anchor = effectiveFrom.trim();
-  const day = schedule.periodDates === 'date' ? '' : schedule.periodDay;
+  const days = schedule.periodDates === 'date' ? [] : orderPeriodDays(schedule.periodDays);
   return {
     id,
     frequency: 'monthly',
-    ...(day ? { day } : {}),
+    ...(days.length > 0 ? { days } : {}),
     ...(anchor.length > 0 ? { effectiveFrom: anchor } : {}),
   };
 }

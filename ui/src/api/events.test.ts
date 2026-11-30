@@ -404,19 +404,24 @@ describe('writeEventSchedule', () => {
     fetchMock.mockResolvedValue(
       jsonResponse({
         recurrence: null,
-        period: { id: 'communion-week', name: 'Communion Week', frequency: 'monthly', day: 'MON' },
+        period: {
+          id: 'communion-week',
+          name: 'Communion Week',
+          frequency: 'monthly',
+          days: ['MON'],
+        },
         occurrences: [],
         generated: false,
       }),
     );
 
     const written = await writeEventSchedule(BASE, TOKEN, 'event-1', {
-      period: { frequency: 'monthly', day: 'MON' },
+      period: { frequency: 'monthly', days: ['MON'] },
     });
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${BASE}/gateway/v1/events/event-1/schedule`);
     expect(JSON.parse(String(requestOptions(0).body))).toEqual({
-      period: { frequency: 'monthly', day: 'MON' },
+      period: { frequency: 'monthly', days: ['MON'] },
     });
     expect(written.generated).toBe(false);
   });
