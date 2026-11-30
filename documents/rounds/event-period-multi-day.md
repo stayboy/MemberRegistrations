@@ -176,8 +176,15 @@ worker has built yet so nothing is mis-attributed at the spec stage.
 
 ## Mock sign-off
 
-| Surface | Mock | Capture | sha256 | Signer | Date | Verdict |
-| ------- | ---- | ------- | ------ | ------ | ---- | ------- |
+| Surface                                | Mock                                                     | Capture                                | sha256     | Signer     | Date       | Verdict                      |
+| -------------------------------------- | -------------------------------------------------------- | -------------------------------------- | ---------- | ---------- | ---------- | ---------------------------- |
+| event create, period event (one-cycle) | `mockups/v2-events/10-event-create-period.png`           | none until the build round             | `67698766` | unattended | 2026-11-30 | **auto-signed** (v11)        |
+| event create, recurring period event   | `mockups/v2-events/21-event-create-period-recurring.png` | none until the build round             | `32a5f27a` | unattended | 2026-11-30 | **auto-signed** (v6)         |
+| event edit, one-cycle period event     | `mockups/v2-events/16-event-edit-cycle.png`              | `ui/e2e/baseline/event-edit-cycle.png` | `141572c2` | owner      | 2026-11-30 | **signed** (v3) — not re-cut |
+
+The cycle state is listed because the round must not re-cut it and the set cannot be read without it; its signature is the owner's and this round changed nothing behind it. `16-event-edit` is also not re-cut: it draws the _rrule_ edit, whose day control this round does not change, and the builder's swap of its subject to the period edit was reverted to v10.
+
+Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the set's paired state, `16-event-edit-cycle`; the two re-cut states are paired when the build lands and capture the new control).
 
 ## Mock parity
 

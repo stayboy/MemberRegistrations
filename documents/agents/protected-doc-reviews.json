@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "1f33d97d41a5ff918fba3033b48375f71f1c53ce195e9c1fb2916f3b67bf9715",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: v2-events gains the `event-edit` surface, its two claims (`EVE-SUMMARY` on AC-63a, `EVE-READONLY` on AC-56) and its inventory block, and the signed state names its capture as its baseline. why: R6 refuses a round that changes a UI surface unless it names a signed mock and a coverage line, and the claims selection refuses a paired state with no spec control - the state had none, which is exactly the \"capture with no claim\" seam the 2026-11-30 inventory found across the set. rejected: committing without the claims (the guard refuses it), and a prose note in place of an entry (the probe cannot read prose).",
+      "sha256": "f102a2c161575b213d1045c18df69ce99497ed483c7f900c0993c1a9359a5c0b",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "the window seat: 13:41 local on Monday 2026-11-30 falls inside 12:00-18:00, where `mimo-v2.6-pro` is the first choice ahead of `deepseek-v4-pro` 0813 (AGENTS.md section 10a).",
+      "reason": "changes: the multi-day round re-cut two states and recorded them `auto-signed` under section 17 - `10-event-create-period` (67698766...) with the Monthly sub-label reading \"the period's dates, each cycle\" and no day control in the one-cycle arm, and `21-event-create-period-recurring` (32a5f27a...) with one multiselect reading \"Tuesday, Thursday\", the cycle line \"Communion Week . Tuesdays & Thursdays . monthly.\" and six resolved dates; both were `target` and now carry `by: \"unattended\"` and the section 17 basis. why: the owner selected option A of the 2026-11-30 go-forward grill, naming the `period_days` migration and the `day` -> `days` wire change; the mock-first gate wants the drawings before the UI change and R6 wants the catalogue to resolve them. rejected: auto-signing the whole set (`sign-unattended.mjs` signs every target and nineteen other states were not cut); changing `16-event-edit`'s subject to the period edit (a design decision, reverted byte-for-byte to v10 at `8e77cc81...`); and re-cutting the signed `16-event-edit-cycle` (`141572c2...` untouched).",
       "verdict": "accepted",
-      "attestation": "Both quotes occur verbatim under the ACs they name - AC-56 at `member-registrations-ui.md:1193` and AC-63a at `:1205` - and the `acsMatch` patterns select exactly those two ACs, because the `#/events/:id/edit` route on AC-51 is body text rather than a heading. The inventory is complete with each AC cited once, the entries reuse the existing `EVE-EDIT` story, name the existing signed state and carry `assert: image` with `control: spec`, and `ui/e2e/baseline/event-edit-cycle.png` exists. The pin `141572c2` is the re-cut the previous pass reviewed and equals `mock.sha256` and `signed.sha256`; the image checks rest on the signed record and the residue row because this seat has no image input.",
-      "at": "2026-11-30T11:06:33.507Z"
+      "attestation": "The diff against HEAD is exactly the two state blocks - prettier collapsed the array reflows back to HEAD's inline form, so no other hunk survives - and every value inside them is byte-identical to the text verified at db92afd6: the two pins equal their signed.sha256, coverage auto-signed, by unattended, the section 17 basis verbatim, and the 21 note quoting the cycle line character-for-character. The parent recomputed all thirty-two pins against disk with zero mismatches, including the two barred states, since this seat cannot digest files itself. Accepted at f102a2c1 as pure layout over reviewed content.",
+      "at": "2026-11-30T13:46:09.852Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
