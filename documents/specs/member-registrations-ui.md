@@ -48,6 +48,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | `POST /v1/members/{memberNo}/subscriptions` has never parsed; it now names the body `subscribeProductSchema` |
 | does (`productCode`, `paidBy?`, `coveredMemberNos?`), matching the create form.                              |
 | 2026-11-27: FR-42e/AC-62 gain the locked banner's **Return to draft** and the Notifications card.            |
+| 2026-11-30: FR-42's citation of the retired `11-series-create.png` now names `10-event-create.html`.         |
 
 ---
 
@@ -679,7 +680,7 @@ Mock: local `mockups/v2-imports/` (git-ignored; 1440×1150), screens `01-members
   (FR-9a, AC-50; owner, 2026-11-25) - opening `#/events/new`. The **New event** form MUST carry one **Audience** picker (required,
   default `Everyone`) and a **Repeats** section: with Repeats off the event is standalone and its date
   rows are its occurrences; with Repeats on the form carries the first schedule version
-  (`effectiveFrom`, `rrule`, optional `endsOn`), as `mockups/v2-events/11-series-create.png` shows. The
+  (`effectiveFrom`, `rrule`, optional `endsOn`), as `mockups/v2-events/10-event-create.html` shows. The
   separate **Ministry (optional)** select and **Presbyter only** toggle **retire as controls** and
   survive only as seeded options inside the picker (FR-42c); the form MUST NOT send `ministry` or
   `presbyterOnly`. The series form and the **New series** entry point **retire** (AC-51); schedule

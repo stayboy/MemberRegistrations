@@ -12,6 +12,10 @@ approved"). **Amended 2026-11-29** on the owner's grill answers: a one-cycle per
 the period id becomes immutable on edit, and periods are stated never to be a member-facing feed axis; the catalogue
 draft is re-priced as a design round. No code lands against an ungranted change.
 
+**Granted 2026-11-30** for round `event-period-repair`: the wire change that widens the schedule write with the
+one-cycle re-resolve arm is pre-approved by name, and no migration is expected (the arm writes `period_cycle`, which
+exists). If that round turns out to need a migration, the migration parks until the owner names it.
+
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
 **Date:** 2026-11-24
@@ -176,7 +180,9 @@ Four changes to the event surface, and none to the money, attendance or import p
 - **The event's type is fixed at create** (owner, 2026-11-24). Recurring and standalone are two event types, chosen by
   the form's **Repeats** switch on the create only; the edit form does not offer the switch at all - not disabled, not
   inert, absent - because turning a recurrence into a list of dates (or the reverse) is a different event, not an edit.
-  A standalone event's edit form edits its rows; a recurring event's edit form edits its rule within F1's guard.
+  A standalone event's edit form does **not** edit its rows: its dates are changed from the detail, not the form
+  (AC-56 and FR-42b of the ui spec, owner 2026-11-25 - the later ruling supersedes the sentence this replaces);
+  a recurring event's edit form edits its rule within F1's guard.
 - **The rule is editable from the edit form, under a guard** (owner, 2026-11-24). It is editable only while the event
   is **untouched by history**; any one of these closes the guard:
   - an occurrence **dated today or earlier** in the **event's own today** - UTC unless the event carries a timezone,
@@ -423,10 +429,25 @@ stops describing its rule is renamed with it.
   one-cycle arm is `{ id, cycleMonth }` too, and `events_period_day_frequency_check` forbids a `period_day` without a
   `period_frequency`, so a day on a one-cycle event is not a field the model has (review, 2026-11-29). The event's
   identity therefore does not move: `period_id`, `period_name` and `period_definition` stay, and nothing but the
-  cycle and the dates it resolves changes. Past rows, `held` rows and `cancelled` rows are never touched. **There is no
-  general occurrence editing and no re-resolution of a recurring period event**: the month is the only field an officer
-  can get wrong on a one-cycle event, and the arm exists so the correction is not archive-and-recreate, which would
-  strand the event number and every offering, attendance and count recorded against the event it replaces.
+  cycle and the dates it resolves changes. Past rows, `held` rows and `cancelled` rows are never touched.
+
+  The edit form's only period control is a **Cycle month** picker (owner, 2026-11-30, grill Q3): everything else in
+  the schedule block stays read-only, mirroring the shape `10-event-create-period` draws, because the day and the
+  frequency are fields a one-cycle event cannot store. The picker **previews the dates the month resolves to** through
+  `POST /v1/events/preview` with `{ period: { id, cycleMonth } }` - the same call the create makes - so the officer sees
+  the week before saving rather than saving blind (grill Q4). **"Future" is literal** (grill Q5): the write is refused
+  once any occurrence is dated today or earlier in the event's timezone, exactly as the recurrence rewrite is, so the
+  arm never rewrites a date already published; an event found wrong after its first date is still corrected by archive
+  and recreate.
+
+  **There is no general occurrence editing and no re-resolution of a recurring period event**: the month is the only
+  field an officer can get wrong on a one-cycle event, and the arm exists so the correction is not
+  archive-and-recreate, which would strand the event number and every offering, attendance and count recorded against
+  the event it replaces.
+
+- **The detail gains no cycle month and no repair verb** (owner, 2026-11-30, grill Q6). After a repair it shows the
+  range the event now holds, while `period_name` and `period_definition` stay the snapshots taken at creation - the
+  dates are the record and the cycle is creation provenance. `Edit` in the action menu is the only path to the repair.
 - **The period id is the event's identity, never an edit** (owner, 2026-11-29, grill Q4). An existing event's period
   picker is read-only; a monthly period event may still change its `frequency` and its `day`, but the period itself
   never changes, because `period_id` is exactly the scope a member's period mute covers - rewriting it would move a
@@ -675,6 +696,8 @@ missing one as blocking:
   period id and the read-only picker, and the statement that periods are not a member-facing feed axis; the catalogue
   draft is re-priced as a design round with its rule vocabulary named, and the rule-change question (D4) is recorded as
   owed to that round. No code changes with this entry.
+- **Changelog 2026-11-30 (owner, all as recommended):** a standalone event's edit form does not edit its dates;
+  AC-56/FR-42b (2026-11-25) supersede the earlier sentence.
 - **Rejected by the owner or the grill**, recorded so they are not rediscovered: a new exclusion clause type
   (`excludeClauses`) - intersection composes a positive and a negative audience instead; union composition; a set-based
   replacement of the primary in this round (the shim keeps it revertible); a period authoring screen in this round;

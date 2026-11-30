@@ -20,6 +20,10 @@ delta is `documents/agents/orchestrator-policy.md`. This file owns the non-negot
   the seat's answers.** A frontier the parent wrote and relayed is the owner answering directly under §2 - legal,
   but not a grill - so the round records it in `## Deviations` rather than labelling it a seat-run grill. The ruling
   followed a round that opened with the parent's own questions.
+- **A grill round stays the seat's** (owner, 2026-11-30). Any grill vocabulary in the owner's message - `grill`,
+  `grill-me`, `grill round`, "re-pose the questions" - is an instruction to run the `grill-flash` seat and to
+  present **its** round. A fact the seat got wrong is corrected in a note beside the round, never by rewriting the
+  round; a substitution is the 2026-11-24 case above and is recorded as the owner answering the parent directly.
 - **Every open question is settled by a grill round** — a spec, a round or a design decision with
   behaviour or design consequence, not yet recorded as settled, is put to the numbered frontier with a
   recommendation and a cost per question; the agent must not settle it by a binary choice, a silent
