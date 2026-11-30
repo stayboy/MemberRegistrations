@@ -26,15 +26,12 @@
 Mode: unattended. The owner said "grill-me on this for best recommendations going unattended" (2026-11-30); the seat
 posed the nine questions below, and the owner answered **"9: there's no existing data / all other as recommended"**.
 
-**Gate cover — parked.** The owner answered "all other as recommended", which accepts Q7 as written, and Q7 says the
-migration and the wire change **need the owner's naming** and are not covered by unattended. Accepting that sentence
-cannot supply the naming it asks for, so this round **parks before the first migration or wire write** until the
-owner names this round and both gates. The `event-parent-migration` precedent is not a substitute: its instruction
-was a different verb, and §17 says "go unattended" never covers a hard gate. Everything up to that write — this doc
-and the three spec amendments — written on the branch, and landing as one commit that records this park.
-
-The required sentence, in the owner's own words: "`event-period-multi-day` is unattended, and the `period_days`
-migration and the `day` → `days` wire change are approved."
+**Gate cover — named.** The round was parked here until the go-forward grill of the same date offered two
+endings; the owner answered **"take A"** (2026-11-30), selecting option A as presented, whose text is:
+"`event-period-multi-day` is unattended, and the `period_days` migration and the `day` → `days` wire change are
+approved." That names this round and both hard gates, which is what §17 requires, and the round now runs
+unattended with its recommendations auto-accepted. A bare "ok" would not have been enough — the spec review
+refused an earlier inferred reading for exactly that reason — but a selected option that carries the naming is.
 
 The owner's Q9 answer removes the backfill-rewrite question entirely.
 
@@ -211,7 +208,8 @@ worker has built yet so nothing is mis-attributed at the spec stage.
   restates each rather than dropping two and assuming the rest follow.
 - **Q5 amends the commission's words** ("one-or-more" → an empty selection means whole period). It goes into the spec as
   a stated amendment, not as a form detail.
-- **The gate cover is a park, not a reading.** An earlier draft treated the owner's "all other as recommended" as
-  naming both gates on the `event-parent-migration` precedent. The spec review refused it: Q7's recommendation, which
-  that phrase accepts, is that the gates need the owner's own naming, so the reading is circular and `event-parent-migration`
-  used a different verb. The paragraph in `## Grill` now records the park and the sentence that lifts it.
+- **The gate cover was parked, then named.** An earlier draft treated the owner's "all other as recommended" as naming
+  both gates, on the `event-parent-migration` precedent; the spec review refused it as circular, because Q7's
+  recommendation - which that phrase accepts - is that the gates need the owner's own naming. The round parked, the
+  go-forward grill offered two labelled endings, and the owner selected the one that carries the sentence ("take A",
+  2026-11-30). The park is recorded here rather than deleted, because the refusal is what produced the naming.

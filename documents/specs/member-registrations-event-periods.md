@@ -19,8 +19,8 @@ exists). If that round turns out to need a migration, the migration parks until 
 **Amended 2026-11-30** for round `event-period-multi-day`, on the owner's grill answers ("all other as recommended",
 with no existing data): a period event holds a set of days (`period_days`, the wire's `days`), an empty selection is the
 whole period, and generation applies to new cycles only - no stored occurrence is rewritten. **Both hard gates are
-stated in the round's `## Grill` (Q7) and not yet given**: the round parks before the first migration or wire write
-until the owner names it and them. The commissioned paragraph in "Named periods" becomes the rule the round ships.
+named for the round** (owner, 2026-11-30: "take A", the option whose text names the round and both gates), and the
+commissioned paragraph in "Named periods" becomes the rule the round ships.
 
 **Author:** Solomon Owoo (synthesised by the agent; amended after the grill)
 
@@ -536,7 +536,7 @@ stops describing its rule is renamed with it.
   hidden for it. **Generation applies to new cycles only**: a stored occurrence is the record and the multi-day change
   never rewrites one. The round **`event-period-multi-day`** follows the one-cycle repair (`event-period-repair`) and
   **precedes** the refresh that re-cuts `16-event-edit-cycle`; **both §17 gates** - the migration and the wire
-  contract - are to be named for it. The register held **no existing data**, but the migration backfills defensively -
+  contract - are named for it. The register held **no existing data**, but the migration backfills defensively -
   `period_days = case when period_day is null then null else array[period_day] end` - because a migration may not
   assume an empty environment; a whole-week event (a null `period_day`) backfills to `NULL`, never to `{NULL}`, which
   would violate the per-element check. The rule above - the rows are the record - holds whatever the data volume.
