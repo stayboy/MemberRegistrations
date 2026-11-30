@@ -166,14 +166,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "134256bb27b599f1222afa69e8d9f61f82f772bf8de0575a8028980805677625",
+      "sha256": "c90f6765914a0879e588349538b0413f9bc5dad734d38526fb365bdae33d4b56",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the owner signed the six remaining notification states (28-33), and 33-notifications-unmute was re-recorded because the landing page behind it changed when the Failed card split into retryable and terminal. why: the owner answered the way-forward grill with \"all other as recommended\", which included signing the six so the build is not held behind drawings, and ruled the folder fits policy because notifications is a specialised feature. The dialog 33 draws did not change; only its backdrop did. rejected: leaving 33 pinned to a stale hash, and signing the 18 events states the owner has not reviewed.",
+      "reason": "changes: the `EVA-ACTIONS` image claim is withdrawn from the events list and its two inventory rows (AC-50, AC-55) become `e2e-only`, naming `ui/e2e/events.spec.ts::the events list offers New event as its single visible verb`. why: the 2026-11-27 re-cut drew an Actions menu on `01-events-list` while AC-50/AC-55 forbid one at a single verb; the claim asserted \"no Actions menu\" against a drawing that denies it, and the build plus its e2e test satisfy the requirement. Withdrawing the entry alone is invalid because the schema fails an AC in the declared slice with no row, and neither `claimed` nor `deferred` is true: no entry asserts it and the behaviour ships. rejected: leaving the claim on a drawing that contradicts it, asserting it against the build only (an image claim cannot show it), and marking the ACs `deferred` when the behaviour and its test exist.",
       "verdict": "accepted",
-      "attestation": "Reviewed the catalogue against the tree: 28-33 moved from target to signed with by owner, at 2026-11-27, and each signed.sha256 equal to its mock.sha256; 33-notifications-unmute was re-recorded at 543bb8da because its landing backdrop now shows the retryable/terminal split while its own authorisation-method, reference and warning dialog is unchanged. The set is 13 signed and 18 target, the ten notification states live in the feature-scoped mockups/notifications/ folder named by each path and the specs array, and no prior signature or event state moved.",
-      "at": "2026-11-27T20:01:16Z"
+      "attestation": "I read the full catalogue and confirmed 18 target and 13 signed states with 01-events-list still target, and that no EVA-ACTIONS reference or orphaned story/state remains. I located the e2e test at ui/e2e/events.spec.ts:171 with the exact title and confirmed it asserts New event visible and no Actions menu, matching AC-50/AC-55. I traced the guard's reverse-coverage and e2e-only test-resolution rules and confirmed the two changed inventory rows resolve cleanly with no uncited AC.",
+      "at": "2026-11-29T15:29:10Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

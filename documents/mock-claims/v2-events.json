@@ -400,8 +400,8 @@
         {
           "file": "documents/specs/member-registrations-ui.md",
           "id": "AC-50",
-          "disposition": "claimed",
-          "entry": "EVA-ACTIONS"
+          "disposition": "e2e-only",
+          "test": "ui/e2e/events.spec.ts::the events list offers New event as its single visible verb"
         },
         {
           "file": "documents/specs/member-registrations-events-offerings.md",
@@ -418,8 +418,8 @@
         {
           "file": "documents/specs/member-registrations-ui.md",
           "id": "AC-55",
-          "disposition": "claimed",
-          "entry": "EVA-ACTIONS"
+          "disposition": "e2e-only",
+          "test": "ui/e2e/events.spec.ts::the events list offers New event as its single visible verb"
         }
       ]
     },
@@ -554,23 +554,6 @@
       "expect": "ABSENT",
       "class": "mock-only",
       "assert": "image"
-    },
-    {
-      "id": "EVA-ACTIONS",
-      "story": "EVA-LIST",
-      "state": "01-events-list",
-      "claim": "The page’s one verb (New event) renders as a visible control in the action row, with Refresh as a bare icon before it and no Actions menu.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-50", "AC-55"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-ui.md",
-        "anchor": "AC-50",
-        "quote": "that verb is a visible control in the action row and no Actions menu is rendered"
-      },
-      "control": "spec"
     },
     {
       "id": "EVA-ROWS",
