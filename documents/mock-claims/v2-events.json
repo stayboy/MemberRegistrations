@@ -53,30 +53,51 @@
     "01-events-list": {
       "mock": {
         "path": "mockups/v2-events/01-events-list.png",
-        "sha256": "22260df18165611b1f8468324e08a5ee0d84aeb1ea8ec31ed043f3d4a4408a6d",
+        "sha256": "0c4fd78d7ca29629ceee6e04d2315864fb3441ab3c00853bc67a0adf5c37f46e",
         "source": "mockups/v2-events/01-events-list.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "previousBaseline": "events-list.png"
+      "coverage": "auto-signed",
+      "previousBaseline": "events-list.png",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "0c4fd78d7ca29629ceee6e04d2315864fb3441ab3c00853bc67a0adf5c37f46e",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the page Actions menu became one visible `New event` button with `Refresh` as a bare icon; the Actions column and the per-row kebabs are gone, so the grid ends on Status; a recurring event badges Recurring; re-cut onto the set 1440x900 frame."
     },
     "10-event-create": {
       "mock": {
         "path": "mockups/v2-events/10-event-create.png",
-        "sha256": "8f9c0d586a819a6cd5f4159ea2703d53f3590a24fe45bb1fe543865311ea121d",
+        "sha256": "21e330455199080c2e551a459c5cc7117c9d50ec13d93ae94ad271e592d70531",
         "source": "mockups/v2-events/10-event-create.html"
       },
-      "baseline": null,
-      "coverage": "target"
+      "baseline": "ui/e2e/baseline/events-new.png",
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "21e330455199080c2e551a459c5cc7117c9d50ec13d93ae94ad271e592d70531",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the build field order (Named period, Repeats, Ends on), the required markers and the residues; the subject - the weekly rule, nine dates and two audiences - is unchanged."
     },
     "02-event-detail": {
       "mock": {
         "path": "mockups/v2-events/02-event-detail.png",
-        "sha256": "3d1ad277f5b1a12733d81d0b36fd5752f415762d04c886f5899ccae2c73d9387",
+        "sha256": "f2f702b4f779c1315b8b6cd8b500f5233a07c74adf0d3dc8ffcafd6d372ebd6f",
         "source": "mockups/v2-events/02-event-detail.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "f2f702b4f779c1315b8b6cd8b500f5233a07c74adf0d3dc8ffcafd6d372ebd6f",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the seven-column read-only offerings panel is gone; the identity card carries `Offerings 2 (Sunday offering - Building fund)` with the names as presentational links. The Actions menu stays."
     },
     "05-offerings-landing": {
       "mock": {
@@ -140,115 +161,173 @@
     "13-event-detail-draft": {
       "mock": {
         "path": "mockups/v2-events/13-event-detail-draft.png",
-        "sha256": "0abd36d989fb2b2fec58ccc980ee54d7c1b128375092ec7c3547dc3323ab0ee0",
+        "sha256": "7094790bcef4d394038272f8f3bb6890ca59364c52cd6e8108913b836d9969ee",
         "source": "mockups/v2-events/13-event-detail-draft.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "7094790bcef4d394038272f8f3bb6890ca59364c52cd6e8108913b836d9969ee",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the offerings panel became the meta line, reading None; the draft verbs are unchanged - Activate primary first, Archive disabled, each date Cancel disabled with its reason."
     },
     "14-event-detail-archived": {
       "mock": {
         "path": "mockups/v2-events/14-event-detail-archived.png",
-        "sha256": "bc776e61c9914e1e3d86bf30314a4ffd122b4720f4455ebef788b40aa73b2d1c",
+        "sha256": "cfdad8daccf4882ebce3d37673f0a6a2b580bee7184b3cd26abf3505263fa7bc",
         "source": "mockups/v2-events/14-event-detail-archived.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "cfdad8daccf4882ebce3d37673f0a6a2b580bee7184b3cd26abf3505263fa7bc",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the offerings panel became the meta line, reading None; no page verb, no Restore, the read-only notice kept, and each date draws Cancel disabled beside View rows rather than dropping it."
     },
     "10-event-create-daily": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-daily.png",
-        "sha256": "433f785c3b644a600c835d4afbd6a1b64bf945d7ed1857e2967aa0e79668639b",
+        "sha256": "34dc6788da3cfbbf7f20ba8a5e37e98c3cb53288e7fb8b4070767652ab88dbe2",
         "source": "mockups/v2-events/10-event-create-daily.html"
       },
-      "baseline": null,
-      "coverage": "target"
+      "baseline": "ui/e2e/baseline/events-new-daily.png",
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "34dc6788da3cfbbf7f20ba8a5e37e98c3cb53288e7fb8b4070767652ab88dbe2",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the same field order, markers and residues as 10-event-create, so the family reads as one screen; the daily arm and its 1-7 interval are unchanged."
     },
     "10-event-create-monthly": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-monthly.png",
-        "sha256": "d342dbab9ee6975e95a7bcffdaf3b09c471881f196a021842eaca57282aa0406",
+        "sha256": "aa92216599cbe97dcb84ced809a6cc88e91ba2bed43643c2eed895f2b43cc91c",
         "source": "mockups/v2-events/10-event-create-monthly.html"
       },
-      "baseline": null,
-      "coverage": "target"
+      "baseline": "ui/e2e/baseline/events-new-monthly.png",
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "aa92216599cbe97dcb84ced809a6cc88e91ba2bed43643c2eed895f2b43cc91c",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the same field order, markers and residues; the positional monthly arm is unchanged."
     },
     "10-event-create-period": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-period.png",
-        "sha256": "676987664c4640b14a6f002533f456e58ff351436940a9fead0b0d280436d748",
+        "sha256": "be7f11f9d79f2e8b6a848d389fa1aab2445c2f91d1f3320b28bd02013d4a2e21",
         "source": "mockups/v2-events/10-event-create-period.html"
       },
-      "baseline": null,
+      "baseline": "ui/e2e/baseline/events-new-period.png",
       "coverage": "auto-signed",
       "previousBaseline": "events-new-period.png",
       "signed": {
         "by": "unattended",
         "at": "2026-11-30",
-        "sha256": "676987664c4640b14a6f002533f456e58ff351436940a9fead0b0d280436d748",
+        "sha256": "be7f11f9d79f2e8b6a848d389fa1aab2445c2f91d1f3320b28bd02013d4a2e21",
         "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
       },
-      "note": "multi-day round: the Monthly arm's sub-label no longer reads 'one date per cycle, generated' but 'the period's dates, each cycle', which is what the resolver does; the one-cycle arm still draws no day control, because a one-cycle event stores no day. Auto-signed 2026-11-30."
+      "note": "R2: the period arm keeps Named period first, its Cycle month picker (now marked required) and its resolved-dates preview, and takes the residues and the order; re-cut again from the multi-day v11, whose hashes stay in history and the archive. Re-cut here from the earlier v11/v6 auto-signed cut without a fresh `target` transit: section 17 voids the owner's signature through `target`, and this value was never the owner's."
     },
     "10-event-create-no-match": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-no-match.png",
-        "sha256": "a384b46eb1536bb55207fedad290868dbd340ca3959d4e28c22240b27f2254d0",
+        "sha256": "e1a85a5de9e9655870ae05383034d80e932b8649f2e05e824f0db19d8f9de0a4",
         "source": "mockups/v2-events/10-event-create-no-match.html"
       },
-      "baseline": null,
-      "coverage": "target"
+      "baseline": "ui/e2e/baseline/events-new-no-match.png",
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "e1a85a5de9e9655870ae05383034d80e932b8649f2e05e824f0db19d8f9de0a4",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the same field order, markers and residues; the empty-intersection warning and its zero count are kept inside the resolved-dates block."
     },
     "16-event-edit": {
       "mock": {
         "path": "mockups/v2-events/16-event-edit.png",
-        "sha256": "8e77cc818fc667a2412f47190efd8ed7df69435c50024647f5fe997abab78b5a",
+        "sha256": "da5d500986e4dc00c792cd4776536aa3ece4e811910956e4fce696019a140bbd",
         "source": "mockups/v2-events/16-event-edit.html"
       },
-      "baseline": null,
-      "coverage": "target"
+      "baseline": "ui/e2e/baseline/event-edit.png",
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "da5d500986e4dc00c792cd4776536aa3ece4e811910956e4fce696019a140bbd",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the eight residue redraws - required markers on Name and Audience, the audience combobox with its chips beneath it, the hint split around the chips, `is minted`, the hairline with the linked period above it, the grey-fill Preview dates, the 325 px month field and the 28 px title - plus the rail second line replaced by the stored-first-date provenance sentence."
     },
     "16-event-edit-cycle": {
       "mock": {
         "path": "mockups/v2-events/16-event-edit-cycle.png",
-        "sha256": "141572c2bb821ad91be8ac4af1962fd510e174f88a7c074ec788d04273128c94",
+        "sha256": "226b439a84f4e7405e5f9346db780a78118f5dff43d0739005e0acb00647832f",
         "source": "mockups/v2-events/16-event-edit-cycle.html"
       },
-      "baseline": "ui/e2e/baseline/event-edit-cycle.png",
-      "coverage": "signed",
-      "note": "the one-cycle repair: one Cycle month picker and the dates that month resolves to, with no frequency, day or per-date control. Accepted as designed on 2026-11-30: the breadcrumb is the shell's two-level crumb (an event number in it is a shell-wide change, backlogged), and the drawn date strings illustrate the dmy preference while the build follows the officer's chosen style. The signed cut is v3 (141572c2); its ten remaining differences from the build are recorded in the backlog row \"Residues of the signed 16-event-edit-cycle v3\".",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-30",
-        "sha256": "141572c2bb821ad91be8ac4af1962fd510e174f88a7c074ec788d04273128c94"
-      }
+      "baseline": null,
+      "coverage": "target",
+      "note": "v5 cut 2026-11-30 by the R2 refresh: the eight residue redraws to the build (required markers, the audience combobox with its chips, the split hint, `is minted`, the linked period above the hairline, the grey-fill Preview dates, the 325 px month field, the 28 px title) and the tenth - the rail second line now carries the build provenance sentence instead of the date count - so the residue row closes at zero. The owner signed v3 at 141572c2 on 2026-11-30; the re-cut voided that signature through `target`, and only the owner restores it. v3 is in history.json and mockups/_archive/v2-events/16-event-edit-cycle-v3.png."
     },
     "17-event-edit-locked": {
       "mock": {
         "path": "mockups/v2-events/17-event-edit-locked.png",
-        "sha256": "d3a02f3d957ea933d3b81989032ebacf986fab248361e3a57f54976b4c971974",
+        "sha256": "910e11f594b63ed05b29d28137a0a2cf3eaf0bbce05f90883eba1bd5b8060ffe",
         "source": "mockups/v2-events/17-event-edit-locked.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "910e11f594b63ed05b29d28137a0a2cf3eaf0bbce05f90883eba1bd5b8060ffe",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the same nine changes; the Dates block keeps the fixed-type sentence as its subtitle and drops the Not saved badge, the cause is the banner sentence naming the offering at Thu 3 Dec 2026, the builder is inert and Preview dates stays available."
     },
     "18-event-create-standalone": {
       "mock": {
         "path": "mockups/v2-events/18-event-create-standalone.png",
-        "sha256": "d73f5abca15139ddfe6ad19a5fbc167aea2eccfac0f7d3144638efe68484dd60",
+        "sha256": "200e941a3ce3a370e2b6485bd419dcd8082e91396139ff722fbf511f076c5388",
         "source": "mockups/v2-events/18-event-create-standalone.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "200e941a3ce3a370e2b6485bd419dcd8082e91396139ff722fbf511f076c5388",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the eight residues and the build field order; the Repeats switch, the editable date rows and Add date all stay, and the preview takes the grey fill."
     },
     "19-event-edit-standalone": {
       "mock": {
         "path": "mockups/v2-events/19-event-edit-standalone.png",
-        "sha256": "6ad5c142ca393fdb311f031fe1d814fb68c8eb22474e925791df526ebe5a9c37",
+        "sha256": "d2300254514fb1d4922b3a026bd7c8b79da2d66d9990f87907282bf4209f2239",
         "source": "mockups/v2-events/19-event-edit-standalone.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "auto-signed",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "d2300254514fb1d4922b3a026bd7c8b79da2d66d9990f87907282bf4209f2239",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the date rows are read-only - no Add date, no date or time inputs, no Repeats switch, no range and no preview - with the nine stored dates and times as values and the type stated as fixed at create."
     },
     "20-event-preview-dialog": {
       "mock": {
@@ -262,29 +341,36 @@
     "21-event-create-period-recurring": {
       "mock": {
         "path": "mockups/v2-events/21-event-create-period-recurring.png",
-        "sha256": "32a5f27a12c7c06c10122d0e8b9059579f1b1b6c111355cfeb31324c8bbcf15b",
+        "sha256": "6119d1210ffcfff5d1e8b7e9fd8d3f38ac8516bde9484f1c30a8125dbdda5ece",
         "source": "mockups/v2-events/21-event-create-period-recurring.html"
       },
-      "baseline": null,
+      "baseline": "ui/e2e/baseline/events-new-period-monthly.png",
       "coverage": "auto-signed",
       "previousBaseline": "events-new-period-monthly.png",
       "signed": {
         "by": "unattended",
         "at": "2026-11-30",
-        "sha256": "32a5f27a12c7c06c10122d0e8b9059579f1b1b6c111355cfeb31324c8bbcf15b",
+        "sha256": "6119d1210ffcfff5d1e8b7e9fd8d3f38ac8516bde9484f1c30a8125dbdda5ece",
         "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
       },
-      "note": "multi-day round: the day control is one Fluent multiselect reading 'Tuesday, Thursday'; the cycle line reads 'Communion Week · Tuesdays & Thursdays · monthly.' and the 90-day window resolves six dates, with the January cycle landing on 29 and 31 Dec 2026 because a week belongs to the month of its Sunday. Auto-signed 2026-11-30."
+      "note": "R2: the monthly arm keeps its day multiselect reading Tuesday, Thursday, its cycle line and its six resolved dates, and takes the residues and the order; re-cut again from the multi-day v6. Re-cut here from the earlier v11/v6 auto-signed cut without a fresh `target` transit: section 17 voids the owner's signature through `target`, and this value was never the owner's."
     },
     "22-event-detail-period": {
       "mock": {
         "path": "mockups/v2-events/22-event-detail-period.png",
-        "sha256": "3b81db6890610ffa5648f101471dc574c5db12e54b9fc8ed435565a05905c076",
+        "sha256": "fcfef9db451a7fb982dfdfcb3d78d673ecdc13cdc09f517b145368f421924811",
         "source": "mockups/v2-events/22-event-detail-period.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "previousBaseline": "event-detail-period.png"
+      "coverage": "auto-signed",
+      "previousBaseline": "event-detail-period.png",
+      "signed": {
+        "by": "unattended",
+        "at": "2026-11-30",
+        "sha256": "fcfef9db451a7fb982dfdfcb3d78d673ecdc13cdc09f517b145368f421924811",
+        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+      },
+      "note": "R2: the Schedule panel, its rule grid, its summary and its Preview dates control are gone; Expected is Roster in the tile, header and note; the occurrence table is the shipped detail eight columns with Present / Roster, Record headcount, Import and View rows; the provenance line is unchanged."
     },
     "28-notification-plan-form": {
       "mock": {
@@ -656,10 +742,27 @@
       "assert": "image"
     },
     {
+      "id": "EVA-NO-ACTIONS",
+      "story": "EVA-LIST",
+      "state": "01-events-list",
+      "claim": "An Actions menu holding page verbs.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-50"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-50",
+        "quote": "no Actions menu is rendered"
+      },
+      "control": "spec"
+    },
+    {
       "id": "EVC-FIELDS",
       "story": "EVC-CREATE",
       "state": "10-event-create",
-      "claim": "The New event form carries Identity, When and where, Sessions and Tracking, with the form commit/cancel pair in the header rather than an Actions menu.",
+      "claim": "The New event form carries Identity, When and where, Dates and Tracking, with the form commit/cancel pair in the header rather than an Actions menu.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",

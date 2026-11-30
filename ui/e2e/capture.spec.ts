@@ -85,6 +85,24 @@ async function chooseNamedPeriod(page: Page, name: string): Promise<void> {
   await expect(page.getByText('No dates resolve in the next 90 days')).toBeVisible();
 }
 
+/**
+ * The create form's rule arm: Repeats on, the cadence chosen, and the preview
+ * settled on the cadence's own body. The stub resolves no occurrences for a
+ * rule, so its empty line is the settled summary.
+ */
+async function chooseCadence(page: Page, label: string, rruleMarker: string): Promise<void> {
+  await page.getByRole('switch', { name: 'Repeats' }).click();
+  const settled = page.waitForResponse(
+    (response) =>
+      response.url().includes('/v1/events/preview') &&
+      (response.request().postData() ?? '').includes(rruleMarker),
+  );
+  await page.getByRole('combobox', { name: 'Repeats' }).click();
+  await page.getByRole('option', { name: label }).click();
+  await settled;
+  await expect(page.getByText('No dates resolve in the next 90 days')).toBeVisible();
+}
+
 test.beforeEach(async ({ page }) => {
   await seedSession(page);
 });
@@ -200,6 +218,46 @@ test('events new', async ({ page }) => {
   await capture(page, 'events-new');
 });
 
+test('events new daily', async ({ page }) => {
+  await openScreen(page, '/events/new', { width: 1440, height: 1148 });
+  await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
+  await chooseCadence(page, 'Daily', 'FREQ=DAILY');
+  await expect(page.getByLabel('Interval in days')).toHaveValue('1');
+  await capture(page, 'events-new-daily');
+});
+
+test('events new monthly', async ({ page }) => {
+  await openScreen(page, '/events/new', { width: 1440, height: 1215 });
+  await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
+  await chooseCadence(page, 'Monthly on the day', 'FREQ=MONTHLY;BYMONTHDAY');
+  // The positional arm the drawing shows: first Saturday, not a day number. Wait
+  // for its own preview body so the shot is the settled positional summary.
+  const positional = page.waitForResponse(
+    (response) =>
+      response.url().includes('/v1/events/preview') &&
+      (response.request().postData() ?? '').includes('BYSETPOS'),
+  );
+  await page.getByRole('radio', { name: 'On the first or last weekday of the month' }).click();
+  await positional;
+  await expect(page.getByRole('combobox', { name: 'Which one' })).toContainText('First');
+  await expect(page.getByRole('combobox', { name: 'Weekday' })).toContainText('Saturday');
+  await capture(page, 'events-new-monthly');
+});
+
+test('events new no match', async ({ page }) => {
+  // The empty intersection: Everyone (96) plus the zero-member Visitors group.
+  // The period still resolves its dates, so the warning - not an empty preview -
+  // is what the shot records, and it is also the settled-preview gate.
+  await openScreen(page, '/events/new', { width: 1440, height: 1237 });
+  await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
+  await chooseNamedPeriod(page, 'Communion Week');
+  await page.getByRole('combobox', { name: 'Audience' }).click();
+  await page.getByRole('option', { name: 'Visitors - all of membership status visitor' }).click();
+  await expect(page.getByText('No member matches every audience at these dates')).toBeVisible();
+  await expect(page.getByText(/0 members on /)).toBeVisible();
+  await capture(page, 'events-new-no-match');
+});
+
 test('events new period', async ({ page }) => {
   await openScreen(page, '/events/new', { width: 1440, height: 1123 });
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
@@ -214,8 +272,15 @@ test('events new period monthly', async ({ page }) => {
   // The monthly arm: one date per cycle, so the day inside the period replaces
   // the cycle month (the second drawing in the pair).
   await page.getByRole('radio', { name: 'Monthly' }).click();
-  await page.getByRole('combobox', { name: 'Day inside the period' }).click();
-  await page.getByRole('option', { name: 'Sunday' }).click();
+  await page.getByRole('combobox', { name: 'Days inside the period' }).click();
+  // A multiselect lists its days as checkable menu items, not single-select options.
+  await page.getByRole('menuitemcheckbox', { name: 'Sunday' }).click();
+  // It stays open after its first pick; close it so the shot shows the chosen
+  // day, not the list.
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('combobox', { name: 'Days inside the period' })).toContainText(
+    'Sunday',
+  );
   await expect(page.getByLabel(/^Cycle month/)).toHaveCount(0);
   await expect(page.getByText('No dates resolve in the next 90 days')).toBeVisible();
   await capture(page, 'events-new-period-monthly');

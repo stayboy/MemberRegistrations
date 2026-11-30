@@ -1297,11 +1297,31 @@ const YOUNG_ADULTS_AUDIENCE: AudienceItem = {
   updatedBy: 'officer_ada',
 };
 
+/**
+ * The group with no members the empty-intersection capture pairs with Everyone:
+ * active membership and visitor membership are exclusive, so the intersection
+ * is empty while each audience keeps its own count (96 and 0).
+ */
+const VISITORS_AUDIENCE: AudienceItem = {
+  id: 'aud-visitors',
+  name: 'Visitors',
+  system: true,
+  systemKey: 'membershipStatus:visitor',
+  active: true,
+  rule: { operator: 'allOf', clauses: [{ attribute: 'membershipStatus', value: 'visitor' }] },
+  summary: 'Visitors - all of membership status visitor',
+  createdAt: '2026-11-22T09:00:00.000Z',
+  createdBy: 'migration',
+  updatedAt: '2026-11-22T09:00:00.000Z',
+  updatedBy: 'migration',
+};
+
 const AUDIENCES: readonly AudienceItem[] = [
   EVERYONE_AUDIENCE,
   PRESBYTERS_AUDIENCE,
   CHOIR_AUDIENCE,
   YOUNG_ADULTS_AUDIENCE,
+  VISITORS_AUDIENCE,
 ];
 
 /**
@@ -1313,6 +1333,8 @@ const AUDIENCE_MEMBER_COUNTS: Readonly<Record<string, number>> = {
   [PRESBYTERS_AUDIENCE.id]: 4,
   [CHOIR_AUDIENCE.id]: 12,
   [YOUNG_ADULTS_AUDIENCE.id]: 20,
+  // No visitor is on the register, so Everyone ∩ Visitors is empty.
+  [VISITORS_AUDIENCE.id]: 0,
 };
 
 const CLAUSE_LABELS: Readonly<Record<AudienceClauseInput['attribute'], string>> = {
