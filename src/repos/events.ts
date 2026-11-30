@@ -527,7 +527,7 @@ function periodProvenance(row: {
   period_cycle: string | null;
   period_name: string | null;
   period_frequency: string | null;
-  period_day: string | null;
+  period_days: unknown;
 }): EventPeriodProvenance | null {
   // `0029` constrains neither the id nor the cycle's shape, so a hand-written row
   // can carry a value the catalogue does not name. A provenance no period answers
@@ -541,7 +541,9 @@ function periodProvenance(row: {
     name: row.period_name,
     cycle: row.period_cycle,
     frequency: row.period_frequency === 'monthly' ? 'monthly' : null,
-    day: (row.period_day as PeriodDay | null) ?? null,
+    // The whole period is an empty set on the wire, never a `day`: a read never
+    // returns the write-only alias (owner, 2026-11-30, grill Q3).
+    days: parseTextArray(row.period_days) as PeriodDay[],
   };
 }
 
@@ -563,7 +565,7 @@ function periodDetail(
     period_cycle: string | null;
     period_name: string | null;
     period_frequency: string | null;
-    period_day: string | null;
+    period_days: unknown;
     period_definition: string | null;
   },
   firstOccurrence: string | null,
@@ -845,9 +847,11 @@ interface ResolvedPeriodWrite {
 /**
  * One resolution for the create and the preview, so they cannot diverge. The
  * one-cycle arm resolves once; the monthly arm walks the create's 90-day window
- * from `effectiveFrom` (default today, UTC) through the pure generator. A day on
- * a single-date period is refused by field name, and `effectiveFrom` is
- * input-only: it anchors the window and is never stored.
+ * from `effectiveFrom` (default today, UTC) through the pure generator, emitting
+ * one occurrence per chosen day per cycle in date order - every date the period
+ * resolves when `days` is absent or empty. A day on a single-date period is
+ * refused by field name, and `effectiveFrom` is input-only: it anchors the window
+ * and is never stored.
  */
 function resolvePeriodWrite(period: EventPeriodInput): ResolvedPeriodWrite {
   const named = periodById(period.id);
@@ -860,26 +864,26 @@ function resolvePeriodWrite(period: EventPeriodInput): ResolvedPeriodWrite {
         name: named.name,
         cycle: period.cycleMonth,
         frequency: null,
-        day: null,
+        days: [],
       },
     };
   }
-  if (period.day !== undefined && named.rule.kind === 'date') {
+  if (period.days !== undefined && period.days.length > 0 && named.rule.kind === 'date') {
     throw new ValidationError(
-      `period.day: ${named.name} resolves to a single date and takes no day`,
+      `period.days: ${named.name} resolves to a single date and takes no day`,
       'validation_error',
     );
   }
   const effectiveFrom = period.effectiveFrom ?? todayUtc();
   return {
-    dates: generateMonthlyPeriod(period.id, { day: period.day, effectiveFrom }),
+    dates: generateMonthlyPeriod(period.id, { days: period.days, effectiveFrom }),
     definition: named.definition,
     provenance: {
       id: period.id,
       name: named.name,
       cycle: null,
       frequency: period.frequency,
-      day: period.day ?? null,
+      days: period.days ?? [],
     },
   };
 }
@@ -1138,7 +1142,7 @@ type ParentRow = {
   period_name: string | null;
   period_definition: string | null;
   period_frequency: string | null;
-  period_day: string | null;
+  period_days: unknown;
 };
 
 type OccurrenceRow = {
@@ -1172,7 +1176,7 @@ const PARENT_COLUMNS = `
   e.period_name,
   e.period_definition,
   e.period_frequency,
-  e.period_day`;
+  e.period_days`;
 
 const PARENT_FROM = `
   from events e`;
@@ -1876,7 +1880,7 @@ export class EventRepository {
           `insert into events (
              event_no, name, audience_id, ministry_id, presbyter_only, timezone, description,
              venue_type, venue_name, start_time, end_time, tracks_members, status,
-             period_id, period_cycle, period_name, period_definition, period_frequency, period_day
+             period_id, period_cycle, period_name, period_definition, period_frequency, period_days
            ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'draft',$13,$14,$15,$16,$17,$18)
            returning id`,
           [
@@ -1897,7 +1901,11 @@ export class EventRepository {
             resolvedPeriod?.provenance.name ?? null,
             resolvedPeriod?.definition ?? null,
             resolvedPeriod?.provenance.frequency ?? null,
-            resolvedPeriod?.provenance.day ?? null,
+            // The whole period is stored as NULL, never an empty array: the
+            // cardinality check refuses `{}` and the read renders it empty.
+            resolvedPeriod && resolvedPeriod.provenance.days.length > 0
+              ? resolvedPeriod.provenance.days
+              : null,
           ],
         );
       } catch (error) {
@@ -2274,7 +2282,7 @@ export class EventRepository {
       // row. A rewrite replaces this window's future rows and never extends it.
       const window = await this.parentWindow(tx, id);
 
-      let day: PeriodDay | null = null;
+      let days: PeriodDay[] = [];
 
       if (recurrenceInput) {
         // The version in force is the newest starting on or before the event's
@@ -2309,9 +2317,9 @@ export class EventRepository {
       } else if (cycleInput !== null) {
         // The re-resolve arm: only the cycle claim and the dates it resolves
         // change. `period_id`, `period_name`, `period_definition`,
-        // `period_frequency` and `period_day` stay as the create wrote them - the
+        // `period_frequency` and `period_days` stay as the create wrote them - the
         // event's identity does not move, and a day is not a field a one-cycle
-        // event can store (`events_period_day_frequency_check`).
+        // event can store (`events_period_days_frequency_check`).
         await tx.query(
           `update events
               set period_cycle = $2, updated_at = now()
@@ -2328,19 +2336,20 @@ export class EventRepository {
         }
         const named = periodById(periodId);
         const frequency = periodInput.frequency;
-        day = periodInput.day ?? null;
-        if (day !== null && named.rule.kind === 'date') {
+        days = periodInput.days ?? [];
+        if (days.length > 0 && named.rule.kind === 'date') {
           throw new ValidationError(
-            `period.day: ${named.name} resolves to a single date and takes no day`,
+            `period.days: ${named.name} resolves to a single date and takes no day`,
           );
         }
         // A period rule lives on the event, not in a version row, so it is
-        // replaced in place - permitted because the guard is open.
+        // replaced in place - permitted because the guard is open. The whole
+        // period is stored as NULL: the cardinality check refuses `{}`.
         await tx.query(
           `update events
-              set period_frequency = $2, period_day = $3, updated_at = now()
+              set period_frequency = $2, period_days = $3, updated_at = now()
             where id = $1`,
-          [id, frequency, day],
+          [id, frequency, days.length > 0 ? days : null],
         );
       }
 
@@ -2350,7 +2359,7 @@ export class EventRepository {
           : cycleDates !== null
             ? cycleDates
             : generateMonthlyPeriodInWindow(event.period_id as EventPeriodId, {
-                day: day ?? undefined,
+                days,
                 from: window.from,
                 to: window.to,
               });
@@ -2387,7 +2396,7 @@ export class EventRepository {
 
     // The answer is read through the parent read, so it is the state after the
     // write and never an echo of the request. A one-cycle repair answers the
-    // cycle it was re-resolved to and carries neither frequency nor day; a
+    // cycle it was re-resolved to and carries neither frequency nor days; a
     // recurring period answers the rule in force.
     const parent = await this.getParent(id, written.window.from, written.window.to);
     if (!parent) throw new NotFoundError(`Event ${id} was not found`);
@@ -2406,7 +2415,9 @@ export class EventRepository {
                 id: parent.period.id,
                 name: parent.period.name,
                 frequency: parent.period.frequency,
-                day: parent.period.day,
+                // `days` only when the rule names days: a whole period carries
+                // neither frequency nor days in its after-write provenance.
+                ...(parent.period.days.length > 0 ? { days: parent.period.days } : {}),
               }
             : null
         : null;
@@ -2667,11 +2678,11 @@ export class EventRepository {
         start_time: string | null;
         end_time: string | null;
         period_id: string | null;
-        period_day: string | null;
+        period_days: unknown;
         has_recurrence: boolean;
       }>(
         `select e.id, e.name, e.timezone, e.presbyter_only, e.start_time, e.end_time,
-                e.period_id, e.period_day,
+                e.period_id, e.period_days,
                 exists (
                   select 1 from event_recurrence_versions rv where rv.event_id = e.id
                 ) as has_recurrence
@@ -2692,7 +2703,7 @@ export class EventRepository {
         const occurrences = row.has_recurrence
           ? await resolveSeriesOccurrences(tx, row.id, from, to)
           : generateMonthlyPeriodInWindow(row.period_id as EventPeriodId, {
-              day: (row.period_day as PeriodDay | null) ?? undefined,
+              days: parseTextArray(row.period_days) as PeriodDay[],
               from,
               to,
             });

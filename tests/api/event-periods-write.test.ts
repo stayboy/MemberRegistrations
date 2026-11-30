@@ -61,7 +61,7 @@ describe('POST /v1/events with a one-off period', () => {
       name: 'Communion Week',
       cycle: '2027-01',
       frequency: null,
-      day: null,
+      days: [],
     });
     expect(response.body.startDate).toBe('2026-12-28');
     expect(response.body.endDate).toBe('2027-01-03');
@@ -92,10 +92,10 @@ describe('POST /v1/events with a one-off period', () => {
       period_name: string;
       period_definition: string | null;
       period_frequency: string | null;
-      period_day: string | null;
+      period_days: string[] | null;
     }>(
       `select period_id, period_cycle, period_name, period_definition,
-              period_frequency, period_day
+              period_frequency, period_days
          from events where id = $1`,
       [response.body.id],
     );
@@ -105,7 +105,7 @@ describe('POST /v1/events with a one-off period', () => {
       period_name: 'Communion Week',
       period_definition: periodById('communion-week').definition,
       period_frequency: null,
-      period_day: null,
+      period_days: null,
     });
   });
 
@@ -128,7 +128,7 @@ describe('POST /v1/events with a monthly period', () => {
       {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: '2027-01-01',
       },
       { name: 'Miracle Sunday' },
@@ -140,7 +140,7 @@ describe('POST /v1/events with a monthly period', () => {
       name: 'Communion Week',
       cycle: null,
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
     });
     // The first Sunday on or after the anchor in each cycle inside
     // 2027-01-01..2027-03-31; the April cycle's Sunday (4 April) is outside.
@@ -158,12 +158,80 @@ describe('POST /v1/events with a monthly period', () => {
     expect(row!.period_cycle).toBeNull();
   });
 
+  it('emits one occurrence per chosen day per cycle, in date order', async () => {
+    // Communion Week resolves Monday-Sunday; Tuesday and Thursday name two of
+    // those dates, and each cycle contributes both, ascending.
+    const response = await periodCreate(
+      {
+        id: 'communion-week',
+        frequency: 'monthly',
+        days: ['THU', 'TUE'],
+        effectiveFrom: '2027-01-01',
+      },
+      { name: 'Communion Tuesday and Thursday' },
+    );
+
+    expect(response.status).toBe(201);
+    // The wire returns the canonical order whatever the request's order was.
+    expect(response.body.period.days).toEqual(['TUE', 'THU']);
+    const dates = response.body.occurrences.map((row: { date: string }) => row.date);
+    // January's week began before the anchor, so its Tuesday and Thursday are
+    // skipped (a cycle whose date has passed is never emitted); each later cycle
+    // inside the window contributes both, ascending. April's Tuesday 30 March is
+    // the last date inside the window.
+    expect(dates).toEqual(['2027-02-02', '2027-02-04', '2027-03-02', '2027-03-04', '2027-03-30']);
+    // Two dates inside one week still read `week`: the property names the
+    // resolver's shape, not the count.
+    const detail = await request(app)
+      .get(`/v1/events/${response.body.id}`)
+      .query({ view: 'parent', from: '2027-01-01', to: '2027-04-30' })
+      .set(readHeaders);
+    expect(detail.status).toBe(200);
+    expect(detail.body.period.dates).toBe('week');
+
+    const [row] = await harness.db.query<{ period_days: string[] | null }>(
+      'select period_days from events where id = $1',
+      [response.body.id],
+    );
+    expect(row!.period_days).toEqual(['TUE', 'THU']);
+  });
+
+  it('accepts a legacy day on write as a one-element days', async () => {
+    const response = await periodCreate(
+      { id: 'communion-week', frequency: 'monthly', day: 'SUN', effectiveFrom: '2027-01-01' },
+      { name: 'Legacy Miracle Sunday' },
+    );
+
+    expect(response.status).toBe(201);
+    expect(response.body.period.days).toEqual(['SUN']);
+    expect(response.body.period).not.toHaveProperty('day');
+    expect(response.body.occurrences.map((row: { date: string }) => row.date)).toEqual([
+      '2027-01-03',
+      '2027-02-07',
+      '2027-03-07',
+    ]);
+  });
+
+  it('refuses both day and days, naming both', async () => {
+    const response = await periodCreate({
+      id: 'communion-week',
+      frequency: 'monthly',
+      days: [],
+      day: 'SUN',
+      effectiveFrom: '2027-01-01',
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('validation_error');
+    expect(response.body.detail).toContain('period.day and period.days');
+  });
+
   it('anchors on today (UTC) when effectiveFrom is omitted', async () => {
     const today = new Date().toISOString().slice(0, 10);
     const response = await periodCreate({
       id: 'communion-week',
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
     });
 
     expect(response.status).toBe(201);
@@ -172,7 +240,7 @@ describe('POST /v1/events with a monthly period', () => {
     for (const date of dates) expect(date >= today).toBe(true);
   });
 
-  it('generates the whole period when no day is given', async () => {
+  it('generates the whole period when days is absent', async () => {
     const response = await periodCreate({
       id: 'communion-week',
       frequency: 'monthly',
@@ -199,19 +267,36 @@ describe('POST /v1/events with a monthly period', () => {
       expect(dates).toContain(date);
     }
   });
+
+  it('stores an empty days as NULL, not an empty array', async () => {
+    const response = await periodCreate({
+      id: 'communion-week',
+      frequency: 'monthly',
+      days: [],
+      effectiveFrom: '2027-01-01',
+    });
+
+    expect(response.status).toBe(201);
+    expect(response.body.period.days).toEqual([]);
+    const [row] = await harness.db.query<{ period_days: string[] | null }>(
+      'select period_days from events where id = $1',
+      [response.body.id],
+    );
+    expect(row!.period_days).toBeNull();
+  });
 });
 
 describe('period refusals', () => {
-  it('refuses a day on a single-date period, naming period.day', async () => {
+  it('refuses days on a single-date period, naming period.days', async () => {
     const response = await periodCreate({
       id: 'home-cells',
       frequency: 'monthly',
-      day: 'MON',
+      days: ['MON'],
     });
 
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('validation_error');
-    expect(response.body.detail).toContain('period.day');
+    expect(response.body.detail).toContain('period.days');
   });
 
   it('refuses a period alongside occurrences', async () => {
@@ -257,7 +342,7 @@ describe('the preview and the create agree for a period', () => {
     const period = {
       id: 'communion-week',
       frequency: 'monthly',
-      day: 'SUN',
+      days: ['SUN'],
       effectiveFrom: '2027-01-01',
     };
     const reviewed = await preview(period);
@@ -300,7 +385,7 @@ describe('POST /v1/events/generate for a period event', () => {
       {
         id: 'communion-week',
         frequency: 'monthly',
-        day: 'SUN',
+        days: ['SUN'],
         effectiveFrom: '2027-01-01',
       },
       { name: 'Generated Sundays' },

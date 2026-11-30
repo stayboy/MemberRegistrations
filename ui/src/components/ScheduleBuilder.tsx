@@ -17,6 +17,7 @@ import { type EventPeriodItem } from '../api/events';
 import { InfoTooltip } from './InfoTooltip';
 import {
   defaultCycleMonth,
+  orderPeriodDays,
   periodShapeOf,
   type EventFormErrors,
   type EventScheduleForm,
@@ -38,7 +39,7 @@ import {
  * (the owner's drawing): the radios say only what they are named.
  */
 const FREQUENCY_EXPLANATION =
-  'One cycle resolves the period once, for a single month. Monthly stores the period rule and generates every date the period resolves in each cycle — or one date per cycle when a day inside it is chosen — over the same 90-day window a recurrence uses.';
+  'One cycle resolves the period once, for a single month. Monthly stores the period rule and generates every date the period resolves in each cycle — or the dates for the days chosen inside it — over the same 90-day window a recurrence uses.';
 
 /** The info glyph's accessible name; its tooltip is {@link FREQUENCY_EXPLANATION}. */
 const FREQUENCY_INFO_LABEL = 'What the frequency means';
@@ -48,10 +49,10 @@ const FREQUENCY_INFO_LABEL = 'What the frequency means';
  * than a hint line under the select (the owner's drawing).
  */
 const PERIOD_DAY_EXPLANATION =
-  'Leave blank for the whole period; pick a weekday for one date per cycle.';
+  'Leave blank for the whole period; pick one or more weekdays for those dates each cycle.';
 
 /** The day glyph's accessible name; its tooltip is {@link PERIOD_DAY_EXPLANATION}. */
-const PERIOD_DAY_INFO_LABEL = 'What the day inside the period means';
+const PERIOD_DAY_INFO_LABEL = 'What the days inside the period mean';
 
 /**
  * The named-period select's explanation likewise rides an info glyph's tooltip
@@ -184,7 +185,8 @@ export interface ScheduleBuilderProps {
  * arm reads the catalogue's `dates` projection to hide the day control for a
  * single-date period, and it carries its own seven labels (`MON`-`SUN`, from
  * `format/period`) rather than the rrule's `MO`-`SU` set, so no day value ever
- * crosses between the two vocabularies. It never accepts a raw rule and never
+ * crosses between the two vocabularies. The period control is one multiselect:
+ * **an empty selection is the whole period**, not an invalid one. It never accepts a raw rule and never
  * resolves a date: the preview endpoint is the only resolver (AC-63a).
  *
  * Presentational by design: the call site owns the catalogue read, because the
@@ -333,7 +335,7 @@ function NamedPeriodField({
 
   function choosePeriod(periodId: string): void {
     if (periodId.length === 0) {
-      onChange({ mode: 'rule', periodId: '', periodDates: null, periodDay: '' });
+      onChange({ mode: 'rule', periodId: '', periodDates: null, periodDays: [] });
       return;
     }
 
@@ -346,8 +348,8 @@ function NamedPeriodField({
       periodId,
       periodDates: dates,
       cycleMonth: defaultCycleMonth(effectiveFrom),
-      // A single-date period takes no day (Home Cells); a week starts blank.
-      periodDay: dates === 'date' ? '' : value.periodDay,
+      // A single-date period takes no day (Home Cells); a week keeps its set.
+      periodDays: dates === 'date' ? [] : value.periodDays,
     });
   }
 
@@ -445,25 +447,30 @@ function PeriodControls({
           <Field
             label={
               <span className={styles.labelWithInfo}>
-                Day inside the period (optional)
+                Days inside the period (optional)
                 <InfoTooltip name={PERIOD_DAY_INFO_LABEL} explanation={PERIOD_DAY_EXPLANATION} />
               </span>
             }
-            validationState={errors.periodDay ? 'error' : 'none'}
-            validationMessage={errors.periodDay}
+            validationState={errors.periodDays ? 'error' : 'none'}
+            validationMessage={errors.periodDays}
           >
+            {/*
+              One Fluent multiselect over the period's own seven labels (§16):
+              the empty selection is the whole period, never a validation error.
+            */}
             <Dropdown
-              aria-label="Day inside the period"
-              value={value.periodDay ? PERIOD_DAY_LABELS[value.periodDay] : 'Whole period'}
-              selectedOptions={[value.periodDay]}
+              aria-label="Days inside the period"
+              multiselect
+              placeholder="Whole period"
+              value={value.periodDays.map((day) => PERIOD_DAY_LABELS[day]).join(', ')}
+              selectedOptions={[...value.periodDays]}
               disabled={readOnly}
               onOptionSelect={(_, data) =>
-                onChange({ periodDay: isPeriodDay(data.optionValue) ? data.optionValue : '' })
+                onChange({
+                  periodDays: orderPeriodDays(data.selectedOptions.filter(isPeriodDay)),
+                })
               }
             >
-              <Option value="" text="Whole period">
-                Whole period
-              </Option>
               {PERIOD_DAYS.map((day) => (
                 <Option key={day} value={day} text={PERIOD_DAY_LABELS[day]}>
                   {PERIOD_DAY_LABELS[day]}
@@ -511,7 +518,7 @@ function PeriodControls({
       <Text size={200} className={styles.hint}>
         {frequency === 'one-cycle'
           ? 'One cycle resolves once, on the server, into that month’s dates; the event stores the period it came from and its name as it was written.'
-          : 'Monthly stores the period rule on the event and generates every date the period resolves in each cycle — or one date per cycle when a day inside it is chosen — over the same 90-day window a recurrence uses; no rrule is involved.'}
+          : 'Monthly stores the period rule on the event and generates every date the period resolves in each cycle — or the dates for the days chosen inside it — over the same 90-day window a recurrence uses; no rrule is involved.'}
       </Text>
     </div>
   );

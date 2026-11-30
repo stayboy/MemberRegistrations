@@ -216,11 +216,46 @@ describe('event schedule write contract', () => {
 
   it('accepts the period arm with the MON-SUN vocabulary', () => {
     const result = eventScheduleWriteSchema.safeParse({
-      period: { frequency: 'monthly', day: 'SUN' },
+      period: { frequency: 'monthly', days: ['SUN'] },
     });
 
     expect(result.success).toBe(true);
-    expect(result.data).toEqual({ period: { frequency: 'monthly', day: 'SUN' } });
+    expect(result.data).toEqual({ period: { frequency: 'monthly', days: ['SUN'] } });
+  });
+
+  it('canonicalises the period days to MON-SUN order and refuses duplicates', () => {
+    const ordered = eventScheduleWriteSchema.safeParse({
+      period: { frequency: 'monthly', days: ['THU', 'SUN', 'TUE'] },
+    });
+    expect(ordered.success).toBe(true);
+    expect(ordered.data).toEqual({ period: { frequency: 'monthly', days: ['TUE', 'THU', 'SUN'] } });
+
+    const duplicate = eventScheduleWriteSchema.safeParse({
+      period: { frequency: 'monthly', days: ['SUN', 'SUN'] },
+    });
+    expect(duplicate.success).toBe(false);
+
+    const empty = eventScheduleWriteSchema.safeParse({
+      period: { frequency: 'monthly', days: [] },
+    });
+    expect(empty.success).toBe(true);
+    expect(empty.data).toEqual({ period: { frequency: 'monthly', days: [] } });
+  });
+
+  it('accepts a legacy day on write as one days entry, and refuses both keys', () => {
+    const legacy = eventScheduleWriteSchema.safeParse({
+      period: { frequency: 'monthly', day: 'SUN' },
+    });
+    expect(legacy.success).toBe(true);
+    expect(legacy.data).toEqual({ period: { frequency: 'monthly', days: ['SUN'] } });
+
+    // A `days` key present, even empty, counts as sent: both keys is refused.
+    const both = eventScheduleWriteSchema.safeParse({
+      period: { frequency: 'monthly', days: [], day: 'SUN' },
+    });
+    expect(both.success).toBe(false);
+    expect(refusalPaths(both).some((path) => path.endsWith('day'))).toBe(true);
+    expect(both.error?.issues[0]?.message).toContain('period.day and period.days');
   });
 
   it('refuses both arms at once, naming each one', () => {
@@ -259,7 +294,12 @@ describe('event schedule write contract', () => {
   it('accepts the documented response shape with an ungenerated window', () => {
     const result = eventScheduleWriteResultSchema.safeParse({
       recurrence: null,
-      period: { id: 'communion-week', name: 'Communion Week', frequency: 'monthly', day: 'SUN' },
+      period: {
+        id: 'communion-week',
+        name: 'Communion Week',
+        frequency: 'monthly',
+        days: ['SUN'],
+      },
       occurrences: [],
       generated: false,
     });
@@ -278,7 +318,7 @@ describe('event schedule write contract', () => {
         id: 'communion-week',
         name: 'Communion Week',
         frequency: 'monthly',
-        day: null,
+        days: ['SUN'],
         cycle: '2026-12',
       },
       occurrences: [],

@@ -205,7 +205,8 @@ export const events = pgTable(
     /**
      * The provenance of a period-created event (`0029_event_period`). A one-off
      * period carries `periodCycle`; a monthly rule carries `periodFrequency` and
-     * an optional `periodDay`. The checks keep the shapes coherent.
+     * an optional `periodDays` set (`0034_event_period_days`). The checks keep
+     * the shapes coherent.
      */
     periodId: text('period_id'),
     periodCycle: text('period_cycle'),
@@ -213,7 +214,7 @@ export const events = pgTable(
     /** The catalogue prose as it was written at save (`0033_event_period_definition`). */
     periodDefinition: text('period_definition'),
     periodFrequency: text('period_frequency'),
-    periodDay: text('period_day'),
+    periodDays: text('period_days').array(),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -228,8 +229,12 @@ export const events = pgTable(
       sql`(${table.periodId} is null) = (${table.periodName} is null)`,
     ),
     check(
-      'events_period_day_check',
-      sql`${table.periodDay} is null or ${table.periodDay} in ('MON','TUE','WED','THU','FRI','SAT','SUN')`,
+      'events_period_days_check',
+      sql`${table.periodDays} is null or ${table.periodDays} <@ array['MON','TUE','WED','THU','FRI','SAT','SUN']::text[]`,
+    ),
+    check(
+      'events_period_days_cardinality_check',
+      sql`${table.periodDays} is null or cardinality(${table.periodDays}) between 1 and 7`,
     ),
     check(
       'events_period_frequency_check',
@@ -240,8 +245,8 @@ export const events = pgTable(
       sql`not (${table.periodCycle} is not null and ${table.periodFrequency} is not null)`,
     ),
     check(
-      'events_period_day_frequency_check',
-      sql`${table.periodDay} is null or ${table.periodFrequency} is not null`,
+      'events_period_days_frequency_check',
+      sql`${table.periodDays} is null or ${table.periodFrequency} is not null`,
     ),
     check(
       'events_period_rule_identity_check',

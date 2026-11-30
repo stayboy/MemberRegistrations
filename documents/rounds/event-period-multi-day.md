@@ -134,25 +134,43 @@ amendments. R2 is **re-baselined, not run** here: its twelve re-cuts become nine
    week; a `date` period refuses a day; a month that resolves to nothing still refuses `422`.
 4. The form offers one Fluent multiselect for the days, empty meaning whole period, and the preview comes from
    `POST /v1/events/preview`; a one-cycle event still offers no day control at all.
-5. Three states are re-cut and auto-signed (`10-event-create-period`, `21-event-create-period-recurring`,
-   `16-event-edit`); `16-event-edit-cycle` is not re-cut, and a test proves its single-day line is unchanged.
+5. Two states are re-cut and auto-signed (`10-event-create-period`, `21-event-create-period-recurring`);
+   `16-event-edit` is **not** re-cut because it draws the rrule edit, whose day control this round does not
+   change, and `16-event-edit-cycle` is not re-cut, with a test proving its single-day line is unchanged.
 6. The three specs are amended **before** the worker builds, reviewed on `reviewer-pro`, and carry changelog lines.
 7. `npm run verify` and `npm run smoke` pass; the repository tests pass on both drivers in the same run.
-8. The backlog row for this round is closed, and the residue row says R2 re-cuts **nine** states.
+8. The backlog row for this round is closed, and the residue row says R2 re-cuts **ten** states - two of the twelve are this round's.
 
 ## Verification
 
-| Gate                                            | Command                           | Result                              |
-| ----------------------------------------------- | --------------------------------- | ----------------------------------- |
-| base gate (records and specs only, no code yet) | `npm run verify:fast`             | pass 4/4 - 1413 passed / 54 skipped |
-| the round's own gates (migration + wire)        | `npm run verify`, `npm run smoke` | after the worker builds             |
+| Gate                                            | Command                                   | Result                                            |
+| ----------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| base gate (records and specs only, no code yet) | `npm run verify:fast`                     | pass 4/4 - 1413 passed / 54 skipped               |
+| the round's own gates, both drivers live        | `npm run verify` with `TEST_DATABASE_URL` | pass 7/7 - 1479 passed, 0 skipped in 114 files    |
+| the compiled server against PGlite              | `npm run smoke`                           | PASS - migrations, OpenAPI and the worker journey |
+| the schema mirror against the SQL               | `tests/db/schema-drift.test.ts`           | 13 passed, `events` check names now compared      |
 
-gate-run 2026-11-30T13:20:41.937Z profile=fast steps=4/4 lines=4 bytes=920
+gate-run 2026-11-30T14:15:26.140Z profile=full steps=7/7 lines=7 bytes=1137
 
 ## Review
 
 One spec review on `reviewer-pro` (`ollama-cloud/deepseek-v4-pro` `0813`), three passes; the third approved with no P1
-and no P2.
+and no P2. The code pass on the same seat, over the frozen build:
+
+- `Standards: pass`, one P2 - the drift check compared `events` columns but never its check names, so the three new
+  `events_period_days_*` constraints ran unguarded against the mirror. **Fixed**: the test now compares
+  `dbCheckNames(db, 'events')` with `schemaCheckNames(events)` and passes, so the round's claim that the drift check
+  guards the mirror is true rather than aspirational.
+- Nits, each considered and left: the both-keys invariant is expressed in the route guard and the schema (the guard
+  exists for the strict-union arm corner and mirrors `refuseLegacyProjections`); `<@` plus cardinality still admits a
+  duplicate or a `{NULL}` element from raw SQL, which the spec concedes because no CHECK can express either; and the
+  after-write provenance omits `days` for a whole period while the read returns `days: []`, which the spec's "empty
+  (or absent)" sanctions.
+- `Spec: met` on all eight criteria, `Merge: yes`.
+
+Seat: consistent — the Implementer row splits the parent (`ollama-cloud/deepseek-v4.1-flash:1017`, records,
+integration and gates) from the worker (`cline-pass/cline-pass/deepseek-v4.1-flash-1017`), which matches the seats
+table's inside-window pick, and the reviewer seat named is `ollama-cloud/deepseek-v4-pro:0813`.
 
 - **Pass 1 — not approved**, two P1s and two P2s. The stated `array[period_day]` backfill would insert `{NULL}` for a
   whole-week event and fail the new per-element check; and the gate cover read the owner's "all other as recommended"
@@ -198,10 +216,22 @@ Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0 (the set's paire
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                         | Met | Evidence                                                                                                                                                           | Verdict  |
+| --------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| `period_days` is a `text[]`, `period_day` gone, checks restated                   | yes | `0034_event_period_days`: the three new checks plus the CASE backfill; `tests/db/event-period-days-migration.test.ts` on PGlite and pooled `pg`                    | ACCEPTED |
+| The four shapes carry `days`; alias, both-sent `422`, no `day` on reads           | yes | `tests/unit/event-schemas.test.ts` and `tests/api/event-schedule-write.test.ts`; `openapi.json` lists `days` and never `day`                                       | ACCEPTED |
+| One occurrence per chosen day per cycle, in date order; `dates` unchanged         | yes | `tests/api/event-periods-write.test.ts` asserts two dates per cycle in order and `dates: 'week'`                                                                   | ACCEPTED |
+| One Fluent multiselect, empty = whole period, previewed from the server           | yes | `ui/src/components/ScheduleBuilder.tsx`; the DOM lane asserts the seven labels, the `Whole period` placeholder and the hidden control for Home Cells and one-cycle | ACCEPTED |
+| Two states re-cut and auto-signed; the cycle state not re-cut; its line unchanged | yes | `v2-events.json` at `67698766` and `32a5f27a`; `ui/src/format/period.test.ts` pins the single-day line                                                             | ACCEPTED |
+| The three specs amended before the build, reviewed, with changelogs               | yes | `## Review`, three passes; a `2026-11-30` line in each file                                                                                                        | ACCEPTED |
+| `verify` and `smoke` pass; both drivers in one run                                | yes | the gate rows above, 0 skipped                                                                                                                                     | ACCEPTED |
+| The backlog row closes; the residue row says nine                                 | yes | `documents/backlog.md`, this commit                                                                                                                                | ACCEPTED |
 
 ## Deviations
+
+- **Q1's arithmetic moved by one.** The seat said R2 inherits **nine** re-cuts; this round re-cut **two** states, not
+  three, because `16-event-edit` draws the rrule edit whose day control does not change. R2 therefore inherits **ten**,
+  and `16-event-edit` stays in its list. The backlog row says ten.
 
 - **Q5's basis was wrong, and its outcome stands.** The seat said the mock-first gate was parked in the backlog waiting
   on a protected review; that row was **closed on 2026-11-25** and the amendment is on `main`. The gate is live, so the

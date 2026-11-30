@@ -59,15 +59,15 @@ describe('the period provenance line', () => {
     name: 'Communion Week',
     cycle: '2026-12',
     frequency: null,
-    day: null,
+    days: [],
   };
 
-  const monthly = (day: EventPeriodProvenance['day']): EventPeriodProvenance => ({
+  const monthly = (days: EventPeriodProvenance['days']): EventPeriodProvenance => ({
     id: 'communion-week',
     name: 'Communion Week',
     cycle: null,
     frequency: 'monthly',
-    day,
+    days,
   });
 
   it('names a one-off period from the range it resolved to', () => {
@@ -76,25 +76,31 @@ describe('the period provenance line', () => {
     );
   });
 
-  it('names the day inside a monthly period in the period vocabulary', () => {
-    expect(periodProvenanceLine(monthly('SUN'), '', 'week')).toBe(
+  it('names a single day inside a monthly period exactly as it always has', () => {
+    expect(periodProvenanceLine(monthly(['SUN']), '', 'week')).toBe(
       'Communion Week · Sundays · monthly',
     );
   });
 
+  it('names several days inside a monthly period as plural labels joined with &', () => {
+    expect(periodProvenanceLine(monthly(['TUE', 'THU']), '', 'week')).toBe(
+      'Communion Week · Tuesdays & Thursdays · monthly',
+    );
+  });
+
   it('says whole week for a monthly week period with no day chosen', () => {
-    expect(periodProvenanceLine(monthly(null), '', 'week')).toBe(
+    expect(periodProvenanceLine(monthly([]), '', 'week')).toBe(
       'Communion Week · whole week · monthly',
     );
   });
 
   it('names only the period and the frequency for a single-date period', () => {
-    expect(periodProvenanceLine({ ...monthly(null), name: 'Home Cells' }, '', 'date')).toBe(
+    expect(periodProvenanceLine({ ...monthly([]), name: 'Home Cells' }, '', 'date')).toBe(
       'Home Cells · monthly',
     );
   });
 
   it('makes no span claim when the shape is unknown', () => {
-    expect(periodProvenanceLine(monthly(null), '', null)).toBe('Communion Week · monthly');
+    expect(periodProvenanceLine(monthly([]), '', null)).toBe('Communion Week · monthly');
   });
 });

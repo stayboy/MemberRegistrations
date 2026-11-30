@@ -5165,13 +5165,22 @@
                     "type": "string",
                     "enum": ["monthly"]
                   },
+                  "days": {
+                    "description": "The weekdays inside each cycle, MON-SUN in canonical order (never the rrule MO-SU); absent or empty generates the whole period, and a single-date period takes none.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
+                  },
                   "day": {
-                    "description": "A weekday inside each cycle, MON-SUN (never the rrule MO-SU); refused for a single-date period.",
+                    "description": "Legacy write-only one-element alias of `days`; never returned on a read.",
                     "type": "string",
                     "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
                   }
                 },
-                "required": ["frequency"]
+                "required": ["frequency"],
+                "additionalProperties": false
               }
             },
             "required": ["period"],
@@ -5196,7 +5205,7 @@
             "additionalProperties": false
           }
         ],
-        "description": "Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none."
+        "description": "Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, days? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none."
       },
       "EventScheduleWriteResult": {
         "type": "object",
@@ -5272,19 +5281,15 @@
                         "type": "string",
                         "enum": ["monthly"]
                       },
-                      "day": {
-                        "anyOf": [
-                          {
-                            "type": "string",
-                            "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-                          },
-                          {
-                            "type": "null"
-                          }
-                        ]
+                      "days": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                        }
                       }
                     },
-                    "required": ["id", "name", "frequency", "day"],
+                    "required": ["id", "name", "frequency"],
                     "additionalProperties": false
                   },
                   {
@@ -5851,19 +5856,15 @@
                       }
                     ]
                   },
-                  "day": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
                   }
                 },
-                "required": ["id", "name", "cycle", "frequency", "day"],
+                "required": ["id", "name", "cycle", "frequency", "days"],
                 "additionalProperties": false
               },
               {
@@ -6642,16 +6643,12 @@
                       }
                     ]
                   },
-                  "day": {
-                    "anyOf": [
-                      {
-                        "type": "string",
-                        "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
                   },
                   "dates": {
                     "anyOf": [
@@ -6670,7 +6667,7 @@
                     "description": "The period’s definition as it was written at save - a snapshot, never a live lookup, so a renamed definition never rewrites an event."
                   }
                 },
-                "required": ["id", "name", "cycle", "frequency", "day", "dates", "definition"],
+                "required": ["id", "name", "cycle", "frequency", "days", "dates", "definition"],
                 "additionalProperties": false
               },
               {
@@ -7454,19 +7451,15 @@
                             }
                           ]
                         },
-                        "day": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
-                            },
-                            {
-                              "type": "null"
-                            }
-                          ]
+                        "days": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                          }
                         }
                       },
-                      "required": ["id", "name", "cycle", "frequency", "day"],
+                      "required": ["id", "name", "cycle", "frequency", "days"],
                       "additionalProperties": false
                     },
                     {
@@ -8205,7 +8198,7 @@
             "required": ["schedules"]
           },
           "period": {
-            "description": "The create period in either shape: `{ id, cycleMonth }` or `{ id, frequency: \"monthly\", day?, effectiveFrom? }`.",
+            "description": "The create period in either shape: `{ id, cycleMonth }` or `{ id, frequency: \"monthly\", days?, effectiveFrom? }`.",
             "anyOf": [
               {
                 "type": "object",
@@ -8233,8 +8226,16 @@
                     "type": "string",
                     "enum": ["monthly"]
                   },
+                  "days": {
+                    "description": "The weekdays chosen inside the period, MON-SUN in canonical order; absent or empty generates the whole period, and a single-date period takes none.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
+                  },
                   "day": {
-                    "description": "A weekday inside the period; refused for a single-date period.",
+                    "description": "Legacy write-only one-element alias of `days`; never returned on a read.",
                     "type": "string",
                     "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
                   },
@@ -8956,7 +8957,7 @@
             "required": ["schedules"]
           },
           "period": {
-            "description": "A named period the server resolves: `{ id, cycleMonth }` for one cycle, `{ id, frequency: \"monthly\", day?, effectiveFrom? }` for a monthly rule.",
+            "description": "A named period the server resolves: `{ id, cycleMonth }` for one cycle, `{ id, frequency: \"monthly\", days?, effectiveFrom? }` for a monthly rule.",
             "anyOf": [
               {
                 "type": "object",
@@ -8984,8 +8985,16 @@
                     "type": "string",
                     "enum": ["monthly"]
                   },
+                  "days": {
+                    "description": "The weekdays chosen inside the period, MON-SUN in canonical order; absent or empty generates the whole period, and a single-date period takes none.",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
+                  },
                   "day": {
-                    "description": "A weekday inside the period; refused for a single-date period.",
+                    "description": "Legacy write-only one-element alias of `days`; never returned on a read.",
                     "type": "string",
                     "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
                   },
@@ -21870,7 +21879,7 @@
                             "name": "Communion Week",
                             "cycle": "2026-12",
                             "frequency": null,
-                            "day": null
+                            "days": []
                           },
                           "recurrence": {
                             "schedules": [
@@ -21984,7 +21993,7 @@
       },
       "post": {
         "summary": "Create the parent, with manual occurrences, one recurrence or one period",
-        "description": "Creates the parent as a draft. Supply exactly one of manual `occurrences` (standalone), one `recurrence` (recurring) or a `period` - `{ id, cycleMonth }` for one cycle or `{ id, frequency: \"monthly\", day?, effectiveFrom? }` for a monthly rule the server resolves - never more than one; the range is derived from them and is not accepted, so `startDate`/`endDate` are read-only. A period resolves to ordinary occurrences in the same transaction and records its provenance (`period { id, name, cycle?, frequency?, day? }`); `effectiveFrom` anchors the 90-day window and is never stored, and a day on a single-date period is refused by name. `audienceIds` is the ordered applicability set (at least one, duplicates refused) and defaults to the seeded Everyone audience; `audienceId` remains a one-element alias for one round and, when both are sent, `audienceIds` wins and the alias must equal its first element. Composition is intersection: a member is in the event when they match every audience. `tracksMembers` defaults to true and `timezone` to UTC. `eventNo` is minted by the server and refused here by name (`422`); the retired `ministry` and `presbyterOnly` fields are likewise not part of the payload. 201 with Location naming the new detail URL.",
+        "description": "Creates the parent as a draft. Supply exactly one of manual `occurrences` (standalone), one `recurrence` (recurring) or a `period` - `{ id, cycleMonth }` for one cycle or `{ id, frequency: \"monthly\", days?, effectiveFrom? }` for a monthly rule the server resolves - never more than one; the range is derived from them and is not accepted, so `startDate`/`endDate` are read-only. A period resolves to ordinary occurrences in the same transaction and records its provenance (`period { id, name, cycle?, frequency?, days }`); `effectiveFrom` anchors the 90-day window and is never stored, and a day on a single-date period is refused by name. `days` is the weekdays chosen inside the period, `MON`-`SUN` in canonical order; absent or empty generates the whole period, a legacy `day` is accepted on write only as a one-element `days`, and a request sending both is refused by name. `audienceIds` is the ordered applicability set (at least one, duplicates refused) and defaults to the seeded Everyone audience; `audienceId` remains a one-element alias for one round and, when both are sent, `audienceIds` wins and the alias must equal its first element. Composition is intersection: a member is in the event when they match every audience. `tracksMembers` defaults to true and `timezone` to UTC. `eventNo` is minted by the server and refused here by name (`422`); the retired `ministry` and `presbyterOnly` fields are likewise not part of the payload. 201 with Location naming the new detail URL.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -22229,7 +22238,7 @@
     "/v1/events/periods": {
       "get": {
         "summary": "List the named periods the event form can choose",
-        "description": "The three declared periods - Communion Week, Gospel Week and Home Cells - as `{ id, name, definition, dates }`, served from the code catalogue. `dates` is the resolver’s `kind` projected onto the wire: `week` resolves to seven dates and may take a `day`; `date` resolves to one date and refuses it. A period resolves to UTC calendar dates and is stored as ordinary occurrences, so this is a read-only choice list, not a resource.",
+        "description": "The three declared periods - Communion Week, Gospel Week and Home Cells - as `{ id, name, definition, dates }`, served from the code catalogue. `dates` is the resolver’s `kind` projected onto the wire: `week` resolves to seven dates and may take `days`; `date` resolves to one date and refuses them. A period resolves to UTC calendar dates and is stored as ordinary occurrences, so this is a read-only choice list, not a resource.",
         "responses": {
           "200": {
             "description": "The three periods with their declared definitions.",
@@ -22284,7 +22293,7 @@
     "/v1/events/preview": {
       "post": {
         "summary": "Resolve a recurrence or a named period to dates, without persisting",
-        "description": "Resolves `recurrence` or a `period` - exactly one - to the dates the event would be created with. A period takes either create shape: `{ id, cycleMonth }` resolves one cycle once, and `{ id, frequency: \"monthly\", day?, effectiveFrom? }` walks the create’s 90-day window from `effectiveFrom` (default today, UTC), skipping dates that have passed. Nothing is written. `occurrences[].expected` is the intersection count for the supplied audience set at that date; `audienceCounts[]` carries each audience’s own count, which is a secondary label and does not sum to `expected`. An empty intersection is a real answer, not an error.",
+        "description": "Resolves `recurrence` or a `period` - exactly one - to the dates the event would be created with. A period takes either create shape: `{ id, cycleMonth }` resolves one cycle once, and `{ id, frequency: \"monthly\", days?, effectiveFrom? }` walks the create’s 90-day window from `effectiveFrom` (default today, UTC), skipping dates that have passed, with one occurrence per chosen day per cycle in date order (every date the period resolves when `days` is absent or empty). Nothing is written. `occurrences[].expected` is the intersection count for the supplied audience set at that date; `audienceCounts[]` carries each audience’s own count, which is a secondary label and does not sum to `expected`. An empty intersection is a real answer, not an error.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -22751,7 +22760,7 @@
                         "name": "Communion Week",
                         "cycle": "2026-12",
                         "frequency": null,
-                        "day": null,
+                        "days": [],
                         "dates": "week",
                         "definition": "The week of the monthly communion service: week 1 of the cycle month, the seven days ending on that month’s first Sunday."
                       },
@@ -23313,7 +23322,7 @@
       ],
       "put": {
         "summary": "Replace an event’s rule under the edit guard",
-        "description": "The edit form’s save. The body takes exactly one arm - `{ recurrence: { rrule, endsOn? } }` for a recurring event, or `{ period: { frequency, day? } }` for a period event - and the arm must match the event’s type, which is fixed at create (`422` otherwise). `day` is `MON`-`SUN`, never the rrule’s `MO`-`SU`. The guard is enforced server-side: the parent read’s `schedule.locked` is computed by the same function this write calls, and a write while it is closed answers `409 recurrence_locked`. `effectiveFrom` is derived from the version in force, never sent. The write replaces the version in force with the same `effectiveFrom` (or the stored period fields) in one transaction, deletes only future `scheduled` rows - a future `cancelled` row survives, and exceptions re-apply on regeneration - then regenerates the event’s current window; it never extends the horizon, and `generated: false` says the window could not be produced. The answer carries the rule and provenance stored after the write, not an echo of the request.",
+        "description": "The edit form’s save. The body takes exactly one arm - `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, days? } }` for a period event, or `{ period: { cycleMonth } }` for a one-cycle period event - and the arm must match the event’s type, which is fixed at create (`422` otherwise). `days` is `MON`-`SUN`, never the rrule’s `MO`-`SU`; absent or empty means the whole period, and a legacy `day` is accepted on write only as a one-element `days` (both sent is `422` naming both). The guard is enforced server-side: the parent read’s `schedule.locked` is computed by the same function this write calls, and a write while it is closed answers `409 recurrence_locked`. `effectiveFrom` is derived from the version in force, never sent. The write replaces the version in force with the same `effectiveFrom` (or the stored period fields) in one transaction, deletes only future `scheduled` rows - a future `cancelled` row survives, and exceptions re-apply on regeneration - then regenerates the event’s current window; it never extends the horizon, and `generated: false` says the window could not be produced. The answer carries the rule and provenance stored after the write, not an echo of the request.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -23406,7 +23415,7 @@
                         "id": "communion-week",
                         "name": "Communion Week",
                         "frequency": "monthly",
-                        "day": "SUN"
+                        "days": ["SUN"]
                       },
                       "occurrences": [
                         {
