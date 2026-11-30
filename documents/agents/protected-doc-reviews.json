@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "41ba182feedabcc04f4c08b5840e1975ab4b1c42ef26b33f0302192b605b3793",
+      "sha256": "22945c9a6a6a638751933b4284f18880ffa71632c4ab3c86df42f3e2168ad26f",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: 22-event-detail-period pairs with the capture it already had on disk, ui/e2e/baseline/event-detail-period.png, and drops the previousBaseline that named the same file. why: the state was paired in the README but not in the catalogue, so the seam could not report it; an auto-signed state may pair and this one's capture has existed since the detail round. rejected: leaving the baseline null (the seam stays unrecorded) and keeping previousBaseline (self-contradictory, the same defect the seat caught on 10).",
+      "reason": "changes: 01-events-list re-cut to the owner's third mark - a period row badged Period with its period line, and the count line naming recurring, period and standalone - and recorded auto-signed under section 17 because the refresh voided the owner's earlier signature through target first. why: the list badged a named-period event Standalone, the audit's third defect, and the owner set complete as coding complete and working. rejected: leaving the state signed on the old bytes (a false signature); re-cutting without the count line (the footer would still call it standalone).",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the file exists, no other state claims it, the pairing is legal for an auto-signed state, and the previousBaseline removal leaves the baseline, mock hash, signed block and note intact.",
-      "at": "2026-11-30T21:42:13.741Z"
+      "attestation": "The seat confirmed the signed block matches the new mock hash, that auto-signed with unattended and its basis is the right form for a signature voided by a refresh, that the note claims only the period row and the four-part count, and that nothing else in the file moved.",
+      "at": "2026-11-30T22:29:41.317Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

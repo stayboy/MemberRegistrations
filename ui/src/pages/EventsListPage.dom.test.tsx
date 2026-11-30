@@ -262,7 +262,7 @@ describe('EventsListPage parent read', () => {
     renderList();
 
     expect(
-      await screen.findByText('4 events in this window · 3 recurring · 1 standalone'),
+      await screen.findByText('4 events in this window · 3 recurring · 0 period · 1 standalone'),
     ).toBeVisible();
   });
 

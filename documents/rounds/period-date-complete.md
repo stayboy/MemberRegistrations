@@ -97,12 +97,12 @@ Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window.
 
 ## Mock sign-off
 
-| State                     | Mock                                            | Capture                                   | sha256     | Signer | Date       | Verdict                        |
-| ------------------------- | ----------------------------------------------- | ----------------------------------------- | ---------- | ------ | ---------- | ------------------------------ |
-| `22-event-detail-period`  | `mockups/v2-events/22-event-detail-period.png`  | `ui/e2e/baseline/event-detail-period.png` | pending    | —      | 2026-11-30 | auto-signed — second look owed |
-| `16-event-edit-cycle`     | `mockups/v2-events/16-event-edit-cycle.png`     | `ui/e2e/baseline/event-edit-cycle.png`    | `226b439a` | —      | 2026-11-30 | target — signature owed        |
-| `20-event-preview-dialog` | `mockups/v2-events/20-event-preview-dialog.png` | re-shoot pending                          | pending    | —      | 2026-11-30 | target — signature owed        |
+| State                    | Mock                                           | Capture                                   | sha256     | Signer     | Date       | Verdict                          |
+| ------------------------ | ---------------------------------------------- | ----------------------------------------- | ---------- | ---------- | ---------- | -------------------------------- |
+| `01-events-list`         | `mockups/v2-events/01-events-list.png`         | `ui/e2e/baseline/events-list.png`         | `0315c99f` | unattended | 2026-11-30 | auto-signed — owner sitting owed |
+| `22-event-detail-period` | `mockups/v2-events/22-event-detail-period.png` | `ui/e2e/baseline/event-detail-period.png` | pending    | —          | 2026-11-30 | auto-signed — second look owed   |
 
+`16-event-edit-cycle` (v5, `226b439a`) and `20-event-preview-dialog` are `target`: neither can carry a sign-off row until the owner's sitting, so they are recorded here and not in the table.
 Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0.
 
 ## Acceptance
