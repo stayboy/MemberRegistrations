@@ -114,8 +114,13 @@ function stripOneCodeSpan(value) {
 // A **programme doc** is also not a round doc: `mvp-local.md` states the release's definition of done,
 // it outlives the rounds that work against it, and it carries no signature, tier or seat. Treating it as
 // a round doc made the definition uncorrectable while the product moved under it - which is exactly how
-// a release can pass against a stale definition (owner, 2026-11-15).
-const PROGRAMME_DOCS = [`${ROUND_DIR}mvp-local.md`];
+// a release can pass against a stale definition (owner, 2026-11-15). The notifications pair is programme
+// material for the same reason: a build plan and a contract register outlive the rounds they map.
+const PROGRAMME_DOCS = [
+  `${ROUND_DIR}mvp-local.md`,
+  `${ROUND_DIR}notifications-build-plan.md`,
+  `${ROUND_DIR}notifications-contract-divergence.md`,
+];
 
 export function isRoundDoc(path) {
   if (!path.startsWith(ROUND_DIR)) return false;

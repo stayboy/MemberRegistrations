@@ -774,8 +774,9 @@ its partial indexes and the delivery audit), `0035_notification_lift_authorisati
 `reference`), `0036_notification_templates` (the library shapes, scope and slot patterns, the per-kind
 `kind_bodies` that replace `whatsapp_kinds`, the slot counter columns, the global "Church standard" pattern seeded
 from `notification_defaults.slots`, and the pointer that names it) and `0037_notification_plan_templates` (the
-assignments and frozen revisions, the backfill and the drops). The first five are landed; the last two are this
-amendment's. The schema is split across rounds because a table lands with the code that uses it: R2 cannot publish,
+assignments and frozen revisions, the backfill and the drops). Of these, `0030`-`0032` are landed; `0034` and `0035`
+are planned and **not yet landed** (the tracked runner ends at `0033_event_period_definition`); `0036` and `0037` are
+this amendment's. The schema is split across rounds because a table lands with the code that uses it: R2 cannot publish,
 so it has no instances, and R3 builds the send path against the tables it consumes.
 
 The library is an **expand-and-contract** move, because `notification_templates` is already the plan-scoped body
@@ -1870,7 +1871,8 @@ Approving this spec is not that authorisation, and this section says so plainly 
   per-kind `kind_bodies` that replace `whatsapp_kinds`, the `notification_plan_slots` counter columns, the seeded
   global "Church standard" pattern and the `standard_slot_pattern_id` pointer) and
   `0037_notification_plan_templates` (the assignments and frozen revisions, the backfill and the drops of the legacy
-  body table and `notification_defaults.slots`), beside the landed `0030`-`0035`. The expand-and-contract rename
+  body table and `notification_defaults.slots`), beside the landed `0030`-`0033`; `0034`/`0035` are R3b's own
+  migration gate. The expand-and-contract rename
   means a code revert alone cannot undo it, so it is a gate in its own right; this amendment's `kind_bodies` and
   counter columns land inside `0036`, so the build round **must name this migration gate** under §17.
 - **A second wire contract — templates and patterns.** The library reads and writes, the scope editor, the pattern's
@@ -2289,3 +2291,9 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   explicitly **not** added as a built-in; it is the deferred user-defined variable (`documents/backlog.md`). The
   counter columns (`notification_plan_slots.position_in_kind` and `kind_count`) and the `kind_bodies` change land in
   `0036`, which is a migration gate.
+- **2026-11-30 (status correction, non-behavioural).** N-14 said "the first five are landed" and the Gates bullet said
+  "beside the landed `0030`-`0035`", but the tracked runner ends at `0033_event_period_definition`: `0034` and `0035`
+  are planned and unlanded. Corrected in place under §2's clarifying class, and the Gates bullet now names `0034`/`0035`
+  as R3b's migration gate so the source of truth does not omit an unlanded migration;
+  `documents/rounds/notifications-build-plan.md` records the correction and reconciles the older records that read R3b
+  as a wire-contract gate.

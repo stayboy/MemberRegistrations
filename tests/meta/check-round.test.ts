@@ -184,6 +184,13 @@ describe('check-round: what counts as a round doc', () => {
     expect(isRoundDoc('documents/rounds/review-brief.md')).toBe(false);
   });
 
+  it('does not treat the notifications programme pair as round docs', () => {
+    // The build plan maps gates to rounds and the register names the contract gap; both outlive
+    // the rounds they describe and carry neither a signature nor a tier.
+    expect(isRoundDoc('documents/rounds/notifications-build-plan.md')).toBe(false);
+    expect(isRoundDoc('documents/rounds/notifications-contract-divergence.md')).toBe(false);
+  });
+
   it('still counts a real round doc, so its gates keep applying', () => {
     expect(isRoundDoc('documents/rounds/r2-session-headcount.md')).toBe(true);
   });
