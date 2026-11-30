@@ -297,6 +297,35 @@ export function validateCatalogue(catalogue, ctx = {}) {
     if (state.coverage === 'target' && state.baseline !== null) {
       fail(`${where}: a target has no baseline to pair`);
     }
+    // R6 follow-up (round period-date-complete): the signature is the pin, so a signed state's block
+    // must name the mock it signs. Auto-signed blocks are the unattended form and carry their basis; a
+    // target has never been signed and must not pretend otherwise.
+    const signed = state.signed;
+    if (state.coverage === 'signed' || state.coverage === 'auto-signed') {
+      if (signed === null || typeof signed !== 'object' || Array.isArray(signed)) {
+        fail(`${where}: a ${state.coverage} state must carry a signed block`);
+      } else {
+        if (signed.sha256 !== mock?.sha256) {
+          fail(`${where}: signed.sha256 must equal mock.sha256`);
+        }
+        if (typeof signed.by !== 'string' || !signed.by.trim()) {
+          fail(`${where}: signed.by is missing`);
+        }
+        if (typeof signed.at !== 'string' || !signed.at.trim()) {
+          fail(`${where}: signed.at is missing`);
+        }
+        if (state.coverage === 'auto-signed') {
+          if (signed.by !== 'unattended') {
+            fail(`${where}: an auto-signed block names by: "unattended"`);
+          }
+          if (typeof signed.basis !== 'string' || !signed.basis.trim()) {
+            fail(`${where}: an auto-signed block carries its basis`);
+          }
+        }
+      }
+    } else if (signed !== undefined && signed !== null) {
+      fail(`${where}: a ${state.coverage} state carries no signed block`);
+    }
   }
 
   // stories -------------------------------------------------------------------------------------

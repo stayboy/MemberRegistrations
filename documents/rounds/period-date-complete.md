@@ -87,6 +87,8 @@ the frame re-captures, the `20` re-shoot, the three signatures and the records. 
 | --------------------------------------- | --------------------- | -------------------------------- |
 | base gate (round doc only, no code yet) | `npm run verify:fast` | pass 4/4, after one flake re-run |
 
+| the claim guard and its fixtures | `npx vitest run tests/meta` | 77 passed (3 fixture blocks added) |
+
 gate-run 2026-11-30T21:13:10.925Z profile=fast steps=4/4 lines=4 bytes=719
 
 ## Review
