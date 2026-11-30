@@ -721,15 +721,33 @@ export interface EventScheduleWritePeriodArm {
   };
 }
 
-export type EventScheduleWriteInput = EventScheduleWriteRecurrenceArm | EventScheduleWritePeriodArm;
-
-/** Mirrors `eventSchedulePeriodStateSchema`: the provenance after the write. */
-export interface EventSchedulePeriodState {
-  readonly id: string;
-  readonly name: string;
-  readonly frequency: 'monthly';
-  readonly day: PeriodDay | null;
+/** The one-cycle repair: the event carries the period id, so only the month moves. */
+export interface EventScheduleWritePeriodCycleArm {
+  readonly period: {
+    readonly cycleMonth: string;
+  };
 }
+
+export type EventScheduleWriteInput =
+  EventScheduleWriteRecurrenceArm | EventScheduleWritePeriodArm | EventScheduleWritePeriodCycleArm;
+
+/**
+ * Mirrors `eventSchedulePeriodStateSchema`: the provenance after the write, in
+ * one of two shapes - a recurring rule (no cycle) or a one-cycle repair (the
+ * cycle, no frequency or day).
+ */
+export type EventSchedulePeriodState =
+  | {
+      readonly id: string;
+      readonly name: string;
+      readonly frequency: 'monthly';
+      readonly day: PeriodDay | null;
+    }
+  | {
+      readonly id: string;
+      readonly name: string;
+      readonly cycle: string;
+    };
 
 /**
  * Mirrors `eventScheduleWriteResultSchema`: the rule and provenance **after** the

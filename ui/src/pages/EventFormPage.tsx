@@ -18,6 +18,7 @@ import {
   Text,
   Textarea,
   makeStyles,
+  mergeClasses,
   shorthands,
   tokens,
 } from '@fluentui/react-components';
@@ -45,6 +46,7 @@ import { AudienceSetPicker } from '../components/AudienceSetPicker';
 import { PageFrame } from '../components/PageFrame';
 import { ScheduleBuilder } from '../components/ScheduleBuilder';
 import { SchedulePreview } from '../components/SchedulePreview';
+import { dateInZone } from '../format/capture';
 import {
   EVENT_VENUE_OPTIONS,
   canEditSchedule,
@@ -164,6 +166,18 @@ const useStyles = makeStyles({
   startValue: {
     fontWeight: tokens.fontWeightSemibold,
   },
+  // AC-56: the event number is minted and immutable, so its field is read-only.
+  // The drawing mutes it (`ef-readonly`): the neutral field fill and secondary
+  // ink, so it reads as a fact beside Name rather than as an editable control.
+  // Both colours are the theme's own neutrals - no new colour is introduced.
+  readOnlyField: {
+    backgroundColor: tokens.colorNeutralBackground3,
+    color: tokens.colorNeutralForeground2,
+    // The inner input sets its own foreground, so mute it explicitly.
+    '& input': {
+      color: tokens.colorNeutralForeground2,
+    },
+  },
   readOnlyRows: {
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -174,6 +188,14 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalXXS,
+  },
+  // Drawing 16: the one cycle control sits on the same row as the range it
+  // resolves to and the Preview control, with the sentence beneath.
+  cycleRepairRow: {
+    display: 'flex',
+    alignItems: 'flex-end',
+    gap: tokens.spacingHorizontalL,
+    flexWrap: 'wrap',
   },
   label: {
     color: tokens.colorNeutralForeground3,
@@ -662,6 +684,16 @@ export function EventFormPage() {
   // The catalogue's shape for the chosen period, or null when there is no row:
   // the line then makes no span claim (round `detail-grammar`, Q4).
   const periodShape = selectedPeriod?.dates ?? null;
+  // The repair's own sentence names what the month resolves to, so a single-date
+  // period does not claim a week (drawing 16 draws Communion Week's "week").
+  const cycleRepairNoun =
+    periodShape === 'week' ? 'the week' : periodShape === 'date' ? 'the date' : 'the dates';
+  // The picker never offers a month that has already ended: the write refuses a
+  // month that is not wholly future, naming `period.cycleMonth` (owner, 2026-11-30),
+  // so no month before the event's current one is offered either. The month is the
+  // event's own, not the browser's - "today" is its timezone (AGENTS.md §4) - while
+  // the server stays the authority for a current month whose dates have passed.
+  const cycleMinMonth = (parent ? dateInZone(new Date(), parent.timezone) : today).slice(0, 7);
   // A period's line names a span, never a date list. On the edit route the span
   // is the range the event actually holds (a fact); on the create it is the
   // preview's range, which `buildCycleLine` computes.
@@ -712,10 +744,26 @@ export function EventFormPage() {
   // FR-42h: an event is recurring by an rrule or by a period; the edit route
   // offers the builder only when the read reports the guard open and the stored
   // schedule is one the write can express.
-  const recurring = Boolean(parent?.recurrence ?? parent?.period);
   const scheduleEditable = parent ? canEditSchedule(parent) : false;
   const scheduleLocked = parent?.schedule.locked === true;
   const lockSentence = scheduleLockSentence(parent?.schedule.reasons ?? [], formatDate);
+
+  /**
+   * The Dates header says what this screen can do, never why it cannot: a locked
+   * schedule's cause is the banner's sentence, said once, so the header keeps the
+   * fixed-type sentence the drawing shows (`17-event-edit-locked.html`). An
+   * editable monthly period keeps it too - the frequency is stored, not chosen
+   * here. Only a one-cycle period event draws no subtitle: it does not repeat, and
+   * the month picker below names what changes (`16-event-edit-cycle.html`).
+   */
+  const oneCyclePeriod = parentPeriod !== null && parentPeriod.frequency === null;
+  const datesHelper = oneCyclePeriod
+    ? scheduleEditable
+      ? null
+      : 'This event does not repeat. Its dates are managed from the event detail.'
+    : (parent?.recurrence ?? parent?.period)
+      ? 'This event repeats. Its type was chosen when it was created and is not part of an edit.'
+      : 'This event does not repeat. Its dates are managed from the event detail.';
 
   /**
    * The stored rule in one line, for the surface that cannot edit it: the same
@@ -733,7 +781,7 @@ export function EventFormPage() {
 
   const title = isEdit ? 'Edit event' : 'New event';
   const description = isEdit
-    ? 'Update the identity and when/where fields, and the rule while its dates have no history.'
+    ? 'Update the event’s identity and when/where fields; once a date has history, only those stay editable.'
     : 'The event identity, its schedule or named period, and its venue. The API mints the event number, derives the range and generates the first window.';
 
   return (
@@ -830,7 +878,11 @@ export function EventFormPage() {
 
                 {isEdit ? (
                   <Field label="Event number">
-                    <Input value={values.eventNo} readOnly />
+                    <Input
+                      value={values.eventNo}
+                      readOnly
+                      className={mergeClasses(styles.readOnlyField, 'ef-readonly')}
+                    />
                   </Field>
                 ) : null}
 
@@ -886,15 +938,19 @@ export function EventFormPage() {
                       />
                     )}
                   </div>
-                  <Text size={200} className={styles.helper}>
-                    {isEdit
-                      ? recurring
-                        ? 'This event repeats. Its type was chosen when it was created and is not part of an edit.'
-                        : 'This event does not repeat. Its dates are managed from the event detail.'
-                      : values.repeats
+                  {isEdit ? (
+                    datesHelper ? (
+                      <Text size={200} className={styles.helper}>
+                        {datesHelper}
+                      </Text>
+                    ) : null
+                  ) : (
+                    <Text size={200} className={styles.helper}>
+                      {values.repeats
                         ? 'The API generates the first window from this rule, or resolves the period’s dates. The weekday or day comes from the start date in When and where.'
                         : 'One row per date, and nothing else. Each date is unique; the API derives the event’s range from them.'}
-                  </Text>
+                    </Text>
+                  )}
                 </div>
 
                 {isEdit ? (
@@ -911,34 +967,64 @@ export function EventFormPage() {
                     ) : null}
 
                     {scheduleEditable ? (
-                      <>
-                        <ScheduleBuilder
-                          value={values.schedule}
-                          onChange={patchSchedule}
-                          effectiveFrom={values.effectiveFrom}
-                          endsOn={values.endsOn}
-                          onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
-                          errors={errors}
-                          periods={periods}
-                          periodsLoading={periodsQuery.isPending}
-                          periodsError={periodsQuery.isError}
-                          fixedArm={parentPeriod ? 'period' : 'rule'}
-                        />
-                        <Text size={200} className={styles.helper}>
-                          {parentPeriod
-                            ? 'Saving a changed period replaces the dates it generated and regenerates the calendar to match.'
-                            : `Saving a changed rule replaces the dates from ${
-                                schedule ? formatDate(schedule.effectiveFrom) : 'its start date'
-                              } and regenerates the calendar to match.`}{' '}
-                          Nothing dated today or earlier is touched; an unchanged schedule sends no
-                          write.
-                        </Text>
-                        <SchedulePreview
-                          input={previewInput}
-                          context={scheduleContext}
-                          onPreview={setPreview}
-                        />
-                      </>
+                      parentPeriod && parentPeriod.frequency === null ? (
+                        <>
+                          <div className={styles.cycleRepairRow}>
+                            <Field
+                              label="Cycle month"
+                              required
+                              validationState={errors.cycleMonth ? 'error' : 'none'}
+                              validationMessage={errors.cycleMonth}
+                            >
+                              <Input
+                                type="month"
+                                min={cycleMinMonth}
+                                value={values.schedule.cycleMonth}
+                                onChange={(_, data) => patchSchedule({ cycleMonth: data.value })}
+                              />
+                            </Field>
+                            <SchedulePreview
+                              input={previewInput}
+                              context={scheduleContext}
+                              onPreview={setPreview}
+                              inline
+                            />
+                          </div>
+                          <Text size={200} className={styles.helper}>
+                            Changing the month replaces {cycleRepairNoun} in force; nothing dated
+                            today or earlier is touched.
+                          </Text>
+                        </>
+                      ) : (
+                        <>
+                          <ScheduleBuilder
+                            value={values.schedule}
+                            onChange={patchSchedule}
+                            effectiveFrom={values.effectiveFrom}
+                            endsOn={values.endsOn}
+                            onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
+                            errors={errors}
+                            periods={periods}
+                            periodsLoading={periodsQuery.isPending}
+                            periodsError={periodsQuery.isError}
+                            fixedArm={parentPeriod ? 'period' : 'rule'}
+                          />
+                          <Text size={200} className={styles.helper}>
+                            {parentPeriod
+                              ? 'Saving a changed period replaces the dates it generated and regenerates the calendar to match.'
+                              : `Saving a changed rule replaces the dates from ${
+                                  schedule ? formatDate(schedule.effectiveFrom) : 'its start date'
+                                } and regenerates the calendar to match.`}{' '}
+                            Nothing dated today or earlier is touched; an unchanged schedule sends
+                            no write.
+                          </Text>
+                          <SchedulePreview
+                            input={previewInput}
+                            context={scheduleContext}
+                            onPreview={setPreview}
+                          />
+                        </>
+                      )
                     ) : (
                       <>
                         <div className={styles.readOnlyRows}>
@@ -973,12 +1059,6 @@ export function EventFormPage() {
                             </>
                           ) : null}
                         </div>
-                        {!scheduleLocked && parentPeriod && parentPeriod.frequency === null ? (
-                          <Text size={200} className={styles.helper}>
-                            This period resolved once and stores no rule, so there is no cycle to
-                            rewrite here.
-                          </Text>
-                        ) : null}
                         {!scheduleLocked && parent?.recurrence && !storedRuleInVocabulary ? (
                           <Text size={200} className={styles.helper}>
                             The stored rule sits outside the form’s vocabulary, so it is shown from

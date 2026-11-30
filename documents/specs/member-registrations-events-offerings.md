@@ -84,8 +84,8 @@ contracts they will use.
   attendance summary, offerings summary and derived status. A recurring row carries a **Repeats** mark
   and its next occurrence; a standalone row carries its dates.
 - **Event detail**: the recurrence's schedule versions and exceptions, the occurrence rows with
-  per-date present/expected, imported-row source, the read-only Active offerings panel and the attendance
-  import on each occurrence row.
+  per-date present/expected and imported-row source, the offerings attached to the event as a count with
+  their names (never a table), and the attendance import on each occurrence row.
 - **Attendance import** is launched from an occurrence row on the event detail; it is scoped to one
   occurrence (`eventId` + `sessionDate`), and its rows are `memberNo` plus an optional `datetime` checked
   against that occurrence. There is no standalone attendance import page (owner, 2026-11-15).
@@ -478,8 +478,8 @@ keep a separate Attendance section, that is Q1.
   classify an event by comparing dates locally.
 - FR-4: Selecting an event MUST open `#/events/:id`, read with `GET /v1/events/:id`: name, audience, the
   recurrence's schedule versions (`effectiveFrom`, `rrule`, `endsOn`) and exceptions, the occurrence
-  rows, per-date attendance, the recorded headcount, imported-row source and the read-only offerings
-  panel per occurrence (FR-39). Each occurrence row carries the row controls - **View rows**, **Record
+  rows, per-date attendance, the recorded headcount, imported-row source, and the offerings attached to
+  the event as a count with their names (FR-39). Each occurrence row carries the row controls - **View rows**, **Record
   headcount** and the attendance import - and a recorded count shows its total with its lane buckets,
   never a bare number (owner, 2026-11-15). There is no `?kind=` discriminator.
 - FR-4a: An occurrence written with `status = 'cancelled'` MUST carry a non-empty reason in its `note`;
@@ -572,8 +572,9 @@ session_closed`. The close is optional and nothing enforces it: an occurrence ma
   refusal left is `422 headcount_only` for a `tracksMembers = false` event. After a successful batch the
   events and imports queries MUST be invalidated (AC-7). There is no standalone attendance import page
   (owner, 2026-11-15).
-- FR-9: An event MUST show the offerings attached to it (two or more), and each occurrence MUST show what was
-  collected against it. The per-session offering list with a skipped mark, which the withdrawn session-offerings
+- FR-9: An event MUST show the offerings attached to it (two or more) as the count with their names, and each
+  occurrence MUST show what was collected against it as the recorded total, not as a per-occurrence offering
+  list. The per-session offering list with a skipped mark, which the withdrawn session-offerings
   spec would have introduced, is **not** part of the screen. This data MUST come from the event aggregate or the
   offerings API; the UI MUST NOT aggregate contributions client-side from partial pages.
 - FR-10: The event attendance report MUST show present/expected per occurrence date and, when the API
@@ -724,12 +725,14 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
   the date, not a manual edit.
 - FR-38: The USSD/payment flow MUST reject zero/negative amounts, unsupported currencies, expired
   sessions and offerings not attached to the selected active event.
-- FR-39: Selecting an active event MUST display every offering attached to it in a read-only **Active
-  offerings** panel — active meaning not detached; an expired attachment remains listed and marked —
-  with the resolved name, kind, currency, effective available-until, status, the current terms version
-  (from the event aggregate's `EventOffering.terms.version`) and a **View terms** action (reusing
-  `GET /v1/offerings/{id}/terms`). The terms view carries the default amount; the full offering detail,
-  including its per-date exceptions, is O1 post-MVP.
+- FR-39: Selecting an event MUST display the offerings attached to it as a **count with their names** -
+  `2 (Sunday offering · Building fund)`, or `None` when nothing is attached - and not as a table, and not with
+  money. The names render as links with no destination yet: the giving surfaces have no per-offering route, so the
+  link is presentational and claims nothing (review, 2026-11-30). There is no **View terms** action on the detail.
+  The read-only **Active offerings** panel this requirement used to demand (seven columns, per-occurrence rows and
+  **View terms**) is **retired** (owner, 2026-11-30): the shipped detail renders the count, and the owner's
+  2026-11-26 ruling keeps money off it. The full offering detail, including its per-date exceptions, remains O1
+  post-MVP, and the terms route is unchanged for the surfaces that still use it.
 - FR-40: The church landing MUST be usable without exposing individual contact data; member totals
   show member number/name only, not phone/email.
 
@@ -766,12 +769,12 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
 
 ### AC-2: **Given** a date window, **When** the events list loads, **Then** it shows one row per event with its occurrences in the window (held/upcoming/cancelled), its audience, attendance and offering summaries from the API; a recurring event's row carries its schedule. (FR-2, FR-3)
 
-### AC-3: **Given** an event row, **When** it opens, **Then** the detail shows the event,
+### AC-3: **Given** an event row, **When** it opens, **Then** the detail shows the event, its status,
 
-status, present/expected, imported-row source and the read-only offerings panel **per occurrence**
-(name, kind, currency, effective available-until, pinned terms version from the aggregate, View terms
-reusing the terms route; expired and skipped marked); each occurrence row offers **Record headcount**
-and, once counted, shows the total with its lane buckets. (FR-4, FR-9, FR-39)
+present/expected, the imported-row source, and the offerings attached to it as a **count with their names**
+(`2 (Sunday offering · Building fund)`, no table and no money - FR-39, owner 2026-11-30);
+each occurrence row offers **Record headcount** and, once counted, shows the total with its lane buckets.
+(FR-4, FR-9, FR-39)
 
 ### AC-4: **Given** the events list, **When** it loads, **Then** each recurring event shows a human-readable schedule, its next occurrence and archived state, and a standalone event shows its dates. (FR-5)
 
@@ -811,7 +814,7 @@ standalone attendance import page. (FR-8)
 
 ### AC-11: **Given** an offering definition, **When** it is created, **Then** name, purpose, kind, currency, target, dates, active flag and gateway metadata are persisted with a version. (FR-20, FR-33)
 
-### AC-12: **Given** an active event, **When** two or more offerings are attached, **Then** every occurrence shows the same attached offerings; one offering MAY be skipped on a single date or opted back in on it without changing the others, and a re-generation does not undo that change. (FR-22, FR-23, FR-39)
+### AC-12: **Given** an active event, **When** two or more offerings are attached, **Then** every occurrence carries the same attached offerings; one offering MAY be skipped on a single date or opted back in on it without changing the others, and a re-generation does not undo that change. The detail shows the set only as the count with its names (FR-39). (FR-22, FR-23, FR-39)
 
 ### AC-13: **Given** an active member, **When** they give to an offering, **Then** the contribution records amount in minor units, currency, event, session date, channel, status, terms version and idempotency reference. (FR-21, FR-25)
 
@@ -864,7 +867,7 @@ standalone attendance import page. (FR-8)
 - EC-3: Attendance import contains an unknown `eventname`: all-or-nothing failure with the names.
 - EC-4: Event report endpoint is missing: show the imported-row count and an explicit “not available” state.
 - EC-5: Event has no offerings attached: show an empty offerings state and “Attach offering” only for active events.
-- EC-6: Offering is attached to the event but skipped on an occurrence: the event does not show it that day; the exception is visible on the event detail.
+- EC-6: Offering is attached to the event but skipped on an occurrence: the event does not collect against it that day. The skip lives on the occurrence in the aggregate; the detail draws the count, not a per-occurrence offering list, so the skip is not a row on the screen (FR-39, owner 2026-11-30).
 - EC-7: Member is archived/purged: no new contribution/pledge; historical totals remain.
 - EC-8: Pledge expected date is past on creation: reject with an inline date error.
 - EC-9: Pledge overdue: status becomes overdue/pending per policy; reminder is scheduled; no silent dishonor.
@@ -1505,6 +1508,12 @@ recurrence. S-Q3, S-Q4, S-Q6, S-Q7 and S-Q8 stand.
   spec.
 
 ## Change log
+
+- 2026-11-30 (owner, all as recommended): FR-39 and AC-3 move from the read-only Active offerings panel to a
+  count with the offering names - the panel the shipped detail never rendered. FR-4, FR-9, AC-12 and EC-6 follow
+  the retirement: the detail draws the count and never a per-occurrence list, a skipped offering lives in the
+  aggregate rather than on a row, and the names are presentational links with no destination. The terms route is
+  unchanged and the full offering detail stays O1 post-MVP.
 
 - 2026-11-23: **AC-7a is corrected to what ships** (owner: "all as recommended", capture round): the **End of
   session** action is offered **only while live** — past and not-yet-started occurrences read their state without

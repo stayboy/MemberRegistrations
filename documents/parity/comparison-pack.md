@@ -5,26 +5,27 @@ This pack is the comparison that claim needs: baseline beside mock, with my read
 here are the release gate's inputs, not the gate itself — a `drift` row is a finding, not a decision.
 
 **How to use it.** Rows marked `read` were compared image-to-image in this pass. Every row with a baseline
-and a signed mock has now been read; the rows marked `not claimable` have no signed mock, so parity cannot
-be claimed for them at all.
+and a signed mock has been read **except two**: member detail and add member have signed drawings that
+nobody has set against a capture, so they are marked `unread`, not `not claimable`.
 
-| #      | Surface                                           | Baseline                                      | Mock                                       | Hash          | Read                                                                                  |
-| ------ | ------------------------------------------------- | --------------------------------------------- | ------------------------------------------ | ------------- | ------------------------------------------------------------------------------------- |
-| 1      | members list                                      | `members-list.png`                            | `v2-shell/01-shell-expanded-light.png`     | `4bfb1888…`   | **read — matches**                                                                    |
-| 2      | events list                                       | `events-list.png`                             | `v2-events/01-events-list.png`             | `16a6249f…`   | **stale - the drawing was re-cut and signed after this read (2026-11-25)**            |
-| 2a     | new event form                                    | `events-new.png`                              | `v2-events/10-event-create.png`            | `97312ae3…`   | **stale - the drawing was re-cut after this read (parity-audit, 2026-11-25)**         |
-| 2b     | new series form                                   | -                                             | -                                          | -             | **retired: the series screens are gone**                                              |
-| 3      | activity detail, event kind                       | -                                             | -                                          | -             | **retired with the activity-detail states (parity-audit, 2026-11-25)**                |
-| 4      | activity detail, series kind                      | -                                             | -                                          | -             | **retired with the activity-detail states (parity-audit, 2026-11-25)**                |
-| 5      | headcount dialog                                  | `event-headcount-dialog.png`                  | `v2-events/06-record-headcount-dialog.png` | `c65614ec…`   | **read — the mock was stale, re-cut**                                                 |
-| 6      | import panel                                      | `event-import-panel.png`                      | `v2-events/07-import-attendance-panel.png` | `24bd2629…`   | **read — matches**                                                                    |
-| 7      | settings                                          | `settings.png`                                | `v2-settings/01-date-time-settings.png`    | `f6b66b7f…`   | **read — mock re-cut to the build**                                                   |
-| 8–12   | shell ×5 (light, dark, collapsed, mobile, meadow) | `shell-*.png`                                 | `v2-shell/01…06`                           | see catalogue | **read — matches; the rail gained support**                                           |
-| 13–15  | shepherding officers, roster, report              | `shepherding-*.png`                           | `v2-shell/07…09`                           | see catalogue | **read — 4 defects and 2 spec gaps, fixed**                                           |
-| 16–17  | imports members, batches                          | `imports-*.png`                               | `v2-imports/01-members-import.png`; none   | see catalogue | **outside parity** (DoD item 5)                                                       |
-| 18, 21 | member detail, attendance dialog                  | `member-*.png`, `event-attendance-dialog.png` | **no signed mock state**                   | —             | not claimable                                                                         |
-| 19     | add member                                        | `member-add.png`                              | `v2-shell/11-add-member.png`               | `c204e606…`   | **stale - no catalogue state records this drawing**                                   |
-| 20     | contacts dialog                                   | `contacts-dialog.png`                         | `v2-shell/16-contacts.png`                 | `6b154603…`   | **read — signed 2026-11-16; listview re-cut, the build moved to the drawing (FR-78)** |
+| #     | Surface                                           | Baseline                      | Mock                                        | Hash          | Read                                                                                                                               |
+| ----- | ------------------------------------------------- | ----------------------------- | ------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | members list                                      | `members-list.png`            | `v2-shell/01-shell-expanded-light.png`      | `4bfb1888…`   | **read — matches**                                                                                                                 |
+| 2     | events list                                       | `events-list.png`             | `v2-events/01-events-list.png`              | `22260df1…`   | **not claimable — the 2026-11-27 re-cut voided the signature; the current drawing still shows an Actions menu that AC-50 forbids** |
+| 2a    | new event form                                    | `events-new.png`              | `v2-events/10-event-create.png`             | `8f9c0d58…`   | **not claimable — the 2026-11-27 re-cut voided the signature**                                                                     |
+| 2b    | new series form                                   | -                             | -                                           | -             | **retired: the series screens are gone**                                                                                           |
+| 3     | activity detail, event kind                       | -                             | -                                           | -             | **retired with the activity-detail states (parity-audit, 2026-11-25)**                                                             |
+| 4     | activity detail, series kind                      | -                             | -                                           | -             | **retired with the activity-detail states (parity-audit, 2026-11-25)**                                                             |
+| 5     | headcount dialog                                  | `event-headcount-dialog.png`  | `v2-events/06-record-headcount-dialog.png`  | `c65614ec…`   | **read against the 2026-11-25 drawing; the 2026-11-27 re-cut voided its signature**                                                |
+| 6     | import panel                                      | `event-import-panel.png`      | `v2-events/07-import-attendance-panel.png`  | `24bd2629…`   | **read — matches**                                                                                                                 |
+| 7     | settings                                          | `settings.png`                | `v2-settings/01-date-time-settings.png`     | `f6b66b7f…`   | **read — mock re-cut to the build**                                                                                                |
+| 8–12  | shell ×5 (light, dark, collapsed, mobile, meadow) | `shell-*.png`                 | `v2-shell/01…06`                            | see catalogue | **read — matches; the rail gained support**                                                                                        |
+| 13–15 | shepherding officers, roster, report              | `shepherding-*.png`           | `v2-shell/07…09`                            | see catalogue | **read — 4 defects and 2 spec gaps, fixed**                                                                                        |
+| 16–17 | imports members, batches                          | `imports-*.png`               | `v2-imports/01-members-import.png`; none    | see catalogue | **outside parity** (DoD item 5)                                                                                                    |
+| 18    | member detail                                     | `member-*.png`                | `v2-shell/19-member-overview-collapsed.png` | `ab2e9554…`   | **unread — five signed states exist; none was compared**                                                                           |
+| 19    | add member                                        | `member-add.png`              | `v2-shell/27-add-member-visitor.png`        | `91d28c70…`   | **unread — the 2026-11-15 drawing is superseded; the signed `21-add-*` family was never compared**                                 |
+| 20    | contacts dialog                                   | `contacts-dialog.png`         | `v2-shell/16-contacts.png`                  | `6b154603…`   | **read — signed 2026-11-16; listview re-cut, the build moved to the drawing (FR-78)**                                              |
+| 21    | attendance dialog                                 | `event-attendance-dialog.png` | **no signed mock state**                    | —             | not claimable                                                                                                                      |
 
 ## 1. Members list — matches
 
@@ -257,14 +258,21 @@ Both can be reviewed for consistency with the design language, never claimed as 
    and its preview folded into the card. Not every drift means the build is wrong.
 5. **No row is owed.** The church report is read above and found no defect: the build is ahead of that
    drawing on the totals and follows the spec on the window.
-6. **Four surfaces with no signed mock at all** (member detail, add member, the attendance
-   dialog, and the import batch list) - they can be reviewed for consistency with the design language,
-   never claimed as parity. **Contacts left this list on 2026-11-16**: `v2-shell/16-contacts.png` was
+6. **Two surfaces have no signed mock at all** (the mark-attendance dialog and the import
+   batch list) - they can be reviewed for consistency with the design language, never claimed as
+   parity. **Two more have signed drawings that were never compared** (member detail - five
+   `19-member-overview-*` states - and add member - the `21-add-*` family and
+   `27-add-member-visitor`). **Contacts left this list on 2026-11-16**: `v2-shell/16-contacts.png` was
    rebuilt from a live source, re-cut to FR-78 and signed, and its build baseline sits beside it.
+7. **The events list's drawing contradicts its spec.** The 2026-11-27 re-cut drew an Actions menu on
+   the list while AC-50/AC-55 forbid one at a single verb, and the build has none. The claim was
+   withdrawn rather than asserted against a drawing that denies it; the menu is a backlog row for the
+   next re-cut.
 
 ## The recommendation
 
-The pack is read end to end. Its verdict is two sentences: **every surface with a live source and a signed
-mock has been compared**, and **the surfaces without one cannot be claimed**. The milestone's parity claim
-should name the compared rows, the five defects it found, and the five surfaces it deliberately excludes —
+The pack is read end to end. Its verdict is two sentences: **every surface with a live source and a
+signed mock has been compared except two** - member detail and add member have signed drawings nobody
+has read - and **the surfaces without either cannot be claimed**. The milestone's parity claim
+should name the compared rows, the five defects it found, and the surfaces it deliberately excludes —
 rather than claim parity it did not check.

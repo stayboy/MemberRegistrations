@@ -36,6 +36,17 @@
         }
       ],
       "acsMatch": ["the New event form"]
+    },
+    {
+      "id": "event-edit",
+      "route": "/events/:id/edit",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["one-line summary", "`#/events/:id/edit`"]
     }
   ],
   "states": {
@@ -189,6 +200,21 @@
       },
       "baseline": null,
       "coverage": "target"
+    },
+    "16-event-edit-cycle": {
+      "mock": {
+        "path": "mockups/v2-events/16-event-edit-cycle.png",
+        "sha256": "141572c2bb821ad91be8ac4af1962fd510e174f88a7c074ec788d04273128c94",
+        "source": "mockups/v2-events/16-event-edit-cycle.html"
+      },
+      "baseline": "ui/e2e/baseline/event-edit-cycle.png",
+      "coverage": "signed",
+      "note": "the one-cycle repair: one Cycle month picker and the dates that month resolves to, with no frequency, day or per-date control. Accepted as designed on 2026-11-30: the breadcrumb is the shell's two-level crumb (an event number in it is a shell-wide change, backlogged), and the drawn date strings illustrate the dmy preference while the build follows the officer's chosen style. The signed cut is v3 (141572c2); its ten remaining differences from the build are recorded in the backlog row \"Residues of the signed 16-event-edit-cycle v3\".",
+      "signed": {
+        "by": "owner",
+        "at": "2026-11-30",
+        "sha256": "141572c2bb821ad91be8ac4af1962fd510e174f88a7c074ec788d04273128c94"
+      }
     },
     "17-event-edit-locked": {
       "mock": {
@@ -400,8 +426,8 @@
         {
           "file": "documents/specs/member-registrations-ui.md",
           "id": "AC-50",
-          "disposition": "claimed",
-          "entry": "EVA-ACTIONS"
+          "disposition": "e2e-only",
+          "test": "ui/e2e/events.spec.ts::the events list offers New event as its single visible verb"
         },
         {
           "file": "documents/specs/member-registrations-events-offerings.md",
@@ -418,8 +444,8 @@
         {
           "file": "documents/specs/member-registrations-ui.md",
           "id": "AC-55",
-          "disposition": "claimed",
-          "entry": "EVA-ACTIONS"
+          "disposition": "e2e-only",
+          "test": "ui/e2e/events.spec.ts::the events list offers New event as its single visible verb"
         }
       ]
     },
@@ -437,6 +463,23 @@
           "id": "AC-57",
           "disposition": "claimed",
           "entry": "EVC-AUDIENCE"
+        }
+      ]
+    },
+    {
+      "surface": "event-edit",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "id": "AC-56",
+          "disposition": "claimed",
+          "entry": "EVE-READONLY"
+        },
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "id": "AC-63a",
+          "disposition": "claimed",
+          "entry": "EVE-SUMMARY"
         }
       ]
     }
@@ -554,23 +597,6 @@
       "expect": "ABSENT",
       "class": "mock-only",
       "assert": "image"
-    },
-    {
-      "id": "EVA-ACTIONS",
-      "story": "EVA-LIST",
-      "state": "01-events-list",
-      "claim": "The page’s one verb (New event) renders as a visible control in the action row, with Refresh as a bare icon before it and no Actions menu.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-50", "AC-55"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-ui.md",
-        "anchor": "AC-50",
-        "quote": "that verb is a visible control in the action row and no Actions menu is rendered"
-      },
-      "control": "spec"
     },
     {
       "id": "EVA-ROWS",
@@ -816,6 +842,40 @@
         "file": "documents/specs/member-registrations-ui.md",
         "anchor": "AC-63a",
         "quote": "no preview is drawn on it"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "EVE-SUMMARY",
+      "story": "EVE-EDIT",
+      "state": "16-event-edit-cycle",
+      "claim": "The one-cycle edit form resolves the chosen month to a one-line summary and a Preview dates control, and draws no frequency, day or per-date control.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-63a"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-63a",
+        "quote": "the resolved dates appear only as a one-line summary plus a **Preview dates** control"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "EVE-READONLY",
+      "story": "EVE-EDIT",
+      "state": "16-event-edit-cycle",
+      "claim": "The edit form carries the Event number and the Members tracking switch read-only.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "**Event number** and **Members tracking** are read-only"
       },
       "control": "spec"
     }

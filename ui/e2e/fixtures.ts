@@ -1650,6 +1650,59 @@ const PERIOD_EVENT: EventItem = {
   stats: EMPTY_OFFERING_STATS,
 };
 
+/**
+ * The one-cycle repair's own subject (drawing 16): Communion Week resolved once
+ * for cycle `2026-12`, whose Monday-start week runs 30 November - 6 December
+ * 2026. The monthly seed above keeps its own meaning; this event exists so the
+ * cycle picker and the repair arm have a subject the guard leaves open. The
+ * capture pins today to 5 January 2026, so every date here is still ahead and
+ * the read reports the guard open.
+ */
+const CYCLE_OCCURRENCES: readonly EventOccurrenceItem[] = [
+  '2026-11-30',
+  '2026-12-01',
+  '2026-12-02',
+  '2026-12-03',
+  '2026-12-04',
+  '2026-12-05',
+  '2026-12-06',
+].map((date) =>
+  occurrence('event-period-cycle', {
+    date,
+    startTime: '09:00',
+    endTime: '11:00',
+    status: 'scheduled',
+    present: 0,
+    expected: 12,
+    importedRows: 0,
+    source: 'none',
+  }),
+);
+
+const CYCLE_EVENT: EventItem = {
+  ...PERIOD_EVENT,
+  id: 'event-period-cycle',
+  eventNo: 'EVT-2026-043',
+  name: 'Communion Week choir ministration',
+  // The range is the API's derived fact over the seven stored dates, so it moves
+  // with them; the rail and the identity line read this, not the occurrence list.
+  startDate: '2026-11-30',
+  endDate: '2026-12-06',
+  sessions: CYCLE_OCCURRENCES.map((row) => ({
+    date: row.date,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    status: row.status,
+    capture: row.capture,
+    note: row.note,
+    present: row.present,
+    expected: row.expected,
+    importedRows: row.importedRows,
+    source: row.source,
+  })),
+  offerings: [],
+};
+
 interface ParentSeed {
   readonly id: string;
   /** The legacy read the identity fields come from; the parent adds its own shape. */
@@ -1772,6 +1825,31 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
     offerings: PERIOD_OFFERINGS,
     summaryOfferings: { ...EMPTY_SUMMARY.offerings, attachedCount: PERIOD_OFFERINGS.length },
     nextOccurrence: '2026-02-01',
+  },
+  // The one-cycle repair's subject. It is seeded here and **not** listed in
+  // `PARENT_LIST_IDS`, so no list baseline gains a row; the edit capture opens it.
+  'event-period-cycle': {
+    id: 'event-period-cycle',
+    event: CYCLE_EVENT,
+    status: 'active',
+    audience: AUDIENCE_CHOIR,
+    startDate: '2026-11-30',
+    endDate: '2026-12-06',
+    recurrence: null,
+    period: {
+      id: 'communion-week',
+      name: 'Communion Week',
+      cycle: '2026-12',
+      frequency: null,
+      day: null,
+      definition:
+        'The week of the monthly communion service: week 1 of the cycle month, the seven days ending on that month’s first Sunday.',
+      dates: 'week',
+    },
+    occurrences: CYCLE_OCCURRENCES,
+    offerings: [],
+    summaryOfferings: EMPTY_SUMMARY.offerings,
+    nextOccurrence: '2026-11-30',
   },
 };
 
@@ -2427,6 +2505,30 @@ const OWNED_CONTACT_VALUES: ReadonlySet<string> = new Set(
   [...CONTACTS_1001, ...CONTACTS_1002].map((contact) => contactKey(contact.kind, contact.value)),
 );
 
+const ONE_DAY_MS = 86_400_000;
+
+/**
+ * `communion-week` resolved for a cycle month, exactly as the API resolves it:
+ * week 1 of the cycle month, the seven days ending on that month's first Sunday.
+ * The edit screen's inline summary reads these dates, so the one-cycle arm has
+ * to answer them; every other preview body keeps the counts-only reply below.
+ *
+ * This is a **copy** of the resolver, and the DOM lane pins the same two months as
+ * literals (`EventFormPage.dom.test.tsx`: `2026-11-30 – 2026-12-06` for `2026-12`,
+ * `2026-12-28 – 2027-01-03` for `2027-01`), so a drift here is visible against a
+ * stated expectation rather than only inside a capture.
+ */
+function communionWeekDates(cycleMonth: string): readonly string[] {
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(cycleMonth);
+  if (!match) return [];
+
+  const firstOfMonth = Date.UTC(Number(match[1]), Number(match[2]) - 1, 1);
+  const firstSunday = firstOfMonth + ((7 - new Date(firstOfMonth).getUTCDay()) % 7) * ONE_DAY_MS;
+  return Array.from({ length: 7 }, (_, offset) =>
+    new Date(firstSunday - (6 - offset) * ONE_DAY_MS).toISOString().slice(0, 10),
+  );
+}
+
 /**
  * Routes are matched by method + path, most specific first. The query string is
  * available to handlers but never part of the key: one fixture serves every
@@ -2844,19 +2946,47 @@ function buildRoutes(
         }),
     },
     {
-      // `POST /v1/events/preview` never persists. The fixture serves the counts
-      // shape the form renders; the dates themselves are the API's to resolve,
-      // and the e2e mock does not re-implement the resolver.
+      // `POST /v1/events/preview` never persists. The one-cycle arm resolves
+      // `communion-week` for the edit screen's inline summary (drawing 16); every
+      // other body gets the counts shape the create's dialog reads, with the
+      // dates themselves left to the API.
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/preview$/,
-      handle: () =>
-        reply({
+      handle: (call) => {
+        const body = asRecord(call.body);
+        const period = asRecord(body.period);
+        const cycleMonth = optionalText(period.cycleMonth);
+        if (text(period.id) === 'communion-week' && cycleMonth !== null) {
+          const dates = communionWeekDates(cycleMonth);
+          if (dates.length > 0) {
+            const requested = Array.isArray(body.audienceIds)
+              ? body.audienceIds.map((id) => text(id)).filter((id) => id.length > 0)
+              : [];
+            const ids = requested.length > 0 ? requested : [AUDIENCE_CHOIR.id];
+            const audienceCounts = ids.map((id) => ({
+              id,
+              count: AUDIENCE_MEMBER_COUNTS[id] ?? 0,
+            }));
+            // `expected` is the intersection across the audience set, never a
+            // sum; the fixture's intersection is the smallest audience's count.
+            const expected = audienceCounts.reduce(
+              (smallest, row) => Math.min(smallest, row.count),
+              Number.POSITIVE_INFINITY,
+            );
+            return reply({
+              occurrences: dates.map((date) => ({ date, expected })),
+              audienceCounts,
+            });
+          }
+        }
+        return reply({
           occurrences: [],
           audienceCounts: AUDIENCES.map((audience) => ({
             id: audience.id,
             count: audience.memberCount ?? 0,
           })),
-        }),
+        });
+      },
     },
     {
       method: 'PATCH',
@@ -2998,6 +3128,25 @@ function buildRoutes(
           return reply({
             recurrence,
             period: null,
+            occurrences: current.occurrences,
+            generated: true,
+          });
+        }
+
+        const requestedCycle = optionalText(asRecord(body.period).cycleMonth);
+        if (requestedCycle !== null) {
+          if (!current.period || current.period.frequency !== null) {
+            return codedProblem(
+              422,
+              'validation_error',
+              'period.cycleMonth: only a one-cycle period event’s dates can be re-resolved',
+            );
+          }
+          const period = { ...current.period, cycle: requestedCycle };
+          storeParent({ ...current, period });
+          return reply({
+            recurrence: null,
+            period: { id: period.id, name: period.name, cycle: requestedCycle },
             occurrences: current.occurrences,
             generated: true,
           });

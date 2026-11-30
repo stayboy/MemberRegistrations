@@ -10,15 +10,14 @@
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "a69f13d4a76f781e8065a795ddf50da101103a86d937abd07f0429b11bdd622c",
+      "sha256": "a65bc3d95435c44dae70f15efbca8bb6295baca959bb9291540b3e548b558b07",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: section 14 gains one bullet - a signature request names the folder that holds the image (mockups/<set>/, absolute in a worktree) as well as the state, its hash and what changed. why: the previous round asked the owner to sign two designs by state name and hash only, while the images live in a git-ignored folder that exists per worktree, and that folder had already had to be reconstructed from another worktree once; a signature is given against a file the owner can open. rejected: putting the directory only in the round doc (ephemeral) or only in the mock-build skill (a second place to drift), and naming a versioned path (the folder is git-ignored, so its path is a working location, not a repository one).",
+      "reason": "changes: §2 gains a bullet making any grill vocabulary an instruction to run the `grill-flash` seat and to present that seat's round, with a wrong seat fact corrected beside the round rather than by rewriting it. why: on 2026-11-30 the parent did run the seat, then replaced its frontier with a rewrite after finding three of its facts false; the owner ruled that all grill vocabulary is an instruction to use the seat, and the docs recorded the trigger and the seat but not the no-substitution rule. rejected: leaving the rule implicit in the 2026-11-24 entry, which says what to call a parent-written frontier but not that the parent must not write one; and forbidding parent corrections altogether, which would force a false fact into the round.",
       "verdict": "accepted",
-      "attestation": "Seat: consistent - the bullet agrees with the other section 14 rules (the folder is git-ignored and never committed), the directory is knowable at request time even when mocks were copied between worktrees, and \"names the directory\" was judged unambiguous about the set folder rather than the repository root. A P2 asked that the durable record carry the location too, which the rounds README note closes in the same change.",
-      "at": "2026-11-25T11:27:09Z",
-      "fallbackReason": "Inside the 12:00-18:00 local window on Monday 2026-11-24 the seat is mimo-v2.6-pro, served by the first configured provider that answers; AGENTS.md section 10a names that window seat, so this is the window choice and not a fallback from an unavailable 0813."
+      "attestation": "The new bullet sits between the 2026-11-24 ruling and the \"Every open question\" bullet, and its no-substitution clause aligns with that ruling rather than contradicting it, while §17's grill-me seat rule is untouched. It is actionable (run the seat, present its round; correct a false fact in a side note, never by rewriting) and it neither authorises the parent to answer nor forbids noticing a false fact, routing a substitution back to the existing \"owner answering directly\" deviation path.",
+      "at": "2026-11-30T09:12:19Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
@@ -166,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "134256bb27b599f1222afa69e8d9f61f82f772bf8de0575a8028980805677625",
+      "sha256": "1f33d97d41a5ff918fba3033b48375f71f1c53ce195e9c1fb2916f3b67bf9715",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the owner signed the six remaining notification states (28-33), and 33-notifications-unmute was re-recorded because the landing page behind it changed when the Failed card split into retryable and terminal. why: the owner answered the way-forward grill with \"all other as recommended\", which included signing the six so the build is not held behind drawings, and ruled the folder fits policy because notifications is a specialised feature. The dialog 33 draws did not change; only its backdrop did. rejected: leaving 33 pinned to a stale hash, and signing the 18 events states the owner has not reviewed.",
+      "reason": "changes: v2-events gains the `event-edit` surface, its two claims (`EVE-SUMMARY` on AC-63a, `EVE-READONLY` on AC-56) and its inventory block, and the signed state names its capture as its baseline. why: R6 refuses a round that changes a UI surface unless it names a signed mock and a coverage line, and the claims selection refuses a paired state with no spec control - the state had none, which is exactly the \"capture with no claim\" seam the 2026-11-30 inventory found across the set. rejected: committing without the claims (the guard refuses it), and a prose note in place of an entry (the probe cannot read prose).",
       "verdict": "accepted",
-      "attestation": "Reviewed the catalogue against the tree: 28-33 moved from target to signed with by owner, at 2026-11-27, and each signed.sha256 equal to its mock.sha256; 33-notifications-unmute was re-recorded at 543bb8da because its landing backdrop now shows the retryable/terminal split while its own authorisation-method, reference and warning dialog is unchanged. The set is 13 signed and 18 target, the ten notification states live in the feature-scoped mockups/notifications/ folder named by each path and the specs array, and no prior signature or event state moved.",
-      "at": "2026-11-27T20:01:16Z"
+      "attestation": "Both quotes occur verbatim under the ACs they name - AC-56 at `member-registrations-ui.md:1193` and AC-63a at `:1205` - and the `acsMatch` patterns select exactly those two ACs, because the `#/events/:id/edit` route on AC-51 is body text rather than a heading. The inventory is complete with each AC cited once, the entries reuse the existing `EVE-EDIT` story, name the existing signed state and carry `assert: image` with `control: spec`, and `ui/e2e/baseline/event-edit-cycle.png` exists. The pin `141572c2` is the re-cut the previous pass reviewed and equals `mock.sha256` and `signed.sha256`; the image checks rest on the signed record and the residue row because this seat has no image input.",
+      "at": "2026-11-30T11:06:33.507Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

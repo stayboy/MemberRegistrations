@@ -44,6 +44,19 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalM,
     flexWrap: 'wrap',
   },
+  // The one-cycle repair puts the picker and this row side by side, so the row
+  // loses the separator and the block padding (drawing 16).
+  inline: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+  },
+  inlineRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    flexWrap: 'wrap',
+  },
   title: {
     margin: 0,
     fontSize: tokens.fontSizeBase300,
@@ -91,6 +104,12 @@ export interface SchedulePreviewProps {
   readonly context?: string;
   /** The settled preview, so the caller can show the first date and its counts. */
   readonly onPreview?: (preview: EventPreview | undefined) => void;
+  /**
+   * One row without a heading or member counts, for the one-cycle repair whose
+   * only control sits beside it (owner, 2026-11-30; drawing 16): the range the
+   * month resolves to, then **Preview dates**. The dialog is the same one.
+   */
+  readonly inline?: boolean;
 }
 
 /**
@@ -102,7 +121,12 @@ export interface SchedulePreviewProps {
  * here expands a rule or counts a member, and a failed preview never disables
  * Save.
  */
-export function SchedulePreview({ input, context, onPreview }: SchedulePreviewProps) {
+export function SchedulePreview({
+  input,
+  context,
+  onPreview,
+  inline = false,
+}: SchedulePreviewProps) {
   const styles = useStyles();
   const { formatDate, formatRange } = useDateTimeFormat();
   const { baseUrl, session } = useSession();
@@ -135,10 +159,15 @@ export function SchedulePreview({ input, context, onPreview }: SchedulePreviewPr
   const summary = preview
     ? preview.occurrences.length === 0
       ? 'No dates resolve in the next 90 days'
-      : `${plural(preview.occurrences.length, 'date', 'dates')} · ${formatRange(
-          firstDate,
-          preview.occurrences[preview.occurrences.length - 1]?.date,
-        )} · ${plural(firstCount ?? 0, 'member', 'members')} on ${formatDate(firstDate)}`
+      : inline
+        ? `Resolves to ${plural(preview.occurrences.length, 'date', 'dates')} · ${formatRange(
+            firstDate,
+            preview.occurrences[preview.occurrences.length - 1]?.date,
+          )}`
+        : `${plural(preview.occurrences.length, 'date', 'dates')} · ${formatRange(
+            firstDate,
+            preview.occurrences[preview.occurrences.length - 1]?.date,
+          )} · ${plural(firstCount ?? 0, 'member', 'members')} on ${formatDate(firstDate)}`
     : null;
 
   const emptyIntersection =
@@ -147,9 +176,9 @@ export function SchedulePreview({ input, context, onPreview }: SchedulePreviewPr
     preview.occurrences.every((occurrence) => occurrence.expected === 0);
 
   return (
-    <div className={styles.block}>
-      <div className={styles.head}>
-        <h3 className={styles.title}>Resolved dates</h3>
+    <div className={inline ? styles.inline : styles.block}>
+      <div className={inline ? styles.inlineRow : styles.head}>
+        {inline ? null : <h3 className={styles.title}>Resolved dates</h3>}
         <div className={styles.summaryRow}>
           <Text size={200} className={styles.summary} aria-live="polite">
             {summaryQuery.isFetching && !preview ? 'Resolving the dates…' : (summary ?? '—')}

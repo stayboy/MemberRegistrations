@@ -5176,9 +5176,27 @@
             },
             "required": ["period"],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "cycleMonth": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                  }
+                },
+                "required": ["cycleMonth"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["period"],
+            "additionalProperties": false
           }
         ],
-        "description": "Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, or `{ period: { frequency, day? } }` for a period event. The arm that does not match the event type is refused 422, and so is a body carrying both arms or neither."
+        "description": "Exactly one arm: `{ recurrence: { rrule, endsOn? } }` for a recurring event, `{ period: { frequency, day? } }` for a monthly period event, or `{ period: { cycleMonth } }` for a one-cycle period event. The arm that does not match the event type is refused 422, and so is a body carrying more than one arm or none."
       },
       "EventScheduleWriteResult": {
         "type": "object",
@@ -5239,33 +5257,55 @@
           "period": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "enum": ["communion-week", "gospel-week", "home-cells"]
-                  },
-                  "name": {
-                    "type": "string"
-                  },
-                  "frequency": {
-                    "type": "string",
-                    "enum": ["monthly"]
-                  },
-                  "day": {
-                    "anyOf": [
-                      {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
                         "type": "string",
-                        "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                        "enum": ["communion-week", "gospel-week", "home-cells"]
                       },
-                      {
-                        "type": "null"
+                      "name": {
+                        "type": "string"
+                      },
+                      "frequency": {
+                        "type": "string",
+                        "enum": ["monthly"]
+                      },
+                      "day": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
-                    ]
+                    },
+                    "required": ["id", "name", "frequency", "day"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "enum": ["communion-week", "gospel-week", "home-cells"]
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "cycle": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                      }
+                    },
+                    "required": ["id", "name", "cycle"],
+                    "additionalProperties": false
                   }
-                },
-                "required": ["id", "name", "frequency", "day"],
-                "additionalProperties": false
+                ]
               },
               {
                 "type": "null"

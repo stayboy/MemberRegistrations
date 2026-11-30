@@ -1,6 +1,6 @@
 # Spec — event audience, membership status and visitor identity
 
-**Status:** **Approved 2026-11-22** (owner) - spec review 2026-11-22: `deepseek-v4-pro:0813` **ACCEPT** (base `a71a50e`). Amended 2026-11-22; **amended 2026-11-24** ("all as recommended", audience-predicate round): the regularity window moves onto the predicate, an unauthenticated caller sees `Everyone` only, `?ministry=` resolves through the legacy projection, and A-7 step 5 is all-or-nothing. (clarifying, migration round): the migration seeds **six** fixed system audiences, not seven — the A-2 table is the count of record (`Everyone`, `Presbyters`, `Children 0-12`, `Youth 13-17`, `Adults 18+`, `Visitors only`) plus one per ministry. **Amended 2026-11-27** (cross-spec, adds no behaviour of its own): A-6 names the notifications lock — a write to an `active` event's audience is refused `409 event_locked` before this spec's rules are evaluated (`FR-39` of `member-registrations-event-notifications.md`).
+**Status:** **Approved 2026-11-22** (owner) - spec review 2026-11-22: `deepseek-v4-pro:0813` **ACCEPT** (base `a71a50e`). Amended 2026-11-22; **amended 2026-11-24** ("all as recommended", audience-predicate round): the regularity window moves onto the predicate, an unauthenticated caller sees `Everyone` only, `?ministry=` resolves through the legacy projection, and A-7 step 5 is all-or-nothing. (clarifying, migration round): the migration seeds **six** fixed system audiences, not seven — the A-2 table is the count of record (`Everyone`, `Presbyters`, `Children 0-12`, `Youth 13-17`, `Adults 18+`, `Visitors only`) plus one per ministry. **Amended 2026-11-27** (cross-spec, adds no behaviour of its own): A-6 names the notifications lock — a write to an `active` event's audience is refused `409 event_locked` before this spec's rules are evaluated (`FR-39` of `member-registrations-event-notifications.md`). **Amended 2026-11-30** (clarifying, adds no behaviour): the event-form citation names `mockups/v2-events/10-event-create.html` instead of the retired `11-series-create.png`.
 
 **Author:** Solomon Owoo
 
@@ -461,7 +461,7 @@ member-facing surface is unchanged.
   The dialog shows the live `summary` sentence before saving; validation mirrors the API and the API's
   `422` is the backstop.
 - **Event form.** One **Audience** picker, required, default `Everyone`, in the Identity section at the
-  position the mock (`mockups/v2-events/11-series-create.png`, git-ignored) gives the Ministry field. The
+  position the mock (`mockups/v2-events/10-event-create.html`, git-ignored) gives the Ministry field. The
   separate **Ministry (optional)** select and **Presbyter only** toggle retire as controls; their groups
   are ordinary picker options (the ministry audiences render as `‹CODE› · ‹Name›`, as the mock renders
   the ministry option; the presbyters group renders as `Presbyters`). The hint reads "Who sees this event

@@ -139,6 +139,34 @@ function registerPeriodDetailSuite(label: string, connect: () => Promise<Db>, sk
       expect(listed?.period).not.toHaveProperty('definition');
     });
 
+    it('degrades a malformed provenance to no claim instead of failing the detail', async () => {
+      const events = new EventRepository(db);
+      const created = await oneOff('communion-week', 'Detail Malformed');
+
+      // `0029` constrains neither `period_id` nor `period_cycle`'s shape, so a row
+      // can carry a period no catalogue names, or a cycle no resolver parses. The
+      // detail opens and makes no period claim; it never throws on the read.
+      await db.query(
+        `update events set period_id = 'not-a-period', period_cycle = 'not-a-month'
+          where id = $1`,
+        [created.id],
+      );
+      const nonsenseId = await events.getParentDetail(created.id, WINDOW.from, WINDOW.to);
+      expect(nonsenseId).not.toBeNull();
+      expect(nonsenseId?.period).toBeNull();
+      expect(nonsenseId?.occurrences.length).toBeGreaterThan(0);
+
+      await db.query(
+        `update events set period_id = 'communion-week', period_cycle = 'not-a-month'
+          where id = $1`,
+        [created.id],
+      );
+      const nonsenseCycle = await events.getParentDetail(created.id, WINDOW.from, WINDOW.to);
+      expect(nonsenseCycle).not.toBeNull();
+      expect(nonsenseCycle?.period).toBeNull();
+      expect(nonsenseCycle?.occurrences.length).toBeGreaterThan(0);
+    });
+
     it('carries a null period for an event not created from one', async () => {
       const events = new EventRepository(db);
       const created = await events.createParent(
