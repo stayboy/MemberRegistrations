@@ -125,7 +125,17 @@ const useStyles = makeStyles({
   days: {
     display: 'flex',
     gap: tokens.spacingHorizontalXS,
-    flexWrap: 'wrap',
+    // One row of seven codes, never two: the period column is ~350px wide and
+    // the toggles are compact enough to fit it (the owner's drawing,
+    // `24-event-create-period-four-days`).
+    flexWrap: 'nowrap',
+  },
+  /** A day toggle compact enough that seven fit the period column on one row. */
+  dayToggle: {
+    minWidth: 0,
+    margin: 0,
+    paddingLeft: tokens.spacingHorizontalXS,
+    paddingRight: tokens.spacingHorizontalXS,
   },
   interval: {
     display: 'flex',
@@ -521,6 +531,7 @@ function PeriodControls({
             <ToggleButton
               key={day}
               size="small"
+              className={styles.dayToggle}
               aria-label={PERIOD_DAY_LABELS[day]}
               title={PERIOD_DAY_LABELS[day]}
               checked={value.periodDays.includes(day)}

@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "2912e627f42fce20cc44ac97cbdc873ca0eefae5d04c162d2c473bd45846bf83",
+      "sha256": "33d6019ca27b9e4c05730598cc5c723f708533d13a4d83f6cd9bc0f5d2f96742",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: round event-form-days-toggle re-cut three events drawings to the owner's period row - 10 (v14 d2fe5e9d, cycle month in the row's second column), 21 (v10 b2d21526, seven toggle buttons in place of the multiselect, Tuesday and Thursday pressed) and a new four-day state 24 (v3 76a675d3) - and recorded all three as owner-signed on 2026-11-30 with signed.sha256 equal to mock.sha256. why: the owner re-drew the order after seeing the cuts (frequency directly beneath the named period with inline radios, the arm field in the row's second column), and their day-selection instruction replaced the multiselect so four or more days stay visible. rejected: keeping the frequency beside the period (the earlier answer, superseded by the owner); leaving 10 as byte-identical (its row had to move once the order changed); auto-signing any of the three (the round is attended).",
+      "reason": "changes: the capture lane pairs the three signed period states with their captures - 10 with ui/e2e/baseline/events-new-period.png, 21 with events-new-period-monthly.png (re-shot on a resolved summary instead of the empty one) and 24 with the new events-new-period-four-days.png - and 10 loses the previousBaseline that would have equalled its baseline. why: the round's acceptance criterion 6 requires the states to name the capture they pair with, and the stub now resolves a monthly period so the monthly and four-day captures are not shot on an empty preview. rejected: leaving the empty-preview captures paired (they showed a state the form no longer reaches); keeping 10's previousBaseline (self-contradictory once the baseline moved); a bare filename for the three (the newer entries carry the ui/e2e/baseline/ prefix).",
       "verdict": "accepted",
-      "attestation": "The seat read the whole file and verified every changed state: each signed block's sha256 equals its mock.sha256 and names the owner and the date, the notes claim only what the three drawings show, no auto-signed block survives on them, and the EVP-PREVIEW / EVP-NO-INLINE-TABLE entries on 10 and 21 still hold because the re-cut changed the day control and the frequency row, not the schedule-area summary. One P2 - 24's note still ended \"At target: the owner signs it\" - was fixed and confirmed at the second pass.",
-      "at": "2026-11-30T19:55:07.810Z"
+      "attestation": "The seat confirmed each baseline file exists and pairs with its own arm, that the three filenames are distinct, that no target state pairs, and that only the three baseline fields moved against the previously accepted text; one P1 (10's previousBaseline equalling its baseline) and one nit (bare filenames) were fixed and confirmed. The three baseline images are re-shot once more after the seat accepted the text, because the build wrapped the seven day toggles onto a second line while the drawing draws one row; the filenames and the catalogue text are unchanged.",
+      "at": "2026-11-30T20:04:28.481Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

@@ -2552,6 +2552,39 @@ function communionWeekDates(cycleMonth: string): readonly string[] {
   );
 }
 
+const PERIOD_DAY_BY_INDEX = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
+
+/**
+ * `communion-week` monthly with a set of days, resolved as the API resolves it: one date per
+ * chosen day per cycle, in date order, over the same 90-day window a rule uses. A cycle is the
+ * Communion Week of a month - the seven days ending on that month's first Sunday - and the cycle
+ * month is the month of that Sunday, so the anchor\'s own week is the first cycle.
+ */
+function monthlyCommunionWeekDates(
+  effectiveFrom: string,
+  days: readonly string[],
+): readonly string[] {
+  const start = new Date(`${effectiveFrom}T00:00:00.000Z`);
+  if (Number.isNaN(start.getTime())) return [];
+  const windowEnd = new Date(start.getTime() + 89 * ONE_DAY_MS);
+  const anchorSunday = new Date(start.getTime() + ((7 - start.getUTCDay()) % 7) * ONE_DAY_MS);
+  const chosen = new Set(days);
+  const out: string[] = [];
+  for (let month = 0; month < 4; month += 1) {
+    const cycle = new Date(
+      Date.UTC(anchorSunday.getUTCFullYear(), anchorSunday.getUTCMonth() + month, 1),
+    );
+    const cycleMonth = `${cycle.getUTCFullYear()}-${String(cycle.getUTCMonth() + 1).padStart(2, '0')}`;
+    for (const date of communionWeekDates(cycleMonth)) {
+      const day = new Date(`${date}T00:00:00.000Z`);
+      if (day < start || day > windowEnd) continue;
+      if (chosen.size > 0 && !chosen.has(PERIOD_DAY_BY_INDEX[day.getUTCDay()] ?? '')) continue;
+      out.push(date);
+    }
+  }
+  return out.sort();
+}
+
 /**
  * Routes are matched by method + path, most specific first. The query string is
  * available to handlers but never part of the key: one fixture serves every
@@ -2979,28 +3012,40 @@ function buildRoutes(
         const body = asRecord(call.body);
         const period = asRecord(body.period);
         const cycleMonth = optionalText(period.cycleMonth);
-        if (text(period.id) === 'communion-week' && cycleMonth !== null) {
-          const dates = communionWeekDates(cycleMonth);
-          if (dates.length > 0) {
-            const requested = Array.isArray(body.audienceIds)
-              ? body.audienceIds.map((id) => text(id)).filter((id) => id.length > 0)
-              : [];
-            const ids = requested.length > 0 ? requested : [AUDIENCE_CHOIR.id];
-            const audienceCounts = ids.map((id) => ({
-              id,
-              count: AUDIENCE_MEMBER_COUNTS[id] ?? 0,
-            }));
-            // `expected` is the intersection across the audience set, never a
-            // sum; the fixture's intersection is the smallest audience's count.
-            const expected = audienceCounts.reduce(
-              (smallest, row) => Math.min(smallest, row.count),
-              Number.POSITIVE_INFINITY,
-            );
-            return reply({
-              occurrences: dates.map((date) => ({ date, expected })),
-              audienceCounts,
-            });
+        const frequency = optionalText(period.frequency);
+        const effectiveFrom = optionalText(period.effectiveFrom);
+        const chosenDays = Array.isArray(period.days)
+          ? period.days.map((day) => text(day)).filter((day) => day.length > 0)
+          : [];
+        // Two period bodies resolve: the one-cycle arm by its cycle month, the monthly arm by
+        // its frequency, anchor and chosen days. Everything else is counts-only, as before.
+        let dates: readonly string[] = [];
+        if (text(period.id) === 'communion-week') {
+          if (cycleMonth !== null) {
+            dates = communionWeekDates(cycleMonth);
+          } else if (frequency === 'monthly' && effectiveFrom !== null) {
+            dates = monthlyCommunionWeekDates(effectiveFrom, chosenDays);
           }
+        }
+        if (dates.length > 0) {
+          const requested = Array.isArray(body.audienceIds)
+            ? body.audienceIds.map((id) => text(id)).filter((id) => id.length > 0)
+            : [];
+          const ids = requested.length > 0 ? requested : [AUDIENCE_CHOIR.id];
+          const audienceCounts = ids.map((id) => ({
+            id,
+            count: AUDIENCE_MEMBER_COUNTS[id] ?? 0,
+          }));
+          // `expected` is the intersection across the audience set, never a
+          // sum; the fixture's intersection is the smallest audience's count.
+          const expected = audienceCounts.reduce(
+            (smallest, row) => Math.min(smallest, row.count),
+            Number.POSITIVE_INFINITY,
+          );
+          return reply({
+            occurrences: dates.map((date) => ({ date, expected })),
+            audienceCounts,
+          });
         }
         return reply({
           occurrences: [],

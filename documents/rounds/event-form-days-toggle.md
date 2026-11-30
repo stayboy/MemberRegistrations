@@ -110,9 +110,11 @@ catalogue and its review. No migration, no wire change, no API change.
 | the rework, its own lanes                       | `npm --prefix ui run typecheck` / `lint` / `test` / `test:dom`            | pass / pass / 573 / 279                                 |
 | the rework on the branch                        | `npm run verify:fast`                                                     | pass 4/4                                                |
 | the protected catalogue after the signature     | `npx vitest run tests/meta`                                               | 213 passed                                              |
+| the capture lane                                | `npm run ui:capture`                                                      | 37 passed (36 + the four-day case)                      |
+| the app suite after the fixture change          | `npm --prefix ui run e2e`                                                 | 93 passed                                               |
 | the claim catalogue                             | `npx vitest run tests/meta/mock-claims.test.ts`                           | 77 passed                                               |
 
-gate-run 2026-11-30T19:57:26.381Z profile=fast steps=4/4 lines=4 bytes=921
+gate-run 2026-11-30T20:09:36.094Z profile=fast steps=4/4 lines=4 bytes=922
 
 ## Review
 
@@ -135,11 +137,11 @@ confirmed; the verdict is `accepted`, and the record is pinned to the text that 
 
 ## Mock sign-off
 
-| State                              | Mock                                                     | Capture                     | sha256     | Signer | Date       | Verdict    |
-| ---------------------------------- | -------------------------------------------------------- | --------------------------- | ---------- | ------ | ---------- | ---------- |
-| `10-event-create-period`           | `mockups/v2-events/10-event-create-period.png`           | none until the capture lane | `d2fe5e9d` | owner  | 2026-11-30 | **signed** |
-| `21-event-create-period-recurring` | `mockups/v2-events/21-event-create-period-recurring.png` | none until the capture lane | `b2d21526` | owner  | 2026-11-30 | **signed** |
-| `24-event-create-period-four-days` | `mockups/v2-events/24-event-create-period-four-days.png` | none until the capture lane | `76a675d3` | owner  | 2026-11-30 | **signed** |
+| State                              | Mock                                                     | Capture                                         | sha256     | Signer | Date       | Verdict    |
+| ---------------------------------- | -------------------------------------------------------- | ----------------------------------------------- | ---------- | ------ | ---------- | ---------- |
+| `10-event-create-period`           | `mockups/v2-events/10-event-create-period.png`           | ui/e2e/baseline/events-new-period.png           | `d2fe5e9d` | owner  | 2026-11-30 | **signed** |
+| `21-event-create-period-recurring` | `mockups/v2-events/21-event-create-period-recurring.png` | ui/e2e/baseline/events-new-period-monthly.png   | `b2d21526` | owner  | 2026-11-30 | **signed** |
+| `24-event-create-period-four-days` | `mockups/v2-events/24-event-create-period-four-days.png` | ui/e2e/baseline/events-new-period-four-days.png | `76a675d3` | owner  | 2026-11-30 | **signed** |
 
 All three are `target`: the round is attended, so a re-cut does not inherit the `auto-signed` value R2 gave `10` and
 `21`, and `24` has never been signed. `10` moved because the re-drawn order puts its cycle month in the period row and
@@ -149,5 +151,14 @@ Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0. Neither re-cut 
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                                                                              | Met | Evidence                                                                                           | Verdict  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | --- | -------------------------------------------------------------------------------------------------- | -------- |
+| 1. The spec requires the toggle group, the second-column arm field, the frequency beneath with inline radios, and the line rule; reviewed and approved | yes | FR-42f and the periods spec; four `0813` passes, the last `consistent`; owner approval 2026-11-30  | ACCEPTED |
+| 2. The row renders as drawn on both create arms; the edit keeps it, names its arm, and its one-cycle repair keeps FR-42h                               | yes | `PeriodControls` and the DOM lane; the captures `events-new-period*`                               | ACCEPTED |
+| 3. One group of seven Fluent toggle buttons, canonical order, full-name labels, empty = whole period, seven stored as seven                            | yes | the DOM lane (seven toggles, pressed states, canonical order, the payload) and the API tests       | ACCEPTED |
+| 4. The line reads one, two and three-plus as specified; the single day unchanged                                                                       | yes | `format/period.test.ts`, 0/1/2/3/7                                                                 | ACCEPTED |
+| 5. Three drawings cut to the row and signed by the owner                                                                                               | yes | `10` v14 `d2fe5e9d`, `21` v10 `b2d21526`, `24` v3 `76a675d3`; each `signed.sha256` equals the file | ACCEPTED |
+| 6. The stub resolves a monthly period and each period capture waits for the settled body                                                               | yes | `monthlyCommunionWeekDates` and the response waits; `ui:capture` 37, `ui:e2e` 93                   | ACCEPTED |
+| 7. The comment and notes name #245; the catalogue review is recorded                                                                                   | yes | `ScheduleBuilder` comments; catalogue pin `33d6019c` in `protected-doc-reviews.json`               | ACCEPTED |
+| 8. `verify`, the capture lane, `ui:e2e` and the meta suite pass; no migration, no wire change                                                          | yes | `verify:fast` 4/4; 37; 93; 213                                                                     | ACCEPTED |
+| 9. The backlog records the edit arm and any residue                                                                                                    | yes | two rows added; the frame row stays open                                                           | ACCEPTED |
