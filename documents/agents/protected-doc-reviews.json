@@ -10,15 +10,14 @@
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "a69f13d4a76f781e8065a795ddf50da101103a86d937abd07f0429b11bdd622c",
+      "sha256": "a65bc3d95435c44dae70f15efbca8bb6295baca959bb9291540b3e548b558b07",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: section 14 gains one bullet - a signature request names the folder that holds the image (mockups/<set>/, absolute in a worktree) as well as the state, its hash and what changed. why: the previous round asked the owner to sign two designs by state name and hash only, while the images live in a git-ignored folder that exists per worktree, and that folder had already had to be reconstructed from another worktree once; a signature is given against a file the owner can open. rejected: putting the directory only in the round doc (ephemeral) or only in the mock-build skill (a second place to drift), and naming a versioned path (the folder is git-ignored, so its path is a working location, not a repository one).",
+      "reason": "changes: §2 gains a bullet making any grill vocabulary an instruction to run the `grill-flash` seat and to present that seat's round, with a wrong seat fact corrected beside the round rather than by rewriting it. why: on 2026-11-30 the parent did run the seat, then replaced its frontier with a rewrite after finding three of its facts false; the owner ruled that all grill vocabulary is an instruction to use the seat, and the docs recorded the trigger and the seat but not the no-substitution rule. rejected: leaving the rule implicit in the 2026-11-24 entry, which says what to call a parent-written frontier but not that the parent must not write one; and forbidding parent corrections altogether, which would force a false fact into the round.",
       "verdict": "accepted",
-      "attestation": "Seat: consistent - the bullet agrees with the other section 14 rules (the folder is git-ignored and never committed), the directory is knowable at request time even when mocks were copied between worktrees, and \"names the directory\" was judged unambiguous about the set folder rather than the repository root. A P2 asked that the durable record carry the location too, which the rounds README note closes in the same change.",
-      "at": "2026-11-25T11:27:09Z",
-      "fallbackReason": "Inside the 12:00-18:00 local window on Monday 2026-11-24 the seat is mimo-v2.6-pro, served by the first configured provider that answers; AGENTS.md section 10a names that window seat, so this is the window choice and not a fallback from an unavailable 0813."
+      "attestation": "The new bullet sits between the 2026-11-24 ruling and the \"Every open question\" bullet, and its no-substitution clause aligns with that ruling rather than contradicting it, while §17's grill-me seat rule is untouched. It is actionable (run the seat, present its round; correct a false fact in a side note, never by rewriting) and it neither authorises the parent to answer nor forbids noticing a false fact, routing a substitution back to the existing \"owner answering directly\" deviation path.",
+      "at": "2026-11-30T09:12:19Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
@@ -166,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "c90f6765914a0879e588349538b0413f9bc5dad734d38526fb365bdae33d4b56",
+      "sha256": "c09d023d3a75350818c79714f67d927f2277cd41413c520a5440af0f241411b9",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the `EVA-ACTIONS` image claim is withdrawn from the events list and its two inventory rows (AC-50, AC-55) become `e2e-only`, naming `ui/e2e/events.spec.ts::the events list offers New event as its single visible verb`. why: the 2026-11-27 re-cut drew an Actions menu on `01-events-list` while AC-50/AC-55 forbid one at a single verb; the claim asserted \"no Actions menu\" against a drawing that denies it, and the build plus its e2e test satisfy the requirement. Withdrawing the entry alone is invalid because the schema fails an AC in the declared slice with no row, and neither `claimed` nor `deferred` is true: no entry asserts it and the behaviour ships. rejected: leaving the claim on a drawing that contradicts it, asserting it against the build only (an image claim cannot show it), and marking the ACs `deferred` when the behaviour and its test exist.",
+      "reason": "changes: `16-event-edit-cycle` moves from `target` to `signed` with the owner signature dated 2026-11-30 on the compacted image; no other state, entry or inventory row moved and the pin is unchanged. why: the owner signed it answering the 2026-11-30 round \"all as recommended\" - the design round that draws the one-cycle repair's Cycle month picker before the code, as the mock-first gate requires. rejected: signing the pre-compaction cut `e636684f`, which is archived as v1 in `history.json`, and holding the signature for the first date's member count, which AC-63a does not require (it requires the summary's numbers to come from the preview, not a particular set of them).",
       "verdict": "accepted",
-      "attestation": "I read the full catalogue and confirmed 18 target and 13 signed states with 01-events-list still target, and that no EVA-ACTIONS reference or orphaned story/state remains. I located the e2e test at ui/e2e/events.spec.ts:171 with the exact title and confirmed it asserts New event visible and no Actions menu, matching AC-50/AC-55. I traced the guard's reverse-coverage and e2e-only test-resolution rules and confirmed the two changed inventory rows resolve cleanly with no uncited AC.",
-      "at": "2026-11-29T15:29:10Z"
+      "attestation": "The entry is internally consistent: coverage `signed`, owner signature dated 2026-11-30, and `signed.sha256` equal to `mock.sha256` and to `history.json`'s v2 entry, with v1 archived. The Dates section of the HTML is the compacted one-row cut the owner saw - Cycle month, the dates it resolves to, Preview dates, and one replacement sentence - and a null baseline with `signed` matches the other events states. The parent recomputed the PNG hash independently: `326882e0787a977319bdeca59fec521578a3817aebd49a59bb10ee0b90761b05`.",
+      "at": "2026-11-30T09:10:11Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

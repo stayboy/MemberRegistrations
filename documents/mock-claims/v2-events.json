@@ -190,6 +190,21 @@
       "baseline": null,
       "coverage": "target"
     },
+    "16-event-edit-cycle": {
+      "mock": {
+        "path": "mockups/v2-events/16-event-edit-cycle.png",
+        "sha256": "326882e0787a977319bdeca59fec521578a3817aebd49a59bb10ee0b90761b05",
+        "source": "mockups/v2-events/16-event-edit-cycle.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "note": "the one-cycle repair: one Cycle month picker and the dates that month resolves to, with no frequency, day or per-date control",
+      "signed": {
+        "by": "owner",
+        "at": "2026-11-30",
+        "sha256": "326882e0787a977319bdeca59fec521578a3817aebd49a59bb10ee0b90761b05"
+      }
+    },
     "17-event-edit-locked": {
       "mock": {
         "path": "mockups/v2-events/17-event-edit-locked.png",
