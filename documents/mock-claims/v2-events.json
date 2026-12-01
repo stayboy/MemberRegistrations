@@ -98,32 +98,6 @@
       },
       "note": "R2: the seven-column read-only offerings panel is gone; the identity card carries `Offerings 2 (Sunday offering - Building fund)` with the names as presentational links. The Actions menu stays."
     },
-    "05-offerings-landing": {
-      "mock": {
-        "path": "mockups/v2-events/05-offerings-landing.png",
-        "sha256": "abe8001e2fd7b54c3ac34c4e8610e1d8961d62232d7e844c92199c7dc494dee0"
-      },
-      "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-25",
-        "sha256": "abe8001e2fd7b54c3ac34c4e8610e1d8961d62232d7e844c92199c7dc494dee0"
-      }
-    },
-    "07-offering-terms": {
-      "mock": {
-        "path": "mockups/v2-events/07-offering-terms.png",
-        "sha256": "9e0880d127eb1e2f52139dfc4c5d7721832e9935f7bc4c74f404043d056473b7"
-      },
-      "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-25",
-        "sha256": "9e0880d127eb1e2f52139dfc4c5d7721832e9935f7bc4c74f404043d056473b7"
-      }
-    },
     "06-record-headcount-dialog": {
       "mock": {
         "path": "mockups/v2-events/06-record-headcount-dialog.png",

@@ -281,7 +281,7 @@ invalid_reminder_date`. `GET /v1/pledges/{id}/reminders` lists them.
 ### V3 phase 4 — church offerings landing (ticket 23)
 
 Ticket 23 builds the landing at `#/events/offerings` behind the existing session connect gate (Q9).
-The mock at local `mockups/v2-events/05-offerings-landing.png` (git-ignored) is the layout reference;
+The mock at local `mockups/mvp-offerings/01-offerings-landing.png` (git-ignored) is the layout reference;
 its divergences are recorded in the ticket 23 grill table below. The landing makes one new totals
 request — `GET /v1/offerings/summary?from&to`, whose endpoint row moves from `proposed` to ticket 23
 (23-Q1, the named §17 pre-authorisation for that wire addition) — and reuses the existing events list

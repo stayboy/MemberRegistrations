@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "1d078d60e55dec06f03e7faed168f6a4820aafb855d043b90d2ccd32fe5c3179",
+      "sha256": "0065b89d6df925f40316ff792480dda59cb5eb70294095e884a0ed918833f005",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: 20-event-preview-dialog re-cut to v2 ea47cfbd as a page capture rather than a 560x584 element crop, left target until the copy round stops the dialog printing the raw rule; and 22's note corrected from 'no rule' to 'no rrule'. why: the dialog's frame is the last crop in the events set and the copy round cannot be judged against a crop. rejected: signing 20 now (its dialog still prints the raw rule); leaving the note's ambiguity.",
+      "reason": "changes: retired 05-offerings-landing and 07-offering-terms - two owner-signed states whose surfaces belong to the offerings programme and which carry no mock.source or history entry, so they cannot be re-cut here. why: the owner ruled the retirement in the R2 closing verdict; the states leave the catalogue so the auto-signed sheet can be true. rejected: keeping two states that no surface owns (the defect the retirement ends).",
       "verdict": "accepted",
-      "attestation": "The seat confirmed 20's block is a target with no signed block and no baseline, its hash matching the re-cut mock, its note claiming only the page capture and recording why it stays target; and that 22's only change is the one word.",
-      "at": "2026-12-01T10:45:22.021Z"
+      "attestation": "The seat grep-confirmed both states are absent from states, entries, stories and inventory with no dangling reference, that nothing else in the file references them, and that the deletion is the owner-ordered act rather than a silent drop of a signed state.",
+      "at": "2026-12-01T15:43:58.539Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
