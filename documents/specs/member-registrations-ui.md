@@ -56,6 +56,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-11-30: FR-42f takes the multi-day period (round `event-period-multi-day`, parked on both gates): `period_days` on the API and `days` on the wire, a Fluent         |
 | multiselect whose empty selection means the whole period, one occurrence per chosen day per cycle, and                                                                  |
 | generation for new cycles only - no stored occurrence is rewritten (multi-day round).                                                                                   |
+| 2026-12-01: FR-42f says the pending rule on the create line and in the preview dialog reads like a stored version (round `period-copy`).                                |
 | 2026-12-01: the list gains an **Occurrences** column and a next date read from the parent summary; the badge keeps the parent lifecycle (round `events-occurrences`).   |
 | 2026-11-30: the events list gains a third mark - a **period** row reads **Period** and the count line names the three kinds (round `period-date-complete`).             |
 | 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels,         |
@@ -837,7 +838,10 @@ Mock: local `mockups/v2-imports/` (git-ignored; 1440×1150), screens `01-members
   control the server would refuse.
   One mapping module MUST produce and parse the API's `rrule` string, and its round trip MUST be tested, so a schedule
   version read from the API renders as the label that authored it. A recurrence outside that vocabulary is rendered
-  read-only from the API's stored string rather than guessed at.
+  read-only from the API's stored string rather than guessed at. The **pending** rule - the one the operator is authoring, on the create form's cycle line and
+  in its Preview dialog's context line - MUST read in the same words as a stored version inside that vocabulary, with the
+  raw rule shown only when it falls outside it (owner, 2026-12-01). This is a copy rule, not a new control: the dialog's
+  line keeps meaning the authored rule and its start date.
 - FR-42g: Write failures MUST be surfaced where the operator acted, never as a silent no-op: a `409` carrying a
   parent-state or recurrence code MUST appear as a banner on the acting surface, an audience code MUST appear
   against the dialog, a create `409` MUST appear as a **banner** on the form - the create carries no Event number

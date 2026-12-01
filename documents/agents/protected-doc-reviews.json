@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "0065b89d6df925f40316ff792480dda59cb5eb70294095e884a0ed918833f005",
+      "sha256": "bbb03abf9472d3336740fe6093b4b9e8ef6f5913d7967f4efc28c2d65c89bd58",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: retired 05-offerings-landing and 07-offering-terms - two owner-signed states whose surfaces belong to the offerings programme and which carry no mock.source or history entry, so they cannot be re-cut here. why: the owner ruled the retirement in the R2 closing verdict; the states leave the catalogue so the auto-signed sheet can be true. rejected: keeping two states that no surface owns (the defect the retirement ends).",
+      "reason": "changes: seven states re-cut in the copy round - the four create arms, both edit rails and the preview dialog - each pinning its new image; the six that were auto-signed now read target with no signature block and no baseline, and 20 - already target - keeps its coverage with a note that no longer claims the build prints the raw rule. why: one schedule vocabulary (FR-42f, reviewed consistent); the drawings printed a third wording and the edit rails printed a date the cycle line does not carry. rejected: auto-signing the re-cut (an attended round may not) and leaving the stale hashes in place.",
       "verdict": "accepted",
-      "attestation": "The seat grep-confirmed both states are absent from states, entries, stories and inventory with no dangling reference, that nothing else in the file references them, and that the deletion is the owner-ordered act rather than a silent drop of a signed state.",
-      "at": "2026-12-01T15:43:58.539Z"
+      "attestation": "The seat confirmed the seven entries are consistent as targets, that the two edit notes do not claim a printed date, that 20's note drops the raw-rule claim, and that nothing else in the file moved.",
+      "at": "2026-12-01"
     },
     {
       "path": "documents/mock-claims/headcount.json",

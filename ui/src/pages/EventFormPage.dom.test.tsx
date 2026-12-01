@@ -766,6 +766,25 @@ describe('EventFormPage create - the schedule builder (FR-42f, AC-63)', () => {
     });
   });
 
+  it('reads the pending rule in words on the cycle line and in the dialog (FR-42f)', async () => {
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.click(screen.getByRole('switch', { name: 'Repeats' }));
+    await setStartDate('2027-03-04'); // a Thursday
+    await user.click(screen.getByRole('button', { name: 'Monday' }));
+
+    // The cycle line names the authored rule, not its RRULE string.
+    expect(await screen.findByText(/^Weekly on Monday and Thursday from .+\.$/)).toBeVisible();
+    expect(screen.queryByText(/FREQ=WEEKLY/)).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Preview dates' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Preview dates' });
+    expect(within(dialog).getByText(/^Weekly on Monday and Thursday · from/)).toBeVisible();
+    expect(within(dialog).queryByText(/FREQ=WEEKLY/)).toBeNull();
+  });
+
   it('authors monthly on the day', async () => {
     const user = userEvent.setup();
     renderCreate();

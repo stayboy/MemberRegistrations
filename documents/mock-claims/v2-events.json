@@ -69,18 +69,12 @@
     "10-event-create": {
       "mock": {
         "path": "mockups/v2-events/10-event-create.png",
-        "sha256": "21e330455199080c2e551a459c5cc7117c9d50ec13d93ae94ad271e592d70531",
+        "sha256": "566cf9a799ddaeb1314822c8f1d2930769b5dff3cf7373674a835bfbe928a878",
         "source": "mockups/v2-events/10-event-create.html"
       },
-      "baseline": "ui/e2e/baseline/events-new.png",
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "21e330455199080c2e551a459c5cc7117c9d50ec13d93ae94ad271e592d70531",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the build field order (Named period, Repeats, Ends on), the required markers and the residues; the subject - the weekly rule, nine dates and two audiences - is unchanged."
+      "baseline": null,
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the create rail now prints the built sentence - \"Weekly on Monday, Thursday and Friday from 30 Nov 2026.\" - instead of a hand-drawn \"Repeats every week on ...\", and the bold segment went with it, because the build renders one brand-coloured line at normal weight. Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "02-event-detail": {
       "mock": {
@@ -166,34 +160,22 @@
     "10-event-create-daily": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-daily.png",
-        "sha256": "34dc6788da3cfbbf7f20ba8a5e37e98c3cb53288e7fb8b4070767652ab88dbe2",
+        "sha256": "b57589375dee32d62e662fc2d481339a542558126abd3c811eac648867f2c754",
         "source": "mockups/v2-events/10-event-create-daily.html"
       },
-      "baseline": "ui/e2e/baseline/events-new-daily.png",
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "34dc6788da3cfbbf7f20ba8a5e37e98c3cb53288e7fb8b4070767652ab88dbe2",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the same field order, markers and residues as 10-event-create, so the family reads as one screen; the daily arm and its 1-7 interval are unchanged."
+      "baseline": null,
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the create rail reads \"Every 3 days from 30 Nov 2026.\", the label scheduleLabel produces, in place of \"Repeats every 3 days, from ...\". Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "10-event-create-monthly": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-monthly.png",
-        "sha256": "aa92216599cbe97dcb84ced809a6cc88e91ba2bed43643c2eed895f2b43cc91c",
+        "sha256": "1649d1a9fd150dcf98ca34bbae19ad87c96617aa3d77a68e15b5ba27fb58e60b",
         "source": "mockups/v2-events/10-event-create-monthly.html"
       },
-      "baseline": "ui/e2e/baseline/events-new-monthly.png",
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "aa92216599cbe97dcb84ced809a6cc88e91ba2bed43643c2eed895f2b43cc91c",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the same field order, markers and residues; the positional monthly arm is unchanged."
+      "baseline": null,
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the create rail reads \"Monthly on the last Saturday of the month from 28 Nov 2026.\" in place of \"Repeats every month on the last Saturday, from ...\". Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "10-event-create-period": {
       "mock": {
@@ -213,34 +195,22 @@
     "10-event-create-no-match": {
       "mock": {
         "path": "mockups/v2-events/10-event-create-no-match.png",
-        "sha256": "e1a85a5de9e9655870ae05383034d80e932b8649f2e05e824f0db19d8f9de0a4",
+        "sha256": "e816fc8a29cfbc6f239f6c504395cd80979c7911411e8ec4523e675ca3dc0363",
         "source": "mockups/v2-events/10-event-create-no-match.html"
       },
-      "baseline": "ui/e2e/baseline/events-new-no-match.png",
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "e1a85a5de9e9655870ae05383034d80e932b8649f2e05e824f0db19d8f9de0a4",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the same field order, markers and residues; the empty-intersection warning and its zero count are kept inside the resolved-dates block."
+      "baseline": null,
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the create rail reads \"Weekly on Thursday from 26 Nov 2026.\" in place of \"Repeats every week on Thursday, from ...\". Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "16-event-edit": {
       "mock": {
         "path": "mockups/v2-events/16-event-edit.png",
-        "sha256": "da5d500986e4dc00c792cd4776536aa3ece4e811910956e4fce696019a140bbd",
+        "sha256": "9e4610988acbfb5f15a33eba8536de7f0a7b5494268ef78bd0b3c8791d465771",
         "source": "mockups/v2-events/16-event-edit.html"
       },
-      "baseline": "ui/e2e/baseline/event-edit.png",
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "da5d500986e4dc00c792cd4776536aa3ece4e811910956e4fce696019a140bbd",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the eight residue redraws - required markers on Name and Audience, the audience combobox with its chips beneath it, the hint split around the chips, `is minted`, the hairline with the linked period above it, the grey-fill Preview dates, the 325 px month field and the 28 px title - plus the rail second line replaced by the stored-first-date provenance sentence."
+      "baseline": null,
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the rail prints the stored rule the build draws - \"Weekly on Monday, Thursday and Friday.\" with the start date as the rail fact, not the drawing's invented \"from Mon 30 Nov 2026\". Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "16-event-edit-cycle": {
       "mock": {
@@ -260,18 +230,12 @@
     "17-event-edit-locked": {
       "mock": {
         "path": "mockups/v2-events/17-event-edit-locked.png",
-        "sha256": "910e11f594b63ed05b29d28137a0a2cf3eaf0bbce05f90883eba1bd5b8060ffe",
+        "sha256": "c96cc9b21c60728c4425e822f16d939f8cbcf6970e0cc1609a6ed95af3208d52",
         "source": "mockups/v2-events/17-event-edit-locked.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
-      "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "910e11f594b63ed05b29d28137a0a2cf3eaf0bbce05f90883eba1bd5b8060ffe",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
-      },
-      "note": "R2: the same nine changes; the Dates block keeps the fixed-type sentence as its subtitle and drops the Not saved badge, the cause is the banner sentence naming the offering at Thu 3 Dec 2026, the builder is inert and Preview dates stays available."
+      "coverage": "target",
+      "note": "cut 2026-12-01 in round period-copy: the rail prints the stored rule the build draws - \"Weekly on Monday, Thursday and Friday.\" with the start date as the rail fact, not the drawing's invented \"from Mon 30 Nov 2026\". Rests at target because an attended round cannot auto-sign; the owner signs it at the events sitting. Owed and not fixed here: the Dates hint still says \"from this version\" where the build says \"from this rule, or resolves the period's dates\", and the weekly hint still prefixes the label."
     },
     "18-event-create-standalone": {
       "mock": {
@@ -308,12 +272,12 @@
     "20-event-preview-dialog": {
       "mock": {
         "path": "mockups/v2-events/20-event-preview-dialog.png",
-        "sha256": "ea47cfbde4ba8f1dac2604246174855d5101b73d1c19f9fd80e7f42cf1cb6958",
+        "sha256": "9e7ec65808276bc707bdf70452baddf75f715d92eb66fdccb28fdebf68dd3acf",
         "source": "mockups/v2-events/20-event-preview-dialog.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "v2 cut 2026-12-01 for R2: the dialog is captured as the page it is - full shell, the dialog open - instead of a 560x584 crop of the element, so its frame is the set's 1440x900 and the 1:1 comparison can be read. Left target: the build still prints the raw rule in the dialog's context line, which the copy round fixes; the owner signs after that."
+      "note": "v3 cut 2026-12-01 in round period-copy: the dialog's context line now reads the sentence describeSchedule returns - \"Weekly on Monday, Thursday and Friday · from 30 Nov 2026\" - in place of \"Choir and youth rehearsal · every week on ... · Mon 30 Nov - Fri 18 Dec 2026\", and the create rail behind it carries the same words. Rests at target for the owner's signature at the events sitting."
     },
     "21-event-create-period-recurring": {
       "mock": {

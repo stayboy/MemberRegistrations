@@ -173,7 +173,7 @@ export function EventAttendanceDialog({
                       <Text className={styles.metricValue}>{report.present}</Text>
                     </div>
                     <div className={styles.metric}>
-                      <Text className={styles.metricLabel}>Expected</Text>
+                      <Text className={styles.metricLabel}>Roster</Text>
                       <Text className={styles.metricValue}>{report.expected}</Text>
                     </div>
                     <div className={styles.metric}>

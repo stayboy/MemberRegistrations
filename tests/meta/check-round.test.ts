@@ -46,6 +46,8 @@ interface DocOptions {
   review?: string[] | null;
   /** The `## Mock sign-off` body; omitted leaves the section out entirely (R6). */
   mockSignOff?: string[];
+  /** The `## Mock parity` body; omitted leaves the section out entirely. */
+  mockParity?: string | null;
 }
 
 /** A complete round doc: header rows, the gate-run signature and a `## Deviations` section. */
@@ -57,6 +59,7 @@ function roundDoc(options: DocOptions = {}): string {
     omitRows = [],
     review = ['Seat: consistent'],
     mockSignOff = [],
+    mockParity = null,
   } = options;
   const rows: Array<[string, string]> = [
     ['Status', 'OPEN'],
@@ -88,6 +91,7 @@ function roundDoc(options: DocOptions = {}): string {
     'Met.',
     '',
     ...(mockSignOff.length === 0 ? [] : ['## Mock sign-off', '', ...mockSignOff, '']),
+    ...(mockParity === null ? [] : ['## Mock parity', '', mockParity, '']),
     '## Deviations',
     '',
     ...(deviations.length === 0 ? ['- none'] : deviations),
@@ -562,6 +566,35 @@ describe('check-round: the mock sign-off (R6)', () => {
 
   it('does not apply to a change that only touches src/', () => {
     expect(checkSurface(roundDoc(), undefined, ['src/app.ts'])).toEqual([]);
+  });
+
+  it('skips a Tier 1 copy-only round that declares the policy exemption', () => {
+    const doc = roundDoc({
+      mockSignOff: [
+        'n/a - Tier 1 copy-only round: the policy exempts it from mock parity, and the drawings that',
+        'show the changed copy were re-cut to it and rest at `target` for the owner.',
+      ],
+      mockParity:
+        'exempt - Tier 1 copy-only (documents/agents/orchestrator-policy.md, Mock parity)',
+    });
+    expect(checkSurface(doc)).toEqual([]);
+  });
+
+  it('still applies at Tier 2, where the policy grants no exemption', () => {
+    const doc = roundDoc({
+      tier: '2',
+      review: ['Seat: consistent'],
+      mockSignOff: ['n/a - declared exempt'],
+      mockParity: 'exempt - Tier 1 copy-only',
+    });
+    const failures = checkSurface(doc);
+    expect(failures.some((line) => line.includes('R6'))).toBe(true);
+  });
+
+  it('still applies to a Tier 1 round that does not declare the exemption', () => {
+    const failures = checkSurface(roundDoc({ mockSignOff: ['n/a - declared exempt'] }));
+    expect(failures.length).toBeGreaterThan(0);
+    expect(failures.every((line) => line.includes('R6'))).toBe(true);
   });
 
   it('does not apply in --files mode, where there is no diff', () => {

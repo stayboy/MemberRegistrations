@@ -1397,7 +1397,9 @@ function buildCycleLine({
   }
 
   if (!scheduleRrule) return 'Choose the schedule.';
-  return `${scheduleRrule} from ${formatDate(values.effectiveFrom)}.`;
+  // FR-42f: the pending rule reads in the same words a stored version does; the
+  // raw string shows only when it sits outside the label's vocabulary.
+  return `${scheduleLabel(scheduleRrule)} from ${formatDate(values.effectiveFrom)}.`;
 }
 
 /** The rail's start date: an input where it is the rule's anchor, else a fact. */
@@ -1478,5 +1480,5 @@ function describeSchedule({
     return periodProvenanceLine(period, span, selectedPeriod?.dates ?? null);
   }
 
-  return `${scheduleRrule ?? 'Incomplete rule'} · from ${formatDate(values.effectiveFrom)}`;
+  return `${scheduleRrule ? scheduleLabel(scheduleRrule) : 'Incomplete rule'} · from ${formatDate(values.effectiveFrom)}`;
 }

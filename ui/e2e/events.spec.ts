@@ -82,7 +82,7 @@ test('the event detail opens the occurrence attendance dialog with the API rows'
   // Counts are the API's fields verbatim: 3 present, 42 expected, 2 imported.
   await expect(dialog.getByText('Present', { exact: true })).toBeVisible();
   await expect(dialog.getByText('3', { exact: true })).toBeVisible();
-  await expect(dialog.getByText('Expected', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Roster', { exact: true })).toBeVisible();
   await expect(dialog.getByText('42', { exact: true })).toBeVisible();
   await expect(dialog.getByText('Imported rows', { exact: true })).toBeVisible();
   await expect(dialog.getByText('2', { exact: true })).toBeVisible();
