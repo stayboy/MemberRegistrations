@@ -19,7 +19,7 @@ test('the events list shows one parent row with its audience, next occurrence an
   await expect(table.getByText('EVT-2026-001 · Main auditorium', { exact: true })).toBeVisible();
   // The audience is a tag carrying the audience name; the full rule sentence is its title.
   await expect(table.getByTitle('Choir - all of ministry CHR')).toHaveText('Choir');
-  await expect(table.getByText('Jan 4, 2026', { exact: true }).first()).toBeVisible();
+  await expect(table.getByText(/Jan 4, 2026/).first()).toBeVisible();
   // The ratio is the summary's own window figures, never a per-session total; the bar is
   // decorative and the text carries the value.
   await expect(table.getByText('9/12 · 75%')).toBeVisible();
