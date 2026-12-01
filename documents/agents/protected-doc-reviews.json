@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "90a35cfd91a432458eed1e72e537d4e0eef6843ec3ed5dc21d9279b06cd71faf",
+      "sha256": "0c85fba8254179a4df7365345b24ac757bbb21651a60b55f903f93b2e975da4e",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the events sitting - fourteen states the owner signed on 2026-12-01 gain a coverage of signed and a signed block pinned to their own mock.sha256: the nine the copy and dialog rounds re-cut, and the five the R2 refresh had auto-signed, which AGENTS.md section 17 puts before the reviewer for the closing look. why: the owner answered the sitting request with 'sign the events set', after a request that named the folder and each state with its hash and what had changed. rejected: auto-signing the re-cuts in the round that made them (an attended round may not), and leaving the five auto-signed states to stand as the deviation the section 17 closing review exists to remove.",
+      "reason": "changes: the notifications mock round moves the ten signed notification states to target and adds six - 27 renamed to 27-notifications-deliveries, 28-36 re-cut, 32 re-cut because the capture moved it, 38-43 new (templates landing, email and WhatsApp editors, slot-pattern editor, scope dialog, mutes and blocks), 37 retired; four notification surfaces and the AC claims are added, and the 28/38 drawings are corrected against AC-78's write case and AC-58's revision count. why: the owner's 2026-12-01 grill accepted drawing the set from the approved spec before R1's contract (parallel-ui-api.md's spec -> wire design -> contract order), and a signature cannot rest on bytes the spec has left or on states with no surface or AC binding. rejected: leaving the states signed; hand-written claims instead of spec-bound ones; deferring the claims to R4.",
       "verdict": "accepted",
-      "attestation": "The seat checked all 31 signed blocks against their own mock.sha256, confirmed the nine re-cut notes now read 'Signed by the owner 2026-12-01 at the events sitting' with no residual target language, and that the five auto-signed design notes were not rewritten.",
-      "at": "2026-12-01"
+      "attestation": "Read the full v2-events.json (1,679 lines), the notifications spec Acceptance Criteria slice (lines 1562-1718) and mockups/notifications/history.json (541 lines). All 16 notification state hashes equal their latest history version; the four surfaces acsMatch select exactly AC-49/53/54/57/58/59/66/71/74/78 and no others; the 17 spec-required quotes are verbatim under their AC headings; event states 01-24, their surfaces, stories and entries are unchanged; 37 is absent and 27 is renamed. Caveats: the seat could not verify the 69,899-byte / 0c85fba8 hash of the exact reviewed text, could not run vitest (77 passed) or shell-check (16/16), and could not confirm on-disk capture existence or HEAD byte-identity - shell access was denied after its first call. Findings rest on the two read files only.",
+      "at": "2026-12-01T23:42:57.821Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

@@ -6,8 +6,8 @@
 | Tier                   | 1 - Plan                                                                                                                                                       |
 | Mode                   | `attended`                                                                                                                                                     |
 | Base                   | `4a4eba4`                                                                                                                                                      |
-| Review rounds          | 0                                                                                                                                                              |
-| Gate runs in parent    | 1                                                                                                                                                              |
+| Review rounds          | 1                                                                                                                                                              |
+| Gate runs in parent    | 2                                                                                                                                                              |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md`                                                                                                  |
 | Workers                | `single`                                                                                                                                                       |
 | Implementer            | `parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (round doc, spec/plan corrections); worker ollama-cloud/deepseek-v4.1-flash:1017 (drawings, catalogue)` |
@@ -87,7 +87,7 @@ straight in the same change.
 
 **Acceptance criteria.**
 
-1. Fifteen states exist as an HTML/PNG pair and a catalogue entry at `target`: nine re-cut, six new.
+1. Sixteen states exist as an HTML/PNG pair and a catalogue entry at `target`: nine re-cut, six new, and `32` re-signed because the capture moved it.
 2. `27-notifications-deliveries` is the renamed Deliveries page; `38` is the Templates landing; `37` is retired.
 3. Four surfaces with narrow `acsMatch` patterns; every notification state is bound to an AC or recorded
    `deferred` with the backlog row that owns it.
@@ -104,14 +104,15 @@ straight in the same change.
 
 ## Verification
 
-| Gate   | Command                                                                        | Result                         |
-| ------ | ------------------------------------------------------------------------------ | ------------------------------ |
-| fast   | `npm run verify:fast`                                                          | pass at base (re-run at close) |
-| shell  | `node scripts/mock/shell-check.mjs`                                            | pending                        |
-| claims | `npx vitest run tests/meta/mock-claims.test.ts`                                | pending                        |
-| round  | `node scripts/check-round.mjs --files documents/rounds/notifications-mocks.md` | pending                        |
+| Gate      | Command                                                                        | Result                                   |
+| --------- | ------------------------------------------------------------------------------ | ---------------------------------------- |
+| fast      | `npm run verify:fast`                                                          | pass 4/4 (one §8 re-run; see Deviations) |
+| shell     | `node scripts/mock/shell-check.mjs notifications`                              | pass 16/16                               |
+| claims    | `npx vitest run tests/meta/mock-claims.test.ts`                                | pass 77/77                               |
+| round     | `node scripts/check-round.mjs --files documents/rounds/notifications-mocks.md` | ok                                       |
+| protected | `npx vitest run tests/meta/protected-doc-review.test.ts`                       | pass 7/7                                 |
 
-gate-run 2026-12-01T23:15:47.668Z profile=fast steps=4/4 lines=4 bytes=703
+gate-run 2026-12-01T23:48:43.502Z profile=fast steps=4/4 lines=4 bytes=702
 
 ## Git writes
 
@@ -126,24 +127,24 @@ gate-run 2026-12-01T23:15:47.668Z profile=fast steps=4/4 lines=4 bytes=703
 
 ## Mock sign-off
 
-| Surface                 | Mock                                                          | Capture | sha256 | Signer | Date | Verdict |
-| ----------------------- | ------------------------------------------------------------- | ------- | ------ | ------ | ---- | ------- |
-| Templates landing       | `mockups/notifications/38-notification-templates.png`         | -       | -      | -      | -    | target  |
-| Template editor (email) | `mockups/notifications/39-template-editor-email.png`          | -       | -      | -      | -    | target  |
-| Template editor (WA)    | `mockups/notifications/40-template-editor-whatsapp.png`       | -       | -      | -      | -    | target  |
-| Slot-pattern editor     | `mockups/notifications/41-slot-pattern-editor.png`            | -       | -      | -      | -    | target  |
-| Scope dialog            | `mockups/notifications/42-scope-dialog.png`                   | -       | -      | -      | -    | target  |
-| Mutes & blocks          | `mockups/notifications/43-mutes-blocks.png`                   | -       | -      | -      | -    | target  |
-| Deliveries              | `mockups/notifications/27-notifications-deliveries.png`       | -       | -      | -      | -    | target  |
-| Plan form               | `mockups/notifications/28-notification-plan-form.png`         | -       | -      | -      | -    | target  |
-| Preview                 | `mockups/notifications/29-notification-preview.png`           | -       | -      | -      | -    | target  |
-| Publish dialog          | `mockups/notifications/30-notification-publish-dialog.png`    | -       | -      | -      | -    | target  |
-| Change notice           | `mockups/notifications/31-notification-change-notice.png`     | -       | -      | -      | -    | target  |
-| Event detail card       | `mockups/notifications/32-event-detail-notification-card.png` | -       | -      | -      | -    | target  |
-| Unmute dialog           | `mockups/notifications/33-notifications-unmute.png`           | -       | -      | -      | -    | target  |
-| Member inbox            | `mockups/notifications/34-notifications-member-inbox.png`     | -       | -      | -      | -    | target  |
-| Replay                  | `mockups/notifications/35-notifications-replay.png`           | -       | -      | -      | -    | target  |
-| Retry all               | `mockups/notifications/36-notifications-retry-all.png`        | -       | -      | -      | -    | target  |
+| Surface                    | Mock                                                          | Capture | sha256                                                           | Signer | Date | Verdict |
+| -------------------------- | ------------------------------------------------------------- | ------- | ---------------------------------------------------------------- | ------ | ---- | ------- |
+| Templates landing          | `mockups/notifications/38-notification-templates.png`         | -       | 1b7168f57130baf05633bf1f289a00c5b9f6b514ee38c3bbe45e0e91a5fbc545 | -      | -    | target  |
+| Template editor (email)    | `mockups/notifications/39-template-editor-email.png`          | -       | 6d9499eb1f64d845e25bf0dc05c2e94ea067f5aabb01c1c781dc614b2fa29850 | -      | -    | target  |
+| Template editor (WhatsApp) | `mockups/notifications/40-template-editor-whatsapp.png`       | -       | 6b2f7b46640ff9fdc8a8918acaeaae06eea6a60a38f4c3bc19c23bdb469acac4 | -      | -    | target  |
+| Slot-pattern editor        | `mockups/notifications/41-slot-pattern-editor.png`            | -       | e5039f641a2e9b1e877fb2a577a686c84bae693cd0f8dd01a9b45930519f5436 | -      | -    | target  |
+| Scope dialog               | `mockups/notifications/42-scope-dialog.png`                   | -       | 8063a5934c022be55ef244e9c705317573b5b003ceebebc8c09ea39941ac57e7 | -      | -    | target  |
+| Mutes & blocks             | `mockups/notifications/43-mutes-blocks.png`                   | -       | ca6d3f127372d11aaf3acf5b2823f42efda0460bc95ceebe530193a8a2e9e550 | -      | -    | target  |
+| Deliveries                 | `mockups/notifications/27-notifications-deliveries.png`       | -       | 26a91e9d54fb790deb45b2f1e643a2f22d87aaee0a07a76f5d95a54f8ab2ac2e | -      | -    | target  |
+| Plan form                  | `mockups/notifications/28-notification-plan-form.png`         | -       | 6b3a6afcf876387f08748e873e2ca553ce43519f784aa1bd9a2529cbcbcbb1af | -      | -    | target  |
+| Preview                    | `mockups/notifications/29-notification-preview.png`           | -       | 95a9eb607554f55ce7846bfc27def5b227ae35821e340dacd2c1ecae4bfe96aa | -      | -    | target  |
+| Publish dialog             | `mockups/notifications/30-notification-publish-dialog.png`    | -       | b6e18f11701f50e548bb5f01d3169b1f25dc8c997b14cb127fb9b0739b922887 | -      | -    | target  |
+| Change notice              | `mockups/notifications/31-notification-change-notice.png`     | -       | 09adbabc69439133bc3bed52b436d3125b0dedbbd6af961167cbf81ea4c197b0 | -      | -    | target  |
+| Event detail card          | `mockups/notifications/32-event-detail-notification-card.png` | -       | 0eea13dadcb50816e14b883030eaff04c01712ed621905568c5352c66a2d00d7 | -      | -    | target  |
+| Unmute dialog              | `mockups/notifications/33-notifications-unmute.png`           | -       | 86ac481b0cc07222d7c1124cb888178914f26a129815d0448b818fabc5aa8236 | -      | -    | target  |
+| Member inbox               | `mockups/notifications/34-notifications-member-inbox.png`     | -       | b54a1f7bf9ac9d05d55f10440796a92af5c723700ee23f38ca9252a773e644ff | -      | -    | target  |
+| Replay                     | `mockups/notifications/35-notifications-replay.png`           | -       | 0390b7971579899e7f2d73e451ff819ba6b8c87c548526de8240ade2a47fa1d8 | -      | -    | target  |
+| Retry all                  | `mockups/notifications/36-notifications-retry-all.png`        | -       | f52ab05c17681aa0487fafd1471a60562c2668351014062dc9db105e5d7eeba3 | -      | -    | target  |
 
 ## Mock parity
 
@@ -152,18 +153,18 @@ input to that comparison, not its result.
 
 ## Acceptance
 
-| Criterion                             | Met?    | Evidence                                     | Verdict |
-| ------------------------------------- | ------- | -------------------------------------------- | ------- |
-| 1. Fifteen states at `target`         | pending | catalogue and PNG hashes                     | -       |
-| 2. Rename, landing, retire            | pending | `27-notifications-deliveries`, `38`, no `37` | -       |
-| 3. Four surfaces and claims           | pending | `v2-events.json`                             | -       |
-| 4. History corrected                  | pending | `history.json`                               | -       |
-| 5. N-12/AC-71 nav reading             | pending | spec diff and changelog                      | -       |
-| 6. Plan/register/backlog agree        | pending | three files                                  | -       |
-| 7. Gates                              | pending | `## Verification`                            | -       |
-| 8. Signature request names the folder | pending | the request                                  | -       |
-| 9. No behaviour change                | pending | `git diff --stat`                            | -       |
-| 10. 1:1 comparison                    | pending | the comparison                               | -       |
+| Criterion                             | Met?    | Evidence                                           | Verdict  |
+| ------------------------------------- | ------- | -------------------------------------------------- | -------- |
+| 1. Sixteen states at `target`         | met     | 16 captures; catalogue hashes match                | ACCEPTED |
+| 2. Rename, landing, retire            | met     | `27-notifications-deliveries`, `38`, no `37`       | ACCEPTED |
+| 3. Four surfaces and claims           | met     | `v2-events.json`; `mock-claims` 77/77; 0813 ACCEPT | ACCEPTED |
+| 4. History corrected                  | met     | six 2026-11-29 versions `discarded: true`          | ACCEPTED |
+| 5. N-12/AC-71 nav reading             | met     | spec diff and changelog                            | ACCEPTED |
+| 6. Plan/register/backlog agree        | met     | three files                                        | ACCEPTED |
+| 7. Gates                              | met     | 4/4, 16/16, 77/77, 7/7                             | ACCEPTED |
+| 8. Signature request names the folder | pending | the request                                        | -        |
+| 9. No behaviour change                | met     | docs and catalogue only                            | ACCEPTED |
+| 10. 1:1 comparison                    | offered | archived previous beside each new image            | -        |
 
 ## Deviations
 
@@ -179,3 +180,27 @@ input to that comparison, not its result.
   durable record, and the signature request names the absolute folder.
 - **`documents/mock-claims/v2-events.json` is a §10a protected file.** Its edit is reviewed by the `0813`
   seat (outside the window), with the review record in the same commit.
+- **`32` moved on capture.** It was meant to be kept, but the capture re-rendered it with the new shell CSS
+  and a new hash (`0eea13da…`, v3). Its 2026-11-27 signature is therefore void, and it joins the sixteen
+  `target` states rather than staying `signed`.
+- **`28` and `38` were corrected after the catalogue pass.** `28` originally drew the **no-op** re-freeze
+  ("no new plan revision was written"), which is the opposite of AC-78; it now draws the write case
+  (`revision + 1`, identical slots, every instance unchanged, no acknowledgement). `38` was missing AC-58's
+  revision count and named the seeded standard "Sunday standard"; it now carries a **Revision** column and
+  **"Church standard"**.
+- **The re-freeze revisions are coherent with the library states.** `28` moves Email r6 → r7, WhatsApp
+  r2 → r3, SMS r1 → r2 and USSD r3 → r4, which are the current revisions `38`/`39`/`40` display. The first
+  cut moved past them (r7 → r8), which read as a library the other states did not show.
+- **Mock-only states and the ABSENT floor.** `30`, `31`, `32`, `34` and `35` are mock-only: their ACs
+  (AC-45, AC-13, AC-52…) sit outside the four declared notification surfaces, and `32`'s AC-52 is on
+  `/events/:id`, which no surface covers. The set carries **one spec-required ABSENT** (`38`'s no-fifth-nav
+  under AC-74) and **one mock-only ABSENT** (`27`'s no-muted-table, which no AC asserts), against the parity
+  floor of three; a paired probe would need `--allow-short` until R4 extends a slice. This round runs no
+  parity probe; the drawings are its input.
+- **The gate needed one §8 re-run.** `verify:fast` failed on
+  `tests/api/attendance.test.ts > serves a real members workbook` and
+  `tests/db/event-parent-migration.test.ts > 0026 aborts…` at 32.9s and 22.0s; both passed in isolation in
+  4.78s and the suite passed on the re-run (4/4). This is the round's one re-run.
+- **The 1:1 comparison is offered, not claimed.** Each re-cut's archived previous is listed beside its new
+  image in the signature request, and the parent checked the state's copy structurally (the HTML text);
+  no pixel-diff tool is available, so the visual 1:1 is the owner's to make when signing.
