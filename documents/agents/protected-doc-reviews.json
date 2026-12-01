@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "ff79a573109db977f57d6b4f2b6daccc1303d295080db25c155c6810a62d3bc4",
+      "sha256": "1d078d60e55dec06f03e7faed168f6a4820aafb855d043b90d2ccd32fe5c3179",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: two owner signatures - 16-event-edit-cycle becomes signed at v5 226b439a (closing R2's debt) and 22-event-detail-period is re-cut to v6 cbd22414 with the period line's info glyph, then signed. why: the owner's sitting; the glyph closes the seat's one nit on the second look. rejected: leaving 22 auto-signed (not a resting state under section 17); signing the v5 without the glyph.",
+      "reason": "changes: 20-event-preview-dialog re-cut to v2 ea47cfbd as a page capture rather than a 560x584 element crop, left target until the copy round stops the dialog printing the raw rule; and 22's note corrected from 'no rule' to 'no rrule'. why: the dialog's frame is the last crop in the events set and the copy round cannot be judged against a crop. rejected: signing 20 now (its dialog still prints the raw rule); leaving the note's ambiguity.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed both signed blocks equal their mocks and name the owner and 2026-12-01, that 16 correctly carries no baseline while 22 pairs with the unclaimed detail capture, and that nothing else moved against edf34ddc. One nit - the 22 note's 'no rule' should read 'no rrule' - is queued for the records round rather than re-cutting this pin.",
-      "at": "2026-12-01T10:17:04.482Z"
+      "attestation": "The seat confirmed 20's block is a target with no signed block and no baseline, its hash matching the re-cut mock, its note claiming only the page capture and recording why it stays target; and that 22's only change is the one word.",
+      "at": "2026-12-01T10:45:22.021Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
