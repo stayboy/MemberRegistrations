@@ -32,7 +32,7 @@ answers 404. The entry is `VERB /path`, not the path alone, because a path can b
 | `POST /v1/notification-deliveries/retry`                     | R3b - bulk retry, and its `422 batch_too_large` mapping, which Zod cannot express |
 | `GET /v1/notification-summary`                               | R3b                                                                               |
 | `GET /v1/notification-preferences`                           | R3b                                                                               |
-| `POST /v1/notification-digest`                               | **not R3b** - moved out in `event-notifications-landing.md`; the round is unnamed |
+| `POST /v1/notification-digest`                               | R3b - named there on 2026-12-01; the landing round moved it out, R3b took it      |
 | `GET /v1/members/{memberNo}/notifications`                   | R3b                                                                               |
 | `GET /v1/members/{memberNo}/notification-deliveries`         | R3b                                                                               |
 | `GET /v1/members/{memberNo}/notification-settings`           | R3b                                                                               |

@@ -1,8 +1,9 @@
 # Spec — event notifications, publication and member alert preferences
 
 **Status:** **APPROVED.** The owner approved this spec on 2026-11-25, approved the first template amendment again on
-2026-11-30, and approved the seventh-grill amendment on 2026-11-30, so the text below carries all three. Any further
-behavioural change needs re-approval (AGENTS.md §2), and no approval authorises a commit (AGENTS.md §9). The five grill rounds of the first
+2026-11-30, approved the seventh-grill amendment on 2026-11-30, and approved the mock round's sub-nav reading on
+2026-12-01, so the text below carries all four. Any further behavioural change needs re-approval (AGENTS.md §2), and no
+approval authorises a commit (AGENTS.md §9). The five grill rounds of the first
 approval (37 questions), the five template rounds written in on 2026-11-29, and the sixth round of 2026-11-30 are in
 this text; their record is `documents/rounds/event-notifications-templates-amendment.md`. The seventh round retires
 the word "pin" in favour of **assignment**, **frozen revision** and **re-freeze**, adds a body per slot kind on all
@@ -714,9 +715,10 @@ per budget reasons").
 
 ### N-12. The Notifications section, its sub-nav and its pages
 
-- **The sidebar section stays Notifications**, and its **landing page is Notification templates**. The section
-  carries a **header sub-nav**: **Templates · Deliveries · Mutes & blocks · Defaults**. The sub-nav is rendered by
-  the app shell, so every notification route carries it, including the event's plan page.
+- **The sidebar section stays Notifications**, and its **landing page is Notification templates**. The section carries
+  a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes & blocks · Defaults** - each item
+  with an icon and the active one marked. It is rendered by the app shell, so every notification route carries it,
+  including the event's plan page; the **page head carries the page title and the page's own verbs**, not a second nav.
 - **Templates is the landing, and it holds both kinds of definition.** It lists one row per library record - a
   **template** or a **slot pattern** - with its **name**, **scope**, a **kind** chip, its **channel** or slot count,
   "used by N events", last edited, and one **New** menu offering **New template** and **New slot pattern**. A
@@ -1539,8 +1541,10 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   library's own schema MUST each be declared as a hard gate under AGENTS.md §17; publishing approval MUST NOT be
   read as pre-authorising them.
 - **FR-49 (the Notifications section).** The sidebar section MUST stay **Notifications**, its **landing page MUST be
-  Notification templates**, and it MUST carry a header sub-nav - **Templates · Deliveries · Mutes & blocks ·
-  Defaults** - rendered by the app shell, so every notification route carries it. **Templates** MUST list one row
+  Notification templates**, and it MUST carry a **four-item section sub-nav in the sidebar** - **Templates ·
+  Deliveries · Mutes & blocks · Defaults**, icon and active state on each - rendered by the app shell, so every
+  notification route carries it; the page head carries the page title and its own verbs, not a second nav. **Templates**
+  MUST list one row
   per library definition - a template or a slot pattern - with its name, scope, a kind chip, its channel or slot
   count, "used by N events" and last edit, and one **New** menu offering **New template** and **New slot pattern**; a
   pattern row MUST open the pattern editor and its plans-that-use-it list rather than a fifth sub-nav item.
@@ -1697,7 +1701,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-70: **Given** a republish, **When** its instances differ, **Then** the diff shows added, moved, removed and unchanged before it commits, and a revision that moves a future instant refuses without the typed confirmation naming the old and the new instant. (FR-17, FR-60, N-3)
 
-### AC-71: **Given** any notification route, **When** it renders, **Then** the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav; the landing is **Notification templates**; **Defaults** opens the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page, which links back to its event. (FR-31, FR-49)
+### AC-71: **Given** any notification route, **When** it renders, **Then** the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar** and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; **Defaults** opens the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page, which links back to its event. (FR-31, FR-49)
 
 ### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the `kind_bodies` entry for the instance's slot kind and no signature is injected. (FR-61, FR-62)
 
@@ -2297,3 +2301,7 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   as R3b's migration gate so the source of truth does not omit an unlanded migration;
   `documents/rounds/notifications-build-plan.md` records the correction and reconciles the older records that read R3b
   as a wire-contract gate.
+- **2026-12-01 (the mock round's grill, Q2 - approved).** The four-item sub-nav is the **sidebar section sub-nav**, not
+  a second header row: each item carries an icon and an active state, and the page head carries the page title and its
+  own verbs. N-12, FR-49 and AC-71 now say so. The owner approved the reading with "all as recommended" on the
+  2026-12-01 grill; the round's other decisions are drawings and records, not behaviour.

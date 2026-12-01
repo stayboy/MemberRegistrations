@@ -9,13 +9,13 @@ gate, not a §17 one. This page does not authorise any of them, and it does not 
 
 ## Round R3b - the smallest gate in the queue
 
-|                  |                                                                                                                                                                                                                                                |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lands**        | `0034_notification_replay` (the replay column, its partial indexes and the delivery audit), `0035_notification_lift_authorisation` (`authorised_via`, `reference`), and the handlers for the endpoints **already contracted** in PRs #258/#259 |
-| **Gate needed**  | **the migration only.** Those endpoints are in `openapi.json`; a handler against a contracted endpoint is not a wire-contract change                                                                                                           |
-| **Exit test**    | a replay writes a new row pointing at the original; a lift records `authorised_via` and `reference`; `npm run smoke` against PGlite                                                                                                            |
-| **Rollback**     | no row is destroyed, but `replay_of` - the only pointer from a replay to its original - is lost; `notification_delivery_events` holds the retry/replay history, so the table stays (§5)                                                        |
-| **Not included** | `0036`, `0037`, the templates model, the on-demand digest (moved out in `event-notifications-landing.md`), any UI                                                                                                                              |
+|                  |                                                                                                                                                                                                                                                                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lands**        | `0034_notification_replay` (the replay column, its partial indexes and the delivery audit), `0035_notification_lift_authorisation` (`authorised_via`, `reference`), the handlers for the endpoints **already contracted** in PRs #258/#259, and the on-demand digest handler (`POST /v1/notification-digest`, named here on 2026-12-01) |
+| **Gate needed**  | **the migration only.** Those endpoints are in `openapi.json`; a handler against a contracted endpoint is not a wire-contract change                                                                                                                                                                                                    |
+| **Exit test**    | a replay writes a new row pointing at the original; a lift records `authorised_via` and `reference`; the digest refuses `409 digest_unconfigured` when no recipient is set and audits the actor; `npm run smoke` against PGlite                                                                                                         |
+| **Rollback**     | no row is destroyed, but `replay_of` - the only pointer from a replay to its original - is lost; `notification_delivery_events` holds the retry/replay history, so the table stays (§5)                                                                                                                                                 |
+| **Not included** | `0036`, `0037`, the templates model, any UI                                                                                                                                                                                                                                                                                             |
 
 **What makes it smallest:** it is the only slice with **one** gate, and it closes a lie already on `main` - the eleven
 endpoints in `documents/rounds/notifications-contract-divergence.md` are advertised with no handler behind them.
@@ -54,13 +54,16 @@ them without becoming a description of them.
 | **Rollback**     | ordinary - no migration                                                                                                                                                                                                           |
 | **Not included** | anything requiring an endpoint that has not landed                                                                                                                                                                                |
 
-**Mocks:** states 27-30 are **stale, not void** - still `signed`, but drawn before `kind_bodies`, `body_key` and the
-palette. They are re-cut in this round, after the contract freezes and before its first code commit.
+**Mocks:** the notification set is drawn in `documents/rounds/notifications-mocks.md` **before** R1's contract, not
+after it: `parallel-ui-api.md` puts the signed wire design first and the contract is authored from it. States 27-30 are
+stale, not void; the round re-cuts them, draws the six library surfaces, retires 37 and leaves one `target` set for the
+owner's signature.
 
 ## Ordering rule
 
-`0034`/`0035` → `0036` (contract first) → `0037` → R4. `0036` and `0037` are **never** folded: that destroys the only
-window in which both the legacy and the library shapes exist.
+The mock round draws first; then `0034`/`0035` → `0036` (contract first, authored from the signed drawings) → `0037` →
+R4. `0036` and `0037` are **never** folded: that destroys the only window in which both the legacy and the library
+shapes exist.
 
 ## Records this page reconciles
 
@@ -77,15 +80,17 @@ true now:
 
 So R3b's remaining hard gate is the migration. Nothing in the wire contract moves.
 
-**The digest's owner.** `documents/rounds/event-notifications-landing.md` says the digest "moves ... into this work".
-The landing round's own plan says "Out of scope. Any code.", so it recorded the move without landing a handler; that is
-why "no round has adopted it" and "this work" are both true. It is tracked in `documents/backlog.md`.
+**The digest's owner.** It is **R3b's**, named on 2026-12-01. `documents/rounds/event-notifications-landing.md` moved it
+out of R3b into a round whose plan was "Out of scope. Any code.", so no handler landed; the endpoint is already
+contracted, so a handler is not a wire-contract change and R3b's migration gate still covers the round. It is no longer
+deferred work, and the backlog's "no round" row is gone.
 
-## One known gap
+## The mock round
 
-The on-demand failure digest (`POST /v1/notification-digest`) moved **out** of R3b in `event-notifications-landing.md`
-and no round has adopted it - that round's plan was docs-only. It is a phantom in the same register, and R4's failure
-report needs it, so it must be named before R4 starts. It is tracked in `documents/backlog.md`, not only here.
+`documents/rounds/notifications-mocks.md` draws the fifteen states from the approved spec - nine re-cuts, six new
+library surfaces - retires `37`, adds the surfaces and AC claims, and corrects `history.json`. It runs **before** R1's
+contract, because `parallel-ui-api.md` puts the signed wire design first and the contract is authored from it. Its gate
+is the owner's signature (§14), not a §17 gate.
 
 ## How to authorise a round
 
