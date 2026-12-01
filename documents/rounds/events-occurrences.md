@@ -68,9 +68,9 @@ Verdict: `rework` on the first pass (the sibling spec still put the derived set 
 
 ## Mock sign-off
 
-| State            | Mock                                   | Capture                           | sha256                                        | Signer     | Date       | Verdict                           |
-| ---------------- | -------------------------------------- | --------------------------------- | --------------------------------------------- | ---------- | ---------- | --------------------------------- |
-| `01-events-list` | `mockups/v2-events/01-events-list.png` | `ui/e2e/baseline/events-list.png` | `0315c99f` (v14, to be replaced by v15 in R2) | unattended | 2026-11-30 | auto-signed — the owner signs v15 |
+| State            | Mock                                   | Capture                           | sha256     | Signer | Date       | Verdict    |
+| ---------------- | -------------------------------------- | --------------------------------- | ---------- | ------ | ---------- | ---------- |
+| `01-events-list` | `mockups/v2-events/01-events-list.png` | `ui/e2e/baseline/events-list.png` | `3d748143` | owner  | 2026-12-01 | **signed** |
 
 Mock coverage: claimed 6 · e2e-only 2 · deferred 0 · prose 0. The draft `—` rule is spec-covered and undrawn.
 

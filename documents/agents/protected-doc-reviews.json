@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "22945c9a6a6a638751933b4284f18880ffa71632c4ab3c86df42f3e2168ad26f",
+      "sha256": "edf34ddc706dbce52fc73a1bde3dcde2a6f2fd3e49dec8176b468fd384ac7d0f",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: 01-events-list re-cut to the owner's third mark - a period row badged Period with its period line, and the count line naming recurring, period and standalone - and recorded auto-signed under section 17 because the refresh voided the owner's earlier signature through target first. why: the list badged a named-period event Standalone, the audit's third defect, and the owner set complete as coding complete and working. rejected: leaving the state signed on the old bytes (a false signature); re-cutting without the count line (the footer would still call it standalone).",
+      "reason": "changes: 01-events-list re-cut to v15 and owner-signed 2026-12-01 - the Occurrences in window column, the Next date on every live row, the dash row, the lifecycle Status column, the removed All statuses filter, and the six-month window. why: the round gives the list the occurrence progress and next date the owner asked for, and the owner signed the cut that shows it. rejected: pushing against the auto-signed v14 (a check that would pass on a drawing without the column).",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the signed block matches the new mock hash, that auto-signed with unattended and its basis is the right form for a signature voided by a refresh, that the note claims only the period row and the four-part count, and that nothing else in the file moved.",
-      "at": "2026-11-30T22:29:41.317Z"
+      "attestation": "The seat confirmed the signed block equals the mock hash and names the owner at 2026-12-01, that the note claims only what v15 draws and omits the three items accepted at signing, and that nothing else in the file moved against 22945c9a.",
+      "at": "2026-12-01T09:03:39.355Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
