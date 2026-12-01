@@ -165,13 +165,13 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "bbb03abf9472d3336740fe6093b4b9e8ef6f5913d7967f4efc28c2d65c89bd58",
+      "sha256": "ff1325b0e2b0244c7a91e353a01706bad7e498f90707945f1a621f9b621bcee8",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: seven states re-cut in the copy round - the four create arms, both edit rails and the preview dialog - each pinning its new image; the six that were auto-signed now read target with no signature block and no baseline, and 20 - already target - keeps its coverage with a note that no longer claims the build prints the raw rule. why: one schedule vocabulary (FR-42f, reviewed consistent); the drawings printed a third wording and the edit rails printed a date the cycle line does not carry. rejected: auto-signing the re-cut (an attended round may not) and leaving the stale hashes in place.",
+      "reason": "changes: two target states re-pointed in round dialog-drawings - 06-record-headcount-dialog now pins a page capture over the live event detail and names its new source, 12-audience-dialog pins its re-cut over the live create form. why: 06 was a crop of the retired activity detail showing lanes the dialog does not ask for, and 12 was drawn over the single-column form the build retired on 2026-11-24. rejected: re-cutting the dialog alone over a retired page (the drawing would keep a page the build no longer has).",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the seven entries are consistent as targets, that the two edit notes do not claim a printed date, that 20's note drops the raw-rule claim, and that nothing else in the file moved.",
+      "attestation": "The seat confirmed both entries are target with no signature block, that 06's new source names a file on disk, that neither note claims the build matches, and that the pack's rows 5 and 2a agree with the catalogue.",
       "at": "2026-12-01"
     },
     {

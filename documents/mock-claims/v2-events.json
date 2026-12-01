@@ -95,12 +95,13 @@
     "06-record-headcount-dialog": {
       "mock": {
         "path": "mockups/v2-events/06-record-headcount-dialog.png",
-        "sha256": "c65614ecf3bba3482d6cced3208ac971d92a942266d8662c947adb9c0f89e641",
-        "source": "mockups/v2-events/03-activity-detail.html"
+        "sha256": "08bea203bfb0aecf61a1fda26e100a0f670be7e0513bc2e6a3751e9c636fdd8f",
+        "source": "mockups/v2-events/06-record-headcount-dialog.html"
       },
       "baseline": null,
       "coverage": "target",
-      "previousBaseline": "event-headcount-dialog.png"
+      "previousBaseline": "event-headcount-dialog.png",
+      "note": "rebuilt 2026-12-01 in round dialog-drawings: the dialog is drawn over the live event detail (FR-42b's page) instead of a 560x634 crop of the retired activity detail, so the frame is the page and the session whose Record headcount opens it - 29 Nov 2026, uncounted - is visible behind it; the body follows HeadcountDialog: Mode radios on Adult service, As of inside that session day with its hint, the three numbers empty and Total 0. Rests at target for the events sitting."
     },
     "07-import-attendance-panel": {
       "mock": {
@@ -119,11 +120,12 @@
     "12-audience-dialog": {
       "mock": {
         "path": "mockups/v2-events/12-audience-dialog.png",
-        "sha256": "c45feea47bef5cfd277b545a1862700deedc7f91abc2470d0aff56806f1dc1e0",
+        "sha256": "10f571b4ff81312bca3b1c973b513b12b7dc599f276229dd99006813b790b06e",
         "source": "mockups/v2-events/12-audience-dialog.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round dialog-drawings: the page behind the dialog is the live two-column create form, not the single-column one the build retired on 2026-11-24, at the form pages' 1440 frame; the dialog keeps its 409 - the red name field with the API's own sentence under it (name: an audience named \"Choir team\" already exists) - and gains the Name hint the component draws. Rests at target for the events sitting."
     },
     "13-event-detail-draft": {
       "mock": {
