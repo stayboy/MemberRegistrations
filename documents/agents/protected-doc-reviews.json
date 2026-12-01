@@ -165,14 +165,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "edf34ddc706dbce52fc73a1bde3dcde2a6f2fd3e49dec8176b468fd384ac7d0f",
+      "sha256": "ff79a573109db977f57d6b4f2b6daccc1303d295080db25c155c6810a62d3bc4",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: 01-events-list re-cut to v15 and owner-signed 2026-12-01 - the Occurrences in window column, the Next date on every live row, the dash row, the lifecycle Status column, the removed All statuses filter, and the six-month window. why: the round gives the list the occurrence progress and next date the owner asked for, and the owner signed the cut that shows it. rejected: pushing against the auto-signed v14 (a check that would pass on a drawing without the column).",
+      "reason": "changes: two owner signatures - 16-event-edit-cycle becomes signed at v5 226b439a (closing R2's debt) and 22-event-detail-period is re-cut to v6 cbd22414 with the period line's info glyph, then signed. why: the owner's sitting; the glyph closes the seat's one nit on the second look. rejected: leaving 22 auto-signed (not a resting state under section 17); signing the v5 without the glyph.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the signed block equals the mock hash and names the owner at 2026-12-01, that the note claims only what v15 draws and omits the three items accepted at signing, and that nothing else in the file moved against 22945c9a.",
-      "at": "2026-12-01T09:03:39.355Z"
+      "attestation": "The seat confirmed both signed blocks equal their mocks and name the owner and 2026-12-01, that 16 correctly carries no baseline while 22 pairs with the unclaimed detail capture, and that nothing else moved against edf34ddc. One nit - the 22 note's 'no rule' should read 'no rrule' - is queued for the records round rather than re-cutting this pin.",
+      "at": "2026-12-01T10:17:04.482Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
