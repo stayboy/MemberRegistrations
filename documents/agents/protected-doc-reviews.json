@@ -165,13 +165,13 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "ff1325b0e2b0244c7a91e353a01706bad7e498f90707945f1a621f9b621bcee8",
+      "sha256": "90a35cfd91a432458eed1e72e537d4e0eef6843ec3ed5dc21d9279b06cd71faf",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: two target states re-pointed in round dialog-drawings - 06-record-headcount-dialog now pins a page capture over the live event detail and names its new source, 12-audience-dialog pins its re-cut over the live create form. why: 06 was a crop of the retired activity detail showing lanes the dialog does not ask for, and 12 was drawn over the single-column form the build retired on 2026-11-24. rejected: re-cutting the dialog alone over a retired page (the drawing would keep a page the build no longer has).",
+      "reason": "changes: the events sitting - fourteen states the owner signed on 2026-12-01 gain a coverage of signed and a signed block pinned to their own mock.sha256: the nine the copy and dialog rounds re-cut, and the five the R2 refresh had auto-signed, which AGENTS.md section 17 puts before the reviewer for the closing look. why: the owner answered the sitting request with 'sign the events set', after a request that named the folder and each state with its hash and what had changed. rejected: auto-signing the re-cuts in the round that made them (an attended round may not), and leaving the five auto-signed states to stand as the deviation the section 17 closing review exists to remove.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed both entries are target with no signature block, that 06's new source names a file on disk, that neither note claims the build matches, and that the pack's rows 5 and 2a agree with the catalogue.",
+      "attestation": "The seat checked all 31 signed blocks against their own mock.sha256, confirmed the nine re-cut notes now read 'Signed by the owner 2026-12-01 at the events sitting' with no residual target language, and that the five auto-signed design notes were not rewritten.",
       "at": "2026-12-01"
     },
     {
