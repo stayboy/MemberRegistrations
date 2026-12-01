@@ -472,8 +472,10 @@ keep a separate Attendance section, that is Q1.
   current Attendance screen MUST become an event action rather than a duplicate calendar.
 - FR-2: The events list MUST request a date window and show, once per event, the event name, its dates
   (a standalone event) or its schedule and next occurrence (a recurring one), its audience, venue
-  type/name, the derived status (`held`, `upcoming`, `cancelled`), per-date attendance summary and
-  offering summary.
+  type/name, its parent lifecycle (`Draft`, `Active`, `Archived`), its occurrence progress in the window
+  (`3 of 5 held`, with `· 1 cancelled` when non-zero, read from the parent summary), per-date attendance summary and
+  offering summary. The derived `held`/`upcoming`/`cancelled` set lives in that Occurrences column, not in the badge
+  (owner, 2026-12-01).
 - FR-3: Event status MUST be derived by the API from the parent and its occurrences; the UI MUST NOT
   classify an event by comparing dates locally.
 - FR-4: Selecting an event MUST open `#/events/:id`, read with `GET /v1/events/:id`: name, audience, the
@@ -767,7 +769,7 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
 
 ### AC-1: **Given** the Events top-level, **When** it loads, **Then** Events and Offerings (upcoming) are the submenus, the events list is one row per event (a recurring event is that row with a Repeats mark, not a submenu), and the old Attendance calendar is not duplicated. (FR-1)
 
-### AC-2: **Given** a date window, **When** the events list loads, **Then** it shows one row per event with its occurrences in the window (held/upcoming/cancelled), its audience, attendance and offering summaries from the API; a recurring event's row carries its schedule. (FR-2, FR-3)
+### AC-2: **Given** a date window, **When** the events list loads, **Then** it shows one row per event with its occurrences in the window as `held of total`, with cancelled when non-zero (held/upcoming/cancelled), its audience, attendance and offering summaries from the API; a recurring event's row carries its schedule. (FR-2, FR-3)
 
 ### AC-3: **Given** an event row, **When** it opens, **Then** the detail shows the event, its status,
 

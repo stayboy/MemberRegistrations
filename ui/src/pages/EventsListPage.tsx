@@ -99,15 +99,39 @@ function latestSchedule(event: EventParentItem): EventRecurrenceSchedule | null 
 }
 
 /**
+ * A `draft` or `archived` parent's summary still computes its figures, but the
+ * badge says why the row is not running: the progress and next date are a dash
+ * rather than a draft's zeros or an archived event's cancelled rows (owner,
+ * 2026-12-01).
+ */
+function showsWindowFigures(event: EventParentItem): boolean {
+  return event.status !== 'draft' && event.status !== 'archived';
+}
+
+/**
+ * `3 of 5 held · 1 cancelled` from the summary's own partition (events FR-2,
+ * AC-2): `held` is the member-tracking sessions held plus the headcount-only
+ * ones, and the total adds cancelled and upcoming so one date is never counted
+ * twice. `occurrences` stays on the wire and is never counted here.
+ */
+function occurrencesLabel(event: EventParentItem): string {
+  const { memberSessions, headcountSessions, cancelled, upcoming } = event.summary.attendance;
+  const held = memberSessions.held + headcountSessions.held;
+  const label = `${held} of ${held + cancelled + upcoming} held`;
+  return cancelled > 0 ? `${label} · ${cancelled} cancelled` : label;
+}
+
+/**
  * Events → Events (events FR-1/FR-2/FR-5, UI FR-42): the date-window list read
  * through `view=parent`, one row per event. Each row shows the event name and
- * its Repeats/Standalone tag, the event number with its venue, the audience
- * summary exactly as the server renders it (as a tag), and its dates: a
- * recurring event's human-readable schedule label beside the server's next
- * occurrence (or an explicit empty state), a standalone event's own date range.
- * The window attendance (text plus its bar) and offering figures and the stored
- * status follow. A draft parent carries the FR-42 Draft badge. Selecting the
- * event name opens the detail.
+ * its Repeats/Period/Standalone tag, the event number with its venue, the
+ * audience summary exactly as the server renders it (as a tag), and its dates: a
+ * recurring event's human-readable schedule label and, whatever the kind, the
+ * server's next occurrence (or an explicit empty state) beside a standalone or
+ * period event's own date range. The window's occurrence progress (`3 of 5
+ * held`), the window attendance (text plus its bar) and offering figures and the
+ * stored status follow. A draft parent carries the FR-42 Draft badge. Selecting
+ * the event name opens the detail.
  */
 export function EventsListPage() {
   const styles = useEventStyles();
@@ -218,6 +242,7 @@ export function EventsListPage() {
                       <TableHeaderCell>Event</TableHeaderCell>
                       <TableHeaderCell>Audience</TableHeaderCell>
                       <TableHeaderCell>When</TableHeaderCell>
+                      <TableHeaderCell>Occurrences in window</TableHeaderCell>
                       <TableHeaderCell>Attendance</TableHeaderCell>
                       <TableHeaderCell>Offerings</TableHeaderCell>
                       <TableHeaderCell>Status</TableHeaderCell>
@@ -271,13 +296,21 @@ export function EventsListPage() {
                             </Tag>
                           </TableCell>
                           <TableCell>
-                            {event.recurrence ? (
+                            {showsWindowFigures(event) ? (
                               <div className={styles.when}>
-                                {schedule ? (
-                                  <Text size={200}>{scheduleLabel(schedule.rrule)}</Text>
-                                ) : null}
+                                {event.recurrence ? (
+                                  schedule ? (
+                                    <Text size={200}>{scheduleLabel(schedule.rrule)}</Text>
+                                  ) : null
+                                ) : (
+                                  <Text size={200}>
+                                    {formatRange(event.startDate, event.endDate ?? event.startDate)}
+                                  </Text>
+                                )}
                                 {event.summary.nextOccurrence ? (
-                                  <Text size={200}>{formatDate(event.summary.nextOccurrence)}</Text>
+                                  <Text size={200}>
+                                    {`Next ${formatDate(event.summary.nextOccurrence)}`}
+                                  </Text>
                                 ) : (
                                   <Text size={200} className={styles.muted}>
                                     None in 90 days
@@ -285,7 +318,18 @@ export function EventsListPage() {
                                 )}
                               </div>
                             ) : (
-                              formatRange(event.startDate, event.endDate)
+                              <Text size={200} className={styles.muted}>
+                                —
+                              </Text>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            {showsWindowFigures(event) ? (
+                              <Text size={200}>{occurrencesLabel(event)}</Text>
+                            ) : (
+                              <Text size={200} className={styles.muted}>
+                                —
+                              </Text>
                             )}
                           </TableCell>
                           <TableCell>
