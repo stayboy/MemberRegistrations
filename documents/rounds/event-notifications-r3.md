@@ -255,6 +255,11 @@ n/a — no mock.
 - **R3b parks on its wire contract.** Preferences, the inbox read, the digest and the admin search add routes, and §17
   parks a wire-contract change unless the owner names that round and that gate. The unattended instruction names a
   milestone, not a gate, so R3b is planned and recorded, not built.
+  - _Corrected 2026-11-30:_ the preference, inbox, retry, bulk-retry, replay, summary and cross-event
+    endpoints were frozen in PRs #258/#259, so a handler for them is not a wire-contract change. The admin search is
+    **not** contracted - it is deferred in `documents/backlog.md` - and the digest moved out of R3b in
+    `event-notifications-landing.md`. R3b's remaining hard gate is the `0034`/`0035` migration. See
+    `notifications-build-plan.md`.
 - **The spec is amended in this round, not around it.** Six contradictions the second grill pass found are fixed in
   `documents/specs/member-registrations-event-notifications.md` in the same commit as the code that depends on them,
   so no decision lives only here.

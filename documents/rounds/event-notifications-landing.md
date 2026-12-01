@@ -175,6 +175,8 @@ drawings with no built screen yet.
   than left as a second image for one state.
 - **The digest moves out of R3b.** R3b keeps the inbox read and the preference writes; the failure report and the admin
   surfaces are now this work.
+  - _Corrected 2026-11-30:_ this round was docs-only ("Out of scope. Any code."), so "this work" recorded the move but
+    landed no handler. The digest has no round; it is tracked in `documents/backlog.md`.
 - **The page was redrawn three times.** The first drawing invented a stat row and a failure banner; the owner rejected
   it as drifting from the set's patterns and asked for the overall counts across the top and an accordion rail. The
   second composed `.kpis`, `.panels.wide-left`, `.grid-table`, `.badge`, `.chip` and a rail of `.panel`s, and separated
