@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                               |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                                          |
+| Status                 | CLOSED                                                                                                                                                                        |
 | Tier                   | 1 - Plan (a mock refresh: drawings, captures, the protected catalogue and the parity sheets; no code)                                                                         |
 | Mode                   | `unattended (auto-accept recommendations)`, scope: this round; from "all as recommended" (2026-11-30) on the eight-question frontier below                                    |
 | Base                   | `02524da`                                                                                                                                                                     |
@@ -116,6 +116,8 @@ gate-run 2026-11-30T18:02:21.662Z profile=fast steps=4/4 lines=4 bytes=920
 
 ## Review
 
+Seat: `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`), outside-window. Verdict: the population triage above, run 2026-12-01.
+
 ## Git writes
 
 | Brief | Actor | Verb | Variant | Reason |
@@ -172,6 +174,28 @@ owner restores v5).
 | The catalogue asserts a `signed` block's hash equals `mock.sha256`             | no  | not done this round: the meta suite validates hashes and coverage but no assertion ties a `signed` block to the mock. Recorded as owed rather than claimed | OWED     |
 | `sign-unattended.mjs --list v2-events` reports zero to sign and zero stale     | yes | zero and zero after the re-record                                                                                                                          | ACCEPTED |
 | `verify:fast` passes and the capture diff was read image by image              | yes | the four gate rows above; every moved baseline carries its cause, and two antialias-only files were restored to their committed bytes                      | ACCEPTED |
+
+## Closing verdict (2026-12-01)
+
+§17 asks that when the unattended work ends every `auto-signed` state becomes `signed` or drops to `target`. The
+reviewer's triage, run against the catalogues on 2026-12-01, keeps the population as **awaiting the owner's sitting**
+rather than dropping it: 37 states were `auto-signed` across four sets when the triage ran, and every one of them is
+named in `documents/parity/auto-signed-review.md`, which is the durable copy of this list. Dropping them to `target`
+would strip R6 of every source outside the events set and queue 37 re-cuts; keeping them names the deviation instead of
+hiding it. The deviation holds until the owner sits over each set's list.
+
+Two states left the population into `signed` before the triage: `16-event-edit-cycle` (v5, `226b439a`) and
+`22-event-detail-period` (v6, `cbd22414`). `01-events-list` was signed earlier at v15 `3d748143`. `20-event-preview-dialog`
+was re-cut as a page and stays `target` until the copy round stops its dialog printing the raw rule.
+
+**Retirements, ruled by the owner:** `05-offerings-landing` and `07-offering-terms` belong to the offerings programme,
+carry no `mock.source` and no `history.json` entry, and cannot be re-cut here. Their catalogue entries and claims are
+listed for the next catalogue edit - removing two states and their claim entries needs the validator iterated to green, which
+this pass did not run - and their files are left for the repo-wide prune, which is not run from this round.
+
+**AC 6 is discharged**, not owed: the guard landed as `e7ebd9d` (PR #267) and ties a `signed` block's hash to its
+`mock.sha256`. The sibling gap remains - nothing stats a `mock.path`, so a deleted PNG stays pinned - and it is
+recorded in the backlog.
 
 ## Deviations
 

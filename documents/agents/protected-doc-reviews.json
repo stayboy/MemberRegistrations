@@ -143,14 +143,14 @@
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
-      "sha256": "cdf73a6d12f5f8c2651d808cf92c951885517cdcb989f1a17a431152091f8d0d",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
+      "sha256": "1369fbbef7d2437625c9159f78a82c513f0ced28a4c65350ec2f9a7c1cbcdb9d",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the procedure gains step 12 - when the build moves to the drawing, the capture is the proof: a round that changes a user-visible surface without re-cutting its mock still commits the surface's Playwright baseline (produced by npm run ui:capture) and names it in the sign-off row - and the pitfalls table gains \"a surface changed with no capture in the diff\". why: the skill is where a mock is made and refreshed, so the other direction of the same rule belongs here, and the pitfall names the consequence rather than the omission; the five-defect incident showed the drawing and the build can sit in disagreement through a whole release. rejected: restating the round-template rule in full, which would give it two homes and two chances to drift; making a mock re-cut a substitute for a capture, which the text now says explicitly it is not.",
-      "verdict": "PASS with nits, then PASS on confirmation",
-      "attestation": "Reviewed in the same two rounds as the round template. The reviewer accepted step 12 as the mirror of the README rule, asked for the regeneration command to be named (done) and for the direction of a re-capture to read as recording the build rather than the drawing (done), and confirmed PASS on the changed text.",
-      "at": "2026-11-15"
+      "reason": "changes: one paragraph appended to step 9 (Prune deliberately) stating what to do with a drawing whose surface the router no longer has - retire it, not archive it as current; remove its catalogue and claim entries in one edit; record the reason in history.json's change note; and only then let the prune delete the file, because prune.mjs protects history.json names rather than catalogue pins. why: the events set holds drawings for routes the router no longer has, and steps 1 and 9 did not cover the case, while pruning first deletes a file a signed state still points at. rejected: leaving the case to the catalogue rounds (it recurs per set); deleting before removing the keys (the trap the rule names).",
+      "verdict": "accepted",
+      "attestation": "The seat confirmed the paragraph fits step 9's voice and scope, contradicts neither step 1 nor step 8, and that the prune.mjs claim is true of the tool, which builds its live set from history.json alone. One incoherence - recording the reason in a note the same instruction deletes - was fixed to the history.json change note and confirmed.",
+      "at": "2026-12-01T11:26:49.911Z"
     },
     {
       "path": ".opencode/skills/component-first/SKILL.md",

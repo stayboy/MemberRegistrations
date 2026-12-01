@@ -67,6 +67,12 @@ different shell from the built one.
    version whose image was not kept is recorded with `discarded: true` - never imply a file that is gone.
 9. **Prune deliberately.** `node mockups/prune.mjs` reports orphans and archived images and deletes nothing;
    `--archive` and `--orphans` delete. It never removes a PNG a state names.
+
+   A drawing whose surface the router no longer has is **retired**, not archived as if current: remove its catalogue
+   entry and its claim entries in one edit, record the reason in the set's history.json change note (the entry's own note goes with it), and only then let the
+   prune delete the file. `prune.mjs` protects what `history.json` names, never what the catalogue pins, so a deletion
+   before the keys go leaves a state pointing at a file that is gone.
+
 10. **Never invent a control.** A mock depicts what the build does or what the signed target says. If a
     layout rule needs another button, change the **page** you draw, not the page's vocabulary.
 11. **Hand off to the catalogue.** Write `mock.path`, `mock.sha256` and `mock.source` into
