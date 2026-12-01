@@ -291,7 +291,7 @@ export function EventFormPage() {
   const queryClient = useQueryClient();
   const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
-  const { formatDate, formatRange } = useDateTimeFormat();
+  const { formatDate, formatRange, formatTime } = useDateTimeFormat();
   const { baseUrl, session, signOut } = useSession();
   const token = session?.token ?? '';
   const today = utcToday();
@@ -1071,6 +1071,44 @@ export function EventFormPage() {
                             {storedScheduleLine}
                           </Text>
                         ) : null}
+                        {values.repeats ? null : (
+                          // FR-42b (owner, 2026-11-25): a standalone event's edit form shows its
+                          // date rows **read-only** - the edit carries no occurrence write and a
+                          // date is changed from the event detail. The create keeps its editable
+                          // rows; here the stored date and times are drawn as values.
+                          <div className={eventStyles.tableWrap}>
+                            <Table size="small" aria-label="Event dates">
+                              <TableHeader>
+                                <TableRow>
+                                  <TableHeaderCell>Date</TableHeaderCell>
+                                  <TableHeaderCell>Start time</TableHeaderCell>
+                                  <TableHeaderCell>End time</TableHeaderCell>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
+                                {(parent?.occurrences ?? []).map((occurrence, index) => (
+                                  <TableRow key={index}>
+                                    <TableCell>
+                                      <Text>{formatDate(occurrence.date)}</Text>
+                                    </TableCell>
+                                    <TableCell>
+                                      <Text>
+                                        {occurrence.startTime
+                                          ? formatTime(occurrence.startTime)
+                                          : '—'}
+                                      </Text>
+                                    </TableCell>
+                                    <TableCell>
+                                      <Text>
+                                        {occurrence.endTime ? formatTime(occurrence.endTime) : '—'}
+                                      </Text>
+                                    </TableCell>
+                                  </TableRow>
+                                ))}
+                              </TableBody>
+                            </Table>
+                          </div>
+                        )}
                       </>
                     )}
                   </>

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
@@ -145,5 +145,61 @@ describe('SessionImportPanel', () => {
     expect(
       within(panel).getByText('End of session', { exact: true }).closest('button'),
     ).toBeDisabled();
+  });
+  it('shows the import contract, the template and the file limits', async () => {
+    const download = vi.mocked(importsApi.downloadImportTemplate);
+    download.mockClear();
+    renderPanel(occurrence);
+
+    const panel = await screen.findByRole('dialog', { name: 'Import attendance' });
+
+    // FR-34/FR-36a: the expected columns are the API's published contract, not a client guess.
+    const columns = await within(panel).findByRole('table', { name: 'Expected import columns' });
+    expect(within(columns).getByText('memberNo')).toBeVisible();
+    expect(within(columns).getByText('Required')).toBeVisible();
+    expect(
+      within(panel).getByText('.csv or .xlsx · up to 10,000 rows · 1 MB of serialised JSON'),
+    ).toBeVisible();
+    expect(within(panel).getByText('Choose a CSV or the Excel template')).toBeVisible();
+
+    // The template is the same contract with an example row; downloading it is the panel's own call.
+    await userEvent.click(within(panel).getByRole('button', { name: 'Download Excel template' }));
+    expect(download).toHaveBeenCalled();
+    expect(download.mock.calls[0]?.[2]).toBe('attendance');
+  });
+
+  it('parses the chosen file and commits its rows for the fixed session', async () => {
+    const post = vi.mocked(importsApi.postAttendanceImport);
+    post.mockClear();
+    post.mockResolvedValueOnce({ ...ENDED_BATCH, rowCount: 2, written: 2 });
+
+    renderPanel(occurrence);
+    const panel = await screen.findByRole('dialog', { name: 'Import attendance' });
+
+    // A local parse only: choosing the file sends nothing (FR-34).
+    // The picker is a hidden input behind a button, so the change is fired on it directly.
+    const input = await within(panel).findByTestId('import-file');
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['memberNo\nM-1001\nM-1002\n'], 'attendance.csv', { type: 'text/csv' })],
+      },
+    });
+    expect(await within(panel).findByText(/2 rows parsed · no request/)).toBeVisible();
+    expect(post).not.toHaveBeenCalled();
+
+    // The commit is the panel's own attendance write, for the session the row named.
+    const commit = within(panel).getByRole('button', { name: 'Import 2 rows' });
+    expect(commit).toBeEnabled();
+    await userEvent.click(commit);
+
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
+      eventId: 'event-1',
+      sessionDate: occurrence.date,
+      rows: [
+        expect.objectContaining({ memberNo: 'M-1001' }),
+        expect.objectContaining({ memberNo: 'M-1002' }),
+      ],
+    });
   });
 });
