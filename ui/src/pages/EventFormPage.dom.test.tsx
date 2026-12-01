@@ -373,6 +373,52 @@ const LOCKED: EventParentDetailItem = {
   },
 };
 
+/**
+ * A standalone event with stored dates. Its edit form draws them read-only
+ * (FR-42b, owner 2026-11-25): the edit carries no occurrence write, so the rows
+ * are values and a date is changed from the event detail.
+ */
+const STANDALONE: EventParentDetailItem = {
+  ...RECURRING,
+  id: 'event-standalone',
+  eventNo: 'EVT-2026-041',
+  name: 'Strategic Conference',
+  status: 'draft',
+  recurrence: null,
+  startDate: '2026-11-30',
+  endDate: '2026-12-01',
+  occurrences: [
+    {
+      id: 'occ-1',
+      date: '2026-11-30',
+      startTime: '18:00',
+      endTime: '19:30',
+      status: 'scheduled',
+      capture: null,
+      note: null,
+      present: 0,
+      expected: 7,
+      importedRows: 0,
+      source: 'none',
+      legacyEventNo: null,
+    },
+    {
+      id: 'occ-2',
+      date: '2026-12-01',
+      startTime: '18:00',
+      endTime: null,
+      status: 'scheduled',
+      capture: null,
+      note: null,
+      present: 0,
+      expected: 7,
+      importedRows: 0,
+      source: 'none',
+      legacyEventNo: null,
+    },
+  ],
+};
+
 const createMock = vi.mocked(createEventParent);
 const updateMock = vi.mocked(updateEventParent);
 const getParentMock = vi.mocked(getEventParent);
@@ -1197,6 +1243,35 @@ describe('EventFormPage edit (FR-42b, AC-56, AC-63)', () => {
     expect(screen.getByText('Every 2 weeks on Sunday.')).toBeVisible();
     expect(screen.queryByRole('switch', { name: 'Repeats' })).toBeNull();
     expect(screen.queryByLabelText('Occurrence 1 date')).toBeNull();
+  });
+
+  it('draws a standalone event’s dates read-only, with no Add date and no row verbs (FR-42b)', async () => {
+    // A fixed preference so the stored date and time are asserted as the officer would read them.
+    window.localStorage.setItem(
+      DATE_TIME_STORAGE_KEY,
+      JSON.stringify({ dateStyle: 'dmy', timeCycle: 'h24' }),
+    );
+    getParentMock.mockResolvedValue(STANDALONE);
+    renderEdit('event-standalone');
+
+    const table = await screen.findByRole('table', { name: 'Event dates' });
+    // Stored values, never controls: the edit form carries no occurrence write, so a
+    // date is changed from the event detail, not here.
+    expect(
+      within(table).queryAllByLabelText(/^Occurrence \d+ (date|start time|end time)$/),
+    ).toEqual([]);
+    expect(within(table).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add date' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Remove occurrence/ })).toBeNull();
+
+    // The stored times are printed; a blank end time reads as a dash rather than an empty cell.
+    expect(within(table).getAllByText('18:00')).toHaveLength(2);
+    expect(within(table).getByText('19:30')).toBeVisible();
+    expect(within(table).getByText('—')).toBeVisible();
+
+    // The type is stated, not offered: no Repeats switch on any edit.
+    expect(screen.getByText('Standalone event')).toBeVisible();
+    expect(screen.queryByRole('switch', { name: 'Repeats' })).toBeNull();
   });
 
   it('renders a schedule outside the vocabulary from the stored string', async () => {
