@@ -44,6 +44,7 @@ export function SeriesSummaryTiles({
   formatDate,
   label = 'Series summary',
   expectedLabel,
+  period,
 }: {
   summary: SeriesSummaryDto;
   occurrenceCount: number;
@@ -55,8 +56,39 @@ export function SeriesSummaryTiles({
    * (FR-6e, amended 2026-11-23), so it is labelled and kept apart from present.
    */
   expectedLabel?: string;
+  /**
+   * The period variant (FR-6e, owner 2026-12-01): a period event's first two tiles
+   * are **Dates** and **Roster**. `from`/`to` are the event's stored range, the
+   * caption of Dates; `roster` is the register the occurrence list carries for its
+   * first date, captioned with the audience's name - a period's dates share one
+   * register, so it is stated once rather than per date.
+   */
+  period?: {
+    readonly from: string;
+    readonly to: string;
+    /** The window list's first date, named in the caption when the registers differ. */
+    readonly firstDate: string;
+    readonly audienceName: string;
+    /** Every date's register, so the caption states how far the first date's figure holds. */
+    readonly registers: readonly number[];
+  };
 }) {
   const styles = useEventStyles();
+  // FR-6e: the roster is the window list's first figure, and the caption states how far it holds -
+  // a member who joins mid-period is in the later dates' register and not the earlier ones.
+  const roster = period?.registers[0] ?? 0;
+  // "No roster" is the empty-window case and the all-zero register; a window whose first date is 0 but
+  // whose later dates are not states the date its figure belongs to.
+  const noRoster =
+    period !== undefined &&
+    (period.registers.length === 0 || period.registers.every((value) => value === 0));
+  const rosterCaption = period
+    ? noRoster
+      ? 'No roster in this window'
+      : period.registers.every((value) => value === roster)
+        ? `${period.audienceName}, at every date`
+        : `${period.audienceName}, on ${formatDate(period.firstDate)}`
+    : '';
   const { attendance, offerings } = summary;
   const { memberSessions, lastHeld, headcountSessions } = attendance;
   const headcountNote =
@@ -65,16 +97,31 @@ export function SeriesSummaryTiles({
     ? expectedLabel
       ? `${lastHeld.present} present · ${expectedLabel} ${lastHeld.expected} on ${formatDate(lastHeld.date)}${headcountNote}`
       : `${lastHeld.present} of ${lastHeld.expected} on ${formatDate(lastHeld.date)}${headcountNote}`
-    : 'No held sessions in this window';
+    : period
+      ? 'No date has started'
+      : 'No held sessions in this window';
 
   return (
     <section className={styles.metrics} aria-label={label}>
-      <SummaryTile
-        label="Next occurrence"
-        value={summary.nextOccurrence ? formatDate(summary.nextOccurrence) : 'None in 90 days'}
-        caption="From today, up to 90 days"
-      />
-      <SummaryTile label="Occurrences" value={occurrenceCount} caption="in this window" />
+      {period ? (
+        <>
+          <SummaryTile
+            label="Dates"
+            value={occurrenceCount}
+            caption={`${formatDate(period.from)} – ${formatDate(period.to)}`}
+          />
+          <SummaryTile label="Roster" value={roster} caption={rosterCaption} />
+        </>
+      ) : (
+        <>
+          <SummaryTile
+            label="Next occurrence"
+            value={summary.nextOccurrence ? formatDate(summary.nextOccurrence) : 'None in 90 days'}
+            caption="From today, up to 90 days"
+          />
+          <SummaryTile label="Occurrences" value={occurrenceCount} caption="in this window" />
+        </>
+      )}
       <SummaryTile
         label="Attendance"
         value={memberSessions.rate === null ? '—' : percentLabel(memberSessions.rate)}
@@ -83,7 +130,7 @@ export function SeriesSummaryTiles({
       <SummaryTile
         label="Offerings"
         value={offerings.attachedCount}
-        caption="attached to this event"
+        caption={offerings.attachedCount > 0 ? 'attached to this event' : 'None attached'}
       />
     </section>
   );

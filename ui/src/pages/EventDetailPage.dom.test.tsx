@@ -305,8 +305,8 @@ describe('EventDetailPage parent read', () => {
     expect(within(tiles).getByText('in this window')).toBeVisible();
     expect(within(tiles).getByText('75%')).toBeVisible();
     expect(within(tiles).getByText('86 present · Roster 120 on Oct 13, 2026')).toBeVisible();
-    // The offerings tile is a count with a caption that implies no money.
-    expect(within(tiles).getByText('attached to this event')).toBeVisible();
+    // The offerings tile is a count with a caption that implies no money; empty reads None.
+    expect(within(tiles).getByText('None attached')).toBeVisible();
   });
 
   it('summarises no offerings as None and draws no offerings grid', async () => {
@@ -727,6 +727,73 @@ describe('EventDetailPage period block', () => {
     recurrence: null,
   };
 
+  /** A period event whose dates have not started: the Dates/Roster pair (FR-6e). */
+  const PERIOD_TILES: EventParentDetailItem = {
+    ...MONTHLY_WITH_DAY,
+    audienceIds: ['aud-choir'],
+    audiences: [
+      { id: 'aud-choir', name: 'Choir', system: true, summary: 'Choir - all of ministry CHR' },
+    ],
+    audienceId: 'aud-choir',
+    audience: {
+      id: 'aud-choir',
+      name: 'Choir',
+      system: true,
+      summary: 'Choir - all of ministry CHR',
+    },
+    startDate: '2026-12-06',
+    endDate: '2027-02-07',
+    summary: {
+      ...PARENT.summary,
+      nextOccurrence: null,
+      attendance: {
+        memberSessions: { held: 0, expected: 0, present: 0, rate: null },
+        lastHeld: null,
+        headcountSessions: { held: 0 },
+        cancelled: 0,
+        upcoming: 3,
+      },
+    },
+    occurrences: [
+      {
+        ...PARENT.occurrences[0]!,
+        id: 'p-1',
+        date: '2026-12-06',
+        status: 'scheduled',
+        expected: 12,
+        present: 0,
+        importedRows: 0,
+        capture: null,
+        note: null,
+        source: 'none',
+      },
+      {
+        ...PARENT.occurrences[0]!,
+        id: 'p-2',
+        date: '2027-01-03',
+        status: 'scheduled',
+        expected: 12,
+        present: 0,
+        importedRows: 0,
+        capture: null,
+        note: null,
+        source: 'none',
+      },
+      {
+        ...PARENT.occurrences[0]!,
+        id: 'p-3',
+        date: '2027-02-07',
+        status: 'scheduled',
+        expected: 12,
+        present: 0,
+        importedRows: 0,
+        capture: null,
+        note: null,
+        source: 'none',
+      },
+    ],
+  };
+
   const MONTHLY_WHOLE_WEEK: EventParentDetailItem = {
     ...PARENT,
     period: {
@@ -810,6 +877,44 @@ describe('EventDetailPage period block', () => {
     expect(await periodTooltip()).toHaveTextContent('Communion Week · Sundays · monthly');
     // One request serves the block: the detail read, never the catalogue.
     expect(listPeriodsMock).not.toHaveBeenCalled();
+  });
+
+  it('names the first date when the registers differ', async () => {
+    // A member who joins mid-period is in the later dates' register and not the earlier ones,
+    // so the tile states which date its figure belongs to (A-3).
+    getEventParentMock.mockResolvedValue({
+      ...PERIOD_TILES,
+      occurrences: PERIOD_TILES.occurrences.map((row, index) => ({
+        ...row,
+        expected: 12 + index,
+      })),
+    });
+    renderDetail();
+
+    const tiles = await screen.findByRole('region', { name: 'Event summary' });
+    expect(within(tiles).getByText('Choir, on Dec 6, 2026')).toBeVisible();
+    expect(within(tiles).queryByText('Choir, at every date')).toBeNull();
+  });
+  it('gives a period event the Dates and Roster tiles, not Next occurrence and Occurrences', async () => {
+    getEventParentMock.mockResolvedValue(PERIOD_TILES);
+    renderDetail();
+
+    const tiles = await screen.findByRole('region', { name: 'Event summary' });
+    // FR-6e (owner 2026-12-01): the period's first two tiles are Dates and Roster.
+    expect(within(tiles).getByText('Dates', { exact: true })).toBeVisible();
+    expect(within(tiles).getByText('Roster', { exact: true })).toBeVisible();
+    expect(within(tiles).queryByText('Next occurrence')).toBeNull();
+    expect(within(tiles).queryByText('Occurrences', { exact: true })).toBeNull();
+
+    // Dates counts the list the table renders; its caption is the event's stored range.
+    expect(within(tiles).getByText('3')).toBeVisible();
+    expect(within(tiles).getByText('Dec 6, 2026 – Feb 7, 2027')).toBeVisible();
+    // The roster is the list's own figure for its first date, stated once with the audience.
+    expect(within(tiles).getByText('12')).toBeVisible();
+    expect(within(tiles).getByText('Choir, at every date')).toBeVisible();
+    // Nothing has been held, so the period says so in its own words.
+    expect(within(tiles).getByText('No date has started')).toBeVisible();
+    expect(within(tiles).getByText('None attached')).toBeVisible();
   });
 
   it('says whole week in the tooltip when a monthly period names no day', async () => {

@@ -99,7 +99,8 @@ describe('series summary tiles', () => {
 
     expect(markup).toContain('None in 90 days');
     expect(markup).toContain('No held sessions in this window');
-    expect(markup).toContain('attached to this event');
+    // FR-6e (2026-12-01): an empty tile reads None attached, not the positive caption.
+    expect(markup).toContain('None attached');
     expect(markup).not.toContain('NaN');
   });
 });

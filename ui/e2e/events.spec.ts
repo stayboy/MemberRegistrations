@@ -270,6 +270,46 @@ test('a create 409 is the form banner, not a field error', async ({ page, gatewa
   await expect(page.locator('form').getByRole('alert')).toHaveCount(0);
 });
 
+// --- The period detail's tiles, and the edit route (FR-6e, FR-42b) ----------
+
+test('a period event’s detail renders the Dates and Roster tiles, not the window pair', async ({
+  page,
+}) => {
+  await open(page, '/events/event-period');
+
+  const summary = page.getByRole('region', { name: 'Event summary' });
+  await expect(summary).toBeVisible();
+  // FR-6e (owner 2026-12-01): a period's first two tiles are Dates and Roster.
+  await expect(summary.getByText('Dates', { exact: true })).toBeVisible();
+  await expect(summary.getByText('Roster', { exact: true })).toBeVisible();
+  await expect(summary.getByText('Next occurrence')).toHaveCount(0);
+  await expect(summary.getByText('Occurrences', { exact: true })).toHaveCount(0);
+  // The roster is the list's own figure, stated once with the audience's name.
+  await expect(summary.getByText(/Choir, at every date/)).toBeVisible();
+});
+
+test('the edit form saves the identity and draws a standalone event’s dates read-only', async ({
+  page,
+  gateway,
+}) => {
+  await open(page, '/events/event-2/edit');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Edit event' })).toBeVisible();
+  // FR-42b (owner 2026-11-25): the edit carries no occurrence write, so the stored
+  // dates are values - no date or time input, no Add date, no row verb.
+  const dates = page.getByRole('table', { name: 'Event dates' });
+  await expect(dates).toBeVisible();
+  await expect(dates.getByRole('textbox')).toHaveCount(0);
+  await expect(dates.getByRole('button')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add date' })).toHaveCount(0);
+
+  await page.getByLabel(/^Name/).fill('Leaders retreat, renamed');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+
+  await expect(page).toHaveURL(/\/events\/event-2$/);
+  expect(gateway.lastEventPatch).toMatchObject({ name: 'Leaders retreat, renamed' });
+});
+
 // --- The detail's write verbs (FR-42e, AC-62) -------------------------------
 
 test('Archive makes the event read-only and removes every write verb', async ({
