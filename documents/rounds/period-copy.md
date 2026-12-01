@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                                                |
+| Status                 | CLOSED - merged as `3ab941f` (PR #275); the events sitting signed the seven drawings it re-cut                                                                                      |
 | Tier                   | 1 - Plan (one FR-42f sentence, three copy sites in `ui/`, seven drawings re-cut)                                                                                                    |
 | Mode                   | `attended` — the six-question frontier answered 2026-12-01 ("yes"), plus the owner's 2026-12-01 copy decision                                                                       |
 | Base                   | `e20efae`                                                                                                                                                                           |

@@ -2,7 +2,7 @@
 
 |                        |                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                              |
+| Status                 | CLOSED - merged as `92c1a05` (PR #276); both drawings were signed at the events sitting           |
 | Tier                   | 1 - Plan (two drawings rebuilt over the live pages; the catalogue, the parity pack and this doc)  |
 | Mode                   | `attended` — questions 4 and 6 of the 2026-12-01 frontier, answered "yes"                         |
 | Base                   | `3ab941f`                                                                                         |
