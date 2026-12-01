@@ -7,6 +7,8 @@ import {
   scheduleLabel,
   seriesStatusLabel,
 } from './series';
+import { createEmptySchedule, toScheduleRrule, type EventScheduleForm } from './event-form';
+import { WEEKDAYS, type WeekdayCode } from './rrule';
 import { formatCalendarDate } from './datetime';
 
 const formatDate = (value: string) =>
@@ -73,6 +75,74 @@ describe('scheduleLabel', () => {
 
   it('trims the raw fallback without rewriting it', () => {
     expect(scheduleLabel('  FREQ=YEARLY  ')).toBe('FREQ=YEARLY');
+  });
+});
+
+/**
+ * FR-42f: the pending rule reads in the same words as a stored one inside the
+ * vocabulary, and the raw string shows only outside it. This sweeps the builder's
+ * whole output space - every cadence, daily and weekly intervals in range, every
+ * non-empty weekday set, and both monthly arms - so a vocabulary the builder
+ * accepts can never fall through to the raw rule.
+ */
+describe('the builder vocabulary reads in words (FR-42f)', () => {
+  // A Thursday, so the weekday fallbacks are exercised against a known date.
+  const EFFECTIVE_FROM = '2026-01-15';
+
+  function ruleFor(patch: Partial<EventScheduleForm>): string {
+    const rule = toScheduleRrule(
+      { ...createEmptySchedule(EFFECTIVE_FROM), ...patch },
+      EFFECTIVE_FROM,
+    );
+    expect(rule).not.toBeNull();
+    return rule as string;
+  }
+
+  function weekdaySets(): WeekdayCode[][] {
+    const sets: WeekdayCode[][] = [];
+    for (let mask = 1; mask < 1 << WEEKDAYS.length; mask += 1) {
+      sets.push(WEEKDAYS.filter((_, index) => (mask & (1 << index)) !== 0));
+    }
+    return sets;
+  }
+
+  function builderRules(): string[] {
+    const rules: string[] = [];
+
+    for (let interval = 1; interval <= 7; interval += 1) {
+      rules.push(ruleFor({ cadence: 'daily', interval: String(interval) }));
+    }
+
+    for (const weekdays of weekdaySets()) {
+      for (let interval = 1; interval <= 4; interval += 1) {
+        rules.push(ruleFor({ cadence: 'weekly', weekdays, interval: String(interval) }));
+      }
+      rules.push(ruleFor({ cadence: 'fortnightly', weekdays, interval: '2' }));
+    }
+
+    for (let day = 1; day <= 31; day += 1) {
+      rules.push(ruleFor({ cadence: 'monthly', monthlyMode: 'day', dayOfMonth: String(day) }));
+    }
+
+    for (const position of ['first', 'last'] as const) {
+      for (const positionWeekday of WEEKDAYS) {
+        rules.push(
+          ruleFor({ cadence: 'monthly', monthlyMode: 'position', position, positionWeekday }),
+        );
+      }
+    }
+
+    return rules;
+  }
+
+  it('labels every rule the builder can author, never the raw string', () => {
+    const rules = builderRules();
+    // 7 daily + (4 weekly intervals + 1 fortnightly) x 127 weekday sets
+    // + 31 monthly days + 2 positions x 7 weekdays. The count keeps the sweep
+    // from passing vacuously if the builder stops emitting a shape.
+    expect(rules).toHaveLength(7 + 5 * 127 + 31 + 14);
+    expect(rules.filter((rule) => scheduleLabel(rule) === rule)).toEqual([]);
+    expect(rules.filter((rule) => scheduleLabel(rule).includes('FREQ='))).toEqual([]);
   });
 });
 

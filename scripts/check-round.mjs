@@ -45,6 +45,12 @@ const CATALOGUE_DIR = 'documents/mock-claims/';
 const MOCK_ROW_PATTERN = /mockups\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+\.png)/g;
 const MOCK_COVERAGE_PATTERN =
   /^\s*(?:[-*]\s+)?Mock coverage: claimed \d+ .* e2e-only \d+ .* deferred \d+ .* prose \d+/m;
+// The policy exempts Tier 0 and Tier 1 bug/copy-only rounds from mock parity ("Mock parity",
+// `documents/agents/orchestrator-policy.md`). The guard cannot tell a copy round from a surface round,
+// so the doc has to say so in its `## Mock parity` section; the claim is then the reviewer's to check,
+// exactly as the Tier row is. Without this the exemption existed only in prose and every copy round
+// failed R6 for a mock the policy does not ask it to have.
+const COPY_EXEMPT_TIER = 1;
 const GIT_STAGED_ARGS = ['diff', '--cached', '--name-only', '--diff-filter=ACM'];
 
 const PREFIX = 'check-round: ';
@@ -250,6 +256,11 @@ function readCatalogue(readText, file) {
  * read — mocks are git-ignored, so the row proves the sign-off and the catalogue, not the pixels.
  */
 function checkMockSignOff(label, text, readText, listCatalogues, fail) {
+  const tier = tierRow(text);
+  const declaredExempt = sectionLines(text, 'Mock parity').some(
+    (line) => /\bexempt\b/i.test(line) && /copy[- ]only/i.test(line),
+  );
+  if (declaredExempt && tier.value !== null && tier.value <= COPY_EXEMPT_TIER) return;
   const catalogues = listCatalogues === null ? null : listCatalogues();
   if (catalogues !== null && catalogues.length === 0) {
     fail(
