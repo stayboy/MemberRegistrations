@@ -9,22 +9,19 @@ rejects drops to `target` and is re-cut.
 The one-line note beside each set says what moved it out of `target`; the round doc named in the
 per-set line carries the full reason.
 
-**30 states** across 4 sets.
+**25 states** across 3 sets.
 
 What moved each set, in one line:
 
-| Set           | Why it is here                                                                                                                             | Round                                                 |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| `v2-shell`    | the shell states were rebuilt from the spec on one shared source; the roster gained FR-59a's columns and a pinned actions edge             | `mock-shell-recut`, `roster-eleven-columns`           |
-| `v2-imports`  | the four attendance-capture states were adopted as records and remain the design for the capture states                                    | `mock-catalogues-v2`                                  |
-| `v2-settings` | the settings screen was rebuilt on the shell, then re-cut to the radios and inline preview the build has                                   | `activity-dialogs-and-settings`, `mock-recuts-parity` |
-| `v2-events`   | the refresh caught the drawings up with the build; the copy round then re-cut the rule lines and dropped those to `target` for the sitting | `events-mock-refresh-r2`, `period-copy`               |
+| Set           | Why it is here                                                                                                                 | Round                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| `v2-shell`    | the shell states were rebuilt from the spec on one shared source; the roster gained FR-59a's columns and a pinned actions edge | `mock-shell-recut`, `roster-eleven-columns`           |
+| `v2-imports`  | the four attendance-capture states were adopted as records and remain the design for the capture states                        | `mock-catalogues-v2`                                  |
+| `v2-settings` | the settings screen was rebuilt on the shell, then re-cut to the radios and inline preview the build has                       | `activity-dialogs-and-settings`, `mock-recuts-parity` |
 
-**`v2-events` is on the sheet again, from the R2 refresh** (2026-11-30). The set held none after
-the 2026-11-27 re-cut voided them to `target`; the refresh re-cut the drawings and auto-signed them.
-Two of those are the owner's now (`16-event-edit-cycle`, `01-events-list`), and the copy round re-cut
-six more rule lines and left them at `target`, because an attended round does not auto-sign a cut it
-made. What remains here is the states no round has touched since the refresh.
+**`v2-events` closed on 2026-12-01.** It held no auto-signed state after the events sitting: the
+owner signed the fourteen the refresh and the two copy rounds left open, so the set is 31 of 31 and
+nothing on this sheet belongs to it. The rows below are the other three sets.
 
 ### v2-shell (17)
 
@@ -65,21 +62,3 @@ made. What remains here is the states no round has touched since the refresh.
 | `v2-settings/date-time-settings`   | `f6b66b7f834175cb…` |
 | `v2-settings/02-date-time-sidebar` | `e2d7cb056baaf8ca…` |
 | `v2-settings/02b-display-menu`     | `071da92a6e430a93…` |
-
-### v2-events (5)
-
-| State                                  | sha256              |
-| -------------------------------------- | ------------------- |
-| `v2-events/02-event-detail`            | `f2f702b4f779c131…` |
-| `v2-events/13-event-detail-draft`      | `7094790bcef4d394…` |
-| `v2-events/14-event-detail-archived`   | `cfdad8daccf4882e…` |
-| `v2-events/18-event-create-standalone` | `200e941a3ce3a370…` |
-| `v2-events/19-event-edit-standalone`   | `d2300254514fb1d4…` |
-
-As of 2026-12-01 the remaining rows are the states the R2 refresh left and no later round has
-re-cut: the detail trio, the draft and archived details, and the two standalone forms. Re-cut by
-`events-mock-refresh-r2`, the set catching up with the build - the retired `Actions` menu and
-offerings panel, the eight form residues, one field order across the create family, and the linked
-period with its provenance line. Trimmed by `period-copy`, which took the six rule-line drawings to
-`target` for the owner's sitting: the four create arms, both edit rails and the preview dialog, whose
-lines now read in the one vocabulary `scheduleLabel` speaks.
