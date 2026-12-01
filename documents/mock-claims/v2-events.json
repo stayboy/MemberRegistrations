@@ -334,11 +334,12 @@
     "20-event-preview-dialog": {
       "mock": {
         "path": "mockups/v2-events/20-event-preview-dialog.png",
-        "sha256": "43f160d37e94418a5a3cd022fc93ed8489c12bf64680d844f93064f561b1cb4c",
+        "sha256": "ea47cfbde4ba8f1dac2604246174855d5101b73d1c19f9fd80e7f42cf1cb6958",
         "source": "mockups/v2-events/20-event-preview-dialog.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "target",
+      "note": "v2 cut 2026-12-01 for R2: the dialog is captured as the page it is - full shell, the dialog open - instead of a 560x584 crop of the element, so its frame is the set's 1440x900 and the 1:1 comparison can be read. Left target: the build still prints the raw rule in the dialog's context line, which the copy round fixes; the owner signs after that."
     },
     "21-event-create-period-recurring": {
       "mock": {
@@ -363,7 +364,7 @@
       },
       "baseline": "ui/e2e/baseline/event-detail-period.png",
       "coverage": "signed",
-      "note": "v6 cut 2026-12-01 for the owner's sitting: the period line gains its info glyph, carrying the resolution mechanics the 2026-11-26 ruling asks for after it (week start, resolved at save, no rule). Everything else is the detail the owner approved - period under the identity, Roster in the tile, no schedule panel, no Preview, the occurrence table as the record. A refresh voids the auto-signed block through target; the owner signs v6.",
+      "note": "v6 cut 2026-12-01 for the owner's sitting: the period line gains its info glyph, carrying the resolution mechanics the 2026-11-26 ruling asks for after it (week start, resolved at save, no rrule). Everything else is the detail the owner approved - period under the identity, Roster in the tile, no schedule panel, no Preview, the occurrence table as the record. A refresh voids the auto-signed block through target; the owner signs v6.",
       "signed": {
         "by": "owner",
         "at": "2026-12-01",
