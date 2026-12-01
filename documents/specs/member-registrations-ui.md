@@ -56,6 +56,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-11-30: FR-42f takes the multi-day period (round `event-period-multi-day`, parked on both gates): `period_days` on the API and `days` on the wire, a Fluent         |
 | multiselect whose empty selection means the whole period, one occurrence per chosen day per cycle, and                                                                  |
 | generation for new cycles only - no stored occurrence is rewritten (multi-day round).                                                                                   |
+| 2026-12-01: the list gains an **Occurrences** column and a next date read from the parent summary; the badge keeps the parent lifecycle (round `events-occurrences`).   |
 | 2026-11-30: the events list gains a third mark - a **period** row reads **Period** and the count line names the three kinds (round `period-date-complete`).             |
 | 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels,         |
 | so four or more days are visible at once; the day control sits in the period's second column with the frequency beneath the named period and its radios inline; and the |
@@ -320,7 +321,17 @@ its recurrence's schedule versions and exceptions, its occurrences, per-session 
 **headcount**, and the attendance import on that page. A recurring row carries a **Repeats** mark and its
 schedule; a **period** row carries a **Period** mark and, under the name, its period line - the period's name and, on a monthly period, its frequency, and its name alone on a one-cycle one; a standalone row carries its dates.
 The list's count line names the three kinds - `n events in this window · r recurring · p period · s standalone` -
-so a period event is never counted as standalone (owner, 2026-11-30). There is no `?kind=` discriminator: the list links every
+so a period event is never counted as standalone (owner, 2026-11-30).
+
+The list row MUST carry the event's **progress in the window** and its **next date**, both read from the parent summary and never
+computed in the browser (owner, 2026-12-01): an **Occurrences** column between `When` and `Attendance`, reading `3 of 5 held`
+with `· 1 cancelled` appended only when the count is non-zero; the `When` cell's next date from `summary.nextOccurrence`, the
+first occurrence on or after today in the event's zone within 90 days, or `None in 90 days` when the summary is empty; and
+`—` in both cells for a `draft` or `archived` parent, whose badge already says why - a deliberate override of the
+figures the summary still computes for them, so neither a draft's zeros nor an archived event's cancelled rows are printed. **held** is the member-tracking sessions held plus the headcount-only sessions held, and the total is held + cancelled +
+upcoming, so the figure never double-counts a date. The figures are the window's, so the header says so; `occurrences` stays on the wire and is never counted client-side, because the summary is the one place the
+server's own partition lives. The status badge keeps the parent lifecycle (Draft, Active, Archived) - it is not the derived
+held/upcoming/cancelled set, which the Occurrences column now carries (owner, 2026-12-01). There is no `?kind=` discriminator: the list links every
 row to the same read, `GET /v1/events/:id`. The retired routes **redirect, never 404** - the exact
 mapping is AC-51. The USSD **channel** is unaffected: what retires is the operator's duplicate headcount
 page, not the phone flow.

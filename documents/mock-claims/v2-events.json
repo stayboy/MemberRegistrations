@@ -53,19 +53,18 @@
     "01-events-list": {
       "mock": {
         "path": "mockups/v2-events/01-events-list.png",
-        "sha256": "0315c99fcc0063c11517b556576aa665edd8a0a3f0517ab8de46157346eaee15",
+        "sha256": "3d748143b1ba624c7f9553fb27d8895eebe70c54eb38aeec4d60dfbfc8f0898b",
         "source": "mockups/v2-events/01-events-list.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "previousBaseline": "events-list.png",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-30",
-        "sha256": "0315c99fcc0063c11517b556576aa665edd8a0a3f0517ab8de46157346eaee15",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-01",
+        "sha256": "3d748143b1ba624c7f9553fb27d8895eebe70c54eb38aeec4d60dfbfc8f0898b"
       },
-      "note": "Re-cut by round `period-date-parity` (2026-11-30, unattended): the list gains a period row - \"Communion Week choir services\" badged **Period** with its period under the name - and the count line names the third kind, `5 events in this window · 2 recurring · 1 period · 2 standalone`. The owner signed the previous cut; a refresh voids that signature through `target` first, so this cut is `auto-signed` for the reviewer's second look and the owner's closing sitting. The previous cut stays in history.json and `_archive`."
+      "note": "v15 cut 2026-12-01 by round `events-occurrences`: the list gains the **Occurrences in window** column (`3 of 5 held`, cancelled only when non-zero), a `Next` date on every live row, a dash in both cells for the draft row, the Status column on the parent lifecycle, and the invented `All statuses` filter gone; the window moved to 2 Sep 2026 - 28 Feb 2027 and the period row keeps its `Period` mark. Signed by the owner 2026-12-01; the previous cut is in history.json and `_archive`."
     },
     "10-event-create": {
       "mock": {

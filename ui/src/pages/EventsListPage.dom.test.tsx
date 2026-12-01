@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EventParentItem, EventWindowSummary } from '../api/events';
 import { DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
@@ -9,14 +9,17 @@ import { EventsListPage } from './EventsListPage';
 
 /**
  * Events list on the parent read (events FR-1/FR-2/FR-5, UI FR-42). The
- * discriminating cases: a draft parent carries the Draft badge, a null
- * `summary.nextOccurrence` shows the explicit empty state instead of a date the
- * browser computed, the audience cell is the server's `summary` in a tag (never
- * a locally composed rule), and a recurring row is labelled from its latest
- * `recurrence.schedules` version while a standalone row carries its dates only.
- * The signed drawing adds the number-and-venue line, the attendance bar with
- * the text as its value, and the row-count footer; the dead series filter is
- * gone.
+ * discriminating cases: a draft parent carries the Draft badge and a dash in the
+ * When and Occurrences cells, an archived parent dashes the same two cells, a
+ * null `summary.nextOccurrence` shows the explicit empty state instead of a date
+ * the browser computed, the Occurrences cell is the summary's own held/total
+ * partition (cancelled appended only when non-zero, headcount-only sessions
+ * counted as held), a period row shows its next date, the audience cell is the
+ * server's `summary` in a tag (never a locally composed rule), and a recurring
+ * row is labelled from its latest `recurrence.schedules` version while a
+ * standalone row carries its dates. The signed drawing adds the number-and-venue
+ * line, the attendance bar with the text as its value, and the row-count footer;
+ * the dead series filter is gone.
  */
 
 const SUMMARY: EventWindowSummary = {
@@ -162,11 +165,87 @@ const STANDALONE = parent({
   },
 });
 
+/**
+ * Two member sessions held plus one headcount-only session, one cancelled and
+ * one upcoming: the summary says `3 of 5 held · 1 cancelled`, and `occurrences`
+ * is left empty to prove the row never counts it.
+ */
+const PROGRESS = parent({
+  id: 'evt-progress',
+  eventNo: 'EVT-2026-031',
+  name: 'Quarterly review',
+  audience: { id: 'aud-leaders', name: 'Leaders', system: false, summary: 'All leaders' },
+  status: 'active',
+  startDate: '2026-11-30',
+  endDate: '2026-11-30',
+  recurrence: null,
+  occurrences: [],
+  summary: {
+    ...SUMMARY,
+    nextOccurrence: '2026-11-30',
+    attendance: {
+      ...SUMMARY.attendance,
+      memberSessions: { held: 2, expected: 80, present: 70, rate: 0.875 },
+      headcountSessions: { held: 1 },
+      cancelled: 1,
+      upcoming: 1,
+    },
+  },
+});
+
+/** A period event: its next date is the summary's, exactly as for any other kind. */
+const PERIOD = parent({
+  id: 'evt-period',
+  eventNo: 'EVT-2026-040',
+  name: 'Ordination week',
+  audience: { id: 'aud-presbyters', name: 'Presbyters', system: true, summary: 'All presbyters' },
+  status: 'active',
+  period: {
+    id: 'per-ordination',
+    name: 'Ordination week',
+    cycle: '2026-11',
+    frequency: 'monthly',
+    days: ['MON', 'TUE'],
+  },
+  startDate: '2026-11-09',
+  endDate: '2026-11-15',
+  recurrence: null,
+  summary: { ...SUMMARY, nextOccurrence: '2026-11-09' },
+});
+
+/** An archived parent: both window cells are a dash, whatever the summary computes. */
+const ARCHIVED = parent({
+  id: 'evt-archived',
+  eventNo: 'EVT-2026-003',
+  name: 'Retired conference',
+  audience: { id: 'aud-leaders', name: 'Leaders', system: false, summary: 'All leaders' },
+  status: 'archived',
+  recurrence: null,
+  summary: {
+    ...SUMMARY,
+    nextOccurrence: '2026-11-28',
+    attendance: {
+      ...SUMMARY.attendance,
+      cancelled: 2,
+      upcoming: 0,
+    },
+  },
+});
+
+/** The default read: four rows whose kinds the footer counts. */
+const DEFAULT_ROWS: readonly EventParentItem[] = [DRAFT, NO_NEXT, VERSIONS, STANDALONE];
+
+/**
+ * The rows the mocked read answers with. A test that needs a row the default set
+ * does not carry replaces the set before rendering; `beforeEach` puts it back.
+ */
+const listRows = vi.hoisted(() => ({ current: [] as EventParentItem[] }));
+
 vi.mock('../api/events', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/events')>();
   return {
     ...actual,
-    listEventParents: vi.fn(async () => [DRAFT, NO_NEXT, VERSIONS, STANDALONE]),
+    listEventParents: vi.fn(async () => listRows.current),
   };
 });
 
@@ -197,6 +276,10 @@ function renderList(): void {
 }
 
 describe('EventsListPage parent read', () => {
+  beforeEach(() => {
+    listRows.current = [...DEFAULT_ROWS];
+  });
+
   it('shows a Draft badge for a draft parent', async () => {
     renderList();
 
@@ -207,8 +290,9 @@ describe('EventsListPage parent read', () => {
   it('shows the explicit empty state when the server sends no next occurrence', async () => {
     renderList();
 
-    expect(await screen.findByText('Sunday Main English Service')).toBeVisible();
-    expect(screen.getByText('None in 90 days')).toBeVisible();
+    const row = (await screen.findByText('Sunday Main English Service')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getByText('None in 90 days')).toBeVisible();
   });
 
   it('no longer offers the dead series filter', async () => {
@@ -274,13 +358,71 @@ describe('EventsListPage parent read', () => {
     const recurring = (await screen.findByText('Bible Study')).closest('tr');
     expect(recurring).not.toBeNull();
     expect(within(recurring!).getByText('Monthly on day 15')).toBeVisible();
-    expect(within(recurring!).getByText('Nov 15, 2026')).toBeVisible();
+    expect(within(recurring!).getByText('Next Nov 15, 2026')).toBeVisible();
     expect(within(recurring!).queryByText('Daily')).toBeNull();
 
-    // A standalone event keeps its own dates and carries no schedule label.
+    // A standalone event keeps its own dates, carries no schedule label and has
+    // no next date inside the summary's horizon.
     const standalone = screen.getByText('Leaders retreat').closest('tr');
     expect(standalone).not.toBeNull();
     expect(within(standalone!).getByText('Oct 10, 2026 – Oct 11, 2026')).toBeVisible();
+    expect(within(standalone!).getByText('None in 90 days')).toBeVisible();
     expect(within(standalone!).queryByText(/^(Daily|Weekly on|Monthly on)/)).toBeNull();
+  });
+
+  it('shows the window progress as held of total, appending cancelled only when non-zero', async () => {
+    listRows.current = [PROGRESS];
+    renderList();
+
+    expect(
+      await screen.findByRole('columnheader', { name: 'Occurrences in window' }),
+    ).toBeVisible();
+    const row = screen.getByText('Quarterly review').closest('tr');
+    expect(row).not.toBeNull();
+    // memberSessions.held (2) + headcountSessions.held (1) = 3 of 3 + 1 + 1;
+    // `occurrences` is empty on the fixture and is never counted.
+    expect(within(row!).getByText('3 of 5 held · 1 cancelled')).toBeVisible();
+  });
+
+  it('leaves the cancelled suffix off a row that has none', async () => {
+    renderList();
+
+    const row = (await screen.findByText('Bible Study')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getByText('3 of 4 held')).toBeVisible();
+    expect(within(row!).queryByText(/cancelled/)).toBeNull();
+  });
+
+  it('gives a period event its next date beside its range', async () => {
+    listRows.current = [PERIOD];
+    renderList();
+
+    const row = (await screen.findByText('Ordination week')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getByText('Next Nov 9, 2026')).toBeVisible();
+    expect(within(row!).getByText('Nov 9, 2026 – Nov 15, 2026')).toBeVisible();
+    expect(within(row!).queryByText(/^Monthly on/)).toBeNull();
+  });
+
+  it('dashes both window cells for a draft parent', async () => {
+    renderList();
+
+    const row = (await screen.findByText('Strategic Conference')).closest('tr');
+    expect(row).not.toBeNull();
+    // The summary still computes Next Nov 29 and 3 of 4; the draft prints neither.
+    expect(within(row!).getAllByText('—')).toHaveLength(2);
+    expect(within(row!).queryByText(/^Next /)).toBeNull();
+    expect(within(row!).queryByText(/held/)).toBeNull();
+  });
+
+  it('dashes both window cells for an archived parent, even with cancelled rows', async () => {
+    listRows.current = [ARCHIVED];
+    renderList();
+
+    const row = (await screen.findByText('Retired conference')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getAllByText('—')).toHaveLength(2);
+    expect(within(row!).queryByText(/cancelled/)).toBeNull();
+    expect(within(row!).queryByText(/^Next /)).toBeNull();
   });
 });
