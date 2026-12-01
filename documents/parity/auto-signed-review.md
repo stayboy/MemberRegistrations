@@ -9,7 +9,7 @@ rejects drops to `target` and is re-cut.
 The one-line note beside each set says what moved it out of `target`; the round doc named in the
 per-set line carries the full reason.
 
-**38 states** across 4 sets.
+**36 states** across 4 sets.
 
 What moved each set, in one line:
 
@@ -66,24 +66,20 @@ owner's - a refresh voids a signature through `target`, and only the owner resto
 | `v2-settings/02-date-time-sidebar` | `e2d7cb056baaf8ca…` |
 | `v2-settings/02b-display-menu`     | `071da92a6e430a93…` |
 
-### v2-events (13)
+### v2-events (11)
 
-| State                                        | sha256              |
-| -------------------------------------------- | ------------------- |
-| `v2-events/01-events-list`                   | `0c4fd78d7ca29629…` |
-| `v2-events/02-event-detail`                  | `f2f702b4f779c131…` |
-| `v2-events/10-event-create`                  | `21e330455199080c…` |
-| `v2-events/10-event-create-daily`            | `34dc6788da3cfbbf…` |
-| `v2-events/10-event-create-monthly`          | `aa92216599cbe97d…` |
-| `v2-events/10-event-create-no-match`         | `e1a85a5de9e96558…` |
-| `v2-events/10-event-create-period`           | `be7f11f9d79f2e8b…` |
-| `v2-events/13-event-detail-draft`            | `7094790bcef4d394…` |
-| `v2-events/14-event-detail-archived`         | `cfdad8daccf4882e…` |
-| `v2-events/16-event-edit`                    | `da5d500986e4dc00…` |
-| `v2-events/17-event-edit-locked`             | `910e11f594b63ed0…` |
-| `v2-events/18-event-create-standalone`       | `200e941a3ce3a370…` |
-| `v2-events/19-event-edit-standalone`         | `d2300254514fb1d4…` |
-| `v2-events/21-event-create-period-recurring` | `6119d1210ffcfff5…` |
-| `v2-events/22-event-detail-period`           | `fcfef9db451a7fb9…` |
+| State                                  | sha256              |
+| -------------------------------------- | ------------------- |
+| `v2-events/02-event-detail`            | `f2f702b4f779c131…` |
+| `v2-events/10-event-create`            | `21e330455199080c…` |
+| `v2-events/10-event-create-daily`      | `34dc6788da3cfbbf…` |
+| `v2-events/10-event-create-monthly`    | `aa92216599cbe97d…` |
+| `v2-events/10-event-create-no-match`   | `e1a85a5de9e96558…` |
+| `v2-events/13-event-detail-draft`      | `7094790bcef4d394…` |
+| `v2-events/14-event-detail-archived`   | `cfdad8daccf4882e…` |
+| `v2-events/16-event-edit`              | `da5d500986e4dc00…` |
+| `v2-events/17-event-edit-locked`       | `910e11f594b63ed0…` |
+| `v2-events/18-event-create-standalone` | `200e941a3ce3a370…` |
+| `v2-events/19-event-edit-standalone`   | `d2300254514fb1d4…` |
 
 Thirteen as of 2026-11-30: `10-event-create-period` and `21-event-create-period-recurring` were owner-signed in round `event-form-days-toggle`, and `01-events-list` was re-cut and auto-signed in round `period-date-complete`. Re-cut by `events-mock-refresh-r2`: the set catching up with the build - the retired `Actions` menu and offerings panel, the eight form residues, one field order across the create family, and the linked period with its provenance line. `16-event-edit-cycle` is deliberately absent: it rests at `target`.
