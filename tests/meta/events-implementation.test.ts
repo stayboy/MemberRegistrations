@@ -92,4 +92,19 @@ describe('the events implementation ledger', () => {
     const empty = rows.filter((row) => row.verdict.length < 10).map((row) => row.state);
     expect(empty, 'a row with no verdict is not a record').toEqual([]);
   });
+
+  it('never calls the set done with an unimplemented row', () => {
+    // `signed` means the drawing is ready to implement; this ledger is what says the code exists. A row
+    // that says "not implemented" is allowed only with no gating test, and the doc must not carry an
+    // open-work section - an open item is not a completed set.
+    const wrong = rows
+      .filter((row) => {
+        const implemented = /^implemented\b/i.test(row.verdict);
+        const notImplemented = /^not implemented\b/i.test(row.verdict);
+        return implemented === notImplemented || (row.test === '-' && !notImplemented);
+      })
+      .map((row) => `${row.state}: ${row.verdict.slice(0, 60)}`);
+    expect(wrong).toEqual([]);
+    expect(text).not.toContain('## Open work');
+  });
 });

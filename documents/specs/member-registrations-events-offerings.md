@@ -535,7 +535,8 @@ keep a separate Attendance section, that is Q1.
   `upcoming` are reported as counts and excluded from the ratio. Held headcount-only occurrences are
   reported as a count in their own block and never enter the ratio; no expected headcount exists, so
   none is invented. The ratio is null when `expected` is 0.
-- FR-6d: The summary's offering money reuses the church-summary semantics scoped to the event: the
+- FR-6d: The summary's offering money reuses the church-summary semantics scoped to the event. It is
+  **carried for the offerings surfaces and never rendered by the tiles** (FR-6e): the
   largest paid currency in the window is the reporting currency, counted cash is reported beside the
   gifts and never added to them, pledges are as at `min(to, today)` with today in the event timezone,
   and first-time visitor gifts are reported separately.
@@ -544,9 +545,22 @@ keep a separate Attendance section, that is Q1.
   **Attendance** (the ratio as a percentage; caption "{present} present · Roster {expected} on
   {lastHeld.date}" — the expected figure is the roster, labelled **Roster** and never merged with the
   present count — or "No held sessions in this window"), and **Offerings** (the attached count; caption
-  "{currency} {paid} paid this window", or "No offerings attached"). The attached count is the number of
-  distinct offerings active on at least one occurrence in the window; a session's skip removes the offering
-  from that date, not from the other dates.
+  "attached to this event", or "None attached" — the tile states the count and never a sum of money, which
+  belongs to the offerings surfaces (owner, 2026-11-26)). The attached count is the number of distinct
+  offerings active on at least one occurrence in the window; a session's skip removes the offering from
+  that date, not from the other dates.
+  **On a period parent** the first two tiles are **Dates** and **Roster** (owner, 2026-12-01). **Dates**
+  is that same window count - never a lifetime total (FR-6b) - captioned with the event's stored range:
+  the start and end dates, or the start alone when it has no end. **Roster** is the register count the
+  occurrence list carries for its first date in the window, and its caption says how far that figure
+  holds - "{audience name}, at every date" when every date in the window carries the same register, and
+  "{audience name}, on {first date}" when they do not, because a member who joins mid-period is in the
+  later dates' register and not the earlier ones (A-3 of
+  `member-registrations-event-audience.md` evaluates the roster per date with `joined_on <= date`). The value
+  is 0 and the caption reads "No roster in this window" when the window holds no date, and also when
+  every date's register is 0. Attendance and
+  Offerings keep their rules, with "No date has started" and "None attached" as the period event's empty
+  captions.
   An archived event still shows the tiles, read-only (AC-10). The mock's attached-offerings rail and the
   per-occurrence attendance/offering columns are separate queued work, not part of this requirement.
 - FR-6f: An attendance import MUST be a capture that never ends the session. The page MUST show the
@@ -784,7 +798,9 @@ each occurrence row offers **Record headcount** and, once counted, shows the tot
 
 exceptions, occurrences and the four summary tiles are visible on the one event detail; the three
 window figures come from the one `GET /v1/events/{id}` request and the Occurrences tile counts the same
-occurrence list the table renders. (FR-6, FR-6a,
+occurrence list the table renders. A **period** event's detail renders **Dates** and **Roster** in place
+of Next occurrence and Occurrences, its Dates tile counting that same window list and its Roster tile
+reading the register from the list's first date. (FR-6, FR-6a,
 FR-6b, FR-6e)
 
 ### AC-5a: **Given** a window containing held, cancelled, upcoming and headcount-only sessions, **When** the summary is read, **Then** the ratio counts held member-tracking sessions only, the cancelled/upcoming counts are reported separately, headcount-only sessions never enter the ratio, and the ratio is null when expected is 0. (FR-6c)
@@ -1269,8 +1285,8 @@ window's attendance and offering figures alongside them (FR-6a–FR-6d). It is o
 The four tiles are derived from it: **Next occurrence** is the first returned occurrence on or after
 today, capped at 90 days; **Occurrences** counts the returned occurrences; **Attendance** sums their
 `present`/`expected` over the held member-tracking ones, with `lastHeld` the latest of them; **Offerings**
-reads the attached count from `offerings` and the window's money from `stats`, which the detail scopes to
-the same `from`/`to`.
+reads the attached count from `offerings`; the window's money rides `stats`, which the detail scopes to the
+same `from`/`to` and the offerings surfaces read - no tile renders it (FR-6d, FR-6e).
 
 `rate` is a ratio in [0, 1] or null; the UI formats it as a percentage. `lastHeld` is null when the
 window holds no held member-tracking occurrence. `expected` is the register count for each held date
@@ -1510,6 +1526,12 @@ recurrence. S-Q3, S-Q4, S-Q6, S-Q7 and S-Q8 stand.
   spec.
 
 ## Change log
+
+- 2026-12-01 (owner, "yes"): a **period** event's detail renders **Dates** and **Roster** in place of Next
+  occurrence and Occurrences — the tiles the signed drawing always had (round `events-implementation-b`) —
+  and FR-6e's Offerings caption is corrected from "{currency} {paid} paid this window" / "No offerings
+  attached" to the shipped count-only sentence, because the tile states the count and the money belongs to
+  the offerings surfaces.
 
 - 2026-11-30 (owner, all as recommended): FR-39 and AC-3 move from the read-only Active offerings panel to a
   count with the offering names - the panel the shipped detail never rendered. FR-4, FR-9, AC-12 and EC-6 follow

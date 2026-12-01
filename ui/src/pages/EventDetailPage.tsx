@@ -544,6 +544,20 @@ export function EventDetailPage() {
               formatDate={formatDate}
               label="Event summary"
               expectedLabel="Roster"
+              // FR-6e (owner 2026-12-01): a period event's first two tiles are Dates and
+              // Roster. The register comes from the occurrence list's first date - the
+              // dates share one register - so the tile never counts anything itself.
+              period={
+                event.period
+                  ? {
+                      from: event.startDate,
+                      to: event.endDate ?? event.startDate,
+                      firstDate: occurrences[0]?.date ?? event.startDate,
+                      audienceName: event.audience.name,
+                      registers: occurrences.map((occurrence) => occurrence.expected),
+                    }
+                  : undefined
+              }
             />
 
             {/*

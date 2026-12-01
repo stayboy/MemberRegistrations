@@ -32,17 +32,19 @@ named title. A row cannot rot silently; a rename fails the gate.
 | `16-event-edit-cycle`              | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `repairs a one-cycle period through the cycle arm, and offers nothing else`              | implemented                                                                                                                                                       |
 | `17-event-edit-locked`             | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `renders a locked rule read-only with its causes and sends no schedule write`            | implemented                                                                                                                                                       |
 | `18-event-create-standalone`       | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `Save draft posts the ordered audience set and its date rows, and never an event number` | implemented; the drawing's page sentence is the older wording                                                                                                     |
-| `19-event-edit-standalone`         | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `draws a standalone event`                                                               | **fixed 2026-12-01**: the edit dropped the date rows entirely; it now draws them read-only, as FR-42b requires                                                    |
+| `19-event-edit-standalone`         | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `draws a standalone event`                                                               | implemented; fixed 2026-12-01 - the edit dropped the date rows entirely and now draws them read-only, as FR-42b requires                                          |
 | `20-event-preview-dialog`          | `SchedulePreview.tsx`, `EventFormPage.tsx`      | `ui/src/pages/EventFormPage.dom.test.tsx` :: `re-fetches when the dialog opens and renders the server table`                          | implemented; no route-level e2e for the dialog                                                                                                                    |
 | `21-event-create-period-recurring` | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `offers one group of seven period toggles, whose empty selection is whole period`        | implemented                                                                                                                                                       |
-| `22-event-detail-period`           | `EventDetailPage.tsx`, `SeriesSummaryTiles.tsx` | -                                                                                                                                     | **not implemented**: the signed Dates/Roster tile row has no code. Round B builds it                                                                              |
+| `22-event-detail-period`           | `EventDetailPage.tsx`, `SeriesSummaryTiles.tsx` | `ui/src/pages/EventDetailPage.dom.test.tsx` :: `gives a period event the Dates and Roster tiles`                                      | implemented; the drawing's offerings panel is the identity card's line, which is a drawing correction                                                             |
 | `24-event-create-period-four-days` | `EventFormPage.tsx`                             | `ui/src/pages/EventFormPage.dom.test.tsx` :: `stores four chosen days in canonical order however they are clicked`                    | implemented                                                                                                                                                       |
 
-## Open work this ledger names
+## What this ledger does not claim
 
-1. **`22`'s tile row** - the only signed, behaviour-bearing element with no code. Round B: the tile
-   variant, its spec sentence and its independent review.
-2. **Two route-level gaps** - no e2e opens the edit form and saves it, and none opens a period detail.
-   Both surfaces have DOM proof; the route is what is unproven.
-3. **The drawing corrections** - the "stale" notes above, batched into round C. They do not gate
-   implementation.
+1. **The ten notification states** - no build exists, by design; their UI round is what makes those
+   drawings real.
+2. **The four uncatalogued period drawings** (`23-event-detail-period-preview`, `24-periods-list`,
+   `25-period-edit-dialog`, `26-events-list-filtered-period`) - none is in the catalogue; `23` and `26`
+   are superseded by settled rulings, and `24`/`25` wait on the catalogue authoring screen.
+3. **Drawing parity** - a drawing that prints words the build does not is a correction in backlog row 89,
+   not an implementation gap. This ledger says the surface is built, tested and working; it does not say
+   the picture matches.
