@@ -209,6 +209,41 @@ repaired text three times and accepted the fourth revision:
 The reviewed revision is 249,454 bytes, policy-normalised sha256
 `88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91`.
 
+## Unattended run (owner, 2026-12-02)
+
+The owner accepted the milestone sentence verbatim:
+
+> "Go unattended from `main`. First land `feat/notifications-mocks` (push, PR, squash-merge). Then three rounds in
+> order: the notifications drawing round, which stops at seventeen states catalogued at `target` and offered for
+> signature, and does not sign; R3b, with its migration gate for `0035_notification_replay` and
+> `0036_notification_lift_authorisation`; and the notification vocabulary round, with wire gates 1, 2 and 3 and the
+> data migration that renames the stored `status` and `anchor` values. Each round gets commit, push, PR and
+> squash-merge. Park on anything this sentence does not name."
+
+**The four units, in order:** land the branch; the drawings (state and hand-off below); R3b; the vocabulary round.
+Each is its own round, branch and gate; each declares `branch, commit, push, pr, merge`.
+
+**Gates the sentence pre-names:** R3b's migration (`0035`, `0036` by id) and the vocabulary round's wire gates 1-3
+**plus** its data migration. The drawings take no §17 gate; their gates are the owner's signature (not taken here) and
+the §10a review of the catalogue.
+
+**The drawings' hand-off:** seventeen states at `target` with hashes, the carried-vs-re-cut list, one line of change
+per state, and the absolute folder; **nothing is flipped to `signed` and no `by`/`at` is recorded** - the owner's
+"sentence" for the signature was "let me sign", so there is no auto-signed coverage.
+
+**Park conditions:** a migration that would drop or rewrite outside the named set; a RED check after the two §8
+re-runs; a seat ranking unavailable or a protected-doc REWORK twice; a protected-doc gap finding; a drawing that
+contradicts the approved spec; a step needing an unnamed gate (a new migration number, a deleted route); a migration
+assertion finding rows it would have to convert.
+
+**Not included:** `0037`/`0038` in their library/plan sense (renumbered by the vocabulary round), R1, R2, R4, any
+`ui/src/**` change, the plan page's states in code, the USSD surfaces, the editor build, any endpoint beyond R3b's
+eleven plus the digest, any deleted route, auth/tenant work, bulk re-freeze, template delete, and the digest's UI.
+
+**The report** carries: `git show --stat` per commit, one product line per file group, the signature bundle, R3b's
+eleven endpoints with exit-test evidence, the vocabulary round's gate names and `openapi` sites and `smoke` result,
+every auto-accepted decision with the spec section it landed in, and any park with its condition.
+
 ## Acceptance
 
 **ACCEPTED (owner, 2026-12-02).** The owner approved the repaired and reviewed spec (`0813` ACCEPT at

@@ -13,6 +13,8 @@
 | Implementer            | `parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (round doc, spec/plan corrections); worker ollama-cloud/deepseek-v4.1-flash:1017 (drawings, catalogue)` |
 | Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                              |
 
+| git-seat-budget | `4` - the land step: push, pr, merge and the pull after the merge |
+
 ## Seats
 
 | Seat     | Picked (local) | Window | Class          | Candidate probed                                          | Basis                       |

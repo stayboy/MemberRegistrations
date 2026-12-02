@@ -1685,7 +1685,7 @@
       "id": "NTF-PLN-REFREEZE",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-form",
-      "claim": "Re-freeze writes plan revision 4 with identical slots, moves the frozen assignments to the current library revisions with every other assignment unchanged, reports every instance unchanged, and needs no acknowledgement.",
+      "claim": "Re-freeze writes plan revision 4 with identical slots, moves the frozen pointer to the newer template revision, moves no instance and needs no acknowledgement.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1694,7 +1694,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-78",
-        "quote": "the plan writes `revision + 1` with identical slots and every other assignment unchanged, no instance moves, no `acknowledgement` is required, and the instance diff reports every instance unchanged"
+        "quote": "the plan writes `revision + 1` with identical slots and the frozen pointer moved to the newer revision, no instance moves, no `acknowledgement` is required"
       },
       "control": "spec"
     },

@@ -167,14 +167,15 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "a5d652030d3fd782eefcc26a3c464dce8c865f10dddcae2984a2cb9169f300de",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: the notification pass - all 16 notification states re-captured under the amended shell and left at target (27 v14 720af570, 28 v7 52fef833, 29 v5 72777f27, 30 v5 eb32b1d1, 31 v5 22ab48fd, 32 v4 b1d2a15b, 33 v10 0b7c2005, 34 v7 78f1bb6c, 35 v6 2b226f5d, 36 v6 ca8ab8a0, 38 v3 8462958f, 39 v2 c8462c17, 40 v2 e0a94d92, 41 v2 bc097d1a, 42 v2 10a1f6a6, 43 v2 68c90ac4); six claims added (NTF-DEL-INSTANTS, NTF-DEL-EVENT-LINK, NTF-DEL-MEMBER-LINK mock-only, NTF-TPL-SHELL, NTF-MUT-SHELL, NTF-CARD-NO-EVENTS-ITEM ABSENT); three quotes moved with the amended AC-53/AC-58/AC-71; NTF-PLN-ASSIGN's claim now says the picker is grouped by scope and never refuses. why: the owner re-approved the navigation amendment on 2026-12-02 and authorised the pass; the sitting must offer images whose hashes the catalogue records. rejected: leaving the pre-pass hashes; deferring the claims to R4; re-cutting 39/40 for the optional-variants copy (it rides in R4).",
+      "sha256": "ed4259d043d21bb74841926ea6dcc326ad9f27c75528774c36a210e69471d996",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, in-window)",
+      "model": "mimo-v2.6-pro",
+      "build": "window seat",
+      "reason": "changes: the NTF-PLN-REFREEZE entry's claim and spec.quote only. The approved vocabulary round rewrote AC-78, so the catalogue's quote no longer occurred verbatim and PR 282's required verify check went RED on tests/meta/mock-claims.test.ts; the quote is now a verbatim substring of the new AC-78 and the claim describes the reshaped model (one frozen pointer, no instance diff, no acknowledgement). why: a red required check blocks the merge chain, and the stale quote would have carried a retired mechanism into the drawings round. rejected: editing AC-78 back to fit the quote (the spec is approved and the AC is the source of truth); re-cutting state 28 in this change (the drawings round owns it).",
       "verdict": "accepted",
-      "attestation": "Read the full v2-events.json (1,773 lines), the notifications spec Acceptance Criteria slice (lines 1673-1731), tests/meta/mock-claims.test.ts and scripts/round/mock-claims.mjs. Every new or moved quote is a verbatim substring under its named AC; the 16 notification states are target with no signed block; the event states and entries are unchanged; the counts are 42 entries and 5 ABSENTs (3 spec-required, 2 mock-only). One note: NTF-MUT-SHELL, NTF-TPL-SHELL and NTF-CARD-NO-EVENTS-ITEM cite AC-71 while their stories surfaces declare only AC-54/AC-58-74/AC-59-66-78; AC-71 is a cross-cutting shell AC, so the filing is defensible but diverges from the slice table. Caveats: the seat could not verify the 74,377-byte / a5d65203 hash, could not compare the mock hashes to mockups/notifications/history.json (git-ignored, absent from the seat), could not open the images, and did not run the tests; it relies on the parent ground truth (mock-claims 77 passed, shell-check 16/16) and the owner re-approval.",
-      "at": "2026-12-02T09:55:38.752Z"
+      "attestation": "ACCEPT, no P1 or P2. Verified the quote tiles into four literal fragments that match only AC-78 at member-registrations-event-notifications.md:1483 and that AC-78 is live (no superseded marker); the claim matches FR-63/N-3 (one frozen pointer, no instance diff, no acknowledgement) with no per-channel language; the entry fields remain coherent (class spec-required, expect PRESENT, anchorKind ac, ac [AC-78], assert image, control spec); the diff is the two strings. tests/meta/mock-claims.test.ts is 77/77. Out of scope, recorded for the drawings round: NTF-PLN-ASSIGN still claims one assigned template per channel against superseded AC-59, and NTF-PRV-BLOCKS anchors superseded AC-66. The seat could not recompute the hash (shell denied) and took ed4259d0 from the parent.",
+      "at": "2026-12-02T15:21:11.974Z",
+      "fallbackReason": "In-window seat: the review ran at 15:2x local on Wednesday 2026-12-02, inside the 12:00-18:00 Monday-Friday window, where AGENTS section 10a names mimo-v2.6-pro; deepseek-v4-pro build 0813 is the outside-window first choice."
     },
     {
       "path": "documents/mock-claims/headcount.json",
