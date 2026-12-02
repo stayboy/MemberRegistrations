@@ -52,14 +52,15 @@ The unattended instruction was grilled on 2026-12-02; all ten answers were accep
 
 gate-run 2026-12-02T15:40:45.516Z profile=fast steps=4/4 lines=4 bytes=689
 
-First full-suite run was flaky (six files failed in parallel, each passing in isolation); the second run was clean at 1436 passed, 0 failed. Recorded per AGENTS section 8.
-
-- [ ] `node scripts/mock/shell-check.mjs notifications` passes for the set
-- [ ] every state captured at 1440 x 900 and recorded in `history.json`
-- [ ] `npx vitest run tests/meta/mock-claims.test.ts` passes
-- [ ] the catalogue carries every state's hash at `target`
-- [ ] the signature request names the absolute folder, each state's hash and what changed
+- `node scripts/mock/shell-check.mjs notifications` - **17/17** mocks carry the shell.
+- every notification PNG's sha256 recomputed against its catalogue entry - **17/17 match**.
+- `npx vitest run tests/meta/mock-claims.test.ts` - **77 passed**; the protected-doc test **84 passed** with this round's record.
+- `prettier --check` clean on the catalogue and the record.
+- one flaky full-suite run (six files failed in parallel, each passing in isolation); the second run was clean at 1436 passed - AGENTS §8.
+- the catalogue's §10a review returned **REWORK then ACCEPT**; the recorded hash is `81f1ab5f…`.
 
 ## Acceptance
 
-Pending: the owner signs; nothing is `signed` by this round.
+**NOT ACCEPTED - the round is superseded before the sitting.** The owner's 2026-12-02 note changes the template's **scope/audience** control and possibly the model behind it (the seat is grilling it): the constraint selection becomes an inline Fluent picker modelled on the event form's audience picker, and the template's member audience may retire. That re-cuts `42`, `45`, `39`, `40` and probably `29`, so the seventeen are **not** offered for signature yet.
+
+The drawings themselves are complete and reviewed, committed at `target`: nine re-cuts, six carried, `41` retired, `44`/`45` added. They stand as the pre-scope-change set; the next round re-cuts the affected states once the model answer lands, and the signature request is issued then.
