@@ -1398,8 +1398,8 @@ true` (N-3).
   Defaults**, icon and active state on each - rendered by the app shell, so every **Notifications** route carries both
   the top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The
   event's **plan page is an Events route, not a Notifications destination**: it MUST carry the **Events** top-nav item
-  active, the event as its breadcrumb, **no Notifications sub-nav**, one link to the frozen template and one line saying
-  the **event owns the plan and the template owns the words**; it MUST be entered first-class from the event detail's
+  active, the event as its breadcrumb, **no Notifications sub-nav**, one line saying the **event owns the plan and the
+  template owns the words**, and - when a revision is in force - one link to the frozen template; it MUST be entered first-class from the event detail's
   card and MUST link back to its event, and the Events sidebar MUST NOT list a Notifications item. The plan page is the
   one notification surface that lives under Events, because a plan is about one event and templates are a library
   (owner, 2026-12-02). **Templates** MUST list one row per template - its name, description, **Applies to**, **Matching events**, **`In force`**, kinds, content channels, revision count, state and last
@@ -1823,8 +1823,8 @@ revision, status "In force since <time>", the next send not suppressed, the **Se
 **Cancel** and the change notice, and when the frozen template has a newer **ready** revision it names that revision and
 offers **Re-freeze**; **When** the history is opened, **Then** it lists the superseded and cancelled
 revisions. The plan page carries no slot, template, audience or flier authoring control; it carries **Events** active, the
-**event as its breadcrumb**, a separate link to the frozen template and the line that the event owns the plan and the
-template owns the words, and it links back to its event.
+**event as its breadcrumb**, the line that the event owns the plan and the template owns the words and, when a revision
+is in force, a separate link to the frozen template, and it links back to its event.
 
 ### AC-93: Readiness, and only a ready template is offered (FR-54, FR-66, FR-79, FR-80, FR-82, FR-87)
 
@@ -2779,3 +2779,6 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
 - **2026-12-02 (the plan's home, re-approved).** The owner re-approved the fourth amendment against the text the
   reviewer accepted at `f0df220d...` (314,692 bytes), with the UI spec at `c23cbd8d...`. The plan page is an Events
   route and the event card's link is its only control. UI-only: no wire route, migration, permission or auth change.
+- **2026-12-02 (clarifying, the plan-home amendment).** FR-49 and AC-92 named "a link to the frozen template" as a
+  property of the plan page, which the `Not revised` state cannot satisfy because nothing is frozen. The link is now
+  qualified "when a revision is in force"; no behaviour changes, and the drawings already showed it that way.

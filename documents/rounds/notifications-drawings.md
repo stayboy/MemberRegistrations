@@ -16,10 +16,11 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                            | Basis                            |
-| ------------ | -------------- | ------ | -------------- | ----------------------------------------------------------- | -------------------------------- |
-| mock-builder | `2026-12-02`   | in     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` - answered | unclocked class, first candidate |
-| reviewer     | `2026-12-02`   | in     | `reviewer-pro` | `ollama-cloud/mimo-v2.6-pro` - answered                     | in-window ranking                |
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                            | Basis                                                                                                  |
+| ------------ | -------------- | ------ | -------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| mock-builder | `2026-12-02`   | in     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` - answered | unclocked class, first candidate                                                                       |
+| mock-builder | `2026-12-02`   | in     | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` - answered          | fallback: the first candidate returned `429` (monthly limit, resets in 3d 17h) at the plan-home re-cut |
+| reviewer     | `2026-12-02`   | in     | `reviewer-pro` | `ollama-cloud/mimo-v2.6-pro` - answered                     | in-window ranking                                                                                      |
 
 ## Grill
 
@@ -204,7 +205,12 @@ The send-suppression amendment (FR-90-FR-94) is approved, and its screens are dr
 one live row, the effective `128 SMS - 0 will send` beside an Inbox still at `128`, and its SMS retry/replay verbs
 disabled; `29` adds the `event_suppressed` exclusion, separated from audience exclusions; `31` was re-cut because its
 backdrop is the plan page; and `49-suppression-dialog` is new, drawn on the slot axis - **Reminder, second in kind**.
-The catalogue's §10a record is `08d53a8e...` (116,317 bytes), accepted after two REWORKs.
+The plan-home amendment (FR-49, AC-52, AC-71, AC-92, N-12) is approved and drawn: `28`, `31` and `44` carry **Events**
+active, the event as their breadcrumb and no Notifications sub-nav, with the ownership line (and the frozen-template
+link where a revision is in force); `32` is the no-plan card - a draft reading **Not notified yet**, the status as the
+reason, **Open plan** as its only control. The catalogue's §10a record is `b94752b7...` (120,386 bytes), ACCEPT with two
+coverage P2s carried to the next catalogue edit: AC-52 stays inventoried as fully claimed while the in-force card is
+undrawn, and the three AC-71 chrome entries sit on a surface whose inventory does not list AC-71.
 
 The suite park is converted: the serial run above is green, the record now carries three reds and their files, and the
 artefact checks stand on their own. Nothing is committed - `commit`, `push`, `pr` and `merge` each await the owner's

@@ -458,12 +458,12 @@
     "28-notification-plan-page": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-page.png",
-        "sha256": "7e061a4f15a0a00f28ca03cd84bb2501e7c25b9a7ddbcec3c40d74e933d63669",
+        "sha256": "5ab4e82a1cb91e6c3ad6e5d24a8a36c949dd7869a2e57ed1b524d2786bed5845",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-02 in round send-suppression: the in-force plan page gains the Send controls section above the numbers - one live SMS control carrying the note \"SMS budget this month\" with A. Mensah and 2 Dec 2026, 14:02, its Revoke and one Add suppression - so the SMS channel reads 128 with 0 will send - SMS is off for this event while Inbox stays 128, a pending instance carries 151 deliveries, and the five SMS retry and replay verbs are refused. Target."
+      "note": "re-cut 2026-12-02 in round notifications-home: the in-force plan page now wears its Events chrome - Events active in the top nav, an Events / Sunday Service breadcrumb, the Events sidebar (Events, Offerings) with the Notifications sub-nav gone, and a head line carrying the frozen-template link From template: Sunday announcement, r7 beside the text that the event owns the plan and the template owns the words. The Send controls, the effective counts, the instances, the deliveries, the change notice and the history are unchanged (FR-49, AC-52, AC-92). Target."
     },
     "29-notification-preview": {
       "mock": {
@@ -488,22 +488,22 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "cf56e6fa40a3cb018191a329b1d6fba19c9a8746a3f2cbc0d92732e82593c81b",
+        "sha256": "e5f7fd2acde6e3e16ac6baccd28e887d490e88eeed9f1757b74199453e7ab07d",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-02 in round send-suppression: the change notice over the in-force status page, which now carries the Send controls section and reads SMS 0 will send; the notice keeps one authored body per content channel, to the event’s own audience, with its SMS count the drawn 89 characters and 1 segment and its inbox 105 characters - 1 of 4 USSD screens. Target."
+      "note": "re-cut 2026-12-02 in round notifications-home: the change notice still opens over the in-force plan page, whose chrome is now the Events route - Events active, an Events / Sunday Service breadcrumb, no Notifications sub-nav, and the head's frozen-template link beside the ownership line. The notice itself is unchanged: one authored body per content channel, the 89-character 1-segment SMS and the 105-character inbox body (FR-49, AC-71, AC-92). Target."
     },
     "32-event-detail-notification-card": {
       "mock": {
         "path": "mockups/notifications/32-event-detail-notification-card.png",
-        "sha256": "21262384cc817072037905548260000ffbb6ff0320537a66a6c1a1939f849245",
+        "sha256": "9c168792b814e6cc54f172d8663f540bb662f6969d6ad75b7d6881b1ed5ca2cc",
         "source": "mockups/notifications/32-event-detail-notification-card.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-02 in round notifications-drawings: the card’s marks are In force and Notified 18 Nov 2026, 14:00 with the plan revision and the frozen template revision, the next reminder, and a schedule table whose 279 deliveries split into sent, skipped and failed; it says an active event without a revision reads Not notified yet (AC-52). Target."
+      "note": "re-cut 2026-12-02 in round notifications-home: the card's no-plan case - a draft Sunday Service whose Notifications card reads Not notified yet, names the draft status as the reason, and carries exactly one control, the Open plan link, with no authoring verb. The in-force card differs only in its status line (Notified with the plan revision), which this drawing therefore does not show (AC-52). Target."
     },
     "33-notifications-unmute": {
       "mock": {
@@ -598,12 +598,12 @@
     "44-plan-not-revised": {
       "mock": {
         "path": "mockups/notifications/44-plan-not-revised.png",
-        "sha256": "de245189596f803619c12795a28f5810750bf1b1e327b68a8c5e2695074a62dd",
+        "sha256": "28300ed9639d02bad8faa6acd690da1e8eb43ba8037b010ea5b8f21e3fb37102",
         "source": "mockups/notifications/44-plan-not-revised.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-02 in round notifications-drawings: nothing in force - Not revised, the draft Carols event and its r4 draft template, why Revise is blocked twice over, the caption Matches «Carols announcement» - not ready yet, this event’s own audience of 104 of 132 with 80 Email, 46 WhatsApp, 104 SMS and 104 Inbox, and one disabled Revise (AC-92, FR-80, FR-86, FR-87). Target."
+      "note": "re-cut 2026-12-02 in round notifications-home: the not-revised page on the Events route - Events active, an Events / Carols by Candlelight breadcrumb, the Events sidebar with no Notifications sub-nav, and the head's ownership line. The state stays Not revised with the draft Carols event, its r4 draft template, the caption Matches «Carols announcement» - not ready yet, this event’s own audience of 104 of 132 and one disabled Revise (FR-49, AC-71, AC-92). Target."
     },
     "45-template-create": {
       "mock": {
@@ -2273,7 +2273,41 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "revisions. The page carries no slot, template, audience or flier authoring control, marks no sub-nav item active and"
+        "quote": "The plan page carries no slot, template, audience or flier authoring control"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-EVENTS-ACTIVE",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The plan page carries Events active in the top nav and the event as its breadcrumb.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "it carries **Events** active, the\n**event as its breadcrumb**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-TEMPLATE-LINK",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The page head carries a link to the frozen template - From template: Sunday announcement, r7 - and the line that the event owns the plan and the template owns the words.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the line that the event owns the plan and the template owns the words and, when a revision\nis in force, a separate link to the frozen template"
       },
       "control": "spec"
     },
@@ -2281,7 +2315,7 @@
       "id": "NTF-PLN-NO-SUBNAV",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "A sub-nav item marked active on the plan page.",
+      "claim": "The Notifications sub-nav - Templates, Deliveries, Mutes & blocks and Defaults - in the sidebar of the plan page.",
       "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2290,7 +2324,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the event's plan page marks no sub-nav item active and links back to its event"
+        "quote": "the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event"
       },
       "control": "spec"
     },
@@ -2376,10 +2410,44 @@
       "id": "NTF-PLN-ONE-VERB",
       "story": "NTF-PLAN",
       "state": "44-plan-not-revised",
-      "claim": "Revise is the page’s only verb and it is disabled while the event is a draft.",
+      "claim": "Revise is the page’s only authoring verb and it is disabled while the event is a draft; every other control navigates.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-NR-CHROME",
+      "story": "NTF-PLAN",
+      "state": "44-plan-not-revised",
+      "claim": "The not-revised plan page carries Events active, Carols by Candlelight as its breadcrumb and no Notifications sub-nav.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "it carries **Events** active, the event as its breadcrumb and no sub-nav"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-NR-OWNERSHIP",
+      "story": "NTF-PLAN",
+      "state": "44-plan-not-revised",
+      "claim": "The head carries the line that the event owns the plan and the template owns the words.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the line that the event owns the plan and the template owns the words"
+      },
+      "control": "spec"
     },
     {
       "id": "NTF-REV-DIALOG",
@@ -2469,10 +2537,27 @@
       "assert": "image"
     },
     {
+      "id": "NTF-NOTICE-CHROME",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "Beneath the dialog the plan page carries Events active, Sunday Service as its breadcrumb and no Notifications sub-nav.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "it carries **Events** active, the event as its breadcrumb and no sub-nav"
+      },
+      "control": "spec"
+    },
+    {
       "id": "NTF-CARD",
       "story": "NTF-PLAN",
       "state": "32-event-detail-notification-card",
-      "claim": "The summary card carries the plan status, the frozen template and plan revision, the next send and a link to the plan, with no authoring control.",
+      "claim": "The Notifications card reads Not notified yet and names the draft status as the reason.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2481,18 +2566,43 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-52",
-        "quote": "it carries a summary card - plan status, the frozen template and plan revision, the next send"
+        "quote": "the card reads **Not notified yet**, names the event's status as the reason"
       },
       "control": "spec"
     },
     {
-      "id": "NTF-CARD-NOTIFIED",
+      "id": "NTF-CARD-ONLY-CONTROL",
       "story": "NTF-PLAN",
       "state": "32-event-detail-notification-card",
-      "claim": "The Notifications card reads In force and Notified 18 Nov 2026, 14:00 beside the frozen template, and says an active event without a revision reads Not notified yet.",
+      "claim": "The card offers exactly one control, the Open plan link, and no authoring verb.",
       "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-52"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-52",
+        "quote": "a link to the plan that is its **only control**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-CARD-NO-AUTHORING",
+      "story": "NTF-PLAN",
+      "state": "32-event-detail-notification-card",
+      "claim": "An authoring control - a new template, an edit, a Revise or a slot picker - on the event's Notifications card.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-52"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-52",
+        "quote": "and no authoring controls"
+      },
+      "control": "spec"
     },
     {
       "id": "NTF-CARD-NO-EVENTS-ITEM",
@@ -2510,15 +2620,6 @@
         "quote": "the Events sidebar lists no Notifications item"
       },
       "control": "spec"
-    },
-    {
-      "id": "NTF-CARD-LOCK",
-      "story": "NTF-PLAN",
-      "state": "32-event-detail-notification-card",
-      "claim": "The detail’s lock banner names the publication and the revision in force and offers Return to draft.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
     },
     {
       "id": "NTF-SCOPE",
