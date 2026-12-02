@@ -197,11 +197,14 @@ It authorises **that round only**. It does not cover the tag-entity migration, t
 round's gates. The round is queued after `0037`/`0038`, so no branch is cut yet; the sentence is recorded here because
 the round doc that will own it does not exist until that round opens.
 
-**NOT SIGNED - verified, offered, and the sitting is held for the owner's answer.** Twenty states are at `target`
-with hashes, one line of change each, and nothing signed.
+**NOT SIGNED - verified, offered, and waiting for the owner's sitting.** Twenty-one states are at `target` with
+hashes, one line of change each, and nothing signed.
 
-The send-suppression amendment (FR-90-FR-94) is **approved and queued**, and `28` and `29` are being re-cut so the
-sitting shows Send controls rather than a set the amendment has already moved past; `49-suppression-dialog` is new.
+The send-suppression amendment (FR-90-FR-94) is approved, and its screens are drawn: `28` gains **Send controls** with
+one live row, the effective `128 SMS - 0 will send` beside an Inbox still at `128`, and its SMS retry/replay verbs
+disabled; `29` adds the `event_suppressed` exclusion, separated from audience exclusions; `31` was re-cut because its
+backdrop is the plan page; and `49-suppression-dialog` is new, drawn on the slot axis - **Reminder, second in kind**.
+The catalogue's §10a record is `08d53a8e...` (116,317 bytes), accepted after two REWORKs.
 
 The suite park is converted: the serial run above is green, the record now carries three reds and their files, and the
 artefact checks stand on their own. Nothing is committed - `commit`, `push`, `pr` and `merge` each await the owner's
