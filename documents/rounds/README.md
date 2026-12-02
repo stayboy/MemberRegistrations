@@ -35,6 +35,22 @@ outcome holds for the local day, and a substitution records why (see
 ## Grill
 
 The numbered frontier, each question naming its **recommendation** and its **cost** (AGENTS.md section 2).
+The section opens with a **`Grill seat:` line**, in one of three forms -
+`Grill seat: <class> <provider>/<model> (<window>) - skill: <name>` for a seat that loaded the named skill;
+`Grill seat: <class> <provider>/<model> (<window>) - skill: unrecorded; grill predates the convention` for a reopened
+record whose grill ran before this convention; or `Grill seat: none - parent-written frontier (see Deviations)` for
+the legal case AGENTS.md section 2 names, where the parent wrote the frontier and recorded it in `## Deviations`.
+
+The dispatch brief asks the seat for the first form (AGENTS.md section 2), so the parent quotes words the seat wrote
+rather than typing a claim about it. It is still a **declaration**: the first form's control is the session
+transcript, which the owner holds - not the reviewer gate, which reads the hunks and the spec sections; the second's is
+the record itself; the third's is its `## Deviations` entry. A typed string proves nothing on its own, exactly as the
+`Implementer` row is a declaration whose control is the reviewer's reading. The
+`## Seats` row for that dispatch stays the parent's bookkeeping, while this line carries the seat's words, so a drift
+between them is a finding for the reviewer rather than something to reconcile. The line is required when **this
+round** writes the section; the earlier docs are not backfilled, and **the gate does not read this line** -
+`check-round` still proves only that a grill opened, as below.
+
 An unattended round must carry this section (R7); a Tier 0 record lives only in the commit body and has
 none. **The gate proves a grill opened** - at least one numbered question naming both parts - and nothing
 more: whether the frontier was whole, and whether the answers are worth anything, is the reviewer's

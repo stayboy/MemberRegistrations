@@ -47,6 +47,59 @@
         }
       ],
       "acsMatch": ["one-line summary", "`#/events/:id/edit`"]
+    },
+    {
+      "id": "notifications-templates",
+      "route": "/notifications/templates",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["the template library", "both templates and slot patterns appear"]
+    },
+    {
+      "id": "notifications-deliveries",
+      "route": "/notifications/deliveries",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": [
+        "top row shows sent, skipped, failed and queued",
+        "names the member and their number",
+        "the officer retries all",
+        "the app shell renders the"
+      ]
+    },
+    {
+      "id": "notifications-mutes-blocks",
+      "route": "/notifications/mutes-blocks",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["the Mutes & blocks sub-page lists it"]
+    },
+    {
+      "id": "event-notifications",
+      "route": "/events/:id/notifications",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": [
+        "one assignment per channel with recipients exists",
+        "one block per channel per",
+        "re-freezes it"
+      ]
     }
   ],
   "states": {
@@ -354,148 +407,102 @@
     "28-notification-plan-form": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-form.png",
-        "sha256": "3156948fb345fc2a3430738f9b7c1b718497580ed3ed834b46b993a95a7947c5",
+        "sha256": "52fef833a9d20a19468d9a4064b5433adf2a5725c21e79b0d3571e6baa17089a",
         "source": "mockups/notifications/28-notification-plan-form.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "3156948fb345fc2a3430738f9b7c1b718497580ed3ed834b46b993a95a7947c5"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; corrected 2026-12-01 to draw AC-78’s write case - the plan moves from revision 3 to revision 4 with identical slots and reports every instance unchanged - instead of the no-op; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "17a2bfa00e01a6cfca2ad974b4ca8a678b1e68971731872a569e4134d70104eb",
+        "sha256": "72777f27b1bd072dc87258a5bcfe61fac6d2a44adffe85a28b914abdfa5b5326",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "17a2bfa00e01a6cfca2ad974b4ca8a678b1e68971731872a569e4134d70104eb"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "30-notification-publish-dialog": {
       "mock": {
         "path": "mockups/notifications/30-notification-publish-dialog.png",
-        "sha256": "30a402187e13282fb5f398b789843d2e8837724af6459004f8843ed088e5e89d",
+        "sha256": "eb32b1d1f933b00cb794db2c505788a8590e858206f477506bb01a145f2c8681",
         "source": "mockups/notifications/30-notification-publish-dialog.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "30a402187e13282fb5f398b789843d2e8837724af6459004f8843ed088e5e89d"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "56f9591c950c906a05685c3ead6abb916c0c5f5053320a8532736607c07b2438",
+        "sha256": "22ab48fd3c0b8e7e1fc545b59d7c5f8ba422954246230d30b48b446be0fb99cf",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "56f9591c950c906a05685c3ead6abb916c0c5f5053320a8532736607c07b2438"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
-    "27-notifications-landing": {
+    "27-notifications-deliveries": {
       "mock": {
-        "path": "mockups/notifications/27-notifications-landing.png",
-        "sha256": "0943773f43d6d33435ebd57503804361d0b9b326087559bfb9e5fa41c0c0d579",
-        "source": "mockups/notifications/27-notifications-landing.html"
+        "path": "mockups/notifications/27-notifications-deliveries.png",
+        "sha256": "720af5700d4f6ed2e24f314cbf7ace87ac7d064e4e7b18485b41ef8b351e159a",
+        "source": "mockups/notifications/27-notifications-deliveries.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the Notifications landing page under Events - four tinted counts, the member cell opening the drawer, retry per row and retry-all-failed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "0943773f43d6d33435ebd57503804361d0b9b326087559bfb9e5fa41c0c0d579"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "32-event-detail-notification-card": {
       "mock": {
         "path": "mockups/notifications/32-event-detail-notification-card.png",
-        "sha256": "883188a75ea062e12719d5254aae3e45e935622bdacf9a1ac02746a690fba267",
+        "sha256": "b1d2a15bff1093735801e22a6981a2cfb3cd3f278255175e4ddfe9669def2eb4",
         "source": "mockups/notifications/32-event-detail-notification-card.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the summary card the event detail keeps",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "883188a75ea062e12719d5254aae3e45e935622bdacf9a1ac02746a690fba267"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks: the capture moved though the markup did not, so the 2026-11-27 signature is void and it is a target waiting for the owner; its content is unchanged - status, next send, recipient count, the aggregate mute and block counts, and the link to the plan"
     },
     "33-notifications-unmute": {
       "mock": {
         "path": "mockups/notifications/33-notifications-unmute.png",
-        "sha256": "543bb8da66632b33c739dc1f03862ad788544131427e69930367027c3d4c2c83",
+        "sha256": "0b7c200518721243a57c865140475704184c9b3a1bffc4eb510f5a10629fb3cd",
         "source": "mockups/notifications/33-notifications-unmute.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the unmute dialog",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "543bb8da66632b33c739dc1f03862ad788544131427e69930367027c3d4c2c83"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "34-notifications-member-inbox": {
       "mock": {
         "path": "mockups/notifications/34-notifications-member-inbox.png",
-        "sha256": "f783e5c196d9c1e87f21cae78f662ba50b280e7e40fccf3f49851921694c79b7",
+        "sha256": "78f1bb6c3c83255e946d4eac1daf7c4a5cfe48ebb484fbac3f9a05cd2fdb054c",
         "source": "mockups/notifications/34-notifications-member-inbox.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the member drawer - messages with rendered bodies, deliveries grouped beneath each message, retry per row and per group, replay per row, and the lift on a skipped row",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "f783e5c196d9c1e87f21cae78f662ba50b280e7e40fccf3f49851921694c79b7"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "35-notifications-replay": {
       "mock": {
         "path": "mockups/notifications/35-notifications-replay.png",
-        "sha256": "07034af764198e57151778d3cd524d53825d1b730121953f057619f022f5d358",
+        "sha256": "2b226f5d32980ed724ecf6a61902a62ece70a7f99641f0ac6fa2327ac952ad45",
         "source": "mockups/notifications/35-notifications-replay.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the replay dialog - the validity checks, the at-most-once rule, and the warning that a replay sends a second copy and never runs over a list",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "07034af764198e57151778d3cd524d53825d1b730121953f057619f022f5d358"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "36-notifications-retry-all": {
       "mock": {
         "path": "mockups/notifications/36-notifications-retry-all.png",
-        "sha256": "39465f65201c9be47341de88c9e05e266799b4cb378a3c29befb31f1f77570c2",
+        "sha256": "ca8ab8a0bf43876c043f616e843de280b6db1b2c47d58d6bec9ca16d3109b372",
         "source": "mockups/notifications/36-notifications-retry-all.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "note": "the retry-all confirmation - the count and the channels, and why retry is safe over a list while replay is not",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-27",
-        "sha256": "39465f65201c9be47341de88c9e05e266799b4cb378a3c29befb31f1f77570c2"
-      }
+      "coverage": "target",
+      "note": "re-cut 2026-12-01 in round notifications-mocks on the sidebar sub-nav and the post-seventh-amendment model; the 2026-11-27 signature is void, so it is a target awaiting the owner"
     },
     "24-event-create-period-four-days": {
       "mock": {
@@ -511,6 +518,66 @@
         "at": "2026-11-30",
         "sha256": "76a675d32304915515e9b4d749a4c2f4df6923a1751980855f039db062221f3d"
       }
+    },
+    "38-notification-templates": {
+      "mock": {
+        "path": "mockups/notifications/38-notification-templates.png",
+        "sha256": "8462958ff4a32f28697bfd76c4e8ce4ff6817f7113a0832100def42535109ba8",
+        "source": "mockups/notifications/38-notification-templates.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the Templates landing - one row per library record carrying its revision count, the New menu with both kinds, the archived row marked"
+    },
+    "39-template-editor-email": {
+      "mock": {
+        "path": "mockups/notifications/39-template-editor-email.png",
+        "sha256": "c8462c17dfef7a7f9b3e198c6d2d4f99381eae75d872eb99762b6f2441f0c002",
+        "source": "mockups/notifications/39-template-editor-email.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the email editor - the kind selector, the TipTap body, the variable palette, the generated plain-text alternative, the revision rail and the scope"
+    },
+    "40-template-editor-whatsapp": {
+      "mock": {
+        "path": "mockups/notifications/40-template-editor-whatsapp.png",
+        "sha256": "e0a94d922862736107a3aeaa42db1c0b17a6e7bec29c808b8b65a39ccb6c5aa0",
+        "source": "mockups/notifications/40-template-editor-whatsapp.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the WhatsApp editor - the allowlisted name, the ordered parameters, the flier as header media and the required default body"
+    },
+    "41-slot-pattern-editor": {
+      "mock": {
+        "path": "mockups/notifications/41-slot-pattern-editor.png",
+        "sha256": "bc097d1a48ca1ad0e71e09e349125f3ede016dd3682bb9944ef22fcc02af17d4",
+        "source": "mockups/notifications/41-slot-pattern-editor.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the slot-pattern editor with its slots and its plans-that-use-it list"
+    },
+    "42-scope-dialog": {
+      "mock": {
+        "path": "mockups/notifications/42-scope-dialog.png",
+        "sha256": "10a1f6a6b571c2e12685b0e1e43f1fb9c75617a53e863efdb5a37219cdf0a750",
+        "source": "mockups/notifications/42-scope-dialog.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the scope editor shared by templates and patterns - global, period or event, include and exclude targets, the effective range"
+    },
+    "43-mutes-blocks": {
+      "mock": {
+        "path": "mockups/notifications/43-mutes-blocks.png",
+        "sha256": "68c90ac47e5e3e6519f3236bfa84da8de6481dd2dc0c804576b3e462edc50683",
+        "source": "mockups/notifications/43-mutes-blocks.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new 2026-12-01 in round notifications-mocks: the Mutes & blocks page - the named mutes and blocks with their end date, how each was set and the per-row lift"
     }
   },
   "inventory": [
@@ -574,6 +641,86 @@
           "id": "AC-63a",
           "disposition": "claimed",
           "entry": "EVE-SUMMARY"
+        }
+      ]
+    },
+    {
+      "surface": "notifications-templates",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-58",
+          "disposition": "claimed",
+          "entry": "NTF-TPL-ROWS"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-74",
+          "disposition": "claimed",
+          "entry": "NTF-TPL-BOTH"
+        }
+      ]
+    },
+    {
+      "surface": "notifications-deliveries",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-49",
+          "disposition": "claimed",
+          "entry": "NTF-DEL-COUNTS"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-53",
+          "disposition": "claimed",
+          "entry": "NTF-DEL-ROW"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-57",
+          "disposition": "claimed",
+          "entry": "NTF-DEL-RETRYALL"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-71",
+          "disposition": "claimed",
+          "entry": "NTF-DEL-SHELL"
+        }
+      ]
+    },
+    {
+      "surface": "notifications-mutes-blocks",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-54",
+          "disposition": "claimed",
+          "entry": "NTF-MUT-ROW"
+        }
+      ]
+    },
+    {
+      "surface": "event-notifications",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-59",
+          "disposition": "claimed",
+          "entry": "NTF-PLN-ASSIGN"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-66",
+          "disposition": "claimed",
+          "entry": "NTF-PRV-BLOCKS"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-78",
+          "disposition": "claimed",
+          "entry": "NTF-PLN-REFREEZE"
         }
       ]
     }
@@ -643,6 +790,50 @@
         "file": "documents/specs/member-registrations-ui.md",
         "anchor": "AC-63a",
         "quote": "no preview is drawn on it"
+      }
+    },
+    {
+      "id": "NTF-TEMPLATES",
+      "as": "officer",
+      "iWant": "one library listing every template and slot pattern with its scope and its use",
+      "soThat": "I can reuse the right wording without leaving the event that needs it",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-74",
+        "quote": "both templates and slot patterns appear, each with a record-kind chip (**Template** or **Slot pattern**), and the **New** menu offers both"
+      }
+    },
+    {
+      "id": "NTF-DELIVERIES",
+      "as": "officer",
+      "iWant": "to see what the register sent over a range and to recover a row that failed",
+      "soThat": "I can answer a member and a quiet failure does not go unnoticed",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-49",
+        "quote": "the top row shows sent, skipped, failed and queued across all channels"
+      }
+    },
+    {
+      "id": "NTF-MUTES",
+      "as": "officer",
+      "iWant": "the named mutes and blocks with their end date and how each was set",
+      "soThat": "lifting one happens only at the member’s own request and records how it was given",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-54",
+        "quote": "it shows the member, the kind, the scope or channel, the end date and how it was set"
+      }
+    },
+    {
+      "id": "NTF-PLAN",
+      "as": "officer",
+      "iWant": "the event’s plan to assign one template per channel, preview every slot and publish a revision",
+      "soThat": "members get the right wording at the right instant and a later edit cannot rewrite a sent message",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-59",
+        "quote": "the published plan and every created instance still render the frozen revision"
       }
     }
   ],
@@ -1023,6 +1214,560 @@
         "quote": "no inline table lengthens the form"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-COUNTS",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The page leads with the four counts across all channels, and a right rail repeats the same four per channel over the same seven-day range.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-49"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-49",
+        "quote": "the top row shows sent, skipped, failed and queued across all channels, the right rail shows the same four per channel"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-ROW",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "Every row names the member with their number beside the event, the channel, the status and a masked destination.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-53"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-53",
+        "quote": "it names the member and their number beside the event, channel, status and a masked destination"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-INSTANTS",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "Created and Sent are two columns of their own, and Sent stays an em dash until the provider accepts the message.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-53"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-53",
+        "quote": "carries **created** and **sent** as two instants"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-EVENT-LINK",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The Event cell is a link, and it opens that event's plan page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the deliveries grid's Event cell opens that event's plan page"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-SHELL",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-SHELL-NOSECOND",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "A second nav row between the page head and the page content.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the page head carries the page title and its own verbs, not a second nav"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-RETRYALL",
+      "story": "NTF-DELIVERIES",
+      "state": "36-notifications-retry-all",
+      "claim": "The confirmation names twelve of the sixteen failures, splits them by channel, and says the four terminal rows are refused rather than retried.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-57"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-57",
+        "quote": "the dialog names twelve of sixteen and the channels"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-FILTERS",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The grid is filtered by channel chips that carry their counts, a status select, a date range and a search field, and the panel names the rows in view against the range total.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-DEL-NO-MUTES",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "A named muted or blocked member on the Deliveries page.",
+      "expect": "ABSENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-DEL-DIGEST",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The page carries Send failure report as its own verb beside the range chips.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-DEL-DRAWER",
+      "story": "NTF-DELIVERIES",
+      "state": "34-notifications-member-inbox",
+      "claim": "The member cell opens a drawer holding that member’s messages with their rendered bodies and the deliveries grouped beneath each, with retry, replay and the lift on a skipped row.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-DEL-MEMBER-LINK",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The member cell is a link that opens that member's notification drawer (N-12; not an AC of its own).",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-CARD-NO-EVENTS-ITEM",
+      "story": "NTF-PLAN",
+      "state": "32-event-detail-notification-card",
+      "claim": "A Notifications item in the Events section's sidebar.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the Events sidebar lists no Notifications item"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-REPLAY",
+      "story": "NTF-DELIVERIES",
+      "state": "35-notifications-replay",
+      "claim": "Replay is offered one delivery at a time, and the dialog lists the validity checks before it sends a second copy.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-MUT-ROW",
+      "story": "NTF-MUTES",
+      "state": "43-mutes-blocks",
+      "claim": "Each live mute or block names the member, its kind, its scope or channel, its end date and how it was set.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-54"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-54",
+        "quote": "it shows the member, the kind, the scope or channel, the end date and how it was set"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-SHELL",
+      "story": "NTF-MUTES",
+      "state": "43-mutes-blocks",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-AUTH",
+      "story": "NTF-MUTES",
+      "state": "33-notifications-unmute",
+      "claim": "The lift dialog records authorised_via, the reference the member gave and the actor the audit will name, and offers the lift only at the member’s request.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-54"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-54",
+        "quote": "the dialog records `authorised_via`, the `reference` the member gave and the actor"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-LIFT",
+      "story": "NTF-MUTES",
+      "state": "43-mutes-blocks",
+      "claim": "Each row carries its own lift - Unmute or Unblock - and the page states that a mute or block ends by itself on its date.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-TPL-ROWS",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "Every row is one library record with its own name, exactly one channel and its scope, and the two email templates sit beside each other with no grouping row above them.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-58"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-58",
+        "quote": "every **template** row carries exactly one channel, its own name, its scope"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-REVISION",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "Every row carries its revision count beside its own name, its channel and its scope, the slot patterns included.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-58"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-58",
+        "quote": "every **template** row carries exactly one channel, its own name, its scope and its revision count"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-BOTH",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "Templates and slot patterns appear in one list, each with a record-kind chip (Template or Slot pattern), and one New menu offers both.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-74"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-74",
+        "quote": "both templates and slot patterns appear, each with a record-kind chip (**Template** or **Slot pattern**), and the **New** menu offers both"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-SHELL",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Templates marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-PATTERN",
+      "story": "NTF-TEMPLATES",
+      "state": "41-slot-pattern-editor",
+      "claim": "A pattern row opens the pattern editor with its slots and its plans-that-use-it list inside the same section.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-74"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-74",
+        "quote": "the pattern editor and its plans-that-use-it list render at that route, with no fifth sub-nav item and no second library page"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-NO-FIFTH",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "A fifth sub-nav item or a second library page.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-74"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-74",
+        "quote": "with no fifth sub-nav item and no second library page"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-ARCHIVED",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "An archived record is marked archived in the list and sits beside the live ones.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-EDT-KINDS",
+      "story": "NTF-TEMPLATES",
+      "state": "39-template-editor-email",
+      "claim": "The email editor offers the five kinds - default, announce, reminder, starts and last - and edits the body of the chosen one.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-EDT-PALETTE",
+      "story": "NTF-TEMPLATES",
+      "state": "39-template-editor-email",
+      "claim": "The variable palette lists the names that resolve for the kind being authored, and says which two belong to the reminder bodies.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-EDT-TEXT",
+      "story": "NTF-TEMPLATES",
+      "state": "39-template-editor-email",
+      "claim": "The revision carries a generated plain-text alternative with an explicit Regenerate beside it and the generated flag.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-EDT-REVISION",
+      "story": "NTF-TEMPLATES",
+      "state": "39-template-editor-email",
+      "claim": "The email editor names the revision it will write and lists the current revision and the ones before it on a rail.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-58"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-58",
+        "quote": "`revision + 1` is written, the previous revision is unchanged"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-WA-PARAMS",
+      "story": "NTF-TEMPLATES",
+      "state": "40-template-editor-whatsapp",
+      "claim": "The WhatsApp editor names the approved template, lists its ordered parameters and shows the flier as the header media.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-WA-DEFAULT",
+      "story": "NTF-TEMPLATES",
+      "state": "40-template-editor-whatsapp",
+      "claim": "The WhatsApp editor marks the default body as required.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-WA-REVISION",
+      "story": "NTF-TEMPLATES",
+      "state": "40-template-editor-whatsapp",
+      "claim": "The WhatsApp editor names the revision it will write and lists the current revision and the ones before it on a rail.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-58"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-58",
+        "quote": "`revision + 1` is written, the previous revision is unchanged"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SCOPE",
+      "story": "NTF-TEMPLATES",
+      "state": "42-scope-dialog",
+      "claim": "The scope dialog chooses global, period or event, lists include and exclude targets, and carries an effective range.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-ASSIGN",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-form",
+      "claim": "The plan shows one assigned template per channel with its frozen revision and a preview of each, and a picker grouped by scope that pre-selects the offered template and only warns on the others, never refusing.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-59"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-59",
+        "quote": "one assignment per channel with recipients exists with its frozen `(template_id, template_revision)` plus the `ussd` one"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-REFREEZE",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-form",
+      "claim": "Re-freeze writes plan revision 4 with identical slots, moves the frozen pointer to the newer template revision, moves no instance and needs no acknowledgement.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-78"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-78",
+        "quote": "the plan writes `revision + 1` with identical slots and the frozen pointer moved to the newer revision, no instance moves, no `acknowledgement` is required"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-SLOTS",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-form",
+      "claim": "The slots table names each slot’s kind, anchor, offset, resolved instant and body_key, with the pattern’s provenance, a differs chip and the re-take.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-NO-BODY",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-form",
+      "claim": "A per-channel body editor on the plan page.",
+      "expect": "ABSENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PRV-BLOCKS",
+      "story": "NTF-PLAN",
+      "state": "29-notification-preview",
+      "claim": "The preview renders one block per channel per slot, numbered 1 of 5 through 5 of 5, each carrying its kind and body_key, with the WhatsApp header thumbnail and the SMS segment range.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-66"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-66",
+        "quote": "it returns one block per channel per **slot** the plan has, each carrying that slot's stored position"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PRV-SAMPLE",
+      "story": "NTF-PLAN",
+      "state": "29-notification-preview",
+      "claim": "The preview states the deliveries the revision would write, per kind, and the excluded sample by reason with only the no-contact members named.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PUB-DIALOG",
+      "story": "NTF-PLAN",
+      "state": "30-notification-publish-dialog",
+      "claim": "Publish names the instances it will create by kind, the deferral each takes under the daily mode, the published revision and the typed acknowledgement.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-NOTICE",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The change notice is one authored body for every channel with the allowlist-checked WhatsApp name, and states that slots and instances are untouched.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-CARD",
+      "story": "NTF-PLAN",
+      "state": "32-event-detail-notification-card",
+      "claim": "The event detail’s notifications card carries the status, the next send, the recipient count and the aggregate mute and block counts, with the link to the plan and no authoring controls.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
     }
   ]
 }
