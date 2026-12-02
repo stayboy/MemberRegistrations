@@ -48,6 +48,38 @@ The unattended instruction was grilled on 2026-12-02; all ten answers were accep
 6. **Re-point the claims** that quote superseded criteria, at least `NTF-PLN-ASSIGN` (superseded AC-59) and `NTF-PRV-BLOCKS` (superseded AC-66), to the criteria that replaced them.
 7. **Compare 1:1** each re-cut against its archived previous version, and the shell against the reference.
 
+## Parked: the catalogue review's findings (2026-12-02)
+
+The §10a review of `documents/mock-claims/v2-events.json` returned **REWORK** at `94abd465…` - the second REWORK on that
+protected document in this round - so under the stop condition the owner accepted, this round **parks** rather than
+taking a fourth pass. The findings are tabled here for the re-cut round, which will touch these entries anyway once
+the kinds/readiness amendment is re-approved.
+
+**P1 - a quote that does not pin its claim** (five entries; the guard proves the quote occurs, not that it says what the
+claim says):
+
+| Entry               | The claim now names                                   | The quote pins                               |
+| ------------------- | ----------------------------------------------------- | -------------------------------------------- |
+| `NTF-SCOPE`         | the six Applies-to targets (AC-95/FR-89)              | AC-81's "an event outside it is not matched" |
+| `NTF-REV-DIALOG`    | "the event's own audience"                            | AC-82's idempotence clause                   |
+| `NTF-CREATE-FIELDS` | "revision 1 as a **draft** not offered until Publish" | AC-79's field list only                      |
+| `NTF-EDT-IN-FORCE`  | "the **ready** revision they froze"                   | AC-83's "revision + 1 is written as a draft" |
+| `NTF-PLN-MATCH`     | the caption `Matches «X» - not ready yet`             | "one of three captions"                      |
+
+**P1 - claims and notes still asserting the retired model:** `NTF-EDT-DETAILS` (the revision's audience, scope and
+window); `NTF-CREATE-READY` ("revision 1 is ready", contradicting the sibling claim in the same state); the
+`44-plan-not-revised` note ("matches · not in force" instead of one of the three captions).
+
+**P2:** `NTF-EDT-MATCHING`'s quote pins only the exclusion clause; `NTF-REV-PICK` omits the third failure case
+(`422 template_not_ready`); the state notes at `30` (intersected audience), `42` (the window, `current`, and three
+scope kinds), `45` (template audience) and `38` (the row's `state` column); `NTF-TPL-FOOTNOTE` ("apply today");
+`NTF-EDT-REVISION` ("the current revision"); `NTF-TPL-ROWS` and the `38` note omit the `state` column; and the
+`notifications-templates` `acsMatch` selects neither **AC-93** nor **AC-95**, which three entries assert - the
+denominator gap that forced the off-target citations.
+
+**Why parking is right rather than wasteful:** the re-cut round re-draws seven of these states (38, 39, 40, 42, 44, 45, 29) under the amended criteria, so every one of the P1s is inside a state that is about to change. Fixing them now
+would be a fourth review of a file whose next edit is already scheduled.
+
 ## Verification
 
 gate-run 2026-12-02T15:40:45.516Z profile=fast steps=4/4 lines=4 bytes=689

@@ -3,16 +3,27 @@
 > revised**). The `0813` confirmation pass returned **ACCEPT** on the exact text at policy-normalised sha256
 > `88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91` (249,454 bytes), and the owner approved it. The
 > record is `documents/rounds/notifications-templates-reshape.md`.
+>
+> **Amendment applied, pending re-approval (2026-12-02, kinds, readiness and Applies to).** Nine settled decisions
+> retire the template's member audience and both effective-date windows, add the `draft | ready | superseded` readiness
+> states with a template **Publish**, split validation across save, publish and revise, and widen the scope targets.
+> They are written in as FR-86-FR-89 and AC-93-AC-96, with AC-62, AC-86, EC-23, FR-73 and FR-74 marked superseded in
+> place. The approval above and its sha256 describe the **pre-amendment** text; this amendment needs the reviewer seat's
+> pass and the owner's explicit re-approval before it is approved (AGENTS.md §2), and no approval authorises a commit
+> (AGENTS.md §9).
 
 # Spec — Event notifications, revisions and member alert preferences
 
-**Status:** **APPROVED (owner, 2026-12-02).** The owner approved the template-first fold (N-15 and the reshaped
-clauses) after `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` (the owner's named choice, an in-window
-override) returned **ACCEPT** on the exact text at policy-normalised sha256
-`88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91`, 249,454 bytes. Earlier approvals: this spec on
-2026-11-25, the first template amendment on 2026-11-30, the seventh-grill amendment on 2026-11-30, the mock round's
-sub-nav reading on 2026-12-01 and the findings amendment on 2026-12-02. Any further behavioural change needs re-approval (AGENTS.md §2), and no
-approval authorises a commit (AGENTS.md §9). The five grill rounds of the first
+**Status:** **AMENDED 2026-12-02 (kinds, readiness and Applies to) - and NOT yet re-approved.** The amendment is
+reviewed by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` (the owner's named seat); the ACCEPT covers the
+text at `d0d19d11…`, and two clauses have landed since (one draft with the template ETag's `412`, and
+`422 unknown_target` at publish), so the final text awaits one confirmation pass and the owner's explicit
+re-approval. The owner approved this spec on 2026-11-25, the first template amendment on 2026-11-30, the
+seventh-grill amendment on 2026-11-30, the mock round's sub-nav reading on 2026-12-01 and the findings amendment on
+2026-12-02. Any further behavioural change needs re-approval (AGENTS.md §2), and no
+approval authorises a commit (AGENTS.md §9). The 2026-12-02 kinds-and-readiness amendment is applied to this text and
+is **pending the reviewer seat's pass and the owner's re-approval**: the approved status above describes the text
+before it. The five grill rounds of the first
 approval (37 questions), the five template rounds written in on 2026-11-29, and the sixth round of 2026-11-30 are in
 this text; their record is `documents/rounds/event-notifications-templates-amendment.md`. The seventh round retired
 the word "pin" in favour of **assignment** (itself retired by the 2026-12-02 vocabulary amendment), **frozen revision**
@@ -69,16 +80,18 @@ Make the **inbox** the system of record, and treat every channel as a delivery f
 whose inbox row is that record whenever one is written (FR-7).
 
 - A **template library** holds the **single authoring point**. A **template** is a record with its revisions, and each
-  revision carries its **scope**, its **validity window**, its **audience**, its **schedule** and its **content by kind
-  and content channel** - the email subject and rich body, the WhatsApp approved name and parameters, and the plain SMS
-  and USSD texts for each kind. A template never sends; a plan **materialises** from a frozen template revision and
-  keeps `(template_id, template_revision)`, so a sent message can never change underneath.
+  revision carries its **scope**, its **schedule** and its **content by kind and content channel** - the email subject
+  and rich body, the WhatsApp approved name and parameters, and the plain SMS and USSD texts for each kind. A revision
+  is `draft`, `ready` or `superseded`: only a ready revision serves, and **Publish** is the act that makes one ready. A
+  template never sends; a plan **materialises** from a frozen template revision and keeps
+  `(template_id, template_revision)`, so a sent message can never change underneath.
 - An officer **revises** a **notification plan** on the event: the revision materialises the frozen template
-  revision's slots, the intersected audience and the flier. The officer chooses the matching template when more than one
-  selects the event, and the revision is **in force** until the next one supersedes it or the plan is cancelled.
-- **Scope selects; the window makes current.** A template names the periods and events it is for, and the ones it is
-  not, and a validity window; the matching events are derived at read time. Scope is never permission, never the
-  audience and never the send window.
+  revision's slots, **the event's own audience** and the flier. The officer chooses the matching template when more than
+  one selects the event, and the revision is **in force** until the next one supersedes it or the plan is cancelled.
+- **Scope selects; a ready revision serves.** A template names the periods, events and other targets it is for, and the
+  ones it is not; the matching events are derived at read time, and the template is offered only once a revision is
+  ready. Scope is never permission, never the audience and never the send window. **Timing is the slot's offset**
+  (N-2), so a template carries no effective dates.
 - **Revising** the plan is the only send trigger. Activating an event never sends. A notification is **revised**: the
   officer's act writes a revision from the frozen template revision, and that revision is **in force**. A revision can
   be made in force only on a **published (active)** event. It freezes the `(template_id, template_revision)` pair and
@@ -101,26 +114,37 @@ whose inbox row is that record whenever one is written (FR-7).
 
 - **Published** — the **event's** own state: activating an event publishes it (`status: active`). A revision can be
   made in force only on a published event. The word's other legitimate use is an **offering's terms** ("publish
-  version n+1"); it never describes a notification.
-- **Notification plan** — the officer's sending for one event: its slots, the audience resolved from the frozen
-  template revision, its revisions, the change notice, instances, `notification_messages`, deliveries, counts, retry and
-  replay. It is not the event's status, and it is not the content: it **materialises** a frozen template revision.
-- **Template** — the **single authoring point**: its revision carries `scope`, `effective_from`/`effective_to`,
-  `audience_id`, `schedule` and `content` (kind -> content channel -> payload). It has **no send verb**: saving a
-  template never sends. A plan materialises it into a revision.
-- **Template revision** — an immutable version of a template. An edit writes `revision + 1`, nothing is deleted, and
-  a plan **freezes** its `(template_id, template_revision)` when a revision is made in force, so a sent message cannot
-  change underneath.
-- **Eligible** — an event a template's **scope** selects and whose **window** makes current. Its plan page offers that
-  template for a revision.
+  version n+1"); it never describes a notification. A **template** is published as well: **Publish** is the act that
+  makes its revision `ready` (FR-87), and that is the template's own state, not a notification's.
+- **Notification plan** — the officer's sending for one event: its slots, **the event's own audience at each instance's
+  date**, its revisions, the change notice, instances, `notification_messages`, deliveries, counts, retry and replay. It
+  is not the event's status, and it is not the content: it **materialises** a frozen template revision.
+- **Template** — the **single authoring point**: its revision carries `scope`, `schedule`, `content` (kind -> content
+  channel -> payload) and a `state`. It has **no send verb**: saving a template never sends, and **Publish** is the act
+  that makes a revision `ready`. A plan materialises the newest ready revision. A template carries **no member
+  audience** and **no effective dates** (2026-12-02).
+- **Template revision** — an immutable version of a template, in one of three states: `draft` (authored, serving
+  nothing), `ready` (serves materialisations and re-freezes) or `superseded` (replaced by a newer ready revision). An
+  edit writes `revision + 1` as a **draft beside the ready revision**, so the ready one keeps serving until the draft is
+  published; nothing is deleted. A plan **freezes** its `(template_id, template_revision)` when a revision is made in
+  force, so a sent message cannot change underneath.
+- **Eligible** — an event a template's **scope** selects and for which that template has a **ready** revision. Its plan
+  page offers that template for a revision.
+- **Current** (**superseded 2026-12-02 by ready**; kept for the record) — a revision was current when at least one of
+  the event's occurrence dates fell inside its `effective_from`/`effective_to` window. The windows, and the word
+  **current**, retire: eligibility is now **scope + ready** (FR-87), and timing is the slot's offset (N-2, FR-70).
+- **Ready** — a template revision's serving state. Only a ready revision is offered, frozen by a materialisation or
+  adopted by a re-freeze (FR-87); `draft` and `superseded` serve nothing. **Publish** flips the head draft to ready.
 - **In force** — the one plan revision that sends. A revision is made in force only on a published (`active`) event;
   the previous revision becomes `superseded`.
 - **Frozen revision** — the version a plan revision **in force** keeps: the `(template_id, template_revision)` pair it
   materialised from. It is recorded when the revision is made in force, and an edit to the template never moves it.
 - **Re-freeze** — deliberately adopting a newer revision of the frozen template on a plan in force. It writes
   `revision + 1` with the same slots, moves no instance and needs no `acknowledgement`.
-- **Scope** — a template revision's **include** and **exclude** targets (`period_id`, `event_id`). No include rows
-  means **global**. Scope selects; an event outside it is not eligible.
+- **Scope** — a template revision's **include** and **exclude** targets. Six target types: `event`, `period`,
+  `audience`, `venueType`, `weekday` and `tag` (FR-89). No include rows means **global**. Scope selects; an event
+  outside it is not eligible. **The UI calls this scope "Applies to"**: it is the same object, and only the label
+  differs (owner, 2026-12-02).
 - **Archive** — retirement. An archived definition is hidden from new picks, still renders on every plan that has
   materialised it, and answers `422 template_archived` when a new revision names it.
 - **Slot** — a rule copied into the plan from the frozen template revision's schedule: `announce`, `reminder`,
@@ -302,6 +326,13 @@ whose inbox row is that record whenever one is written (FR-7).
 - `offsetMinutes` is an integer in `[-20160, 20160]` (a fortnight either way), and a plan may carry at most **20
   slots**, so N-6's "daily run-up for a fortnight" is expressible. The two numbers must agree: N-6 may not promise a
   run-up the offset range or the slot cap cannot hold.
+- **The offset carries the timing, in words.** A slot is `{ kind, anchor, offsetMinutes }`, and the editor renders it as
+  `<n> <unit> before|after <anchor>` - units minutes, hours, days and weeks, and anchors in words, so `event_start`
+  reads "the event" and `occurrence_start` reads "each occurrence", visibly distinct because the first happens **once**
+  and the second **every time** (owner, 2026-12-02). Under each row the editor shows the instant it resolves to against
+  a real event, offers presets for the common cases, and disables its controls at the 20-slot cap and the ±14-day bound
+  rather than letting the officer reach save and be refused. This is the only place a template's timing lives: the
+  effective-date windows retire on 2026-12-02 (N-7, FR-87).
 - - A plan's slots are its **own rows**, written by materialisation from the template revision (N-15). A template
     revision carries 1-20 slots; the church's standard shape is a **preset** in `notification_defaults.slots`, not a
     record (FR-31), so a plan carries no provenance - there is no pattern to name.
@@ -346,8 +377,8 @@ whose inbox row is that record whenever one is written (FR-7).
   copy of the text. A template edit writes a new library revision; a plan in force keeps the revision it froze until
   the officer **re-freezes** it (FR-63, FR-82).
 - **One template per plan.** A plan never switches template by itself. Changing it is a correction - Cancel, then
-  Revise with the new template (FR-85) - and a plan whose window no longer covers the event keeps rendering its
-  frozen revision.
+  Revise with the new template (FR-85) - and a plan whose template has since been edited keeps rendering its frozen
+  revision.
 - **Making a revision in force freezes the content-bearing defaults** on the revision as a snapshot (`default_snapshot`:
   the church name, the signature, the reply-to and the WhatsApp name map), because those are content the member's
   message carries. Send mode, hours and thresholds stay **live**, because they are policy and apply to the queue, not
@@ -368,8 +399,11 @@ whose inbox row is that record whenever one is written (FR-7).
 - The recipients of an instance are the members the event's **audience intersection** covers at the instance's date
   (audience A-2a and A-3), deduplicated, excluding purged and archived members and members who had not joined. This is
   the same predicate that answers member-facing visibility, so a `tracksMembers = false` event — the Sunday service —
-  is announced from that predicate and not from a roster (`expected` stays uncomputed for it). A template's audience **narrows** this set: recipients are the template
-  audience intersected with the event's (FR-73, N-15).
+  is announced from that predicate and not from a roster (`expected` stays uncomputed for it). **The recipients are the
+  event's own audience** (owner, 2026-12-02): a template carries **no member audience**, so it contributes nothing to
+  this set and cannot withhold a member the event covers. The earlier "the template audience narrows the event's"
+  reading retired with FR-73; the `audience` **scope target** only helps select which events a template is offered for
+  (FR-89), and never filters a recipient.
 - A first-time visitor has no member record and therefore no inbox message. A registered visitor is a recipient only
   when the audience names visitors.
 - **Reachability picks the destination, not age.** A member's delivery may use their own owned contact or, when they
@@ -435,28 +469,34 @@ Three values, all evaluated **per occurrence**:
 
 ### N-7. Templates, the library, the formats and the editors
 
-- **A template is the single authoring point (N-15).** It carries a name, a description, its scope, its validity
-  window, its audience, its schedule and its content **by kind and content channel**; the four per-channel records and
-  the `default` body retire. The formats below carry, applied per kind and per channel; USSD is the inbox body and
-  never a delivery channel.
+- **A template is the single authoring point (N-15).** It carries a name, a description, its scope, its schedule and
+  its content **by kind and content channel**; the four per-channel records and the `default` body retire. Its
+  revisions are `draft | ready | superseded`, and only a **ready** revision serves (FR-87). The formats below carry,
+  applied per kind and per channel; USSD is the inbox body and never a delivery channel.
 - **A revision is immutable.** An edit writes `revision + 1`; nothing is deleted, and an archived record is hidden
   from new picks while every plan that has materialised it still renders its frozen revision (AGENTS §5). A plan
   **names** a template and **freezes** its revision as `(template_id, template_revision)` (N-3), so a sent message
   can never change underneath the officer's text.
-- **Scope selects; an event outside it is not eligible.** A revision's scope is a set of **include** targets
-  (`period_id` text, `event_id` uuid) and **exclude** targets; no include rows means **global**. A target keyed to a
-  `period_id` reaches every event carrying that period in any cycle, as a period mute does. Scope is not permission,
-  the audience or the send window. There is **no Discontinue verb**: excluding an event is an edit of the scope, which
-  writes a new revision and moves no plan already in force (FR-72). **Archive** retires the record (FR-75).
-- **`effective_from` / `effective_to`** (both nullable) sit on a **template revision**. A named
-  period is a scope target and is never a window; the range is the ad-hoc "1-26 December" case. The two compose: a
-  revision is **current** when at least one of the event's occurrence dates falls inside its window, and scope decides
-  which events and periods it is offered for.
+- **Scope selects; an event outside it is not eligible.** A revision's scope is include and exclude targets of six
+  types - `event` (uuid), `period` (`period_id` text), `audience` (an audience id, matched when the event's audience
+  set intersects it), `venueType` (the closed `auditorium | virtual | hybrid`, **never** a venue's name), `weekday`
+  (at least one occurrence date falls on it) and `tag` (the event carries it; FR-89 names the deferred tag entity); no
+  include rows means **global**. A target keyed to a `period_id` reaches every event carrying that period in any cycle,
+  as a period mute does. Scope is not permission, the audience or the send window. There is **no Discontinue verb**:
+  excluding an event is an edit of the scope, which writes a new revision and moves no plan already in force (FR-72).
+  **Archive** retires the record (FR-75).
+- **Readiness replaces the effective dates** (owner, 2026-12-02). `effective_from`/`effective_to` retire on the
+  revision, and so does any window on a kind: there is **no validity window at all**, because **timing is the slot's
+  offset** (N-2, FR-70). A revision is `draft` while it is being authored, `ready` once **Publish** flips it, and
+  `superseded` when a newer ready revision replaces it. A template edit writes a **draft beside the ready revision**,
+  so the ready one keeps serving until the draft is published; materialisation and re-freeze take the **newest ready**
+  revision and ignore a draft (FR-87). A `weekday` or a `tag` target states which events a template applies to, never
+  when it is current.
 - **The formats.** A revision carries, per kind and content channel, one payload: email `{subject, body_json,
 body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS and USSD `{body_text}`. There is no
   `default` body and no per-kind variant: a kind with no payload for a content channel sends nothing there and
-  reports `no_template`. A kind that appears in the schedule with no payload at all is refused `422 no_content`. A
-  `change` notice is not a slot and keeps its own authored body per content channel.
+  reports `no_template`. A kind that appears in the schedule with no payload at all is refused `422 no_content` **at
+  publish** (FR-88). A `change` notice is not a slot and keeps its own authored body per content channel.
   - **Email** — the payload is `{subject, body_json, body_text?}`, where the `?` is **input** optionality only: the
     alternative may be omitted on save and is then generated, so a stored revision always carries one (FR-61). It is a
     subject and a TipTap body drawn from the closed
@@ -523,9 +563,10 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
 - **Budgets.** Making a revision in force refuses a WhatsApp ordered parameter that resolves empty, and a USSD body
   above **four screens**. SMS segments are shown live and refuse only above `sms_max_segments` (default **3**, a new
   default); `sms_confirm_threshold` stays the spend guard, not a length guard.
-- **Zero recipients still needs a matching template** (R3): the revision succeeds with zero counts only when a
-  template matches the event; no match is `422 no_matching_template` whatever the recipient count. An empty or
-  whitespace-only body is refused **at save** with `422 template_empty` on any channel the officer touches.
+- **Zero recipients still needs a matching, ready template** (R3): the revision succeeds with zero counts only when a
+  template matches the event; no match is `422 no_matching_template` whatever the recipient count, and a match with no
+  ready revision is `422 template_not_ready` (FR-80, FR-87). An empty or whitespace-only body the officer touched is
+  refused **at save** with `422 template_empty`; the same check runs **across the whole revision at publish** (FR-88).
 - **Preview is a synthetic sample**: the event's real values with a fixed placeholder name, a **segment range** over
   the audience's shortest and longest names, and one block per **kind per content channel** for a `sampleEventId`
   (defaulting to the first matching event), so three kinds on three channels read as nine labelled blocks. The
@@ -730,7 +771,8 @@ per budget reasons").
   plan page is reached from the event detail's summary card and the Deliveries grid's Event cell, so one name has one
   home.
 - **Templates is the landing, and it lists templates only.** One row per template with its **name**, **description**,
-  **scope**, **Matching events** count, **`In force`** count, **kinds**, **content channels**, revision count and last
+  **Applies to**, **Matching events** count, **`In force`** count, **kinds**, **content channels**, revision count,
+  its state (`draft` while its head revision is unpublished) and last
   edit, and one **New template** verb. A footnote reads _matching events would apply today; events in force have a
   revision frozen from this template and still send_, because the two sets are not nested. An archived row reads
   `archived · in force on N` and stays editable. `Used by` retires: it was the old per-channel model's word. A row opens the editor, a read-only **In force** section
@@ -755,8 +797,9 @@ per budget reasons").
 - **The failure digest can be sent on demand** from Deliveries, composed by the same code the daily job uses, refused
   when `failure_digest_to` is unset, and audited with the actor so a manual send is not mistaken for the scheduled one.
 - **The event's plan page is a status page** (`#/events/:id/notifications`) with **three states**. **Not revised**:
-  the event's status and why the verb is blocked, the matching template or "No template matches this event",
-  per-channel counts and one **Revise**. **In force**: the frozen template and revision, the plan revision, status
+  the event's status and why the verb is blocked, the matching template under one of three captions - `No template
+matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived` - per-channel counts and one **Revise**.
+  **In force**: the frozen template and revision, the plan revision, status
   **In force since <time>**, the next send, instances, deliveries, retry, replay, **Re-freeze**, **Cancel** and the
   change notice. **History**: the superseded and cancelled revisions. It authors no slot, template, flier or audience:
   those live on the template (N-15).
@@ -788,10 +831,16 @@ per budget reasons").
 Migrations `0030_event_notifications` (the plan side), `0031_pgboss_schema`, `0032_notification_send`,
 `0033_event_period_definition`, `0034_event_period_days`, `0035_notification_replay`,
 `0036_notification_lift_authorisation`, `0037_notification_templates_first` (the template library: records, revisions,
-scope, window, audience, schedule, kind -> content channel, the flier re-key) and
+scope, **readiness**, schedule, kind -> content channel, the flier re-key) and
 `0038_notification_plan_materialised` (the plan pointer, `inbox_skipped`, the widened `skip_reason`, the widened slot
 offset check and the drops). `0030`-`0034` are landed; `0035`-`0038` are this amendment's. The schema is split because a
 table lands with the code that uses it.
+
+**Readiness lands in `0037`, and the tag entity lands elsewhere.** The readiness states (`state`, `published_at`) and
+the scope target types are written into `0037`, which has not landed, so they add no migration number. The **tag**
+entity (FR-89) is not part of this migration at all: it is a **separate round with its own migration gate**, which the
+owner must name before it is built. Until it lands, a `tag` target cannot be authored because there is no tag to pick,
+and the other five targets work.
 
 The library is a **rewrite, not a backfill** (Q11). `0037` renames the landed plan-scoped `notification_templates`
 aside and creates the library of that name; `0038` deletes the local plan rows in dependency order - deliveries,
@@ -813,9 +862,11 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 -- round's; this block names the shape the text requires.
 --
 --   notification_templates            id, name (unique), description, archived_at, timestamps
---   notification_template_revisions   template_id, revision, scope (include/exclude targets, jsonb),
---                                     effective_from, effective_to, audience_id, schedule (jsonb slot rows),
---                                     content (jsonb: kind -> content channel -> payload), frozen_at; immutable
+--   notification_template_revisions   template_id, revision, state (draft | ready | superseded), scope (include/
+--                                     exclude targets, jsonb), schedule (jsonb slot rows),
+--                                     content (jsonb: kind -> content channel -> payload), published_at,
+--                                     frozen_at; immutable except the state transition
+--   notification_tags                 does not exist (2026-12-02: a separate round, with its own migration gate)
 --   notification_plans                event_id (unique), next_revision
 --   notification_plan_revisions       plan_id, revision, status, template_id, template_revision
 --   notification_plan_slots           plan_id, revision, kind, anchor, offset_minutes, sort_order
@@ -848,115 +899,129 @@ The `pgboss` schema is the documented exception (N-8) and has its own drift chec
 tables in the same sense: the mirror lands with `0037`, and `notification_defaults.slots` keeps its preset column and
 reader.
 
-| Method                 | Path                                                     | Result                                                                                                                                                                                                                                                                                                                                                                                                   |
-| ---------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`                  | `/v1/notification-templates?scope&q`                     | The library: name, description, scope, matching-event count, `inForceCount`, `inForceOlderRevisionCount`, kinds, content channels, revision count, last edit                                                                                                                                                                                                                                             |
-| `POST`                 | `/v1/notification-templates`                             | Create a template and revision 1; a duplicate name is `409 template_name_in_use`                                                                                                                                                                                                                                                                                                                         |
-| `GET`                  | `/v1/notification-templates/{id}`                        | The record, its current revision, and that revision's scope, window, audience, schedule and content                                                                                                                                                                                                                                                                                                      |
-| `PUT`                  | `/v1/notification-templates/{id}`                        | Write `revision + 1`; `422 body_not_allowed`, `422 template_empty`, `If-Match` on the current revision                                                                                                                                                                                                                                                                                                   |
-| `GET`                  | `/v1/notification-templates/{id}/events`                 | The events the scope selects and the window makes current; derived at read time                                                                                                                                                                                                                                                                                                                          |
-| `GET`                  | `/v1/notification-templates/{id}/in-force`               | The events whose plan revision is in force from this template: event name, event status, frozen revision, in force since; cursor-paged; carries `total` and `olderRevisionCount`                                                                                                                                                                                                                         |
-| `GET`                  | `/v1/notification-templates/{id}/preview?sampleEventId=` | One block per kind per content channel, the per-channel count and the SMS segment range; writes nothing                                                                                                                                                                                                                                                                                                  |
-| `POST`                 | `/v1/notification-templates/{id}/archive`                | Retire it; every plan that has materialised it still renders its frozen revision                                                                                                                                                                                                                                                                                                                         |
-| `PUT`, `GET`, `DELETE` | `/v1/notification-templates/{id}/flier`                  | Upload, read the metadata of, or remove the template revision's flier                                                                                                                                                                                                                                                                                                                                    |
-| ~~`GET`~~              | ~~`/v1/notification-slot-patterns`~~                     | **Retired (FR-56)** - there is no pattern resource; a template revision carries its own `schedule`                                                                                                                                                                                                                                                                                                       |
-| ~~`POST`~~             | ~~`/v1/notification-slot-patterns`~~                     | **Retired (FR-56)** - a template revision carries its own `schedule`; duplicate names are `409 template_name_in_use`                                                                                                                                                                                                                                                                                     |
-| ~~`GET`~~              | ~~`/v1/notification-slot-patterns/{id}`~~                | **Retired (FR-56)** - read the template instead                                                                                                                                                                                                                                                                                                                                                          |
-| ~~`PUT`~~              | ~~`/v1/notification-slot-patterns/{id}`~~                | **Retired (FR-56)** - edit the template's schedule instead                                                                                                                                                                                                                                                                                                                                               |
-| ~~`POST`~~             | ~~`/v1/notification-slot-patterns/{id}/archive`~~        | **Retired (FR-56)** - no pattern to retire and no `standard_pattern_in_use`                                                                                                                                                                                                                                                                                                                              |
-| ~~`GET`~~              | ~~`/v1/notification-slot-patterns/{id}/plans`~~          | **Retired (FR-56)** - a template's matching events are `GET /v1/notification-templates/{id}/events`                                                                                                                                                                                                                                                                                                      |
-| `GET`                  | `/v1/events/{eventId}/notification-plan`                 | Plan state: revisions, the revision in force, the event's eligibility and its matching templates, the frozen `(template_id, template_revision)`, slots, flier meta, counts                                                                                                                                                                                                                               |
-| ~~`PUT`~~              | ~~`/v1/events/{eventId}/notification-plan`~~             | **Retired (N-15, Q12)** - a plan row is created by the first revision and authoring lives on the template editor                                                                                                                                                                                                                                                                                         |
-| ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/preview`~~     | **Retired (N-15, Q12)** - replaced by `GET /v1/notification-templates/{id}/preview?sampleEventId=`                                                                                                                                                                                                                                                                                                       |
-| ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/publish`~~     | **Retired (the vocabulary amendment)** - replaced in place by `POST /v1/events/{eventId}/notification-plan/revisions`                                                                                                                                                                                                                                                                                    |
-| `POST`                 | `/v1/events/{eventId}/notification-plan/revisions`       | Make a revision in force and materialise instances: freezes the template revision and the content-bearing defaults. `templateId` optional when exactly one template matches; `409 event_not_active`, `409 plan_in_force`, `409 cadence_too_coarse`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_ambiguous`, `422 no_matching_template`, `422 template_archived`, `422 body_not_allowed` |
-| `POST`                 | `/v1/events/{eventId}/notification-plan/re-freeze`       | Adopt a newer revision of the frozen template; `revision + 1`, no instance moves, no acknowledgement                                                                                                                                                                                                                                                                                                     |
-| `POST`                 | `/v1/events/{eventId}/notification-plan/cancel`          | Cancel the revision in force; future instances stop                                                                                                                                                                                                                                                                                                                                                      |
-| `POST`                 | `/v1/events/{eventId}/notification-plan/change`          | Send a one-off `change` notice                                                                                                                                                                                                                                                                                                                                                                           |
-| `GET`                  | `/v1/events/{eventId}/notification-plan/deliveries`      | Delivery log, `?status=`, cursor-paged                                                                                                                                                                                                                                                                                                                                                                   |
-| `POST`                 | `/v1/notification-deliveries/{id}/retry`                 | One audited retry of a `failed` delivery                                                                                                                                                                                                                                                                                                                                                                 |
-| `POST`                 | `/v1/notification-deliveries/{id}/replay`                | Replay one original as a new row; `409 replay_not_valid` naming the failed checks                                                                                                                                                                                                                                                                                                                        |
-| `POST`                 | `/v1/notification-deliveries/retry`                      | Retry up to 100 `failed` deliveries by explicit id; actor recorded per row                                                                                                                                                                                                                                                                                                                               |
-| ~~`PUT`~~              | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - the flier belongs to the template revision; see `/v1/notification-templates/{id}/flier`                                                                                                                                                                                                                                                                                         |
-| ~~`DELETE`~~           | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - the flier belongs to the template revision                                                                                                                                                                                                                                                                                                                                      |
-| ~~`GET`~~              | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - read the template's flier meta instead                                                                                                                                                                                                                                                                                                                                          |
-| `GET`                  | `/fliers/{token}`                                        | Public immutable image; no bearer, outside `/v1`                                                                                                                                                                                                                                                                                                                                                         |
-| `POST`                 | `/v1/events/{eventId}/return-to-draft`                   | Release the lock; `409 plan_in_force` while a revision is in force                                                                                                                                                                                                                                                                                                                                       |
-| `GET`                  | `/v1/members/{memberNo}/notifications`                   | Inbox, pending first then read, cursor-paged, `no-store`                                                                                                                                                                                                                                                                                                                                                 |
-| `GET`                  | `/v1/members/{memberNo}/notification-deliveries`         | That member's deliveries, cursor-paged, masked destinations                                                                                                                                                                                                                                                                                                                                              |
-| `POST`                 | `/v1/members/{memberNo}/notifications/{id}/read`         | Mark read once                                                                                                                                                                                                                                                                                                                                                                                           |
-| `POST`                 | `/v1/members/{memberNo}/notifications/read-all`          | Mark every pending message read                                                                                                                                                                                                                                                                                                                                                                          |
-| `GET`                  | `/v1/members/{memberNo}/notification-settings`           | Cadence, live mutes, live blocks                                                                                                                                                                                                                                                                                                                                                                         |
-| `PUT`                  | `/v1/members/{memberNo}/notification-settings`           | Set the cadence; audited                                                                                                                                                                                                                                                                                                                                                                                 |
-| `POST`                 | `/v1/members/{memberNo}/notification-mutes`              | Mute an event or a period for 30/90/365 days                                                                                                                                                                                                                                                                                                                                                             |
-| `POST`                 | `/v1/members/{memberNo}/notification-mutes/{id}/revoke`  | Revoke a mute                                                                                                                                                                                                                                                                                                                                                                                            |
-| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                  | Block a channel for 30/90/365 days; sends the notice                                                                                                                                                                                                                                                                                                                                                     |
-| `POST`                 | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`      | Revoke a block                                                                                                                                                                                                                                                                                                                                                                                           |
-| `GET`                  | `/v1/notification-summary?from&to`                       | Overall and per-channel sent, skipped, failed and queued in one payload                                                                                                                                                                                                                                                                                                                                  |
-| `GET`                  | `/v1/notification-deliveries?channel&status&q&cursor`    | Cross-event deliveries, member joined, masked, cursor-paged                                                                                                                                                                                                                                                                                                                                              |
-| `GET`                  | `/v1/notification-preferences?live=true`                 | Live mutes and channel blocks with member, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                         |
-| `POST`                 | `/v1/notification-digest`                                | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                                                                                  |
-| `GET`                  | `/v1/notification-messages`                              | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                                                                              |
-| `GET`                  | `/v1/notification-defaults`                              | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                              |
-| `PUT`                  | `/v1/notification-defaults`                              | Edit policy and chrome, including the standard schedule preset; a send-mode or hours change runs the audited re-enqueue                                                                                                                                                                                                                                                                                  |
-| `GET`                  | `/internal/notifications/tick`                           | The hosted worker entry; `CRON_SECRET`                                                                                                                                                                                                                                                                                                                                                                   |
+| Method                 | Path                                                     | Result                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`                  | `/v1/notification-templates?scope&q`                     | The library: name, description, scope, matching-event count, `inForceCount`, `inForceOlderRevisionCount`, kinds, content channels, revision count, last edit                                                                                                                                                                                                                                               |
+| `POST`                 | `/v1/notification-templates`                             | Create a template and revision 1 as a **draft**; a duplicate name is `409 template_name_in_use`                                                                                                                                                                                                                                                                                                            |
+| `GET`                  | `/v1/notification-templates/{id}`                        | The record, its head revision, its newest **ready** revision, and that revision's scope, schedule, content and state                                                                                                                                                                                                                                                                                       |
+| `PUT`                  | `/v1/notification-templates/{id}`                        | Write `revision + 1` as a **draft** beside the ready revision; save-time refusals `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`, and a scope target that does not exist; `If-Match` on the head revision                                                                                                          |
+| `POST`                 | `/v1/notification-templates/{id}/publish`                | Flip the head draft to **ready** and the ready revision it replaces to `superseded`; idempotent `200` when the head is already ready; publish-time refusals `422 no_content`, `422 template_empty` across the revision, `422 template_schedule_empty`                                                                                                                                                      |
+| `GET`                  | `/v1/notification-templates/{id}/events`                 | The events the scope selects; derived at read time                                                                                                                                                                                                                                                                                                                                                         |
+| `GET`                  | `/v1/notification-templates/{id}/in-force`               | The events whose plan revision is in force from this template: event name, event status, frozen revision, in force since; cursor-paged; carries `total` and `olderRevisionCount`                                                                                                                                                                                                                           |
+| `GET`                  | `/v1/notification-templates/{id}/preview?sampleEventId=` | One block per kind per content channel, the per-channel count and the SMS segment range; writes nothing                                                                                                                                                                                                                                                                                                    |
+| `POST`                 | `/v1/notification-templates/{id}/archive`                | Retire it; every plan that has materialised it still renders its frozen revision                                                                                                                                                                                                                                                                                                                           |
+| `PUT`, `GET`, `DELETE` | `/v1/notification-templates/{id}/flier`                  | Upload, read the metadata of, or remove the template revision's flier                                                                                                                                                                                                                                                                                                                                      |
+| ~~`GET`~~              | ~~`/v1/notification-slot-patterns`~~                     | **Retired (FR-56)** - there is no pattern resource; a template revision carries its own `schedule`                                                                                                                                                                                                                                                                                                         |
+| ~~`POST`~~             | ~~`/v1/notification-slot-patterns`~~                     | **Retired (FR-56)** - a template revision carries its own `schedule`; duplicate names are `409 template_name_in_use`                                                                                                                                                                                                                                                                                       |
+| ~~`GET`~~              | ~~`/v1/notification-slot-patterns/{id}`~~                | **Retired (FR-56)** - read the template instead                                                                                                                                                                                                                                                                                                                                                            |
+| ~~`PUT`~~              | ~~`/v1/notification-slot-patterns/{id}`~~                | **Retired (FR-56)** - edit the template's schedule instead                                                                                                                                                                                                                                                                                                                                                 |
+| ~~`POST`~~             | ~~`/v1/notification-slot-patterns/{id}/archive`~~        | **Retired (FR-56)** - no pattern to retire and no `standard_pattern_in_use`                                                                                                                                                                                                                                                                                                                                |
+| ~~`GET`~~              | ~~`/v1/notification-slot-patterns/{id}/plans`~~          | **Retired (FR-56)** - a template's matching events are `GET /v1/notification-templates/{id}/events`                                                                                                                                                                                                                                                                                                        |
+| `GET`                  | `/v1/events/{eventId}/notification-plan`                 | Plan state: revisions, the revision in force, the event's eligibility and its matching templates, the frozen `(template_id, template_revision)`, slots, flier meta, counts                                                                                                                                                                                                                                 |
+| ~~`PUT`~~              | ~~`/v1/events/{eventId}/notification-plan`~~             | **Retired (N-15, Q12)** - a plan row is created by the first revision and authoring lives on the template editor                                                                                                                                                                                                                                                                                           |
+| ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/preview`~~     | **Retired (N-15, Q12)** - replaced by `GET /v1/notification-templates/{id}/preview?sampleEventId=`                                                                                                                                                                                                                                                                                                         |
+| ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/publish`~~     | **Retired (the vocabulary amendment)** - replaced in place by `POST /v1/events/{eventId}/notification-plan/revisions`                                                                                                                                                                                                                                                                                      |
+| `POST`                 | `/v1/events/{eventId}/notification-plan/revisions`       | Make a revision in force and materialise instances: freezes the template revision and the content-bearing defaults. `templateId` optional when exactly one template matches; `409 event_not_active`, `409 plan_in_force`, `409 cadence_too_coarse`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_ambiguous`, `422 no_matching_template`, `422 template_archived`, `422 template_not_ready` |
+| `POST`                 | `/v1/events/{eventId}/notification-plan/re-freeze`       | Adopt the newest **ready** revision of the frozen template; `revision + 1`, no instance moves, no acknowledgement; `409 no_newer_revision` when the plan holds the newest ready, `422 template_not_ready` when the template has no ready revision                                                                                                                                                          |
+| `POST`                 | `/v1/events/{eventId}/notification-plan/cancel`          | Cancel the revision in force; future instances stop                                                                                                                                                                                                                                                                                                                                                        |
+| `POST`                 | `/v1/events/{eventId}/notification-plan/change`          | Send a one-off `change` notice                                                                                                                                                                                                                                                                                                                                                                             |
+| `GET`                  | `/v1/events/{eventId}/notification-plan/deliveries`      | Delivery log, `?status=`, cursor-paged                                                                                                                                                                                                                                                                                                                                                                     |
+| `POST`                 | `/v1/notification-deliveries/{id}/retry`                 | One audited retry of a `failed` delivery                                                                                                                                                                                                                                                                                                                                                                   |
+| `POST`                 | `/v1/notification-deliveries/{id}/replay`                | Replay one original as a new row; `409 replay_not_valid` naming the failed checks                                                                                                                                                                                                                                                                                                                          |
+| `POST`                 | `/v1/notification-deliveries/retry`                      | Retry up to 100 `failed` deliveries by explicit id; actor recorded per row                                                                                                                                                                                                                                                                                                                                 |
+| ~~`PUT`~~              | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - the flier belongs to the template revision; see `/v1/notification-templates/{id}/flier`                                                                                                                                                                                                                                                                                           |
+| ~~`DELETE`~~           | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - the flier belongs to the template revision                                                                                                                                                                                                                                                                                                                                        |
+| ~~`GET`~~              | ~~`/v1/events/{eventId}/flier`~~                         | **Retired (N-15, Q7)** - read the template's flier meta instead                                                                                                                                                                                                                                                                                                                                            |
+| `GET`                  | `/fliers/{token}`                                        | Public immutable image; no bearer, outside `/v1`                                                                                                                                                                                                                                                                                                                                                           |
+| `POST`                 | `/v1/events/{eventId}/return-to-draft`                   | Release the lock; `409 plan_in_force` while a revision is in force                                                                                                                                                                                                                                                                                                                                         |
+| `GET`                  | `/v1/members/{memberNo}/notifications`                   | Inbox, pending first then read, cursor-paged, `no-store`                                                                                                                                                                                                                                                                                                                                                   |
+| `GET`                  | `/v1/members/{memberNo}/notification-deliveries`         | That member's deliveries, cursor-paged, masked destinations                                                                                                                                                                                                                                                                                                                                                |
+| `POST`                 | `/v1/members/{memberNo}/notifications/{id}/read`         | Mark read once                                                                                                                                                                                                                                                                                                                                                                                             |
+| `POST`                 | `/v1/members/{memberNo}/notifications/read-all`          | Mark every pending message read                                                                                                                                                                                                                                                                                                                                                                            |
+| `GET`                  | `/v1/members/{memberNo}/notification-settings`           | Cadence, live mutes, live blocks                                                                                                                                                                                                                                                                                                                                                                           |
+| `PUT`                  | `/v1/members/{memberNo}/notification-settings`           | Set the cadence; audited                                                                                                                                                                                                                                                                                                                                                                                   |
+| `POST`                 | `/v1/members/{memberNo}/notification-mutes`              | Mute an event or a period for 30/90/365 days                                                                                                                                                                                                                                                                                                                                                               |
+| `POST`                 | `/v1/members/{memberNo}/notification-mutes/{id}/revoke`  | Revoke a mute                                                                                                                                                                                                                                                                                                                                                                                              |
+| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                  | Block a channel for 30/90/365 days; sends the notice                                                                                                                                                                                                                                                                                                                                                       |
+| `POST`                 | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`      | Revoke a block                                                                                                                                                                                                                                                                                                                                                                                             |
+| `GET`                  | `/v1/notification-summary?from&to`                       | Overall and per-channel sent, skipped, failed and queued in one payload                                                                                                                                                                                                                                                                                                                                    |
+| `GET`                  | `/v1/notification-deliveries?channel&status&q&cursor`    | Cross-event deliveries, member joined, masked, cursor-paged                                                                                                                                                                                                                                                                                                                                                |
+| `GET`                  | `/v1/notification-preferences?live=true`                 | Live mutes and channel blocks with member, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                           |
+| `POST`                 | `/v1/notification-digest`                                | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                                                                                    |
+| `GET`                  | `/v1/notification-messages`                              | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                                                                                |
+| `GET`                  | `/v1/notification-defaults`                              | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                                |
+| `PUT`                  | `/v1/notification-defaults`                              | Edit policy and chrome, including the standard schedule preset; a send-mode or hours change runs the audited re-enqueue                                                                                                                                                                                                                                                                                    |
+| `GET`                  | `/internal/notifications/tick`                           | The hosted worker entry; `CRON_SECRET`                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### N-15. The template-first authoring model (2026-12-02)
 
 - **One template record, not four.** A template is the single authoring point. The record carries `name` (unique across
-  the library, 1-120 characters) and `description`; its **revision** carries `scope`, `effective_from`,
-  `effective_to`, `audience_id`, `schedule` and `content`. The channel becomes a dimension of the kind, so the four
-  per-channel records of N-7 retire, along with the plan-scoped `notification_templates`.
+  the library, 1-120 characters), `description` and its archived state; its **revision** carries `scope`, `schedule`,
+  `content` and a **state** (`draft | ready | superseded`). The channel becomes a dimension of the kind, so the four
+  per-channel records of N-7 retire, along with the plan-scoped `notification_templates`. It carries **no member
+  audience** and **no effective dates** (owner, 2026-12-02).
 - **Kind first, channel second.** Content is a map `kind -> content channel -> payload` over
   `announce | reminder | starts | last` and `email | sms | whatsapp | ussd`. The wire values of N-2 are unchanged; the
   UI labels are **Announcement, Reminder, Start, Last**. There is no `default` body and no cross-kind fallback: a kind
   with no body for a delivery channel sends nothing there and reports `no_template`. Every slot of a kind renders that
   kind's body, and `reminderNumber`/`reminderCount` distinguish a run-up inside the text, so `body_key` retires.
-- **A template may carry more than one slot of a kind.** A scheduled kind with no body on any content channel is
-  refused `422 no_content`; an empty or whitespace-only body is `422 template_empty`.
-- **Scope selects; the window makes current.** Include and exclude targets of type `period` or `event`; no include
-  rows means global. The matching-event list is **derived at read time** from the same query materialisation uses, so
-  there is no table and no refresh job. A template is **current** for an event when **at least one** of the event's
-  occurrence dates falls inside its window, so a series straddling the boundary is current rather than half-current.
-- **Audience narrows.** The revision names an `audienceId`; recipients are the intersection of that audience and the
-  event's own audience at the instance's date (N-4). It never widens the event's audience, so a template cannot message
-  a member who cannot see the event.
+- **A template may carry more than one slot of a kind.** At **publish** a scheduled kind with no body on any content
+  channel is refused `422 no_content`, and an empty or whitespace-only body anywhere in the revision is
+  `422 template_empty`; at **save** an empty body the officer touched is refused with the same code, because a body
+  cannot be stored empty and then published (FR-88).
+- **Scope selects; a ready revision serves.** Include and exclude targets of the six types FR-89 lists; no include rows
+  means global. The matching-event list is **derived at read time** from the same query materialisation uses, so there
+  is no table and no refresh job. There is **no validity window**: a template is eligible for an event its scope selects
+  **and** for which it has a **ready revision**, and timing is the slot's offset (N-2, FR-70, FR-87).
+- **Audience narrows (**superseded 2026-12-02**).** The revision used to name an `audienceId`, and recipients were its
+  intersection with the event's audience. The template now carries **no member audience**: recipients are the event's
+  own audience at the instance's date (N-4, FR-86), the same predicate that answers member-facing visibility. The
+  `audience` **scope target** selects which events the template is offered for, and never withholds a recipient.
+- **Readiness: draft, ready, superseded.** A new template's revision 1 is a **draft**.
+  `POST /v1/notification-templates/{id}/publish` flips the head draft to **ready** and the ready revision it replaces to
+  `superseded`; when the head is already ready it is idempotent `200` and changes nothing. An edit writes a **draft
+  beside the ready revision**, so the ready one keeps serving until the draft is published. **Materialisation and
+  re-freeze freeze the newest ready revision and ignore a draft**; re-freeze answers `409 no_newer_revision` when the
+  plan already holds the newest ready, and `422 template_not_ready` when the template has no ready revision at all. A
+  draft is never offered and is never frozen.
 - **Schedule is the plan.** 1-20 slots, each with an allowed anchor and an offset in `[-20160, 20160]`. The church's
   standard shape is a **preset** in `notification_defaults.slots` that the editor copies at create; there is no
   slot-pattern record, no provenance and no re-take (FR-56).
-- **Materialisation.** An event the scope selects and the window makes current is **eligible**. Revising that
-  event's plan **materialises** it from the frozen template revision: slots against the event's occurrences, the
-  intersected audience, the inbox bodies the kinds carry, the per-channel deliveries and the flier pointer. A revision
+- **Materialisation.** An event the scope selects, for a template with a ready revision, is **eligible**. Revising that
+  event's plan **materialises** it from the frozen template revision: slots against the event's occurrences, **the
+  event's own audience**, the inbox bodies the kinds carry, the per-channel deliveries and the flier pointer. A revision
   can be made in force only on an `active` event; it is idempotent per revision and records one
   `(template_id, template_revision)` pointer on the plan revision. A template save never sends (N-1).
 - **The pick.** A revision names its template with an optional `templateId`. It may be omitted only when exactly one
-  template selects the event and is current; several without it is `422 template_ambiguous`; a name that does not
-  select the event is `422 no_matching_template`. Only matching templates are offered. A wrong pick is corrected by
-  Cancel then Revise - there is no change-template verb - and re-making a revision in force with a different
-  pick is `409 plan_in_force`.
+  template selects the event and has a ready revision; several without it is `422 template_ambiguous`; a name that does
+  not select the event is `422 no_matching_template`, and one that selects it but has no ready revision is
+  `422 template_not_ready`. Only matching, ready templates are offered. A wrong pick is corrected by Cancel then Revise
+  - there is no change-template verb - and re-making a revision in force with a different pick is `409 plan_in_force`.
 - **The plan page is a status page with three states.** **Not revised** (the event's status and why the verb is
-  blocked, the matching template or "No template matches this event", per-channel counts, one **Revise**), **in
-  force** (the frozen template and revision, the plan revision, status "In force since <time>", the next send,
-  instances, deliveries, retry, replay, **Re-freeze**, **Cancel** and the change notice) and **history** (superseded
-  and cancelled revisions). No slot, template, flier or audience authoring, and no create route: the plan row is
-  created by its first revision. Re-freeze adopts a newer revision of the frozen template with identical slots and no
-  moved instance, and works even when that template is archived (`409 no_newer_revision` when the plan already holds
-  the latest).
+  blocked, the per-channel counts and one **Revise**, the matching template under one of three captions - `No template
+matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived`), **in force** (the frozen template and
+  revision, the plan revision, status "In force since <time>", the next send, instances, deliveries, retry, replay,
+  **Re-freeze**, **Cancel** and the change notice) and **history** (superseded and cancelled revisions). No slot,
+  template, flier or audience authoring, and no create route: the plan row is created by its first revision. Re-freeze
+  adopts the **newest ready** revision of the frozen template with identical slots and no moved instance, and works even
+  when that template is archived (`409 no_newer_revision` when the plan already holds the newest ready,
+  `422 template_not_ready` when the template has no ready revision).
 - **Archiving** stops a template being used for new materialisations (`422 template_archived`, named or the single
-  match) and keeps every frozen plan rendering. An archived template still accepts edits and is still re-freezable.
+  match) and keeps every frozen plan rendering. An archived template still accepts edits, still publishes (a newer ready
+  revision is what a re-freeze takes) and is still re-freezable; archive excludes it from new picks, and nothing else.
 - **The inbox** is the USSD body. An instance of a kind with no `ussd` body writes **no** inbox message, records
   `inbox_skipped` on the instance, and shows "inbox not written" on the plan status page and in a failure digest
   already being sent; its other delivery channels proceed normally.
 - **The data.** `notification_templates` (id, name, description, archived_at), `notification_template_revisions`
-  (scope, window, audience, schedule, content, frozen_at), and `event_fliers` **re-keyed in place** to
+  (state, scope, schedule, content, published_at, frozen_at), and `event_fliers` **re-keyed in place** to
   `(template_id, template_revision)`. `notification_plan_revisions` gains the template pointer;
   `notification_slot_instances` gains `inbox_skipped`; `notification_deliveries.skip_reason` admits `no_template`.
   The landed plan-scoped `notification_templates` and every local plan row are **dropped**, with no backfill
   (migrations `0037`/`0038`); the `default`/`body_key` values live only inside that dropped table, so there is no
   data move for them.
 - **The API.** `GET/POST /v1/notification-templates`, `GET/PUT /v1/notification-templates/{id}`,
-  `POST /v1/notification-templates/{id}/archive`, `GET /v1/notification-templates/{id}/events`,
-  `GET /v1/notification-templates/{id}/preview?sampleEventId=` and
+  `POST /v1/notification-templates/{id}/publish`, `POST /v1/notification-templates/{id}/archive`,
+  `GET /v1/notification-templates/{id}/events`, `GET /v1/notification-templates/{id}/preview?sampleEventId=` and
   `PUT/GET/DELETE /v1/notification-templates/{id}/flier`. The event plan keeps its read, revisions, cancel, change and
   instances routes and gains `POST .../notification-plan/re-freeze`; the authoring `PUT`, the plan-authoring preview
   and the three event-scoped flier verbs retire, and there is no create route.
@@ -969,27 +1034,46 @@ Fourteen questions and five follow-ups were settled by two `grill-flash` rounds,
 recommended". The record is `documents/rounds/notifications-templates-reshape.md`; the decisions themselves are N-15
 and FR-64-FR-85, and the ones that changed a source clause are:
 
-| #   | Decision                                                                                      | Consequence                                                                                                        |
-| --- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Q1  | A template marks an event eligible; an officer revises that event's plan.                     | Activation sends nothing; revising is the materialisation act; the lock and the "Not notified yet" mark carry.     |
-| Q2  | The template's audience narrows the event's (intersection).                                   | N-4's visibility predicate is not bypassed; FR-73.                                                                 |
-| Q3  | The scope selects; the matching list is derived, not stored.                                  | No `notification_template_events`; FR-55's "filters, never refuses" is superseded.                                 |
-| Q4  | `default` and the cross-kind fallback retire.                                                 | N-7, FR-13, FR-54, EC-24 and AC-16 are superseded; the queued 2026-12-02 correction is **withdrawn**, not applied. |
-| Q5  | The wire kinds keep `announce`/`starts`; only the labels change.                              | No kind rename and no data move.                                                                                   |
-| Q6  | A kind MAY carry any subset of the four content channels; an empty scheduled kind is refused. | FR-68/FR-71.                                                                                                       |
-| Q7  | The flier moves to the template revision.                                                     | N-9, FR-22 and `event_fliers` amended.                                                                             |
-| Q8  | The slot-pattern record retires; the standard is a preset.                                    | FR-56, AC-60, AC-73, AC-74 superseded.                                                                             |
-| Q9  | Re-freeze, Cancel and Change stay; the changed-revision diff retires.                         | FR-60, AC-70, AC-77 superseded; one pointer per plan revision.                                                     |
-| Q10 | Nine mocks voided, seven carried, one retired, one new state.                                 | Recorded in `notifications-mocks.md`.                                                                              |
-| Q11 | The landed plan-scoped table and its backfill are dropped.                                    | No data migration; AC-59's backfill case retires.                                                                  |
-| Q12 | The plan read stays; the authoring `PUT` and plan preview retire.                             | A landed wire change, gated under AGENTS §17.                                                                      |
-| Q13 | The preview takes a `sampleEventId`, defaulting to the first match.                           | FR-78, AC-85.                                                                                                      |
-| Q14 | The validity windows stay and compose with the scope.                                         | FR-74; AC-62's warn-and-revise retires.                                                                            |
-| R1  | A revision names its template.                                                                | FR-79; `422 template_ambiguous`, `422 no_matching_template`.                                                       |
-| R2  | A kind with no USSD body writes no inbox message.                                             | FR-84, AC-90; N-4/N-6 amend.                                                                                       |
-| R3  | Zero recipients does not excuse a missing template.                                           | FR-80; FR-58's "no template required" is vacuous.                                                                  |
-| R4  | A wrong pick is Cancel then Revise.                                                           | FR-85; no fifth verb.                                                                                              |
-| R5  | An archived template stays editable and re-freezable.                                         | FR-75, FR-82.                                                                                                      |
+| #                             | Decision                                                                                                                                                                                                                                               | Consequence                                                                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Q1                            | A template marks an event eligible; an officer revises that event's plan.                                                                                                                                                                              | Activation sends nothing; revising is the materialisation act; the lock and the "Not notified yet" mark carry.     |
+| Q2 (**reversed 2026-12-02**)  | The template's audience narrows the event's (intersection). The owner reversed it: "applicability is the **Applies to** (scope) alone; a plan's recipients are **the event's own audience** at the instance date".                                     | N-4's narrowing sentence rewritten; FR-73 and AC-86 superseded in place; FR-86.                                    |
+| Q3                            | The scope selects; the matching list is derived, not stored.                                                                                                                                                                                           | No `notification_template_events`; FR-55's "filters, never refuses" is superseded.                                 |
+| Q4                            | `default` and the cross-kind fallback retire.                                                                                                                                                                                                          | N-7, FR-13, FR-54, EC-24 and AC-16 are superseded; the queued 2026-12-02 correction is **withdrawn**, not applied. |
+| Q5                            | The wire kinds keep `announce`/`starts`; only the labels change.                                                                                                                                                                                       | No kind rename and no data move.                                                                                   |
+| Q6                            | A kind MAY carry any subset of the four content channels; an empty scheduled kind is refused.                                                                                                                                                          | FR-68/FR-71.                                                                                                       |
+| Q7                            | The flier moves to the template revision.                                                                                                                                                                                                              | N-9, FR-22 and `event_fliers` amended.                                                                             |
+| Q8                            | The slot-pattern record retires; the standard is a preset.                                                                                                                                                                                             | FR-56, AC-60, AC-73, AC-74 superseded.                                                                             |
+| Q9                            | Re-freeze, Cancel and Change stay; the changed-revision diff retires.                                                                                                                                                                                  | FR-60, AC-70, AC-77 superseded; one pointer per plan revision.                                                     |
+| Q10                           | Nine mocks voided, seven carried, one retired, one new state.                                                                                                                                                                                          | Recorded in `notifications-mocks.md`.                                                                              |
+| Q11                           | The landed plan-scoped table and its backfill are dropped.                                                                                                                                                                                             | No data migration; AC-59's backfill case retires.                                                                  |
+| Q12                           | The plan read stays; the authoring `PUT` and plan preview retire.                                                                                                                                                                                      | A landed wire change, gated under AGENTS §17.                                                                      |
+| Q13                           | The preview takes a `sampleEventId`, defaulting to the first match.                                                                                                                                                                                    | FR-78, AC-85.                                                                                                      |
+| Q14 (**reversed 2026-12-02**) | The validity windows stay and compose with the scope. The owner retired them: "effective dates retire entirely - the revision window and the kind window both", and "a template is eligible when its scope selects the event **and** it is **ready**". | FR-74, AC-62 and EC-23 superseded in place, and the Vocabulary's **current**; FR-87; timing is the slot's offset.  |
+| R1                            | A revision names its template.                                                                                                                                                                                                                         | FR-79; `422 template_ambiguous`, `422 no_matching_template`.                                                       |
+| R2                            | A kind with no USSD body writes no inbox message.                                                                                                                                                                                                      | FR-84, AC-90; N-4/N-6 amend.                                                                                       |
+| R3                            | Zero recipients does not excuse a missing template.                                                                                                                                                                                                    | FR-80; FR-58's "no template required" is vacuous.                                                                  |
+| R4                            | A wrong pick is Cancel then Revise.                                                                                                                                                                                                                    | FR-85; no fifth verb.                                                                                              |
+| R5                            | An archived template stays editable and re-freezable.                                                                                                                                                                                                  | FR-75, FR-82.                                                                                                      |
+
+### Decisions (2026-12-02, kinds, readiness and Applies to)
+
+The owner's words, from the amendment brief: "applicability is the **Applies to** (scope) alone; a plan's recipients are
+**the event's own audience** at the instance date", "effective dates retire entirely - the revision window and the kind
+window both", "the template gains readiness", and "only a ready template is offered". Nine decisions, settled; none was
+re-opened.
+
+| #   | Decision                                                                                                                            | Consequence                                                                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| K1  | The template's member audience retires; recipients are the event's own audience.                                                    | Reverses Q2; N-4 rewritten; FR-73 and AC-86 superseded; FR-86; `audience_id` leaves the revision.                  |
+| K2  | The UI says **Applies to**; the spec keeps **Scope** as the term of art.                                                            | The mapping is noted once, in the Vocabulary's **Scope** bullet.                                                   |
+| K3  | Effective dates retire entirely; a template is eligible when its scope selects the event **and** it is **ready**.                   | Reverses Q14; FR-74, AC-62, EC-23 and **current** marked superseded; AC-81's window clause goes; FR-87.            |
+| K4  | Readiness `draft \| ready \| superseded`, a `POST .../publish`, a draft written beside the ready revision, the newest ready frozen. | N-15, FR-54, FR-72, FR-82, AC-84, AC-93; `422 template_not_ready`, `409 no_newer_revision`.                        |
+| K5  | Validation splits: save structural, publish completeness, revise the runtime checks.                                                | FR-71, FR-88, AC-80, AC-94; `422 template_schedule_empty` is a new code.                                           |
+| K6  | Only a ready template is offered, under three captions.                                                                             | FR-80, AC-92; `422 no_matching_template`, `422 template_not_ready`, `422 template_archived`.                       |
+| K7  | `422 nothing_to_send` is dropped.                                                                                                   | The window caused it, and `422 slot_in_past` covers the rest. It had no clause in this text, so nothing is marked. |
+| K8  | The scope gains `audience`, `venueType`, `weekday` and `tag` targets beside `event` and `period`.                                   | FR-65, FR-89, AC-95; the tag entity is a separate round with its own migration gate.                               |
+| K9  | The offset carries the timing, expressed in words in the editor.                                                                    | N-2, FR-70, AC-96.                                                                                                 |
 
 ## Functional Requirements
 
@@ -1012,7 +1096,9 @@ and FR-64-FR-85, and the ones that changed a source clause are:
   cap.
 - **FR-6 (recipients).** Recipients MUST be the members the event's audience intersection covers at the instance's
   date, deduplicated, excluding purged and archived members and members who had not joined. A `tracksMembers = false`
-  event MUST use the visibility predicate, not a roster. A first-time visitor MUST NOT receive an inbox message.
+  event MUST use the visibility predicate, not a roster. A first-time visitor MUST NOT receive an inbox message. A
+  template MUST NOT narrow this set: it carries no member audience, and the plan's recipients are the event's own
+  (FR-86).
 - **FR-7 (inbox).** Every eligible recipient who owns at least one contact MUST receive exactly one inbox message per
   instance, written before any delivery, regardless of blocks, mutes or cadence. A member who owns no contact at all is
   reachable only through a guardian and MUST NOT receive an inbox row (N-4). **Second exception**: when the kind
@@ -1130,7 +1216,8 @@ and FR-64-FR-85, and the ones that changed a source clause are:
 - **FR-39 (edit lock).** An `active` event MUST be locked from edit: a write to its record, schedule, audience or
   venue MUST answer `409 event_locked`. Activating MUST be the transition that locks it, and revising or sending a
   notification MUST NOT change the lock either way. The event MUST remain notification-ready and member-visible while
-  locked, MUST still be archivable, and MUST still allow a single occurrence to be cancelled. `POST
+  locked, MUST still be archivable, and MUST still allow a single occurrence to be cancelled. The event's **tags** are
+  the one exception: tag membership stays editable while the event is `active` (FR-89, owner 2026-12-02). `POST
 /v1/events/{id}/return-to-draft` MUST release the lock, MUST refuse `409 plan_in_force` while a revision is in force,
   and MUST be audited.
 
@@ -1193,20 +1280,20 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   no longer exists MUST be reported as refused - `delivery_not_failed`, `delivery_not_retryable` and `not_found`
   respectively - rather than silently retried, and the response MUST name both counts and every id's outcome.
 - **FR-54 (template library).** A template MUST be the single authoring point: its revision carries `scope`, the
-  window, the `audience_id`, the `schedule` and the `content`, and the record carries the name, the description and the
-  archived state. The channel MUST be a dimension of the kind, not a discriminator of records: `content` is
+  `schedule`, the `content` and a `state`, and the record carries the name, the description and the archived state. The
+  channel MUST be a dimension of the kind, not a discriminator of records: `content` is
   `kind -> content channel -> payload` over `announce | reminder | starts | last` and `email | sms | whatsapp | ussd`,
   and one template MAY carry any subset. Each revision MUST carry a payload per kind per channel it uses; there is no
-  `default` body and no `body_key`. An edit MUST write `revision + 1` and MUST NOT update or delete a revision. An
+  `default` body and no `body_key`. An edit MUST write `revision + 1` as a **draft** and MUST NOT update or delete a
+  revision; the ready revision it sits beside keeps serving until the draft is published (FR-87). An
   archived record MUST be hidden from new picks, MUST still render every revision a plan has frozen, and MUST answer
   `422 template_archived` when a new revision names it. A duplicate template name across the library MUST be
   `409 template_name_in_use`, mapped in the repository so no driver error reaches a route (§12).
-- **FR-55 (scope and windows).** A template revision MUST carry **include** and **exclude** targets of type `period`
-  or `event`; no include rows MUST mean global. Scope MUST select the events a template is offered for, and MUST NOT be
-  the audience or move a send window. A `period_id` target MUST reach every event carrying that period in any cycle.
-  `effective_from`/`effective_to` MUST sit on a **template revision**, MUST be nullable, and MUST compose with scope.
-  **Current** means only that the event's occurrence dates fall inside the revision's window - never "today is inside
-  it" - so a plan spanning a boundary is not both current and not current depending on which sentence is read.
+- **FR-55 (scope and its targets).** A template revision MUST carry **include** and **exclude** targets of the six types
+  FR-89 defines; no include rows MUST mean global. Scope MUST select the events a template is offered for, and MUST NOT
+  be the audience or move a send window. A `period_id` target MUST reach every event carrying that period in any cycle.
+  A revision MUST NOT carry an effective date: `effective_from`/`effective_to`, and the word **current**, retire
+  (owner, 2026-12-02), and eligibility is **scope + ready** (FR-87). Timing is the slot's offset (FR-70).
 - **FR-56 (slot patterns).** The slot-pattern record MUST NOT exist: a template revision carries its own 1-20
   slots (FR-70) and the standard shape is the preset in `notification_defaults.slots` (FR-31). There is no pattern
   revision, no provenance and no re-take.
@@ -1214,8 +1301,8 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   resolves empty. A
   USSD body above **four screens** MUST be refused. An SMS body above `sms_max_segments` (default 3) MUST be refused
   at save, and the segment count MUST be shown live. An empty or whitespace-only body MUST be `422 template_empty` at
-  save on any kind/channel the officer touches. Every kind's body MUST be held to its own channel's budget; there is
-  no `default` body to hold it to.
+  save on any kind/channel the officer touches, and again at publish across the whole revision (FR-88). Every kind's
+  body MUST be held to its own channel's budget; there is no `default` body to hold it to.
 - **FR-58 (no recipients).** A plan with zero recipients MUST still materialise and succeed only when a matching
   template exists (FR-80, R3), with zero counts and no inbox rows (EC-3).
 - **FR-59 (policy change re-enqueue).** Saving a new send mode or send hours MUST run one bounded, audited pass that
@@ -1225,9 +1312,11 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   diff and asks for no moved-instant acknowledgement. The plan page and the revise dialog operate one revision at a
   time, and a wrong pick is corrected by Cancel then Revise (FR-85). The SMS spend guard keeps its own `confirmed:
 true` (N-3).
-- **FR-63 (re-freeze).** Adopting a newer revision of the frozen template on a plan in force MUST write
+- **FR-63 (re-freeze).** Adopting a newer **ready** revision of the frozen template on a plan in force MUST write
   `revision + 1` through `POST /v1/events/{eventId}/notification-plan/re-freeze`, with identical slots and the frozen
-  pointer moved to the newer revision. A re-freeze MUST move no instance and MUST need no `acknowledgement`.
+  pointer moved to the newer ready revision. A draft MUST be ignored: a plan holding the newest ready revision answers
+  `409 no_newer_revision`, and a template with no ready revision answers `422 template_not_ready` (FR-87). A re-freeze
+  MUST move no instance and MUST need no `acknowledgement`.
 - **FR-61 (email alternative and chrome).** The plain-text alternative MUST be generated on save unless the officer
   has edited it, MUST offer an explicit **Regenerate**, and the revision MUST record which of the two it holds. The
   signature, reply-to and manage-alerts footer MUST be injected on **email only**; SMS, USSD and WhatsApp MUST NOT
@@ -1252,7 +1341,7 @@ true` (N-3).
   Defaults**, icon and active state on each - rendered by the app shell, so every notification route carries both the
   top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The event's
   plan page MUST mark no sub-nav item active and MUST link back to its event, and the Events sidebar MUST NOT list a
-  Notifications item. **Templates** MUST list one row per template - its name, description, scope, **Matching events**, **`In force`**, kinds, content channels, revision count and last
+  Notifications item. **Templates** MUST list one row per template - its name, description, **Applies to**, **Matching events**, **`In force`**, kinds, content channels, revision count, state and last
   edit - behind one **New template** verb, with the footnote N-12 states; there MUST be no record-kind chip and no
   pattern row (Q8).
   **Deliveries** MUST carry the four counts across all channels over the chosen range - **sent**, **skipped**,
@@ -1271,51 +1360,70 @@ true` (N-3).
 
 - **FR-64 (the template record).** A template MUST have a `name` and a `description`; the name MUST be unique
   across the library and a duplicate MUST answer `409 template_name_in_use`.
-- **FR-65 (scope selects).** A template revision MUST carry include and exclude targets of type `period` or `event`;
-  no include rows MUST mean global, and scope MUST NOT be the audience.
-- **FR-66 (matching list).** A template MUST list the events its scope selects and its window makes current, derived at
-  read time from the same query materialisation uses, without a refresh job. The list MUST NOT imply that a matching
-  event is in force: matching is derived from the scope and the window, while **in force** is a frozen plan revision
-  (FR-82).
+- **FR-65 (scope selects).** A template revision MUST carry include and exclude targets of these six types - `event`,
+  `period`, `audience`, `venueType`, `weekday` and `tag` (FR-89) - no include rows MUST mean global, and scope MUST NOT
+  be the audience.
+- **FR-66 (matching list).** A template MUST list the events its scope selects, derived at read time from the same query
+  materialisation uses, without a refresh job. The list MUST NOT imply that a matching event is in force: matching is
+  derived from the scope, while **in force** is a frozen plan revision (FR-82), and eligibility for a revision is
+  **scope + ready** (FR-87).
 - **FR-67 (kinds).** A template MUST define one or more kinds from `announce`, `reminder`, `starts`, `last`.
 - **FR-68 (content by kind).** For each kind a template MAY carry content on any subset of `email`, `sms`,
   `whatsapp` and `ussd`, and MUST NOT create a separate record per channel.
 - **FR-69 (no fallback).** A kind with no content for a delivery channel MUST NOT render another kind's content; that
   channel sends nothing for the kind and is reported `no_template`.
 - **FR-70 (slots).** A template MUST define 1-20 slots, each with an allowed anchor and an offset in
-  `[-20160, 20160]`; several slots of a kind MAY exist and MUST share that kind's content.
-- **FR-71 (body refusals).** A scheduled kind with no body on any content channel MUST be refused `422 no_content`;
-  an empty or whitespace-only body MUST be refused `422 template_empty`.
-- **FR-72 (immutability).** A revision MUST be immutable; an edit MUST write `revision + 1`. Scope, window, audience,
-  schedule and content MUST live on the revision; name, description and archived state on the record.
-- **FR-73 (audience narrows).** A template MUST name an audience, and materialisation MUST resolve recipients as its
-  intersection with the event's audience at the instance's date; it MUST NOT widen it.
-- **FR-74 (window).** A template MAY carry a validity window; it MUST compose with the scope, and MUST be current for
-  an event when at least one occurrence date falls inside it.
+  `[-20160, 20160]`; several slots of a kind MAY exist and MUST share that kind's content. The editor MUST express the
+  offset in words as `<n> <unit> before|after <anchor>` - units minutes, hours, days and weeks, anchors in words, with
+  **the event** (once) and **each occurrence** (every time) visibly distinct - MUST show each row's resolved instant
+  against a real event, MUST offer presets for the common cases, and MUST disable its controls at the 20-slot cap and the
+  ±14-day bound rather than let the officer reach save and be refused (N-2).
+  The 1-20 count is enforced **at publish** with `422 template_schedule_empty` (FR-88), so a draft may be saved
+  with no slots yet.
+- **FR-71 (body refusals).** **At publish**, a scheduled kind with no body on any content channel MUST be refused
+  `422 no_content`, an empty or whitespace-only body anywhere in the revision MUST be refused `422 template_empty`, and
+  a revision with no slots MUST be refused `422 template_schedule_empty`. **At save**, an empty body the officer touched
+  MUST be refused `422 template_empty` (FR-88).
+- **FR-72 (immutability).** A revision MUST be immutable in content; an edit MUST write `revision + 1` as a draft, and
+  only the state transition **draft → ready → superseded** moves on an existing row. Scope, schedule and content MUST
+  live on the revision; name, description and archived state on the record. A revision MUST NOT carry an `audience_id`
+  or an effective date.
+- **FR-73 (**superseded** by FR-86 and the 2026-12-02 amendment - a template carries no member audience).** A template
+  MUST name an audience, and materialisation MUST resolve recipients as its intersection with the event's audience at
+  the instance's date; it MUST NOT widen it. The owner reversed this: recipients are the event's own audience (FR-86).
+- **FR-74 (**superseded** by FR-87 and the 2026-12-02 amendment - effective dates retire).** A template MAY carry a
+  validity window; it MUST compose with the scope, and MUST be current for an event when at least one occurrence date
+  falls inside it. Eligibility is now **scope + ready**, and timing is the slot's offset (FR-70, FR-87).
 - **FR-75 (archive).** An archived template MUST stop being used for new materialisations and MUST keep rendering frozen
-  plans; it MUST still accept edits and MUST still be re-freezable.
-- **FR-76 (one editor).** Creating or editing a template MUST be one editor - details, scope and matching events,
-  window, schedule and audience, then content by kind and channel - and create MUST save revision 1.
-- **FR-77 (landing).** The Templates landing MUST list one row per template with its name, description, scope,
-  **Matching events**, **`In force`**, kinds, channels, revision count and last edit, and one **New template** verb.
+  plans; it MUST still accept edits, MUST still publish a newer ready revision and MUST still be re-freezable.
+- **FR-76 (one editor).** Creating or editing a template MUST be one editor - details, **Applies to** and matching
+  events, schedule, then content by kind and channel - and create MUST save revision 1 as a **draft**, which
+  **Publish** then makes ready (FR-87).
+- **FR-77 (landing).** The Templates landing MUST list one row per template with its name, description, **Applies to**,
+  **Matching events**, **`In force`**, kinds, channels, revision count, its state (`draft` when its head revision is
+  unpublished) and last edit, and one **New template** verb.
 - **FR-78 (preview).** The preview MUST take a `sampleEventId`, defaulting to the first matching event, and render one
   block per kind per content channel, with the event's real values, a fixed placeholder name, the per-channel recipient
   count and the SMS segment range; it MUST write nothing and call no provider.
 - **FR-79 (a revision names its template).** Making a revision in force MUST accept an optional `templateId`,
-  omittable only when exactly one template selects the event and is current; several without it MUST answer
-  `422 template_ambiguous`, and a name that does not select the event MUST answer `422 no_matching_template`. The
-  revision MUST require an `active` event, be idempotent per revision and record the frozen
-  `(template_id, template_revision)`.
-- **FR-80 (no match).** An event with no matching template MUST NOT be revised, whatever its recipient count, and MUST
-  answer `422 no_matching_template`; its detail MUST distinguish "No template matches this event" from
-  "Matches X - not in force".
+  omittable only when exactly one template selects the event and has a **ready** revision; several without it MUST
+  answer `422 template_ambiguous`, a name that does not select the event MUST answer `422 no_matching_template`, and one
+  that selects it without a ready revision MUST answer `422 template_not_ready`. The revision MUST require an `active`
+  event, be idempotent per revision and record the frozen `(template_id, template_revision)`, taken from the newest ready
+  revision.
+- **FR-80 (no match, not ready, archived).** An event with no template its scope selects MUST NOT be revised, whatever
+  its recipient count, and MUST answer `422 no_matching_template`; a template that selects it but has no ready revision
+  MUST answer `422 template_not_ready`; an archived one MUST answer `422 template_archived`. Its detail MUST carry
+  exactly one of three captions: `No template matches this event`, `Matches «X» - not ready yet`, or
+  `Matches «X» - archived`.
 - **FR-81 (cancel).** Cancelling one event's plan MUST stop its future instances and MUST NOT touch the template or
   another event.
-- **FR-82 (re-freeze).** Re-freezing MUST write `revision + 1` with identical slots, adopt a newer revision of the
-  template the plan froze, move no instance and require no acknowledgement; it MUST work on an archived template and
-  MUST answer `409 no_newer_revision` when the plan holds the latest. The plan page MUST name a newer revision when the
-  frozen template has one and offer **Re-freeze** inline, so "is there anything to take" is answered where the officer
-  is.
+- **FR-82 (re-freeze).** Re-freezing MUST write `revision + 1` with identical slots, adopt the **newest ready** revision
+  of the template the plan froze, move no instance and require no acknowledgement; it MUST work on an archived template,
+  MUST answer `409 no_newer_revision` when the plan holds the newest ready revision, and MUST answer
+  `422 template_not_ready` when the template has no ready revision. A draft MUST be ignored on both counts. The plan page
+  MUST name a newer ready revision when the frozen template has one and offer **Re-freeze** inline, so "is there anything
+  to take" is answered where the officer is.
 - **FR-83 (change notice).** A change notice MUST remain a per-event, one-off authored body per content channel, not a
   kind and not a slot.
 - **FR-84 (inbox).** An instance of a kind with no `ussd` body MUST NOT write an inbox message; it MUST record
@@ -1323,6 +1431,39 @@ true` (N-3).
   still deliver on the other channels. The editor MUST warn that the kind is inbox-silent.
 - **FR-85 (a wrong pick).** Re-making a revision in force with a differing `templateId` MUST answer
   `409 plan_in_force`; the correction is Cancel then Revise, and there is no change-template verb.
+- **FR-86 (recipients are the event's own audience).** A notification plan's recipients MUST be the members the event's
+  audience covers at the instance's date (N-4, FR-6). A template MUST NOT carry a member audience, and the `audience`
+  **scope target** MUST select events and MUST NOT filter a recipient, so a template can neither widen nor narrow the
+  event's audience (owner, 2026-12-02; FR-73 superseded).
+- **FR-87 (template readiness).** A template revision MUST be `draft`, `ready` or `superseded`, and only a **ready**
+  revision MAY serve. `POST /v1/notification-templates/{id}/publish` MUST flip the head draft to `ready` and the ready
+  revision it replaces to `superseded`; when the head is already ready it MUST answer idempotent `200` and change
+  nothing. An edit MUST write a draft **beside** the ready revision, which MUST keep serving until the draft is
+  published. A template MUST hold **at most one draft**: a second save before **Publish** MUST overwrite that draft
+  in place at the same revision number rather than write a second, and every save MUST carry the template revision's
+  `If-Match` token, answering `412` when the token is stale. Materialisation and re-freeze MUST freeze the **newest ready** revision and MUST ignore a draft: re-freeze
+  answers `409 no_newer_revision` when the plan holds the newest ready revision, and `422 template_not_ready` when the
+  template has no ready revision. Only a ready template MAY be offered for a revision: the revise pick MUST list only
+  ready matches, and the plan page MUST name a scoped but unready template under its `not ready yet` caption rather than
+  offering it (FR-80). A template MUST NOT carry an effective date (owner, 2026-12-02; FR-74 superseded).
+- **FR-88 (three validation points).** **Save** MUST refuse only structural faults - `422 body_not_allowed`,
+  `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`.
+  **Publish** MUST refuse incompleteness -
+  `422 no_content`, `422 template_empty` across every body in the revision, and `422 template_schedule_empty` when the
+  revision has no slots, and `422 unknown_target` naming the type and id when an include or exclude target does not
+  exist - a target whose entity disappears after publish matches nothing and is not a new refusal. **Revise** MUST refuse the runtime facts - `422 slot_in_past`, `422 duplicate_slot_time`, a
+  WhatsApp name outside the allowlist or parameters missing a variable, and `409 cadence_too_coarse`. The three points
+  MUST NOT be merged: a structural fault is refused at save, so publish is never the first to discover it (owner,
+  2026-12-02).
+- **FR-89 (the Applies to targets, and the tag deferral).** A scope target MUST be one of `event`, `period`, `audience`,
+  `venueType`, `weekday` or `tag`, on both the **include** and the **exclude** side. `audience` MUST match an event whose
+  audience set intersects the named `audienceId`. `venueType` MUST be the closed `auditorium | virtual | hybrid` and MUST
+  NEVER match a venue's name. `weekday` MUST match an event when at least one of its occurrence dates falls on that
+  weekday. `tag` MUST match an event carrying that tag, and **the tag entity does not exist yet**: a curated catalogue
+  with a case-insensitive unique name, many tags per event, create-from-picker, Admin rename and archive, optional on the
+  event form, **editable while the event is published**, and officer-side only. It is a **separate round with its own
+  migration gate**, which the owner must name; until it lands a `tag` target cannot be authored and the other five work
+  (owner, 2026-12-02). The UI label for the whole scope is **Applies to**.
 
 ## Acceptance Criteria
 
@@ -1410,7 +1551,7 @@ true` (N-3).
 
 ### AC-42: **Given** a revision in force, a cancel, a `change` notice and a retry, **When** each commits, **Then** the actor and time are recorded for each, and the audit names which one it was. (FR-37)
 
-### AC-43: **Given** an event with no matching template, **When** a revision is attempted, **Then** the API answers `422 no_matching_template` and creates no instance; **Given** several matches and no `templateId`, **Then** it answers `422 template_ambiguous`. (FR-12, FR-79)
+### AC-43: **Given** an event with no matching template, **When** a revision is attempted, **Then** the API answers `422 no_matching_template` and creates no instance; **Given** several matches and no `templateId`, **Then** it answers `422 template_ambiguous`; **Given** a template that selects the event but has no ready revision, **Then** it answers `422 template_not_ready` and nothing materialises. (FR-12, FR-79, FR-87)
 
 ### AC-44: **Given** a member reachable only through a guardian, **When** the instance fans out, **Then** a delivery row exists with a null `message_id`, `routed_via = 'guardian'` and a non-null `instance_id`, no inbox row exists for that member, and an `own`-routed delivery with a null `message_id` is rejected by the check. (FR-47)
 
@@ -1448,7 +1589,7 @@ true` (N-3).
 
 ### AC-61 (**superseded** - superseded by Q3 - the scope selects, so there is no warn-and-assign path): **Given** a template with an exclude target for the Carol Service, **When** an officer authors that event's plan, **Then** the template is not pre-selected but may still be assigned, the preview warns, publish proceeds, and the warning is recorded on the revision; **Given** a frozen revision the library has since superseded, **Then** the same warn-and-proceed holds; **Given** an archived template, **Then** a new assignment is refused `422 template_archived` while an existing frozen revision still renders. (FR-54, FR-55, FR-17)
 
-### AC-62 (**amended** - the warn-and-revise path retires under Q14, FR-74): **Given** a template revision whose `effective_to` is 1 December and an event with an occurrence after that date, **When** eligibility is evaluated, **Then** the event is current only while an occurrence date falls inside the window, and a plan in force keeps rendering its frozen revision. (FR-55, FR-74, N-3)
+### AC-62 (**superseded 2026-12-02** - by FR-87 - the validity window and the word `current` retire; eligibility is scope + ready): **Given** a template revision whose `effective_to` is 1 December and an event with an occurrence after that date, **When** eligibility is evaluated, **Then** the event is current only while an occurrence date falls inside the window, and a plan in force keeps rendering its frozen revision. (FR-55, FR-74, N-3)
 
 ### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a variable atom whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
 
@@ -1485,41 +1626,43 @@ true` (N-3).
 ### AC-79: Create a template (FR-64, FR-65, FR-67, FR-76, FR-77)
 
 **Given** the Templates landing, **When** the officer chooses **New template**, **Then** the editor opens with name,
-description, scope, schedule and one empty kind, **And** saving with a name, one slot and one body writes revision 1,
-**And** the template appears on the landing and lists its matching events.
+description, **Applies to**, schedule and one empty kind, **And** saving with a name, one slot and one body writes
+revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not
+offered for a revision until **Publish** makes the revision ready.
 
-### AC-80: Content by kind, channel inside the kind (FR-68, FR-69, FR-71)
+### AC-80: Content by kind, channel inside the kind (FR-68, FR-69, FR-71, FR-88)
 
 **Given** a template with an `announce` and a `reminder`, **When** the officer opens the content, **Then** each kind is
 authored separately, **And** within a kind each channel it uses has its own body, **And** a kind with no SMS body sends
-no SMS and reports `no_template`, never another kind's text, **And** a scheduled kind with no body is `422 no_content`
-and a whitespace-only body `422 template_empty`.
+no SMS and reports `no_template`, never another kind's text, **And** at **publish** a scheduled kind with no body is
+`422 no_content`, an empty body anywhere in the revision is `422 template_empty`, and a revision with no slots is
+`422 template_schedule_empty`, **And** an empty body the officer touched is refused `422 template_empty` at save.
 
-### AC-81: Scope, window and matching events (FR-65, FR-66, FR-74)
+### AC-81: Applies to and matching events (FR-65, FR-66, FR-89)
 
-**Given** a template scoped to Communion Week, **When** it is saved, **Then** the template lists every event carrying
-that period, **And** an event outside it is not matched and gets no plan, **And** a template whose window ends on
-1 December is not current for an event in January, **And** an explicit include adds an event.
+**Given** a template whose Applies to names Communion Week, **When** it is saved, **Then** the template lists every
+event carrying that period, **And** an event outside it is not matched and gets no plan, **And** an explicit include
+adds an event.
 
-### AC-82: Revise materialises one event (FR-73, FR-79, FR-80)
+### AC-82: Revise materialises one event (FR-79, FR-80, FR-86)
 
 **Given** a template with `announce` at revision, `reminder` at -1440, `starts` at -30 and `last` at +30, **When** an
-event it matches is active and the officer revises, **Then** the plan materialises those four slots with the
-intersected audience and the frozen pair, **And** a second revision duplicates nothing, **And** saving the template
-sends nothing, **And** two matches without a name is `422 template_ambiguous`, **And** a name that does not match is
-`422 no_matching_template`.
+event it matches is active and the officer revises, **Then** the plan materialises those four slots with **the event's own
+audience** and the frozen pair, **And** a second revision duplicates nothing, **And** saving the template sends
+nothing, **And** two matches without a name is `422 template_ambiguous`, **And** a name that does not match is
+`422 no_matching_template`, **And** a name that matches without a ready revision is `422 template_not_ready`.
 
 ### AC-83: Revision freeze (FR-72)
 
-**Given** a materialised plan, **When** the template is edited, **Then** revision + 1 is written, the plan keeps the
-revision it froze, and no sent message changes.
+**Given** a materialised plan, **When** the template is edited, **Then** revision + 1 is written as a draft, the plan
+keeps the ready revision it froze, and no sent message changes.
 
 ### AC-84: Cancel, archive and re-freeze are per event (FR-75, FR-81, FR-82)
 
 **Given** a template matching three events, **When** one event's plan is cancelled, **Then** only that event's future
 instances stop, **And** archiving stops new materialisations while the three keep rendering, **And** re-freezing writes
 `revision + 1` and moves no instance, **And** re-freezing a plan whose template is archived succeeds but answers
-`409 no_newer_revision` when it holds the latest.
+`409 no_newer_revision` when it holds the newest ready revision and `422 template_not_ready` when there is none.
 
 ### AC-85: Preview (FR-78)
 
@@ -1527,10 +1670,7 @@ instances stop, **And** archiving stops new materialisations while the three kee
 kind per channel, with the event's real values and a fixed placeholder name, **And** omitting `sampleEventId` renders
 the first matching event, **And** it carries the recipient count and the SMS segment range, and writes nothing.
 
-### AC-86: Audience narrows, never widens (FR-73)
-
-**Given** a template audience of one ministry and an event whose audience includes members outside it, **When** the
-plan materialises, **Then** only the intersection is messaged and no member who cannot see the event is messaged.
+### AC-86 (**superseded 2026-12-02** - by FR-86 - a template carries no member audience, so nothing narrows): **Given** a template audience of one ministry and an event whose audience includes members outside it, **When** the plan materialises, **Then** only the intersection is messaged and no member who cannot see the event is messaged. (FR-73)
 
 ### AC-87: Name collision across the library (FR-64)
 
@@ -1542,7 +1682,7 @@ answers `409 template_name_in_use` and stores nothing.
 **Given** a materialised plan, **When** the officer authors a change notice, **Then** it is a one-off row for that
 event, the template and the other events are untouched, and no kind changes.
 
-### AC-89: A recipient gained after a revision is in force (FR-69, FR-73)
+### AC-89: A recipient gained after a revision is in force (FR-69, FR-86)
 
 **Given** a plan revised when no member was reachable on WhatsApp, **When** a member becomes reachable before the
 instance, **Then** that delivery carries the kind's WhatsApp body, and `no_template` fires only when the kind has no
@@ -1562,13 +1702,53 @@ line, **And** the email and SMS deliveries are created normally.
 ### AC-92: The plan page's three states (FR-49, FR-79, FR-80, FR-85)
 
 **Given** an event's plan page, **When** nothing is in force, **Then** it reads **Not revised**, shows the event's
-status and why the verb is blocked, the matching template or "No template matches this event", the per-channel counts
+status and why the verb is blocked, the matching template under one of three captions - `No template matches this
+event`, `Matches «X» - not ready yet`, `Matches «X» - archived` - the per-channel counts
 and one **Revise**; **When** a revision is in force, **Then** it shows the frozen template and revision, the plan
 revision, status "In force since <time>", the next send, the instances, the deliveries, retry, replay, **Re-freeze**,
-**Cancel** and the change notice, and when the frozen template has a newer revision it names that revision and offers
-**Re-freeze**; **When** the history is opened, **Then** it lists the superseded and cancelled
+**Cancel** and the change notice, and when the frozen template has a newer **ready** revision it names that revision and
+offers **Re-freeze**; **When** the history is opened, **Then** it lists the superseded and cancelled
 revisions. The page carries no slot, template, audience or flier authoring control, marks no sub-nav item active and
 links back to its event.
+
+### AC-93: Readiness, and only a ready template is offered (FR-54, FR-66, FR-79, FR-80, FR-82, FR-87)
+
+**Given** a new template, **When** its revision 1 is saved, **Then** it is a `draft` and the template is listed but not
+offered for a revision, and a revision naming it answers `422 template_not_ready`; **When** **Publish** is called,
+**Then** the head draft becomes `ready`, the ready revision it replaces becomes `superseded`, and a second **Publish**
+answers idempotent `200` and changes nothing; **Given** a plan in force holding r3, **When** an edit writes r4 as a
+draft, **Then** the plan keeps r3 and a re-freeze answers `409 no_newer_revision`; **Given** a draft r4 and a second save
+before **Publish**, **Then** r4 is overwritten in place and no second draft exists, and a save with a stale `If-Match`
+answers `412`; **When** r4 is published and the plan
+re-freezes, **Then** it moves to r4 with identical slots and no instance moves; **Given** a template with no ready
+revision, **Then** a re-freeze answers `422 template_not_ready`.
+
+### AC-94: The three validation points (FR-71, FR-88)
+
+**Given** an officer saves a body containing an unknown node or an empty touched body, **Then** save answers
+`422 body_not_allowed` or `422 template_empty` and stores nothing, and no completeness check runs; **Given** a template
+whose every body is non-empty, **When** an unrelated field is saved, **Then** save succeeds; **When** **Publish** is
+called with a scheduled kind carrying no body anywhere in the revision, an empty body, no slots, or a target whose entity does not exist, **Then** it answers
+`422 no_content`, `422 template_empty`, `422 template_schedule_empty` or `422 unknown_target` respectively; **Given** a revision is made in
+force with a past slot, a duplicated instant, a WhatsApp name outside the allowlist or a coarse cadence, **Then** it
+answers `422 slot_in_past`, `422 duplicate_slot_time`, the allowlist refusal or `409 cadence_too_coarse`.
+
+### AC-95: Applies to targets, and the tag deferral (FR-65, FR-89)
+
+**Given** a template whose Applies to has an `audience` include and a `venueType: virtual` include, **Then** it lists the
+events whose audience set intersects that audience and whose venue type is virtual, and excludes the others; **Given** a
+`weekday: sunday` include, **Then** every event with at least one Sunday occurrence matches; **Given** a `venueType` of
+`venue_name`, **Then** it is refused as outside the closed set; **Given** the tag round has not landed, **Then** a `tag`
+target cannot be authored and the other five targets work; **Given** the tag round has landed, **Then** an event's tags
+stay editable while the event is `active` and a `tag` include matches every event carrying that tag.
+
+### AC-96: The offset in words (N-2, FR-70)
+
+**Given** a slot with `{ kind: reminder, anchor: occurrence_start, offsetMinutes: -1440 }`, **When** the editor renders
+it, **Then** it reads "1 day before each occurrence" and the event-anchored equivalent reads "1 day before the event",
+so "once" and "every time" are visibly distinct; **And** a resolved line under the row names the instant it computes for
+a real event; **And** the presets set their offset and anchor in one choice; **And** at the 20th slot or beyond the
+±14-day bound the controls are disabled rather than accepting a value the save would refuse.
 
 ## Edge Cases
 
@@ -1617,7 +1797,7 @@ links back to its event.
   assignment is the record.
 - **EC-22 (superseded by Q8: there is no pattern revision to diverge).** A pattern gains revision 5 while a draft records revision 4: the draft does not move, shows the `differs`
   chip, and only the explicit re-take writes r5's slots into the draft.
-- **EC-23.** A template revision's window ends inside a plan's horizon: the event is current only while an occurrence
+- **EC-23 (**superseded 2026-12-02** by FR-87 - a template has no window; eligibility is scope + ready).** A template revision's window ends inside a plan's horizon: the event is current only while an occurrence
   date falls inside the window, a plan in force keeps rendering its frozen revision, and a later revision may freeze a
   current one.
 - **EC-24 (superseded by Q4: there is no `default` body to fall back to).** A WhatsApp revision's `kind_bodies` has no `starts` entry but the plan has a `starts` slot: the slot
@@ -1636,14 +1816,27 @@ links back to its event.
 - **EC-30.** An edit while a materialisation runs: the run keeps the revision it started with.
 - **EC-31.** A slot resolving into the past when a revision is made in force: `422 slot_in_past`, naming the kind;
   `announce` at offset 0 is the stated exception.
-- **EC-32.** An event whose scope matches a template the window excludes: not matched, so no plan and "No template
-  matches this event"; a revision answers `422 no_matching_template`.
+- **EC-32.** An event no template's scope selects: not matched, so no plan and the caption `No template matches this
+event`; a revision answers `422 no_matching_template`.
 - **EC-33.** A template archived between eligibility and a revision: `422 template_archived`, and the event stays
   eligible for another template.
 - **EC-34.** A duplicate template name: `409 template_name_in_use`, nothing stored.
-- **EC-35.** Seventeen slots or a twenty-first removal attempt: the cap is refused at save, naming the count.
+- **EC-35.** Seventeen slots or a twenty-first removal attempt: the cap disables the editor's controls, and a save that
+  still carries 21 is refused, naming the count.
 - **EC-36.** A plan whose template is archived and then edited: the plan keeps rendering its frozen revision; only an
-  explicit Re-freeze adopts the newer one.
+  explicit Re-freeze adopts the newer ready one.
+- **EC-37.** A template whose newest revision is a draft and whose previous revision is ready: a new materialisation
+  freezes the **ready** revision, the draft is ignored, and the plan page names no "newer revision" to take.
+- **EC-38.** **Publish** is called on a template that has never been published: the head draft becomes ready and the
+  template is offered from then on; called again, it answers idempotent `200` and writes no revision.
+- **EC-39.** A re-freeze on a template with a newer draft and no newer ready revision: `409 no_newer_revision`; on a
+  template with no ready revision at all: `422 template_not_ready`. Neither moves an instance.
+- **EC-40.** An officer clears one body and saves: `422 template_empty` names that kind and channel. An unrelated field
+  saves; publish then runs the completeness check across the whole revision.
+- **EC-41.** A `tag` target is authored before the tag round lands: the target cannot be picked, and the other five
+  targets save and match normally.
+- **EC-42.** An officer reaches the 20th slot or drags an offset past ±14 days: the editor disables the control and
+  explains the bound, rather than accepting it and letting save refuse.
 
 ## Testing Decisions
 
@@ -1654,13 +1847,17 @@ links back to its event.
   offsets to the fortnight bound, the 20-slot cap, `events.timezone` resolution, past-slot refusal, duplicate
   resolution, the `change` kind, the 90-day horizon and the 366 cap; variable substitution and escaping, the
   positional names' counting frame and schedule basis, SMS encoding and segments, USSD screen pagination, attachments.
-- **Domain, `tests/domain/notification-templates.test.ts`.** The library's immutability (`revision + 1`, no update),
-  scope include and exclude with no includes meaning global, the window's composition with scope, the validator's
-  three call sites (`body_not_allowed` naming the node, `unknown_variable`), content by kind and channel, the WhatsApp
+- **Domain, `tests/domain/notification-templates.test.ts`.** The library's immutability (`revision + 1` written as a
+  draft, no update, no delete), the readiness states (`draft | ready | superseded`, publish idempotence, newest ready
+  frozen, a draft ignored, `409 no_newer_revision` and `422 template_not_ready`), scope include and exclude with no
+  includes meaning global, the six target predicates (`audience` intersection, `venueType`'s closed set, `weekday` over
+  occurrence dates, `tag`), the three validation points with `no_content`, `template_empty` and
+  `template_schedule_empty`, the validator's three call sites (`body_not_allowed` naming the node,
+  `unknown_variable`), content by kind and channel, the WhatsApp
   allowlist, and plain-text generation versus an edited alternative.
-- **API library, `tests/api/notification-templates.test.ts`.** Create, edit, archive, `422 template_archived` on a
-  new revision, name uniqueness across the library, the matching-event list, the scope editor, and the preview's
-  `sampleEventId`.
+- **API library, `tests/api/notification-templates.test.ts`.** Create, edit, **publish**, archive, `422 template_archived`
+  on a new revision, `422 template_not_ready`, name uniqueness across the library, the matching-event list, the
+  Applies to editor, and the preview's `sampleEventId`.
 - **API plans, `tests/api/notification-plans.test.ts`.** The plan read, a revision made in force, `409
 event_not_active`, slot validation, the frozen pointer, idempotency, a re-freeze that moves no instance, cancel, the
   change notice, and revision freezing.
@@ -1723,9 +1920,11 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   with the **Templates · Deliveries · Mutes & blocks · Defaults** submenu and the event plan route
   `#/events/:id/notifications`, the template editor, and the Admin defaults page FR-31 now owns as the
   **only** defaults editor; the Events submenu loses its Notifications item.
-- **`member-registrations-api.md`** — the route list gains the template reads and writes, the plan, preferences, inbox,
+- **`member-registrations-api.md`** — the route list gains the template reads and writes, the template **publish**
+  route, the plan, preferences, inbox,
   flier, search, retry, bulk-retry and replay routes, the `delivery_not_retryable`, `replay_not_valid`,
-  `batch_too_large`, `template_archived`, `body_not_allowed` and `template_empty` codes, and `/fliers/{token}` sits
+  `batch_too_large`, `template_archived`, `template_not_ready`, `template_schedule_empty`, `body_not_allowed` and
+  `template_empty` codes, and `/fliers/{token}` sits
   outside `/v1` with `/ussd/*`. Its `GET`/`PUT /v1/notification-defaults` entries keep `slots` as the standard schedule
   preset and lose `standardSlotPatternId`; the error list gains `template_name_in_use` and
   `acknowledgement_required`, and the pattern codes retire.
@@ -1733,71 +1932,105 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   glossary gains the `menu.notifications` and `notifications.*` keys that its completeness test requires, and its
   `pageSize` map gains the inbox list (5 at 182, 3 at Nalo's 120).
 - **`member-registrations-event-audience.md`** — A-6 names the refusal for an archived audience on `PATCH`; the locked
-  event now refuses that write earlier, with `409 event_locked`.
+  event now refuses that write earlier, with `409 event_locked`. Its audience predicate is also the **`audience` scope
+  target's** matching rule (FR-89), so the two texts must define one intersection.
+- **`member-registrations-events-offerings.md`** — the event form gains the optional **tag** field and the event carries
+  many tags (FR-89). The tag entity itself is a **separate round with its own migration gate**, which the owner must
+  name; its catalogue (case-insensitive unique name, create-from-picker, Admin rename and archive, officer-side only)
+  belongs to that round, not this one.
 
 ## Appendix: what the reshape changed
 
 Every source item the template-first reshape touches, and where. An item not named here carries unchanged.
 
-| Source item                                                          | Disposition                           | Where it now lives                                                                                             |
-| -------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Solution, Vocabulary                                                 | rewritten                             | the template-first model in the notification vocabulary; an event is published, a notification is revised      |
-| N-1                                                                  | amended                               | the event is published; the notification is revised; the lock, the mark and `return-to-draft` carry            |
-| N-2                                                                  | amended                               | anchors, caps, horizon and change notice carry; the pattern record and its provenance retire (FR-56)           |
-| N-3                                                                  | amended                               | one frozen `(template_id, template_revision)` replaces the per-channel assignments; the draft ETag retires     |
-| N-4                                                                  | amended                               | the template audience intersects the event's (FR-73)                                                           |
-| N-6                                                                  | amended                               | the inbox receives every instance **whose kind carries a USSD body** (FR-84)                                   |
-| N-7                                                                  | superseded                            | the template-first model (N-15); `default`, `body_key` and the four per-channel records retire                 |
-| N-9                                                                  | amended                               | the flier hangs off the template revision                                                                      |
-| N-12                                                                 | amended                               | the library lists templates only; the plan page has three states                                               |
-| N-13                                                                 | amended                               | the digest gains the "inbox not written" line, but still sends only for a failure                              |
-| N-14                                                                 | superseded                            | the rewrite in `0037`/`0038`, with no backfill; the endpoint table marks each retired row in place             |
-| FR-3, FR-4                                                           | rewritten                             | slots come from the frozen template revision; no pattern provenance or resolve-into-the-draft                  |
-| FR-7, FR-9                                                           | rewritten                             | the inbox exception is the kind's missing `ussd` body; `no_template` is a missing kind body                    |
-| FR-12                                                                | amended                               | one frozen pair, not one assignment per channel (FR-12)                                                        |
-| FR-13                                                                | amended                               | render the kind's body for its own channel; no `default` fallback; the duplicate paragraph is gone             |
-| FR-16                                                                | rewritten                             | the preview is per kind per content channel, with no `body_key` variant                                        |
-| FR-17                                                                | rewritten                             | making a revision in force; no draft token, pattern revision or moved-instant confirmation                     |
-| FR-19                                                                | rewritten                             | a change notice sends; it carries no per-kind content                                                          |
-| FR-22                                                                | amended                               | the flier is per template revision                                                                             |
-| FR-31                                                                | amended                               | the standard is a preset, not a pointer (FR-31)                                                                |
-| FR-33                                                                | amended                               | the digest trigger is unchanged; inbox-skipped alone sends nothing                                             |
-| FR-39                                                                | amended                               | the lock carries; revising is the materialisation act                                                          |
-| FR-49                                                                | amended                               | templates only in the library; the plan page is a status page with three states                                |
-| FR-54                                                                | superseded                            | one record per template, name unique across the library (FR-64)                                                |
-| FR-55                                                                | superseded (scope) / amended (window) | the scope selects (FR-65); `current` means at least one occurrence date (FR-74)                                |
-| FR-56                                                                | superseded                            | no slot-pattern record (FR-56)                                                                                 |
-| FR-57                                                                | amended                               | budgets are per kind and channel; no `default` to hold a body to                                               |
-| FR-58                                                                | amended                               | zero recipients does not excuse a missing template (FR-80)                                                     |
-| FR-60                                                                | superseded                            | the changed-revision diff and its acknowledgement retire; re-freeze only (FR-82)                               |
-| FR-62, FR-63                                                         | amended                               | WhatsApp content per kind on the channel; re-freeze the frozen template on a plan in force                     |
-| FR-79, FR-85                                                         | amended                               | a revision names its template; a wrong pick is Cancel then Revise                                              |
-| AC-16, AC-58, AC-59, AC-60, AC-61, AC-66, AC-73, AC-74, AC-76, AC-77 | superseded                            | each is marked in place and replaced by AC-79-AC-92                                                            |
-| AC-40                                                                | amended                               | the standard preset pre-selects the template's schedule; nothing is authored on the plan                       |
-| AC-43                                                                | amended                               | no matching template is `422 no_matching_template`; several without a pick is `422 template_ambiguous`         |
-| AC-52                                                                | amended                               | the summary card names the frozen template and plan revision, with no authoring controls                       |
-| AC-62, AC-65, AC-70, AC-75, AC-78                                    | amended / superseded                  | marked in place; AC-62's warn-and-revise, AC-65's "no template required", AC-70's diff and AC-75's skip retire |
-| AC-92                                                                | new                                   | the plan page's three states, verbs and refusals                                                               |
-| EC-21, EC-22, EC-24, EC-25                                           | superseded                            | marked in place (Q3, Q8, Q4, R3)                                                                               |
-| EC-23                                                                | amended                               | the eligibility check (FR-74)                                                                                  |
+| Source item                                                          | Disposition                            | Where it now lives                                                                                                       |
+| -------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Solution, Vocabulary                                                 | rewritten                              | the template-first model in the notification vocabulary; an event is published, a notification is revised                |
+| N-1                                                                  | amended                                | the event is published; the notification is revised; the lock, the mark and `return-to-draft` carry                      |
+| N-2                                                                  | amended                                | anchors, caps, horizon and change notice carry; the pattern record and its provenance retire (FR-56)                     |
+| N-3                                                                  | amended                                | one frozen `(template_id, template_revision)` replaces the per-channel assignments; the draft ETag retires               |
+| N-4                                                                  | amended, then superseded on 2026-12-02 | recipients are the **event's own audience** (FR-86); the template no longer names one                                    |
+| N-6                                                                  | amended                                | the inbox receives every instance **whose kind carries a USSD body** (FR-84)                                             |
+| N-7                                                                  | superseded                             | the template-first model (N-15); `default`, `body_key` and the four per-channel records retire                           |
+| N-9                                                                  | amended                                | the flier hangs off the template revision                                                                                |
+| N-12                                                                 | amended                                | the library lists templates only; the plan page has three states                                                         |
+| N-13                                                                 | amended                                | the digest gains the "inbox not written" line, but still sends only for a failure                                        |
+| N-14                                                                 | superseded                             | the rewrite in `0037`/`0038`, with no backfill; the endpoint table marks each retired row in place                       |
+| FR-3, FR-4                                                           | rewritten                              | slots come from the frozen template revision; no pattern provenance or resolve-into-the-draft                            |
+| FR-7, FR-9                                                           | rewritten                              | the inbox exception is the kind's missing `ussd` body; `no_template` is a missing kind body                              |
+| FR-12                                                                | amended                                | one frozen pair, not one assignment per channel (FR-12)                                                                  |
+| FR-13                                                                | amended                                | render the kind's body for its own channel; no `default` fallback; the duplicate paragraph is gone                       |
+| FR-16                                                                | rewritten                              | the preview is per kind per content channel, with no `body_key` variant                                                  |
+| FR-17                                                                | rewritten                              | making a revision in force; no draft token, pattern revision or moved-instant confirmation                               |
+| FR-19                                                                | rewritten                              | a change notice sends; it carries no per-kind content                                                                    |
+| FR-22                                                                | amended                                | the flier is per template revision                                                                                       |
+| FR-31                                                                | amended                                | the standard is a preset, not a pointer (FR-31)                                                                          |
+| FR-33                                                                | amended                                | the digest trigger is unchanged; inbox-skipped alone sends nothing                                                       |
+| FR-39                                                                | amended                                | the lock carries; revising is the materialisation act                                                                    |
+| FR-49                                                                | amended                                | templates only in the library; the plan page is a status page with three states                                          |
+| FR-54                                                                | superseded                             | one record per template, name unique across the library (FR-64)                                                          |
+| FR-55                                                                | superseded                             | the scope selects (FR-65); **no window** - eligibility is scope + ready (FR-87)                                          |
+| FR-56                                                                | superseded                             | no slot-pattern record (FR-56)                                                                                           |
+| FR-57                                                                | amended                                | budgets are per kind and channel; no `default` to hold a body to                                                         |
+| FR-58                                                                | amended                                | zero recipients does not excuse a missing template (FR-80)                                                               |
+| FR-60                                                                | superseded                             | the changed-revision diff and its acknowledgement retire; re-freeze only (FR-82)                                         |
+| FR-62, FR-63                                                         | amended                                | WhatsApp content per kind on the channel; re-freeze the frozen template on a plan in force                               |
+| FR-79, FR-85                                                         | amended                                | a revision names its template; a wrong pick is Cancel then Revise                                                        |
+| AC-16, AC-58, AC-59, AC-60, AC-61, AC-66, AC-73, AC-74, AC-76, AC-77 | superseded                             | each is marked in place and replaced by AC-79-AC-92                                                                      |
+| AC-40                                                                | amended                                | the standard preset pre-selects the template's schedule; nothing is authored on the plan                                 |
+| AC-43                                                                | amended                                | no matching template is `422 no_matching_template`; several without a pick is `422 template_ambiguous`                   |
+| AC-52                                                                | amended                                | the summary card names the frozen template and plan revision, with no authoring controls                                 |
+| AC-62, AC-65, AC-70, AC-75, AC-78                                    | amended / superseded                   | marked in place; AC-62's warn-and-revise, AC-65's "no template required", AC-70's diff and AC-75's skip retire           |
+| AC-92                                                                | new                                    | the plan page's three states, verbs and refusals                                                                         |
+| EC-21, EC-22, EC-24, EC-25                                           | superseded                             | marked in place (Q3, Q8, Q4, R3)                                                                                         |
+| EC-23                                                                | superseded on 2026-12-02               | there is no window, so nothing stops being current; a template gains or loses eligibility by scope and readiness (FR-87) |
 
 The superseded items are **marked in place** rather than deleted, so a reader who lands on an old criterion sees the
 replacement instead of a silently vanished rule.
+
+### Appendix: what the 2026-12-02 kinds-and-readiness amendment changed
+
+The rows above describe the reshape as the owner approved it earlier the same day. This second table records the
+settled amendment that followed; where the two overlap, this one is authoritative.
+
+| Source item                                                                        | Disposition         | Where it now lives                                                                                              |
+| ---------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Solution, Vocabulary                                                               | rewritten           | no validity window and no template audience; readiness and Applies to; the Scope/Applies-to mapping noted once  |
+| N-2                                                                                | amended             | the offset carries the timing, in words (FR-70)                                                                 |
+| N-3, N-4                                                                           | amended / rewritten | the plan keeps its frozen revision (N-3); recipients are the event's own audience (N-4, FR-86)                  |
+| N-7                                                                                | amended             | the effective-date bullet replaced by readiness; the scope gains the six targets                                |
+| N-14                                                                               | amended             | `state`/`published_at` replace `effective_from`/`effective_to`/`audience_id`; the endpoint table gains publish  |
+| N-15                                                                               | amended             | readiness, the newest ready, the three captions                                                                 |
+| FR-6, FR-39                                                                        | amended             | recipients are the event's own; tags stay editable on a published event                                         |
+| FR-54, FR-55, FR-63, FR-65, FR-66, FR-71, FR-72, FR-76, FR-77, FR-79, FR-80, FR-82 | amended             | readiness, the six targets, the three validation points, the three captions, both re-freeze refusals            |
+| FR-73                                                                              | superseded          | FR-86 (the event's own audience)                                                                                |
+| FR-74                                                                              | superseded          | FR-87 (scope + ready, no effective dates)                                                                       |
+| AC-62, AC-86                                                                       | superseded          | marked in place; FR-87 and FR-86                                                                                |
+| AC-80, AC-81, AC-82, AC-84, AC-89, AC-92                                           | amended             | the split, the Applies to clause, the event audience, the readiness refusals, the three captions                |
+| EC-23                                                                              | superseded          | marked in place (FR-87)                                                                                         |
+| EC-32, EC-35, EC-36                                                                | amended             | a scope miss; the cap disables the controls; re-freeze takes the newer ready                                    |
+| FR-86, FR-87, FR-88, FR-89                                                         | new                 | the event audience, readiness, the three validation points, the Applies to targets                              |
+| AC-93, AC-94, AC-95, AC-96                                                         | new                 | readiness, the three validation points, the Applies to targets, the offset in words                             |
+| EC-37-EC-42                                                                        | new                 | readiness, publish idempotence, both re-freeze refusals, the touched-body split, the tag deferral, the controls |
 
 ## Gates
 
 Under AGENTS.md §17 these are **hard gates**: they park for the owner unless the owner names _that round_ and the gate.
 Approving this spec is not that authorisation, and this section says so plainly rather than leaving it implied.
 
-- **A migration** - `0037_notification_templates_first` (the library: records, revisions, scope, window, audience,
+- **A migration** - `0037_notification_templates_first` (the library: records, revisions, **readiness**, scope,
   schedule, kind -> content channel, the flier re-key) and `0038_notification_plan_materialised` (the plan pointer,
   `inbox_skipped`, the widened `skip_reason`, the widened slot offset check, and the **destructive** drop of the
   landed plan-scoped `notification_templates` and every local plan row, deleted in dependency order and including
   `notification_change_notices`). The drop is an AGENTS §5 exception for local authoring that never shipped, and the
   round doc records it. The build round **must name this migration gate** under §17.
-- **A second wire contract - templates.** The library reads and writes, the scope editor and the matching-event list
-  form their own contract behind the plan's, because a UI track cannot build an editor against a shape that is still
-  moving.
+- **A migration - the tag entity.** FR-89's `tag` target needs a catalogue that does not exist. It is a **separate
+  round with its own migration gate**, and the owner **must name that gate** before the round builds; it is not covered
+  by approving this spec, and the five other Applies to targets ship without it.
+- **A second wire contract - templates.** The library reads and writes, the **`POST /v1/notification-templates/{id}/publish`
+  route and the revision state enum `draft | ready | superseded`**, the Applies to editor with its six target types and
+  the matching-event list form their own contract behind the plan's, because a UI track cannot build an editor against a
+  shape that is still moving. That route is a wire change, so it parks under §17 like the plan's.
 - **A wire contract - the notification vocabulary.** The three landed shapes the owner named are each a gate:
   `POST /v1/events/{eventId}/notification-plan/revisions` and `409 plan_in_force` replace the old route and the
   result literal (gate 1); the revision status enum becomes `in_force | superseded | cancelled` (gate 2); and the
@@ -2032,7 +2265,7 @@ migration and API rounds and are exempt, because none of them alters a screen.
 - **Which set each surface joins.** A surface joins the set that already owns its route. **Notifications is the one
   specialised set**, under the policy's specialised-surface exception in `documents/agents/orchestrator-policy.md`: it is
   a section with its own operations home, so its states - the **templates landing**, the **template editor** with its
-  kind and channel selector, the **scope editor**, the plan page's three states (not revised, in force, history) and
+  kind and channel selector, the **Applies to** editor, the plan page's three states (not revised, in force, history) and
   its **Revise** dialog, the preview, the change notice, the summary card, the lift, the drawer, the replay and the
   retry-all - live in `mockups/notifications/`, named for the surface and not for the round (owner, 2026-11-27). The
   Admin defaults page and the member's notifications view stay in `mockups/v2-shell/`; the member USSD screens go into
@@ -2045,7 +2278,7 @@ migration and API rounds and are exempt, because none of them alters a screen.
 - **Which states are re-cut.** The plan states that carried the per-plan body editors - states 28-30 of the round's
   record - are **voided** by this amendment and re-cut against the library before the UI round's first code commit:
   the plan page is now a three-state status page that materialises a frozen template revision. The new library states
-  (the templates landing, the editor with its kind and channel selector, the scope editor) are cut and signed in the
+  (the templates landing, the editor with its kind and channel selector, the Applies to editor) are cut and signed in the
   same pass, because a library surface that is not drawn
   is the drift the mock gate exists to catch.
 - **Which states.** Success where a table can be empty, an empty state where the list is genuinely empty, and no
@@ -2058,6 +2291,25 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-02 (kinds and readiness).** Nine settled decisions amend the reshape above. **The template's member
+  audience retires**: applicability is the **Applies to** (scope) alone, and a plan's recipients are **the event's own
+  audience** at the instance date - the same predicate that answers member-facing visibility - so FR-73 and AC-86 are
+  superseded by FR-86 and N-4 is rewritten to say so. **Effective dates retire entirely**, the revision window and the
+  kind window both: a template is eligible when its scope selects the event **and** it is **ready**, **timing is the
+  slot's offset**, and FR-74, AC-62, EC-23 and the Vocabulary's _current_ are marked superseded by FR-87. **Publish is
+  reintroduced for a template**: a revision is `draft | ready | superseded`,
+  `POST /v1/notification-templates/{id}/publish` flips the head draft (idempotent `200`), an edit writes a draft beside
+  the ready revision, and materialisation and re-freeze take the newest ready, with `409 no_newer_revision` and
+  `422 template_not_ready`. **Validation splits** across save (structural), publish (completeness, with the new
+  `422 template_schedule_empty`) and revise (the runtime facts), as FR-88. **Only a ready template is offered**, under
+  three captions (FR-80). **`422 nothing_to_send` is dropped**: the window caused it and `422 slot_in_past` covers the
+  rest, and it had no clause in this text, so nothing is marked. **The scope gains four targets** - `audience` (an
+  intersection), `venueType` (the closed `auditorium | virtual | hybrid`, never a venue's name), `weekday` and `tag` -
+  beside `event` and `period`; the **tag entity does not exist** and is a separate round with its own migration gate
+  (FR-89). **The offset carries the timing, in words** (N-2, FR-70). New requirements are FR-86-FR-89, AC-93-AC-96 and
+  EC-37-EC-42; the Decisions table's Q2 and Q14 record the owner's reversal, and a second table records K1-K9. This is a
+  behavioural change to approved text and awaits the reviewer's pass and the owner's re-approval.
 
 - **2026-12-02 (the vocabulary amendment - a notification is revised, not published).** The owner corrected the
   model's words: "we are using publish on notification wrongly. events are published, and not notifications.
