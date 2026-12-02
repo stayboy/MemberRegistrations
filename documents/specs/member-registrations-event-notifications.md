@@ -32,11 +32,19 @@
 > `/v1/events/{eventId}/notification-suppressions` routes with `event_suppressed` and the cancelled instance. The
 > authorisation covers that round only.
 
-# Spec — Event notifications, revisions and member alert preferences
+> **Fourth amendment applied and APPROVED (2026-12-02, the plan's home).** The owner found the plan confusing
+> under the Notifications area now that templates own the authoring, and asked for it "from events or event
+> occurrence detail page". FR-49, AC-52, AC-71 and AC-92 now make the plan page an **Events route**: Events active,
+> the event as its breadcrumb, no Notifications sub-nav, a link to the frozen template, and one line saying the
+> event owns the plan while the template owns the words. The event card keeps no authoring control and its link is
+> its only control; with nothing in force it reads **Not notified yet**. No wire route changes; the reviewer accepted
+> the amendment at `f0df220d...` and the owner re-approved it on 2026-12-02.
+
+# Spec - Event notifications, revisions and member alert preferences
 
 **Status:** **APPROVED 2026-12-02** for kinds, readiness and Applies to, inbox inheritance, per-slot content, the
-per-slot preview and **send suppressions** (the reviewer accepted `0992bccb...`, 310,011 bytes; the owner re-approved
-on 2026-12-02). **The second amendment** (the ten recommendations the owner accepted on 2026-12-02) ran three
+per-slot preview, **send suppressions** and **the plan's home** (the reviewer accepted `f0df220d...`, 314,692 bytes;
+the owner re-approved). **The second amendment** (the ten recommendations the owner accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)
 returned **ACCEPT** from `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813`, and the **owner re-approved the
@@ -798,11 +806,12 @@ per budget reasons").
   immediately after **Events**; the sidebar section head is **Notifications**, and its **landing page is Notification
   templates**. The section carries a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes &
   blocks · Defaults** - each item with an icon and the active one marked. The app shell renders the top-nav item and
-  the sub-nav on every notification route, including the event's plan page, with **Notifications active** in the main
-  navigation; the **page head carries the page title and the page's own verbs**, not a second nav. The plan page is none of the four items, so **no sub-nav item is active on
-  it**, and its back link names its event. The **Events section's sidebar no longer lists a Notifications item**: the
-  plan page is reached from the event detail's summary card and the Deliveries grid's Event cell, so one name has one
-  home.
+  the sub-nav on every **Notifications** route; the **page head carries the page title and the page's own verbs**, not a
+  second nav. The event's plan page is an **Events route**: it carries **Events** active, the event as its breadcrumb,
+  **no Notifications sub-nav**, a link to the frozen template and one line that the event owns the plan and the template
+  owns the words, and its back link names its event. The **Events section's sidebar no longer lists a Notifications
+  item**: the plan page is reached from the event detail's summary card and the Deliveries grid's Event cell, so one
+  name has one home.
 - **Templates is the landing, and it lists templates only.** One row per template with its **name**, **description**,
   **Applies to**, **Matching events** count, **`In force`** count, **kinds**, **content channels**, revision count,
   its state (`draft` while its head revision is unpublished) and last
@@ -1386,10 +1395,14 @@ true` (N-3).
 - **FR-49 (the Notifications section).** The app's main navigation MUST carry **Notifications**, immediately after
   **Events**, and the sidebar section MUST be **Notifications**; its **landing page MUST be Notification templates**,
   and it MUST carry a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes & blocks ·
-  Defaults**, icon and active state on each - rendered by the app shell, so every notification route carries both the
-  top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The event's
-  plan page MUST mark no sub-nav item active and MUST link back to its event, and the Events sidebar MUST NOT list a
-  Notifications item. **Templates** MUST list one row per template - its name, description, **Applies to**, **Matching events**, **`In force`**, kinds, content channels, revision count, state and last
+  Defaults**, icon and active state on each - rendered by the app shell, so every **Notifications** route carries both
+  the top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The
+  event's **plan page is an Events route, not a Notifications destination**: it MUST carry the **Events** top-nav item
+  active, the event as its breadcrumb, **no Notifications sub-nav**, one link to the frozen template and one line saying
+  the **event owns the plan and the template owns the words**; it MUST be entered first-class from the event detail's
+  card and MUST link back to its event, and the Events sidebar MUST NOT list a Notifications item. The plan page is the
+  one notification surface that lives under Events, because a plan is about one event and templates are a library
+  (owner, 2026-12-02). **Templates** MUST list one row per template - its name, description, **Applies to**, **Matching events**, **`In force`**, kinds, content channels, revision count, state and last
   edit - behind one **New template** verb, with the footnote N-12 states; there MUST be no record-kind chip and no
   pattern row (Q8).
   **Deliveries** MUST carry the four counts across all channels over the chosen range - **sent**, **skipped**,
@@ -1680,7 +1693,7 @@ whatsapp`), from one section of the event's notification plan page labelled **Se
 
 ### AC-51: **Given** failures exist and a digest recipient is configured, **When** the officer sends the failure report on demand, **Then** the same digest the daily job would send is emailed once, the actor is recorded, and a second click while it is in flight does not send twice; **Given** no recipient is configured, **Then** the action is refused `409 digest_unconfigured` and nothing is sent. (FR-33)
 
-### AC-52: **Given** an active event with a revision in force, **When** its detail loads, **Then** it carries a summary card - plan status, the frozen template and plan revision, the next send, one read-only line naming any live suppression ("SMS off for this event") and a link to the plan - and no authoring controls, "because authoring lives on the template (N-15)". (FR-49)
+### AC-52: **Given** an active event with a revision in force, **When** its detail loads, **Then** it carries a summary card - plan status, the frozen template and plan revision, the next send, one read-only line naming any live suppression ("SMS off for this event") and a link to the plan that is its **only control** - and no authoring controls; **Given** an event with nothing in force, **Then** the card reads **Not notified yet**, names the event's status as the reason, and the same link opens the plan page's **Not revised** state, "because authoring lives on the template (N-15)". (FR-49)
 
 ### AC-58 (**superseded** - superseded by AC-79 and N-15 - one row per template, no channel discriminator): **Given** the template library, **When** it lists, **Then** every **template** row carries exactly one channel, its own name, its scope and its revision count, every **pattern** row carries its own name, its scope, its slot count and its revision count, and two records of the same channel can be created and listed beside each other with no grouping row above them; **When** an officer edits one, **Then** `revision + 1` is written, the previous revision is unchanged and the list shows the new revision count; **When** one is archived, **Then** it leaves new picks, still renders every revision a plan has frozen, and a new assignment answers `422 template_archived`. (FR-54)
 
@@ -1708,7 +1721,7 @@ whatsapp`), from one section of the event's notification plan page labelled **Se
 
 ### AC-70 (**superseded** - superseded by Q9 and FR-63 - the changed-revision diff and its acknowledgement retire): **Given** a further revision, **When** its instances would differ, **Then** no instance diff is computed and no moved-instant acknowledgement is required; a wrong pick is corrected by Cancel then Revise (FR-85). (FR-17, FR-60, N-3)
 
-### AC-71: **Given** any notification route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the event's plan page marks no sub-nav item active and links back to its event, and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
+### AC-71: **Given** any **Notifications** route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event - and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
 
 ### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the `whatsapp` payload of the kind the instance's slot carries and no signature is injected. (FR-61, FR-62)
 
@@ -1809,8 +1822,9 @@ and one **Revise**; **When** a revision is in force, **Then** it shows the froze
 revision, status "In force since <time>", the next send not suppressed, the **Send controls** section, the instances, the deliveries, retry, replay, **Re-freeze**,
 **Cancel** and the change notice, and when the frozen template has a newer **ready** revision it names that revision and
 offers **Re-freeze**; **When** the history is opened, **Then** it lists the superseded and cancelled
-revisions. The page carries no slot, template, audience or flier authoring control, marks no sub-nav item active and
-links back to its event.
+revisions. The plan page carries no slot, template, audience or flier authoring control; it carries **Events** active, the
+**event as its breadcrumb**, a separate link to the frozen template and the line that the event owns the plan and the
+template owns the words, and it links back to its event.
 
 ### AC-93: Readiness, and only a ready template is offered (FR-54, FR-66, FR-79, FR-80, FR-82, FR-87)
 
@@ -2171,6 +2185,16 @@ settled amendment that followed; where the two overlap, this one is authoritativ
 | FR-86, FR-87, FR-88, FR-89                                                         | new                 | the event audience, readiness, the three validation points, the Applies to targets                              |
 | AC-93, AC-94, AC-95, AC-96                                                         | new                 | readiness, the three validation points, the Applies to targets, the offset in words                             |
 | EC-37-EC-42                                                                        | new                 | readiness, publish idempotence, both re-freeze refusals, the touched-body split, the tag deferral, the controls |
+
+### Appendix: what the 2026-12-02 plan-home amendment changed
+
+| Source item | Disposition | Where it now lives                                                                                                                  |
+| ----------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| FR-49       | amended     | the plan page is an Events route: Events active, event breadcrumb, no Notifications sub-nav, a template link and the ownership line |
+| AC-52       | amended     | the card link is its only control; **Not notified yet** with the status as the reason                                               |
+| AC-71       | amended     | the plan page is not a Notifications route; the precondition reads "any Notifications route"                                        |
+| AC-92       | amended     | the same chrome, the frozen-template link and the ownership line                                                                    |
+| N-12        | amended     | the shell renders the sub-nav on Notifications routes only; the plan is an Events route                                             |
 
 ### Appendix: what the 2026-12-02 send-suppression amendment changed
 
@@ -2707,7 +2731,8 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   way forward; the `grill-flash` seat re-posed twelve questions and the owner answered "yes" to all of them.
   **Notifications is a top-level item** in the app's main navigation, immediately after **Events**, as well as the
   sidebar section; the Events sidebar loses its Notifications item; the event's plan page marks no sub-nav item active
-  and links back to its event. The library's chip is the **record kind** (Template / Slot pattern), never the channel
+  and links back to its event (**superseded later on 2026-12-02**: the plan page is an Events route, see the plan's home
+  amendment). The library's chip is the **record kind** (Template / Slot pattern), never the channel
   and never a notification kind; the channel is its own column. Deliveries draws **created** and **sent** as two
   instants, `sent` an em dash until a delivery is sent, and the member cell is a link. A second, notification-only
   round (thirteen questions) was then answered **all as recommended**: the shell edit is scoped to the notification
@@ -2744,3 +2769,13 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   **migration** gate (`event_notification_suppressions`, the suppression reason) and its **wire-contract** gate (the
   three routes, `event_suppressed`, the cancelled instance). The authorisation covers that round only; it does not
   cover the tag-entity migration or the templates contract.
+- **2026-12-02 (the plan's home - pending review and re-approval).** The owner: "notification plan is confusing having
+  reshaped concept with templates ... user relates better with notification plan from events or event occurence
+  detail page". The plan page becomes an **Events route** - Events active, the event as its breadcrumb, no
+  Notifications sub-nav, a separate link to the frozen template and the line that the event owns the plan and the
+  template owns the words. The event card keeps no authoring control, its link is its only control, and with nothing
+  in force it reads **Not notified yet** with the status as the reason. No wire route, migration or auth change; the
+  text awaits the reviewer and the owner's re-approval.
+- **2026-12-02 (the plan's home, re-approved).** The owner re-approved the fourth amendment against the text the
+  reviewer accepted at `f0df220d...` (314,692 bytes), with the UI spec at `c23cbd8d...`. The plan page is an Events
+  route and the event card's link is its only control. UI-only: no wire route, migration, permission or auth change.
