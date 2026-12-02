@@ -21,18 +21,22 @@
 > the retired "kind has no `ussd` body" model and for the missing slot dimension, and the repaired text at
 > `dbc26ab9...` (293,466 bytes) returned **ACCEPT** from `reviewer-pro`, and the owner **re-approved the amendment
 > on 2026-12-02** against that text.
-> **Third amendment applied, pending review (2026-12-02, send suppressions).** The owner asked for a per-event
+> **Third amendment applied and APPROVED (2026-12-02, send suppressions).** The owner asked for a per-event
 > officer control that suppresses a whole kind, one slot of a kind, or selected channels to cut a blast's cost. It
 > is written in as FR-90-FR-94, AC-97-AC-101 and EC-43-EC-45, with FR-9's precedence widened, FR-16, FR-52, FR-53,
 > AC-3, AC-52 and AC-92 amended, and three routes and one table added. It is **live state**, never frozen into a
 > revision; a kind or slot suppression removes the instance and its inbox, a channel suppression skips deliveries
-> only. It is a **migration and a wire contract**, so the round must name both gates (AGENTS 17).
+> only. It is a **migration and a wire contract**. The owner named both on 2026-12-02 for the round
+> `notifications-send-suppressions`: the migration gate is `event_notification_suppressions` with the suppression
+> reason on deliveries and instances, and the wire-contract gate is the three
+> `/v1/events/{eventId}/notification-suppressions` routes with `event_suppressed` and the cancelled instance. The
+> authorisation covers that round only.
 
 # Spec — Event notifications, revisions and member alert preferences
 
-**Status:** **APPROVED 2026-12-02** for kinds, readiness and Applies to, inbox inheritance, per-slot content and the
-per-slot preview; **AMENDED 2026-12-02 (send suppressions) and PENDING the reviewer seat and the owner's
-re-approval.** **The second amendment** (the ten recommendations the owner accepted on 2026-12-02) ran three
+**Status:** **APPROVED 2026-12-02** for kinds, readiness and Applies to, inbox inheritance, per-slot content, the
+per-slot preview and **send suppressions** (the reviewer accepted `0992bccb...`, 310,011 bytes; the owner re-approved
+on 2026-12-02). **The second amendment** (the ten recommendations the owner accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)
 returned **ACCEPT** from `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813`, and the **owner re-approved the
@@ -2735,3 +2739,8 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   row; a **channel** suppression skips deliveries only, so the inbox still carries the inherited SMS body. The
   section is **Send controls**, on the plan page; the event card gains one read-only line. It is a **migration and a
   wire contract**, both hard gates, and the text awaits the reviewer seat and the owner's re-approval.
+- **2026-12-02 (send suppressions, re-approved).** The owner re-approved the third amendment against the text the
+  reviewer accepted at `0992bccb...` (310,011 bytes), and named the round `notifications-send-suppressions` with its
+  **migration** gate (`event_notification_suppressions`, the suppression reason) and its **wire-contract** gate (the
+  three routes, `event_suppressed`, the cancelled instance). The authorisation covers that round only; it does not
+  cover the tag-entity migration or the templates contract.
