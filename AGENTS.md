@@ -15,8 +15,11 @@ delta is `documents/agents/orchestrator-policy.md`. This file owns the non-negot
 
 - For a non-trivial feature, run the grilling interview: map the design tree, ask the whole frontier
   in one round (numbered questions, each with a recommendation and its cost), and wait for answers.
-- **`grill-me` is the session trigger, not the name of a skill file.** The method is the `grilling` skill and the
-  seat is §17's `grill-flash` class. **The owner rules (2026-11-24) that the round records the seat's frontier and
+- **`grill-me` is the session trigger and the skill the seat loads.** The word in a session means run the `grill-flash`
+  seat; the method is the `grilling` skill, which the plugin's one-line `grill-me` file wraps. **The seat is dispatched
+  with an instruction to invoke `grill-me` before it writes the round** (owner, 2026-12-02): a brief that reproduces
+  the round's format without loading the skill is a parent-written frontier, not a grill, and records itself under the
+  rule below. **The owner rules (2026-11-24) that the round records the seat's frontier and
   the seat's answers.** A frontier the parent wrote and relayed is the owner answering directly under §2 - legal,
   but not a grill - so the round records it in `## Deviations` rather than labelling it a seat-run grill. The ruling
   followed a round that opened with the parent's own questions.
@@ -305,7 +308,12 @@ reintroduce them silently.
   workspace, and Strict Mode is enabled; purity and immutability are review obligations. When a rule and
   a habit disagree, the rule wins; when the docs and a blog post disagree, the docs win.
 - **Look for an existing skill before inventing a pattern.** The repo's own `.opencode/skills/` and the
-  installed skills come first — they are this repo's procedure. For anything they do not cover, start
+  installed skills come first - they are this repo's procedure. The installed specialist skills live under
+  `~/.agents/skills/<name>/SKILL.md`; list that directory rather than searching for file names, because a
+  skill's folder _is_ its name. Matt Pocock's plugin puts **`to-spec`** there (turn the current conversation
+  into a spec, no interview, then publish it) and **`grill-me`** (a one-line wrapper that calls the
+  `grilling` skill). `to-spec` publishes to a project issue tracker; this repo has none (AGENTS §13), so its
+  spec lands in `documents/specs/`. For anything they do not cover, start
   the catalogue search at the GitHub `awesome-copilot` skills index
   (`https://github.com/github/awesome-copilot/blob/main/docs/README.skills.md`), then
   `https://github.com/microsoft/skills` for first-party Microsoft guidance. If one covers the task, use

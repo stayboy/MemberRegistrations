@@ -407,7 +407,7 @@
     "28-notification-plan-form": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-form.png",
-        "sha256": "6b3a6afcf876387f08748e873e2ca553ce43519f784aa1bd9a2529cbcbcbb1af",
+        "sha256": "52fef833a9d20a19468d9a4064b5433adf2a5725c21e79b0d3571e6baa17089a",
         "source": "mockups/notifications/28-notification-plan-form.html"
       },
       "baseline": null,
@@ -417,7 +417,7 @@
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "95a9eb607554f55ce7846bfc27def5b227ae35821e340dacd2c1ecae4bfe96aa",
+        "sha256": "72777f27b1bd072dc87258a5bcfe61fac6d2a44adffe85a28b914abdfa5b5326",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
@@ -427,7 +427,7 @@
     "30-notification-publish-dialog": {
       "mock": {
         "path": "mockups/notifications/30-notification-publish-dialog.png",
-        "sha256": "b6e18f11701f50e548bb5f01d3169b1f25dc8c997b14cb127fb9b0739b922887",
+        "sha256": "eb32b1d1f933b00cb794db2c505788a8590e858206f477506bb01a145f2c8681",
         "source": "mockups/notifications/30-notification-publish-dialog.html"
       },
       "baseline": null,
@@ -437,7 +437,7 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "09adbabc69439133bc3bed52b436d3125b0dedbbd6af961167cbf81ea4c197b0",
+        "sha256": "22ab48fd3c0b8e7e1fc545b59d7c5f8ba422954246230d30b48b446be0fb99cf",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
@@ -447,7 +447,7 @@
     "27-notifications-deliveries": {
       "mock": {
         "path": "mockups/notifications/27-notifications-deliveries.png",
-        "sha256": "26a91e9d54fb790deb45b2f1e643a2f22d87aaee0a07a76f5d95a54f8ab2ac2e",
+        "sha256": "720af5700d4f6ed2e24f314cbf7ace87ac7d064e4e7b18485b41ef8b351e159a",
         "source": "mockups/notifications/27-notifications-deliveries.html"
       },
       "baseline": null,
@@ -457,7 +457,7 @@
     "32-event-detail-notification-card": {
       "mock": {
         "path": "mockups/notifications/32-event-detail-notification-card.png",
-        "sha256": "0eea13dadcb50816e14b883030eaff04c01712ed621905568c5352c66a2d00d7",
+        "sha256": "b1d2a15bff1093735801e22a6981a2cfb3cd3f278255175e4ddfe9669def2eb4",
         "source": "mockups/notifications/32-event-detail-notification-card.html"
       },
       "baseline": null,
@@ -467,7 +467,7 @@
     "33-notifications-unmute": {
       "mock": {
         "path": "mockups/notifications/33-notifications-unmute.png",
-        "sha256": "86ac481b0cc07222d7c1124cb888178914f26a129815d0448b818fabc5aa8236",
+        "sha256": "0b7c200518721243a57c865140475704184c9b3a1bffc4eb510f5a10629fb3cd",
         "source": "mockups/notifications/33-notifications-unmute.html"
       },
       "baseline": null,
@@ -477,7 +477,7 @@
     "34-notifications-member-inbox": {
       "mock": {
         "path": "mockups/notifications/34-notifications-member-inbox.png",
-        "sha256": "b54a1f7bf9ac9d05d55f10440796a92af5c723700ee23f38ca9252a773e644ff",
+        "sha256": "78f1bb6c3c83255e946d4eac1daf7c4a5cfe48ebb484fbac3f9a05cd2fdb054c",
         "source": "mockups/notifications/34-notifications-member-inbox.html"
       },
       "baseline": null,
@@ -487,7 +487,7 @@
     "35-notifications-replay": {
       "mock": {
         "path": "mockups/notifications/35-notifications-replay.png",
-        "sha256": "0390b7971579899e7f2d73e451ff819ba6b8c87c548526de8240ade2a47fa1d8",
+        "sha256": "2b226f5d32980ed724ecf6a61902a62ece70a7f99641f0ac6fa2327ac952ad45",
         "source": "mockups/notifications/35-notifications-replay.html"
       },
       "baseline": null,
@@ -497,7 +497,7 @@
     "36-notifications-retry-all": {
       "mock": {
         "path": "mockups/notifications/36-notifications-retry-all.png",
-        "sha256": "f52ab05c17681aa0487fafd1471a60562c2668351014062dc9db105e5d7eeba3",
+        "sha256": "ca8ab8a0bf43876c043f616e843de280b6db1b2c47d58d6bec9ca16d3109b372",
         "source": "mockups/notifications/36-notifications-retry-all.html"
       },
       "baseline": null,
@@ -522,7 +522,7 @@
     "38-notification-templates": {
       "mock": {
         "path": "mockups/notifications/38-notification-templates.png",
-        "sha256": "1b7168f57130baf05633bf1f289a00c5b9f6b514ee38c3bbe45e0e91a5fbc545",
+        "sha256": "8462958ff4a32f28697bfd76c4e8ce4ff6817f7113a0832100def42535109ba8",
         "source": "mockups/notifications/38-notification-templates.html"
       },
       "baseline": null,
@@ -532,7 +532,7 @@
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "6d9499eb1f64d845e25bf0dc05c2e94ea067f5aabb01c1c781dc614b2fa29850",
+        "sha256": "c8462c17dfef7a7f9b3e198c6d2d4f99381eae75d872eb99762b6f2441f0c002",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
@@ -542,7 +542,7 @@
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "6b2f7b46640ff9fdc8a8918acaeaae06eea6a60a38f4c3bc19c23bdb469acac4",
+        "sha256": "e0a94d922862736107a3aeaa42db1c0b17a6e7bec29c808b8b65a39ccb6c5aa0",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
@@ -552,7 +552,7 @@
     "41-slot-pattern-editor": {
       "mock": {
         "path": "mockups/notifications/41-slot-pattern-editor.png",
-        "sha256": "e5039f641a2e9b1e877fb2a577a686c84bae693cd0f8dd01a9b45930519f5436",
+        "sha256": "bc097d1a48ca1ad0e71e09e349125f3ede016dd3682bb9944ef22fcc02af17d4",
         "source": "mockups/notifications/41-slot-pattern-editor.html"
       },
       "baseline": null,
@@ -562,7 +562,7 @@
     "42-scope-dialog": {
       "mock": {
         "path": "mockups/notifications/42-scope-dialog.png",
-        "sha256": "8063a5934c022be55ef244e9c705317573b5b003ceebebc8c09ea39941ac57e7",
+        "sha256": "10a1f6a6b571c2e12685b0e1e43f1fb9c75617a53e863efdb5a37219cdf0a750",
         "source": "mockups/notifications/42-scope-dialog.html"
       },
       "baseline": null,
@@ -572,7 +572,7 @@
     "43-mutes-blocks": {
       "mock": {
         "path": "mockups/notifications/43-mutes-blocks.png",
-        "sha256": "ca6d3f127372d11aaf3acf5b2823f42efda0460bc95ceebe530193a8a2e9e550",
+        "sha256": "68c90ac47e5e3e6519f3236bfa84da8de6481dd2dc0c804576b3e462edc50683",
         "source": "mockups/notifications/43-mutes-blocks.html"
       },
       "baseline": null,
@@ -800,7 +800,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-74",
-        "quote": "both templates and slot patterns appear, each with a kind chip, and the **New** menu offers both"
+        "quote": "both templates and slot patterns appear, each with a record-kind chip (**Template** or **Slot pattern**), and the **New** menu offers both"
       }
     },
     {
@@ -1250,10 +1250,27 @@
       "control": "spec"
     },
     {
-      "id": "NTF-DEL-SHELL",
+      "id": "NTF-DEL-INSTANTS",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The app shell carries the four-item sub-nav in the sidebar with Deliveries marked, the page head carries the title and the page’s own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "claim": "Created and Sent are two columns of their own, and Sent stays an em dash until the provider accepts the message.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-53"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-53",
+        "quote": "carries **created** and **sent** as two instants"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-EVENT-LINK",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The Event cell is a link, and it opens that event's plan page.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1262,7 +1279,24 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar** and the page head carries the page title and its own verbs, not a second nav"
+        "quote": "the deliveries grid's Event cell opens that event's plan page"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-SHELL",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
       },
       "control": "spec"
     },
@@ -1337,6 +1371,32 @@
       "assert": "image"
     },
     {
+      "id": "NTF-DEL-MEMBER-LINK",
+      "story": "NTF-DELIVERIES",
+      "state": "27-notifications-deliveries",
+      "claim": "The member cell is a link that opens that member's notification drawer (N-12; not an AC of its own).",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-CARD-NO-EVENTS-ITEM",
+      "story": "NTF-PLAN",
+      "state": "32-event-detail-notification-card",
+      "claim": "A Notifications item in the Events section's sidebar.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the Events sidebar lists no Notifications item"
+      },
+      "control": "spec"
+    },
+    {
       "id": "NTF-DEL-REPLAY",
       "story": "NTF-DELIVERIES",
       "state": "35-notifications-replay",
@@ -1359,6 +1419,23 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-54",
         "quote": "it shows the member, the kind, the scope or channel, the end date and how it was set"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-SHELL",
+      "story": "NTF-MUTES",
+      "state": "43-mutes-blocks",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
       },
       "control": "spec"
     },
@@ -1401,7 +1478,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-58",
-        "quote": "every row carries exactly one channel, its own name, its scope"
+        "quote": "every **template** row carries exactly one channel, its own name, its scope"
       },
       "control": "spec"
     },
@@ -1418,7 +1495,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-58",
-        "quote": "every row carries exactly one channel, its own name, its scope and its revision count"
+        "quote": "every **template** row carries exactly one channel, its own name, its scope and its revision count"
       },
       "control": "spec"
     },
@@ -1426,7 +1503,7 @@
       "id": "NTF-TPL-BOTH",
       "story": "NTF-TEMPLATES",
       "state": "38-notification-templates",
-      "claim": "Templates and slot patterns appear in one list, each with a kind chip, and one New menu offers both.",
+      "claim": "Templates and slot patterns appear in one list, each with a record-kind chip (Template or Slot pattern), and one New menu offers both.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1435,7 +1512,24 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-74",
-        "quote": "both templates and slot patterns appear, each with a kind chip, and the **New** menu offers both"
+        "quote": "both templates and slot patterns appear, each with a record-kind chip (**Template** or **Slot pattern**), and the **New** menu offers both"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-TPL-SHELL",
+      "story": "NTF-TEMPLATES",
+      "state": "38-notification-templates",
+      "claim": "The app shell carries the four-item sub-nav in the sidebar with Templates marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-71"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-71",
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
       },
       "control": "spec"
     },
@@ -1574,7 +1668,7 @@
       "id": "NTF-PLN-ASSIGN",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-form",
-      "claim": "The plan shows one assigned template per channel with its frozen revision and a preview of each, and a picker that offers only the templates its channel and scope allow.",
+      "claim": "The plan shows one assigned template per channel with its frozen revision and a preview of each, and a picker grouped by scope that pre-selects the offered template and only warns on the others, never refusing.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",

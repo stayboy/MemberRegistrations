@@ -1,8 +1,9 @@
 # Spec — event notifications, publication and member alert preferences
 
 **Status:** **APPROVED.** The owner approved this spec on 2026-11-25, approved the first template amendment again on
-2026-11-30, approved the seventh-grill amendment on 2026-11-30, and approved the mock round's sub-nav reading on
-2026-12-01, so the text below carries all four. Any further behavioural change needs re-approval (AGENTS.md §2), and no
+2026-11-30, approved the seventh-grill amendment on 2026-11-30, approved the mock round's sub-nav reading on
+2026-12-01, and re-approved the findings amendment on 2026-12-02, so the text below carries all five. Any further
+behavioural change needs re-approval (AGENTS.md §2), and no
 approval authorises a commit (AGENTS.md §9). The five grill rounds of the first
 approval (37 questions), the five template rounds written in on 2026-11-29, and the sixth round of 2026-11-30 are in
 this text; their record is `documents/rounds/event-notifications-templates-amendment.md`. The seventh round retires
@@ -715,25 +716,32 @@ per budget reasons").
 
 ### N-12. The Notifications section, its sub-nav and its pages
 
-- **The sidebar section stays Notifications**, and its **landing page is Notification templates**. The section carries
-  a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes & blocks · Defaults** - each item
-  with an icon and the active one marked. It is rendered by the app shell, so every notification route carries it,
-  including the event's plan page; the **page head carries the page title and the page's own verbs**, not a second nav.
+- **The section is a top-level item and a sidebar section.** The app's main navigation carries **Notifications**,
+  immediately after **Events**; the sidebar section head is **Notifications**, and its **landing page is Notification
+  templates**. The section carries a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes &
+  blocks · Defaults** - each item with an icon and the active one marked. The app shell renders the top-nav item and
+  the sub-nav on every notification route, including the event's plan page, with **Notifications active** in the main
+  navigation; the **page head carries the page title and the page's own verbs**, not a second nav. The plan page is none of the four items, so **no sub-nav item is active on
+  it**, and its back link names its event. The **Events section's sidebar no longer lists a Notifications item**: the
+  plan page is reached from the event detail's summary card and the Deliveries grid's Event cell, so one name has one
+  home.
 - **Templates is the landing, and it holds both kinds of definition.** It lists one row per library record - a
-  **template** or a **slot pattern** - with its **name**, **scope**, a **kind** chip, its **channel** or slot count,
-  "used by N events", last edited, and one **New** menu offering **New template** and **New slot pattern**. A
-  template row opens its editor and revision history; a pattern row opens the **pattern editor** and its
+  **template** or a **slot pattern** - with its **name**, **scope**, a **record-kind** chip (**Template** or **Slot
+  pattern**), its **channel** or slot count, "used by N events", last edited, and one **New** menu offering **New
+  template** and **New slot pattern**. A template row opens its editor and revision history; a pattern row opens the **pattern editor** and its
   **plans-that-use-it** list. There is no fifth sub-nav item and no second library page: a record whose whole point is
   reuse would otherwise be reachable only from inside one event. The channel stays a template row's discriminator
   because four independent records have no parent to group them under. An archived row is marked archived and
-  offers no new pick.
+  offers no new pick. The chip is the **record's kind**, never its channel and never a notification kind: the channel
+  is its own column, and the slot kind belongs to the plan's slot and to the body its revision carries.
 - **Deliveries is the operations home.** It shows, per channel, four counts over a chosen range (default seven days,
   dates in UTC): **sent**, **skipped**, **failed**, **queued**. A skipped delivery is never counted as a failure.
   Below the counts sits the **grid of deliveries** - member, event, kind, channel, status, attempts, masked
-  destination, created and sent - filtered by **channel tabs, status and date range**, and searchable by event name
-  and member number. Failed rows carry one audited retry each, and the view carries **Retry all failed** (FR-53). The
-  member cell opens that member's **notification drawer** (FR-51): the inbox with its rendered bodies, and the
-  deliveries grouped by event. A sent delivery offers **Replay** one at a time (FR-52); a skipped one offers the lift
+  destination, and **created** and **sent** as two instants (an em dash until a delivery is sent) - filtered by
+  **channel tabs, status and date range**, and searchable by event name and member number. Failed rows carry one
+  audited retry each, and the view carries **Retry all failed** (FR-53). The member cell is a link that opens that
+  member's **notification drawer** (FR-51): the inbox with its rendered bodies, and the deliveries grouped by event. A
+  sent delivery offers **Replay** one at a time (FR-52); a skipped one offers the lift
   that unblocks it (FR-50) rather than a replay. The grid's **Event cell links to that event's plan page**, and the
   plan page gains a **back link to its event**.
 - **Mutes & blocks** is the live list with its lift: the named mutes and channel blocks, their end date and how each
@@ -1540,18 +1548,23 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 - **FR-48 (gates declared).** The migration, the wire contract, the public `/fliers/{token}` surface and the queue
   library's own schema MUST each be declared as a hard gate under AGENTS.md §17; publishing approval MUST NOT be
   read as pre-authorising them.
-- **FR-49 (the Notifications section).** The sidebar section MUST stay **Notifications**, its **landing page MUST be
-  Notification templates**, and it MUST carry a **four-item section sub-nav in the sidebar** - **Templates ·
-  Deliveries · Mutes & blocks · Defaults**, icon and active state on each - rendered by the app shell, so every
-  notification route carries it; the page head carries the page title and its own verbs, not a second nav. **Templates**
+- **FR-49 (the Notifications section).** The app's main navigation MUST carry **Notifications**, immediately after
+  **Events**, and the sidebar section MUST be **Notifications**; its **landing page MUST be Notification templates**,
+  and it MUST carry a **four-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes & blocks ·
+  Defaults**, icon and active state on each - rendered by the app shell, so every notification route carries both the
+  top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The event's
+  plan page MUST mark no sub-nav item active and MUST link back to its event, and the Events sidebar MUST NOT list a
+  Notifications item. **Templates**
   MUST list one row
-  per library definition - a template or a slot pattern - with its name, scope, a kind chip, its channel or slot
-  count, "used by N events" and last edit, and one **New** menu offering **New template** and **New slot pattern**; a
-  pattern row MUST open the pattern editor and its plans-that-use-it list rather than a fifth sub-nav item.
+  per library definition - a template or a slot pattern - with its name, scope, a record-kind chip (Template or Slot
+  pattern), its channel or slot count, "used by N events" and last edit, and one **New** menu offering **New template**
+  and **New slot pattern**; a pattern row MUST open the pattern editor and its plans-that-use-it list rather than a
+  fifth sub-nav item.
   **Deliveries** MUST carry the four counts across all channels over the chosen range - **sent**, **skipped**,
   **failed**, **queued** - which MUST partition that range's deliveries (`queued` is `pending` or `sending`) and MUST
   NOT count a skip as a failure, the per-channel rail, the deliveries grid with the member column and its drawer,
-  retry (FR-53), replay (FR-52), the on-demand digest and the message search. **Mutes & blocks** MUST carry the live
+  **created** and **sent** as two instants (`sent` an em dash until sent), retry (FR-53), replay (FR-52), the
+  on-demand digest and the message search. **Mutes & blocks** MUST carry the live
   list and its lift. **Defaults** MUST link to the Admin editor FR-31 owns and MUST NOT edit a default itself. The
   grid's Event cell MUST link to that event's plan page, and the plan page MUST link back to its event. The counts
   MUST be computed live from `notification_deliveries` over the range - no rollup table - and the search MUST be a
@@ -1659,7 +1672,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-49: **Given** the Deliveries sub-page, **When** it loads over the default seven days, **Then** the top row shows sent, skipped, failed and queued across all channels, the right rail shows the same four per channel, and the four partition that range's deliveries - every delivery is exactly one of them, with `queued` covering `pending` and `sending` - while skipped is not counted as a failure. (FR-49)
 
-### AC-53: **Given** the deliveries grid, **When** it lists a row, **Then** it names the member and their number beside the event, channel, status and a masked destination, so a failed row can be traced to the person without exposing a contact value. (FR-49)
+### AC-53: **Given** the deliveries grid, **When** it lists a row, **Then** it names the member and their number beside the event, channel, status and a masked destination, and carries **created** and **sent** as two instants (`sent` an em dash until it is sent), so a failed row can be traced to the person without exposing a contact value. (FR-49)
 
 ### AC-54: **Given** a live mute or channel block, **When** the Mutes & blocks sub-page lists it, **Then** it shows the member, the kind, the scope or channel, the end date and how it was set; **When** an officer lifts it, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
@@ -1675,7 +1688,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-52: **Given** an active event with a published plan, **When** its detail loads, **Then** it carries a summary card - status, revision, next send, a link to the plan - and no authoring controls, because authoring lives on the event's notifications page. (FR-49)
 
-### AC-58: **Given** the template library, **When** it lists, **Then** every row carries exactly one channel, its own name, its scope and its revision count, and two records of the same channel can be created and listed beside each other with no grouping row above them; **When** an officer edits one, **Then** `revision + 1` is written, the previous revision is unchanged and the list shows the new revision count; **When** one is archived, **Then** it leaves new picks, still renders every revision a plan has frozen, and a new assignment answers `422 template_archived`. (FR-54)
+### AC-58: **Given** the template library, **When** it lists, **Then** every **template** row carries exactly one channel, its own name, its scope and its revision count, every **pattern** row carries its own name, its scope, its slot count and its revision count, and two records of the same channel can be created and listed beside each other with no grouping row above them; **When** an officer edits one, **Then** `revision + 1` is written, the previous revision is unchanged and the list shows the new revision count; **When** one is archived, **Then** it leaves new picks, still renders every revision a plan has frozen, and a new assignment answers `422 template_archived`. (FR-54)
 
 ### AC-59: **Given** a plan revision being published, **When** it names its templates, **Then** one assignment per channel with recipients exists with its frozen `(template_id, template_revision)` plus the `ussd` one, and a missing one is `422 template_required`; **When** the library writes a newer revision of a frozen template, **Then** the published plan and every created instance still render the frozen revision. (FR-12, FR-54)
 
@@ -1701,13 +1714,13 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 ### AC-70: **Given** a republish, **When** its instances differ, **Then** the diff shows added, moved, removed and unchanged before it commits, and a revision that moves a future instant refuses without the typed confirmation naming the old and the new instant. (FR-17, FR-60, N-3)
 
-### AC-71: **Given** any notification route, **When** it renders, **Then** the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar** and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; **Defaults** opens the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page, which links back to its event. (FR-31, FR-49)
+### AC-71: **Given** any notification route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the event's plan page marks no sub-nav item active and links back to its event, and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
 
 ### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the `kind_bodies` entry for the instance's slot kind and no signature is injected. (FR-61, FR-62)
 
 ### AC-73: **Given** the standard slot pattern is renamed, **When** an officer creates a new plan, **Then** its slots are still pre-selected from that pattern, because the standard is held by `standardSlotPatternId` and not by the name; **When** an attempt is made to archive the standard, **Then** the API answers `422 standard_pattern_in_use`, and it succeeds only after another pattern is chosen as the standard. (FR-31)
 
-### AC-74: **Given** the Notification templates landing, **When** it lists, **Then** both templates and slot patterns appear, each with a kind chip, and the **New** menu offers both; **When** a pattern row is opened, **Then** the pattern editor and its plans-that-use-it list render at that route, with no fifth sub-nav item and no second library page. (FR-49, FR-56)
+### AC-74: **Given** the Notification templates landing, **When** it lists, **Then** both templates and slot patterns appear, each with a record-kind chip (**Template** or **Slot pattern**), and the **New** menu offers both; **When** a pattern row is opened, **Then** the pattern editor and its plans-that-use-it list render at that route, with no fifth sub-nav item and no second library page. (FR-49, FR-56)
 
 ### AC-75: **Given** a plan published when no member was reachable on WhatsApp, **When** a member becomes reachable there before the instance, **Then** that member's WhatsApp delivery is `skipped` with reason `no_template`, it is counted as skipped and never retried, the instance count and the failure report both show it, and no send resolves a template other than the frozen one. (FR-7, FR-9, FR-12)
 
@@ -1851,9 +1864,10 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   notifications lock, or the guard must be retired in its favour.
 - **`member-registrations-ui.md`** — FR-42e and AC-62 give the activity detail its write verbs; they gain
   **Activate**, **Return to draft** and the Notifications panel, and the 2026-11-23 "archived is terminal" ruling is
-  untouched by this round. Its navigation map gains the Notifications section's **Templates · Deliveries · Mutes &
-  blocks · Defaults** sub-nav, the template and pattern editors, and the Admin defaults page FR-31 now owns as the
-  **only** defaults editor.
+  untouched by this round. Its navigation map gains the **Notifications** top-level item, immediately after **Events**,
+  with the **Templates · Deliveries · Mutes & blocks · Defaults** submenu and the event plan route
+  `#/events/:id/notifications`, the template and pattern editors, and the Admin defaults page FR-31 now owns as the
+  **only** defaults editor; the Events submenu loses its Notifications item.
 - **`member-registrations-api.md`** — the route list gains the template and slot-pattern reads and writes, the plan,
   preferences, inbox, flier, search, retry, bulk-retry and replay routes, the `delivery_not_retryable`,
   `replay_not_valid`, `batch_too_large`, `template_archived`, `body_not_allowed` and `template_empty` codes, and
@@ -2305,3 +2319,16 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   a second header row: each item carries an icon and an active state, and the page head carries the page title and its
   own verbs. N-12, FR-49 and AC-71 now say so. The owner approved the reading with "all as recommended" on the
   2026-12-01 grill; the round's other decisions are drawings and records, not behaviour.
+- **2026-12-02 (the findings round - answered and re-approved).** The owner reviewed 27, 28 and 38 and asked for a grill on the best
+  way forward; the `grill-flash` seat re-posed twelve questions and the owner answered "yes" to all of them.
+  **Notifications is a top-level item** in the app's main navigation, immediately after **Events**, as well as the
+  sidebar section; the Events sidebar loses its Notifications item; the event's plan page marks no sub-nav item active
+  and links back to its event. The library's chip is the **record kind** (Template / Slot pattern), never the channel
+  and never a notification kind; the channel is its own column. Deliveries draws **created** and **sent** as two
+  instants, `sent` an em dash until a delivery is sent, and the member cell is a link. A second, notification-only
+  round (thirteen questions) was then answered **all as recommended**: the shell edit is scoped to the notification
+  set, **AC-58** separates a template row (one channel) from a pattern row (its slot count), **FR-49/AC-53** carry the
+  two created/sent instants, Defaults is a hand-off to the Admin editor, and the pass and the sitting cover the
+  sixteen alone. This is a behavioural change to
+  approved text; it was reviewed and **re-approved by the owner on 2026-12-02**, before any drawing moved (N-12,
+  FR-49, AC-53, AC-58, AC-71, AC-74).
