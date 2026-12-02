@@ -11,7 +11,7 @@
 | Verbs this round needs | `branch`, `commit`, `push`, `pr`, `merge` (pre-authorised by the unattended instruction 2026-12-02)     |
 | git-seat-budget        | `12` - the default: one branch, one commit, one push, one pr, one merge                                 |
 | Mode                   | `unattended (auto-accept recommendations)` - milestone: seventeen states at `target`, offered, unsigned |
-| Review rounds          | 1 - the §10a review of `documents/mock-claims/v2-events.json`                                           |
+| Review rounds          | 3 spec passes at `be399b34`/`4c3cca7b`/`dbc26ab9` (ACCEPT on the last) + 1 §10a pass on the catalogue   |
 | Gate runs in parent    | `format:check`, `lint`, `typecheck`, `test` (`verify:fast`); `shell-check` per set; the catalogue test  |
 
 ## Seats
@@ -80,19 +80,129 @@ denominator gap that forced the off-target citations.
 **Why parking is right rather than wasteful:** the re-cut round re-draws seven of these states (38, 39, 40, 42, 44, 45, 29) under the amended criteria, so every one of the P1s is inside a state that is about to change. Fixing them now
 would be a fourth review of a file whose next edit is already scheduled.
 
+## The re-cut against the approved model (2026-12-02)
+
+Eleven states were re-cut (`28 29 30 31 32 38 39 40 42 44 45`) and six carried (`27 33 34 35 36 43`). Every entry is
+`coverage: "target"` with its hash; **nothing is signed** and no `by`/`at` is recorded - the owner signs.
+
+What moved, by concept: recipients read **the event's own audience** (no intersection, no template audience); timing is
+an **offset in words** with a resolved line; the editor carries **Publish r8** beside Save draft with an `r8 · draft`
+badge; **Applies to** replaces scope, one row per constraint with the type first, Include and Except as two lists, and
+**Tag disabled with its reason**; `42` is no longer a modal - it is the inline picker open; the landing gains a
+**State** column and drops "would apply today"; the plan page's captions are the three the spec names.
+
+**Verified by the parent:** every notification PNG's sha256 against its catalogue entry **17/17**; `shell-check`
+**17/17**; `mock-claims` **77/77**; `prettier` clean.
+
+**One decision owed at the sitting.** The six carried states are **1480 x 900**, the frame an earlier harness used; the
+re-cut states are 1440 x 900, which the mock-build checklist names. Both pass `shell-check`. They were carried
+byte-identical rather than re-captured, because re-cutting them moves their hashes and voids their 1:1 lineage for no
+product change. The owner can take them as they are, or ask for six frame-parity re-captures.
+
+**Two honest notes from the builder.** `39` and `40` were cut twice in this pass (an intermediate schedule note lacked
+the preset sentence its claim names), and `history.json` holds both versions and both archives. `42` keeps its number
+and filename although its surface is now the inline picker - renaming would move a catalogue key and its history for
+no drawing gain.
+
+## Owed to the next re-cut (the §10a review at `f7bfe537…`)
+
+The review returned **REWORK** on a class that the pending schedule+content component will rewrite anyway, so these are
+folded into that re-cut rather than repaired twice:
+
+- **P1 - the compact-list rule is pinned by no quote.** `NTF-CREATE-APPLIES` and `NTF-EDT-DETAILS` are `mock-only`
+  with no `spec` block, and `NTF-SCOPE` quotes AC-95's tag-deferral sentence rather than AC-95's shape rule ("one
+  compact list whose every row is marked include or except ... Add include and Add except together beside it"). Each
+  needs an AC-95 anchor and that quote; `NTF-SCOPE` also needs to claim the backdrop shape, not only the dialog.
+- **P1 - `NTF-EDT-MATCHING`** claims the rail read-only preview but is anchored to **AC-81**, whose clause says
+  nothing about a preview. It must move to **FR-76** and quote "read-only preview ... never a step in it"; it cannot
+  pin that rule while anchored to AC-81.
+- **P2 - the verbs' position**: the notes say "in the section head" while FR-89/AC-95 say "together beside it" (the
+  list). The drawings put them in the head row; the words and the drawing should agree before the AC-95 quote lands.
+
+The re-cut that draws the combined schedule-and-content rows re-touches all four entries, so the quotes land once.
+
+## The second grill round (2026-12-02): the owner accepted all ten
+
+Seat: `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017`; `grill-me` -> `grilling` loaded; the round is the
+seat's own. The owner answered "ok. agreed" to the frontier, and the Inbox label stays (Inbox in the UI, `ussd` on the
+wire).
+
+| Q   | Accepted decision                                                                                                                                                                   |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Admit `47-template-slot-dialog-email` and `48-template-slot-dialog-inbox`; the set is twenty.                                                                                       |
+| Q2  | Re-cut the six carried states (`27 33 34 35 36 43`) at **1440 wide**, fixing `27`'s Destination column collision; height is page length, not frame.                                 |
+| Q3  | Keep three delivery columns and the inbox band; band reads `Inbox . from SMS` / `Inbox . own . <n> screens`; an SMS-less slot reads `No SMS body`.                                  |
+| Q4  | Inbox inherits SMS and is always present **where the slot carries SMS**; no SMS body means `inbox_skipped`; `48` counts USSD screens; no reply/opt-out line (chrome is email-only). |
+| Q5  | Per-slot own content stays; the dialog gains **Revert to inherited**; the helper names four channels; the preview's unit moves to the **slot**.                                     |
+| Q6  | One sitting of all twenty, after the catalogue is re-pinned.                                                                                                                        |
+| Q7  | Re-cut `28`, `29`, `38` to the band model, rewrite the claims the new model falsified, and fix the numbers.                                                                         |
+| Q8  | Reviewer seat on the amended spec, then the owner's explicit re-approval, then the sitting.                                                                                         |
+| Q9  | One chronology per template: Carols r4 draft -> publish r5 -> revise r5; Sunday r8 draft -> publish r8 -> Re-freeze offered.                                                        |
+| Q10 | Rename `28-notification-plan-page`, `30-notification-revise-dialog`, `42-applies-to-dialog`, keys and files together.                                                               |
+
+The behavioural half is in the spec at `be399b34...` (287,431 bytes): FR-7, FR-16, FR-70, FR-78, FR-84, FR-89, AC-85,
+AC-90, AC-95 and AC-96. The artefact half (Q2, Q3, Q9, Q10 and the drawing sides of Q4, Q5, Q7) is the re-cut.
+
+### The row's arrangement (owner, 2026-12-02, "agreed with drawn sample")
+
+The owner rejected four channel columns because they spend width on channels that carry nothing, and agreed the drawn
+sample: **Kind** in its own column, **Schedule** in its own column (offset in words, resolved instant beneath), and the
+rest of the row as **one labelled line per channel that carries anything** - `Email | snippet`, `SMS | snippet`,
+`Inbox | from SMS` - with an empty channel omitted and the inbox always last. Each line opens its channel's dialog; the
+row never expands. FR-76 was amended to state the **invariant** (one row, kind, schedule, every channel it carries,
+inbox present, no in-place expansion) rather than the arrangement, so this and any later refinement do not need a spec
+change. The spec text is `4c3cca7b...` (293,178 bytes).
+
+**The spec review.** `reviewer-pro` (`ollama-cloud/deepseek-v4-pro:0813`) reviewed the amendment in three passes:
+`be399b34...` returned **REWORK** (seven clauses still spoke the retired "kind has no `ussd` body" model; the slot
+override had no home in `content`), and the repaired text at `dbc26ab9...` (293,466 bytes) returned **ACCEPT**. The
+re-approval is the owner's and is recorded against that text: **the owner re-approved on 2026-12-02** ("yes").
+
 ## Verification
 
-gate-run 2026-12-02T15:40:45.516Z profile=fast steps=4/4 lines=4 bytes=689
+gate-run 2026-12-02T20:15:40.599Z profile=fast steps=3/4 lines=28 bytes=2403
 
-- `node scripts/mock/shell-check.mjs notifications` - **17/17** mocks carry the shell.
-- every notification PNG's sha256 recomputed against its catalogue entry - **17/17 match**.
-- `npx vitest run tests/meta/mock-claims.test.ts` - **77 passed**; the protected-doc test **84 passed** with this round's record.
+- `npm run verify:fast` on 2026-12-02: `format:check`, `lint` and `typecheck` green; the `test` step red in
+  three parallel runs (~150-160 s each), each naming a different, unrelated file and each a 15 s timeout: run 1
+  `tests/db/event-audiences-migration`, `tests/db/event-parent-migration`, `tests/api/notification-publish`; run 2
+  `tests/api/auth`, `tests/api/notification-publish`, `tests/api/officer-titles`, `tests/api/ussd-welfare`; run 3
+  `tests/api/member-verification` (`Hook timed out in 60000ms`, the suite failed to load) and
+  `tests/api/audience-predicate` (16.985 s against the 15 s budget). Totals: 1433, 1432 and 1406 passed of 1492.
+- Every failing file passes alone and fast: the two db files in 4.9 s (22 passed), the four api files in 7.9 s
+  (64 passed).
+- `npx vitest run --no-file-parallelism`: **116 files passed, 1 skipped; 1436 passed, 56 skipped; 271.95 s.** Under
+  `documents/lessons.md` (2026-11-10) this is evidence that the parallel failures were environmental contention - 15
+  forks each instantiate a Wasm Postgres on a machine that had 0.62 GB free - and not another gate retry. CI's
+  `verify` remains the authority on the PR.
+- `node scripts/mock/shell-check.mjs notifications` - **20/20** mocks carry the shell.
+- Every notification PNG's sha256 recomputed against its catalogue entry - **20/20 match**.
+- `npx vitest run tests/meta/mock-claims.test.ts` - **77 passed**; `tests/meta/protected-doc-review.test.ts` -
+  **7 passed**.
 - `prettier --check` clean on the catalogue and the record.
-- one flaky full-suite run (six files failed in parallel, each passing in isolation); the second run was clean at 1436 passed - AGENTS §8.
-- the catalogue's §10a review returned **REWORK then ACCEPT**; the recorded hash is `81f1ab5f…`.
+- §10a: the catalogue returned **REWORK then ACCEPT** on three quote findings; the accepted record is
+  `4c90dd72...` (108,109 bytes).
 
 ## Acceptance
 
-**NOT ACCEPTED - the round is superseded before the sitting.** The owner's 2026-12-02 note changes the template's **scope/audience** control and possibly the model behind it (the seat is grilling it): the constraint selection becomes an inline Fluent picker modelled on the event form's audience picker, and the template's member audience may retire. That re-cuts `42`, `45`, `39`, `40` and probably `29`, so the seventeen are **not** offered for signature yet.
+### Authorisation recorded (owner, 2026-12-02, "all yes")
 
-The drawings themselves are complete and reviewed, committed at `target`: nine re-cuts, six carried, `41` retired, `44`/`45` added. They stand as the pre-scope-change set; the next round re-cuts the affected states once the model answer lands, and the signature request is issued then.
+The owner accepted the re-approval-and-gate round in full. In substance the sentence is:
+
+> "Re-approve the send-suppressions amendment at `0992bccb...`. Round `notifications-send-suppressions` (Tier 2) has
+> **its migration gate** - `event_notification_suppressions` and the suppression reason on deliveries and instances -
+> and **its wire-contract gate** - the three `/v1/events/{eventId}/notification-suppressions` routes,
+> `event_suppressed`, and the cancelled instance with its reason."
+
+It authorises **that round only**. It does not cover the tag-entity migration, the templates wire contract, or any other
+round's gates. The round is queued after `0037`/`0038`, so no branch is cut yet; the sentence is recorded here because
+the round doc that will own it does not exist until that round opens.
+
+**NOT SIGNED - verified, offered, and the sitting is held for the owner's answer.** Twenty states are at `target`
+with hashes, one line of change each, and nothing signed.
+
+The send-suppression amendment (FR-90-FR-94) is **approved and queued**, and `28` and `29` are being re-cut so the
+sitting shows Send controls rather than a set the amendment has already moved past; `49-suppression-dialog` is new.
+
+The suite park is converted: the serial run above is green, the record now carries three reds and their files, and the
+artefact checks stand on their own. Nothing is committed - `commit`, `push`, `pr` and `merge` each await the owner's
+instruction (AGENTS §9).
