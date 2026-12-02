@@ -1,0 +1,65 @@
+# Round: the notification drawings for the template-first reshape
+
+| Field                  | Value                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Status                 | `OPEN`                                                                                                  |
+| Tier                   | 1                                                                                                       |
+| Base                   | `75d6031`                                                                                               |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (approved 2026-12-02)                     |
+| Workers                | `single`                                                                                                |
+| Implementer            | worker cline-pass/deepseek-v4.1-flash-1017 (mock-builder seat)                                          |
+| Verbs this round needs | `branch`, `commit`, `push`, `pr`, `merge` (pre-authorised by the unattended instruction 2026-12-02)     |
+| git-seat-budget        | `12` - the default: one branch, one commit, one push, one pr, one merge                                 |
+| Mode                   | `unattended (auto-accept recommendations)` - milestone: seventeen states at `target`, offered, unsigned |
+| Review rounds          | 1 - the §10a review of `documents/mock-claims/v2-events.json`                                           |
+| Gate runs in parent    | `format:check`, `lint`, `typecheck`, `test` (`verify:fast`); `shell-check` per set; the catalogue test  |
+
+## Seats
+
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                            | Basis                            |
+| ------------ | -------------- | ------ | -------------- | ----------------------------------------------------------- | -------------------------------- |
+| mock-builder | `2026-12-02`   | in     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` - answered | unclocked class, first candidate |
+| reviewer     | `2026-12-02`   | in     | `reviewer-pro` | `ollama-cloud/mimo-v2.6-pro` - answered                     | in-window ranking                |
+
+## Grill
+
+Grill seat: `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (in-window) - skill: grill-me
+
+The unattended instruction was grilled on 2026-12-02; all ten answers were accepted ("all yes").
+
+1. **The milestone sentence** - quote it verbatim and park on anything unnamed. Recommendation: yes, verbatim. Cost: the run ends holding a signature request, not a signed set.
+2. **One instruction, four units, this order** - land the branch, drawings, R3b, vocabulary. Recommendation: yes, sequential. Cost: the vocabulary diff will include any `publish` literal a later round introduces.
+3. **Which gates pre-named** - R3b's migration and the vocabulary round's wire gates 1-3 plus its data migration. Recommendation: those only. Cost: the signature and the catalogue review remain separate gates.
+4. **The vocabulary round's stored enums** - one migration renaming wire and stored values. Recommendation: one migration. Cost: throwaway work the later migration drops.
+5. **The drawings' exit and hand-off** - seventeen states at `target`, hashes, 1:1 notes, absolute folder. Recommendation: hand off at `target`. Cost: the run cannot prove the set is right; the owner's eye is the gate.
+6. **The sitting** - the owner's, one pass, `target` until signed. Recommendation: one owner sitting. Cost: a rejection re-opens one state after the run.
+7. **Branches, verbs, seats, budget** - land first, then one branch per round. Recommendation: four branches. Cost: four merges and four branch cuts.
+8. **Stop conditions that park** - the named list. Recommendation: park on each. Cost: a park is a hard stop mid-run.
+9. **What the three do not include** - R1/R2/R4, `ui/src/**`, the library migrations, any deleted route. Recommendation: exclude them. Cost: a reader who assumed more is corrected in the report.
+10. **The completion report** - `git show --stat` plus one product line per group. Recommendation: that floor. Cost: a long report.
+
+## Plan
+
+1. **Re-cut nine** states against the approved model: `28` (the plan page, now a status page), `29` (the template preview with `sampleEventId`), `30` (the revise dialog over the plan page), `31` (the change notice, hanging off the status page), `32` (the event card, marks now "Not notified yet" / "Notified"), `38` (the landing, `Matching events` and `In force`), `39`/`40` (the template editor, kinds above channels), `42` (the scope editor inside the editor).
+2. **Carry six** unchanged: `27`, `33`, `34`, `35`, `36`, `43`.
+3. **Retire `41`** (the slot-pattern editor): remove its catalogue entry and its claims in one edit, note the reason in `history.json`, then let the prune remove the file.
+4. **Add two**: the template **create** state and **`44-plan-not-revised`** (the plan page before any revision is in force).
+5. **Catalogue** every state at `coverage: "target"` with `path`, `sha256` and `source`; nothing `signed`, no `by`/`at`.
+6. **Re-point the claims** that quote superseded criteria, at least `NTF-PLN-ASSIGN` (superseded AC-59) and `NTF-PRV-BLOCKS` (superseded AC-66), to the criteria that replaced them.
+7. **Compare 1:1** each re-cut against its archived previous version, and the shell against the reference.
+
+## Verification
+
+gate-run 2026-12-02T15:40:45.516Z profile=fast steps=4/4 lines=4 bytes=689
+
+First full-suite run was flaky (six files failed in parallel, each passing in isolation); the second run was clean at 1436 passed, 0 failed. Recorded per AGENTS section 8.
+
+- [ ] `node scripts/mock/shell-check.mjs notifications` passes for the set
+- [ ] every state captured at 1440 x 900 and recorded in `history.json`
+- [ ] `npx vitest run tests/meta/mock-claims.test.ts` passes
+- [ ] the catalogue carries every state's hash at `target`
+- [ ] the signature request names the absolute folder, each state's hash and what changed
+
+## Acceptance
+
+Pending: the owner signs; nothing is `signed` by this round.
