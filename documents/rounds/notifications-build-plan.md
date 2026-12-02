@@ -1,3 +1,8 @@
+> **Superseded on approval (2026-12-02).** The template-first reshape folds into
+> `documents/specs/member-registrations-event-notifications.md` (N-15, FR-64-FR-85) and drops the
+> expand-and-contract backfill (Q11). R3b renumbers to `0035`/`0036`; R1/R2 are re-planned against
+> the merged spec with `0037`/`0038` in the round that plans them. The tables below describe the retired shape.
+
 # The notifications build plan
 
 One page that binds the spec's gates to rounds, so authorising a round is a short instruction rather than a composed
@@ -11,11 +16,11 @@ gate, not a §17 one. This page does not authorise any of them, and it does not 
 
 |                  |                                                                                                                                                                                                                                                                                                                                         |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lands**        | `0034_notification_replay` (the replay column, its partial indexes and the delivery audit), `0035_notification_lift_authorisation` (`authorised_via`, `reference`), the handlers for the endpoints **already contracted** in PRs #258/#259, and the on-demand digest handler (`POST /v1/notification-digest`, named here on 2026-12-01) |
+| **Lands**        | `0035_notification_replay` (the replay column, its partial indexes and the delivery audit), `0036_notification_lift_authorisation` (`authorised_via`, `reference`), the handlers for the endpoints **already contracted** in PRs #258/#259, and the on-demand digest handler (`POST /v1/notification-digest`, named here on 2026-12-01) |
 | **Gate needed**  | **the migration only.** Those endpoints are in `openapi.json`; a handler against a contracted endpoint is not a wire-contract change                                                                                                                                                                                                    |
 | **Exit test**    | a replay writes a new row pointing at the original; a lift records `authorised_via` and `reference`; the digest refuses `409 digest_unconfigured` when no recipient is set and audits the actor; `npm run smoke` against PGlite                                                                                                         |
 | **Rollback**     | no row is destroyed, but `replay_of` - the only pointer from a replay to its original - is lost; `notification_delivery_events` holds the retry/replay history, so the table stays (§5)                                                                                                                                                 |
-| **Not included** | `0036`, `0037`, the templates model, any UI                                                                                                                                                                                                                                                                                             |
+| **Not included** | `0037`, `0038`, the templates model, any UI                                                                                                                                                                                                                                                                                             |
 
 **What makes it smallest:** it is the only slice with **one** gate, and it closes a lie already on `main` - the eleven
 endpoints in `documents/rounds/notifications-contract-divergence.md` are advertised with no handler behind them.
@@ -61,9 +66,10 @@ owner's signature.
 
 ## Ordering rule
 
-The mock round draws first; then `0034`/`0035` → `0036` (contract first, authored from the signed drawings) → `0037` →
-R4. `0036` and `0037` are **never** folded: that destroys the only window in which both the legacy and the library
-shapes exist.
+The mock round draws **after the spec is approved** (owner, 2026-12-02) - the reshape's screens are drawn against the
+approved model, not before it. Then R3b (`0035`/`0036`, which closes the contracted endpoints with no handler),
+then R1/R2 re-planned against `0037`/`0038`, then R4. The expand-and-contract order this page used to state is
+retired: Q11 drops the backfill, so there is no window to preserve and no rename to sequence.
 
 ## Records this page reconciles
 

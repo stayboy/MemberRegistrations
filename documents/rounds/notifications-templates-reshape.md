@@ -71,8 +71,30 @@ The owner asked "`grill-me` on next step" after four reviewer REWORK passes. All
 
 ## Review
 
-Seat: pending - the owner-overridden `0813` confirmation pass on the folded text has not run yet; this line
-records that no implementer claim has been verified, not a verdict.
+Seat: REWORK - `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813`, the owner's named override inside the window,
+on the folded text (sha256 `caf087e3…`, 237,778 bytes). It confirmed the additive fold (N-15, the decisions, the new
+requirements, the numbering, the gates and the record) and rejected the document as coherent, because the pre-reshape
+prose was never updated.
+
+The findings, tabled for the owner (not repaired - the stop rule below):
+
+| #   | Where                      | What it still asserts                                                                                                                                                  |
+| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Solution                   | one-channel records, four templates per plan, a body per kind plus `default`, slot patterns, an assigned template per channel                                          |
+| 2   | Vocabulary                 | `Template` as one channel's media, `Slot pattern`, `Assignment` per channel, `Slot` resolved from a pattern                                                            |
+| 3   | N-14 body                  | the backfill and its invented name; the `kind_bodies`/`default`/`body_key` chain; the slot-pattern CRUD; the authoring `PUT` and preview; the standard-pattern pointer |
+| 4   | FR-3, FR-4                 | slot-pattern provenance and resolve-into-the-draft                                                                                                                     |
+| 5   | FR-7, FR-9                 | the inbox-less rule keyed to a `ussd` assignment; "the one-assignment rule"                                                                                            |
+| 6   | FR-16, FR-17               | preview per slot with `body_key`; publish freezing a content token and a pattern revision with the moved-instant acknowledgement                                       |
+| 7   | FR-19, FR-22               | one authored body per channel; the flier per **plan** revision                                                                                                         |
+| 8   | FR-31                      | still names the standard-pattern **pointer** in its first sentence                                                                                                     |
+| 9   | FR-54, FR-55, FR-60, FR-62 | the full retired models, unmarked                                                                                                                                      |
+| 10  | FR-58, FR-63               | "no template required"; "every other assignment unchanged"                                                                                                             |
+| 11  | Appendix                   | claims FR-22 and FR-58 amended when the text was not, and omits FR-3/4/7/9/16/17/19/62/63 and the Solution/Vocabulary                                                  |
+| 12  | P2                         | FR-13's render paragraph duplicated; `no_template` vs `inbox_skipped` in FR-7                                                                                          |
+
+**Stop rule (Q3, accepted 2026-12-02).** One pass after the fold. It returned REWORK, so the round **parks here**: no
+fifth self-repair, the findings above are the owner's to dispatch, and the P2s go to the backlog.
 
 ## Plan
 
@@ -85,6 +107,23 @@ records that no implementer claim has been verified, not a verdict.
 3. **Banner** the build plan as superseded on approval.
 4. **One confirmation pass** with the owner's `0813` override, on the folded text.
 5. **No code.** The implementation rounds follow approval, and each names its own gates.
+
+## Fold
+
+The reshape is **folded into the source spec** `member-registrations-event-notifications.md` (policy-normalised
+sha256 `caf087e31…`, 237,778 bytes). The standalone draft is deleted; its history is `dd1af34`.
+
+- `### N-15` carries the model: one record, content by kind and content channel, scope selects and the window makes
+  current, the audience intersects, the schedule, materialisation on an explicit publish, the named pick, the status
+  page, archiving, the inbox rule, the data and the API.
+- `## Decisions (2026-12-02)` records Q1-Q14 and R1-R5 with their consequences.
+- `FR-64`-`FR-85`, `AC-79`-`AC-91` and `EC-27`-`EC-36` are the new requirements; no `FR-R`/`AC-R`/`EC-R`
+  identifier survives.
+- The affected N-sections, FR-12/13/22/31/33/39/49/54/55/56/57/58/60 and the superseded criteria are **amended or
+  marked in place**, and `## Appendix: what the reshape changed` is the disposition proof.
+- The old schema fence is replaced by the shape the text now requires (the migration round owns exact DDL).
+- The queued 2026-12-02 correction is **withdrawn** in the changelog, the build plan carries its supersession banner,
+  and the landed plan-scoped table's drop is stated as an AGENTS §5 exception.
 
 ## Verification
 
@@ -100,4 +139,9 @@ gate-run 2026-12-02T13:20:49.073Z profile=fast steps=4/4 lines=4 bytes=703
 
 ## Acceptance
 
-Pending.
+**PARKED.** The fold is complete in shape but not coherent, and the `0813` pass returned REWORK. The spec carries a
+"NOT APPROVED - fold in progress" banner and a corrected status line; its Solution, Vocabulary, N-14 body and thirteen
+FRs still assert the retired model. The round does not accept, and no code may build against the text.
+
+What the next round inherits: the twelve findings above, the fold's committed ancestry (`dd1af34`), and a working
+tree that must be finished or reverted before the spec is treated as a source of truth.
