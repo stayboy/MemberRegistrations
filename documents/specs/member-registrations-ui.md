@@ -286,38 +286,38 @@ that signing in as a different officer changes what that officer can see or do (
 
 ### 4.3 Navigation map
 
-| Top-level     | Submenu               | Route                          | Primary API calls                                                                                              | V2 slice |
-| ------------- | --------------------- | ------------------------------ | -------------------------------------------------------------------------------------------------------------- | -------- |
-| Members       | All members           | `#/members`                    | `GET /v1/members?status=active&include=attendance&seriesId=…`                                                  | 1        |
-| Members       | Add member            | `#/members/new`                | `POST /v1/members`                                                                                             | 1        |
-| Members       | Archived              | `#/members/archived`           | `GET /v1/members?status=archived`                                                                              | 1        |
-| Events        | Events                | `#/events`                     | `GET /v1/events` (event parents with their occurrences in the window)                                          | 5        |
-| Events        | Offerings             | `#/events/offerings`           | V3 — not in V2                                                                                                 | V3       |
-| Events        | New event (action)    | `#/events/new`                 | `POST /v1/events`                                                                                              | 5        |
-| Events        | Event detail          | `#/events/:id`                 | `GET /v1/events/:id` (parent + recurrence + occurrences)                                                       | 5        |
-| Notifications | Templates             | `#/notifications/templates`    | the template and slot-pattern reads and writes (the templates-and-patterns wire contract, an unlanded R1 gate) | 5        |
-| Notifications | Deliveries            | `#/notifications/deliveries`   | `GET /v1/notification-deliveries`, `GET /v1/notification-summary`                                              | 5        |
-| Notifications | Mutes & blocks        | `#/notifications/mutes-blocks` | `GET /v1/notification-preferences`, the revoke writes                                                          | 5        |
-| Notifications | Defaults              | `#/admin/defaults`             | `GET/PUT /v1/notification-defaults`                                                                            | 5        |
-| Imports       | Member database       | `#/imports/members`            | `POST /v1/imports/members`                                                                                     | 2        |
-| Imports       | Template + format     | `#/imports/members`            | `GET /v1/imports/formats`, `GET /v1/imports/templates/{kind}`                                                  | 2        |
-| Imports       | Batch lookup          | `#/imports/batches`            | `GET /v1/imports/:batchId` (session list + lookup; see FR-38)                                                  | 2        |
-| Shepherding   | Officers              | `#/shepherding/officers`       | `GET /v1/shepherding/report` (totals + per-officer rows)                                                       | 4        |
-| Shepherding   | Roster                | `#/shepherding/roster`         | `GET /v1/shepherding/officers/:memberNo/members`                                                               | 4        |
-| Shepherding   | Church report         | `#/shepherding/report`         | `GET /v1/shepherding/report`                                                                                   | 4        |
-| USSD          | Codes                 | `#/ussd/codes`                 | `GET/POST /v1/events/:id/codes`, `POST /v1/codes/:id/void`                                                     | 24d B2   |
-| USSD          | Registrations         | `#/ussd/registrations`         | `GET /v1/registration-requests`, approve/reject                                                                | 24d B2   |
-| USSD          | Clocking              | `#/ussd/clocking`              | `GET/POST /v1/events/:id/attendance`, delegations                                                              | 24d B2   |
-| USSD          | Offerings count       | `#/ussd/offerings`             | `GET/POST /v1/events/:id/offering-counts`                                                                      | MVP      |
-| USSD          | Activities            | `#/ussd/activities`            | `GET /v1/events` + the member profile read                                                                     | 24d B2   |
-| USSD          | Products              | `#/ussd/products`              | `GET/POST/PUT /v1/subscription-products`                                                                       | 24d B2   |
-| USSD          | Claims                | `#/ussd/claims`                | `GET/POST /v1/subscriptions/:id/claims`                                                                        | 24d B2   |
-| USSD          | Simulator             | `#/ussd/simulator`             | `POST /dev/ussd/session` (development and the local `VITE_USSD_CONSOLE` build; hidden in deployed production)  | 24d B2   |
-| Admin         | Ministries            | `#/admin/ministries`           | `GET/POST/PUT/DELETE /v1/ministries`                                                                           | 3        |
-| Admin         | Audiences             | `#/admin/audiences`            | `GET/POST/PUT /v1/audiences`                                                                                   | 5        |
-| Admin         | Notification defaults | `#/admin/defaults`             | `GET/PUT /v1/notification-defaults`                                                                            | 5        |
-| Admin         | API connection        | `#/connect`                    | `GET /health` + `GET /v1/ministries` (probe)                                                                   | 0        |
-| Admin         | Settings              | `#/settings`                   | local only (appearance, nav, sign out)                                                                         | 0        |
+| Top-level     | Submenu               | Route                          | Primary API calls                                                                                             | V2 slice |
+| ------------- | --------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------- |
+| Members       | All members           | `#/members`                    | `GET /v1/members?status=active&include=attendance&seriesId=…`                                                 | 1        |
+| Members       | Add member            | `#/members/new`                | `POST /v1/members`                                                                                            | 1        |
+| Members       | Archived              | `#/members/archived`           | `GET /v1/members?status=archived`                                                                             | 1        |
+| Events        | Events                | `#/events`                     | `GET /v1/events` (event parents with their occurrences in the window)                                         | 5        |
+| Events        | Offerings             | `#/events/offerings`           | V3 — not in V2                                                                                                | V3       |
+| Events        | New event (action)    | `#/events/new`                 | `POST /v1/events`                                                                                             | 5        |
+| Events        | Event detail          | `#/events/:id`                 | `GET /v1/events/:id` (parent + recurrence + occurrences)                                                      | 5        |
+| Notifications | Templates             | `#/notifications/templates`    | the template reads and writes (the templates wire contract, an unlanded R1 gate)                              | 5        |
+| Notifications | Deliveries            | `#/notifications/deliveries`   | `GET /v1/notification-deliveries`, `GET /v1/notification-summary`                                             | 5        |
+| Notifications | Mutes & blocks        | `#/notifications/mutes-blocks` | `GET /v1/notification-preferences`, the revoke writes                                                         | 5        |
+| Notifications | Defaults              | `#/admin/defaults`             | `GET/PUT /v1/notification-defaults`                                                                           | 5        |
+| Imports       | Member database       | `#/imports/members`            | `POST /v1/imports/members`                                                                                    | 2        |
+| Imports       | Template + format     | `#/imports/members`            | `GET /v1/imports/formats`, `GET /v1/imports/templates/{kind}`                                                 | 2        |
+| Imports       | Batch lookup          | `#/imports/batches`            | `GET /v1/imports/:batchId` (session list + lookup; see FR-38)                                                 | 2        |
+| Shepherding   | Officers              | `#/shepherding/officers`       | `GET /v1/shepherding/report` (totals + per-officer rows)                                                      | 4        |
+| Shepherding   | Roster                | `#/shepherding/roster`         | `GET /v1/shepherding/officers/:memberNo/members`                                                              | 4        |
+| Shepherding   | Church report         | `#/shepherding/report`         | `GET /v1/shepherding/report`                                                                                  | 4        |
+| USSD          | Codes                 | `#/ussd/codes`                 | `GET/POST /v1/events/:id/codes`, `POST /v1/codes/:id/void`                                                    | 24d B2   |
+| USSD          | Registrations         | `#/ussd/registrations`         | `GET /v1/registration-requests`, approve/reject                                                               | 24d B2   |
+| USSD          | Clocking              | `#/ussd/clocking`              | `GET/POST /v1/events/:id/attendance`, delegations                                                             | 24d B2   |
+| USSD          | Offerings count       | `#/ussd/offerings`             | `GET/POST /v1/events/:id/offering-counts`                                                                     | MVP      |
+| USSD          | Activities            | `#/ussd/activities`            | `GET /v1/events` + the member profile read                                                                    | 24d B2   |
+| USSD          | Products              | `#/ussd/products`              | `GET/POST/PUT /v1/subscription-products`                                                                      | 24d B2   |
+| USSD          | Claims                | `#/ussd/claims`                | `GET/POST /v1/subscriptions/:id/claims`                                                                       | 24d B2   |
+| USSD          | Simulator             | `#/ussd/simulator`             | `POST /dev/ussd/session` (development and the local `VITE_USSD_CONSOLE` build; hidden in deployed production) | 24d B2   |
+| Admin         | Ministries            | `#/admin/ministries`           | `GET/POST/PUT/DELETE /v1/ministries`                                                                          | 3        |
+| Admin         | Audiences             | `#/admin/audiences`            | `GET/POST/PUT /v1/audiences`                                                                                  | 5        |
+| Admin         | Notification defaults | `#/admin/defaults`             | `GET/PUT /v1/notification-defaults`                                                                           | 5        |
+| Admin         | API connection        | `#/connect`                    | `GET /health` + `GET /v1/ministries` (probe)                                                                  | 0        |
+| Admin         | Settings              | `#/settings`                   | local only (appearance, nav, sign out)                                                                        | 0        |
 
 The event create form is an **action, not a submenu item**: **New event** opens `#/events/new`
 (FR-42, FR-42a). There is no **New series** route.
@@ -806,10 +806,11 @@ Mock: local `mockups/v2-imports/` (git-ignored; 1440×1150), screens `01-members
   `409 recurrence_locked` once the guard is closed; an exception on a future date is an extension. The verbs MUST
   follow the parent's state: on a `draft`, **Activate** is the primary
   action and **Cancel** is disabled with the reason shown (a draft cannot cancel a date), never hidden; on an
-  `active` parent **Archive** and **Cancel** are offered, the detail carries a **locked banner** naming the publish
-  time and the revision with **Return to draft**, which releases the lock and is refused `409 plan_published` while a
-  plan is published, and it carries the **Notifications** panel as a summary card only - plan status, the next send
-  and a link to `#/events/:id/notifications` - because authoring lives on that page; on an `archived` parent every
+  `active` parent **Archive** and **Cancel** are offered, the detail carries a **locked banner** naming the event's
+  publication time and the revision in force, with **Return to draft**, which releases the lock and is refused
+  `409 plan_in_force` while a revision is in force, and it carries the **Notifications** summary card only - plan
+  status, the frozen template and plan revision, the next send and a link to `#/events/:id/notifications` - because
+  authoring lives on the template (N-15); on an `archived` parent every
   write is absent and the screen states that the event is read-only. **Add exception** MUST offer extra dates only,
   because canceling a scheduled date is the occurrence row's **Cancel**; a `cancelled` exception is not authored from
   the UI while the two writes do not agree on the occurrence row.
@@ -1267,7 +1268,7 @@ exist yet. (FR-1, FR-9)
 
 ### AC-60: **Given** the event detail, its form and the audience picker (the Admin page is deferred, FR-42d), **When** any audience is rendered, **Then** only the API's `summary` sentence is shown, no rule JSON or client-computed member count appears, and the caption states that ministry and presbyter status are read as of today. (FR-84)
 
-### AC-62: **Given** an event detail, **When** the parent is `draft`, **Then** **Activate** is the primary action beside the `Actions` menu (MR-1's rule for a page's primary action), **Archive** is unavailable, and **Cancel** on an occurrence row is disabled with the reason shown rather than hidden; **When** the parent is `active`, **Then** **Archive** and a row **Cancel** that collects a reason are offered, a locked banner names the publish time and the revision with **Return to draft** (refused `409 plan_published` while a plan is published), the detail carries the **Notifications** summary card and no authoring controls, and a cancelled occurrence reads `cancelled` with its note in the row; **When** the parent is `archived`, **Then** every write verb is absent, no **Restore** is offered, and the screen says the event is read-only. (FR-42, FR-42e)
+### AC-62: **Given** an event detail, **When** the parent is `draft`, **Then** **Activate** is the primary action beside the `Actions` menu (MR-1's rule for a page's primary action), **Archive** is unavailable, and **Cancel** on an occurrence row is disabled with the reason shown rather than hidden; **When** the parent is `active`, **Then** **Archive** and a row **Cancel** that collects a reason are offered, a locked banner names the event's publication time and the revision in force with **Return to draft** (refused `409 plan_in_force` while a revision is in force), the detail carries the **Notifications** summary card - plan status, the frozen template and plan revision, the next send and a link to the plan - and no authoring controls, and a cancelled occurrence reads `cancelled` with its note in the row; **When** the parent is `archived`, **Then** every write verb is absent, no **Restore** is offered, and the screen says the event is read-only. (FR-42, FR-42e)
 
 ### AC-63a: **Given** a recurring event or a selected period, **When** the form is open, **Then** the resolved dates appear only as a one-line summary plus a **Preview dates** control, the summary and the dialog both take their numbers from `POST /v1/events/preview` (never a client count, AC-60), the summary is fetched once the rule settles and the dialog re-fetches on open, a failed preview reports in the dialog and never disables **Save**, and no inline table lengthens the form. **This clause governs the authoring surface.** The event detail’s
 

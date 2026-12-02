@@ -1,17 +1,17 @@
 # Round: the template-first reshape - fold, record and review
 
-| Field                  | Value                                                                                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | `OPEN`                                                                                                                                 |
-| Tier                   | 2 - the reshape changes a behaviour, a landed wire contract and the notification schema                                                |
-| Base                   | `a9edc6b`                                                                                                                              |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (the fold target)                                                        |
-| Workers                | `single`                                                                                                                               |
-| Implementer            | parent cline-pass/deepseek-v4.1-flash-1017 (spec fold, records and the fold script)                                                    |
-| Verbs this round needs | `commit` (granted 2026-12-02, "all yes" to Q4); `push`, `pr`, `merge` not granted                                                      |
-| git-seat-budget        | `6` - two commit briefs (A, B) plus up to two gate-driven retries each; a gate failure is not the one permitted shell-permission retry |
-| Review rounds          | 1 - the confirmation pass on the folded text (owner override to `0813`)                                                                |
-| Gate runs in parent    | `format:check`, `lint`, `typecheck`, `test` (`verify:fast`); no code this round, so no `smoke`                                         |
+| Field                  | Value                                                                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | `OPEN`                                                                                                                                                                       |
+| Tier                   | 2 - the reshape changes a behaviour, a landed wire contract and the notification schema                                                                                      |
+| Base                   | `a9edc6b`                                                                                                                                                                    |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (the fold target)                                                                                              |
+| Workers                | `single`                                                                                                                                                                     |
+| Implementer            | parent cline-pass/deepseek-v4.1-flash-1017 (spec fold, records and the fold script)                                                                                          |
+| Verbs this round needs | `commit` (granted 2026-12-02, "all yes" to Q4); `push`, `pr`, `merge` not granted                                                                                            |
+| git-seat-budget        | `8` - six briefs used (A twice, B three times, C once, two of them refused by a gate and one by a denied shell); this approval commit is the seventh, with one retry in hand |
+| Review rounds          | 1 - the confirmation pass on the folded text (owner override to `0813`)                                                                                                      |
+| Gate runs in parent    | `format:check`, `lint`, `typecheck`, `test` (`verify:fast`); no code this round, so no `smoke`                                                                               |
 
 ## Seats
 
@@ -31,6 +31,62 @@
 | 5   | parent                | `commit` | B: both rungs unavailable (rung 1 `model-unavailable`, rung 2 `shell-permission-denied`); §9 allows a parent row carrying its reason |
 
 Rung 1 is `opencode/beam-free`; every switch to rung 2 records `model-unavailable` as its `fallbackReason`.
+
+## The in-force round (2026-12-02)
+
+The owner asked where the plan sits once the template is the authoring point, then sent the one exposed question to
+the grill. Ten decisions, all "all yes". They are an **owner decision**, not a sixth self-repair: the stop rule below
+does not apply to them.
+
+| #   | Decision                                                                                                                                                                                                                                                 |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | The landing row gains an **`In force` count**; the **template's page** gains a read-only **`In force` section**; nothing on the Events list; no aggregate "the library is live"                                                                          |
+| Q2  | The section sits between the details and the revision history, **grouped by frozen revision, newest first**, each row carrying event name, event status, frozen revision, in-force-since and a link to the plan page; empty state "In force on no event" |
+| Q3  | The words are **`In force`** and **`Matching events`**, with one footnote; **`Used by` retires**                                                                                                                                                         |
+| Q4  | The count is **current `in_force` revisions** only; cancelled and superseded excluded; **archived events included** and their status shown                                                                                                               |
+| Q5  | One safety sentence in two places: the editor's header and the `In force` section; archived-safe wording                                                                                                                                                 |
+| Q6  | Archived templates stay in the landing, marked **`archived · in force on N`**, and stay editable; **no delete verb**; the never-used case goes to the backlog                                                                                            |
+| Q7  | A newer revision is shown and stated - `r4 - no event; r3 - 3 events`, "r4 is not in force anywhere", **"not taken"** never "behind"; **no bulk re-freeze** (backlog, with the reason: one act writing N plans is a different promise from FR-82)        |
+| Q8  | Links both ways; the plan page links to the template **at the revision it froze** and **names a newer revision, offering Re-freeze inline** (user story 50)                                                                                              |
+| Q9  | The list gains `inForceCount` and `inForceOlderRevisionCount`; the section reads a dedicated `GET /v1/notification-templates/{id}/in-force`; **not** an `?inForce=true` flag; one index in `0038`; no new gate                                           |
+| Q10 | Same repair round as the twelve findings, one confirmation pass; mock **`38` re-cut in place** (seventeen states stand)                                                                                                                                  |
+
+**Spec edits this adds to the repair**: N-12, FR-49, FR-77 (the row list), FR-66 (matching does not imply in force),
+the API table (the list row and the new route), FR-82 and N-15's in-force state (Q8's moved-on marker), user story 48
+(re-read as two facts, "used by" retired), `## Testing Decisions` (the used-by count retired, the in-force read added),
+and AC-79/AC-81 where their wording implies the live case. AC-92 owns the plan page's three states and the moved-on
+marker.
+
+**Backlog entries this creates**: a bulk re-freeze (with its reason), and a delete for a never-used template.
+
+## The vocabulary round (2026-12-02, owner-directed)
+
+The owner corrected the model's words: **"events are published, and not notifications. notifications are revised."**
+The register already says "a published event" for `active`, and already uses "the version in force" for recurrence and
+terms, so the plan stops borrowing the event's vocabulary. Fourteen questions were settled, all "all yes", including
+the three gates the owner named by accepting them:
+
+| #   | Decision                                                                                                                                                                                                             | Where it lands                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Q1  | The act is **Revise**: `POST /v1/events/{eventId}/notification-plan/revisions`; the page verb is **Revise**; `409 plan_published` -> `409 plan_in_force`; `plan_revision_not_draft` retires                          | **gate 1**: the landed route and the result literal  |
+| Q2  | Revision states are **`in_force` / `superseded` / `cancelled`**; the page reads "In force since 14:20, revision 3"                                                                                                   | **gate 2**: the landed status enum                   |
+| Q3  | A revision can be made in force only on a **published (active)** event; `409 event_not_active` stays; the event keeps **Activate**                                                                                   | spec prose and Vocabulary                            |
+| Q4  | The `publish` **slot anchor** becomes **`revision`**                                                                                                                                                                 | **gate 3**: the wire enum, five `openapi.json` sites |
+| Q5  | Offering **terms** keep "publish"; the Vocabulary names the two allowed uses                                                                                                                                         | spec                                                 |
+| Q6  | No draft revision and no plan `If-Match`; the plan row is created by the first revision; templates keep their ETag                                                                                                   | spec, then the wire round                            |
+| Q7  | The pre-publish page state is **"Not revised yet"** (`44-plan-not-revised`): event status and why the verb is blocked, the matching template or "No template matches this event", per-channel counts, one **Revise** | mock and AC-92                                       |
+| Q8  | The plan is **one page with three states** (not revised / in force / history); the act is a Fluent **dialog** over it; no create route                                                                               | spec and mock `30`                                   |
+| Q9  | One new **AC-92** owns the plan page's states, verbs and refusals; AC-52 and AC-71 keep their own surfaces                                                                                                           | spec                                                 |
+| Q10 | N-14's endpoint table: retired rows are **struck and marked**, replacements named in place - not deleted                                                                                                             | spec                                                 |
+| Q11 | The marks become **"Not notified yet" / "Notified <time>"**; "Announced" collided with the `announce` kind                                                                                                           | spec, mock `32`                                      |
+| Q12 | The spec's title becomes "Event notifications, revisions and member alert preferences"; N-1 becomes "The event is published; the notification is revised"; the sweep is written as prose, not a find-and-replace     | spec                                                 |
+| Q13 | Documents now, code in the round that owns the wire gate                                                                                                                                                             | this round                                           |
+| Q14 | Vocabulary amendment first, then the twelve findings in the corrected words, then one reviewer pass and one re-approval                                                                                              | order                                                |
+
+**The mock set is seventeen states** (accepted 2026-12-02, and recorded here because it was accepted but not written
+down): re-cut **`28`, `29`, `30`, `31`, `32`, `38`, `39`, `40`, `42`** (nine - `32` joins them because its card
+carries the old mark), carry **`27`, `33`, `34`, `35`, `36`, `43`** (six), retire **`41`**, add the **create** state and
+the **pre-publish** state (`44-plan-not-revised`). Drawings still wait for the approved spec (Q6 of the previous round).
 
 ## Grill
 
@@ -137,11 +193,31 @@ gate-run 2026-12-02T13:20:49.073Z profile=fast steps=4/4 lines=4 bytes=703
 - [ ] the reviewer pass returns ACCEPT (or the round parks with the findings tabled)
 - [ ] the source spec's status line names every pass, its reviewer and the reviewed revision
 
+### Confirmation, after the repair (2026-12-02, `0813`)
+
+`reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` (the owner's named choice, in-window override) reviewed the
+repaired text three times and accepted the fourth revision:
+
+- `42bb521c…` - **REWORK**: N-7 still defined `current` as "today is inside its window"; N-7 said "assigns"; the
+  template page's **In force** section had an endpoint but no live clause.
+- `b50d335a…` - **REWORK**: the scope rewrite had kept the retired "never refuses" semantics, in N-7 and in the
+  Vocabulary, and the Vocabulary still defined **Discontinue**.
+- `88d006f6…` - **ACCEPT**: the three findings closed exactly, the Vocabulary coherent, and the only surviving retired
+  phrases are the decisions table quoting "is superseded", the "no Discontinue verb" negation and dated changelog
+  history.
+
+The reviewed revision is 249,454 bytes, policy-normalised sha256
+`88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91`.
+
 ## Acceptance
 
-**PARKED.** The fold is complete in shape but not coherent, and the `0813` pass returned REWORK. The spec carries a
-"NOT APPROVED - fold in progress" banner and a corrected status line; its Solution, Vocabulary, N-14 body and thirteen
-FRs still assert the retired model. The round does not accept, and no code may build against the text.
+**ACCEPTED (owner, 2026-12-02).** The owner approved the repaired and reviewed spec (`0813` ACCEPT at
+`88d006f6…`). The behavioural change is authorised; what follows it is not part of this round.
 
-What the next round inherits: the twelve findings above, the fold's committed ancestry (`dd1af34`), and a working
-tree that must be finished or reverted before the spec is treated as a source of truth.
+Next, in order:
+
+1. **The seventeen drawings** - nine re-cuts (`28`, `29`, `30`, `31`, `32`, `38`, `39`, `40`, `42`), six carried
+   (`27`, `33`, `34`, `35`, `36`, `43`), `41` retired, and the **create** and **pre-publish** (`44-plan-not-revised`)
+   states added - drawn and compared per surface, then one sitting.
+2. **R3b** on its migration gate (`0035`/`0036`), which closes the eleven contracted endpoints with no handler.
+3. The three wire gates the owner named (route/result rename, status enum, slot anchor) in the round that owns them.
