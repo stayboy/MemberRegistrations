@@ -962,7 +962,8 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 --                                     frozen_at; immutable except the state transition
 --   notification_tags                 does not exist (2026-12-02: a separate round, with its own migration gate)
 --   notification_plans                event_id (unique), next_revision
---   notification_plan_revisions       plan_id, revision, status, template_id, template_revision
+--   notification_plan_revisions       plan_id, revision, status, template_id, template_revision,
+--                                     made_in_force_at, cancelled_at, cancelled_by, cancel_reason
 --   notification_plan_slots           plan_id, revision, kind, anchor, offset_minutes, sort_order
 --   event_fliers                      re-keyed in place: template_id, template_revision, token, storage,
 --                                     storage_key, content_type, byte_size, sha256
@@ -1044,7 +1045,7 @@ reader.
 | ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/publish`~~         | **Retired (the vocabulary amendment)** - replaced in place by `POST /v1/events/{eventId}/notification-plan/revisions`                                                                                                                                                                                                                                                                                                      |
 | `POST`                 | `/v1/events/{eventId}/notification-plan/revisions`           | Make a revision in force and materialise instances: freezes the template revision and the content-bearing defaults. `templateId` optional when exactly one template matches; `409 event_not_active`, `409 plan_in_force`, `409 cadence_too_coarse`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_ambiguous`, `422 no_matching_template`, `422 template_archived`, `422 template_not_ready`                 |
 | `POST`                 | `/v1/events/{eventId}/notification-plan/re-freeze`           | Adopt the newest **ready** revision of the frozen template; `revision + 1`, no instance moves, no acknowledgement; `409 no_newer_revision` when the plan holds the newest ready, `422 template_not_ready` when the template has no ready revision                                                                                                                                                                          |
-| `POST`                 | `/v1/events/{eventId}/notification-plan/cancel`              | Cancel the revision in force; future instances stop                                                                                                                                                                                                                                                                                                                                                                        |
+| `POST`                 | `/v1/events/{eventId}/notification-plan/cancel`              | Cancel the revision in force, body `{ reason }` required `422 reason_required`; future instances stop and the reason is stored on the cancel stamp                                                                                                                                                                                                                                                                         |     |
 | `GET`                  | `/v1/events/{eventId}/notification-suppressions`             | The live suppressions for the event: axis, named kind or slot or channel, note, author and instant; `no-store`                                                                                                                                                                                                                                                                                                             |
 | `POST`                 | `/v1/events/{eventId}/notification-suppressions`             | Add one; `422 suppression_invalid` for `ussd`, a position outside 1-20, or a value outside the closed sets                                                                                                                                                                                                                                                                                                                 |
 | `DELETE`               | `/v1/events/{eventId}/notification-suppressions/{id}`        | Revoke it (never delete); `404` when absent, `409 suppression_revoked` when already revoked                                                                                                                                                                                                                                                                                                                                |
@@ -1299,8 +1300,10 @@ re-opened.
   `templateId` MUST be refused `409 plan_in_force` (FR-85).
 - **FR-18 (cancel).** Cancelling the plan MUST cancel future instances, carrying `cancellation_code` `plan_cancelled` so
   the rail's date split never counts them as a date cancellation; created inbox messages and sent deliveries MUST
-  remain. A plan cancel MUST name any queued notice it will cancel, because a notice sent **with the plan** is a future
-  instance. Cancelling one **occurrence** is the narrower act and follows FR-96.
+  remain. The cancel MUST carry a **required reason**, stored with the revision's cancel stamp and shown in its
+  History row; it is never sent to members. A plan cancel MUST name any queued notice it will cancel, because a
+  notice sent **with the plan** is a future instance. Cancelling one **occurrence** is the narrower act and follows
+  FR-96.
 - **FR-19 (change notice).** A change notice MUST be authored **per date of an event**, on its own append-only row,
   and MUST NOT be carried by a template revision (FR-83 composes it). Authoring MUST require a **revision in force** and
   MUST answer `409 plan_not_in_force` otherwise. It MUST send **now** by default, like the audited retry and ignoring
@@ -2031,7 +2034,8 @@ line and the **History** disclosure, and no KPI tile grid and no per-channel rec
 MAY carry **Suppress `<kind>`**, which opens the plan-wide kind control scoped to that kind - a shortcut to the same
 control the **Kind and slot controls** line adds, never a date-scoped act; when the
 frozen template has a newer **ready** revision, **one line names it with the Re-freeze verb inline**; **When** the
-history disclosure is expanded, **Then** it lists the superseded and cancelled revisions; **When** a date was
+history disclosure is expanded, **Then** it lists the superseded and cancelled revisions, each cancelled one naming its
+cancel reason, author and instant; **When** a date was
 cancelled, **Then** its instance rows stay and read `cancelled - occurrence cancelled` with the reason, and the rail
 carries one line for the dates no notice has named (AC-104). The **right rail** carries no KPI tile grid and no per-channel recipients block, and neither a cancelled instance nor
 its date is counted in the tab counts or the next-send line. There is **no Frozen-pair panel**, because those facts are on the plan
@@ -2527,7 +2531,7 @@ Approving this spec is not that authorisation, and this section says so plainly 
   the notice's `occurrence_date`, `occurrence_id`, `draft_id`, `reason_id`, `reason_sent`, `title` and per-channel
   documents; the instance's `change_notice_id` (the notice link), `cancellation_code`, `cancellation_reason`,
   `cancelled_at` and `cancelled_by`; the widened
-  `skip_reason` for `occurrence_cancelled`; the `notification_change_reasons` table; and
+  `skip_reason` for `occurrence_cancelled`; the `notification_change_reasons` table; the revision cancel stamp and its `cancel_reason`; and
   `notification_defaults.change_whatsapp`. It is a hard gate under §17: the round **must name** it, and naming the
   superseded migration does not authorise this one.
 - **A wire contract - occurrence cancellation.** The plan read exposes each instance's occurrence and its

@@ -152,8 +152,8 @@ None yet; no verb has been authorised.
 
 | Surface                  | Mock                                                              | Capture | sha256      | Signer | Date | Verdict |
 | ------------------------ | ----------------------------------------------------------------- | ------- | ----------- | ------ | ---- | ------- |
-| Composer dialog          | `mockups/notifications/31-notification-change-notice.png`         | -       | `cd81148a.` | -      | -    | target  |
-| Composer from scratch    | `mockups/notifications/32-notification-change-notice-scratch.png` | -       | `2fea9b3c.` | -      | -    | target  |
+| Composer dialog          | `mockups/notifications/31-notification-change-notice.png`         | -       | `e981f0d0.` | -      | -    | target  |
+| Composer from scratch    | `mockups/notifications/32-notification-change-notice-scratch.png` | -       | `2151c6b5.` | -      | -    | target  |
 | Change reasons           | `mockups/notifications/50-change-reasons.png`                     | -       | `6a4c824a.` | -      | -    | target  |
 | Reason editor (step 1)   | mockups/notifications/51-change-reason-editor.png                 | -       | cafe6157.   | -      | -    | target  |
 | Reason editor (email)    | mockups/notifications/52-change-reason-email.png                  | -       | 4d62fa32.   | -      | -    | target  |
@@ -167,8 +167,8 @@ None yet; no verb has been authorised.
 | `02-event-detail`      | `72810299…` | -                       | -            | -         | never compared — the notifications surface is not built |
 | `27-cancel-occurrence` | `8872019b…` | -                       | -            | -         | never compared — the surface is not built               |
 
-| `31-notification-change-notice` | `cd81148a.` | - | - | - | never compared - the surface is not built |
-| `32-notification-change-notice-scratch` | `2fea9b3c.` | - | - | - | never compared - the surface is not built |
+| `31-notification-change-notice` | `e981f0d0.` | - | - | - | never compared - the surface is not built |
+| `32-notification-change-notice-scratch` | `2151c6b5.` | - | - | - | never compared - the surface is not built |
 | `50-change-reasons` | `6a4c824a.` | - | - | - | never compared - the surface is not built |
 | `51-change-reason-editor` | `cafe6157.` | - | - | - | never compared - the surface is not built |
 

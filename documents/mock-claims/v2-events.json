@@ -477,7 +477,7 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "cd81148ade160536b06322bf37a8463ec938217005546dfe596673fdab29f244",
+        "sha256": "e981f0d09b4aed620e20c84e414341de41743deed2f809141b63b71304dd6421",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
@@ -537,22 +537,22 @@
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "eff38ad49564142afe4789139971769399564cff1d3cdcb4eca83d0e95d1353e",
+        "sha256": "f7cfc08539fda59645c3bcb74ee4b49404819a68beaad1b485d4874c472ce7b8",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: Schedule & content gains the slot-less Change body outside the slot list, drawn as the revision’s own content with the note that the plan triggers it, and the page head keeps its Preview verb, which opens the preview dialog of 29. Target."
+      "note": "Re-cut 2026-12-03: Schedule and content lists the slots only - the Change row is removed because there is no change content kind (FR-54, FR-67) - and the head keeps its Preview verb, which opens the preview dialog of 29."
     },
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "9c7ece6eec8bfeb132419c37683960b7284e338573cd4096827397752685f1ff",
+        "sha256": "d41ec232cfa52c8ec123b690a0e5f1c867af469639951e1dc03cd9ab996cc089",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: behind the unchanged WhatsApp slot dialog, the editor’s Schedule & content carries the slot-less Change body outside the slot list, as the revision’s own content with the trigger note. Target."
+      "note": "Re-cut 2026-12-03: behind the unchanged WhatsApp slot dialog, the editor Schedule and content lists the slots only; the Change row is removed."
     },
     "42-applies-to-dialog": {
       "mock": {
@@ -562,7 +562,7 @@
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the one Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - and behind it the editor now also carries the slot-less Change body outside the slot list, beside the capsule pills of Applies to. Target."
+      "note": "Re-cut 2026-12-03: the Add target dialog is unchanged - the type chosen first, then its value list with Tag disabled - and the editor behind it no longer carries a Change body."
     },
     "43-mutes-blocks": {
       "mock": {
@@ -602,7 +602,7 @@
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the slot dialog opened from the second Reminder row’s SMS line after choosing Own is unchanged, and behind it the editor’s Schedule & content now carries the slot-less Change body outside the slot list. Target."
+      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row SMS line after choosing Own is unchanged, and the editor behind it lists the slots only."
     },
     "47-template-slot-dialog-email": {
       "mock": {
@@ -612,7 +612,7 @@
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the slot dialog opened from the second Reminder row’s Email line after choosing Own is unchanged, and behind it the editor’s Schedule & content now carries the slot-less Change body outside the slot list. Target."
+      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row Email line after choosing Own is unchanged, and the editor behind it lists the slots only."
     },
     "48-template-slot-dialog-inbox": {
       "mock": {
@@ -622,7 +622,7 @@
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the slot dialog opened from the second Reminder row’s Inbox line is unchanged, and behind it the editor’s Schedule & content now carries the slot-less Change body outside the slot list. Target."
+      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row Inbox line is unchanged, and the editor behind it lists the slots only."
     },
     "49-suppression-dialog": {
       "mock": {
@@ -647,7 +647,7 @@
     "32-notification-change-notice-scratch": {
       "mock": {
         "path": "mockups/notifications/32-notification-change-notice-scratch.png",
-        "sha256": "2fea9b3cfb6db8d85242a4e35fbe1defce04b8b934c93414ea48aacc10fbd3f6",
+        "sha256": "2151c6b57f8525abdfb0e1d038f43330060dee0a485cabebe56d79a78e90fa02",
         "source": "mockups/notifications/32-notification-change-notice-scratch.html"
       },
       "baseline": null,
@@ -703,6 +703,16 @@
       "baseline": null,
       "coverage": "target",
       "note": "Step 4 Review: the label, body, subject and WhatsApp binding before Save."
+    },
+    "55-plan-cancel": {
+      "mock": {
+        "path": "mockups/notifications/55-plan-cancel.png",
+        "sha256": "e7e76a2e51c32fc9d33a0c814a17641bc62ed91e7407ca793b80f55f0b91190b",
+        "source": "mockups/notifications/55-plan-cancel.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "New 2026-12-03: the plan-cancel confirmation - the required reason stored on the revision cancel stamp and shown in History, the 4 future instances and 604 deliveries stopped, and no queued change notice waiting."
     }
   },
   "inventory": [
@@ -832,7 +842,9 @@
             "NTF-SCRATCH-BODY",
             "NTF-SCRATCH-WHATSAPP",
             "NTF-COMPOSER-CONTEXT",
-            "NTF-COMPOSER-TIMING"
+            "NTF-COMPOSER-TIMING",
+            "NTF-COMPOSER-TAKEOVER",
+            "NTF-PLAN-CANCEL-REASON"
           ]
         },
         {
@@ -2422,7 +2434,7 @@
       "id": "NTF-PLN-INSTANCES",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The instances table shows nine rows - seven active and two 13 Dec rows marked Cancelled with their reason - and the active rows keep their delivery counts.",
+      "claim": "The instances table shows nine rows - three sent, four still scheduled at 151 deliveries each, and two 13 Dec rows marked Cancelled - and the seven active exclude only the cancelled pair.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2457,7 +2469,7 @@
       "id": "NTF-PLN-INBOX-WRITTEN",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The rail’s recipients-by-channel panel reads Inbox 128 equal to SMS, and the Instances note says each fired instance wrote 128 inbox messages beside its 279 deliveries.",
+      "claim": "The Inbox card reads 128 copies, equal to the SMS card 128, because the inbox is the readable copy and not a delivery channel.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -3354,6 +3366,55 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "N-14. Data model",
         "quote": "the validated **document** each channel sent"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLAN-CANCEL-CONFIRM",
+      "story": "NTF-PLAN",
+      "state": "55-plan-cancel",
+      "claim": "Cancelling the plan names the future instances, the deliveries they would have written and any queued notice it cancels.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "queued change notice"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-TAKEOVER",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The composer offers Write this channel myself, taking the shown channel over as a scratch body that a later reason edit will not reach.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "Write this channel myself"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLAN-CANCEL-REASON",
+      "story": "NTF-PLAN",
+      "state": "55-plan-cancel",
+      "claim": "The plan cancel requires a reason, stored on the revision cancel stamp and shown in its History row.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "required reason"
       },
       "control": "spec"
     }

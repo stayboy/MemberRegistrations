@@ -167,14 +167,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "a6a549af9839ac9f9e5649132b938b5d794585ab1a2750244e809384d29e7617",
+      "sha256": "54240c77ed78cc9c5ddd650b63320fbc71d7e8b41801207c66a4083b86caf4a8",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, outside-window)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the plan page gains switches and a rail-owned plan. Channel cards carry a Sending/Suppressed switch instead of a suppress link; the head keeps only breadcrumb, title, badge, meta and the ownership line; the plan line and the newer-revision line move to a Plan panel in the rail, so the rail reads event, plan, cancelled date, history; the instance row menu carries Send a change notice and Suppress reminders. AC-92 and N-12 are amended to name the Plan panel and to sanction the row-menu kind suppression as a shortcut to the plan-wide control, never a date-scoped act; NTF-SEND-CARDS and the 28 2note are reworded. why: the owner asked for switches, a clean page top, the revision material in the rail and the kind menu restored in the instances. rejected: suppress links on the cards; a plan line duplicated at the top; a second In force badge; View the reason, already shown under the row.",
+      "reason": "changes: the drawing wave and the plan-cancel confirmation. 31 and 32 sit over the plan-page shell AC-92 allows, and 31 gains Write this channel myself; 39 and 40 lose the Change row and their six catalogue notes are corrected; 55-plan-cancel is new with a required reason. FR-18 carries that reason end to end - the revision cancel columns, the migration gate, the cancel route body and the History row - and AC-92, N-14 and the route table follow. NTF-PLAN-CANCEL-CONFIRM and NTF-PLAN-CANCEL-REASON are added and split by anchor; NTF-COMPOSER-TAKEOVER and NTF-PLN-INSTANCES are added and corrected. why: the wave had to match the folded text before commit 2. rejected: a plan cancel without a reason; notes still asserting the withdrawn Change body; 55 figures that did not reconcile with 28.",
       "verdict": "accepted",
-      "attestation": "ACCEPT after one REWORK. The channel cards now carry Sending/Suppressed switches, the head is reduced to the surface name and its ownership line, and the plan line and newer-revision line live in a Plan panel so the rail reads event, plan, cancelled date, history. The REWORK required the spec to own the Plan panel and the row-menu kind suppression rather than leaving both as mock-only surfaces; AC-92 and N-12 now name the panel and state that Suppress kind opens the plan-wide control, never a date-scoped act. The card claim, the switch labels, the redundant View the reason and the duplicate badge are fixed, and the state note is rewritten. Parent-verified: mock-claims 77/77, shell-check notifications 25/25.",
-      "at": "2026-12-03T22:40:54.040Z"
+      "attestation": "ACCEPT after one REWORK. The wave removes the Change row from 39 and 40 and corrects the six notes that still asserted it, re-cuts 31 and 32 over the permitted shell with the channel-takeover control, and adds 55-plan-cancel with a required reason. The REWORK found FR-18s reason unwired and 55s figures contradicting the page; the reason is now carried clause to column to migration to route to History, and 55 reads 4 future instances, 604 deliveries and no queued notice, with the instances claim naming the split. Parent-verified: mock-claims 77/77, shell-check notifications 26/26.",
+      "at": "2026-12-03T23:13:01.287Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
