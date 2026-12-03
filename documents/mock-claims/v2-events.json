@@ -122,10 +122,13 @@
         "carries a summary card",
         "Revise materialises one event",
         "Cancel, archive and re-freeze are per event",
-        "A change notice is triggered",
+        "A change notice is authored per date, not a content kind",
         "A slot with no SMS body",
         "A wrong template pick",
-        "The plan page's states"
+        "The plan page's states",
+        "The reason catalogue is managed",
+        "The silent date is visible",
+        "A cancelled occurrence stops that date"
       ]
     }
   ],
@@ -149,17 +152,17 @@
     "02-event-detail": {
       "mock": {
         "path": "mockups/v2-events/02-event-detail.png",
-        "sha256": "f2f702b4f779c1315b8b6cd8b500f5233a07c74adf0d3dc8ffcafd6d372ebd6f",
+        "sha256": "72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4",
         "source": "mockups/v2-events/02-event-detail.html"
       },
       "baseline": null,
       "coverage": "signed",
+      "note": "Wave 0 of the change-notice set: the active event detail gains AC-52's Notifications summary card - In force, plan r4, next send 5 Dec 2026 09:00, the frozen pair Sunday announcement r7 and the SMS-off chip, with Open plan as its only control. Signed 2026-12-03; the earlier 2026-12-01 signature was voided by the re-cut, and the stale 1480 px frame is corrected to 1440.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-01",
-        "sha256": "f2f702b4f779c1315b8b6cd8b500f5233a07c74adf0d3dc8ffcafd6d372ebd6f"
-      },
-      "note": "R2: the seven-column read-only offerings panel is gone; the identity card carries `Offerings 2 (Sunday offering - Building fund)` with the names as presentational links. The Actions menu stays."
+        "at": "2026-12-03",
+        "sha256": "72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4"
+      }
     },
     "06-record-headcount-dialog": {
       "mock": {
@@ -454,12 +457,12 @@
     "28-notification-plan-page": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-page.png",
-        "sha256": "d86848c4079e8b4a4996be779e82d6e6773e8ff7755376ef3f887df2db422f5b",
+        "sha256": "65d8613f57bdebd0d18dbc85e93cbe015a0f8f787bfe886013c48b8e86c6c80e",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind to the AC-92 shape: the right rail carries the four KPI cards and the recipients by channel with History as a one-line 3 earlier revisions disclosure, while the main column carries the plan line, the send controls, the change-notice trigger, the instances and the deliveries; the Frozen-pair panel and the long newer-ready paragraph become one line naming r8 with Re-freeze inline. Target."
+      "note": "Re-cut 2026-12-03 (enhancement): the head carries only the breadcrumb, title, badge, one meta line and the ownership line; the rail reads Event, Plan, cancelled date, History, with the plan line and the newer-revision line in the Plan panel; send controls are three channel cards with Sending/Suppressed switches plus the Inbox card, and a Kind and slot controls line with Add control; instances and deliveries and change notices are three tabs; the instance row menu carries Send a change notice and Suppress reminders as a shortcut to the plan-wide kind control; the announce menu evidences Retry the 4 failed."
     },
     "29-notification-preview": {
       "mock": {
@@ -474,12 +477,12 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "50cce40240920d83b9d855c63d82cae52038b2e00c4bf76ac5bf57ca7f52b800",
+        "sha256": "cd81148ade160536b06322bf37a8463ec938217005546dfe596673fdab29f244",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the notice is now the trigger for the frozen revision’s slot-less change kind - the four bodies drawn read-only, What changed and Reason prefilled from the cancelled occurrence’s note, the destination count and channels, and Send notice / Cancel, with no per-channel authoring and no WhatsApp name or parameter fields. Target."
+      "note": "Re-cut 2026-12-03: the composer dialog over the plan page - the read-only context line (Sun 13 Dec 2026, already sent: announce, stopped: reminder and starts), the reason-template dropdown, the reason sentence filling {{reason}}, the register note, the switchable channel panel, the audience, and the timing control reading the plan next future send (5 Dec 2026, 09:00)."
     },
     "33-notifications-unmute": {
       "mock": {
@@ -630,6 +633,76 @@
       "baseline": null,
       "coverage": "target",
       "note": "new 2026-12-02 in round send-suppression: the Add a send control dialog over the in-force plan page, at the viewport, with the axis chosen first - Kind, Slot or Channel - and Slot selected as Reminder, second in kind, its resolved instant, an optional note, and the line naming what each axis removes. Target."
+    },
+    "27-cancel-occurrence": {
+      "mock": {
+        "path": "mockups/v2-events/27-cancel-occurrence.png",
+        "sha256": "8872019be7388e768e18a1a35f59300a66d1d098350be4d12d25df5d284b565d",
+        "source": "mockups/v2-events/27-cancel-occurrence.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "Wave 0: the occurrence cancel confirmation over the event detail - the required reason with the register's note as its hint, the split (already sent: announce; stopping: reminder, starts), the silence line, and Cancel/Keep. Re-cut 2026-12-03: the cancelled date moves to Sun 13 Dec (a future date whose reminder and start are still scheduled) and the split replaces the bare count; the 2026-12-03 signature is void through target and awaits re-signing."
+    },
+    "32-notification-change-notice-scratch": {
+      "mock": {
+        "path": "mockups/notifications/32-notification-change-notice-scratch.png",
+        "sha256": "2fea9b3cfb6db8d85242a4e35fbe1defce04b8b934c93414ea48aacc10fbd3f6",
+        "source": "mockups/notifications/32-notification-change-notice-scratch.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new: the composer from scratch - one body, subject, WhatsApp picker"
+    },
+    "50-change-reasons": {
+      "mock": {
+        "path": "mockups/notifications/50-change-reasons.png",
+        "sha256": "6a4c824a6dfcb3cc38a4258b786fc91cb9d8a6c48a850fb059ef8a2e8972a9c6",
+        "source": "mockups/notifications/50-change-reasons.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "new: the Change reasons management page"
+    },
+    "51-change-reason-editor": {
+      "mock": {
+        "path": "mockups/notifications/51-change-reason-editor.png",
+        "sha256": "cafe6157720800ba51880bea019d97b6f119f9b83095d6caf9fe233fcecb6a8a",
+        "source": "mockups/notifications/51-change-reason-editor.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "Step 1 Reason: label, one body with the required reason placeholder, placeholder insert and both caps."
+    },
+    "52-change-reason-email": {
+      "mock": {
+        "path": "mockups/notifications/52-change-reason-email.png",
+        "sha256": "4d62fa32edb6914abba858fe5b61d051cbf6817cb5ae4a12e3ba677e207a4681",
+        "source": "mockups/notifications/52-change-reason-email.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "Step 2 Email: the subject and the optional email-only body with its reset."
+    },
+    "53-change-reason-whatsapp": {
+      "mock": {
+        "path": "mockups/notifications/53-change-reason-whatsapp.png",
+        "sha256": "70a3f54460709d59cd1799adb6c85c6d1a721d19f7f9c7e647b6039f92a089f1",
+        "source": "mockups/notifications/53-change-reason-whatsapp.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "Step 3 WhatsApp: the approved template and its ordered parameter values."
+    },
+    "54-change-reason-review": {
+      "mock": {
+        "path": "mockups/notifications/54-change-reason-review.png",
+        "sha256": "e7589229a3d3a8120e5eb8d23f3417f18ec98ec3ec48c3b91e96792b0a529d86",
+        "source": "mockups/notifications/54-change-reason-review.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "Step 4 Review: the label, body, subject and WhatsApp binding before Save."
     }
   },
   "inventory": [
@@ -748,12 +821,18 @@
             "NTF-SUP-REVOKE",
             "NTF-SUP-EFFECTIVE",
             "NTF-SUP-LIVE",
-            "NTF-EDT-CHANGE",
             "NTF-EDT-PREVIEW",
             "NTF-PRV-DIALOG",
             "NTF-DEL-REACH",
-            "NTF-NOTICE-KIND",
-            "NTF-NOTICE-REASON"
+            "NTF-COMPOSER-DIALOG",
+            "NTF-COMPOSER-REASON",
+            "NTF-COMPOSER-SENTENCE",
+            "NTF-COMPOSER-PANEL",
+            "NTF-COMPOSER-INHERIT",
+            "NTF-SCRATCH-BODY",
+            "NTF-SCRATCH-WHATSAPP",
+            "NTF-COMPOSER-CONTEXT",
+            "NTF-COMPOSER-TIMING"
           ]
         },
         {
@@ -870,7 +949,7 @@
           "file": "documents/specs/member-registrations-event-notifications.md",
           "id": "AC-88",
           "disposition": "claimed",
-          "entry": "NTF-NOTICE"
+          "entry": "NTF-NOTICE-PER-DATE"
         },
         {
           "file": "documents/specs/member-registrations-event-notifications.md",
@@ -889,6 +968,38 @@
           "id": "AC-92",
           "disposition": "claimed",
           "entry": "NTF-PLN-ASSIGN"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-105",
+          "disposition": "claimed",
+          "entry": "NTF-REASONS-LIST"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-104",
+          "disposition": "claimed",
+          "entry": "NTF-RAIL-PROMPT"
+        },
+        {
+          "file": "documents/specs/member-registrations-events-offerings.md",
+          "anchorKind": "prose",
+          "anchor": "Functional Requirements",
+          "disposition": "claimed",
+          "entries": ["NTF-CANCEL-SPLIT"]
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-102",
+          "disposition": "claimed",
+          "entry": "CANCEL-COUNT"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "anchorKind": "prose",
+          "anchor": "N-14. Data model",
+          "disposition": "claimed",
+          "entries": ["NTF-NOTICE-HISTORY"]
         }
       ]
     }
@@ -1477,7 +1588,7 @@
       "id": "NTF-DEL-SHELL",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The app shell carries the four-item sub-nav in the sidebar with Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar with Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1486,7 +1597,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
       },
       "control": "spec"
     },
@@ -1607,7 +1718,7 @@
       "id": "NTF-MUT-SHELL",
       "story": "NTF-MUTES",
       "state": "43-mutes-blocks",
-      "claim": "The app shell carries the four-item sub-nav in the sidebar with Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar with Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1616,7 +1727,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
       },
       "control": "spec"
     },
@@ -1703,7 +1814,7 @@
       "id": "NTF-TPL-SHELL",
       "story": "NTF-TEMPLATES",
       "state": "38-notification-templates",
-      "claim": "The app shell carries the four-item sub-nav in the sidebar, the main navigation marks Notifications active, and the page head carries the title and the page’s own verbs; no second nav row sits above the content.",
+      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar, the main navigation marks Notifications active, and the page head carries the title and the page’s own verbs; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1712,24 +1823,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**"
-      },
-      "control": "spec"
-    },
-    {
-      "id": "NTF-TPL-NO-FIFTH",
-      "story": "NTF-TEMPLATES",
-      "state": "38-notification-templates",
-      "claim": "A fifth sub-nav item.",
-      "expect": "ABSENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-71"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-71",
-        "quote": "the app shell renders the **Templates · Deliveries · Mutes & blocks · Defaults** sub-nav **in the sidebar**"
+        "quote": "the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**"
       },
       "control": "spec"
     },
@@ -2184,7 +2278,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "the next send not suppressed and any live suppression, and the page carries **Send controls**"
+        "quote": "the **plan line** carries the frozen template and revision"
       },
       "control": "spec"
     },
@@ -2294,7 +2388,7 @@
       "id": "NTF-PLN-TEMPLATE-LINK",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The page head carries a link to the frozen template - From template: Sunday announcement, r7 - and the line that the event owns the plan and the template owns the words.",
+      "claim": "When a revision is in force the page carries a link to the frozen template and revision.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2311,7 +2405,7 @@
       "id": "NTF-PLN-NO-SUBNAV",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The Notifications sub-nav - Templates, Deliveries, Mutes & blocks and Defaults - in the sidebar of the plan page.",
+      "claim": "The Notifications sub-nav - Templates, Deliveries, Mutes & blocks, Reasons and Defaults - in the sidebar of the plan page.",
       "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2328,7 +2422,7 @@
       "id": "NTF-PLN-INSTANCES",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "Nine instances over four occurrences and three kinds sit in the main column, each row’s 279 deliveries split into sent, skipped and failed.",
+      "claim": "The instances table shows nine rows - seven active and two 13 Dec rows marked Cancelled with their reason - and the active rows keep their delivery counts.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2487,58 +2581,6 @@
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
-    },
-    {
-      "id": "NTF-NOTICE",
-      "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "The notice is triggered for this event only: it touches no other event, no instance and no slot, and a second trigger is a new append-only row.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-88"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-88",
-        "quote": "the template and every other event are untouched, no instance or slot moves, and a second trigger for the same event"
-      },
-      "control": "spec"
-    },
-    {
-      "id": "NTF-NOTICE-WINDOW",
-      "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "The dialog says the notice bypasses the send window and that the cadence filter never suppresses it, because a cancellation is not a preference.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
-    },
-    {
-      "id": "NTF-NOTICE-OVER",
-      "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "The notice opens over the in-force status page, which keeps its instances, deliveries and history beneath the dialog.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
-    },
-    {
-      "id": "NTF-NOTICE-CHROME",
-      "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "Beneath the dialog the plan page carries Events active, Sunday Service as its breadcrumb and no Notifications sub-nav.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-71"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-71",
-        "quote": "it carries **Events** active, the event as its breadcrumb and no sub-nav"
-      },
-      "control": "spec"
     },
     {
       "id": "NTF-CARD",
@@ -2772,7 +2814,7 @@
       "id": "NTF-PLN-RAIL",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The right rail carries the four KPI cards - instances, recipients, deliveries and failed - and the recipients-by-channel panel, beside the main column.",
+      "claim": "The plan page carries no KPI tile grid and no per-channel recipients block; the rail carries the event panel, the cancelled-date line and the revision history.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2781,7 +2823,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "the KPI counts and the per-channel recipients"
+        "quote": "no KPI tile grid and no per-channel recipients block"
       },
       "control": "spec"
     },
@@ -2823,32 +2865,16 @@
       "id": "NTF-PLN-CHANGE",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The page carries the change-notice trigger for the frozen revision’s change kind, beside the send controls it obeys.",
+      "claim": "The plan page carries no page-level notice trigger; the door is the cancelled date's row menu, and the rail line only names the dates still unnamed.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
-      "ac": ["AC-92"],
+      "ac": ["AC-104"],
       "assert": "image",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-92",
-        "quote": "and the change-notice trigger"
-      },
-      "control": "spec"
-    },
-    {
-      "id": "NTF-EDT-CHANGE",
-      "story": "NTF-TEMPLATES",
-      "state": "39-template-editor-email",
-      "claim": "The editor draws the Change body outside the slot list, as the revision’s own content with the note that the plan offers it as a trigger.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "prose",
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "Functional Requirements",
-        "quote": "The `change` kind has **no row in the schedule**: it is content the revision carries and the plan offers as a trigger"
+        "anchor": "AC-104",
+        "quote": "Send a change notice"
       },
       "control": "spec"
     },
@@ -2901,42 +2927,241 @@
       "control": "spec"
     },
     {
-      "id": "NTF-NOTICE-KIND",
+      "id": "NTF-CARD-ACTIVE",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "The notice is the frozen revision’s change body, shown read-only; the officer supplies only what the trigger needs - what changed and a reason.",
+      "state": "02-event-detail",
+      "claim": "The active event detail’s Notifications card reads In force and names the plan status, the frozen template and revision, and the next send.",
       "expect": "PRESENT",
       "class": "spec-required",
-      "anchorKind": "prose",
+      "anchorKind": "ac",
+      "ac": ["AC-52"],
       "assert": "image",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "Functional Requirements",
-        "quote": "**triggered on demand** for one event from that event's plan, where the officer supplies only what the trigger needs"
+        "anchor": "AC-52",
+        "quote": "plan status, the frozen template and plan revision, the next send"
       },
       "control": "spec"
     },
     {
-      "id": "NTF-NOTICE-REASON",
+      "id": "NTF-CARD-ACTIVE-SUPPRESSION",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
-      "claim": "The Reason field is prefilled from the cancelled occurrence’s note and is editable, and the dialog says the notice records the reason it actually sent.",
+      "state": "02-event-detail",
+      "claim": "The card carries one read-only line naming the live suppression, SMS off for this event.",
       "expect": "PRESENT",
       "class": "spec-required",
-      "anchorKind": "prose",
+      "anchorKind": "ac",
+      "ac": ["AC-52"],
       "assert": "image",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "Functional Requirements",
-        "quote": "cancelled occurrence's mandatory `note` (events spec FR-4a) and MUST let the officer edit it"
+        "anchor": "AC-52",
+        "quote": "one read-only line naming any live suppression (\"SMS off for this event\")"
       },
       "control": "spec"
     },
     {
-      "id": "NTF-NOTICE-NO-BODY",
+      "id": "NTF-CARD-ACTIVE-ONLY-CONTROL",
+      "story": "NTF-PLAN",
+      "state": "02-event-detail",
+      "claim": "The card offers exactly one control, the Open plan link, and no authoring control.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-52"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-52",
+        "quote": "a link to the plan that is its **only control**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CANCEL-REASON-REQUIRED",
+      "story": "NTF-PLAN",
+      "state": "27-cancel-occurrence",
+      "claim": "The occurrence cancel confirmation collects a required reason before the date can be cancelled.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-102"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-102",
+        "quote": "with a reason"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CANCEL-COUNT",
+      "story": "NTF-PLAN",
+      "state": "27-cancel-occurrence",
+      "claim": "The confirmation names how many scheduled notifications will stop and says the date is silent until a change notice is sent.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-102"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-102",
+        "quote": "every scheduled instance of that date"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-DIALOG",
       "story": "NTF-PLAN",
       "state": "31-notification-change-notice",
-      "claim": "The dialog says a revision with no change body simply offers no trigger, and that this is not a publish refusal.",
+      "claim": "The composer is a dialog over the plan page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "The composer MUST be a **dialog over the plan page**"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-REASON",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The dialog carries a reason-template dropdown.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "reason-template dropdown"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-SENTENCE",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "One reason sentence fills the template's reason placeholder.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "single textarea that fills the template's `{{reason}}` placeholder"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-PANEL",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The channel renders are a switchable panel showing one channel at a time.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "in a switchable panel"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-INHERIT",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "One body is inherited by SMS and the inbox, with email keeping its own subject.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "One body** MUST be inherited by SMS and the inbox"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SCRATCH-BODY",
+      "story": "NTF-PLAN",
+      "state": "32-notification-change-notice-scratch",
+      "claim": "From scratch edits one body and an email subject.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "which edits one body and an email subject"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SCRATCH-WHATSAPP",
+      "story": "NTF-PLAN",
+      "state": "32-notification-change-notice-scratch",
+      "claim": "Scratch picks the allowlisted change template, defaulted from the defaults.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "notification_defaults.change_whatsapp"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASONS-LIST",
+      "story": "NTF-PLAN",
+      "state": "50-change-reasons",
+      "claim": "The Reasons list names each reason's label, channels, notices used, state and Edit/Retire.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "the channels it drafts, the notices that used it, its state and **Edit**/**Retire**"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-EDITOR",
+      "story": "NTF-PLAN",
+      "state": "51-change-reason-editor",
+      "claim": "Step 1 of the wizard edits the label and the one body, with the reason placeholder required and both caps stated.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "one body with the required `{{reason}}`"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-PER-DATE",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "Composing a notice for one date leaves the template and every other date untouched; a second composition is a new row.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2945,7 +3170,190 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-88",
-        "quote": "the plan offers no trigger and that is"
+        "quote": "no instance or slot moves"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-CANCELLED-ROW",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The two 13 Dec rows read Cancelled with the occurrence reason beneath and carry Send a change notice, while the scheduled rows keep their delivery counts.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-104"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-104",
+        "quote": "with the reason beneath, carry the same **Send a change notice** verb"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-RAIL-PROMPT",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The rail carries one line, 1 cancelled date - no notice sent, naming 13 Dec 2026, not a banner.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-104"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-104",
+        "quote": "not a banner, listing the dates on"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-KPI-EXCLUDES",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The instances tab carries the active count and the panel meta the row count, so the two cancelled rows are excluded from the counts while still listed.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-104"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-104",
+        "quote": "absent from the tab counts and the next-send line"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-CANCEL-SPLIT",
+      "story": "NTF-PLAN",
+      "state": "27-cancel-occurrence",
+      "claim": "The confirmation states the split: the announce already sent, the reminder and starts stopping.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-events-offerings.md",
+        "anchor": "Functional Requirements",
+        "quote": "already sent**, any instance **still in flight**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-CONTEXT",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The dialog carries a read-only context line naming 13 Dec 2026, the split and the live channel state.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "read-only context line"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-TIMING",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The with-plan choice shows the plan next future send, 5 Dec 2026 09:00, never a time derived from the occurrence.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "at the plan's next send"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-EMAIL",
+      "story": "NTF-PLAN",
+      "state": "52-change-reason-email",
+      "claim": "Step 2 edits the email subject, with the body inherited unless it is deliberately overridden.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "its email subject and its WhatsApp template with"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-WHATSAPP",
+      "story": "NTF-PLAN",
+      "state": "53-change-reason-whatsapp",
+      "claim": "Step 3 binds the approved WhatsApp template and its ordered parameter values.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "its WhatsApp template with"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-REVIEW",
+      "story": "NTF-PLAN",
+      "state": "54-change-reason-review",
+      "claim": "Step 4 reviews the whole reason, and Save validates the merged body against both caps.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "the save validates the merged body against the SMS segment cap and the inbox"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SEND-CARDS",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "Send controls are three channel cards, each with a switch - Sending or Suppressed, the suppressed one carrying its note and author - plus an Inbox card marked not a channel, and a separate Kind and slot controls line with one Add control.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the page carries **Send controls**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-HISTORY",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The Change notices panel is the append-only record of notices - date, reason, sent instant and the document each channel sent - and reads its empty state while the cancelled date has no notice.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-14. Data model",
+        "quote": "the validated **document** each channel sent"
       },
       "control": "spec"
     }

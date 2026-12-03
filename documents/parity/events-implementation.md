@@ -1,5 +1,7 @@
 # The events set — implementation state
 
+| `27-cancel-occurrence` | `EventDetailPage.tsx` | - | not implemented; the confirmation is drawn for the per-event notice round, and the notifications UI round has not run |
+
 **2026-12-01.** `signed` means the owner approved the drawing and it is ready to implement. This ledger
 answers the other question, per in-scope state: is the surface **built**, **tested** and **working**?
 
