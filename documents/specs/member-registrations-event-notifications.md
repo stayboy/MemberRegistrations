@@ -1883,7 +1883,7 @@ line, **And** the email delivery is created normally and the SMS channel reports
 
 **Given** an event's plan page, **When** nothing is in force, **Then** it reads **Not revised**, shows the event's
 status and why the verb is blocked, the matching template under one of three captions - `No template matches this
-event`, `Matches X - not ready yet`, `Matches X - archived` - the per-channel counts and one **Revise**; **When** a
+event`, `Matches «X» - not ready yet`, `Matches «X» - archived` - the per-channel counts and one **Revise**; **When** a
 revision is in force, **Then** the **plan line** carries the frozen template and revision, the plan revision, "In
 force since <time>", the next send not suppressed and any live suppression, and the page carries **Send controls**,
 the instances, the deliveries, retry, replay, **Re-freeze**, **Cancel** and the change-notice trigger; when the
@@ -2878,3 +2878,5 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   `notifications-change-kind` with its **migration** (`notification_change_notices` gaining the frozen link and
   `reason_sent`) and its **wire contract** (the `change` kind, the trigger values, the kind filter, the `Retryable
 failures` parameter and the `retryableFailed` count). The authorisation covers that round only.
+- **2026-12-03 (clarifying, the plan-home captions).** AC-92 wrote the two captions as `Matches X ...` while N-12 and
+  FR-80 use `Matches «X» ...`. AC-92 is aligned to the guillemet form the UI draws; no behaviour changes.

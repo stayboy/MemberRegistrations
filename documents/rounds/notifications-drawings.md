@@ -161,27 +161,19 @@ re-approval is the owner's and is recorded against that text: **the owner re-app
 
 ## Verification
 
-gate-run 2026-12-02T20:15:40.599Z profile=fast steps=3/4 lines=28 bytes=2403
+gate-run 2026-12-03T03:07:17.464Z profile=precommit steps=4/4 lines=4 bytes=535
 
-- `npm run verify:fast` on 2026-12-02: `format:check`, `lint` and `typecheck` green; the `test` step red in
-  three parallel runs (~150-160 s each), each naming a different, unrelated file and each a 15 s timeout: run 1
-  `tests/db/event-audiences-migration`, `tests/db/event-parent-migration`, `tests/api/notification-publish`; run 2
-  `tests/api/auth`, `tests/api/notification-publish`, `tests/api/officer-titles`, `tests/api/ussd-welfare`; run 3
-  `tests/api/member-verification` (`Hook timed out in 60000ms`, the suite failed to load) and
-  `tests/api/audience-predicate` (16.985 s against the 15 s budget). Totals: 1433, 1432 and 1406 passed of 1492.
-- Every failing file passes alone and fast: the two db files in 4.9 s (22 passed), the four api files in 7.9 s
-  (64 passed).
-- `npx vitest run --no-file-parallelism`: **116 files passed, 1 skipped; 1436 passed, 56 skipped; 271.95 s.** Under
-  `documents/lessons.md` (2026-11-10) this is evidence that the parallel failures were environmental contention - 15
-  forks each instantiate a Wasm Postgres on a machine that had 0.62 GB free - and not another gate retry. CI's
-  `verify` remains the authority on the PR.
-- `node scripts/mock/shell-check.mjs notifications` - **20/20** mocks carry the shell.
-- Every notification PNG's sha256 recomputed against its catalogue entry - **20/20 match**.
-- `npx vitest run tests/meta/mock-claims.test.ts` - **77 passed**; `tests/meta/protected-doc-review.test.ts` -
-  **7 passed**.
-- `prettier --check` clean on the catalogue and the record.
-- §10a: the catalogue returned **REWORK then ACCEPT** on three quote findings; the accepted record is
-  `4c90dd72...` (108,109 bytes).
+- `npm run verify:fast`: `format:check`, `lint` and `typecheck` green. The test step was red in three parallel runs
+  on 2026-12-02 (15 s timeouts in a different unrelated file each time) and green serially:
+  `npx vitest run --no-file-parallelism` - **116 files passed, 1 skipped; 1436 passed, 56 skipped; 271.95 s**. Under
+  `documents/lessons.md` (2026-11-10) that is evidence of environmental contention, not a gate retry; CI's `verify`
+  remains the authority on the PR.
+- `node scripts/mock/shell-check.mjs notifications` - **19/19** mocks carry the shell.
+- Every notification PNG's sha256 recomputed against its catalogue entry - **19/19 match**.
+- `npx vitest run tests/meta` - **223 passed**, including `mock-claims` 77/77 and the protected-document guard 7/7.
+- `prettier --check` clean on the specs, the catalogue and the record.
+- §10a: the catalogue returned **REWORK then ACCEPT** at `57cf3920...` (125,851 bytes) - a one-word quote truncation and
+  an AC-92 caption mismatch, both fixed - and the guard passes 7/7.
 
 ## Acceptance
 
@@ -198,20 +190,27 @@ It authorises **that round only**. It does not cover the tag-entity migration, t
 round's gates. The round is queued after `0037`/`0038`, so no branch is cut yet; the sentence is recorded here because
 the round doc that will own it does not exist until that round opens.
 
-**NOT SIGNED - verified, offered, and waiting for the owner's sitting.** Twenty-one states are at `target` with
+**NOT SIGNED - verified, offered, and waiting for the owner's sitting.** **Nineteen** states are at `target` with
 hashes, one line of change each, and nothing signed.
 
-The send-suppression amendment (FR-90-FR-94) is approved, and its screens are drawn: `28` gains **Send controls** with
-one live row, the effective `128 SMS - 0 will send` beside an Inbox still at `128`, and its SMS retry/replay verbs
-disabled; `29` adds the `event_suppressed` exclusion, separated from audience exclusions; `31` was re-cut because its
-backdrop is the plan page; and `49-suppression-dialog` is new, drawn on the slot axis - **Reminder, second in kind**.
-The plan-home amendment (FR-49, AC-52, AC-71, AC-92, N-12) is approved and drawn: `28`, `31` and `44` carry **Events**
-active, the event as their breadcrumb and no Notifications sub-nav, with the ownership line (and the frozen-template
-link where a revision is in force); `32` is the no-plan card - a draft reading **Not notified yet**, the status as the
-reason, **Open plan** as its only control. The catalogue's §10a record is `b94752b7...` (120,386 bytes), ACCEPT with two
-coverage P2s carried to the next catalogue edit: AC-52 stays inventoried as fully claimed while the in-force card is
-undrawn, and the three AC-71 chrome entries sit on a surface whose inventory does not list AC-71.
+The send-suppression amendment (FR-90-FR-94) is drawn: `28` carries **Send controls** with one live row, the effective
+`128 SMS - 0 will send` beside an Inbox still at `128`, and disabled SMS retries; `29` adds the `event_suppressed`
+exclusion, separated from audience exclusions; `49-suppression-dialog` is the add-control dialog on the slot axis.
 
-The suite park is converted: the serial run above is green, the record now carries three reds and their files, and the
-artefact checks stand on their own. Nothing is committed - `commit`, `push`, `pr` and `merge` each await the owner's
-instruction (AGENTS §9).
+The plan-home amendment is drawn: `28`, `31` and `44` carry **Events** active, the event as their breadcrumb and no
+Notifications sub-nav, with the ownership line and, where a revision is in force, the frozen-template link.
+
+The change-kind amendment is drawn: `28` has a **right rail**, no Frozen-pair panel, a one-line Re-freeze and a history
+disclosure; `31` is the **trigger** for the slot-less `change` kind, with what changed and a prefilled, editable reason;
+`29` is the **preview dialog** over the template editor (its route retired); `44` carries both readiness outcomes and
+the Revise confirmation; `39`/`40` add the slot-less **Change** row and the **Preview** verb; `13` carries the event
+card reading **Not notified yet**.
+
+Retry by selection: `27` offers **Retryable failures (12)** in its status control, `36` states its reach and names the
+events and channels, and the confirmation carries the ids it saw.
+
+**Retired:** `30-notification-revise-dialog` and `32-event-detail-notification-card`; their claims moved to `44` and
+`13`. `29` is kept as the dialog, so the set is **19**, not 18.
+
+The catalogue's §10a record is `57cf3920...` (125,851 bytes), **ACCEPT** after one REWORK (a one-word quote truncation
+and a caption mismatch that lived in AC-92) and one confirmation.
