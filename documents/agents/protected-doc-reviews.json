@@ -10,26 +10,26 @@
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "9a2163c20487f26b364360dde7acfeec45a0477e3f5fa4165627f35bc9e23d99",
+      "sha256": "b1eddcc22431a29a86dc3028e0ca42a57932d6d839d8db9f279467a43557c7e9",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, in-window)",
       "model": "mimo-v2.6-pro",
       "build": "window seat",
       "reason": "changes: section 2's grill bullet now says grill-me is the session trigger AND the skill the seat loads, and that the seat is dispatched with an instruction to invoke grill-me before it writes the round (owner, 2026-12-02); a brief that reproduces the round format without loading the skill is a parent-written frontier and records itself in Deviations under the 2026-11-24 rule. The phrase 'not the name of a skill file' is removed because section 16 establishes grill-me as a file and the phrase invited the shortcut. prettier formatting for format:check: one section 16 emphasis marker *is* -> _is_ (AGENTS.md:313); whitespace-only touch in section 2, erased by the policy normalisation. why: on 2026-12-02 the parent dispatched the grill-flash seat twice with hand-written briefs that reproduced the format, without instructing the seat to invoke grill-me/grilling, and the owner asked how to prevent it and to always invoke the grill seat with the grill-me skill. rejected: a mechanical guard in scripts/check-round.mjs, because 81 round docs carry a Grill section and a newly required seat line would fail all of them; a new section; a lessons entry (proposed, not written, per section 10).",
       "verdict": "accepted",
-      "attestation": "ACCEPT, no P1, on 28,442 bytes, sha256 9a2163c2. Read AGENTS.md 1-373 across two passes, both git diff outputs (identical hunks), greps for grill-me/grilling/grill-flash, trailing whitespace and *is*/_is_, and tests/meta/protected-doc-review.test.ts:60-89. The reviewed text differs from the first pass only by the section 16 emphasis marker *is* -> _is_ (plus any whitespace-only section 2 touch that policy normalisation erases); nothing semantic. Chain checked: trigger -> wrapper -> grilling method -> grill-flash seat, consistent with sections 16 and 17; the removed phrase was not load-bearing and its removal resolves the prior review P2. Carried P2, non-blocking: a round doc can show a declared Deviations entry but cannot positively verify a skill-loaded grill, an inherited 2026-11-24 blind spot. The seat could not recompute the byte count or hash (permission denied) and took both from the parent.",
-      "at": "2026-12-02T12:34:44.813Z",
+      "attestation": "ACCEPT, no P1, on 28,442 bytes, sha256 9a2163c2. Read AGENTS.md 1-373 across two passes, both git diff outputs (identical hunks), greps for grill-me/grilling/grill-flash, trailing whitespace and *is*/_is_, and tests/meta/protected-doc-review.test.ts:60-89. The reviewed text differs from the first pass only by the section 16 emphasis marker *is* -> _is_ (plus any whitespace-only section 2 touch that policy normalisation erases); nothing semantic. Chain checked: trigger -> wrapper -> grilling method -> grill-flash seat, consistent with sections 16 and 17; the removed phrase was not load-bearing and its removal resolves the prior review P2. Carried P2, non-blocking: a round doc can show a declared Deviations entry but cannot positively verify a skill-loaded grill, an inherited 2026-11-24 blind spot. The seat could not recompute the byte count or hash (permission denied) and took both from the parent. The owner then ruled (2026-12-04) that every write to a protected document goes through a dedicated protected-writer seat, never the parent; the review accepted the paragraph, the seat row, the probe and wrong-write clauses, and the AGENTS.md pointer.",
+      "at": "2026-12-04T10:05:14.253Z",
       "fallbackReason": "In-window seat: the review ran at 12:33 local on Wednesday 2026-12-02, inside the 12:00-18:00 Monday-Friday window, where AGENTS section 10a names mimo-v2.6-pro as the reviewer seat; deepseek-v4-pro build 0813 is the outside-window first choice."
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
-      "sha256": "5b79d9e38914550b68180c641f2edb8e6ced91c47913e77f7e61c45c425f9f84",
+      "sha256": "1df51120d6a75994e04a9a3f1bf4ca232a6fdca27fae07e009a007e9d5bd25ed",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "reason": "changes: the Mock parity bullet gains one narrow exception - a specialised surface that owns its own route and operations home, named for the surface and never for the round, may keep its own set when the owner rules it a feature. why: the owner ruled on 2026-11-27 that Notifications is a specialised feature and asked for mockups/notifications/, and the spec was correctly rejected for quoting the owner past this policy rather than amending it. The default existing-set rule and the never-per-round prohibition are unchanged. rejected: leaving the spec and the policy in open contradiction, and a broad \"any feature gets a folder\" carve-out, which the conjunctive test forecloses.",
       "verdict": "accepted",
-      "attestation": "Reviewed the Mock parity bullet: the owner 2026-11-27 ruling is recorded as a narrow conjunctive exception - a specialised surface that owns its own route and operations home, named for the surface and never the round, only when the owner rules it a feature rather than a round variant - while the default existing-set rule, the never-per-round prohibition, the shared shell, the one-image-per-state rule and the sign-off requirements are preserved unchanged.",
-      "at": "2026-11-27T20:04:25Z"
+      "attestation": "Reviewed the Mock parity bullet: the owner 2026-11-27 ruling is recorded as a narrow conjunctive exception - a specialised surface that owns its own route and operations home, named for the surface and never the round, only when the owner rules it a feature rather than a round variant - while the default existing-set rule, the never-per-round prohibition, the shared shell, the one-image-per-state rule and the sign-off requirements are preserved unchanged. The owner then ruled (2026-12-04) that every write to a protected document goes through a dedicated protected-writer seat, never the parent; the review accepted the paragraph, the seat row, the probe and wrong-write clauses, and the AGENTS.md pointer.",
+      "at": "2026-12-04T10:05:14.247Z"
     },
     {
       "path": "documents/agents/component-first.md",
