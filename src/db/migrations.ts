@@ -2681,4 +2681,80 @@ alter table events add constraint events_period_days_frequency_check
 alter table events drop column if exists period_day;
 `,
   },
+  {
+    version: '0035_change_notice_and_cancellation',
+    sql: `
+-- The per-event change notice supersedes 0032's content-kind notice shape. The
+-- old text columns stay for the rows already written; the new columns carry the
+-- date the notice is for, the reason it used and the documents each channel sent.
+alter table notification_change_notices
+  add column if not exists occurrence_date date,
+  add column if not exists occurrence_id uuid,
+  add column if not exists draft_id uuid,
+  add column if not exists reason_id uuid,
+  add column if not exists reason_sent text,
+  add column if not exists content jsonb not null default '{}'::jsonb;
+
+alter table notification_change_notices drop constraint if exists notification_change_notices_occurrence_id_fkey;
+alter table notification_change_notices add constraint notification_change_notices_occurrence_id_fkey
+  foreign key (occurrence_id) references event_occurrences(id) on delete set null;
+
+-- The draft id is the idempotency key: a repeat send of one draft returns the
+-- notice already written, and one plan cannot send the same draft twice.
+create unique index if not exists notification_change_notices_draft_key
+  on notification_change_notices (plan_id, draft_id) where draft_id is not null;
+
+-- A cancellation is a closed code plus a free-text note. First writer wins: a
+-- later sweep never relabels a row an earlier suppression already cancelled.
+alter table notification_slot_instances
+  add column if not exists cancellation_code text,
+  add column if not exists cancellation_reason text,
+  add column if not exists cancelled_at timestamptz,
+  add column if not exists cancelled_by text;
+
+alter table notification_slot_instances drop constraint if exists notification_slot_instances_cancellation_code_check;
+alter table notification_slot_instances add constraint notification_slot_instances_cancellation_code_check
+  check (
+    cancellation_code is null
+    or cancellation_code in
+      ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled')
+  );
+
+-- A cancelled date outranks every officer act in FR-9's skip order, and a live
+-- suppression is a third reason a delivery never reaches the provider.
+alter table notification_deliveries drop constraint if exists notification_deliveries_skip_reason_check;
+alter table notification_deliveries add constraint notification_deliveries_skip_reason_check
+  check (
+    skip_reason in
+      ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered',
+       'no_contact', 'event_suppressed', 'occurrence_cancelled')
+  );
+
+-- Reasons are officer-defined defaults with their own table, not the whole
+-- document PUT the church defaults use. Retiring never deletes.
+create table if not exists notification_change_reasons (
+  id uuid primary key default gen_random_uuid(),
+  label text not null,
+  content jsonb not null default '{}'::jsonb,
+  retired_at timestamptz,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  updated_by text not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table notification_change_notices add constraint notification_change_notices_reason_id_fkey
+  foreign key (reason_id) references notification_change_reasons(id) on delete set null;
+
+-- A plan cancel carries a required reason; the revision keeps the stamp and the
+-- note so History can say why the plan stopped.
+alter table notification_plan_revisions
+  add column if not exists made_in_force_at timestamptz,
+  add column if not exists cancel_reason text;
+
+-- Scratch notices still need an approved WhatsApp template; the default is
+-- policy and chrome, not authored content.
+alter table notification_defaults add column if not exists change_whatsapp jsonb;
+`,
+  },
 ];

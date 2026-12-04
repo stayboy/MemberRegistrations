@@ -124,23 +124,25 @@ Seat attested: called the Skill tool with `grill-me`, received the delegation, l
 
 ## Verification
 
-| Gate                             | Command                                                    | Result                  |
-| -------------------------------- | ---------------------------------------------------------- | ----------------------- |
-| Format                           | `npx prettier --check` on the four specs and the catalogue | pass                    |
-| Mock claims                      | `npx vitest run tests/meta/mock-claims.test.ts`            | 77/77                   |
-| Protected docs                   | `npx vitest run tests/meta/protected-doc-review.test.ts`   | 7/7                     |
-| Mock shell (events)              | `node scripts/mock/shell-check.mjs v2-events`              | 27/27                   |
-| Mock shell (notifications)       | `node scripts/mock/shell-check.mjs notifications`          | 25/25                   |
-| Spec review (Standards and Spec) | reviewer `deepseek-v4-pro 0813`                            | ACCEPT after one REWORK |
+| Gate                             | Command                                                                                                                       | Result                     |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Format                           | `npx prettier --check` on the four specs and the catalogue                                                                    | pass                       |
+| Mock claims                      | `npx vitest run tests/meta/mock-claims.test.ts`                                                                               | 77/77                      |
+| Protected docs                   | `npx vitest run tests/meta/protected-doc-review.test.ts`                                                                      | 7/7                        |
+| Mock shell (events)              | `node scripts/mock/shell-check.mjs v2-events`                                                                                 | 27/27                      |
+| Mock shell (notifications)       | `node scripts/mock/shell-check.mjs notifications`                                                                             | 25/25                      |
+| Spec review (Standards and Spec) | reviewer `deepseek-v4-pro 0813`                                                                                               | ACCEPT after one REWORK    |
+| Migration 0035 and its mirror    | `npm run smoke`; `npx vitest run tests/db/event-notifications-migration.test.ts tests/db/notification-send-migration.test.ts` | PASS; 15 passed, 3 skipped |
 
 gate-run 2026-12-03T22:59:40.789Z profile=fast steps=4/4 lines=4 bytes=702
 
 ## Git writes
 
-| Brief | Actor | Verb | Variant | Reason |
-| ----- | ----- | ---- | ------- | ------ |
-
-None yet; no verb has been authorised.
+| Brief | Actor    | Verb   | Variant                           | Reason                                                                                                              |
+| ----- | -------- | ------ | --------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent` | commit | n/a - both git seats denied shell | `c213773` - the specs, the authoring spec, the round doc, the ledger row, the backlog, the catalogue and its record |
+| 2     | `parent` | commit | n/a - same                        | `f3ba16a` - the wave, `55`, FR-18's reason, the corrected notes, the catalogue and record re-pinned                 |
+| 3     | `parent` | commit | n/a - same                        | `0035_change_notice_and_cancellation` and its Drizzle mirror - build A's first increment                            |
 
 ## Mock sign-off
 
