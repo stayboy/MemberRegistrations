@@ -603,3 +603,34 @@ export type NotificationDigestResult = z.infer<typeof notificationDigestResultSc
 export type NotificationReplayResult = z.infer<typeof notificationReplayResultSchema>;
 export type NotificationBulkRetryInput = z.infer<typeof notificationBulkRetryInputSchema>;
 export type NotificationBulkRetryResult = z.infer<typeof notificationBulkRetryResultSchema>;
+
+/** Send suppressions (FR-90..FR-94). The axes and their values are closed sets. */
+export const suppressionAxisSchema = z.enum(['kind', 'slot', 'channel']);
+export const suppressionKindSchema = z.enum(['announce', 'reminder', 'starts', 'last']);
+export const suppressionChannelSchema = z.enum(['email', 'sms', 'whatsapp']);
+
+export const eventNotificationSuppressionSchema = z.object({
+  id: z.string(),
+  eventId: z.string(),
+  axis: suppressionAxisSchema,
+  kind: suppressionKindSchema.nullable(),
+  positionInKind: z.number().int().min(1).max(20).nullable(),
+  channel: suppressionChannelSchema.nullable(),
+  note: z.string().nullable(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+  revokedBy: z.string().nullable(),
+  revokedAt: z.string().nullable(),
+});
+
+/** The body is lenient here; the route answers `422 suppression_invalid` itself. */
+export const suppressionCreateInputSchema = z.object({
+  axis: z.string(),
+  kind: z.string().optional(),
+  positionInKind: z.number().int().optional(),
+  channel: z.string().optional(),
+  note: z.string().max(280).optional(),
+});
+
+export type EventNotificationSuppression = z.infer<typeof eventNotificationSuppressionSchema>;
+export type SuppressionCreateInput = z.infer<typeof suppressionCreateInputSchema>;

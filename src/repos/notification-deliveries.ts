@@ -30,6 +30,7 @@ import {
   recipientsAt,
   resolveRecipients,
 } from './notification-recipients.js';
+import { channelSuppressed, suppressionForInstance } from './event-notification-suppressions.js';
 
 /**
  * Fan-out and the send path (N-4, N-5, N-6, N-8; FR-7..FR-11, FR-21).
@@ -267,6 +268,24 @@ export async function fanOutInstance(
   dependencies: FanOutDependencies = {},
   now: Date = new Date(),
 ): Promise<void> {
+  // A kind or slot suppression created after this job was enqueued stops it here
+  // (FR-90, FR-92): no inbox row, no delivery, and the instance is cancelled with
+  // the control's note and author.
+  const suppression = await suppressionForInstance(db, instanceId);
+  if (suppression) {
+    await db.query(
+      `update notification_slot_instances
+          set status = 'cancelled', finished_at = $2,
+              cancellation_code = coalesce(cancellation_code, $3),
+              cancellation_reason = coalesce(cancellation_reason, $4),
+              cancelled_at = coalesce(cancelled_at, $2),
+              cancelled_by = coalesce(cancelled_by, $5)
+        where id = $1 and status = 'scheduled' and cancellation_code is null`,
+      [instanceId, now, suppression.code, suppression.note, suppression.actor],
+    );
+    return;
+  }
+
   const claimed = await db.query<{ id: string }>(
     `update notification_slot_instances
         set status = 'fanning_out', started_at = coalesce(started_at, $2)
@@ -490,6 +509,19 @@ export async function deliverNotification(
     await db.query(
       `update notification_deliveries
           set status = 'skipped', skip_reason = 'occurrence_cancelled'
+        where id = $1 and status = 'pending'`,
+      [deliveryId],
+    );
+    return;
+  }
+
+  // A cancelled channel is the second reason in FR-9's order, behind a cancelled
+  // date, and it is read before the claim: the inbox row stands, and only this
+  // channel's delivery is skipped.
+  if (await channelSuppressed(db, current.instance_id, current.channel)) {
+    await db.query(
+      `update notification_deliveries
+          set status = 'skipped', skip_reason = 'event_suppressed'
         where id = $1 and status = 'pending'`,
       [deliveryId],
     );

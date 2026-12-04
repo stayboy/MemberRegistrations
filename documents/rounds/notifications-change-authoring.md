@@ -110,7 +110,11 @@ Seat attested: called the Skill tool with `grill-me`, received the delegation, l
   needs the earlier step's answers but not its screen. It is a **reserved shape**, argued per use, one image per step.
   Applied: the reason editor is a wizard because the body is the input every later step inherits; `45` and
   `39`/`40` are not, because the content is written against the schedule in view and the save is a resumable draft;
-  `31` is not, because the channel renders must be compared side by side; `28` and `29` are not flows at all.
+  `28` and `29` are not flows at all. `31` was **not** a wizard when this round opened, on the ground that the
+  channel renders must be compared side by side; the owner reversed that on 2026-12-04 - "what each channel sends
+  is the question" - and it is now **Why -> Content -> Review and send**, with the panes inside Content, because the
+  content is not four different contents: SMS and the inbox share one body, email adds a subject, and only WhatsApp
+  authors its own binding.
 - **Expected files:** `documents/specs/notification-change-authoring.md` (folded), the notifications, events and UI specs; the v2-events catalogue; the drawings.
 - **Acceptance:**
   1. FR-19, FR-83, FR-94, FR-95 (withdrawn), FR-96, FR-92 and FR-18 folded and reviewed.

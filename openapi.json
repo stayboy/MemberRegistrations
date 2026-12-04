@@ -15694,6 +15694,108 @@
         ],
         "additionalProperties": false
       },
+      "EventNotificationSuppression": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "axis": {
+            "type": "string",
+            "enum": ["kind", "slot", "channel"]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["announce", "reminder", "starts", "last"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionInKind": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["email", "sms", "whatsapp"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": ["string", "null"]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "revokedBy": {
+            "type": ["string", "null"]
+          },
+          "revokedAt": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "eventId",
+          "axis",
+          "kind",
+          "positionInKind",
+          "channel",
+          "note",
+          "createdBy",
+          "createdAt",
+          "revokedBy",
+          "revokedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SuppressionCreate": {
+        "type": "object",
+        "properties": {
+          "axis": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "positionInKind": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "channel": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 280
+          }
+        },
+        "required": ["axis"]
+      },
       "NotificationDelivery": {
         "type": "object",
         "properties": {
@@ -29245,6 +29347,223 @@
           },
           "404": {
             "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/notification-suppressions": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Read the event’s live send suppressions",
+        "responses": {
+          "200": {
+            "description": "Every live suppression: its axis, the named kind, slot or channel, note, author and instant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["suppressions"],
+                  "properties": {
+                    "suppressions": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EventNotificationSuppression"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Suppress a kind, a slot or a channel for this event",
+        "description": "The control is **live**: it is read at fan-out and at delivery time, is never copied into a frozen revision, and is revoked rather than deleted. A **kind** or **slot** suppression cancels the scheduled instances it covers and writes no delivery; a **channel** suppression skips that channel’s pending deliveries and keeps the inbox row. A slot is named by its kind and its 1-based position, so the row means the same slot after a revision or re-freeze.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuppressionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The suppression, live.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventNotificationSuppression"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The event is archived.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A value outside the closed sets (`suppression_invalid`): `ussd`, a position outside 1-20, or an unknown kind or channel.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/notification-suppressions/{id}": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "summary": "Revoke a suppression",
+        "description": "Revoked, never deleted, so the history keeps what was stopped and by whom.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["id", "revokedAt"],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revokedAt": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The suppression is already revoked (`suppression_revoked`).",
             "content": {
               "application/problem+json": {
                 "schema": {

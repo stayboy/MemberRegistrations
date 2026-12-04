@@ -2757,4 +2757,49 @@ alter table notification_plan_revisions
 alter table notification_defaults add column if not exists change_whatsapp jsonb;
 `,
   },
+  {
+    version: '0036_event_notification_suppressions',
+    sql: `
+-- Send suppressions (FR-90..FR-94; owner, 2026-12-02). A suppression is live:
+-- it is read at fan-out and at delivery time, is never copied into a frozen
+-- revision, and is revoked rather than deleted. A slot is named by its kind and
+-- its 1-based position in that kind, so the row survives a revision or re-freeze.
+create table if not exists event_notification_suppressions (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null,
+  axis text not null,
+  kind text,
+  position_in_kind int,
+  channel text,
+  note text,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  revoked_by text,
+  revoked_at timestamptz,
+  constraint event_notification_suppressions_event_fkey
+    foreign key (event_id) references events(id),
+  constraint event_notification_suppressions_axis_check
+    check (axis in ('kind', 'slot', 'channel')),
+  constraint event_notification_suppressions_shape_check
+    check (
+      (axis = 'kind' and kind is not null and position_in_kind is null and channel is null)
+      or (axis = 'slot' and kind is not null and position_in_kind is not null and channel is null)
+      or (axis = 'channel' and channel is not null and kind is null and position_in_kind is null)
+    ),
+  constraint event_notification_suppressions_kind_check
+    check (kind is null or kind in ('announce', 'reminder', 'starts', 'last')),
+  constraint event_notification_suppressions_channel_check
+    check (channel is null or channel in ('email', 'sms', 'whatsapp')),
+  constraint event_notification_suppressions_position_check
+    check (position_in_kind is null or position_in_kind between 1 and 20)
+);
+
+-- One live row per target: adding the same suppression twice finds the first.
+create unique index if not exists event_notification_suppressions_live_key
+  on event_notification_suppressions (
+    event_id, axis, coalesce(kind, ''), coalesce(position_in_kind, 0), coalesce(channel, '')
+  )
+  where revoked_at is null;
+`,
+  },
 ];

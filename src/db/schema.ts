@@ -1369,6 +1369,67 @@ export const notificationDeliveries = pgTable(
   ],
 );
 
+/**
+ * Send suppressions (FR-90..FR-94, `0036_event_notification_suppressions`). A
+ * suppression is live, never copied into a revision, and revoked rather than
+ * deleted. A slot is named by its kind and 1-based position, so the row means
+ * the same slot after a revision or re-freeze.
+ */
+export const eventNotificationSuppressions = pgTable(
+  'event_notification_suppressions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    eventId: uuid('event_id').notNull(),
+    axis: text('axis').notNull(),
+    kind: text('kind'),
+    positionInKind: integer('position_in_kind'),
+    channel: text('channel'),
+    note: text('note'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    revokedBy: text('revoked_by'),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'event_notification_suppressions_event_fkey',
+      columns: [table.eventId],
+      foreignColumns: [events.id],
+    }),
+    check(
+      'event_notification_suppressions_axis_check',
+      sql`${table.axis} in ('kind', 'slot', 'channel')`,
+    ),
+    check(
+      'event_notification_suppressions_shape_check',
+      sql`(${table.axis} = 'kind' and ${table.kind} is not null and ${table.positionInKind} is null and ${table.channel} is null)
+        or (${table.axis} = 'slot' and ${table.kind} is not null and ${table.positionInKind} is not null and ${table.channel} is null)
+        or (${table.axis} = 'channel' and ${table.channel} is not null and ${table.kind} is null and ${table.positionInKind} is null)`,
+    ),
+    check(
+      'event_notification_suppressions_kind_check',
+      sql`${table.kind} is null or ${table.kind} in ('announce', 'reminder', 'starts', 'last')`,
+    ),
+    check(
+      'event_notification_suppressions_channel_check',
+      sql`${table.channel} is null or ${table.channel} in ('email', 'sms', 'whatsapp')`,
+    ),
+    check(
+      'event_notification_suppressions_position_check',
+      sql`${table.positionInKind} is null or ${table.positionInKind} between 1 and 20`,
+    ),
+    uniqueIndex('event_notification_suppressions_live_key')
+      .on(
+        table.eventId,
+        table.axis,
+        sql`coalesce(${table.kind}, '')`,
+        sql`coalesce(${table.positionInKind}, 0)`,
+        sql`coalesce(${table.channel}, '')`,
+      )
+      .where(sql`${table.revokedAt} is null`),
+  ],
+);
+
 export const memberNotificationSettings = pgTable(
   'member_notification_settings',
   {

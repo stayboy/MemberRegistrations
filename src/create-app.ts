@@ -71,9 +71,11 @@ import { notificationFliersRouter, publicFliersRouter } from './routes/notificat
 import { notificationDefaultsRouter } from './routes/notification-defaults.js';
 import { notificationPublishRouter } from './routes/notification-publish.js';
 import { notificationDeliveriesRouter } from './routes/notification-deliveries.js';
+import { notificationSuppressionsRouter } from './routes/notification-suppressions.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
 import { NotificationInstanceRepository } from './repos/notification-instances.js';
 import { NotificationDeliveryRepository } from './repos/notification-deliveries.js';
+import { EventNotificationSuppressionRepository } from './repos/event-notification-suppressions.js';
 import type { Queue } from './queue/port.js';
 import { createDbFlierStore } from './storage/db.js';
 import { createS3FlierStore } from './storage/s3.js';
@@ -221,6 +223,7 @@ export function createApp(options: AppOptions): Express {
     options.db,
     options.notificationQueue,
   );
+  const notificationSuppressions = new EventNotificationSuppressionRepository(options.db);
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
   const auth = new AuthService(new AuthRepository(options.db), authConfig);
@@ -422,6 +425,7 @@ export function createApp(options: AppOptions): Express {
   // /events so `/events/{eventId}/notification-plan` never reaches the event
   // router's `/:id` neighbours.
   v1.use('/events', notificationPublishRouter(notificationInstances));
+  v1.use('/events', notificationSuppressionsRouter(notificationSuppressions));
   v1.use('/events', notificationPlansRouter(notificationPlans));
   v1.use('/events', notificationFliersRouter(notificationPlans));
   v1.use('/notification-defaults', notificationDefaultsRouter(notificationPlans));

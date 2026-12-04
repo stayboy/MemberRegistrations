@@ -192,6 +192,8 @@ import {
   notificationInboxListSchema,
   notificationInboxMessageSchema,
   notificationInstanceSchema,
+  eventNotificationSuppressionSchema,
+  suppressionCreateInputSchema,
   notificationPlanSchema,
   notificationPlanWriteSchema,
   notificationPreferenceListSchema,
@@ -1343,6 +1345,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationChange: toSchema(notificationChangeInputSchema, 'input'),
         NotificationChangeResult: toSchema(notificationChangeResultSchema, 'output'),
         NotificationInstance: toSchema(notificationInstanceSchema, 'output'),
+        EventNotificationSuppression: toSchema(eventNotificationSuppressionSchema, 'output'),
+        SuppressionCreate: toSchema(suppressionCreateInputSchema, 'input'),
         NotificationDelivery: toSchema(notificationDeliverySchema, 'output'),
         NotificationCounts: toSchema(notificationCountsSchema, 'output'),
         NotificationChannelCounts: toSchema(notificationChannelCountsSchema, 'output'),
@@ -4838,6 +4842,83 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             },
             401: unauthorized,
             404: notFound,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-suppressions': {
+        parameters: [idParam('eventId')],
+        get: {
+          summary: 'Read the event’s live send suppressions',
+          responses: {
+            200: {
+              description:
+                'Every live suppression: its axis, the named kind, slot or channel, note, author and instant.',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    required: ['suppressions'],
+                    properties: {
+                      suppressions: {
+                        type: 'array',
+                        items: ref('EventNotificationSuppression'),
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        post: {
+          summary: 'Suppress a kind, a slot or a channel for this event',
+          description:
+            'The control is **live**: it is read at fan-out and at delivery time, is never copied into a frozen revision, and is revoked rather than deleted. A **kind** or **slot** suppression cancels the scheduled instances it covers and writes no delivery; a **channel** suppression skips that channel’s pending deliveries and keeps the inbox row. A slot is named by its kind and its 1-based position, so the row means the same slot after a revision or re-freeze.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('SuppressionCreate') } },
+          },
+          responses: {
+            201: {
+              description: 'The suppression, live.',
+              content: { 'application/json': { schema: ref('EventNotificationSuppression') } },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: problem('The event is archived.'),
+            422: problem(
+              'A value outside the closed sets (`suppression_invalid`): `ussd`, a position outside 1-20, or an unknown kind or channel.',
+            ),
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-suppressions/{id}': {
+        parameters: [idParam('eventId'), idParam('id')],
+        delete: {
+          summary: 'Revoke a suppression',
+          description: 'Revoked, never deleted, so the history keeps what was stopped and by whom.',
+          parameters: [actorHeader],
+          responses: {
+            200: {
+              description: 'Revoked.',
+              content: {
+                'application/json': {
+                  schema: {
+                    type: 'object',
+                    required: ['id', 'revokedAt'],
+                    properties: { id: { type: 'string' }, revokedAt: { type: 'string' } },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: problem('The suppression is already revoked (`suppression_revoked`).'),
           },
         },
       },
