@@ -145,14 +145,14 @@
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
-      "sha256": "1369fbbef7d2437625c9159f78a82c513f0ced28a4c65350ec2f9a7c1cbcdb9d",
+      "sha256": "0ee592c270b18a6f6c58548e534db33633cca642020280088509da83e50e375e",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: one paragraph appended to step 9 (Prune deliberately) stating what to do with a drawing whose surface the router no longer has - retire it, not archive it as current; remove its catalogue and claim entries in one edit; record the reason in history.json's change note; and only then let the prune delete the file, because prune.mjs protects history.json names rather than catalogue pins. why: the events set holds drawings for routes the router no longer has, and steps 1 and 9 did not cover the case, while pruning first deletes a file a signed state still points at. rejected: leaving the case to the catalogue rounds (it recurs per set); deleting before removing the keys (the trap the rule names).",
+      "reason": "changes: a new section, A drawn component is reused, not reinvented - when a mock needs a control the repo already draws it copies that drawing markup and classes; the stepper is the member form one (numbered bubbles, labels beneath, connector lines, a check on the completed step, Previous/Next bottom right with Previous disabled first) - and one pitfall row, A component drawn twice. why: the owner found the composer drawn with a home-made rail while the repo already draws a stepper, and asked for the mistake to become a rule rather than a one-off correction. rejected: leaving it as a note in the drawing only; naming pixel values, which component-first and AGENTS sections 15-16 own.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the paragraph fits step 9's voice and scope, contradicts neither step 1 nor step 8, and that the prune.mjs claim is true of the tool, which builds its live set from history.json alone. One incoherence - recording the reason in a note the same instruction deletes - was fixed to the history.json change note and confirmed.",
-      "at": "2026-12-01T11:26:49.911Z"
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent.",
+      "at": "2026-12-04T08:27:23.108Z"
     },
     {
       "path": ".opencode/skills/component-first/SKILL.md",
@@ -167,14 +167,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "54240c77ed78cc9c5ddd650b63320fbc71d7e8b41801207c66a4083b86caf4a8",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, outside-window)",
+      "sha256": "7a00a49e4eed90be4ed432abf540fb329c98f3b33760beb0b048a70a7ba8d881",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the drawing wave and the plan-cancel confirmation. 31 and 32 sit over the plan-page shell AC-92 allows, and 31 gains Write this channel myself; 39 and 40 lose the Change row and their six catalogue notes are corrected; 55-plan-cancel is new with a required reason. FR-18 carries that reason end to end - the revision cancel columns, the migration gate, the cancel route body and the History row - and AC-92, N-14 and the route table follow. NTF-PLAN-CANCEL-CONFIRM and NTF-PLAN-CANCEL-REASON are added and split by anchor; NTF-COMPOSER-TAKEOVER and NTF-PLN-INSTANCES are added and corrected. why: the wave had to match the folded text before commit 2. rejected: a plan cancel without a reason; notes still asserting the withdrawn Change body; 55 figures that did not reconcile with 28.",
+      "reason": "changes: the composer is re-cut as the three-step stepper the owner accepted on 2026-12-04 - 31 Why from a reason, 32 Why from scratch, 56 Content with the suppressed SMS pane, 57 Review and send, 58 the WhatsApp pane; the claims are re-targeted to the state that actually draws each control; 31 and 32 record that the prior signature is void through target; three claims are added (stepper, send-off, suppressed). why: the owner reversed the single-dialog decision - what each channel sends is the question - and asked for the repo stepper, then asked that the reuse be a rule. rejected: the one long dialog; a home-made rail; a claim citing step 1 for a control moved to step 2.",
       "verdict": "accepted",
-      "attestation": "ACCEPT after one REWORK. The wave removes the Change row from 39 and 40 and corrects the six notes that still asserted it, re-cuts 31 and 32 over the permitted shell with the channel-takeover control, and adds 55-plan-cancel with a required reason. The REWORK found FR-18s reason unwired and 55s figures contradicting the page; the reason is now carried clause to column to migration to route to History, and 55 reads 4 future instances, 604 deliveries and no queued notice, with the instances claim naming the split. Parent-verified: mock-claims 77/77, shell-check notifications 26/26.",
-      "at": "2026-12-03T23:13:01.287Z"
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later re-render fixed a stylesheet injection so the stepper carries its CSS; the seat confirmed the only changed values were the five pinned digests, and the record was re-pinned.",
+      "at": "2026-12-04T08:34:20.543Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

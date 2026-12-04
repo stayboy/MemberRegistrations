@@ -1625,7 +1625,14 @@ true` (N-3).
   is recomputed at open and carries no control. It MUST open in one of two starting states: **from a reason**, with a
   **reason-template dropdown**, or **from scratch**, which edits one body and an email subject and, where the plan
   enables WhatsApp, picks the allowlisted change template, defaulted from
-  `notification_defaults.change_whatsapp`. The dialog MUST show **one channel at a
+  `notification_defaults.change_whatsapp`. The dialog MUST be a **three-step stepper** - **Why**, **Content**,
+  **Review and send** - with a visible progress rail, because the officer answers three different questions rather
+  than scrolling one column (owner, 2026-12-04). **Why** carries the context line, the reason template and the one
+  sentence; from scratch it edits the one body and the email subject instead. **Content** carries the switchable
+  pane and the per-pane takeover. **Review and send** MUST repeat every channel's **final render** read-only - so
+  the officer approves what will actually be sent - then name **every** channel's count, a suppressed channel
+  reading `0 - off` with its reason, and carry the timing and the send verb. Back keeps the step's entries, the
+  pane and the same draft id; the `composeEtag` is re-issued only when a rendered fact moved. The dialog MUST show **one channel at a
   time** in a switchable panel - SMS, Inbox, Email, WhatsApp - each with its own status line (segments, screens,
   subject, template and parameters), and the confirmation MUST still name every channel's count. From a reason, the
   server MUST resolve the

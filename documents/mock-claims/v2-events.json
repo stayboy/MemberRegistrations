@@ -477,12 +477,12 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "e981f0d09b4aed620e20c84e414341de41743deed2f809141b63b71304dd6421",
+        "sha256": "f422a4a3f366b5a005e99f5d5aa156392de8cfa94ac7e79705fe57bc7ffba9d5",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "Re-cut 2026-12-03: the composer dialog over the plan page - the read-only context line (Sun 13 Dec 2026, already sent: announce, stopped: reminder and starts), the reason-template dropdown, the reason sentence filling {{reason}}, the register note, the switchable channel panel, the audience, and the timing control reading the plan next future send (5 Dec 2026, 09:00)."
+      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1, Why - the read-only context line, the reason template and the one sentence, with the register note shown and not sent. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step. The prior signature is void: the re-cut went through target, and the owner has not re-signed."
     },
     "33-notifications-unmute": {
       "mock": {
@@ -647,12 +647,12 @@
     "32-notification-change-notice-scratch": {
       "mock": {
         "path": "mockups/notifications/32-notification-change-notice-scratch.png",
-        "sha256": "2151c6b57f8525abdfb0e1d038f43330060dee0a485cabebe56d79a78e90fa02",
+        "sha256": "e4ab039dca17ef70d5339d6ed169b1aa755f68b7fc3cb80b4e9deb05c6ed9bc2",
         "source": "mockups/notifications/32-notification-change-notice-scratch.html"
       },
       "baseline": null,
       "coverage": "target",
-      "note": "new: the composer from scratch - one body, subject, WhatsApp picker"
+      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1 from scratch - the one body and the email subject, with the same context line and rail. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step. The prior signature is void: the re-cut went through target, and the owner has not re-signed."
     },
     "50-change-reasons": {
       "mock": {
@@ -713,6 +713,36 @@
       "baseline": null,
       "coverage": "target",
       "note": "New 2026-12-03: the plan-cancel confirmation - the required reason stored on the revision cancel stamp and shown in History, the 4 future instances and 604 deliveries stopped, and no queued change notice waiting."
+    },
+    "56-notification-change-notice-content": {
+      "mock": {
+        "path": "mockups/notifications/56-notification-change-notice-content.png",
+        "sha256": "fb5e5251f070082952da049b1d9a6af9429f5fca5036f4bbd5b529fb31b29443",
+        "source": "mockups/notifications/56-notification-change-notice-content.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "New 2026-12-04: step 2, Content - What each channel sends in the switchable pane, the per-pane takeover, and the SMS pane showing the live suppression (off chip, \"0 will send\", its reason) instead of a body. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step."
+    },
+    "57-notification-change-notice-send": {
+      "mock": {
+        "path": "mockups/notifications/57-notification-change-notice-send.png",
+        "sha256": "039e951d9555eed9a236d4a4b4dae7d24aa31bd5c22555d4f4ab5ad273563e15",
+        "source": "mockups/notifications/57-notification-change-notice-send.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "New 2026-12-04: step 3, Review and send - every channel final render read-only (SMS off, Inbox, Email subject, WhatsApp template and parameters), every count with the suppressed one reading \"SMS 0 - off\", the timing and Send notice. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step."
+    },
+    "58-notification-change-notice-whatsapp": {
+      "mock": {
+        "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
+        "sha256": "6cf33f065daf93b2f8b2badf597087e0f82f080e02ae952c7640b93e64e199c7",
+        "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "New 2026-12-04: step 2, Content, with the WhatsApp pane selected - the approved template and its ordered parameters, the one channel that authors its own content rather than inheriting the body. The SMS tab keeps its off chip. The rail is the repo's own wizard - the member form's stepper, reused."
     }
   },
   "inventory": [
@@ -844,7 +874,10 @@
             "NTF-COMPOSER-CONTEXT",
             "NTF-COMPOSER-TIMING",
             "NTF-COMPOSER-TAKEOVER",
-            "NTF-PLAN-CANCEL-REASON"
+            "NTF-PLAN-CANCEL-REASON",
+            "NTF-COMPOSER-SUPPRESSED",
+            "NTF-COMPOSER-STEPPER",
+            "NTF-COMPOSER-SEND-OFF"
           ]
         },
         {
@@ -3074,7 +3107,7 @@
     {
       "id": "NTF-COMPOSER-PANEL",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
+      "state": "56-notification-change-notice-content",
       "claim": "The channel renders are a switchable panel showing one channel at a time.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3090,7 +3123,7 @@
     {
       "id": "NTF-COMPOSER-INHERIT",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
+      "state": "56-notification-change-notice-content",
       "claim": "One body is inherited by SMS and the inbox, with email keeping its own subject.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3122,7 +3155,7 @@
     {
       "id": "NTF-SCRATCH-WHATSAPP",
       "story": "NTF-PLAN",
-      "state": "32-notification-change-notice-scratch",
+      "state": "58-notification-change-notice-whatsapp",
       "claim": "Scratch picks the allowlisted change template, defaulted from the defaults.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3272,7 +3305,7 @@
     {
       "id": "NTF-COMPOSER-TIMING",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
+      "state": "57-notification-change-notice-send",
       "claim": "The with-plan choice shows the plan next future send, 5 Dec 2026 09:00, never a time derived from the occurrence.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3389,7 +3422,7 @@
     {
       "id": "NTF-COMPOSER-TAKEOVER",
       "story": "NTF-PLAN",
-      "state": "31-notification-change-notice",
+      "state": "56-notification-change-notice-content",
       "claim": "The composer offers Write this channel myself, taking the shown channel over as a scratch body that a later reason edit will not reach.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3415,6 +3448,54 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
         "quote": "required reason"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-SUPPRESSED",
+      "story": "NTF-PLAN",
+      "state": "56-notification-change-notice-content",
+      "claim": "A channel suppressed for the event keeps its tab in the composer, shows an off chip and \"0 will send\" with the suppression note, and never renders a body it will not send.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "A change notice MUST obey a **channel** suppression"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-STEPPER",
+      "story": "NTF-PLAN",
+      "state": "31-notification-change-notice",
+      "claim": "The composer is a three-step stepper - Why, Content, Review and send - with a visible progress rail, not one long scroll.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "three-step stepper"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-SEND-OFF",
+      "story": "NTF-PLAN",
+      "state": "57-notification-change-notice-send",
+      "claim": "The final step repeats each channel’s render read-only before sending, names every count, and a suppressed channel reads \"0 - off\" with its reason rather than disappearing.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "Review and send"
       },
       "control": "spec"
     }
