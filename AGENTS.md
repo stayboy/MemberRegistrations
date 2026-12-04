@@ -59,11 +59,29 @@ body).
   writing.
 - **Tier 2 (Reviewed)** — multi-file behaviour, migrations, auth, wire contracts or risk. Tier 1 plus
   a `code-review` pass (Standards + Spec; fallback: the read-only `reviewer` subagent).
+- **FreeMode (owner, 2026-12-04; amended 2026-12-14)** — a named tier for the work the owner places in it: ordinary
+  behaviour, a migration, a wire change or auth. The **worker** is the `freemode-worker` class
+  (`documents/agents/seats.json`): unpinned, so a dispatch uses the OpenCode default model, and
+  before the first dispatch of a round the parent presents the probed-and-free models (probed correct
+  that day and free (zero catalogue cost, or the provider Free tier), grouped opencode, then ollama-cloud, then cline-pass, in
+  that order) and the owner explicitly confirms the default or names a presented model — no
+  confirmation, no dispatch. The **reviewer is the current session by default** — the parent, a
+  different session from the worker and never the author of what it reviews — and at round open the
+  owner explicitly accepts the named current-session model as reviewer, after the same
+  probed-and-free presentation (the current-session model is the default proposal); it reviews
+  **after every round** the worker does, against the approved spec. That review is
+  **spec-conformance only**: it blocks on a contradiction with the spec, a failing gate, or a
+  behavioural change with no test; style, robustness and polish are recorded as notes and do not
+  block. **FreeMode never writes or reviews a spec, protected text or a grill round** (owner,
+  2026-12-04): those keep `reviewer-pro` for a spec and a protected document and `grill-flash` for a
+  grill, and work on one is not a FreeMode round. It is a tier, not a gate waiver: section 10a and
+  section 17 are unchanged. The round doc records it as `| Tier | FreeMode |`.
 
 A worker implements at every tier (owner, 2026-11-16), and at Tier 0 the worker-model seat also reviews the
 change before the parent self-accepts; the parent integrates, runs the gates, writes the
 round doc (the commit body at Tier 0) and accepts, and at Tier 2 the reviewer gate stays independent of the
-worker (see the policy).
+worker (see the policy). In FreeMode the worker still implements and the current session reviews, at the
+lighter standard the bullet above names.
 If the tier is genuinely ambiguous, put it in the grill round; do
 not guess. Tier 3 and a dedicated UI tester stay deferred; the V2 UI gate is the minimal check in
 ticket 19.

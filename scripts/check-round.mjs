@@ -20,11 +20,22 @@ const IMPLEMENTER_SEGMENT_PATTERN = /^(worker|parent)\s+[a-z0-9][a-z0-9._-]*\/\S
 const IMPLEMENTER_ROW_PATTERN = /^\|\s*Implementer\s*\|([^\n]*)\|\s*$/m;
 const TIER_ROW_PATTERN = /^\|\s*Tier\s*\|([^\n]*)\|\s*$/m;
 
-// R2: "Tier 2 parent-authored: <reason>" (optionally bulleted) inside ## Deviations,
-// with a real reason.
-const PARENT_AUTHORED_PATTERN = /^(?:[-*]\s+)?Tier 2 parent-authored:\s*(\S.*)$/;
+// R2: "Tier 2 parent-authored: <reason>" or "FreeMode parent-authored: <reason>" (optionally
+// bulleted) inside ## Deviations, with a real reason.
+const PARENT_AUTHORED_PATTERN = /^(?:[-*]\s+)?(?:Tier 2|FreeMode) parent-authored:\s*(\S.*)$/;
 const PARENT_AUTHORED_MIN_REASON = 20;
 const TIER_VALUES = new Set([0, 1, 2]);
+const FREE_MODE_PATTERN = /^FreeMode\b/i;
+
+// R8: a FreeMode round opens only on two owner confirmations recorded under ## Seats: the worker line
+// confirms the OpenCode default model (or names the presented provider/model chosen), and the reviewer
+// line explicitly accepts the named current-session (or chosen) reviewer model. Both follow the
+// probed-and-free presentation in AGENTS.md section 3; the gate proves the lines exist, and the
+// reviewer's reading proves the presentation happened.
+const FREEMODE_WORKER_CONFIRMATION_PATTERN =
+  /^Freemode worker confirmed by owner: yes \d{4}-\d{2}-\d{2} \((?:default model|[a-z0-9][a-z0-9._-]*\/\S+)\)$/m;
+const FREEMODE_REVIEWER_ACCEPTANCE_PATTERN =
+  /^Freemode reviewer accepted by owner: yes \d{4}-\d{2}-\d{2} \([a-z0-9][a-z0-9._-]*\/\S+\)$/m;
 
 // R4: the Tier floor a changed path sets. Tier 2 wins over Tier 1 when both appear.
 const TIER2_PATHS = [/^src\/db\/migrations\.ts$/, /^src\/schemas\//, /^src\/authn\//];
@@ -135,14 +146,21 @@ function isCodePath(path) {
 
 /**
  * The `Tier` row's cell and the number it leads with. The corpus writes `2 - Reviewed` and
- * `1 - Plan`, so only the leading integer is read.
+ * `1 - Plan`, so only the leading integer is read. `FreeMode` is the named tier (AGENTS.md section 3):
+ * it is carried as value 2 so it meets every Tier floor and keeps Tier 2's worker and seat rules.
+ * The match is case-insensitive.
  */
 function tierRow(text) {
   const match = TIER_ROW_PATTERN.exec(text);
-  if (!match) return { present: false, value: null, cell: '' };
+  if (!match) return { present: false, value: null, freeMode: false, cell: '' };
   const cell = match[1].trim();
+  if (FREE_MODE_PATTERN.test(cell)) return { present: true, value: 2, freeMode: true, cell };
   const value = /^(\d+)/.exec(cell);
-  return { present: true, value: value === null ? null : Number(value[1]), cell };
+  return { present: true, value: value === null ? null : Number(value[1]), freeMode: false, cell };
+}
+
+function tierLabel(tier) {
+  return tier.freeMode ? 'FreeMode' : `Tier ${tier.value}`;
 }
 
 /** The lines under a top-level heading, stopping at the next one. */
@@ -408,19 +426,19 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
     const tier = tierRow(text);
     if (tier.present && tier.value === null) {
       fail(
-        `${file}: the Tier row is "${tier.cell}", which has no leading number (R2: expected 0, 1 or 2)`,
+        `${file}: the Tier row is "${tier.cell}", which has no leading number (R2: expected 0, 1, 2 or FreeMode)`,
       );
     }
     if (tier.value !== null && !TIER_VALUES.has(tier.value)) {
       fail(
-        `${file}: the Tier row is "${tier.cell}", whose value ${tier.value} is not 0, 1 or 2 (R2: expected 0, 1 or 2)`,
+        `${file}: the Tier row is "${tier.cell}", whose value ${tier.value} is not 0, 1 or 2 (R2: expected 0, 1, 2 or FreeMode)`,
       );
     }
     if (tier.value === 2) {
       const hasWorker = segments.some((segment) => segment.startsWith('worker '));
       if (!hasWorker && !hasParentAuthoredDeviation(text)) {
         fail(
-          `${file}: Tier 2 needs a "worker <provider>/<model>" Implementer segment or a "## Deviations" line "Tier 2 parent-authored: <reason>" of at least ${PARENT_AUTHORED_MIN_REASON} characters (R2)`,
+          `${file}: ${tierLabel(tier)} needs a "worker <provider>/<model>" Implementer segment or a "## Deviations" line "Tier 2 parent-authored: <reason>" or "FreeMode parent-authored: <reason>" of at least ${PARENT_AUTHORED_MIN_REASON} characters (R2)`,
         );
       }
     }
@@ -436,10 +454,24 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
       const seat = seatVerdict(text);
       if (seat === null) {
         fail(
-          `${file}: Tier 2 needs a "Seat: consistent" line in "## Review" (R5: the reviewer's verdict on the Implementer row)`,
+          `${file}: ${tierLabel(tier)} needs a "Seat: consistent" line in "## Review" (R5: the reviewer's verdict on the Implementer row)`,
         );
       } else if (/contradicted/i.test(seat)) {
         fail(`${file}: the Seat line records "contradicted"; a contradicted seat is REWORK (R5)`);
+      }
+    }
+
+    // R8: a FreeMode round carries both owner confirmations (worker default, reviewer acceptance).
+    if (tier.freeMode) {
+      if (!FREEMODE_WORKER_CONFIRMATION_PATTERN.test(text)) {
+        fail(
+          `${file}: FreeMode needs a "Freemode worker confirmed by owner: yes <YYYY-MM-DD> (default model|<provider>/<model>)" line (R8: confirmed at round open after the probed-and-free presentation)`,
+        );
+      }
+      if (!FREEMODE_REVIEWER_ACCEPTANCE_PATTERN.test(text)) {
+        fail(
+          `${file}: FreeMode needs a "Freemode reviewer accepted by owner: yes <YYYY-MM-DD> (<provider>/<model>)" line (R8: the named current-session reviewer, explicitly accepted at round open)`,
+        );
       }
     }
 

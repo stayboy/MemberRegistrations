@@ -1,6 +1,6 @@
 # Round docs
 
-One Markdown file per Tier 1–2 change: `documents/rounds/<slug>.md`. The folder is committed but
+One Markdown file per Tier 1–2 and FreeMode change: `documents/rounds/<slug>.md`. The folder is committed but
 **ephemeral** — after the round closes it can be bulk-deleted; the spec, lessons and git history are
 the durable record.
 
@@ -12,7 +12,7 @@ the durable record.
 |                        |                                                                            |
 | ---------------------- | -------------------------------------------------------------------------- |
 | Status                 | OPEN / CLOSED / PARKED                                                     |
-| Tier                   | 0 / 1 / 2                                                                  |
+| Tier                   | 0 / 1 / 2 / FreeMode                                                       |
 | Mode                   | `attended` / `unattended (auto-accept recommendations)`                    |
 | Base                   | `<short sha>`                                                              |
 | Review rounds          | 0 / 1 / 2                                                                  |
@@ -31,6 +31,19 @@ the durable record.
 One row per dispatch, with the class, the candidate the day's probe chose, and the basis. The probe
 outcome holds for the local day, and a substitution records why (see
 `documents/agents/orchestrator-policy.md`, "Seat health is probed once per round").
+
+A FreeMode round additionally carries two confirmation lines under `## Seats`, recorded at round
+open before any worker dispatch or review (R8):
+
+    Freemode worker confirmed by owner: yes YYYY-MM-DD (default model)
+    Freemode reviewer accepted by owner: yes YYYY-MM-DD (<provider>/<model>)
+
+The worker line's parenthetical is `(default model)` when the owner confirmed the OpenCode default,
+or `(<provider>/<model>)` when they named a presented model; the resolved worker model still goes in
+the `Implementer` row. The reviewer line names the accepted current-session model (or the presented
+model the owner chose instead). Both confirmations follow the probed-and-free presentation:
+only models probed correct that day and free (zero catalogue cost, or the provider Free tier) are presented, grouped opencode,
+then ollama-cloud, then cline-pass, in that order.
 
 ## Grill
 
@@ -131,8 +144,9 @@ Scope changes, skipped gates, residuals.
 signature is the exception: the gate runner prints it and the round doc must paste it verbatim.
 
 The `Implementer` row is a **declaration, not attestation**: `check-round.mjs` enforces its shape and,
-at Tier 2, a `worker` segment (or a `Tier 2 parent-authored: <reason>` line in `## Deviations`, bare or
-bulleted with `-`/`*`, with at least 20 characters of reason). The cell is split on `;` with each
+at Tier 2 and in FreeMode, a `worker` segment (or a `Tier 2`/`FreeMode` `parent-authored: <reason>` line
+in `## Deviations`, bare or bulleted with `-`/`*`, with at least 20 characters of reason). The cell is split
+on `;` with each
 segment trimmed; a segment is `parent|worker <provider>/<model>` with an optional `(<scope>)`. A typed
 string cannot prove a dispatch — the reviewer's reading of the diff is the control. Only a round doc
 changed by a round carries the row; there is no historical backfill.
@@ -147,6 +161,16 @@ Rules:
   `Workers: parallel (…)` and verifies only its own track's diff, and the cross-track integration is a
   post-merge pass on `main`.
 - Tier 2 records the reviewer's Standards and Spec verdicts under `## Review`.
+- FreeMode records the current session's spec-conformance verdict and a `Seat: consistent` line under
+  `## Review`; its blocking findings are spec contradictions, failing gates and untested behaviour, and
+  everything else is a note (AGENTS.md section 3). Its `Seat:` line asserts only that the reviewer is not
+  the **worker** — the parent integrates and does not author the implementation — because FreeMode's
+  reviewer is the parent. At round open it also carries the two owner confirmations under `## Seats`
+  (R8, above): the worker line confirms the OpenCode default model (or names the presented model
+  chosen), and the reviewer line explicitly accepts the named current-session model. Both follow a
+  probed-and-free presentation — probed correct that day, free (zero catalogue cost, or the provider Free tier), providers in the order
+  opencode, ollama-cloud, cline-pass — and no dispatch or review happens without them. A spec, a
+  protected document or a grill round is never a FreeMode round.
 - Tier 0 records only in the commit body.
 - Never put a round doc in `documents/specs/`.
 - An **unattended** round carries `## Grill` (R7): at least one numbered question, each naming a
