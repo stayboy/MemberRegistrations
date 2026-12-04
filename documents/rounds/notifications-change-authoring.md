@@ -146,6 +146,7 @@ gate-run 2026-12-04T07:53:32.283Z profile=fast steps=4/4 lines=4 bytes=904
 | 1     | `parent` | commit | n/a - both git seats denied shell | `c213773` - the specs, the authoring spec, the round doc, the ledger row, the backlog, the catalogue and its record |
 | 2     | `parent` | commit | n/a - same                        | `f3ba16a` - the wave, `55`, FR-18's reason, the corrected notes, the catalogue and record re-pinned                 |
 | 3     | `parent` | commit | n/a - same                        | `0035_change_notice_and_cancellation` and its Drizzle mirror - build A's first increment                            |
+| 4     | parent   | commit | n/a - same                        | 287f56 - the events wire, the instance read, the sweep, the OpenAPI regen and the tests                             |
 
 ## Mock sign-off
 
