@@ -37,12 +37,14 @@ different shell from the built one.
 ## A drawn component is reused, not reinvented
 
 When a mock needs a control the repo already draws, copy that drawing's markup and classes; do not
-design a second version of it. The **stepper** is the member form's: numbered **bubbles** with the
-labels beneath, **connector lines** between them, a **check** on the completed step, and
-**Previous/Next at the bottom right** with Previous disabled on the first step
-(`mockups/v2-shell/21-add-person-contact.html`; `mockups/notifications/51-change-reason-editor.html`
-reuses it). A new rail - inline numbers, labels beside the bubbles, a different button order - is drift
-even when it looks tidy on its own, because the officer then meets two steppers in one product.
+design a second version of it. The **stepper** is the member form's: numbered **bubbles**, a **label**
+per step, **connector lines**, a **check** on the completed step, and **Previous/Next at the bottom
+right** with Previous disabled on the first step (`mockups/v2-shell/21-add-person-contact.html`). A
+**page** wizard lays it horizontally beneath the breadcrumb, labels beneath the bubbles; a **dialog**
+wizard opens a **left rail** and stacks the steps vertically, labels beside the bubbles, with the
+step's content to the right (owner, 2026-12-04). A new rail - its own bubble shape, connector, check or
+button order - is drift even when it looks tidy on its own, because the officer then meets two
+steppers in one product.
 
 ## Procedure
 

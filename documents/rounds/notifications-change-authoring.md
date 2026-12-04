@@ -112,9 +112,10 @@ Seat attested: called the Skill tool with `grill-me`, received the delegation, l
   `39`/`40` are not, because the content is written against the schedule in view and the save is a resumable draft;
   `28` and `29` are not flows at all. `31` was **not** a wizard when this round opened, on the ground that the
   channel renders must be compared side by side; the owner reversed that on 2026-12-04 - "what each channel sends
-  is the question" - and it is now **Why -> Content -> Review and send**, with the panes inside Content, because the
+  is the question" - and it is now **Why -> Content -> Review and send**, with the panes inside Content and, being a
+  dialog, a **vertical stepper on a left rail**, because the
   content is not four different contents: SMS and the inbox share one body, email adds a subject, and only WhatsApp
-  authors its own binding.
+  authors its own binding. The footer keeps **Cancel** at the far left with Previous/Next bottom-right (owner, 2026-12-04), against the seat recommendation to move Cancel into the right cluster; the signed drawings stand unchanged.
 - **Expected files:** `documents/specs/notification-change-authoring.md` (folded), the notifications, events and UI specs; the v2-events catalogue; the drawings.
 - **Acceptance:**
   1. FR-19, FR-83, FR-94, FR-95 (withdrawn), FR-96, FR-92 and FR-18 folded and reviewed.

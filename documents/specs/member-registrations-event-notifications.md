@@ -1622,13 +1622,13 @@ true` (N-3).
 - **FR-83 (composing a change notice).** The composer MUST be a **dialog over the plan page**, not a page of its own,
   and MUST show, as a **read-only context line**, the notice's **date and time**, the **split** of that date's
   instances - what has already sent and what the cancellation stopped, by kind - and the live channel state; the line
-  is recomputed at open and carries no control. It MUST open in one of two starting states: **from a reason**, with a
+  is recomputed at open and carries no control. It MUST sit in a full-width band above the stepper, so it holds on every step (owner, 2026-12-04). It MUST open in one of two starting states: **from a reason**, with a
   **reason-template dropdown**, or **from scratch**, which edits one body and an email subject and, where the plan
   enables WhatsApp, picks the allowlisted change template, defaulted from
   `notification_defaults.change_whatsapp`. The dialog MUST be a **three-step stepper** - **Why**, **Content**,
-  **Review and send** - with a visible progress rail, because the officer answers three different questions rather
-  than scrolling one column (owner, 2026-12-04). **Why** carries the context line, the reason template and the one
-  sentence; from scratch it edits the one body and the email subject instead. **Content** carries the switchable
+  **Review and send** - with a **vertical stepper on a left rail**, because the officer answers three different
+  questions rather than scrolling one column (owner, 2026-12-04). The band above the stepper carries the context line; **Why** carries the reason template and the one
+  sentence, and from scratch it edits the one body and the email subject instead. **Content** carries the switchable
   pane and the per-pane takeover. **Review and send** MUST repeat every channel's **final render** read-only - so
   the officer approves what will actually be sent - then name **every** channel's count, a suppressed channel
   reading `0 - off` with its reason, and carry the timing and the send verb. Back keeps the step's entries, the

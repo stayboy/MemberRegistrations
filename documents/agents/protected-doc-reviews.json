@@ -145,14 +145,14 @@
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
-      "sha256": "0ee592c270b18a6f6c58548e534db33633cca642020280088509da83e50e375e",
+      "sha256": "86fe682f80d1c1756bb92902410145ebfe3f73c5b7e0775e2a7f0c6c3263877b",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "reason": "changes: a new section, A drawn component is reused, not reinvented - when a mock needs a control the repo already draws it copies that drawing markup and classes; the stepper is the member form one (numbered bubbles, labels beneath, connector lines, a check on the completed step, Previous/Next bottom right with Previous disabled first) - and one pitfall row, A component drawn twice. why: the owner found the composer drawn with a home-made rail while the repo already draws a stepper, and asked for the mistake to become a rule rather than a one-off correction. rejected: leaving it as a note in the drawing only; naming pixel values, which component-first and AGENTS sections 15-16 own.",
       "verdict": "accepted",
-      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent.",
-      "at": "2026-12-04T08:27:23.108Z"
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later pass moved dialog wizards to a vertical left rail; the skill rule now splits the horizontal page form from the vertical dialog form, and the seat confirmed the rule matches the drawing.",
+      "at": "2026-12-04T08:38:59.576Z"
     },
     {
       "path": ".opencode/skills/component-first/SKILL.md",
@@ -167,14 +167,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "7a00a49e4eed90be4ed432abf540fb329c98f3b33760beb0b048a70a7ba8d881",
+      "sha256": "66cb133790099b9c18eb2fc805eeaba56c251f9efc8b5394f3c2eddbca8f987b",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "reason": "changes: the composer is re-cut as the three-step stepper the owner accepted on 2026-12-04 - 31 Why from a reason, 32 Why from scratch, 56 Content with the suppressed SMS pane, 57 Review and send, 58 the WhatsApp pane; the claims are re-targeted to the state that actually draws each control; 31 and 32 record that the prior signature is void through target; three claims are added (stepper, send-off, suppressed). why: the owner reversed the single-dialog decision - what each channel sends is the question - and asked for the repo stepper, then asked that the reuse be a rule. rejected: the one long dialog; a home-made rail; a claim citing step 1 for a control moved to step 2.",
       "verdict": "accepted",
-      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later re-render fixed a stylesheet injection so the stepper carries its CSS; the seat confirmed the only changed values were the five pinned digests, and the record was re-pinned.",
-      "at": "2026-12-04T08:34:20.543Z"
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later re-render fixed a stylesheet injection so the stepper carries its CSS; the seat confirmed the only changed values were the five pinned digests, and the record was re-pinned. A later pass moved dialog wizards to a vertical left rail; the skill rule now splits the horizontal page form from the vertical dialog form, and the seat confirmed the rule matches the drawing. The date summary then moved to a full-width band above the rail; one residual sentence still placed it in step 1, which was corrected and confirmed. The two re-cut notes still said the owner had not re-signed after the signature landed; corrected.",
+      "at": "2026-12-04T08:51:28.211Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

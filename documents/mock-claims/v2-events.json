@@ -477,12 +477,17 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "f422a4a3f366b5a005e99f5d5aa156392de8cfa94ac7e79705fe57bc7ffba9d5",
+        "sha256": "7e112d89f6e30ade7b01f0b77621a8d5a6b2bf463b2f586940eaf7ecf7e54d91",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1, Why - the read-only context line, the reason template and the one sentence, with the register note shown and not sent. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step. The prior signature is void: the re-cut went through target, and the owner has not re-signed."
+      "coverage": "signed",
+      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1, Why - the reason template and the one sentence, with the register note shown and not sent. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The prior signature was voided through target by the re-cut; the owner re-signed on 2026-12-04. The date summary sits in a full-width band above the rail, so it holds on every step.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "sha256": "7e112d89f6e30ade7b01f0b77621a8d5a6b2bf463b2f586940eaf7ecf7e54d91"
+      }
     },
     "33-notifications-unmute": {
       "mock": {
@@ -647,12 +652,17 @@
     "32-notification-change-notice-scratch": {
       "mock": {
         "path": "mockups/notifications/32-notification-change-notice-scratch.png",
-        "sha256": "e4ab039dca17ef70d5339d6ed169b1aa755f68b7fc3cb80b4e9deb05c6ed9bc2",
+        "sha256": "976400b6f22e47fa82cfcf7e1887dca487337e1eb0eedc183ebe66bcf4c7fd66",
         "source": "mockups/notifications/32-notification-change-notice-scratch.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1 from scratch - the one body and the email subject, with the same context line and rail. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step. The prior signature is void: the re-cut went through target, and the owner has not re-signed."
+      "coverage": "signed",
+      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1 from scratch - the one body and the email subject, with the same context line and rail. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The prior signature was voided through target by the re-cut; the owner re-signed on 2026-12-04. The date summary sits in a full-width band above the rail, so it holds on every step.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "sha256": "976400b6f22e47fa82cfcf7e1887dca487337e1eb0eedc183ebe66bcf4c7fd66"
+      }
     },
     "50-change-reasons": {
       "mock": {
@@ -717,32 +727,47 @@
     "56-notification-change-notice-content": {
       "mock": {
         "path": "mockups/notifications/56-notification-change-notice-content.png",
-        "sha256": "fb5e5251f070082952da049b1d9a6af9429f5fca5036f4bbd5b529fb31b29443",
+        "sha256": "13a1ce35b2256e8ce899efde6ff5a2a8187131a090c39e8e1e90b945819ba229",
         "source": "mockups/notifications/56-notification-change-notice-content.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "New 2026-12-04: step 2, Content - What each channel sends in the switchable pane, the per-pane takeover, and the SMS pane showing the live suppression (off chip, \"0 will send\", its reason) instead of a body. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step."
+      "coverage": "signed",
+      "note": "New 2026-12-04: step 2, Content - What each channel sends in the switchable pane, the per-pane takeover, and the SMS pane showing the live suppression (off chip, \"0 will send\", its reason) instead of a body. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "sha256": "13a1ce35b2256e8ce899efde6ff5a2a8187131a090c39e8e1e90b945819ba229"
+      }
     },
     "57-notification-change-notice-send": {
       "mock": {
         "path": "mockups/notifications/57-notification-change-notice-send.png",
-        "sha256": "039e951d9555eed9a236d4a4b4dae7d24aa31bd5c22555d4f4ab5ad273563e15",
+        "sha256": "fc809cd0f9df2173fe16c245fa4d252fac2565a2fa26483b8bdb1379b9dde1f5",
         "source": "mockups/notifications/57-notification-change-notice-send.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "New 2026-12-04: step 3, Review and send - every channel final render read-only (SMS off, Inbox, Email subject, WhatsApp template and parameters), every count with the suppressed one reading \"SMS 0 - off\", the timing and Send notice. The rail is the repo's own wizard - the member form's stepper, reused: numbered bubbles with the labels beneath, connector lines, a check on the completed step, and Previous/Next at the bottom right, Previous disabled on the first step."
+      "coverage": "signed",
+      "note": "New 2026-12-04: step 3, Review and send - every channel final render read-only (SMS off, Inbox, Email subject, WhatsApp template and parameters), every count with the suppressed one reading \"SMS 0 - off\", the timing and Send notice. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "sha256": "fc809cd0f9df2173fe16c245fa4d252fac2565a2fa26483b8bdb1379b9dde1f5"
+      }
     },
     "58-notification-change-notice-whatsapp": {
       "mock": {
         "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
-        "sha256": "6cf33f065daf93b2f8b2badf597087e0f82f080e02ae952c7640b93e64e199c7",
+        "sha256": "71d2f39ae31ccf14d9d63ce0aac041ff7167bbbd55ee44508153f8780f9269c0",
         "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "New 2026-12-04: step 2, Content, with the WhatsApp pane selected - the approved template and its ordered parameters, the one channel that authors its own content rather than inheriting the body. The SMS tab keeps its off chip. The rail is the repo's own wizard - the member form's stepper, reused."
+      "coverage": "signed",
+      "note": "New 2026-12-04: step 2, Content, with the WhatsApp pane selected - the approved template and its ordered parameters, the one channel that authors its own content rather than inheriting the body. The SMS tab keeps its off chip. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-04",
+        "sha256": "71d2f39ae31ccf14d9d63ce0aac041ff7167bbbd55ee44508153f8780f9269c0"
+      }
     }
   },
   "inventory": [
@@ -3471,7 +3496,7 @@
       "id": "NTF-COMPOSER-STEPPER",
       "story": "NTF-PLAN",
       "state": "31-notification-change-notice",
-      "claim": "The composer is a three-step stepper - Why, Content, Review and send - with a visible progress rail, not one long scroll.",
+      "claim": "The composer is a three-step stepper - Why, Content, Review and send - on a vertical left rail, not one long scroll.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
