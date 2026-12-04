@@ -72,10 +72,13 @@ import { notificationDefaultsRouter } from './routes/notification-defaults.js';
 import { notificationPublishRouter } from './routes/notification-publish.js';
 import { notificationDeliveriesRouter } from './routes/notification-deliveries.js';
 import { notificationSuppressionsRouter } from './routes/notification-suppressions.js';
+import { notificationChangeRouter } from './routes/notification-change.js';
+import { notificationChangeReasonsRouter } from './routes/notification-change-reasons.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
 import { NotificationInstanceRepository } from './repos/notification-instances.js';
 import { NotificationDeliveryRepository } from './repos/notification-deliveries.js';
 import { EventNotificationSuppressionRepository } from './repos/event-notification-suppressions.js';
+import { NotificationChangeRepository } from './repos/notification-change-notices.js';
 import type { Queue } from './queue/port.js';
 import { createDbFlierStore } from './storage/db.js';
 import { createS3FlierStore } from './storage/s3.js';
@@ -224,6 +227,9 @@ export function createApp(options: AppOptions): Express {
     options.notificationQueue,
   );
   const notificationSuppressions = new EventNotificationSuppressionRepository(options.db);
+  const notificationChange = new NotificationChangeRepository(options.db, {
+    queue: options.notificationQueue,
+  });
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
   const auth = new AuthService(new AuthRepository(options.db), authConfig);
@@ -426,6 +432,8 @@ export function createApp(options: AppOptions): Express {
   // router's `/:id` neighbours.
   v1.use('/events', notificationPublishRouter(notificationInstances));
   v1.use('/events', notificationSuppressionsRouter(notificationSuppressions));
+  v1.use('/events', notificationChangeRouter(notificationChange));
+  v1.use('/notification-change-reasons', notificationChangeReasonsRouter(notificationChange));
   v1.use('/events', notificationPlansRouter(notificationPlans));
   v1.use('/events', notificationFliersRouter(notificationPlans));
   v1.use('/notification-defaults', notificationDefaultsRouter(notificationPlans));

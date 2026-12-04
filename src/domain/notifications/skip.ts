@@ -36,6 +36,8 @@ export function cadenceAllows(
   kind: SkipKind,
   occurrence: OccurrenceCadence,
 ): boolean {
+  // FR-10: cadence MUST NOT suppress a change notice - a cancellation is not a preference.
+  if (kind === 'change') return true;
   if (cadence === 'all') return true;
   if (cadence === 'essential') return kind !== 'reminder';
 

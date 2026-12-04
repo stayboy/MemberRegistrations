@@ -70,6 +70,21 @@ interface NoticeRow extends Row {
   whatsapp_parameters: unknown;
   email_subject: string | null;
   email_body_text: string | null;
+  /** The per-channel document; the truth at fan-out (FR-83). */
+  content: unknown;
+}
+
+/** The notice's validated document as stored; every channel may still carry atoms. */
+interface NoticeDocument {
+  sms?: { text?: string };
+  inbox?: { text?: string };
+  email?: { subject?: string; text?: string };
+  whatsapp?: { template?: string; parameters?: unknown };
+}
+
+function noticeDocument(notice: NoticeRow): NoticeDocument {
+  const content = notice.content;
+  return content && typeof content === 'object' ? (content as NoticeDocument) : {};
 }
 
 interface DeliveryRow extends Row {
@@ -140,7 +155,7 @@ async function loadInstance(client: DbClient, instanceId: string): Promise<Insta
 async function loadNotice(client: DbClient, id: string): Promise<NoticeRow | null> {
   const [row] = await client.query<NoticeRow>(
     `select id, title, body_text, whatsapp_template, whatsapp_parameters,
-            email_subject, email_body_text
+            email_subject, email_body_text, content
        from notification_change_notices where id = $1`,
     [id],
   );
@@ -185,9 +200,11 @@ async function bodyContext(
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(client, instance.change_notice_id);
     if (!notice) throw new NotFoundError('The change notice was not found');
+    // The inbox row carries the document's inbox body; the other channels render
+    // their own below, from the same document (FR-83).
     return {
       title: notice.title,
-      body: notice.body_text,
+      body: noticeDocument(notice).inbox?.text ?? notice.body_text,
       flier: flierRef,
       date: instance.occurrence_date,
       startTime: instance.start_time,
@@ -452,8 +469,10 @@ async function cadenceContext(
   // the whole revision so a publish-anchored `announce` is still filtered by a
   // `minimal` member when the plan has a `starts` or `last`.
   const siblings = await client.query<{ id: string; kind: string }>(
+    // A notice is not part of the cadence shape (FR-10): counting it would let a
+    // sent notice take a date's first or last stand-in away from a slot.
     `select id, kind from notification_slot_instances
-      where plan_id = $1 and status <> 'cancelled'
+      where plan_id = $1 and status <> 'cancelled' and kind <> 'change'
         and ($2::date is null or coalesce(occurrence_date, '0001-01-01'::date) = $2::date)
       order by send_at, id`,
     [instance.plan_id, instance.occurrence_date],
@@ -658,25 +677,51 @@ async function payloadFor(
 }> {
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(db, instance.change_notice_id);
+    if (!notice) throw new NotFoundError('The change notice was not found');
+    const document = noticeDocument(notice);
+    // FR-83: the document is rendered per member at fan-out; member values exist
+    // nowhere else. Ordered WhatsApp parameters keep their positions.
+    const values = resolvedValues({
+      firstName: memberRow.first_name,
+      fullName: [memberRow.first_name, memberRow.last_name, memberRow.other_names]
+        .filter(Boolean)
+        .join(' '),
+      eventName: instance.event_name,
+      eventDate: context.date,
+      startTime: context.startTime,
+      endTime: context.endTime,
+      venue: instance.venue_name,
+      periodName: instance.period_name,
+      memberNo: memberRow.member_no,
+      churchName: 'The Church',
+      flierUrl: context.flier?.url ?? null,
+    });
+    const render = (value: unknown): string =>
+      interpolate(typeof value === 'string' ? value : '', values);
+
     if (channel === 'email') {
+      const text = render(document.email?.text ?? notice?.email_body_text ?? body);
       return {
-        subject: notice?.email_subject ?? notice?.title ?? context.title,
-        text: notice?.email_body_text ?? body,
-        html: `<p>${escapeHtml(notice?.email_body_text ?? body)}</p>`,
+        subject: render(document.email?.subject ?? notice?.email_subject ?? context.title),
+        text,
+        html: `<p>${escapeHtml(text)}</p>`,
       };
     }
     if (channel === 'whatsapp') {
+      const parameters = Array.isArray(document.whatsapp?.parameters)
+        ? document.whatsapp.parameters
+        : Array.isArray(notice?.whatsapp_parameters)
+          ? (notice?.whatsapp_parameters as unknown[])
+          : [];
       return {
         template: {
-          name: notice?.whatsapp_template ?? '',
-          parameters: Array.isArray(notice?.whatsapp_parameters)
-            ? (notice?.whatsapp_parameters as string[])
-            : [],
+          name: document.whatsapp?.template ?? notice?.whatsapp_template ?? '',
+          parameters: parameters.map(render),
         },
         mediaUrl: context.flier?.url ?? undefined,
       };
     }
-    return { text: body };
+    return { text: render(document.sms?.text ?? body) };
   }
 
   const [template] = await db.query<{

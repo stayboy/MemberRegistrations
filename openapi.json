@@ -15447,46 +15447,382 @@
         "required": ["planId", "revision", "status", "cancelledAt", "cancelledInstances"],
         "additionalProperties": false
       },
-      "NotificationChange": {
+      "NotificationChangeDraft": {
         "type": "object",
         "properties": {
+          "draftId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "occurrenceDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "reasonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000
+          },
           "title": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200
           },
-          "bodyText": {
+          "content": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "required": ["subject"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "template": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "parameterMap": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  }
+                },
+                "required": ["template", "parameterMap"],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["occurrenceDate"],
+        "additionalProperties": false
+      },
+      "NotificationChangeDraftResult": {
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string"
+          },
+          "composeEtag": {
+            "type": "string"
+          },
+          "document": {
+            "type": "object",
+            "properties": {
+              "sms": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "inbox": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "required": ["subject", "text"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "template": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "parameters": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": ["template", "parameters"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["sms", "inbox", "email"],
+            "additionalProperties": false
+          },
+          "title": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "object",
+            "properties": {
+              "recipient": {
+                "type": "string",
+                "const": "Sample recipient"
+              },
+              "sms": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "encoding": {
+                    "type": "string",
+                    "enum": ["gsm7", "ucs2"]
+                  },
+                  "length": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "segments": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["body", "encoding", "length", "segments"],
+                "additionalProperties": false
+              },
+              "inbox": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string"
+                  },
+                  "screens": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "budget": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["body", "screens", "budget"],
+                "additionalProperties": false
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["subject", "text"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "template": {
+                        "type": "string"
+                      },
+                      "parameters": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": ["template", "parameters"],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["recipient", "sms", "inbox", "email", "whatsapp"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["draftId", "composeEtag", "document", "title", "sample"],
+        "additionalProperties": false
+      },
+      "NotificationChangeSend": {
+        "type": "object",
+        "properties": {
+          "draftId": {
             "type": "string",
-            "minLength": 1
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "whatsappTemplate": {
+          "composeEtag": {
             "type": "string",
-            "minLength": 1,
-            "maxLength": 120
+            "minLength": 16,
+            "maxLength": 128
           },
-          "whatsappParameters": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "occurrenceDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
-          "emailSubject": {
+          "reasonId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "title": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200
           },
-          "emailBodyText": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "sms": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "inbox": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                },
+                "required": ["text"],
+                "additionalProperties": false
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "required": ["subject", "text"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "template": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "parameters": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024
+                    }
+                  }
+                },
+                "required": ["template", "parameters"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["sms", "inbox", "email"],
+            "additionalProperties": false
+          },
+          "timing": {
+            "default": "now",
             "type": "string",
-            "minLength": 1
+            "enum": ["now", "with_plan"]
           }
         },
-        "required": ["title", "bodyText"]
+        "required": ["draftId", "composeEtag", "occurrenceDate", "title", "document"],
+        "additionalProperties": false
       },
       "NotificationChangeResult": {
         "type": "object",
         "properties": {
           "noticeId": {
             "type": "string"
+          },
+          "created": {
+            "type": "boolean"
           },
           "instance": {
             "type": "object",
@@ -15590,7 +15926,259 @@
             "additionalProperties": false
           }
         },
-        "required": ["noticeId", "instance"],
+        "required": ["noticeId", "created", "instance"],
+        "additionalProperties": false
+      },
+      "NotificationChangeReason": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "required": ["subject"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "template": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "parameterMap": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  }
+                },
+                "required": ["template", "parameterMap"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["body"],
+            "additionalProperties": false
+          },
+          "retiredAt": {
+            "type": ["string", "null"]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedBy": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "content",
+          "retiredAt",
+          "createdBy",
+          "createdAt",
+          "updatedBy",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "NotificationChangeReasonInput": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "body": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "email": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 8000
+                  }
+                },
+                "required": ["subject"],
+                "additionalProperties": false
+              },
+              "whatsapp": {
+                "type": "object",
+                "properties": {
+                  "template": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "parameterMap": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 20
+                    }
+                  }
+                },
+                "required": ["template", "parameterMap"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["body"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["label", "content"],
+        "additionalProperties": false
+      },
+      "NotificationChangeReasonList": {
+        "type": "object",
+        "properties": {
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "content": {
+                  "type": "object",
+                  "properties": {
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    },
+                    "email": {
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "body": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 8000
+                        }
+                      },
+                      "required": ["subject"],
+                      "additionalProperties": false
+                    },
+                    "whatsapp": {
+                      "type": "object",
+                      "properties": {
+                        "template": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "parameterMap": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 20
+                          }
+                        }
+                      },
+                      "required": ["template", "parameterMap"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["body"],
+                  "additionalProperties": false
+                },
+                "retiredAt": {
+                  "type": ["string", "null"]
+                },
+                "createdBy": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "updatedBy": {
+                  "type": "string"
+                },
+                "updatedAt": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label",
+                "content",
+                "retiredAt",
+                "createdBy",
+                "createdAt",
+                "updatedBy",
+                "updatedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["reasons"],
         "additionalProperties": false
       },
       "NotificationInstance": {
@@ -29214,7 +29802,7 @@
         }
       }
     },
-    "/v1/events/{eventId}/notification-plan/change": {
+    "/v1/events/{eventId}/notification-plan/change-notice-draft": {
       "parameters": [
         {
           "name": "eventId",
@@ -29225,9 +29813,9 @@
           }
         }
       ],
-      "post": {
-        "summary": "Publish a one-off change notice",
-        "description": "Writes its own `notification_change_notices` row and its own `change` instance to the published plan’s audience. It touches no slot and no future instance; the notice carries its own WhatsApp template and parameters and its own email subject and body because a published revision is frozen.",
+      "put": {
+        "summary": "Compose a change notice for one date",
+        "description": "Validates and renders the notice for one date of the event and returns the document and a `composeEtag`; it **stores nothing and sends nothing**. The draft lives client-side under its `draftId`, which the client may supply so a refresh keeps it. The etag covers the event’s rendered values, the live **channel** suppressions, the reason’s instant and the plan revision, so a fact that moved is re-approved rather than silently changing what sends. A reason supplies each channel and the officer’s entry wins; the reason sentence fills `{{reason}}` and is substituted last, never re-scanned.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -29243,12 +29831,110 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NotificationChange"
+                "$ref": "#/components/schemas/NotificationChangeDraft"
               }
             }
           }
         },
         "responses": {
+          "200": {
+            "description": "The composed document, its etag and the sample render.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeDraftResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The plan has no revision in force (plan_not_in_force).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/{eventId}/notification-plan/change": {
+      "parameters": [
+        {
+          "name": "eventId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Send the drafted change notice",
+        "description": "Writes the notice’s own append-only row and its own `change` instance, re-validating the carried document and the WhatsApp template against the allowlist at send time. The draft id is the idempotency key: a repeat creates nothing and returns the notice the first send made. `send with the plan` obeys the window and the send hour but not cadence, and is refused once that instant falls after the occurrence’s start. A notice obeys a **channel** suppression and nothing else.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChangeSend"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A repeat send of the same draft id: the notice already written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeResult"
+                }
+              }
+            }
+          },
           "201": {
             "description": "The notice and its instance.",
             "content": {
@@ -29280,7 +29966,7 @@
             }
           },
           "409": {
-            "description": "The request conflicts with the current state.",
+            "description": "A fact moved (compose_stale), no revision in force (plan_not_in_force), the event is not active (event_not_active), the WhatsApp template is withdrawn (whatsapp_template_retired), or the unique index refused a row it cannot return (notice_conflict).",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -29291,6 +29977,226 @@
           },
           "422": {
             "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notification-change-reasons": {
+      "get": {
+        "summary": "Read the change-reason catalogue",
+        "description": "The reasons an officer may start a notice from: label, the channels each drafts, retirement, author and instants. A retired reason is listed and never offered in the composer.",
+        "responses": {
+          "200": {
+            "description": "Every reason, live first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeReasonList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a reason",
+        "description": "One label and the channel-complete content: **one body** for SMS and the inbox, an optional email deviation with its own subject, and a WhatsApp binding by approved template name plus the name-to-slot map. A body or email subject without `{{reason}}` is refused.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChangeReasonInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeReason"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notification-change-reasons/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "put": {
+        "summary": "Edit a reason",
+        "description": "The same refusals as create. A sent notice keeps the document it sent, so an edit never rewrites history.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChangeReasonInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeReason"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/notification-change-reasons/{id}/retire": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Retire a reason",
+        "description": "Retired, never deleted: it is not offered in the composer, and every notice that used it still reads the text it sent. A second retire is idempotent.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The retired reason.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationChangeReason"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
             "content": {
               "application/problem+json": {
                 "schema": {

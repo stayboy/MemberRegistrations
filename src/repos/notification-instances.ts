@@ -20,8 +20,6 @@ import { applySendPolicy, type SendMode } from '../domain/notifications/send-pol
 import type { NotificationChannel } from '../schemas/notifications.js';
 import type {
   NotificationCancelResult,
-  NotificationChangeInput,
-  NotificationChangeResult,
   NotificationInstance,
   NotificationPublishResult,
 } from '../schemas/notifications.js';
@@ -82,7 +80,7 @@ interface TemplateRow extends Row {
   channel: NotificationChannel;
 }
 
-interface InstanceRow extends Row {
+export interface InstanceRow extends Row {
   id: string;
   plan_id: string;
   kind: NotificationInstance['kind'];
@@ -115,7 +113,7 @@ function iso(value: Date | string | null | undefined): string | null {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
-function toInstance(row: InstanceRow): NotificationInstance {
+export function toInstance(row: InstanceRow): NotificationInstance {
   return {
     id: row.id,
     planId: row.plan_id,
@@ -641,74 +639,6 @@ export class NotificationInstanceRepository {
         cancelledAt: now.toISOString(),
         cancelledInstances: cancelled.length,
       };
-    });
-  }
-
-  async change(
-    eventId: string,
-    input: NotificationChangeInput,
-    actor: string,
-    now: Date = new Date(),
-  ): Promise<NotificationChangeResult> {
-    return this.db.transaction(async (tx) => {
-      const event = await this.eventContext(tx, eventId);
-      if (event.status !== 'active') {
-        throw new ConflictError(
-          'Only an active event can publish a change notice',
-          'event_not_active',
-        );
-      }
-      const plan = await this.planRow(tx, eventId);
-      if (!plan) throw new NotFoundError('The event has no notification plan');
-      const revisions = await this.revisions(tx, plan.id);
-      const published = [...revisions]
-        .reverse()
-        .find((revision) => revision.status === 'published');
-      if (!published) {
-        throw new ConflictError('The plan has no published revision', 'plan_not_published');
-      }
-
-      const [notice] = await tx.query<{ id: string }>(
-        `insert into notification_change_notices
-           (plan_id, title, body_text, whatsapp_template, whatsapp_parameters,
-            email_subject, email_body_text, published_by, published_at)
-         values ($1,$2,$3,$4,$5::jsonb,$6,$7,$8,$9)
-         returning id`,
-        [
-          plan.id,
-          input.title,
-          input.bodyText,
-          input.whatsappTemplate ?? null,
-          JSON.stringify(input.whatsappParameters ?? []),
-          input.emailSubject ?? null,
-          input.emailBodyText ?? null,
-          actor,
-          now,
-        ],
-      );
-
-      const defaults = await this.sendDefaults(tx);
-      const [instance] = await tx.query<InstanceRow>(
-        `insert into notification_slot_instances
-           (plan_id, slot_id, change_notice_id, kind, revision, occurrence_id, occurrence_date,
-            send_at, delivery_at, status)
-         values ($1, null, $2, 'change', $3, null, null, $4, $5, 'scheduled')
-         returning id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
-                   send_at, delivery_at, status, recipient_count, sent_count,
-                   skipped_count, failed_count, change_notice_id,
-                   cancellation_code, cancellation_reason, cancelled_at, cancelled_by`,
-        [
-          plan.id,
-          notice!.id,
-          published.revision,
-          now,
-          applySendPolicy(now, 'change', defaults.sendMode, defaults),
-        ],
-      );
-
-      const changeInstance = instance!;
-      await this.enqueueInstances([changeInstance]);
-      return { noticeId: notice!.id, instance: toInstance(changeInstance) };
     });
   }
 

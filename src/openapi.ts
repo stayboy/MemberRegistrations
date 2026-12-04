@@ -178,8 +178,13 @@ import {
   notificationBulkRetryResultSchema,
   notificationBulkRetryRowSchema,
   notificationCancelResultSchema,
-  notificationChangeInputSchema,
+  notificationChangeDraftInputSchema,
+  notificationChangeDraftResultSchema,
+  notificationChangeReasonInputSchema,
+  notificationChangeReasonListSchema,
+  notificationChangeReasonSchema,
   notificationChangeResultSchema,
+  notificationChangeSendInputSchema,
   notificationChannelCountsSchema,
   notificationCountsSchema,
   notificationDefaultsSchema,
@@ -1342,8 +1347,13 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationPublish: toSchema(notificationPublishInputSchema, 'input'),
         NotificationPublishResult: toSchema(notificationPublishResultSchema, 'output'),
         NotificationCancelResult: toSchema(notificationCancelResultSchema, 'output'),
-        NotificationChange: toSchema(notificationChangeInputSchema, 'input'),
+        NotificationChangeDraft: toSchema(notificationChangeDraftInputSchema, 'input'),
+        NotificationChangeDraftResult: toSchema(notificationChangeDraftResultSchema, 'output'),
+        NotificationChangeSend: toSchema(notificationChangeSendInputSchema, 'input'),
         NotificationChangeResult: toSchema(notificationChangeResultSchema, 'output'),
+        NotificationChangeReason: toSchema(notificationChangeReasonSchema, 'output'),
+        NotificationChangeReasonInput: toSchema(notificationChangeReasonInputSchema, 'input'),
+        NotificationChangeReasonList: toSchema(notificationChangeReasonListSchema, 'output'),
         NotificationInstance: toSchema(notificationInstanceSchema, 'output'),
         EventNotificationSuppression: toSchema(eventNotificationSuppressionSchema, 'output'),
         SuppressionCreate: toSchema(suppressionCreateInputSchema, 'input'),
@@ -4797,26 +4807,134 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         },
       },
 
-      '/v1/events/{eventId}/notification-plan/change': {
+      '/v1/events/{eventId}/notification-plan/change-notice-draft': {
         parameters: [idParam('eventId')],
-        post: {
-          summary: 'Publish a one-off change notice',
+        put: {
+          summary: 'Compose a change notice for one date',
           description:
-            'Writes its own `notification_change_notices` row and its own `change` instance to the published plan’s audience. It touches no slot and no future instance; the notice carries its own WhatsApp template and parameters and its own email subject and body because a published revision is frozen.',
+            'Validates and renders the notice for one date of the event and returns the document and a `composeEtag`; it **stores nothing and sends nothing**. The draft lives client-side under its `draftId`, which the client may supply so a refresh keeps it. The etag covers the event’s rendered values, the live **channel** suppressions, the reason’s instant and the plan revision, so a fact that moved is re-approved rather than silently changing what sends. A reason supplies each channel and the officer’s entry wins; the reason sentence fills `{{reason}}` and is substituted last, never re-scanned.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
-            content: { 'application/json': { schema: ref('NotificationChange') } },
+            content: { 'application/json': { schema: ref('NotificationChangeDraft') } },
+          },
+          responses: {
+            200: {
+              description: 'The composed document, its etag and the sample render.',
+              content: {
+                'application/json': { schema: ref('NotificationChangeDraftResult') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: problem('The plan has no revision in force (plan_not_in_force).'),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/change': {
+        parameters: [idParam('eventId')],
+        post: {
+          summary: 'Send the drafted change notice',
+          description:
+            'Writes the notice’s own append-only row and its own `change` instance, re-validating the carried document and the WhatsApp template against the allowlist at send time. The draft id is the idempotency key: a repeat creates nothing and returns the notice the first send made. `send with the plan` obeys the window and the send hour but not cadence, and is refused once that instant falls after the occurrence’s start. A notice obeys a **channel** suppression and nothing else.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('NotificationChangeSend') } },
           },
           responses: {
             201: {
               description: 'The notice and its instance.',
               content: { 'application/json': { schema: ref('NotificationChangeResult') } },
             },
+            200: {
+              description: 'A repeat send of the same draft id: the notice already written.',
+              content: { 'application/json': { schema: ref('NotificationChangeResult') } },
+            },
             401: unauthorized,
             404: notFound,
-            409: conflict,
+            409: problem(
+              'A fact moved (compose_stale), no revision in force (plan_not_in_force), the event is not active (event_not_active), the WhatsApp template is withdrawn (whatsapp_template_retired), or the unique index refused a row it cannot return (notice_conflict).',
+            ),
             422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-change-reasons': {
+        get: {
+          summary: 'Read the change-reason catalogue',
+          description:
+            'The reasons an officer may start a notice from: label, the channels each drafts, retirement, author and instants. A retired reason is listed and never offered in the composer.',
+          responses: {
+            200: {
+              description: 'Every reason, live first.',
+              content: {
+                'application/json': { schema: ref('NotificationChangeReasonList') },
+              },
+            },
+            401: unauthorized,
+          },
+        },
+        post: {
+          summary: 'Create a reason',
+          description:
+            'One label and the channel-complete content: **one body** for SMS and the inbox, an optional email deviation with its own subject, and a WhatsApp binding by approved template name plus the name-to-slot map. A body or email subject without `{{reason}}` is refused.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('NotificationChangeReasonInput') } },
+          },
+          responses: {
+            201: {
+              description: 'The reason.',
+              content: { 'application/json': { schema: ref('NotificationChangeReason') } },
+            },
+            401: unauthorized,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-change-reasons/{id}': {
+        parameters: [idParam('id')],
+        put: {
+          summary: 'Edit a reason',
+          description:
+            'The same refusals as create. A sent notice keeps the document it sent, so an edit never rewrites history.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('NotificationChangeReasonInput') } },
+          },
+          responses: {
+            200: {
+              description: 'The reason.',
+              content: { 'application/json': { schema: ref('NotificationChangeReason') } },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-change-reasons/{id}/retire': {
+        parameters: [idParam('id')],
+        post: {
+          summary: 'Retire a reason',
+          description:
+            'Retired, never deleted: it is not offered in the composer, and every notice that used it still reads the text it sent. A second retire is idempotent.',
+          parameters: [actorHeader],
+          responses: {
+            200: {
+              description: 'The retired reason.',
+              content: { 'application/json': { schema: ref('NotificationChangeReason') } },
+            },
+            401: unauthorized,
+            404: notFound,
           },
         },
       },
