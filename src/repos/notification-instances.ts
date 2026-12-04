@@ -95,6 +95,11 @@ interface InstanceRow extends Row {
   sent_count: number;
   skipped_count: number;
   failed_count: number;
+  change_notice_id: string | null;
+  cancellation_code: NotificationInstance['cancellationCode'];
+  cancellation_reason: string | null;
+  cancelled_at: Date | string | null;
+  cancelled_by: string | null;
 }
 
 interface SendDefaults {
@@ -105,8 +110,8 @@ interface SendDefaults {
   churchTimezone: string;
 }
 
-function iso(value: Date | string | null): string | null {
-  if (value === null) return null;
+function iso(value: Date | string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
@@ -124,7 +129,62 @@ function toInstance(row: InstanceRow): NotificationInstance {
     sentCount: Number(row.sent_count),
     skippedCount: Number(row.skipped_count),
     failedCount: Number(row.failed_count),
+    noticeId: row.change_notice_id,
+    cancellationCode: row.cancellation_code,
+    cancellationReason: row.cancellation_reason,
+    cancelledAt: iso(row.cancelled_at),
+    cancelledBy: row.cancelled_by,
   };
+}
+
+/**
+ * FR-96: a cancelled date stops that date's notifications. The caller passes its
+ * own client, so the occurrence write and this sweep commit or fail together.
+ * First writer wins: a row that already carries a cancellation code is left alone,
+ * and the plan-cancelled code is never relabelled.
+ */
+export async function sweepOccurrenceCancelled(
+  client: DbClient,
+  input: { eventId: string; date: string; note: string; actor: string; now?: Date },
+): Promise<{ cancelled: number; skippedDeliveries: number }> {
+  const now = input.now ?? new Date();
+  const cancelled = await client.query<{ id: string }>(
+    `update notification_slot_instances i
+        set status = case when i.status = 'scheduled' then 'cancelled' else i.status end,
+            cancellation_code = coalesce(i.cancellation_code, 'occurrence_cancelled'),
+            cancellation_reason = coalesce(i.cancellation_reason, $3),
+            cancelled_at = coalesce(i.cancelled_at, $4),
+            cancelled_by = coalesce(i.cancelled_by, $5),
+            occurrence_id = coalesce(i.occurrence_id, o.id),
+            finished_at = case when i.status = 'scheduled' then $4 else i.finished_at end
+       from notification_plans p, event_occurrences o
+      where p.id = i.plan_id
+        and p.event_id = $1
+        and o.event_id = p.event_id
+        and o.date = $2
+        and i.occurrence_date = $2
+        and i.change_notice_id is null
+        and i.status in ('scheduled', 'fanning_out')
+        and i.cancellation_code is null
+      returning i.id`,
+    [input.eventId, input.date, input.note, now, input.actor],
+  );
+
+  const skipped = await client.query<{ id: string }>(
+    `update notification_deliveries d
+        set status = 'skipped', skip_reason = 'occurrence_cancelled'
+       from notification_slot_instances i, notification_plans p
+      where d.instance_id = i.id
+        and p.id = i.plan_id
+        and p.event_id = $1
+        and i.occurrence_date = $2
+        and i.change_notice_id is null
+        and d.status = 'pending'
+      returning d.id`,
+    [input.eventId, input.date],
+  );
+
+  return { cancelled: cancelled.length, skippedDeliveries: skipped.length };
 }
 
 function contentToken(
@@ -278,7 +338,8 @@ export class NotificationInstanceRepository {
     return client.query<InstanceRow>(
       `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
               send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count
+              skipped_count, failed_count, change_notice_id,
+              cancellation_code, cancellation_reason, cancelled_at, cancelled_by
          from notification_slot_instances
         where plan_id = $1 ${revision === undefined ? '' : 'and revision = $2'}
         order by send_at, id`,
@@ -565,10 +626,13 @@ export class NotificationInstanceRepository {
       );
       const cancelled = await tx.query<{ id: string }>(
         `update notification_slot_instances
-            set status = 'cancelled', finished_at = $3
+            set status = 'cancelled', finished_at = $3,
+                cancellation_code = coalesce(cancellation_code, 'plan_cancelled'),
+                cancelled_at = coalesce(cancelled_at, $3),
+                cancelled_by = coalesce(cancelled_by, $4)
           where plan_id = $1 and revision = $2 and status = 'scheduled'
           returning id`,
-        [plan.id, published.revision, now],
+        [plan.id, published.revision, now, actor],
       );
       return {
         planId: plan.id,
@@ -631,7 +695,8 @@ export class NotificationInstanceRepository {
          values ($1, null, $2, 'change', $3, null, null, $4, $5, 'scheduled')
          returning id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
                    send_at, delivery_at, status, recipient_count, sent_count,
-                   skipped_count, failed_count`,
+                   skipped_count, failed_count, change_notice_id,
+                   cancellation_code, cancellation_reason, cancelled_at, cancelled_by`,
         [
           plan.id,
           notice!.id,
@@ -658,7 +723,8 @@ export class NotificationInstanceRepository {
     const rows = await this.db.query<InstanceRow>(
       `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
               send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count
+              skipped_count, failed_count, change_notice_id,
+              cancellation_code, cancellation_reason, cancelled_at, cancelled_by
          from notification_slot_instances
         where status = 'scheduled' and send_at <= $1
         order by send_at, id`,

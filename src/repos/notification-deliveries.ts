@@ -271,6 +271,7 @@ export async function fanOutInstance(
     `update notification_slot_instances
         set status = 'fanning_out', started_at = coalesce(started_at, $2)
       where id = $1 and status in ('scheduled', 'fanning_out')
+        and cancellation_code is null
       returning id`,
     [instanceId, now],
   );
@@ -375,7 +376,7 @@ export async function fanOutInstance(
   await db.query(
     `update notification_slot_instances
         set status = 'sent', finished_at = $2, recipient_count = $3
-      where id = $1`,
+      where id = $1 and cancellation_code is null`,
     [instance.id, now, members.length],
   );
 
@@ -475,10 +476,28 @@ export async function deliverNotification(
   // it does after a crash between the commit and the ack. `sending` is another worker's claim.
   if (current.status !== 'pending') return;
 
+  // A stamped instance is a cancelled date (FR-96): the sweep may have stamped it
+  // after this delivery was created, so the handler closes the row with the closed
+  // reason instead of leaving it pending.
+  const stamped = await db.query<{ id: string }>(
+    `select d.id
+       from notification_deliveries d
+       join notification_slot_instances i on i.id = d.instance_id
+      where d.id = $1 and d.status = 'pending' and i.cancellation_code is not null`,
+    [deliveryId],
+  );
+  if (stamped.length > 0) {
+    await db.query(
+      `update notification_deliveries
+          set status = 'skipped', skip_reason = 'occurrence_cancelled'
+        where id = $1 and status = 'pending'`,
+      [deliveryId],
+    );
+    return;
+  }
+
   // The claim re-checks the instance, in the same statement, so a cancelled instance matches
-  // nothing. Answer 5 promises the handler re-checks status, and the closed skip set has no code
-  // for "withdrawn", so writing one here would be a lie: the row stays pending and the officer
-  // sees it, rather than a fabricated reason.
+  // nothing.
   const claimed = await db.query<{ id: string }>(
     `update notification_deliveries d
         set status = 'sending'

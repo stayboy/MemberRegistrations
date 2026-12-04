@@ -590,7 +590,18 @@ describe('POST /v1/events/{eventId}/occurrences/{date}/cancel', () => {
       .set(writeHeaders)
       .send({ note: 'Again' });
     expect(repeat.status).toBe(409);
-    expect(repeat.body.code).toBe('conflict');
+    expect(repeat.body.code).toBe('cancellation_conflict');
+
+    // The same trimmed note is the same act: 200, and the frozen reason stands.
+    const again = await request(app)
+      .post(`/v1/events/${created.body.id}/occurrences/2026-11-27/cancel`)
+      .set(writeHeaders)
+      .send({ note: '  Public holiday - moved to 2 December  ' });
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({
+      status: 'cancelled',
+      note: 'Public holiday - moved to 2 December',
+    });
 
     const unknown = await request(app)
       .post(`/v1/events/${created.body.id}/occurrences/2026-12-24/cancel`)

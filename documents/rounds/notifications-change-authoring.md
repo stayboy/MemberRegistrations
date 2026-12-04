@@ -124,17 +124,20 @@ Seat attested: called the Skill tool with `grill-me`, received the delegation, l
 
 ## Verification
 
-| Gate                             | Command                                                                                                                       | Result                     |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| Format                           | `npx prettier --check` on the four specs and the catalogue                                                                    | pass                       |
-| Mock claims                      | `npx vitest run tests/meta/mock-claims.test.ts`                                                                               | 77/77                      |
-| Protected docs                   | `npx vitest run tests/meta/protected-doc-review.test.ts`                                                                      | 7/7                        |
-| Mock shell (events)              | `node scripts/mock/shell-check.mjs v2-events`                                                                                 | 27/27                      |
-| Mock shell (notifications)       | `node scripts/mock/shell-check.mjs notifications`                                                                             | 25/25                      |
-| Spec review (Standards and Spec) | reviewer `deepseek-v4-pro 0813`                                                                                               | ACCEPT after one REWORK    |
-| Migration 0035 and its mirror    | `npm run smoke`; `npx vitest run tests/db/event-notifications-migration.test.ts tests/db/notification-send-migration.test.ts` | PASS; 15 passed, 3 skipped |
+| Gate                                | Command                                                                                                                       | Result                     |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Format                              | `npx prettier --check` on the four specs and the catalogue                                                                    | pass                       |
+| Mock claims                         | `npx vitest run tests/meta/mock-claims.test.ts`                                                                               | 77/77                      |
+| Protected docs                      | `npx vitest run tests/meta/protected-doc-review.test.ts`                                                                      | 7/7                        |
+| Mock shell (events)                 | `node scripts/mock/shell-check.mjs v2-events`                                                                                 | 27/27                      |
+| Mock shell (notifications)          | `node scripts/mock/shell-check.mjs notifications`                                                                             | 25/25                      |
+| Spec review (Standards and Spec)    | reviewer `deepseek-v4-pro 0813`                                                                                               | ACCEPT after one REWORK    |
+| Migration 0035 and its mirror       | `npm run smoke`; `npx vitest run tests/db/event-notifications-migration.test.ts tests/db/notification-send-migration.test.ts` | PASS; 15 passed, 3 skipped |
+| Build A: occurrence cancel (§FR-96) | `npx vitest run tests/api/notification-occurrence-cancel.test.ts`                                                             | 4/4                        |
+| Build A: events cancel wire         | `npx vitest run tests/api/events-write.test.ts`                                                                               | pass                       |
 
 gate-run 2026-12-03T22:59:40.789Z profile=fast steps=4/4 lines=4 bytes=702
+gate-run 2026-12-04T07:53:32.283Z profile=fast steps=4/4 lines=4 bytes=904
 
 ## Git writes
 

@@ -15364,6 +15364,34 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 9007199254740991
+                },
+                "noticeId": {
+                  "type": ["string", "null"]
+                },
+                "cancellationCode": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "occurrence_cancelled",
+                        "kind_suppressed",
+                        "slot_suppressed",
+                        "plan_cancelled"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "cancellationReason": {
+                  "type": ["string", "null"]
+                },
+                "cancelledAt": {
+                  "type": ["string", "null"]
+                },
+                "cancelledBy": {
+                  "type": ["string", "null"]
                 }
               },
               "required": [
@@ -15378,7 +15406,12 @@
                 "recipientCount",
                 "sentCount",
                 "skippedCount",
-                "failedCount"
+                "failedCount",
+                "noticeId",
+                "cancellationCode",
+                "cancellationReason",
+                "cancelledAt",
+                "cancelledBy"
               ],
               "additionalProperties": false
             }
@@ -15505,6 +15538,34 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "noticeId": {
+                "type": ["string", "null"]
+              },
+              "cancellationCode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "occurrence_cancelled",
+                      "kind_suppressed",
+                      "slot_suppressed",
+                      "plan_cancelled"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cancellationReason": {
+                "type": ["string", "null"]
+              },
+              "cancelledAt": {
+                "type": ["string", "null"]
+              },
+              "cancelledBy": {
+                "type": ["string", "null"]
               }
             },
             "required": [
@@ -15519,7 +15580,12 @@
               "recipientCount",
               "sentCount",
               "skippedCount",
-              "failedCount"
+              "failedCount",
+              "noticeId",
+              "cancellationCode",
+              "cancellationReason",
+              "cancelledAt",
+              "cancelledBy"
             ],
             "additionalProperties": false
           }
@@ -15577,6 +15643,34 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "noticeId": {
+            "type": ["string", "null"]
+          },
+          "cancellationCode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "occurrence_cancelled",
+                  "kind_suppressed",
+                  "slot_suppressed",
+                  "plan_cancelled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cancellationReason": {
+            "type": ["string", "null"]
+          },
+          "cancelledAt": {
+            "type": ["string", "null"]
+          },
+          "cancelledBy": {
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -15591,7 +15685,12 @@
           "recipientCount",
           "sentCount",
           "skippedCount",
-          "failedCount"
+          "failedCount",
+          "noticeId",
+          "cancellationCode",
+          "cancellationReason",
+          "cancelledAt",
+          "cancelledBy"
         ],
         "additionalProperties": false
       },

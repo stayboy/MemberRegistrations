@@ -319,6 +319,15 @@ export const notificationInstanceSchema = z.object({
   sentCount: z.number().int().nonnegative(),
   skippedCount: z.number().int().nonnegative(),
   failedCount: z.number().int().nonnegative(),
+  /** The change notice this instance carries; null for a slot instance (FR-83). */
+  noticeId: z.string().nullable(),
+  /** Why the instance stopped, and who stopped it (FR-9, FR-90, FR-96). */
+  cancellationCode: z
+    .enum(['occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled'])
+    .nullable(),
+  cancellationReason: z.string().nullable(),
+  cancelledAt: z.string().nullable(),
+  cancelledBy: z.string().nullable(),
 });
 
 export const notificationPublishResultSchema = z.object({
