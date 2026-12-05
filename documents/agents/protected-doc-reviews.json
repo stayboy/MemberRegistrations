@@ -10,26 +10,26 @@
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "9a2163c20487f26b364360dde7acfeec45a0477e3f5fa4165627f35bc9e23d99",
+      "sha256": "b1eddcc22431a29a86dc3028e0ca42a57932d6d839d8db9f279467a43557c7e9",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, in-window)",
       "model": "mimo-v2.6-pro",
       "build": "window seat",
       "reason": "changes: section 2's grill bullet now says grill-me is the session trigger AND the skill the seat loads, and that the seat is dispatched with an instruction to invoke grill-me before it writes the round (owner, 2026-12-02); a brief that reproduces the round format without loading the skill is a parent-written frontier and records itself in Deviations under the 2026-11-24 rule. The phrase 'not the name of a skill file' is removed because section 16 establishes grill-me as a file and the phrase invited the shortcut. prettier formatting for format:check: one section 16 emphasis marker *is* -> _is_ (AGENTS.md:313); whitespace-only touch in section 2, erased by the policy normalisation. why: on 2026-12-02 the parent dispatched the grill-flash seat twice with hand-written briefs that reproduced the format, without instructing the seat to invoke grill-me/grilling, and the owner asked how to prevent it and to always invoke the grill seat with the grill-me skill. rejected: a mechanical guard in scripts/check-round.mjs, because 81 round docs carry a Grill section and a newly required seat line would fail all of them; a new section; a lessons entry (proposed, not written, per section 10).",
       "verdict": "accepted",
-      "attestation": "ACCEPT, no P1, on 28,442 bytes, sha256 9a2163c2. Read AGENTS.md 1-373 across two passes, both git diff outputs (identical hunks), greps for grill-me/grilling/grill-flash, trailing whitespace and *is*/_is_, and tests/meta/protected-doc-review.test.ts:60-89. The reviewed text differs from the first pass only by the section 16 emphasis marker *is* -> _is_ (plus any whitespace-only section 2 touch that policy normalisation erases); nothing semantic. Chain checked: trigger -> wrapper -> grilling method -> grill-flash seat, consistent with sections 16 and 17; the removed phrase was not load-bearing and its removal resolves the prior review P2. Carried P2, non-blocking: a round doc can show a declared Deviations entry but cannot positively verify a skill-loaded grill, an inherited 2026-11-24 blind spot. The seat could not recompute the byte count or hash (permission denied) and took both from the parent.",
-      "at": "2026-12-02T12:34:44.813Z",
+      "attestation": "ACCEPT, no P1, on 28,442 bytes, sha256 9a2163c2. Read AGENTS.md 1-373 across two passes, both git diff outputs (identical hunks), greps for grill-me/grilling/grill-flash, trailing whitespace and *is*/_is_, and tests/meta/protected-doc-review.test.ts:60-89. The reviewed text differs from the first pass only by the section 16 emphasis marker *is* -> _is_ (plus any whitespace-only section 2 touch that policy normalisation erases); nothing semantic. Chain checked: trigger -> wrapper -> grilling method -> grill-flash seat, consistent with sections 16 and 17; the removed phrase was not load-bearing and its removal resolves the prior review P2. Carried P2, non-blocking: a round doc can show a declared Deviations entry but cannot positively verify a skill-loaded grill, an inherited 2026-11-24 blind spot. The seat could not recompute the byte count or hash (permission denied) and took both from the parent. The owner then ruled (2026-12-04) that every write to a protected document goes through a dedicated protected-writer seat, never the parent; the review accepted the paragraph, the seat row, the probe and wrong-write clauses, and the AGENTS.md pointer.",
+      "at": "2026-12-04T10:05:14.253Z",
       "fallbackReason": "In-window seat: the review ran at 12:33 local on Wednesday 2026-12-02, inside the 12:00-18:00 Monday-Friday window, where AGENTS section 10a names mimo-v2.6-pro as the reviewer seat; deepseek-v4-pro build 0813 is the outside-window first choice."
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
-      "sha256": "5b79d9e38914550b68180c641f2edb8e6ced91c47913e77f7e61c45c425f9f84",
+      "sha256": "1df51120d6a75994e04a9a3f1bf4ca232a6fdca27fae07e009a007e9d5bd25ed",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "reason": "changes: the Mock parity bullet gains one narrow exception - a specialised surface that owns its own route and operations home, named for the surface and never for the round, may keep its own set when the owner rules it a feature. why: the owner ruled on 2026-11-27 that Notifications is a specialised feature and asked for mockups/notifications/, and the spec was correctly rejected for quoting the owner past this policy rather than amending it. The default existing-set rule and the never-per-round prohibition are unchanged. rejected: leaving the spec and the policy in open contradiction, and a broad \"any feature gets a folder\" carve-out, which the conjunctive test forecloses.",
       "verdict": "accepted",
-      "attestation": "Reviewed the Mock parity bullet: the owner 2026-11-27 ruling is recorded as a narrow conjunctive exception - a specialised surface that owns its own route and operations home, named for the surface and never the round, only when the owner rules it a feature rather than a round variant - while the default existing-set rule, the never-per-round prohibition, the shared shell, the one-image-per-state rule and the sign-off requirements are preserved unchanged.",
-      "at": "2026-11-27T20:04:25Z"
+      "attestation": "Reviewed the Mock parity bullet: the owner 2026-11-27 ruling is recorded as a narrow conjunctive exception - a specialised surface that owns its own route and operations home, named for the surface and never the round, only when the owner rules it a feature rather than a round variant - while the default existing-set rule, the never-per-round prohibition, the shared shell, the one-image-per-state rule and the sign-off requirements are preserved unchanged. The owner then ruled (2026-12-04) that every write to a protected document goes through a dedicated protected-writer seat, never the parent; the review accepted the paragraph, the seat row, the probe and wrong-write clauses, and the AGENTS.md pointer.",
+      "at": "2026-12-04T10:05:14.247Z"
     },
     {
       "path": "documents/agents/component-first.md",
@@ -145,14 +145,14 @@
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
-      "sha256": "1369fbbef7d2437625c9159f78a82c513f0ced28a4c65350ec2f9a7c1cbcdb9d",
+      "sha256": "86fe682f80d1c1756bb92902410145ebfe3f73c5b7e0775e2a7f0c6c3263877b",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: one paragraph appended to step 9 (Prune deliberately) stating what to do with a drawing whose surface the router no longer has - retire it, not archive it as current; remove its catalogue and claim entries in one edit; record the reason in history.json's change note; and only then let the prune delete the file, because prune.mjs protects history.json names rather than catalogue pins. why: the events set holds drawings for routes the router no longer has, and steps 1 and 9 did not cover the case, while pruning first deletes a file a signed state still points at. rejected: leaving the case to the catalogue rounds (it recurs per set); deleting before removing the keys (the trap the rule names).",
+      "reason": "changes: a new section, A drawn component is reused, not reinvented - when a mock needs a control the repo already draws it copies that drawing markup and classes; the stepper is the member form one (numbered bubbles, labels beneath, connector lines, a check on the completed step, Previous/Next bottom right with Previous disabled first) - and one pitfall row, A component drawn twice. why: the owner found the composer drawn with a home-made rail while the repo already draws a stepper, and asked for the mistake to become a rule rather than a one-off correction. rejected: leaving it as a note in the drawing only; naming pixel values, which component-first and AGENTS sections 15-16 own.",
       "verdict": "accepted",
-      "attestation": "The seat confirmed the paragraph fits step 9's voice and scope, contradicts neither step 1 nor step 8, and that the prune.mjs claim is true of the tool, which builds its live set from history.json alone. One incoherence - recording the reason in a note the same instruction deletes - was fixed to the history.json change note and confirmed.",
-      "at": "2026-12-01T11:26:49.911Z"
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later pass moved dialog wizards to a vertical left rail; the skill rule now splits the horizontal page form from the vertical dialog form, and the seat confirmed the rule matches the drawing.",
+      "at": "2026-12-04T08:38:59.576Z"
     },
     {
       "path": ".opencode/skills/component-first/SKILL.md",
@@ -167,15 +167,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "ed4259d043d21bb74841926ea6dcc326ad9f27c75528774c36a210e69471d996",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, in-window)",
-      "model": "mimo-v2.6-pro",
-      "build": "window seat",
-      "reason": "changes: the NTF-PLN-REFREEZE entry's claim and spec.quote only. The approved vocabulary round rewrote AC-78, so the catalogue's quote no longer occurred verbatim and PR 282's required verify check went RED on tests/meta/mock-claims.test.ts; the quote is now a verbatim substring of the new AC-78 and the claim describes the reshaped model (one frozen pointer, no instance diff, no acknowledgement). why: a red required check blocks the merge chain, and the stale quote would have carried a retired mechanism into the drawings round. rejected: editing AC-78 back to fit the quote (the spec is approved and the AC is the source of truth); re-cutting state 28 in this change (the drawings round owns it).",
+      "sha256": "66cb133790099b9c18eb2fc805eeaba56c251f9efc8b5394f3c2eddbca8f987b",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: the composer is re-cut as the three-step stepper the owner accepted on 2026-12-04 - 31 Why from a reason, 32 Why from scratch, 56 Content with the suppressed SMS pane, 57 Review and send, 58 the WhatsApp pane; the claims are re-targeted to the state that actually draws each control; 31 and 32 record that the prior signature is void through target; three claims are added (stepper, send-off, suppressed). why: the owner reversed the single-dialog decision - what each channel sends is the question - and asked for the repo stepper, then asked that the reuse be a rule. rejected: the one long dialog; a home-made rail; a claim citing step 1 for a control moved to step 2.",
       "verdict": "accepted",
-      "attestation": "ACCEPT, no P1 or P2. Verified the quote tiles into four literal fragments that match only AC-78 at member-registrations-event-notifications.md:1483 and that AC-78 is live (no superseded marker); the claim matches FR-63/N-3 (one frozen pointer, no instance diff, no acknowledgement) with no per-channel language; the entry fields remain coherent (class spec-required, expect PRESENT, anchorKind ac, ac [AC-78], assert image, control spec); the diff is the two strings. tests/meta/mock-claims.test.ts is 77/77. Out of scope, recorded for the drawings round: NTF-PLN-ASSIGN still claims one assigned template per channel against superseded AC-59, and NTF-PRV-BLOCKS anchors superseded AC-66. The seat could not recompute the hash (shell denied) and took ed4259d0 from the parent.",
-      "at": "2026-12-02T15:21:11.974Z",
-      "fallbackReason": "In-window seat: the review ran at 15:2x local on Wednesday 2026-12-02, inside the 12:00-18:00 Monday-Friday window, where AGENTS section 10a names mimo-v2.6-pro; deepseek-v4-pro build 0813 is the outside-window first choice."
+      "attestation": "ACCEPT after one REWORK. The first pass found four P1s - claims still citing step 1 for controls the stepper moved to steps 2 and 3 (the pane, its takeover, the suppression and the timing) - and two P2s (a stepper claim naming a third step the spec does not, and re-cut notes that did not record the voided signature); all were fixed and confirmed. A fifth gap surfaced during the fix: no drawn state showed the WhatsApp pane, so 58 was added and the scratch-template claim re-targeted to it. A last observation - 58 missing the rail sentence the siblings carry - was applied and confirmed. Parent-verified: mock-claims 77/77. The seat could not compute the digests (shell denied) and took them from the parent. A later re-render fixed a stylesheet injection so the stepper carries its CSS; the seat confirmed the only changed values were the five pinned digests, and the record was re-pinned. A later pass moved dialog wizards to a vertical left rail; the skill rule now splits the horizontal page form from the vertical dialog form, and the seat confirmed the rule matches the drawing. The date summary then moved to a full-width band above the rail; one residual sentence still placed it in step 1, which was corrected and confirmed. The two re-cut notes still said the owner had not re-signed after the signature landed; corrected.",
+      "at": "2026-12-04T08:51:28.211Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

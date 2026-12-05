@@ -899,6 +899,10 @@ export const notificationPlanRevisions = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /** When this revision became the one in force (0035, appended by the ALTER). */
+    madeInForceAt: timestamp('made_in_force_at', { withTimezone: true }),
+    /** The required reason recorded on the cancel stamp (0035, FR-18). Never sent to members. */
+    cancelReason: text('cancel_reason'),
   },
   (table) => [
     primaryKey({ columns: [table.planId, table.revision] }),
@@ -1066,6 +1070,8 @@ export const notificationDefaults = pgTable(
     lastDigestAt: timestamp('last_digest_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
+    /** Scratch change notices still bind an approved WhatsApp template (0035, N-7). */
+    changeWhatsapp: jsonb('change_whatsapp'),
   },
   (table) => [
     check('notification_defaults_id_check', sql`${table.id} = 'church'`),
@@ -1078,6 +1084,25 @@ export const notificationDefaults = pgTable(
       sql`${table.sendMode} in ('always', 'window', 'daily')`,
     ),
   ],
+);
+
+/**
+ * Officer-defined change-notice reasons (0035, FR-85). Retiring sets `retiredAt`; a
+ * reason is never deleted, because a notice that used one keeps pointing at it.
+ */
+export const notificationChangeReasons = pgTable(
+  'notification_change_reasons',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    label: text('label').notNull(),
+    content: jsonb('content').notNull().default({}),
+    retiredAt: timestamp('retired_at', { withTimezone: true }),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => [],
 );
 
 /**
@@ -1101,6 +1126,16 @@ export const notificationChangeNotices = pgTable(
     emailBodyText: text('email_body_text'),
     publishedBy: text('published_by').notNull(),
     publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The occurrence the notice is about, and its date snapshot (0035, FR-83). */
+    occurrenceDate: date('occurrence_date'),
+    occurrenceId: uuid('occurrence_id'),
+    /** The composer draft; the plan cannot send one draft twice. */
+    draftId: uuid('draft_id'),
+    reasonId: uuid('reason_id'),
+    /** The reason sentence as sent, so a later edit cannot rewrite history. */
+    reasonSent: text('reason_sent'),
+    /** The per-channel bodies the notice sent (FR-83). */
+    content: jsonb('content').notNull().default({}),
   },
   (table) => [
     foreignKey({
@@ -1108,6 +1143,19 @@ export const notificationChangeNotices = pgTable(
       columns: [table.planId],
       foreignColumns: [notificationPlans.id],
     }),
+    foreignKey({
+      name: 'notification_change_notices_occurrence_id_fkey',
+      columns: [table.occurrenceId],
+      foreignColumns: [eventOccurrences.id],
+    }),
+    foreignKey({
+      name: 'notification_change_notices_reason_id_fkey',
+      columns: [table.reasonId],
+      foreignColumns: [notificationChangeReasons.id],
+    }),
+    uniqueIndex('notification_change_notices_draft_key')
+      .on(table.planId, table.draftId)
+      .where(sql`${table.draftId} is not null`),
   ],
 );
 
@@ -1133,6 +1181,11 @@ export const notificationSlotInstances = pgTable(
     sentCount: integer('sent_count').notNull().default(0),
     skippedCount: integer('skipped_count').notNull().default(0),
     failedCount: integer('failed_count').notNull().default(0),
+    /** The closed cancellation code and the free-text note (0035, FR-9/FR-96). */
+    cancellationCode: text('cancellation_code'),
+    cancellationReason: text('cancellation_reason'),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    cancelledBy: text('cancelled_by'),
   },
   (table) => [
     foreignKey({
@@ -1170,6 +1223,10 @@ export const notificationSlotInstances = pgTable(
     check(
       'notification_slot_instances_change_kind_check',
       sql`(${table.kind} = 'change') = (${table.changeNoticeId} is not null)`,
+    ),
+    check(
+      'notification_slot_instances_cancellation_code_check',
+      sql`${table.cancellationCode} is null or ${table.cancellationCode} in ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled')`,
     ),
     uniqueIndex('notification_slot_instances_key')
       .on(table.planId, sql`coalesce(${table.occurrenceDate}, '0001-01-01'::date)`, table.sendAt)
@@ -1291,7 +1348,7 @@ export const notificationDeliveries = pgTable(
     ),
     check(
       'notification_deliveries_skip_reason_check',
-      sql`${table.skipReason} in ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_contact')`,
+      sql`${table.skipReason} in ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_contact', 'event_suppressed', 'occurrence_cancelled')`,
     ),
     check(
       'notification_deliveries_last_error_code_check',
@@ -1309,6 +1366,67 @@ export const notificationDeliveries = pgTable(
     index('notification_deliveries_failed')
       .on(table.createdAt.desc())
       .where(sql`${table.status} = 'failed'`),
+  ],
+);
+
+/**
+ * Send suppressions (FR-90..FR-94, `0036_event_notification_suppressions`). A
+ * suppression is live, never copied into a revision, and revoked rather than
+ * deleted. A slot is named by its kind and 1-based position, so the row means
+ * the same slot after a revision or re-freeze.
+ */
+export const eventNotificationSuppressions = pgTable(
+  'event_notification_suppressions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    eventId: uuid('event_id').notNull(),
+    axis: text('axis').notNull(),
+    kind: text('kind'),
+    positionInKind: integer('position_in_kind'),
+    channel: text('channel'),
+    note: text('note'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    revokedBy: text('revoked_by'),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'event_notification_suppressions_event_fkey',
+      columns: [table.eventId],
+      foreignColumns: [events.id],
+    }),
+    check(
+      'event_notification_suppressions_axis_check',
+      sql`${table.axis} in ('kind', 'slot', 'channel')`,
+    ),
+    check(
+      'event_notification_suppressions_shape_check',
+      sql`(${table.axis} = 'kind' and ${table.kind} is not null and ${table.positionInKind} is null and ${table.channel} is null)
+        or (${table.axis} = 'slot' and ${table.kind} is not null and ${table.positionInKind} is not null and ${table.channel} is null)
+        or (${table.axis} = 'channel' and ${table.channel} is not null and ${table.kind} is null and ${table.positionInKind} is null)`,
+    ),
+    check(
+      'event_notification_suppressions_kind_check',
+      sql`${table.kind} is null or ${table.kind} in ('announce', 'reminder', 'starts', 'last')`,
+    ),
+    check(
+      'event_notification_suppressions_channel_check',
+      sql`${table.channel} is null or ${table.channel} in ('email', 'sms', 'whatsapp')`,
+    ),
+    check(
+      'event_notification_suppressions_position_check',
+      sql`${table.positionInKind} is null or ${table.positionInKind} between 1 and 20`,
+    ),
+    uniqueIndex('event_notification_suppressions_live_key')
+      .on(
+        table.eventId,
+        table.axis,
+        sql`coalesce(${table.kind}, '')`,
+        sql`coalesce(${table.positionInKind}, 0)`,
+        sql`coalesce(${table.channel}, '')`,
+      )
+      .where(sql`${table.revokedAt} is null`),
   ],
 );
 

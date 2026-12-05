@@ -34,6 +34,18 @@ The definition is the Fluent prototype (`%TEMP%\opencode\v2-shell-mock`, `Sideba
 under it is right - a text-only footer (`Date and time` / `Day Month Year, 24-hour` as prose) is a
 different shell from the built one.
 
+## A drawn component is reused, not reinvented
+
+When a mock needs a control the repo already draws, copy that drawing's markup and classes; do not
+design a second version of it. The **stepper** is the member form's: numbered **bubbles**, a **label**
+per step, **connector lines**, a **check** on the completed step, and **Previous/Next at the bottom
+right** with Previous disabled on the first step (`mockups/v2-shell/21-add-person-contact.html`). A
+**page** wizard lays it horizontally beneath the breadcrumb, labels beneath the bubbles; a **dialog**
+wizard opens a **left rail** and stacks the steps vertically, labels beside the bubbles, with the
+step's content to the right (owner, 2026-12-04). A new rail - its own bubble shape, connector, check or
+button order - is drift even when it looks tidy on its own, because the officer then meets two
+steppers in one product.
+
 ## Procedure
 
 1. **Find the one live file for the state.** `mockups/<set>/<NN>-<state>.png` with its `.html` and the set's
@@ -107,19 +119,20 @@ different shell from the built one.
 
 ## Pitfalls this skill exists to prevent
 
-| Pitfall                                       | Symptom                                                                                     |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| A wrapper class the stylesheet owns           | page inset, text centred, muted colours, 233 px rows                                        |
-| Overriding instead of composing               | each override fixes one thing and breaks the shared rhythm                                  |
-| Numbers that do not describe the rows         | 28 assigned over 7 rows, or a chip count that disagrees with its tile                       |
-| A second image for one state                  | two "targets" and no way to say which was signed                                            |
-| Refreshing without the archive in view        | uppercase headers, bordered icon buttons, blue chips - all "plausible" alone                |
-| Reconstructing Fluent by hand                 | chevrons as text characters, wrong switch size, wrong chip radius                           |
-| A guard that names the box, not its contents  | `side-nav` present but every item icon-less, so two sets shipped without them               |
-| A control the page does not have              | a second verb invented to satisfy a rule, so the mock stops describing the build            |
-| An arrangement pinned by presence             | the icon rendered on the wrong side and the test still passed                               |
-| Trusting the guard instead of the picture     | a check can only catch what its rules name; the owner's eye caught the icons                |
-| A surface changed with no capture in the diff | the drawing and the build are compared by nobody until the next release, so the drift ships |
+| Pitfall                                       | Symptom                                                                                             |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| A wrapper class the stylesheet owns           | page inset, text centred, muted colours, 233 px rows                                                |
+| Overriding instead of composing               | each override fixes one thing and breaks the shared rhythm                                          |
+| Numbers that do not describe the rows         | 28 assigned over 7 rows, or a chip count that disagrees with its tile                               |
+| A second image for one state                  | two "targets" and no way to say which was signed                                                    |
+| Refreshing without the archive in view        | uppercase headers, bordered icon buttons, blue chips - all "plausible" alone                        |
+| Reconstructing Fluent by hand                 | chevrons as text characters, wrong switch size, wrong chip radius                                   |
+| A guard that names the box, not its contents  | `side-nav` present but every item icon-less, so two sets shipped without them                       |
+| A control the page does not have              | a second verb invented to satisfy a rule, so the mock stops describing the build                    |
+| A component drawn twice                       | a second stepper with its own bubble shape and button order, so two wizards disagree in one product |
+| An arrangement pinned by presence             | the icon rendered on the wrong side and the test still passed                                       |
+| Trusting the guard instead of the picture     | a check can only catch what its rules name; the owner's eye caught the icons                        |
+| A surface changed with no capture in the diff | the drawing and the build are compared by nobody until the next release, so the drift ships         |
 
 ## Done means
 

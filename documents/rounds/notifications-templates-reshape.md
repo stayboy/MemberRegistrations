@@ -209,6 +209,83 @@ repaired text three times and accepted the fourth revision:
 The reviewed revision is 249,454 bytes, policy-normalised sha256
 `88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91`.
 
+## The kinds and readiness amendment (owner, 2026-12-02)
+
+The owner moved the dates onto the kinds and brought Publish back for the **template**. All twelve questions were
+settled ("all yes" except Q5's original shape, which the owner replaced), and the **Applies to** target list was
+extended by the owner.
+
+| #   | Decision                                                                                                                                                                                                                                                   |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | The revision window retires; each **kind** carries `valid_from`/`valid_to` (nullable, calendar dates). A revision is `{ scope, schedule, kinds: [{ kind, valid_from, valid_to, content }] }`. Eligibility is **scope + readiness**                         |
+| Q2  | A kind window is tested against the **occurrence's own date**; no occurrence inside it means **zero instances**, not a skip. A `revision`-anchored `announce` is exempt                                                                                    |
+| Q3  | An edit writes a **draft beside** the ready revision; nothing is suspended, and publishing supersedes the ready one                                                                                                                                        |
+| Q4  | **Publish flips the head draft to ready** - no new number. States `draft                                                                                                                                                                                   | ready | superseded`; materialisation and re-freeze freeze the newest **ready** |
+| Q5  | Archive stays a **record flag**, orthogonal to the states; Publish is allowed on an archived template; no Withdraw, no Unpublish                                                                                                                           |
+| Q6  | **Save** is structural, **Publish** demands completeness (`no_content`, `template_empty`, `template_schedule_empty`), **Revise** keeps `slot_in_past`, `duplicate_slot_time`, the WhatsApp allowlist, `cadence_too_coarse`. Dates never refuse             |
+| Q7  | Only a **ready** template is offered; three captions - no match, `not ready yet`, `archived` - and `422 template_not_ready` beside the other two codes                                                                                                     |
+| Q8  | **Published** describes an event's activation and a template revision becoming ready; the badge is **Ready**, the button **Publish**, the route `POST /v1/notification-templates/{id}/publish` (idempotent). The owner amended their own sentence for this |
+| Q9  | A revise that would materialise **zero instances** is refused `422 nothing_to_send`, naming the excluded kinds                                                                                                                                             |
+| Q10 | Seven states re-cut (`38 39 40 42 45 44 29`), ten carry; the set stays at seventeen                                                                                                                                                                        |
+| Q11 | `series` and `venueType` go to the backlog; the picker is built to take further tabs                                                                                                                                                                       |
+| Q12 | One amendment, one review, one re-approval; the re-cuts wait for it                                                                                                                                                                                        |
+
+**A kind's content is revised by editing the template** - there is no per-kind revision; the edit writes
+`revision + 1` as a draft and Publish flips it ready (the owner asked, and this is the answer the model gives).
+
+**The Applies to targets accepted by the owner:** `event`, `period`, `audience` (the event's own audience),
+`series`, `venue`, `weekday`, and `tag`. The first three have their data today; `series`, `venue` and `weekday` are
+predicates over fields that exist; `tag` has **no model** and is being grilled separately before it is promised.
+
+## Effective dates retired; offsets carry the timing (owner, 2026-12-02)
+
+The owner's words: **"with offset on kinds and well explained, effective dates aren't needed. offset mechanism must be
+easy for user to comprehend"**.
+
+This **reverses Q1 and Q2 of the kinds amendment** recorded above: the revision window had already retired, and now the
+**kind** window retires with it. A kind carries content and nothing else; its timing is its schedule slot's offset.
+
+**What this retires:** `valid_from`/`valid_to` on a kind; the Vocabulary's **current**; FR-74; AC-62; AC-81's second
+clause; EC-23. **What it changes:** Q9's `422 nothing_to_send` loses its main cause (a kind excluded by its dates) and
+stays only for a schedule whose slots all resolve into the past - the existing `slot_in_past` refusal covers that, so
+`nothing_to_send` is dropped. Q7's three captions, Q3's draft-beside-ready, Q4's Publish and Q6's validation split are
+unchanged.
+
+**What it means for applicability.** Timing and applicability are now cleanly separate: **Applies to** answers _which
+events_, the **offset** answers _when_. With no windows, the date-ish targets are a named **period** and **weekday**; an
+unnamed range ("1-26 December") would be a later `dateRange` target, not a window.
+
+**The offset control (the owner's "easy to comprehend").** Each slot is one sentence that resolves under itself:
+
+```
+Reminder      [ 2 ] [ days v ]  before  [ each occurrence v ]
+              -> Sun 6 Dec 2026, 09:00  -  in 3 days
+```
+
+- units in plain words (minutes, hours, days, weeks) converted to `offsetMinutes` on the wire;
+- anchors in words, with **the event** (fires once) and **each occurrence** (fires every time) visibly distinct - that
+  choice _is_ what a daily run-up means;
+- a **resolved line** under every row against a real event, so no officer computes;
+- **presets** for the common cases ("the day before", "2 days before", "on the day");
+- the 20-slot cap and the +/-14-day range **disable** the controls rather than fail at save.
+
+## Owner authority (2026-12-02)
+
+The owner was asked to authorise one more §10a pass on the catalogue, because their amendment moved the text the
+catalogue had been reviewed against. Their words, "all yes", accepted this sentence as the record:
+
+> "The kinds/readiness amendment moved the text the catalogue was reviewed against, so the rework isn't the document's
+> second failure. Take one more pass on the amended text - and if it doesn't return ACCEPT, park again and don't spend
+> a fourth."
+
+The nine further answers ("all yes") are the seats' recommendations: fold the catalogue repair into the re-cut and
+commit the amended spec on the branch now; keep the two-REWORK rule but split stale from defective (lessons entry);
+a spec amendment that rewrites quoted ACs names its catalogue delta (§10a, next governance edit); **one draft,
+overwritten in place with the template ETag answering 412**; **`422 unknown_target` at publish only**; "done" is the
+merge, not the re-approval; the re-cut set is **nine** states and the spec's target list wins; the coverage gap blocks
+the catalogue, not the spec (extend `acsMatch`, backlog the full reverse inventory); claims stay hand-authored with a
+reviewer checklist item.
+
 ## Unattended run (owner, 2026-12-02)
 
 The owner accepted the milestone sentence verbatim:

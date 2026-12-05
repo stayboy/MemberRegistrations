@@ -99,16 +99,14 @@ describe('seat models', () => {
     expect(isUnlisted('no-such-class', 'opencode/beam-free')).toBe(true);
   });
 
-  it('honours the recorded exception, scoped to the class that records it', () => {
-    const exception = seats.modelExceptions?.['git-executor'];
-    expect(exception?.allowed, 'the git seat exception must name beam-free').toBe(
-      'opencode/beam-free',
-    );
-    expect(exception?.basis, 'the git seat exception must state the owner basis').toMatch(
-      /owner keeps the rung as is .*2026-11-22/,
-    );
-    expect(isUnlisted('git-executor', 'opencode/beam-free')).toBe(false);
-    // The exception belongs to the git class alone: an unrelated class does not inherit it.
+  it('ranks a free candidate first for the git executor', () => {
+    expect(seats.classes['git-executor'].anyWindow?.[0]).toBe('opencode/deepseek-v4.1-flash-free');
+  });
+
+  it('no longer accepts the retired beam-free model for any class', () => {
+    // Beam denied shell on every dispatch, and its replacement was probed on
+    // 2026-12-04 (owner): the rung is gone rather than parked in an exception.
+    expect(isUnlisted('git-executor', 'opencode/beam-free')).toBe(true);
     expect(isUnlisted('worker-flash', 'opencode/beam-free')).toBe(true);
   });
 });

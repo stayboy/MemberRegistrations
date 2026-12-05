@@ -53,13 +53,14 @@ round beats any ranking here, and the round doc records it.
 | Grill-me (every round that opens one)                                                               | `grill-flash` — windowed on Monday to Friday: inside the window the cline-pass provider first, outside it ollama-cloud first; three candidates, the metered rungs last         |
 | Git executor (all git writes)                                                                       | `git-executor` — a free provider first, then the metered rungs; every metered brief draws on the round's brief cap                                                             |
 | Publish executor (the post-merge local rebuild; not a git write)                                    | `publish-executor` - unclocked: a free provider first, then the metered rungs; draws nothing from `git-seat-budget:`                                                           |
+| Protected-document writer (every write to a protected document)                                     | `protected-writer` - one rung, unclocked, and no fallback: a provider that cannot answer parks the change (owner, 2026-12-04)                                                  |
 
 **Capability classes (owner, 2026-11-17).** The table names classes; the class-to-model mapping lives in
 `documents/agents/seats.json`, which is not review-gated, so refreshing a candidate that disappeared is
 one mapping edit instead of a protected-document pass - **except** where a protected document pins a
 model by name: `AGENTS.md` section 10a pins `reviewer-pro`'s first candidate, so changing that candidate
 in `seats.json` is itself a review-gated step under section 10a. The mapping keeps three candidates per
-class, the metered rungs last, and one `probedAt` date per class.
+class, the metered rungs last, and one `probedAt` date per class - except `protected-writer`, which keeps the single rung the owner's rule names, so it cannot substitute.
 
 **Seat health is probed once per round (owner, 2026-11-17).** At round open the parent probes each
 class's first candidate once - a one-line dispatch - and records the outcome in the round doc's Seats
@@ -70,7 +71,7 @@ it cannot run before a merge, so its class is probed at the first post-merge dis
 in that round's Seats table. A candidate whose **real dispatch** then fails
 in the same day - two observations in all - is replaced in `documents/agents/seats.json` at the round's
 end, with the substitution recorded in the round doc; two consecutive days of the same failure make the
-replacement the owner's decision rather than the round's.
+replacement the owner's decision rather than the round's. A probe is not a write: the parent probes `protected-writer` like any other class, and a rung that fails a write is never replaced by the round - only the owner changes it.
 
 **A worker at every tier (owner, 2026-11-16).** The worker seat implements at Tier 0-1 as well as
 Tier 2, on the ranking above; the parent integrates, runs the gates, writes the round doc (the commit body
@@ -255,7 +256,7 @@ owner has never owned, so "the owner's rules still park" would not fire on the c
 under auto-accept the reviewer would become the author of governance. It therefore parks for the owner; when
 accepted, the text is re-reviewed once and the hash records the final bytes — the same bound as a rework, never a
 loop. A finding that only reconciles the document with itself — a cross-reference, a stale name, a missing
-citation of a rule that already exists elsewhere — may be applied by the parent and re-reviewed. Every finding's
+citation of a rule that already exists elsewhere — may be applied by the `protected-writer` seat and re-reviewed, like any other edit to the set. Every finding's
 disposition, accepted or rejected, is recorded where the round is recorded (the commit body at Tier 0, the round
 doc at Tiers 1-3) and restated in the record's `reason`. **A review is complete only when the hash-matched bytes
 and the gap pass come from the same qualifying seat**; a partial review — the bytes without a competent gap pass,
@@ -265,6 +266,15 @@ same bytes the record pins; the hash match is the parent's recomputation and the
 `AGENTS.md` §10a describes — a seat whose shell cannot run the hash is not thereby a partial review.
 Reviewing only the words on the page finds contradictions and misses absences, and an absence is what a protected
 document is for.
+
+**A protected document is written by one seat** (owner, 2026-12-04). An edit to a file in this set is made by a
+dispatched writer on the `protected-writer` class, never by the parent, whatever the parent's own model;
+`seats.json` holds that class's single rung, and it neither turns with the window nor falls back to another model.
+The brief carries the exact text and the path; the writer returns the change, and the parent verifies it before the
+review. This is the **exception to the docs-only rule above**: a protected document is the writer's file even when
+the change is one line. The record entry and the hash re-pin are not protected documents, so they stay the parent's,
+taken after the review from the reviewer's verdict and the recomputed hash. A write the writer cannot make parks the
+change; it never falls back to the parent or to a substitute writer. A wrong write is re-dispatched to the same rung, never to a fallback.
 
 ## Unattended rounds
 

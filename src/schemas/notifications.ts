@@ -319,6 +319,15 @@ export const notificationInstanceSchema = z.object({
   sentCount: z.number().int().nonnegative(),
   skippedCount: z.number().int().nonnegative(),
   failedCount: z.number().int().nonnegative(),
+  /** The change notice this instance carries; null for a slot instance (FR-83). */
+  noticeId: z.string().nullable(),
+  /** Why the instance stopped, and who stopped it (FR-9, FR-90, FR-96). */
+  cancellationCode: z
+    .enum(['occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled'])
+    .nullable(),
+  cancellationReason: z.string().nullable(),
+  cancelledAt: z.string().nullable(),
+  cancelledBy: z.string().nullable(),
 });
 
 export const notificationPublishResultSchema = z.object({
@@ -339,19 +348,187 @@ export const notificationCancelResultSchema = z.object({
   cancelledInstances: z.number().int().nonnegative(),
 });
 
-export const notificationChangeInputSchema = z.object({
-  title: z.string().trim().min(1).max(200),
-  bodyText: z.string().min(1),
-  whatsappTemplate: z.string().trim().min(1).max(120).optional(),
-  whatsappParameters: z.array(z.string()).optional(),
-  emailSubject: z.string().trim().min(1).max(200).optional(),
-  emailBodyText: z.string().min(1).optional(),
+/**
+ * The change-notice composer (FR-19, FR-83; owner, 2026-12-04).
+ *
+ * A notice is authored per date and held **client-side** under its draft id: the
+ * draft write validates, renders with the synthetic sample recipient and returns
+ * the document; the send carries that document back beside the id and the
+ * `composeEtag`. Nothing is stored until the send, and the unique
+ * `(plan_id, draft_id)` index is what makes a repeat send idempotent.
+ */
+
+/** The channels a notice drafts. `inbox` is the USSD screen sequence, never a delivery. */
+export const NOTICE_DOCUMENT_CHANNELS = ['sms', 'inbox', 'email', 'whatsapp'] as const;
+export type NoticeDocumentChannel = (typeof NOTICE_DOCUMENT_CHANNELS)[number];
+
+/** One text channel's body; `{{atoms}}` stay unrendered until fan-out (FR-16). */
+const noticeTextSchema = z.object({ text: z.string().min(1).max(4000) }).strict();
+
+/**
+ * A reason's authored content: **one body** for SMS and the inbox, an optional
+ * email deviation with its own subject, and a WhatsApp binding by approved
+ * template name plus the explicit name-to-slot map (FR-83). `{{reason}}` is
+ * required in the body and in the email subject, and refused at the reason editor.
+ */
+export const notificationChangeReasonContentSchema = z
+  .object({
+    body: z.string().min(1).max(4000),
+    email: z
+      .object({
+        subject: z.string().trim().min(1).max(200),
+        body: z.string().min(1).max(8000).optional(),
+      })
+      .strict()
+      .optional(),
+    whatsapp: z
+      .object({
+        template: z.string().trim().min(1).max(120),
+        /** Variable name -> its 1-based ordered body slot, one grammar with the templates. */
+        parameterMap: z.record(z.string(), z.number().int().min(1).max(20)),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+/** The validated document a notice sends, one entry per channel it drafts. */
+export const notificationNoticeDocumentSchema = z
+  .object({
+    sms: noticeTextSchema,
+    inbox: noticeTextSchema,
+    email: z
+      .object({
+        subject: z.string().trim().min(1).max(200),
+        text: z.string().min(1).max(8000),
+      })
+      .strict(),
+    whatsapp: z
+      .object({
+        template: z.string().trim().min(1).max(120),
+        /** Ordered body parameters, 1..n with no gap; each may still carry atoms. */
+        parameters: z.array(z.string().min(1).max(1024)).min(1).max(20),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+const occurrenceDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a calendar date');
+
+/**
+ * The officer's authored content on the draft write: optional per channel, so a
+ * compose from a reason sends only the sentence and the fields it overrides.
+ */
+export const notificationChangeAuthoredContentSchema = z
+  .object({
+    body: z.string().max(4000).optional(),
+    email: z
+      .object({
+        subject: z.string().trim().min(1).max(200),
+        body: z.string().min(1).max(8000).optional(),
+      })
+      .strict()
+      .optional(),
+    whatsapp: z
+      .object({
+        template: z.string().trim().min(1).max(120),
+        parameterMap: z.record(z.string(), z.number().int().min(1).max(20)),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+export const notificationChangeDraftInputSchema = z
+  .object({
+    /** The client's own id, so a refresh keeps it; generated when absent. */
+    draftId: z.string().uuid().optional(),
+    occurrenceDate: occurrenceDateSchema,
+    /** The reason template it started from; absent from scratch. */
+    reasonId: z.string().uuid().optional(),
+    /** The one reason sentence, substituted last into `{{reason}}` (FR-83). */
+    reason: z.string().max(2000).optional(),
+    /** The inbox title; defaults to the reason's label, then the event's name. */
+    title: z.string().trim().min(1).max(200).optional(),
+    /** The authored content; from a reason it overrides that reason per channel. */
+    content: notificationChangeAuthoredContentSchema.optional(),
+  })
+  .strict();
+
+/** What one channel would send to the sample recipient, for the dialog's panes. */
+const noticeSampleSchema = z.object({
+  /** FR-83's label: the dialog names the sample, never the member behind it. */
+  recipient: z.literal('Sample recipient'),
+  sms: smsRenderSchema,
+  inbox: ussdRenderSchema,
+  email: z.object({ subject: z.string(), text: z.string() }).strict(),
+  whatsapp: z
+    .object({ template: z.string(), parameters: z.array(z.string()) })
+    .strict()
+    .nullable(),
 });
 
-export const notificationChangeResultSchema = z.object({
-  noticeId: z.string(),
-  instance: notificationInstanceSchema,
-});
+export const notificationChangeDraftResultSchema = z
+  .object({
+    draftId: z.string(),
+    composeEtag: z.string(),
+    /** The validated document, atoms unresolved; the send echoes it back. */
+    document: notificationNoticeDocumentSchema,
+    title: z.string(),
+    sample: noticeSampleSchema,
+  })
+  .strict();
+
+export const notificationChangeSendInputSchema = z
+  .object({
+    draftId: z.string().uuid(),
+    composeEtag: z.string().min(16).max(128),
+    occurrenceDate: occurrenceDateSchema,
+    reasonId: z.string().uuid().optional(),
+    reason: z.string().max(2000).optional(),
+    title: z.string().trim().min(1).max(200),
+    /** The document the draft write returned; re-validated here (FR-83). */
+    document: notificationNoticeDocumentSchema,
+    /** FR-19: a notice sends now by default; `with_plan` is the explicit choice. */
+    timing: z.enum(['now', 'with_plan']).default('now'),
+  })
+  .strict();
+
+export const notificationChangeResultSchema = z
+  .object({
+    noticeId: z.string(),
+    /** False when this draft id had already been sent: the repeat returns the first row. */
+    created: z.boolean(),
+    instance: notificationInstanceSchema,
+  })
+  .strict();
+
+/** The reason catalogue's write: one label and the channel-complete content. */
+export const notificationChangeReasonInputSchema = z
+  .object({
+    label: z.string().trim().min(1).max(120),
+    content: notificationChangeReasonContentSchema,
+  })
+  .strict();
+
+export const notificationChangeReasonSchema = z
+  .object({
+    id: z.string(),
+    label: z.string(),
+    content: notificationChangeReasonContentSchema,
+    /** A retired reason is never offered, and a sent notice keeps the text it sent. */
+    retiredAt: z.string().nullable(),
+    createdBy: z.string(),
+    createdAt: z.string(),
+    updatedBy: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict();
+
+export const notificationChangeReasonListSchema = z
+  .object({ reasons: z.array(notificationChangeReasonSchema) })
+  .strict();
 
 export const notificationDeliverySchema = z.object({
   id: z.string(),
@@ -573,8 +750,17 @@ export const notificationBulkRetryResultSchema = z.object({
 export type NotificationPublishInput = z.infer<typeof notificationPublishInputSchema>;
 export type NotificationPublishResult = z.infer<typeof notificationPublishResultSchema>;
 export type NotificationCancelResult = z.infer<typeof notificationCancelResultSchema>;
-export type NotificationChangeInput = z.infer<typeof notificationChangeInputSchema>;
+export type NotificationChangeDraftInput = z.infer<typeof notificationChangeDraftInputSchema>;
+export type NotificationChangeDraftResult = z.infer<typeof notificationChangeDraftResultSchema>;
+export type NotificationChangeSendInput = z.infer<typeof notificationChangeSendInputSchema>;
 export type NotificationChangeResult = z.infer<typeof notificationChangeResultSchema>;
+export type NotificationChangeReasonContent = z.infer<typeof notificationChangeReasonContentSchema>;
+export type NotificationChangeReasonInput = z.infer<typeof notificationChangeReasonInputSchema>;
+export type NotificationChangeAuthoredContent = z.infer<
+  typeof notificationChangeAuthoredContentSchema
+>;
+export type NotificationChangeReason = z.infer<typeof notificationChangeReasonSchema>;
+export type NotificationNoticeDocument = z.infer<typeof notificationNoticeDocumentSchema>;
 export type NotificationInstance = z.infer<typeof notificationInstanceSchema>;
 export type NotificationDelivery = z.infer<typeof notificationDeliverySchema>;
 export type NotificationCounts = z.infer<typeof notificationCountsSchema>;
@@ -594,3 +780,34 @@ export type NotificationDigestResult = z.infer<typeof notificationDigestResultSc
 export type NotificationReplayResult = z.infer<typeof notificationReplayResultSchema>;
 export type NotificationBulkRetryInput = z.infer<typeof notificationBulkRetryInputSchema>;
 export type NotificationBulkRetryResult = z.infer<typeof notificationBulkRetryResultSchema>;
+
+/** Send suppressions (FR-90..FR-94). The axes and their values are closed sets. */
+export const suppressionAxisSchema = z.enum(['kind', 'slot', 'channel']);
+export const suppressionKindSchema = z.enum(['announce', 'reminder', 'starts', 'last']);
+export const suppressionChannelSchema = z.enum(['email', 'sms', 'whatsapp']);
+
+export const eventNotificationSuppressionSchema = z.object({
+  id: z.string(),
+  eventId: z.string(),
+  axis: suppressionAxisSchema,
+  kind: suppressionKindSchema.nullable(),
+  positionInKind: z.number().int().min(1).max(20).nullable(),
+  channel: suppressionChannelSchema.nullable(),
+  note: z.string().nullable(),
+  createdBy: z.string(),
+  createdAt: z.string(),
+  revokedBy: z.string().nullable(),
+  revokedAt: z.string().nullable(),
+});
+
+/** The body is lenient here; the route answers `422 suppression_invalid` itself. */
+export const suppressionCreateInputSchema = z.object({
+  axis: z.string(),
+  kind: z.string().optional(),
+  positionInKind: z.number().int().optional(),
+  channel: z.string().optional(),
+  note: z.string().max(280).optional(),
+});
+
+export type EventNotificationSuppression = z.infer<typeof eventNotificationSuppressionSchema>;
+export type SuppressionCreateInput = z.infer<typeof suppressionCreateInputSchema>;

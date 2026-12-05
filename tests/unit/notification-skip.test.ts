@@ -102,7 +102,8 @@ describe('cadenceAllows', () => {
     expect(cadenceAllows('minimal', 'last', occurrence)).toBe(true);
     expect(cadenceAllows('minimal', 'announce', occurrence)).toBe(false);
     expect(cadenceAllows('minimal', 'reminder', occurrence)).toBe(false);
-    expect(cadenceAllows('minimal', 'change', occurrence)).toBe(false);
+    // FR-10: cadence never suppresses a change notice - a cancellation is not a preference.
+    expect(cadenceAllows('minimal', 'change', occurrence)).toBe(true);
   });
 
   it('minimal falls back to the first or last instance when the plan has none', () => {

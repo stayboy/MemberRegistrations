@@ -7,6 +7,7 @@ import {
   memberChannelBlocks,
   memberNotificationSettings,
   notificationChangeNotices,
+  notificationChangeReasons,
   notificationDeliveries,
   notificationMessages,
   notificationMutes,
@@ -17,13 +18,14 @@ import type { Db } from '../../src/db/sql.js';
 import { createScratchDatabase } from '../helpers/scratch-db.js';
 
 /**
- * AC-1: `0032_notification_send` applies on PGlite and `pg`; exactly the eight
- * send-side tables exist with their checks and partial indexes, and the
+ * AC-1: `0032_notification_send` applies on PGlite and `pg`; exactly the send-side
+ * tables exist with their checks and partial indexes, and the
  * Drizzle mirror matches the SQL the tracked runner owns (AGENTS §12).
  */
 const SEND_TABLES = [
   'notification_slot_instances',
   'notification_change_notices',
+  'notification_change_reasons',
   'notification_messages',
   'notification_deliveries',
   'member_notification_settings',
@@ -104,6 +106,7 @@ function schemaIndexNames(table: PgTable): string[] {
 
 const mirror: Array<[string, PgTable]> = [
   ['notification_change_notices', notificationChangeNotices],
+  ['notification_change_reasons', notificationChangeReasons],
   ['notification_slot_instances', notificationSlotInstances],
   ['notification_messages', notificationMessages],
   ['notification_deliveries', notificationDeliveries],
@@ -114,13 +117,14 @@ const mirror: Array<[string, PgTable]> = [
 ];
 
 describe('0032_notification_send on PGlite', () => {
-  it('creates exactly the eight send-side tables', async () => {
+  it('creates exactly the send-side tables', async () => {
     const present = await tableNames(db);
     for (const table of SEND_TABLES) expect(present).toContain(table);
     // No ninth table was smuggled in.
     expect(present.filter((name) => name.startsWith('notification_')).sort()).toEqual(
       [
         'notification_change_notices',
+        'notification_change_reasons',
         'notification_defaults',
         'notification_deliveries',
         'notification_messages',

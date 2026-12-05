@@ -487,6 +487,16 @@ keep a separate Attendance section, that is Q1.
 - FR-4a: An occurrence written with `status = 'cancelled'` MUST carry a non-empty reason in its `note`;
   the API rejects one without it with `422 reason_required`. A legacy row without a reason is displayed
   as "No reason recorded".
+  The occurrence-cancel route MUST write the occurrence and invoke the notification sweep **in one
+  transaction** (notifications spec FR-96) - if the sweep fails the occurrence is not cancelled. A repeat
+  cancel with the **same trimmed note** returns the cancelled occurrence (`200`) and sweeps nothing again;
+  a different note is `409` and never rewrites the frozen reason. The recurrence-exception route MUST
+  refuse `kind: 'cancelled'` with `409 use_occurrence_cancel` when the event has a notification plan, so
+  there is one cancel door in practice. The confirmation offers **Send a change notice** when a plan is in
+  force; that verb opens the plan's composer with the date, and the register's note is shown there but is
+  not prefilled into member-facing text (UI AC-62). The confirmation MUST also state the **split** the cancellation
+  will produce - the kinds that have **already sent**, any instance **still in flight**, and the kinds that **will
+  stop** - in the present tense, because that is the fact that decides whether the notice is needed.
 - FR-4b: The event detail MUST show, per occurrence, the latest capture's time and whether an
   administrator has explicitly ended the occurrence — "Live · 11 Nov 10:42" while the occurrence's
   window is current, "Not started · 11 Nov 10:42" for an open occurrence on or after today whose window
@@ -1299,40 +1309,40 @@ first-time visitor gifts as `{ count, paidMinor }` and never carries contact dat
 
 ### Endpoints
 
-| Method       | Path                                                                 | Purpose                                                                   | Status          |
-| ------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------- | --------------- |
-| `GET`        | `/v1/events?from&to&ministry&venueType`                              | Event parents + occurrences + attendance/offering summaries               | proposed        |
-| `GET`        | `/v1/events/{eventId}?from&to`                                       | Event detail: parent, recurrence, occurrences and offerings               | proposed        |
-| `POST`       | `/v1/events`                                                         | Create the parent with an optional recurrence and manual occurrences      | proposed        |
-| `PUT`        | `/v1/events/{eventId}`                                               | Update the parent                                                         | proposed        |
-| `POST`       | `/v1/events/{eventId}/archive`                                       | Archive the parent                                                        | proposed        |
-| `POST`       | `/v1/events/{eventId}/occurrences/{date}/cancel`                     | Cancel one occurrence with a reason                                       | proposed        |
-| `POST`       | `/v1/events/{eventId}/recurrence/versions`                           | Add a schedule version                                                    | proposed        |
-| `POST`       | `/v1/events/{eventId}/recurrence/exceptions`                         | Cancel or add a date                                                      | proposed        |
-| `DELETE`     | `/v1/events/{eventId}/recurrence/exceptions/{date}`                  | Remove an exception                                                       | proposed        |
-| `POST`       | `/v1/events/generate?from&to`                                        | Refresh: generate the missing occurrences of each recurrence              | proposed        |
-| `GET`        | `/v1/events/{eventId}/attendance?date=`                              | Attendance rows for one occurrence date                                   | proposed        |
-| `GET`/`POST` | `/v1/offerings`                                                      | List (default active; `active`/`includeArchived`) or create with terms v1 | ticket 20       |
-| `GET`/`PUT`  | `/v1/offerings/{id}`                                                 | Read the offering; update the active flag only                            | ticket 20       |
-| `GET`/`POST` | `/v1/offerings/{id}/terms`                                           | List versions, newest first, or publish one (`baseVersion`)               | ticket 20       |
-| `GET`/`POST` | `/v1/events/{eventId}/offerings`                                     | List active attachments, or attach                                        | ticket 20       |
-| `DELETE`     | `/v1/events/{eventId}/offerings/{offeringId}`                        | Detach (end the attachment)                                               | ticket 20       |
-| `GET`/`POST` | `/v1/events/{eventId}/offerings/{offeringId}/exceptions`             | List rows, or append a skip/opt-in                                        | ticket 20       |
-| `POST`       | `/v1/contributions`                                                  | Member or first-time visitor contribution (idempotent)                    | ticket 21       |
-| `GET`        | `/v1/contributions?memberNo&offeringId&eventId&from&to&limit&cursor` | Contribution history (`no-store`)                                         | ticket 21       |
-| `GET`        | `/v1/contributions/summary?from&to`                                  | Member and first-time visitor totals by currency                          | ticket 21       |
-| `POST`       | `/v1/pledges`                                                        | Create pledge with follow-up officer                                      | ticket 22       |
-| `GET`        | `/v1/pledges?status&memberNo&officerMemberNo&from&to&limit&cursor`   | Pledge list (`no-store`)                                                  | ticket 22       |
-| `POST`       | `/v1/pledges/{id}/honor`                                             | Append honor event                                                        | ticket 22       |
-| `POST`       | `/v1/pledges/{id}/dishonor`                                          | Append dishonor event with reason                                         | ticket 22       |
-| `POST`       | `/v1/pledges/{id}/reassign`                                          | Admin assigns/reassigns follow-up officer + reason                        | ticket 22       |
-| `GET`/`POST` | `/v1/pledges/{id}/reminders`                                         | List or schedule reminder records                                         | ticket 22       |
-| `GET`        | `/v1/offerings/summary?from&to`                                      | Church landing totals (gifts + counted/variance)                          | ticket 23 / MVP |
-| `GET`/`POST` | `/v1/events/{eventId}/offering-counts?sessionDate&offeringId`        | Read or record/correct the counted offering (`no-store`)                  | MVP             |
-| `POST`       | `/ussd/session`                                                      | USSD entry, HMAC, **not bearer**; see the USSD spec                       | ticket 24a      |
-| `POST`       | `/ussd/nalo`                                                         | Nalo USSD entry, `USERID` auth, **not bearer**; see the USSD spec         | ticket 24d      |
-| `POST`       | `/dev/ussd/session`                                                  | Dev-only simulator gateway, not bearer; refuses in production             | ticket 24d      |
-| `POST`       | `/v1/payments/callback`                                              | Gateway callback, signature-verified                                      | ticket 24a      |
+| Method       | Path                                                                 | Purpose                                                                                                                                                                       | Status          |
+| ------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `GET`        | `/v1/events?from&to&ministry&venueType`                              | Event parents + occurrences + attendance/offering summaries                                                                                                                   | proposed        |
+| `GET`        | `/v1/events/{eventId}?from&to`                                       | Event detail: parent, recurrence, occurrences and offerings                                                                                                                   | proposed        |
+| `POST`       | `/v1/events`                                                         | Create the parent with an optional recurrence and manual occurrences                                                                                                          | proposed        |
+| `PUT`        | `/v1/events/{eventId}`                                               | Update the parent                                                                                                                                                             | proposed        |
+| `POST`       | `/v1/events/{eventId}/archive`                                       | Archive the parent                                                                                                                                                            | proposed        |
+| `POST`       | `/v1/events/{eventId}/occurrences/{date}/cancel`                     | Cancel one occurrence with a reason; writes the occurrence and sweeps that date's notifications in one transaction (notifications FR-96); idempotent on the same trimmed note | proposed        |
+| `POST`       | `/v1/events/{eventId}/recurrence/versions`                           | Add a schedule version                                                                                                                                                        | proposed        |
+| `POST`       | `/v1/events/{eventId}/recurrence/exceptions`                         | Add a date; `kind: 'cancelled'` is refused `409 use_occurrence_cancel` when a plan is in force                                                                                | proposed        |
+| `DELETE`     | `/v1/events/{eventId}/recurrence/exceptions/{date}`                  | Remove an exception                                                                                                                                                           | proposed        |
+| `POST`       | `/v1/events/generate?from&to`                                        | Refresh: generate the missing occurrences of each recurrence                                                                                                                  | proposed        |
+| `GET`        | `/v1/events/{eventId}/attendance?date=`                              | Attendance rows for one occurrence date                                                                                                                                       | proposed        |
+| `GET`/`POST` | `/v1/offerings`                                                      | List (default active; `active`/`includeArchived`) or create with terms v1                                                                                                     | ticket 20       |
+| `GET`/`PUT`  | `/v1/offerings/{id}`                                                 | Read the offering; update the active flag only                                                                                                                                | ticket 20       |
+| `GET`/`POST` | `/v1/offerings/{id}/terms`                                           | List versions, newest first, or publish one (`baseVersion`)                                                                                                                   | ticket 20       |
+| `GET`/`POST` | `/v1/events/{eventId}/offerings`                                     | List active attachments, or attach                                                                                                                                            | ticket 20       |
+| `DELETE`     | `/v1/events/{eventId}/offerings/{offeringId}`                        | Detach (end the attachment)                                                                                                                                                   | ticket 20       |
+| `GET`/`POST` | `/v1/events/{eventId}/offerings/{offeringId}/exceptions`             | List rows, or append a skip/opt-in                                                                                                                                            | ticket 20       |
+| `POST`       | `/v1/contributions`                                                  | Member or first-time visitor contribution (idempotent)                                                                                                                        | ticket 21       |
+| `GET`        | `/v1/contributions?memberNo&offeringId&eventId&from&to&limit&cursor` | Contribution history (`no-store`)                                                                                                                                             | ticket 21       |
+| `GET`        | `/v1/contributions/summary?from&to`                                  | Member and first-time visitor totals by currency                                                                                                                              | ticket 21       |
+| `POST`       | `/v1/pledges`                                                        | Create pledge with follow-up officer                                                                                                                                          | ticket 22       |
+| `GET`        | `/v1/pledges?status&memberNo&officerMemberNo&from&to&limit&cursor`   | Pledge list (`no-store`)                                                                                                                                                      | ticket 22       |
+| `POST`       | `/v1/pledges/{id}/honor`                                             | Append honor event                                                                                                                                                            | ticket 22       |
+| `POST`       | `/v1/pledges/{id}/dishonor`                                          | Append dishonor event with reason                                                                                                                                             | ticket 22       |
+| `POST`       | `/v1/pledges/{id}/reassign`                                          | Admin assigns/reassigns follow-up officer + reason                                                                                                                            | ticket 22       |
+| `GET`/`POST` | `/v1/pledges/{id}/reminders`                                         | List or schedule reminder records                                                                                                                                             | ticket 22       |
+| `GET`        | `/v1/offerings/summary?from&to`                                      | Church landing totals (gifts + counted/variance)                                                                                                                              | ticket 23 / MVP |
+| `GET`/`POST` | `/v1/events/{eventId}/offering-counts?sessionDate&offeringId`        | Read or record/correct the counted offering (`no-store`)                                                                                                                      | MVP             |
+| `POST`       | `/ussd/session`                                                      | USSD entry, HMAC, **not bearer**; see the USSD spec                                                                                                                           | ticket 24a      |
+| `POST`       | `/ussd/nalo`                                                         | Nalo USSD entry, `USERID` auth, **not bearer**; see the USSD spec                                                                                                             | ticket 24d      |
+| `POST`       | `/dev/ussd/session`                                                  | Dev-only simulator gateway, not bearer; refuses in production                                                                                                                 | ticket 24d      |
+| `POST`       | `/v1/payments/callback`                                              | Gateway callback, signature-verified                                                                                                                                          | ticket 24a      |
 
 The former `/v1/ussd/session/{id}/select` and `…/commit` routes are retired: the USSD flow is one
 server-owned route at `POST /ussd/session` with a `seq` frame number, specified in

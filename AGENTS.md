@@ -217,7 +217,7 @@ rejected), optional `fallbackReason`, `verdict`, `attestation` and `at`.
 review, the reviewer is not the first choice, a fallback lacks a reason, an entry is orphaned, a
 protected file is missing, or the protected set loses its entry point. **Edit → review → re-record**,
 and the amended document, its record entry and any guard change land in **one commit**; there is no
-trivial-edit bypass, and an unavailable reviewer parks the change.
+trivial-edit bypass, and an unavailable reviewer parks the change. A write to one of these files goes through the `protected-writer` seat, never the parent (see `documents/agents/orchestrator-policy.md`).
 
 The hash is a tripwire, not a signature: it cannot catch a document and its record being edited
 together. The review is the control for that — a human reading the diff sees an unexplained hash

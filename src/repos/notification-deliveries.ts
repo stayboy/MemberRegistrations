@@ -30,6 +30,7 @@ import {
   recipientsAt,
   resolveRecipients,
 } from './notification-recipients.js';
+import { channelSuppressed, suppressionForInstance } from './event-notification-suppressions.js';
 
 /**
  * Fan-out and the send path (N-4, N-5, N-6, N-8; FR-7..FR-11, FR-21).
@@ -69,6 +70,21 @@ interface NoticeRow extends Row {
   whatsapp_parameters: unknown;
   email_subject: string | null;
   email_body_text: string | null;
+  /** The per-channel document; the truth at fan-out (FR-83). */
+  content: unknown;
+}
+
+/** The notice's validated document as stored; every channel may still carry atoms. */
+interface NoticeDocument {
+  sms?: { text?: string };
+  inbox?: { text?: string };
+  email?: { subject?: string; text?: string };
+  whatsapp?: { template?: string; parameters?: unknown };
+}
+
+function noticeDocument(notice: NoticeRow): NoticeDocument {
+  const content = notice.content;
+  return content && typeof content === 'object' ? (content as NoticeDocument) : {};
 }
 
 interface DeliveryRow extends Row {
@@ -139,7 +155,7 @@ async function loadInstance(client: DbClient, instanceId: string): Promise<Insta
 async function loadNotice(client: DbClient, id: string): Promise<NoticeRow | null> {
   const [row] = await client.query<NoticeRow>(
     `select id, title, body_text, whatsapp_template, whatsapp_parameters,
-            email_subject, email_body_text
+            email_subject, email_body_text, content
        from notification_change_notices where id = $1`,
     [id],
   );
@@ -184,9 +200,11 @@ async function bodyContext(
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(client, instance.change_notice_id);
     if (!notice) throw new NotFoundError('The change notice was not found');
+    // The inbox row carries the document's inbox body; the other channels render
+    // their own below, from the same document (FR-83).
     return {
       title: notice.title,
-      body: notice.body_text,
+      body: noticeDocument(notice).inbox?.text ?? notice.body_text,
       flier: flierRef,
       date: instance.occurrence_date,
       startTime: instance.start_time,
@@ -267,10 +285,29 @@ export async function fanOutInstance(
   dependencies: FanOutDependencies = {},
   now: Date = new Date(),
 ): Promise<void> {
+  // A kind or slot suppression created after this job was enqueued stops it here
+  // (FR-90, FR-92): no inbox row, no delivery, and the instance is cancelled with
+  // the control's note and author.
+  const suppression = await suppressionForInstance(db, instanceId);
+  if (suppression) {
+    await db.query(
+      `update notification_slot_instances
+          set status = 'cancelled', finished_at = $2,
+              cancellation_code = coalesce(cancellation_code, $3),
+              cancellation_reason = coalesce(cancellation_reason, $4),
+              cancelled_at = coalesce(cancelled_at, $2),
+              cancelled_by = coalesce(cancelled_by, $5)
+        where id = $1 and status = 'scheduled' and cancellation_code is null`,
+      [instanceId, now, suppression.code, suppression.note, suppression.actor],
+    );
+    return;
+  }
+
   const claimed = await db.query<{ id: string }>(
     `update notification_slot_instances
         set status = 'fanning_out', started_at = coalesce(started_at, $2)
       where id = $1 and status in ('scheduled', 'fanning_out')
+        and cancellation_code is null
       returning id`,
     [instanceId, now],
   );
@@ -375,7 +412,7 @@ export async function fanOutInstance(
   await db.query(
     `update notification_slot_instances
         set status = 'sent', finished_at = $2, recipient_count = $3
-      where id = $1`,
+      where id = $1 and cancellation_code is null`,
     [instance.id, now, members.length],
   );
 
@@ -432,8 +469,10 @@ async function cadenceContext(
   // the whole revision so a publish-anchored `announce` is still filtered by a
   // `minimal` member when the plan has a `starts` or `last`.
   const siblings = await client.query<{ id: string; kind: string }>(
+    // A notice is not part of the cadence shape (FR-10): counting it would let a
+    // sent notice take a date's first or last stand-in away from a slot.
     `select id, kind from notification_slot_instances
-      where plan_id = $1 and status <> 'cancelled'
+      where plan_id = $1 and status <> 'cancelled' and kind <> 'change'
         and ($2::date is null or coalesce(occurrence_date, '0001-01-01'::date) = $2::date)
       order by send_at, id`,
     [instance.plan_id, instance.occurrence_date],
@@ -475,10 +514,41 @@ export async function deliverNotification(
   // it does after a crash between the commit and the ack. `sending` is another worker's claim.
   if (current.status !== 'pending') return;
 
+  // A stamped instance is a cancelled date (FR-96): the sweep may have stamped it
+  // after this delivery was created, so the handler closes the row with the closed
+  // reason instead of leaving it pending.
+  const stamped = await db.query<{ id: string }>(
+    `select d.id
+       from notification_deliveries d
+       join notification_slot_instances i on i.id = d.instance_id
+      where d.id = $1 and d.status = 'pending' and i.cancellation_code is not null`,
+    [deliveryId],
+  );
+  if (stamped.length > 0) {
+    await db.query(
+      `update notification_deliveries
+          set status = 'skipped', skip_reason = 'occurrence_cancelled'
+        where id = $1 and status = 'pending'`,
+      [deliveryId],
+    );
+    return;
+  }
+
+  // A cancelled channel is the second reason in FR-9's order, behind a cancelled
+  // date, and it is read before the claim: the inbox row stands, and only this
+  // channel's delivery is skipped.
+  if (await channelSuppressed(db, current.instance_id, current.channel)) {
+    await db.query(
+      `update notification_deliveries
+          set status = 'skipped', skip_reason = 'event_suppressed'
+        where id = $1 and status = 'pending'`,
+      [deliveryId],
+    );
+    return;
+  }
+
   // The claim re-checks the instance, in the same statement, so a cancelled instance matches
-  // nothing. Answer 5 promises the handler re-checks status, and the closed skip set has no code
-  // for "withdrawn", so writing one here would be a lie: the row stays pending and the officer
-  // sees it, rather than a fabricated reason.
+  // nothing.
   const claimed = await db.query<{ id: string }>(
     `update notification_deliveries d
         set status = 'sending'
@@ -607,25 +677,51 @@ async function payloadFor(
 }> {
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(db, instance.change_notice_id);
+    if (!notice) throw new NotFoundError('The change notice was not found');
+    const document = noticeDocument(notice);
+    // FR-83: the document is rendered per member at fan-out; member values exist
+    // nowhere else. Ordered WhatsApp parameters keep their positions.
+    const values = resolvedValues({
+      firstName: memberRow.first_name,
+      fullName: [memberRow.first_name, memberRow.last_name, memberRow.other_names]
+        .filter(Boolean)
+        .join(' '),
+      eventName: instance.event_name,
+      eventDate: context.date,
+      startTime: context.startTime,
+      endTime: context.endTime,
+      venue: instance.venue_name,
+      periodName: instance.period_name,
+      memberNo: memberRow.member_no,
+      churchName: 'The Church',
+      flierUrl: context.flier?.url ?? null,
+    });
+    const render = (value: unknown): string =>
+      interpolate(typeof value === 'string' ? value : '', values);
+
     if (channel === 'email') {
+      const text = render(document.email?.text ?? notice?.email_body_text ?? body);
       return {
-        subject: notice?.email_subject ?? notice?.title ?? context.title,
-        text: notice?.email_body_text ?? body,
-        html: `<p>${escapeHtml(notice?.email_body_text ?? body)}</p>`,
+        subject: render(document.email?.subject ?? notice?.email_subject ?? context.title),
+        text,
+        html: `<p>${escapeHtml(text)}</p>`,
       };
     }
     if (channel === 'whatsapp') {
+      const parameters = Array.isArray(document.whatsapp?.parameters)
+        ? document.whatsapp.parameters
+        : Array.isArray(notice?.whatsapp_parameters)
+          ? (notice?.whatsapp_parameters as unknown[])
+          : [];
       return {
         template: {
-          name: notice?.whatsapp_template ?? '',
-          parameters: Array.isArray(notice?.whatsapp_parameters)
-            ? (notice?.whatsapp_parameters as string[])
-            : [],
+          name: document.whatsapp?.template ?? notice?.whatsapp_template ?? '',
+          parameters: parameters.map(render),
         },
         mediaUrl: context.flier?.url ?? undefined,
       };
     }
-    return { text: body };
+    return { text: render(document.sms?.text ?? body) };
   }
 
   const [template] = await db.query<{

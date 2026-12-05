@@ -12,6 +12,7 @@ import { ageInYears } from '../domain/age.js';
 import { assertDate } from '../domain/contacts.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import { resolveCalendarOccurrences, resolveSeriesOccurrences } from './occurrences.js';
+import { sweepOccurrenceCancelled } from './notification-instances.js';
 import {
   generateMonthlyPeriod,
   generateMonthlyPeriodInWindow,
@@ -2453,14 +2454,16 @@ export class EventRepository {
 
   /**
    * `POST /v1/events/{eventId}/occurrences/{date}/cancel`: the reason becomes
-   * the occurrence's note. A cancelled occurrence is read-only, and a draft
-   * parent has no published occurrence to cancel.
+   * the occurrence's note, and the occurrence write and the notification sweep
+   * commit together (FR-4a, notifications FR-96). A repeat with the same trimmed
+   * note is a `200` that sweeps nothing; a different note is a `409` that never
+   * rewrites the frozen reason.
    */
   async cancelOccurrence(
     id: string,
     date: string,
     note: string,
-    _actor: string,
+    actor: string,
   ): Promise<EventOccurrenceItem> {
     const sessionDate = assertDate(date, 'date');
     const reason = note.trim();
@@ -2484,15 +2487,19 @@ export class EventRepository {
         );
       }
 
-      const [occurrence] = await tx.query<{ id: string; status: string }>(
-        'select id, status from event_occurrences where event_id = $1 and date = $2',
+      const [occurrence] = await tx.query<{ id: string; status: string; note: string | null }>(
+        'select id, status, note from event_occurrences where event_id = $1 and date = $2',
         [id, sessionDate],
       );
       if (!occurrence) {
         throw new NotFoundError(`Event ${id} has no occurrence on ${sessionDate}`);
       }
       if (occurrence.status === 'cancelled') {
-        throw new ConflictError(`The occurrence on ${sessionDate} is cancelled and read-only`);
+        if ((occurrence.note ?? '').trim() === reason) return;
+        throw new ConflictError(
+          `The occurrence on ${sessionDate} is already cancelled with a different reason`,
+          'cancellation_conflict',
+        );
       }
 
       await tx.query(
@@ -2501,6 +2508,12 @@ export class EventRepository {
           where id = $1 and event_id = $2`,
         [occurrence.id, id, reason],
       );
+      await sweepOccurrenceCancelled(tx, {
+        eventId: id,
+        date: sessionDate,
+        note: reason,
+        actor,
+      });
     });
 
     const parent = await this.getParent(id, sessionDate, sessionDate);
@@ -2551,8 +2564,20 @@ export class EventRepository {
     await assertRecurrenceWritable(this.db, id);
 
     const note = input.note?.trim() || null;
-    if (input.kind === 'cancelled' && note === null) {
-      throw new ValidationError('note: a cancelled exception needs a reason', 'reason_required');
+    if (input.kind === 'cancelled') {
+      const [plan] = await this.db.query<{ id: string }>(
+        'select id from notification_plans where event_id = $1',
+        [id],
+      );
+      if (plan) {
+        throw new ConflictError(
+          'Use the occurrence cancel so the date\u2019s notifications stop with it',
+          'use_occurrence_cancel',
+        );
+      }
+      if (note === null) {
+        throw new ValidationError('note: a cancelled exception needs a reason', 'reason_required');
+      }
     }
     await this.db.query(
       `insert into event_recurrence_exceptions (event_id, date, kind, note, created_by)

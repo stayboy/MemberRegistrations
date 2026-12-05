@@ -350,16 +350,26 @@ describe('the change notice (FR-19, AC-13)', () => {
       (instance) => instance.kind !== 'change',
     ).length;
 
+    const composed = await request(app)
+      .put(`/v1/events/${eventId}/notification-plan/change-notice-draft`)
+      .set(writeHeaders)
+      .send({
+        occurrenceDate: '2026-12-06',
+        title: 'Tonight is cancelled',
+        content: { body: 'The venue changed; see the notice.' },
+      });
+    expect(composed.status).toBe(200);
+
     const response = await request(app)
       .post(`/v1/events/${eventId}/notification-plan/change`)
       .set(writeHeaders)
       .send({
+        draftId: composed.body.draftId,
+        composeEtag: composed.body.composeEtag,
+        occurrenceDate: '2026-12-06',
         title: 'Tonight is cancelled',
-        bodyText: 'The venue changed; see the notice.',
-        whatsappTemplate: 'event_change',
-        whatsappParameters: ['The Convention'],
-        emailSubject: 'Venue changed',
-        emailBodyText: 'The venue changed; see the notice.',
+        document: composed.body.document,
+        timing: 'now',
       });
 
     expect(response.status).toBe(201);
