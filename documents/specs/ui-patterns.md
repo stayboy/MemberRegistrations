@@ -108,3 +108,79 @@ site has arrived. Its `dom` test **will assert** the accessibility contract abov
 | periods list | `member-registrations-event-periods.md`, "Managing the period catalogue" | none yet — the admin surface is unapproved                                                    |
 
 **Known gap.** P-1 is `current`, so the two hand-rolled row menus are now **live defects**: the roster’s `RowActionMenu` and `MembersPage.tsx`’s inline menu. `RowActionsMenu` is required, and the next UI round that touches either surface must extract it and rewire both, recording that in its plan; until then the defect is named here rather than silently tolerated.
+
+---
+
+## P-2 — Landing filter bar
+
+**Status:** **current** — owner-approved 2026-12-07 after the `0813` review returned ACCEPT, `Seat: consistent`, no P1/P2
+(Grill 5 criterion 24, round `notifications-mocks-final`). **Provenance:** owner
+rulings 2026-12-07 — Grill 4 Q1–Q7 (“all yes”), after batch 1 had drawn the chip row inside the panel and no search box
+in the Notifications set carried an icon, and Grill 5 rounds 2–3 (“all yes”) — plus FR-9a as the parent rule and the
+reference family the grill verified.
+
+**Rule.** On a landing page with a grid, **FR-9a’s visible filter row becomes one bar** — a landing that carries a
+filter bar draws it this way — and the bar holds the **search first, then the filters that landing’s own spec names**.
+The rule is conditional, not universal: a surface with no landing grid keeps whatever FR-9a already allows, and this
+entry does not condemn an existing toolbar. FR-9a itself is untouched; this is its specialisation.
+
+**Placement.** The bar sits **between the page head and the panel it filters — below any summary tiles, immediately
+above the panel, never between the title and the tiles**. On `27` it sits below the four digest tiles and above the
+channel and delivery panels. The panel head keeps only its title and meta: a filter never sits inside the panel’s
+border. The tile clause is P-2’s one genuinely new rule.
+
+**Contents and order.** Search first, and the search textbox carries a **magnifier icon inside the field** — an
+inline SVG, with the input’s left padding clearing it. Then the landing’s own filters: its chip row and, only where
+that landing’s spec names them, a select and a date range. Nothing else — no dropdown or switch a landing’s spec does
+not name. A control whose value displays itself carries no visible label (“Any status”, the range’s two dates); the
+build carries the `aria-label`s the drawing cannot show. Controls the page head keeps stay in the head: range preset
+chips, a _Message search_ verb, a _Send failure report_ verb. A bar search input and a head search verb are different
+shapes with different corpora — the input filters the grid, the verb opens a search across the inbox — and a page may
+carry both without either reading as a duplicate.
+
+**Variants.**
+
+- **`chips-only`** — the landing’s filters are its search and a chip row: `38`, `43`, `50`, `61`. The chips keep their
+  counts and the tones the set draws; the search keeps the landing’s own placeholder.
+- **`chips + select + range`** — the landing’s spec also names a status select and a date range: `27`, whose order is
+  search → channel chips → status select → date range. The select’s list may be drawn open to prove a derived option;
+  that is a drawing choice, not bar grammar.
+- **`pending`** — the events list (`01-events-list`) will draw `chips-only` with FR-42a’s filters. It has no variant of
+  its own yet; the instance table records it as pending rather than claiming it.
+
+**Fluent composition.** Search: Fluent `SearchBox` (the library’s `Input` with the glyph in `contentBefore`), never a
+hand-built input with a manually padded SVG — the drawing’s inline SVG is the mock’s depiction of that control. Status
+select: Fluent `Dropdown` with its `aria-label`; a landing that wants the native picker uses Fluent `Select`. Date
+range: the two Fluent `Input`s of type `date` that `DateWindowControl` composes, passed without the control’s visible
+`From`/`To` labels in this bar, the inputs and their group carrying accessible names instead. Chips: Fluent
+`ToggleButton`s (or Fluent `Button`s carrying `aria-pressed`) inside a named group, so a chip announces its pressed
+state; a chip is never a hand-rolled `span` with a click handler. Each primitive is composed through its own props and
+tokens — none is wrapped to be restyled (`component-first.md`).
+
+**Anti-patterns.**
+
+- filters drawn inside the panel border (the pre-Grill-4 Notifications landings);
+- a plain search box beside an icon-bearing one in the same set;
+- a global `.input` icon rule — it would redraw 109 files across six sets; the magnifier is CSS scoped to the set;
+- a dropdown or switch the landing’s spec does not name (Grill 4 Q2’s “nothing else”);
+- a visible `Status`, `From` or `To` label on a control that already displays its value;
+- the bar placed between the title and the summary tiles;
+- two search fields on one page that read as duplicates (the head verb and the bar input are distinct shapes).
+
+**Instances.**
+
+| surface                           | FR / AC               | claim                                                                                                                                                                    |
+| --------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| notification templates (`38`, v8) | FR-49, FR-77          | drawn; no atom names the bar yet — `NTF-TPL-*` cover the rows and counts                                                                                                 |
+| mutes & blocks (`43`, v5)         | FR-44, AC-54          | drawn; no atom yet                                                                                                                                                       |
+| change reasons (`50`, v6)         | AC-105 (FR-83, FR-31) | drawn; no atom yet (the state’s note records the v5 chip row holding the search)                                                                                         |
+| notification plans (`61`, v2)     | FR-97                 | drawn; the state carries no atoms yet                                                                                                                                    |
+| deliveries (`27`)                 | FR-32, FR-49, AC-50   | **pending capture** — regenerated with the magnifier in batch 2; its bar is drawn at its next re-cut, and `NTF-DEL-FILTERS` still describes the four controls without it |
+| events list (`01-events-list`)    | FR-42, FR-42a, AC-55  | **pending** — the events round re-cuts it per this pattern (backlog: “The signed `01-events-list` image is lost and the live pin is stale”)                              |
+
+**Known gap.** No claim atom names a bar on any landing yet, so the bar is enforced by review alone; `27`’s
+`NTF-DEL-FILTERS` reword (“the page’s filter bar filters the grid”) rides the owed catalogue pass, and the other four
+drawn landings gain an atom when that pass runs. The reference family — four landings in two sets, named by the round
+that verified them (`mockups/v2-shell/01-shell-expanded-light`, `mockups/v2-shell/08-shepherding-roster`,
+`mockups/v2-shell/22-members-list-photos`, `mockups/v2-events/24-periods-list`) — is a local, git-ignored drawing:
+**the instance table above, not the images, is the checkable record**.

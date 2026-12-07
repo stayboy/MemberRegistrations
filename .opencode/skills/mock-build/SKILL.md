@@ -46,6 +46,11 @@ step's content to the right (owner, 2026-12-04). A new rail - its own bubble sha
 button order - is drift even when it looks tidy on its own, because the officer then meets two
 steppers in one product.
 
+The same split bounds a landing's **filter bar**: the arrangement — search first with the magnifier
+inside the field, then the landing's own filters, in one bar between the page head and the panel —
+is `ui-patterns.md` **P-2**, and this skill owns the bar's drawn values (chip size and fill, icon
+weight), not its grammar.
+
 ## Procedure
 
 1. **Find the one live file for the state.** `mockups/<set>/<NN>-<state>.png` with its `.html` and the set's
@@ -99,23 +104,23 @@ steppers in one product.
 
 ## Drift checklist
 
-| Check                  | Reference value (`v2-shell` roster, 1440 x 900)                                        |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| Top bar height         | 56 px                                                                                  |
-| Sidebar width          | 260 px                                                                                 |
-| Sidebar nav icons      | one per item, 16 viewBox at 1.2 stroke - a bare label is drift                         |
-| Page frame             | 1440 x 900, `main` padding 20/26                                                       |
-| KPI tile               | 98-100 px, label 12.5 muted, value 28 px, caption 11 muted                             |
-| Attention value colour | `#c43501`, not `--bad` and not ink                                                     |
-| Table header           | sentence case 12 px, ink-2 - not `mock.css`'s uppercase 11 px                          |
-| Table row              | 45 px, member number and flag on one line                                              |
-| Filter chips           | 26 px; selected `#ebebeb` fill, unselected white + 1 px border                         |
-| Icon buttons           | bare glyph, muted, no border                                                           |
-| Shell switch           | 40 x 20 (not `mock.css`'s 32 x 16)                                                     |
-| Shell format field     | 128 px                                                                                 |
-| Dropdown chevrons      | drawn glyphs, not a text character                                                     |
-| Utility order          | `Refresh` immediately **before** the verb or menu - the action holds the trailing edge |
-| Lane tables            | each lane shows its buckets, not only its total                                        |
+| Check                                                                      | Reference value (`v2-shell` roster, 1440 x 900)                                        |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Top bar height                                                             | 56 px                                                                                  |
+| Sidebar width                                                              | 260 px                                                                                 |
+| Sidebar nav icons                                                          | one per item, 16 viewBox at 1.2 stroke - a bare label is drift                         |
+| Page frame                                                                 | 1440 x 900, `main` padding 20/26                                                       |
+| KPI tile                                                                   | 98-100 px, label 12.5 muted, value 28 px, caption 11 muted                             |
+| Attention value colour                                                     | `#c43501`, not `--bad` and not ink                                                     |
+| Table header                                                               | sentence case 12 px, ink-2 - not `mock.css`'s uppercase 11 px                          |
+| Table row                                                                  | 45 px, member number and flag on one line                                              |
+| Filter chips (drawn values; the bar's arrangement is `ui-patterns.md` P-2) | 26 px; selected `#ebebeb` fill, unselected white + 1 px border                         |
+| Icon buttons                                                               | bare glyph, muted, no border                                                           |
+| Shell switch                                                               | 40 x 20 (not `mock.css`'s 32 x 16)                                                     |
+| Shell format field                                                         | 128 px                                                                                 |
+| Dropdown chevrons                                                          | drawn glyphs, not a text character                                                     |
+| Utility order                                                              | `Refresh` immediately **before** the verb or menu - the action holds the trailing edge |
+| Lane tables                                                                | each lane shows its buckets, not only its total                                        |
 
 ## Pitfalls this skill exists to prevent
 
