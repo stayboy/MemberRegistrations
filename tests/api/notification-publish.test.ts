@@ -12,6 +12,25 @@ let harness: TestApp;
 let app: TestApp['app'];
 let eventId: string;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A UTC calendar date `offsetDays` from `anchor` (AGENTS §4: backend dates are UTC). */
+function calendarDate(anchor: string, offsetDays: number): string {
+  const base = Date.parse(`${anchor}T00:00:00.000Z`);
+  return new Date(base + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Dates drift relative to "now", so the fixture takes its calendar from today
+ * rather than a fixed window: a seeded slot at or before the publish instant is
+ * dropped by the horizon, which is what made a hardcoded date a time bomb.
+ */
+const today = new Date().toISOString().slice(0, 10);
+const anchorDate = calendarDate(today, 14);
+const secondSessionDate = calendarDate(anchorDate, 2);
+const farSessionDate = calendarDate(anchorDate, 180);
+const pastDate = calendarDate(today, -30);
+
 function templates(
   channels: Array<'email' | 'whatsapp' | 'sms' | 'ussd'> = ['email', 'whatsapp', 'sms', 'ussd'],
 ) {
@@ -88,12 +107,12 @@ beforeAll(async () => {
   app = harness.app;
   const seeded = await seedEvent(harness.db, {
     name: 'The Convention',
-    startDate: '2026-12-06',
-    endDate: '2026-12-08',
+    startDate: anchorDate,
+    endDate: secondSessionDate,
     startTime: '09:00',
     endTime: '12:00',
     venueName: 'The Auditorium',
-    sessions: [{ date: '2026-12-06' }, { date: '2026-12-08' }],
+    sessions: [{ date: anchorDate }, { date: secondSessionDate }],
   });
   eventId = seeded.eventId;
   await createMember('M-PUB-1', 'Ada');
@@ -151,10 +170,10 @@ describe('POST /v1/events/{eventId}/notification-plan/publish', () => {
   it('refuses a past slot with 422 slot_in_past and leaves the plan draft', async () => {
     const past = await seedEvent(harness.db, {
       name: 'Past Service',
-      startDate: '2026-11-01',
-      endDate: '2026-11-01',
+      startDate: pastDate,
+      endDate: pastDate,
       startTime: '09:00',
-      sessions: [{ date: '2026-11-01' }],
+      sessions: [{ date: pastDate }],
     });
     await savePlan(
       past.eventId,
@@ -178,10 +197,10 @@ describe('POST /v1/events/{eventId}/notification-plan/publish', () => {
   it('refuses two slots resolving to one instant with 422 duplicate_slot_time', async () => {
     const duplicate = await seedEvent(harness.db, {
       name: 'Duplicate Service',
-      startDate: '2026-12-13',
-      endDate: '2026-12-13',
+      startDate: anchorDate,
+      endDate: anchorDate,
       startTime: '09:00',
-      sessions: [{ date: '2026-12-13' }],
+      sessions: [{ date: anchorDate }],
     });
     await savePlan(
       duplicate.eventId,
@@ -206,10 +225,10 @@ describe('POST /v1/events/{eventId}/notification-plan/publish', () => {
   it('requires the ussd template even when no other channel has recipients (FR-12)', async () => {
     const missing = await seedEvent(harness.db, {
       name: 'Missing Template',
-      startDate: '2026-12-13',
-      endDate: '2026-12-13',
+      startDate: anchorDate,
+      endDate: anchorDate,
       startTime: '09:00',
-      sessions: [{ date: '2026-12-13' }],
+      sessions: [{ date: anchorDate }],
     });
     await savePlan(
       missing.eventId,
@@ -223,10 +242,10 @@ describe('POST /v1/events/{eventId}/notification-plan/publish', () => {
   it('caps materialisation to the 90-day horizon (FR-5)', async () => {
     const far = await seedEvent(harness.db, {
       name: 'Horizon Service',
-      startDate: '2026-12-13',
-      endDate: '2027-06-13',
+      startDate: anchorDate,
+      endDate: farSessionDate,
       startTime: '09:00',
-      sessions: [{ date: '2026-12-13' }, { date: '2027-06-13' }],
+      sessions: [{ date: anchorDate }, { date: farSessionDate }],
     });
     await savePlan(
       far.eventId,
@@ -240,16 +259,16 @@ describe('POST /v1/events/{eventId}/notification-plan/publish', () => {
     const starts = (response.body.instances as Array<{ kind: string; occurrenceDate: string }>)
       .filter((instance) => instance.kind === 'starts')
       .map((instance) => instance.occurrenceDate);
-    expect(starts).toEqual(['2026-12-13']);
+    expect(starts).toEqual([anchorDate]);
   });
 
   it('refuses a draft or archived event with 409 event_not_active', async () => {
     const draft = await seedEvent(harness.db, {
       name: 'Draft Event',
-      startDate: '2026-12-13',
-      endDate: '2026-12-13',
+      startDate: anchorDate,
+      endDate: anchorDate,
       status: 'draft',
-      sessions: [{ date: '2026-12-13' }],
+      sessions: [{ date: anchorDate }],
     });
     await savePlan(
       draft.eventId,
@@ -267,10 +286,10 @@ describe('the deployed cadence floor (FR-42, AC-36)', () => {
     try {
       const seeded = await seedEvent(coarse.db, {
         name: 'Coarse Trigger',
-        startDate: '2026-12-13',
-        endDate: '2026-12-13',
+        startDate: anchorDate,
+        endDate: anchorDate,
         startTime: '09:00',
-        sessions: [{ date: '2026-12-13' }],
+        sessions: [{ date: anchorDate }],
       });
       const saved = await request(coarse.app)
         .put(`/v1/events/${seeded.eventId}/notification-plan`)
@@ -296,10 +315,10 @@ describe('the deployed cadence floor (FR-42, AC-36)', () => {
     try {
       const seeded = await seedEvent(fine.db, {
         name: 'Fine Trigger',
-        startDate: '2026-12-13',
-        endDate: '2026-12-13',
+        startDate: anchorDate,
+        endDate: anchorDate,
         startTime: '09:00',
-        sessions: [{ date: '2026-12-13' }],
+        sessions: [{ date: anchorDate }],
       });
       await request(fine.app)
         .put(`/v1/events/${seeded.eventId}/notification-plan`)
@@ -354,7 +373,7 @@ describe('the change notice (FR-19, AC-13)', () => {
       .put(`/v1/events/${eventId}/notification-plan/change-notice-draft`)
       .set(writeHeaders)
       .send({
-        occurrenceDate: '2026-12-06',
+        occurrenceDate: anchorDate,
         title: 'Tonight is cancelled',
         content: { body: 'The venue changed; see the notice.' },
       });
@@ -366,7 +385,7 @@ describe('the change notice (FR-19, AC-13)', () => {
       .send({
         draftId: composed.body.draftId,
         composeEtag: composed.body.composeEtag,
-        occurrenceDate: '2026-12-06',
+        occurrenceDate: anchorDate,
         title: 'Tonight is cancelled',
         document: composed.body.document,
         timing: 'now',

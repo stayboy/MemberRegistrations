@@ -18,19 +18,36 @@ let fannedOutInstance: string;
 
 const NOTE = 'Public holiday - the hall is closed';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A UTC calendar date `offsetDays` from `anchor` (AGENTS §4: backend dates are UTC). */
+function calendarDate(anchor: string, offsetDays: number): string {
+  const base = Date.parse(`${anchor}T00:00:00.000Z`);
+  return new Date(base + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Dates drift relative to "now", so the fixture takes its calendar from today:
+ * the publish route refuses a slot before the current instant, which is what
+ * made a hardcoded date a time bomb.
+ */
+const firstDate = calendarDate(new Date().toISOString().slice(0, 10), 14);
+const secondDate = calendarDate(firstDate, 1);
+const thirdDate = calendarDate(firstDate, 2);
+
 beforeAll(async () => {
   harness = await createTestApp();
   app = harness.app;
 
   const seeded = await seedEvent(harness.db, {
     name: 'Sweep Convention',
-    startDate: '2026-12-06',
-    endDate: '2026-12-07',
+    startDate: firstDate,
+    endDate: secondDate,
     startTime: '09:00',
     endTime: '12:00',
     venueName: 'The Hall',
     series: true,
-    sessions: [{ date: '2026-12-06' }, { date: '2026-12-07' }],
+    sessions: [{ date: firstDate }, { date: secondDate }],
   });
   eventId = seeded.eventId;
 
@@ -74,7 +91,7 @@ beforeAll(async () => {
     occurrenceDate: string;
   }>;
   fannedOutInstance = instances.find(
-    (instance) => instance.kind === 'starts' && instance.occurrenceDate === '2026-12-06',
+    (instance) => instance.kind === 'starts' && instance.occurrenceDate === firstDate,
   )!.id;
   // A fan-out that finished before the cancellation leaves pending deliveries.
   await fanOutInstance(harness.db, fannedOutInstance);
@@ -87,11 +104,11 @@ afterAll(async () => {
 describe('cancelling an occurrence sweeps its date (FR-96)', () => {
   it('cancels every scheduled instance for the date and leaves the next date alone', async () => {
     const cancelled = await request(app)
-      .post(`/v1/events/${eventId}/occurrences/2026-12-06/cancel`)
+      .post(`/v1/events/${eventId}/occurrences/${firstDate}/cancel`)
       .set(writeHeaders)
       .send({ note: NOTE });
     expect(cancelled.status).toBe(200);
-    expect(cancelled.body).toMatchObject({ date: '2026-12-06', status: 'cancelled', note: NOTE });
+    expect(cancelled.body).toMatchObject({ date: firstDate, status: 'cancelled', note: NOTE });
 
     const read = await request(app)
       .get(`/v1/events/${eventId}/notification-plan/instances`)
@@ -110,7 +127,7 @@ describe('cancelling an occurrence sweeps its date (FR-96)', () => {
     }>;
 
     const lastOfTheSixth = instances.find(
-      (instance) => instance.kind === 'last' && instance.occurrenceDate === '2026-12-06',
+      (instance) => instance.kind === 'last' && instance.occurrenceDate === firstDate,
     )!;
     expect(lastOfTheSixth).toMatchObject({
       status: 'cancelled',
@@ -120,7 +137,7 @@ describe('cancelling an occurrence sweeps its date (FR-96)', () => {
       noticeId: null,
     });
 
-    for (const instance of instances.filter((row) => row.occurrenceDate === '2026-12-07')) {
+    for (const instance of instances.filter((row) => row.occurrenceDate === secondDate)) {
       expect(instance.status).toBe('scheduled');
       expect(instance.cancellationCode).toBeNull();
     }
@@ -138,22 +155,22 @@ describe('cancelling an occurrence sweeps its date (FR-96)', () => {
 
   it('returns 200 for the same trimmed note and 409 for a different one', async () => {
     const same = await request(app)
-      .post(`/v1/events/${eventId}/occurrences/2026-12-06/cancel`)
+      .post(`/v1/events/${eventId}/occurrences/${firstDate}/cancel`)
       .set(writeHeaders)
       .send({ note: `  ${NOTE}  ` });
     expect(same.status).toBe(200);
     expect(same.body.note).toBe(NOTE);
 
     const different = await request(app)
-      .post(`/v1/events/${eventId}/occurrences/2026-12-06/cancel`)
+      .post(`/v1/events/${eventId}/occurrences/${firstDate}/cancel`)
       .set(writeHeaders)
       .send({ note: 'A different reason' });
     expect(different.status).toBe(409);
     expect(different.body.code).toBe('cancellation_conflict');
 
     const [row] = await harness.db.query<{ note: string }>(
-      `select note from event_occurrences where event_id = $1 and date = '2026-12-06'`,
-      [eventId],
+      `select note from event_occurrences where event_id = $1 and date = $2`,
+      [eventId, firstDate],
     );
     expect(row?.note).toBe(NOTE);
   });
@@ -162,7 +179,7 @@ describe('cancelling an occurrence sweeps its date (FR-96)', () => {
     const response = await request(app)
       .post(`/v1/events/${eventId}/recurrence/exceptions`)
       .set(writeHeaders)
-      .send({ date: '2026-12-08', kind: 'cancelled', note: 'One cancel door' });
+      .send({ date: thirdDate, kind: 'cancelled', note: 'One cancel door' });
     expect(response.status, JSON.stringify(response.body)).toBe(409);
     expect(response.body.code).toBe('use_occurrence_cancel');
   });

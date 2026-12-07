@@ -457,12 +457,17 @@
     "28-notification-plan-page": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-page.png",
-        "sha256": "65d8613f57bdebd0d18dbc85e93cbe015a0f8f787bfe886013c48b8e86c6c80e",
+        "sha256": "7620e6b6419ccee77101c508d79b366c16676c49490e6bf42d97c9d597a19a9c",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03 (enhancement): the head carries only the breadcrumb, title, badge, one meta line and the ownership line; the rail reads Event, Plan, cancelled date, History, with the plan line and the newer-revision line in the Plan panel; send controls are three channel cards with Sending/Suppressed switches plus the Inbox card, and a Kind and slot controls line with Add control; instances and deliveries and change notices are three tabs; the instance row menu carries Send a change notice and Suppress reminders as a shortcut to the plan-wide kind control; the announce menu evidences Retry the 4 failed."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "7620e6b6419ccee77101c508d79b366c16676c49490e6bf42d97c9d597a19a9c"
+      },
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the silent-date line is a drawn disclosure, open to its list, and each date in it carries Send a change notice (AC-104); the rest of the plan page is unchanged."
     },
     "29-notification-preview": {
       "mock": {
@@ -477,17 +482,17 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "7e112d89f6e30ade7b01f0b77621a8d5a6b2bf463b2f586940eaf7ecf7e54d91",
+        "sha256": "38678ddf64561b31ba76ab3039b18c6d0e6e4e61d904b01c1ecab25485b858f6",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
       "coverage": "signed",
-      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1, Why - the reason template and the one sentence, with the register note shown and not sent. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The prior signature was voided through target by the re-cut; the owner re-signed on 2026-12-04. The date summary sits in a full-width band above the rail, so it holds on every step.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-04",
-        "sha256": "7e112d89f6e30ade7b01f0b77621a8d5a6b2bf463b2f586940eaf7ecf7e54d91"
-      }
+        "at": "2026-12-05",
+        "sha256": "38678ddf64561b31ba76ab3039b18c6d0e6e4e61d904b01c1ecab25485b858f6"
+      },
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Why step reads what changed, the foot's close verb is Close, and no cancel door is drawn on the post-cancel state; the embedded plan table is rebuilt from 28 - Status column, the 13 Dec pair cancelled with occurrence_cancelled and its reason, 5 Dec next send."
     },
     "33-notifications-unmute": {
       "mock": {
@@ -652,122 +657,182 @@
     "32-notification-change-notice-scratch": {
       "mock": {
         "path": "mockups/notifications/32-notification-change-notice-scratch.png",
-        "sha256": "976400b6f22e47fa82cfcf7e1887dca487337e1eb0eedc183ebe66bcf4c7fd66",
+        "sha256": "5fe26c3d9c03a25f59dbf59dbc85c4e912fc73849dfffe80bdfc59e2a7587d53",
         "source": "mockups/notifications/32-notification-change-notice-scratch.html"
       },
       "baseline": null,
       "coverage": "signed",
-      "note": "Re-cut 2026-12-04 into the three-step stepper: step 1 from scratch - the one body and the email subject, with the same context line and rail. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The prior signature was voided through target by the re-cut; the owner re-signed on 2026-12-04. The date summary sits in a full-width band above the rail, so it holds on every step.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-04",
-        "sha256": "976400b6f22e47fa82cfcf7e1887dca487337e1eb0eedc183ebe66bcf4c7fd66"
-      }
+        "at": "2026-12-05",
+        "sha256": "5fe26c3d9c03a25f59dbf59dbc85c4e912fc73849dfffe80bdfc59e2a7587d53"
+      },
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the scratch composer carries 13 Dec in its subject and body, the rebuilt plan base, Close and what changed."
     },
     "50-change-reasons": {
       "mock": {
         "path": "mockups/notifications/50-change-reasons.png",
-        "sha256": "6a4c824a6dfcb3cc38a4258b786fc91cb9d8a6c48a850fb059ef8a2e8972a9c6",
+        "sha256": "797ec70fc619b3be6bfbb86a51152a44fb6b15449d2886982c6b06a9112ff550",
         "source": "mockups/notifications/50-change-reasons.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "new: the Change reasons management page"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "797ec70fc619b3be6bfbb86a51152a44fb6b15449d2886982c6b06a9112ff550"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): the list joins the grid pattern - a chip filter row (All 6 / Live 5 / Retired 1) holding the search, one State column as a grid-status chip, the label-side badge gone, and a trailing 26px row menu per row carrying Edit and (while live) Retire; no About filter, no bulk selection, Used in a plain count."
     },
     "51-change-reason-editor": {
       "mock": {
         "path": "mockups/notifications/51-change-reason-editor.png",
-        "sha256": "cafe6157720800ba51880bea019d97b6f119f9b83095d6caf9fe233fcecb6a8a",
+        "sha256": "4355052161a240f27c5fda6e28fda305816a07750c0d8d99281a342a653afcb1",
         "source": "mockups/notifications/51-change-reason-editor.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Step 1 Reason: label, one body with the required reason placeholder, placeholder insert and both caps."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "4355052161a240f27c5fda6e28fda305816a07750c0d8d99281a342a653afcb1"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): the reason editor is now a 720px dialog over the dimmed 50 list on the composer's shell - head, vertical rail, pane, Close far left, Previous/Next bottom-right, no context band; step Reason current, with Label, About, Body, the caps note and the SMS/Inbox inheritance line."
     },
     "52-change-reason-email": {
       "mock": {
         "path": "mockups/notifications/52-change-reason-email.png",
-        "sha256": "4d62fa32edb6914abba858fe5b61d051cbf6817cb5ae4a12e3ba677e207a4681",
+        "sha256": "b663b0dc6915db09f5a4e19d0fe525f014279ddf821ba809b1cb5770e4590466",
         "source": "mockups/notifications/52-change-reason-email.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Step 2 Email: the subject and the optional email-only body with its reset."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "b663b0dc6915db09f5a4e19d0fe525f014279ddf821ba809b1cb5770e4590466"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): same dialog shell, rail current on Email (Reason ticked), subject and the optional email-only body."
     },
     "53-change-reason-whatsapp": {
       "mock": {
         "path": "mockups/notifications/53-change-reason-whatsapp.png",
-        "sha256": "70a3f54460709d59cd1799adb6c85c6d1a721d19f7f9c7e647b6039f92a089f1",
+        "sha256": "208763c549c4730ad8dfcb542cb14c653eb273a9437065277cfba472fa7e03b6",
         "source": "mockups/notifications/53-change-reason-whatsapp.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Step 3 WhatsApp: the approved template and its ordered parameter values."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "208763c549c4730ad8dfcb542cb14c653eb273a9437065277cfba472fa7e03b6"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): same dialog shell, rail current on WhatsApp (Reason and Email ticked), approved template and ordered parameters."
     },
     "54-change-reason-review": {
       "mock": {
         "path": "mockups/notifications/54-change-reason-review.png",
-        "sha256": "e7589229a3d3a8120e5eb8d23f3417f18ec98ec3ec48c3b91e96792b0a529d86",
+        "sha256": "97a03198274018f49bdae0e17a4b16b690744d4292cf408ca6f438c4c6fd107f",
         "source": "mockups/notifications/54-change-reason-review.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Step 4 Review: the label, body, subject and WhatsApp binding before Save."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "97a03198274018f49bdae0e17a4b16b690744d4292cf408ca6f438c4c6fd107f"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): the dialog's last step - rail current on Review, first three ticked, read-only label/About/body/subject/WhatsApp, Saving does not send, the retired note, and the primary verb Save reason."
     },
     "55-plan-cancel": {
       "mock": {
         "path": "mockups/notifications/55-plan-cancel.png",
-        "sha256": "e7e76a2e51c32fc9d33a0c814a17641bc62ed91e7407ca793b80f55f0b91190b",
+        "sha256": "defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724",
         "source": "mockups/notifications/55-plan-cancel.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "New 2026-12-03: the plan-cancel confirmation - the required reason stored on the revision cancel stamp and shown in History, the 4 future instances and 604 deliveries stopped, and no queued change notice waiting."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724"
+      },
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the confirmation states Members will not be told, names the future instances and their channels, and keeps the zero queued-notice branch."
     },
     "56-notification-change-notice-content": {
       "mock": {
         "path": "mockups/notifications/56-notification-change-notice-content.png",
-        "sha256": "13a1ce35b2256e8ce899efde6ff5a2a8187131a090c39e8e1e90b945819ba229",
+        "sha256": "f5eb8e5a54d2de5492ee6bd7353fafde3259c59709a0252c16a9aa06f841a51f",
         "source": "mockups/notifications/56-notification-change-notice-content.html"
       },
       "baseline": null,
       "coverage": "signed",
-      "note": "New 2026-12-04: step 2, Content - What each channel sends in the switchable pane, the per-pane takeover, and the SMS pane showing the live suppression (off chip, \"0 will send\", its reason) instead of a body. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-04",
-        "sha256": "13a1ce35b2256e8ce899efde6ff5a2a8187131a090c39e8e1e90b945819ba229"
-      }
+        "at": "2026-12-05",
+        "sha256": "f5eb8e5a54d2de5492ee6bd7353fafde3259c59709a0252c16a9aa06f841a51f"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): each channel tab carries a state marker (SMS off, the rest ready) and the pane ends with Next channel: Inbox; no second stepper, the foot keeps the only step verbs."
     },
     "57-notification-change-notice-send": {
       "mock": {
         "path": "mockups/notifications/57-notification-change-notice-send.png",
-        "sha256": "fc809cd0f9df2173fe16c245fa4d252fac2565a2fa26483b8bdb1379b9dde1f5",
+        "sha256": "034a15c25d530b1654b72bb8c1c59932f0d3b52d60fdedf53ea6e90221924d19",
         "source": "mockups/notifications/57-notification-change-notice-send.html"
       },
       "baseline": null,
       "coverage": "signed",
-      "note": "New 2026-12-04: step 3, Review and send - every channel final render read-only (SMS off, Inbox, Email subject, WhatsApp template and parameters), every count with the suppressed one reading \"SMS 0 - off\", the timing and Send notice. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-04",
-        "sha256": "fc809cd0f9df2173fe16c245fa4d252fac2565a2fa26483b8bdb1379b9dde1f5"
-      }
+        "at": "2026-12-05",
+        "sha256": "034a15c25d530b1654b72bb8c1c59932f0d3b52d60fdedf53ea6e90221924d19"
+      },
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Review carries the untouched line above When, the rebuilt plan base, 13 Dec renders, Close and what changed; the counts are unchanged."
     },
     "58-notification-change-notice-whatsapp": {
       "mock": {
         "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
-        "sha256": "71d2f39ae31ccf14d9d63ce0aac041ff7167bbbd55ee44508153f8780f9269c0",
+        "sha256": "20df1b7d1204771721edaab9ec7fb2b59c7e9a9e893875ec96efde725c89a6fd",
         "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
-      "note": "New 2026-12-04: step 2, Content, with the WhatsApp pane selected - the approved template and its ordered parameters, the one channel that authors its own content rather than inheriting the body. The SMS tab keeps its off chip. The rail is the repo's wizard in its dialog form - a vertical stepper on a left rail, reusing the member form's bubble, label and connector: a check on the completed step, and Previous/Next at the bottom right with Previous disabled on the first step. The date summary sits in a full-width band above the rail, so it holds on every step.",
       "signed": {
         "by": "owner",
-        "at": "2026-12-04",
-        "sha256": "71d2f39ae31ccf14d9d63ce0aac041ff7167bbbd55ee44508153f8780f9269c0"
-      }
+        "at": "2026-12-05",
+        "sha256": "20df1b7d1204771721edaab9ec7fb2b59c7e9a9e893875ec96efde725c89a6fd"
+      },
+      "note": "Re-cut 2026-12-05 (Grill 2): the WhatsApp tab reads ready and the pane ends with Next: Review and send - the last channel's iteration link; no second stepper, foot unchanged."
+    },
+    "59-notification-change-notice-why-before-cancel": {
+      "mock": {
+        "path": "mockups/notifications/59-notification-change-notice-why-before-cancel.png",
+        "sha256": "d588dc818466dc0d906b41b5d6b47ddc0fb09fc2adb9e1a8bf2080ecfd0859ea",
+        "source": "mockups/notifications/59-notification-change-notice-why-before-cancel.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "d588dc818466dc0d906b41b5d6b47ddc0fb09fc2adb9e1a8bf2080ecfd0859ea"
+      },
+      "note": "New 2026-12-05 in round notifications-mocks-about: the pre-cancel Why step - already sent: announce with reminder and starts still scheduled, the one door Cancel this date..., Next disabled and the hint that Next needs the date cancelled first."
+    },
+    "60-notification-change-notice-review-kind": {
+      "mock": {
+        "path": "mockups/notifications/60-notification-change-notice-review-kind.png",
+        "sha256": "a93f9b7c55a52132e08e8b37c8af43b40622d5bbdb8e401d7a092a49b21db746",
+        "source": "mockups/notifications/60-notification-change-notice-review-kind.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-05",
+        "sha256": "a93f9b7c55a52132e08e8b37c8af43b40622d5bbdb8e401d7a092a49b21db746"
+      },
+      "note": "New 2026-12-05 in round notifications-mocks-about: the kind-about notice Review - the starts-about reason with the warning that the notice reaches everyone on 13 Dec 2026, the untouched line, the rebuilt base and Close."
     }
   },
   "inventory": [
@@ -893,6 +958,7 @@
             "NTF-COMPOSER-REASON",
             "NTF-COMPOSER-SENTENCE",
             "NTF-COMPOSER-PANEL",
+            "NTF-COMPOSER-CHANNELS",
             "NTF-COMPOSER-INHERIT",
             "NTF-SCRATCH-BODY",
             "NTF-SCRATCH-WHATSAPP",
@@ -902,7 +968,9 @@
             "NTF-PLAN-CANCEL-REASON",
             "NTF-COMPOSER-SUPPRESSED",
             "NTF-COMPOSER-STEPPER",
-            "NTF-COMPOSER-SEND-OFF"
+            "NTF-COMPOSER-SEND-OFF",
+            "NTF-COMPOSER-GATE",
+            "NTF-COMPOSER-WARN"
           ]
         },
         {
@@ -1919,7 +1987,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-79",
-        "quote": "revision 1 as a **draft**"
+        "quote": "revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not\noffered for a revision until **Publish** makes the revision ready."
       },
       "control": "spec"
     },
@@ -2613,7 +2681,7 @@
       "id": "NTF-REV-DIALOG",
       "story": "NTF-PLAN",
       "state": "44-plan-not-revised",
-      "claim": "Revise opens one small confirmation that names the template, the frozen (template_id, template_revision) pair and the counts - recipients, slots, instances and deliveries per instance - and a second revise duplicates nothing.",
+      "claim": "Revise opens one confirmation that names the event's four slots, the audience and the frozen pair, and a second revise duplicates nothing.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2622,7 +2690,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-82",
-        "quote": "audience** and the frozen pair, **And** a second revision duplicates nothing"
+        "quote": "the plan materialises those four slots with **the event's own\naudience** and the frozen pair, **And** a second revision duplicates nothing"
       },
       "control": "spec"
     },
@@ -2935,7 +3003,7 @@
       "id": "NTF-PLN-CHANGE",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The plan page carries no page-level notice trigger; the door is the cancelled date's row menu, and the rail line only names the dates still unnamed.",
+      "claim": "The rail's silent-date line is a disclosure, never a verb; its open list carries Send a change notice for each date.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2944,7 +3012,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-104",
-        "quote": "Send a change notice"
+        "quote": "the line is a **disclosure, never a verb**, and each date in its\nhover list carries **Send a change notice**"
       },
       "control": "spec"
     },
@@ -3146,6 +3214,22 @@
       "control": "spec"
     },
     {
+      "id": "NTF-COMPOSER-CHANNELS",
+      "story": "NTF-PLAN",
+      "state": "56-notification-change-notice-content",
+      "claim": "Each channel tab carries a marker of its state - ready, off or own - and the pane offers Next channel in channel order, the last one reading Next: Review and send; the dialog foot keeps the only step verbs and the three-step rail stays authoritative.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "  panel is **iterable without a second stepper**: each channel tab carries a marker of its state\n  (`ready` rendered, `off` suppressed, `own` taken over) and the pane offers **Next channel** in the\n  channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step\n  verbs, and the three-step rail stays authoritative (owner, 2026-12-05, Q5 - no sub-steppers under\n  Content)."
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
       "id": "NTF-COMPOSER-INHERIT",
       "story": "NTF-PLAN",
       "state": "56-notification-change-notice-content",
@@ -3197,7 +3281,7 @@
       "id": "NTF-REASONS-LIST",
       "story": "NTF-PLAN",
       "state": "50-change-reasons",
-      "claim": "The Reasons list names each reason's label, channels, notices used, state and Edit/Retire.",
+      "claim": "The Reasons list names each reason's label, its About, the channels it drafts, the notices that used it and its state, and offers Edit and Retire.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3214,7 +3298,7 @@
       "id": "NTF-REASON-EDITOR",
       "story": "NTF-PLAN",
       "state": "51-change-reason-editor",
-      "claim": "Step 1 of the wizard edits the label and the one body, with the reason placeholder required and both caps stated.",
+      "claim": "The dialog's Reason step edits the label, its About and the one body, with the reason placeholder required and both caps stated.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3222,7 +3306,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-105",
-        "quote": "one body with the required `{{reason}}`"
+        "quote": "its label, its **About**, one body with the required `{{reason}}`"
       },
       "assert": "image",
       "control": "spec"
@@ -3347,7 +3431,7 @@
       "id": "NTF-REASON-EMAIL",
       "story": "NTF-PLAN",
       "state": "52-change-reason-email",
-      "claim": "Step 2 edits the email subject, with the body inherited unless it is deliberately overridden.",
+      "claim": "The dialog's Email step edits the email subject, with the body inherited unless it is deliberately overridden.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3364,7 +3448,7 @@
       "id": "NTF-REASON-WHATSAPP",
       "story": "NTF-PLAN",
       "state": "53-change-reason-whatsapp",
-      "claim": "Step 3 binds the approved WhatsApp template and its ordered parameter values.",
+      "claim": "The dialog's WhatsApp step binds the approved template and its ordered parameter values.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3381,7 +3465,7 @@
       "id": "NTF-REASON-REVIEW",
       "story": "NTF-PLAN",
       "state": "54-change-reason-review",
-      "claim": "Step 4 reviews the whole reason, and Save validates the merged body against both caps.",
+      "claim": "The dialog's Review step gathers the reason's label, About, body, subject and WhatsApp binding, and Save validates the merged body against both caps.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3431,7 +3515,7 @@
       "id": "NTF-PLAN-CANCEL-CONFIRM",
       "story": "NTF-PLAN",
       "state": "55-plan-cancel",
-      "claim": "Cancelling the plan names the future instances, the deliveries they would have written and any queued notice it cancels.",
+      "claim": "Cancelling the plan states that members will not be told and names the future instances, their channels and whether a queued notice waits.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3440,7 +3524,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "queued change notice"
+        "quote": "whose confirmation states that\n**members will not be told** and names the future instances, their\nchannels and any queued change notice"
       },
       "control": "spec"
     },
@@ -3512,7 +3596,7 @@
       "id": "NTF-COMPOSER-SEND-OFF",
       "story": "NTF-PLAN",
       "state": "57-notification-change-notice-send",
-      "claim": "The final step repeats each channel’s render read-only before sending, names every count, and a suppressed channel reads \"0 - off\" with its reason rather than disappearing.",
+      "claim": "The final step repeats each channel's render read-only before sending, names every count, a suppressed channel reading \"0 - off\" with its reason rather than disappearing, and carries the line that the plan and every other date are untouched.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -3520,7 +3604,39 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "Review and send"
+        "quote": "the line naming what the notice does **not** touch"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-GATE",
+      "story": "NTF-PLAN",
+      "state": "59-notification-change-notice-why-before-cancel",
+      "claim": "The Why step draws one door - Cancel this date... - and Next stays disabled until the date is cancelled.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "carries exactly **one door** -\n  _Cancel this date…_ - which closes the composer and runs the occurrence cancel"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-WARN",
+      "story": "NTF-PLAN",
+      "state": "60-notification-change-notice-review-kind",
+      "claim": "A reason about a kind or the plan warns on the notice Review that the notice reaches everyone for that date.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "for a reason whose `about` is a kind or the plan, the warning that the notice reaches\n  **everyone** for that date"
       },
       "control": "spec"
     }

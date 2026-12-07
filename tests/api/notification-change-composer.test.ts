@@ -27,6 +27,25 @@ const senders: NotificationSenders = {
   whatsapp: new FakeNotificationSender('whatsapp'),
 };
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A UTC calendar date `offsetDays` from `anchor` (AGENTS §4: backend dates are UTC). */
+function calendarDate(anchor: string, offsetDays: number): string {
+  const base = Date.parse(`${anchor}T00:00:00.000Z`);
+  return new Date(base + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Dates drift relative to "now", so the fixture takes its calendar from today:
+ * a slot or occurrence at or before the current instant is refused, which is
+ * what made hardcoded dates a time bomb. The past event below is derived too,
+ * because its whole point is a planned send that falls after its occurrence.
+ */
+const firstDate = calendarDate(new Date().toISOString().slice(0, 10), 14);
+const secondDate = calendarDate(firstDate, 2);
+const unknownDate = calendarDate(firstDate, 1);
+const pastDate = calendarDate(new Date().toISOString().slice(0, 10), -2);
+
 const REASON = {
   label: 'Cancellation - weather (roofing work)',
   content: {
@@ -140,12 +159,12 @@ beforeAll(async () => {
   app = harness.app;
   const seeded = await seedEvent(harness.db, {
     name: 'The Convention',
-    startDate: '2026-12-06',
-    endDate: '2026-12-08',
+    startDate: firstDate,
+    endDate: secondDate,
     startTime: '09:00',
     endTime: '12:00',
     venueName: 'The Auditorium',
-    sessions: [{ date: '2026-12-06' }, { date: '2026-12-08' }],
+    sessions: [{ date: firstDate }, { date: secondDate }],
   });
   eventId = seeded.eventId;
 
@@ -177,7 +196,7 @@ afterAll(async () => {
 describe('PUT .../notification-plan/change-notice-draft', () => {
   it('composes from a reason: one body, the sentence substituted last, atoms kept for fan-out', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
@@ -201,14 +220,14 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
 
     expect(body.sample.recipient).toBe('Sample recipient');
     expect(body.sample.sms.body).toBe(
-      'The Convention on 2026-12-06 is cancelled. Roofing work is still under way. Grace Chapel.',
+      `The Convention on ${firstDate} is cancelled. Roofing work is still under way. Grace Chapel.`,
     );
     expect(body.sample.email.subject).toBe(
-      'The Convention on 2026-12-06 is cancelled - Roofing work is still under way.',
+      `The Convention on ${firstDate} is cancelled - Roofing work is still under way.`,
     );
     expect(body.sample.whatsapp?.parameters).toEqual([
       'The Convention',
-      '2026-12-06',
+      firstDate,
       'Roofing work is still under way.',
     ]);
   });
@@ -226,7 +245,7 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
 
   it('composes from scratch: one body plus a subject, with no reason', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       title: 'Sunday Service on 29 Nov is cancelled',
       content: { body: 'Sunday Service on 29 Nov is cancelled. {{firstName}}, sorry.' },
     });
@@ -241,26 +260,26 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
   });
 
   it('refuses an empty sentence, a brace and an unknown date', async () => {
-    const empty = await compose({ occurrenceDate: '2026-12-06', reasonId, reason: '   ' });
+    const empty = await compose({ occurrenceDate: firstDate, reasonId, reason: '   ' });
     expect(empty.status).toBe(422);
     expect(empty.body.code).toBe('reason_empty');
 
     const braces = await compose({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'See {{firstName}}',
     });
     expect(braces.status).toBe(422);
     expect(braces.body.code).toBe('reason_not_plain');
 
-    const missing = await compose({ occurrenceDate: '2026-12-07', reasonId, reason: 'Rain.' });
+    const missing = await compose({ occurrenceDate: unknownDate, reasonId, reason: 'Rain.' });
     expect(missing.status).toBe(422);
     expect(missing.body.code).toBe('occurrence_not_found');
   });
 
   it('refuses a body above the SMS segment cap, naming the channel', async () => {
     const response = await compose({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       title: 'A long one',
       content: { body: 'a'.repeat(700) },
     });
@@ -271,7 +290,7 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
 
   it('refuses a WhatsApp binding with a gap in its slots', async () => {
     const response = await compose({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       content: {
         body: 'Cancelled.',
         whatsapp: {
@@ -287,7 +306,7 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
 describe('POST .../notification-plan/change', () => {
   it('sends: one append-only notice row and one change instance', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
@@ -295,7 +314,7 @@ describe('POST .../notification-plan/change', () => {
     const response = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -306,7 +325,7 @@ describe('POST .../notification-plan/change', () => {
     expect(response.status).toBe(201);
     expect(response.body.created).toBe(true);
     expect(response.body.instance.kind).toBe('change');
-    expect(response.body.instance.occurrenceDate).toBe('2026-12-06');
+    expect(response.body.instance.occurrenceDate).toBe(firstDate);
 
     const [notice] = await harness.db.query<{
       occurrence_date: string;
@@ -324,7 +343,7 @@ describe('POST .../notification-plan/change', () => {
          from notification_change_notices where id = $1`,
       [response.body.noticeId],
     );
-    expect(notice!.occurrence_date).toBe('2026-12-06');
+    expect(notice!.occurrence_date).toBe(firstDate);
     expect(notice!.occurrence_id).toBeTruthy();
     expect(notice!.draft_id).toBe(body.draftId);
     expect(notice!.reason_id).toBe(reasonId);
@@ -337,14 +356,14 @@ describe('POST .../notification-plan/change', () => {
 
   it('sends now when the timing is omitted (FR-19: now is the default)', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-08',
+      occurrenceDate: secondDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
     const response = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-08',
+      occurrenceDate: secondDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -360,14 +379,14 @@ describe('POST .../notification-plan/change', () => {
 
   it('is idempotent on the draft id: a repeat returns the first notice and fans out nothing', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
     const payload = {
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -396,7 +415,7 @@ describe('POST .../notification-plan/change', () => {
 
   it('refuses a moved fact with 409 compose_stale', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
@@ -410,7 +429,7 @@ describe('POST .../notification-plan/change', () => {
     const stale = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -422,7 +441,7 @@ describe('POST .../notification-plan/change', () => {
 
     // Drafting again against the live suppression is a fresh approval.
     const recomposed = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
@@ -437,7 +456,7 @@ describe('POST .../notification-plan/change', () => {
 
   it('re-checks the WhatsApp template at send time', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
@@ -451,7 +470,7 @@ describe('POST .../notification-plan/change', () => {
     const retired = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -469,7 +488,7 @@ describe('POST .../notification-plan/change', () => {
 
   it('renders the document per member at fan-out, WhatsApp parameters in order', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       title: 'Sunday Service on 29 Nov is cancelled',
       content: {
         body: '{{firstName}}, Sunday Service on 29 Nov is cancelled.',
@@ -482,7 +501,7 @@ describe('POST .../notification-plan/change', () => {
     const sent = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       title: body.title,
       document: body.document,
       timing: 'now',
@@ -529,14 +548,14 @@ describe('POST .../notification-plan/change', () => {
     );
 
     const body = await draft({
-      occurrenceDate: '2026-12-08',
+      occurrenceDate: secondDate,
       title: 'The Convention is cancelled',
       content: { body: '{{firstName}}, Sunday 8 Dec is cancelled.' },
     });
     const sent = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-08',
+      occurrenceDate: secondDate,
       title: body.title,
       document: body.document,
       timing: 'now',
@@ -564,14 +583,14 @@ describe('POST .../notification-plan/change', () => {
 
   it('queues with the plan and refuses once that instant falls after the occurrence', async () => {
     const body = await draft({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
     });
     const queued = await send({
       draftId: body.draftId,
       composeEtag: body.composeEtag,
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId,
       reason: 'Roofing work is still under way.',
       title: body.title,
@@ -584,24 +603,24 @@ describe('POST .../notification-plan/change', () => {
 
     const seeded = await seedEvent(harness.db, {
       name: 'Past Service',
-      startDate: '2026-11-01',
-      endDate: '2026-11-01',
+      startDate: pastDate,
+      endDate: pastDate,
       startTime: '09:00',
       endTime: '11:00',
-      sessions: [{ date: '2026-11-01' }],
+      sessions: [{ date: pastDate }],
     });
     expect((await savePlan(seeded.eventId)).status).toBe(200);
     await publish(seeded.eventId);
 
     const late = await draft(
-      { occurrenceDate: '2026-11-01', reasonId, reason: 'Roofing work is still under way.' },
+      { occurrenceDate: pastDate, reasonId, reason: 'Roofing work is still under way.' },
       seeded.eventId,
     );
     const refused = await send(
       {
         draftId: late.draftId,
         composeEtag: late.composeEtag,
-        occurrenceDate: '2026-11-01',
+        occurrenceDate: pastDate,
         reasonId,
         reason: 'Roofing work is still under way.',
         title: late.title,
@@ -671,7 +690,7 @@ describe('the reason catalogue', () => {
     expect(retired.body.retiredAt).toBeTruthy();
 
     const composeWithRetired = await compose({
-      occurrenceDate: '2026-12-06',
+      occurrenceDate: firstDate,
       reasonId: id,
       reason: 'The hall flooded.',
     });
