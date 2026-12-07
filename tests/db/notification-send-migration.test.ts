@@ -8,6 +8,7 @@ import {
   memberNotificationSettings,
   notificationChangeNotices,
   notificationChangeReasons,
+  notificationDeliveryEvents,
   notificationDeliveries,
   notificationMessages,
   notificationMutes,
@@ -110,6 +111,7 @@ const mirror: Array<[string, PgTable]> = [
   ['notification_slot_instances', notificationSlotInstances],
   ['notification_messages', notificationMessages],
   ['notification_deliveries', notificationDeliveries],
+  ['notification_delivery_events', notificationDeliveryEvents],
   ['member_notification_settings', memberNotificationSettings],
   ['member_channel_blocks', memberChannelBlocks],
   ['notification_mutes', notificationMutes],
@@ -126,6 +128,7 @@ describe('0032_notification_send on PGlite', () => {
         'notification_change_notices',
         'notification_change_reasons',
         'notification_defaults',
+        'notification_delivery_events',
         'notification_deliveries',
         'notification_messages',
         'notification_mutes',
@@ -226,6 +229,19 @@ describe('0032_notification_send on PGlite', () => {
       expect(await checkNames(db, table)).toEqual(schemaChecks(drizzle));
       expect(await indexNames(db, table)).toEqual(schemaIndexNames(drizzle));
     }
+  });
+
+  it('deletes the audit table with its delivery, on both the SQL and the mirror', async () => {
+    // 0037's FK carries `on delete cascade` (§5: the audit has no life of its
+    // own); the Drizzle mirror must say the same, or the mirror is not 0037.
+    const [rule] = await db.query<{ delete_rule: string }>(
+      `select delete_rule from information_schema.referential_constraints
+        where constraint_name = 'notification_delivery_events_delivery_fkey'`,
+    );
+    expect(rule?.delete_rule).toBe('CASCADE');
+    const [fk] = getTableConfig(notificationDeliveryEvents).foreignKeys;
+    expect(fk?.getName()).toBe('notification_delivery_events_delivery_fkey');
+    expect(fk?.onDelete).toBe('cascade');
   });
 });
 

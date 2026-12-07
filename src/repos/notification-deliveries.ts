@@ -1,4 +1,5 @@
 import { ConflictError, NotFoundError } from '../errors/domain-errors.js';
+import { sqlState } from '../errors/sqlstate.js';
 import {
   NotificationSendError,
   type NotificationSenders,
@@ -21,7 +22,14 @@ import {
   type DeliveryChannel,
   type Destination,
 } from '../domain/notifications/recipients.js';
-import type { NotificationDelivery } from '../schemas/notifications.js';
+import type {
+  NotificationBulkRetryResult,
+  NotificationBulkRetryRow,
+  NotificationDelivery,
+  NotificationDeliveryRow,
+  NotificationReplayResult,
+  NotificationSummary,
+} from '../schemas/notifications.js';
 import type { Queue } from '../queue/port.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import {
@@ -31,6 +39,8 @@ import {
   resolveRecipients,
 } from './notification-recipients.js';
 import { channelSuppressed, suppressionForInstance } from './event-notification-suppressions.js';
+import { encodeCursor, decodeCursor } from './cursors.js';
+import { displayName } from './notification-plans.js';
 
 /**
  * Fan-out and the send path (N-4, N-5, N-6, N-8; FR-7..FR-11, FR-21).
@@ -393,7 +403,7 @@ export async function fanOutInstance(
            (instance_id, member_id, message_id, channel, routed_via, contact_id,
             destination_masked, status)
          values ($1,$2,$3,$4,$5,$6,$7,'pending')
-         on conflict (instance_id, member_id, channel) do nothing
+         on conflict (instance_id, member_id, channel) where replay_of is null do nothing
          returning id`,
         [
           instance.id,
@@ -462,7 +472,7 @@ interface CadenceContext {
 
 async function cadenceContext(
   client: DbClient,
-  instance: InstanceRow,
+  instance: Pick<InstanceRow, 'plan_id' | 'occurrence_date'>,
   deliveryInstanceRowId: string,
 ): Promise<CadenceContext> {
   // An event-anchored instance has no occurrence date; it is judged against
@@ -823,7 +833,10 @@ function escapeHtml(value: string): string {
 }
 
 /**
- * One audited retry (FR-45). Only a `failed` row is accepted; the retry is
+ * One audited retry (FR-45). Only a `failed` row whose failure is
+ * `transport_unavailable` is accepted; a terminal failure (`provider_rejected`,
+ * `channel_unconfigured`) is refused `409 delivery_not_retryable`, because a
+ * retry cannot fix a rejected destination or a missing provider. The retry is
  * re-enqueued, and the send path re-checks live mutes and blocks, so a retry
  * may end `skipped`.
  */
@@ -840,6 +853,15 @@ export async function retryDelivery(
     throw new ConflictError(
       `Only a failed delivery can be retried (it is ${current.status})`,
       'delivery_not_failed',
+    );
+  }
+  if (current.last_error_code !== 'transport_unavailable') {
+    // FR-45: the retryable code is the dead-lettered one; a row whose failure
+    // names a rejected destination, a missing provider, or no cause at all is
+    // terminal and not fixed by a retry.
+    throw new ConflictError(
+      'Only a transport_unavailable failure can be retried',
+      'delivery_not_retryable',
     );
   }
 
@@ -892,6 +914,445 @@ export async function pendingDeliveries(db: Db, now: Date): Promise<string[]> {
   return rows.map((row) => row.id);
 }
 
+// ------------------------------------------------------------------------------
+// The Notifications page's reads, replay and bulk retry (R3b; FR-49, FR-51..53)
+// ------------------------------------------------------------------------------
+
+/** The grid page size; cursor-paged, newest first, one page at a time. */
+const GRID_PAGE_SIZE = 50;
+
+interface GridRow extends Row {
+  id: string;
+  instance_id: string;
+  member_id: string;
+  member_no: string;
+  first_name: string | null;
+  last_name: string | null;
+  other_names: string | null;
+  message_id: string | null;
+  channel: DeliveryChannel;
+  routed_via: 'own' | 'guardian';
+  contact_id: string | null;
+  destination_masked: string | null;
+  status: NotificationDelivery['status'];
+  skip_reason: string | null;
+  attempts: number;
+  last_error_code: NotificationDelivery['lastErrorCode'];
+  sent_at: Date | string | null;
+  created_at: Date | string;
+  event_id: string;
+  event_name: string;
+}
+
+/** The six-way join every cross-event listing reads through once. */
+const GRID_SQL = `
+  select d.id, d.instance_id, d.member_id, m.member_no, m.first_name, m.last_name,
+         m.other_names, d.message_id, d.channel, d.routed_via, d.contact_id,
+         d.destination_masked, d.status, d.skip_reason, d.attempts, d.last_error_code,
+         d.sent_at, d.created_at, e.id as event_id, e.name as event_name
+    from notification_deliveries d
+    join notification_slot_instances i on i.id = d.instance_id
+    join notification_plans p on p.id = i.plan_id
+    join events e on e.id = p.event_id
+    join members m on m.id = d.member_id`;
+
+function toGridRow(row: GridRow): NotificationDeliveryRow {
+  // The frozen row schema's skipReason enum is narrower than the stored set (the
+  // 0035 additions `event_suppressed` and `occurrence_cancelled` exist in the
+  // data; the divergence is recorded, fixed by a contract round).
+  const delivery = toDelivery({
+    ...row,
+    skip_reason: row.skip_reason as NotificationDelivery['skipReason'],
+  });
+  return {
+    ...delivery,
+    displayName: displayName(row.first_name, row.last_name, row.other_names),
+    eventName: row.event_name,
+    eventId: row.event_id,
+  };
+}
+
+interface GridFilter {
+  channel?: DeliveryChannel;
+  status?: NotificationDelivery['status'];
+  q?: string;
+  cursor?: string;
+}
+
+async function pageGrid(
+  db: Db,
+  filter: GridFilter,
+  fixed: { memberNo?: string } = {},
+): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
+  const params: unknown[] = [];
+  const where: string[] = [];
+
+  if (fixed.memberNo !== undefined) {
+    params.push(fixed.memberNo);
+    where.push(`lower(m.member_no) = lower($${params.length})`);
+  }
+  if (filter.channel !== undefined) {
+    params.push(filter.channel);
+    where.push(`d.channel = $${params.length}`);
+  }
+  if (filter.status !== undefined) {
+    params.push(filter.status);
+    where.push(`d.status = $${params.length}`);
+  }
+  if (filter.q !== undefined && filter.q.trim() !== '') {
+    params.push(`%${filter.q.trim()}%`);
+    const p = `$${params.length}`;
+    // The event name and the member number, joined server-side (FR-49): a client
+    // never filters this itself.
+    where.push(`(e.name ilike ${p} or m.member_no ilike ${p})`);
+  }
+
+  const cursor = decodeCursor(filter.cursor, ['c', 'i']);
+  if (cursor) {
+    params.push(cursor.c, cursor.i);
+    const ts = `$${params.length - 1}::timestamptz`;
+    const id = `$${params.length}::uuid`;
+    where.push(`(d.created_at, d.id) < (${ts}, ${id})`);
+  }
+
+  params.push(GRID_PAGE_SIZE + 1);
+  const rows = await db.query<GridRow>(
+    `${GRID_SQL}
+      ${where.length ? `where ${where.join(' and ')}` : ''}
+      order by d.created_at desc, d.id desc
+      limit $${params.length}`,
+    params,
+  );
+
+  const page = rows.slice(0, GRID_PAGE_SIZE);
+  const items = page.map(toGridRow);
+  return {
+    items,
+    ...(rows.length > GRID_PAGE_SIZE && page.length > 0
+      ? {
+          nextCursor: encodeCursor({
+            c: iso(page[page.length - 1]!.created_at),
+            i: page[page.length - 1]!.id,
+          }),
+        }
+      : {}),
+  };
+}
+
+interface RetrySourceRow extends Row {
+  id: string;
+  status: NotificationDelivery['status'];
+  last_error_code: NotificationDelivery['lastErrorCode'];
+  channel: DeliveryChannel;
+  instance_id: string;
+  cancellation_code: string | null;
+}
+
+/**
+ * Bulk retry (FR-53, AC-57). Every id is re-checked against the live row - still
+ * `failed`, still `transport_unavailable`, no live suppression over its channel,
+ * kind or slot - and a refused id is reported with its reason rather than
+ * silently retried. Each retried row runs through the audited single-retry path
+ * and writes its own `retry_bulk` event with the actor.
+ */
+export async function retryBulkDeliveries(
+  db: Db,
+  deliveryIds: readonly string[],
+  actor: string,
+  queue: Queue | undefined,
+  now: Date = new Date(),
+): Promise<NotificationBulkRetryResult> {
+  const results: NotificationBulkRetryRow[] = [];
+  let retried = 0;
+  let refused = 0;
+
+  for (const deliveryId of deliveryIds) {
+    const [source] = await db.query<RetrySourceRow>(
+      `select d.id, d.status, d.last_error_code, d.channel, d.instance_id,
+              i.cancellation_code
+         from notification_deliveries d
+         join notification_slot_instances i on i.id = d.instance_id
+        where d.id = $1`,
+      [deliveryId],
+    );
+    const refuse = (reason: NotificationBulkRetryRow['reason']): void => {
+      refused += 1;
+      results.push({ id: deliveryId, outcome: 'refused', reason });
+    };
+
+    if (!source) {
+      refuse('not_found');
+      continue;
+    }
+    if (source.status !== 'failed') {
+      refuse('delivery_not_failed');
+      continue;
+    }
+    // A rejected destination or a missing provider cannot be fixed by a retry
+    // (FR-45) - and neither can a live suppression over the row's channel, kind
+    // or slot, the same check the replay path re-runs.
+    if (source.last_error_code !== 'transport_unavailable') {
+      refuse('delivery_not_retryable');
+      continue;
+    }
+    if (
+      (await channelSuppressed(db, source.instance_id, source.channel)) ||
+      (await suppressionForInstance(db, source.instance_id)) ||
+      source.cancellation_code === 'kind_suppressed' ||
+      source.cancellation_code === 'slot_suppressed'
+    ) {
+      refuse('delivery_not_retryable');
+      continue;
+    }
+
+    try {
+      await retryDelivery(db, deliveryId, actor, queue, now);
+    } catch (error) {
+      if (error instanceof NotFoundError) {
+        refuse('not_found');
+        continue;
+      }
+      if (error instanceof ConflictError) {
+        refuse(
+          error.code === 'delivery_not_retryable'
+            ? 'delivery_not_retryable'
+            : 'delivery_not_failed',
+        );
+        continue;
+      }
+      throw error;
+    }
+
+    retried += 1;
+    results.push({ id: deliveryId, outcome: 'retried', reason: null });
+    // The actor is recorded per retried row in notification_delivery_events
+    // (FR-53); the single-retry path keeps its own preference_events audit.
+    await db.query(
+      `insert into notification_delivery_events (delivery_id, actor, event)
+       values ($1, $2, 'retry_bulk')`,
+      [deliveryId, actor],
+    );
+  }
+
+  return { retried, refused, results };
+}
+
+/** One replayable delivery with the instance, event and message facts FR-52's checks read. */
+interface ReplaySourceRow extends Row {
+  id: string;
+  instance_id: string;
+  member_id: string;
+  member_no: string;
+  message_id: string | null;
+  channel: DeliveryChannel;
+  routed_via: 'own' | 'guardian';
+  contact_id: string | null;
+  destination_masked: string | null;
+  status: NotificationDelivery['status'];
+  skip_reason: string | null;
+  attempts: number;
+  last_error_code: NotificationDelivery['lastErrorCode'];
+  sent_at: Date | string | null;
+  created_at: Date | string;
+  replay_of: string | null;
+  anonymised_at: Date | string | null;
+  kind: SkipKind;
+  change_notice_id: string | null;
+  instance_status: string;
+  cancellation_code: string | null;
+  occurrence_date: string | null;
+  plan_id: string;
+  event_id: string;
+  event_status: string;
+  occurrence_status: string | null;
+  period_id: string | null;
+}
+
+const REPLAY_SQL = `
+  select d.id, d.instance_id, d.member_id, m.member_no, d.message_id, d.channel, d.routed_via,
+         d.contact_id, d.destination_masked,
+         d.status, d.skip_reason, d.attempts, d.last_error_code, d.sent_at, d.created_at,
+         d.replay_of, d.anonymised_at,
+         i.kind, i.change_notice_id, i.status as instance_status, i.cancellation_code,
+         i.occurrence_date::text as occurrence_date, i.plan_id,
+         p.event_id, e.status as event_status, e.period_id,
+         o.status as occurrence_status
+    from notification_deliveries d
+    join notification_slot_instances i on i.id = d.instance_id
+    join notification_plans p on p.id = i.plan_id
+    join events e on e.id = p.event_id
+    join members m on m.id = d.member_id
+    left join event_occurrences o on o.id = i.occurrence_id
+   where d.id = $1`;
+
+/**
+ * Replay (FR-52, AC-56). The checks run against live state at the time of the
+ * request; every failure is named in one `replay_not_valid` refusal, the
+ * original is left untouched, and the happy path writes the new row pointing at
+ * its original through `replay_of`, records the actor and the original id in
+ * `notification_delivery_events`, and enqueues the send.
+ */
+export async function replayDelivery(
+  db: Db,
+  deliveryId: string,
+  actor: string,
+  queue: Queue | undefined,
+  now: Date = new Date(),
+): Promise<NotificationReplayResult> {
+  const [original] = await db.query<ReplaySourceRow>(REPLAY_SQL, [deliveryId]);
+  if (!original) throw new NotFoundError(`Delivery ${deliveryId} was not found`);
+
+  // The failed checks, named in the refusal in the order FR-52 lists them.
+  const checks: string[] = [];
+
+  // Only an original is replayable, and each original at most once.
+  if (original.replay_of !== null) {
+    checks.push('not_an_original');
+  } else {
+    const [replayed] = await db.query<{ id: string }>(
+      `select id from notification_deliveries where replay_of = $1 limit 1`,
+      [deliveryId],
+    );
+    if (replayed) checks.push('already_replayed');
+  }
+
+  // A replay that fails is retried, never replayed again, and a row that has
+  // not finished its own send is not a broadcast to duplicate.
+  if (original.status !== 'sent' && original.status !== 'skipped') {
+    checks.push('not_replayable');
+  }
+
+  // A change notice describes a change at a moment; a later copy states
+  // something false, so it is never replayed.
+  if (original.kind === 'change' || original.change_notice_id !== null) {
+    checks.push('change_notice');
+  }
+
+  // The instance is not cancelled, the event is not archived, the occurrence
+  // the instance sits on is not cancelled.
+  if (
+    original.instance_status === 'cancelled' ||
+    original.cancellation_code !== null ||
+    original.occurrence_status === 'cancelled'
+  ) {
+    checks.push('instance_cancelled');
+  }
+  if (original.event_status === 'archived') checks.push('event_archived');
+
+  // The message still exists and is not anonymised (own rows); a
+  // guardian-routed delivery has no message and needs only a live route.
+  if (original.anonymised_at !== null) {
+    checks.push('message_anonymised');
+  } else if (original.routed_via === 'own' && original.message_id === null) {
+    checks.push('message_missing');
+  }
+
+  // The live route: no answer is an uncontactable member; where it points is
+  // how the replay rides (a guardian route moved to an own contact rides own).
+  const resolved = await resolveRecipients(db, [original.member_id], now);
+  const destination = resolved.destinations.get(original.member_id)?.get(original.channel) ?? null;
+  if (!destination) checks.push('no_contact');
+
+  // No live mute covers the event or period, no live channel block applies,
+  // and the cadence would not filter it.
+  const periodId = original.period_id ?? (await eventPeriodId(db, original.event_id));
+  const states = await preferenceStates(db, [original.member_id], original.event_id, periodId, now);
+  const state = states.get(original.member_id)!;
+  if (state.eventMuted) checks.push('event_muted');
+  if (state.periodMuted) checks.push('period_muted');
+  if (state.blocked.has(original.channel)) checks.push('channel_blocked');
+  const occurrence = await cadenceContext(db, original, original.instance_id);
+  if (!cadenceAllows(state.cadence as Cadence, original.kind, occurrence)) {
+    checks.push('cadence_filtered');
+  }
+
+  // No live suppression covers the channel, kind or slot.
+  if (await channelSuppressed(db, original.instance_id, original.channel)) {
+    checks.push('event_suppressed');
+  } else if (await suppressionForInstance(db, original.instance_id)) {
+    checks.push('event_suppressed');
+  }
+
+  // The occurrence is today or later (UTC dates, AGENTS §4). An instance with
+  // no own date anchors to the event's start.
+  const anchor = original.occurrence_date ?? (await eventStartDate(db, original.event_id));
+  if (anchor < now.toISOString().slice(0, 10)) checks.push('past_occurrence');
+
+  if (checks.length > 0) {
+    throw new ConflictError(
+      `The delivery is not replayable: ${checks.join(', ')}`,
+      'replay_not_valid',
+    );
+  }
+
+  // The replay leaves the original untouched and writes one new row beside it:
+  // the unit key's partial predicate admits the pair, and the replay pointer's
+  // own partial index would refuse a second replay of the same original.
+  const routedVia = destination!.routedVia;
+  const messageId = routedVia === 'own' ? original.message_id : null;
+
+  let replayId: string;
+  try {
+    replayId = await db.transaction(async (tx) => {
+      const [inserted] = await tx.query<{ id: string }>(
+        `insert into notification_deliveries
+           (instance_id, member_id, message_id, channel, routed_via, contact_id,
+            destination_masked, status, replay_of)
+         values ($1,$2,$3,$4,$5,$6,$7,'pending',$8)
+         returning id`,
+        [
+          original.instance_id,
+          original.member_id,
+          messageId,
+          original.channel,
+          routedVia,
+          destination!.contactId,
+          destination!.masked,
+          deliveryId,
+        ],
+      );
+      await tx.query(
+        `insert into notification_delivery_events (delivery_id, actor, event, replay_of)
+         values ($1, $2, 'replay', $3)`,
+        [inserted!.id, actor, deliveryId],
+      );
+      return inserted!.id;
+    });
+  } catch (error) {
+    // Two replays of one original racing through the pre-checks both insert the
+    // same `replay_of` pointer; the partial unique index refuses the second
+    // (23505). FR-52 answers one refusal for that, never an internal error.
+    if (sqlState(error) === '23505') {
+      throw new ConflictError(
+        'The delivery is not replayable: already_replayed',
+        'replay_not_valid',
+      );
+    }
+    throw error;
+  }
+
+  if (queue) {
+    // A replay is a new unit, so it takes the fan-out's singleton key shape; the
+    // row's own state machine is the guard against a second send.
+    await queue.enqueue(
+      'notification.send',
+      { deliveryId: replayId },
+      { singletonKey: `delivery:${replayId}` },
+    );
+  }
+
+  const [row] = await db.query<DeliveryRow>(
+    `select d.id, d.instance_id, d.member_id, m.member_no, d.message_id, d.channel,
+            d.routed_via, d.contact_id, d.destination_masked, d.status, d.skip_reason,
+            d.attempts, d.last_error_code, d.sent_at, d.created_at
+       from notification_deliveries d
+       join members m on m.id = d.member_id
+      where d.id = $1`,
+    [replayId],
+  );
+  return { ...toDelivery(row ?? original), replayOf: deliveryId };
+}
+
 /** The route's seam: the retry and the fan-out/send handlers share one repository. */
 export class NotificationDeliveryRepository {
   constructor(
@@ -909,5 +1370,95 @@ export class NotificationDeliveryRepository {
 
   deliver(senders: NotificationSenders, deliveryId: string, now: Date = new Date()): Promise<void> {
     return deliverNotification(this.db, senders, deliveryId, now);
+  }
+
+  /** One replay (FR-52); the actor and original are recorded. */
+  replay(id: string, actor: string, now: Date = new Date()): Promise<NotificationReplayResult> {
+    return replayDelivery(this.db, id, actor, this.queue, now);
+  }
+
+  /** Bulk retry of the officer's explicit selection (FR-53). */
+  retryBulk(
+    ids: readonly string[],
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationBulkRetryResult> {
+    return retryBulkDeliveries(this.db, ids, actor, this.queue, now);
+  }
+
+  /** The cross-event grid (FR-49, AC-53): newest first, cursor-paged, filtered. */
+  page(query: {
+    channel?: DeliveryChannel;
+    status?: NotificationDelivery['status'];
+    q?: string;
+    cursor?: string;
+  }): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
+    return pageGrid(this.db, query);
+  }
+
+  /** One member's delivery rows (FR-51's Deliveries tab), the grid's row shape. */
+  async pageForMember(
+    memberNo: string,
+    cursor: string | undefined,
+  ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
+    // The member is the 404: an unknown memberNo is not an empty page.
+    const [member] = await this.db.query<{ id: string }>(
+      `select id from members where lower(member_no) = lower($1)`,
+      [memberNo],
+    );
+    if (!member) throw new NotFoundError(`Member ${memberNo} was not found`);
+    return pageGrid(this.db, { cursor }, { memberNo });
+  }
+
+  /**
+   * The four counts over a UTC date range, overall and per channel (FR-49,
+   * AC-49). Computed live from the rows, no rollup table; `queued` covers
+   * `pending` and `sending`, a `skipped` delivery is never a failure, and an
+   * instance its own occurrence cancelled (EC-2) is in none of the four.
+   */
+  async summary(from: string, to: string): Promise<NotificationSummary> {
+    const rows = await this.db.query<{
+      channel: DeliveryChannel;
+      sent: number;
+      skipped: number;
+      failed: number;
+      queued: number;
+    }>(
+      `select d.channel,
+              (count(*) filter (where d.status = 'sent'))::int as sent,
+              (count(*) filter (where d.status = 'skipped'))::int as skipped,
+              (count(*) filter (where d.status = 'failed'))::int as failed,
+              (count(*) filter (where d.status in ('pending', 'sending')))::int as queued
+         from notification_deliveries d
+         join notification_slot_instances i on i.id = d.instance_id
+        where d.created_at::date >= $1::date and d.created_at::date <= $2::date
+          and i.cancellation_code is distinct from 'occurrence_cancelled'
+        group by d.channel`,
+      [from, to],
+    );
+    const byChannel = new Map(rows.map((row) => [row.channel, row]));
+    const counts = (channel: DeliveryChannel) => {
+      const row = byChannel.get(channel);
+      return {
+        channel,
+        sent: Number(row?.sent ?? 0),
+        skipped: Number(row?.skipped ?? 0),
+        failed: Number(row?.failed ?? 0),
+        queued: Number(row?.queued ?? 0),
+      };
+    };
+    // `ussd` is the inbox body and never a delivery, so the channels are the
+    // three delivery channels; a channel with no rows counts zero.
+    const channels = DELIVERY_CHANNELS.map(counts);
+    const overall = channels.reduce(
+      (sums, channel) => ({
+        sent: sums.sent + channel.sent,
+        skipped: sums.skipped + channel.skipped,
+        failed: sums.failed + channel.failed,
+        queued: sums.queued + channel.queued,
+      }),
+      { sent: 0, skipped: 0, failed: 0, queued: 0 },
+    );
+    return { from, to, overall, channels };
   }
 }

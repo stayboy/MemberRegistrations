@@ -10,15 +10,15 @@
 | Gate runs in parent    | 0                                                                                                              |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-14, FR-33, FR-45, FR-50, FR-52, FR-53, FR-84) |
 | Workers                | `single`                                                                                                       |
-| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (migrations, routes, repos, tests)                                |
+| Implementer            | worker ollama-cloud/glm-5.3-flash (migrations, routes, repos, tests)                                           |
 | Verbs this round needs | `n/a - no git writes yet`                                                                                      |
 
 ## Seats
 
-| Seat     | Picked (local) | Window | Class          | Candidate probed                                   | Basis                                   |
-| -------- | -------------- | ------ | -------------- | -------------------------------------------------- | --------------------------------------- |
-| worker   | `2026-12-07`   | out    | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` - answered | outside 12:00-18:00, ollama-cloud first |
-| reviewer | `2026-12-07`   | out    | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813` - answered     | the §10a/§2 seat, unchanged             |
+| Seat     | Picked (local) | Window | Class          | Candidate probed                                                | Basis                                                                          |
+| -------- | -------------- | ------ | -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| worker   | `2026-12-07`   | in     | `worker-flash` | `ollama-cloud/glm-5.3-flash` - owner-picked                     | inside 12:00-18:00; seats.json updated 2026-12-07; the first dispatch confirms |
+| reviewer | `2026-12-07`   | in     | `reviewer-pro` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` - owner-picked | inside 12:00-18:00, resolved from `cline-pass/deepseek-v4.1-1017`              |
 
 ## Plan
 
@@ -49,8 +49,9 @@ closes a lie already on `main` - eleven endpoints are advertised in `openapi.jso
 3. **The eleven contracted handlers**, one route file per family, each behind the bearer and Zod-validated:
    `POST /v1/notification-deliveries/{id}/replay` (FR-52's checks, `409 replay_not_valid` naming the failed ones, the
    actor and the original in `notification_delivery_events`, `422`/`409` as the contract says);
-   `POST /v1/notification-deliveries/retry` (bulk, FR-53: the 100 cap and `422 batch_too_large`, sequential batches
-   named in the response, per-row actor audit);
+   `POST /v1/notification-deliveries/retry` (bulk, FR-53: the 100 cap and `422 batch_too_large`, the counts and
+   per-id outcomes named, the actor per retried row; the sequential batches are the client's obligation to state
+   and run, not the response's);
    `GET /v1/notification-deliveries` (the cross-event grid, the four counts over the range, `no-store`);
    `GET /v1/notification-summary`; `GET /v1/notification-preferences`;
    `POST /v1/notification-digest` (on demand, `409 digest_unconfigured`, audited);
@@ -73,7 +74,9 @@ No scheduler change: the digest handler is the on-demand send the contract names
 
 ### Gates
 
-- **The migration** (`0037`/`0038`) - the owner names this round and that gate before it is applied.
+- **The migration** (`0037`/`0038`) — named to the owner as "R3b, migration gate" and answered **"ok"**
+  (2026-12-07, attended, recorded here): the authorisation is the owner's response to a message that
+  named this round and this gate. The migration is no longer parked.
 - No wire change: every endpoint above is already in `openapi.json`; a handler against a contracted endpoint is not a
   contract change (`notifications-build-plan.md`).
 
@@ -99,6 +102,19 @@ row, not this round's scope.
 - Both drivers: `pg` on Neon and PGlite - the same repository tests (AGENTS §12).
 - `npm run smoke` (migrations, auth, wire-contract and cross-cutting, per AGENTS §7) and `npm run verify`.
 
+## Git writes
+
+| #   | Actor                 | Verb                    | Variant      | Content                                                                                                                                                           |
+| --- | --------------------- | ----------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `parent`              | branch                  | open         | cut `feat/notifications-r3b` from `60f3fa7`; round doc committed (`c8acc9a`, rebased to `1b107da` after the seat merge)                                           |
+| 2   | `parent`              | commit, push, pr, merge | seat changes | `chore/window-seats` -> **#286**, squash `430f2c3`, branch deleted — the owner's "merge seat changes before proceeding"; the R3b branch carries it via the rebase |
+| 3   | `git-executor rung 1` | commit                  | round close  | the round's change set (27 paths: 14 modified, 13 added) + this doc, staged exactly as the brief's `files:` names them                                            |
+| 4   | `git-executor rung 1` | push                    | round close  | `feat/notifications-r3b` to `origin`                                                                                                                              |
+| 5   | `git-executor rung 1` | pr                      | round close  | PR to `main`, body authored by the parent                                                                                                                         |
+| 6   | `git-executor rung 1` | merge                   | round close  | squash + delete branch once `verify`, `ui` and `ui-e2e` are green; then pull `main`                                                                               |
+
+`git-seat-budget: 1 branch (spent) + 3 commits (1 spent) + 1 push + 1 pr + 2 merges (1 spent on the seat change) — 8 briefs, within the 12 default` — the owner's `merge` authorises the round's close chain, one verb per brief; the seat change's chain was the owner's "merge seat changes before proceeding".
+
 ## Verification
 
 gate-run 2026-12-07T11:55:17.006Z profile=fast steps=4/4 lines=4 bytes=702
@@ -106,14 +122,37 @@ gate-run 2026-12-07T11:55:17.006Z profile=fast steps=4/4 lines=4 bytes=702
 At open: a clean-tree gate on the round doc only — 4/4 (the first run failed on this doc's own
 formatting, fixed with prettier; no test ran red).
 
+**Worker** (`ollama-cloud/glm-5.3-flash`): `0037`/`0038` in the ledger; eleven handlers to their frozen
+contracts; 46 API tests + 4 migration tests; the numbering reconciliation (N-14, the Gates section, the
+build plan's Lands and Ordering rows, backlog 175); `verify:fast` **4/4**. The worker flags five
+contract drifts, a forced `on conflict … where replay_of is null` on the fan-out insert, and two test
+amendments emptied by the handlers landing — all recorded in `documents/backlog.md` (the five-drifts
+row) rather than silently changed.
+
+**Parent gates**: `npm run smoke` — **PASS** (migrations, auth, cross-cutting through PGlite, the §7
+gate for a migration round). `npm run verify` — **5/7 locally**: the full gate's pooled `pg` lane needs
+`TEST_DATABASE_URL`, which this machine does not have; that lane runs in CI on the PR (as `verify` did
+for #285 and #286), so the pooled checks are covered there rather than skipped. `verify:fast` re-run by
+the parent after the backlog rows: **4/4**.
+
 ## Acceptance
 
-1. `0037` and `0038` land, and `N-14`, the build plan and backlog row 175 carry the reconciled numbers.
-2. All eleven endpoints answer with a handler; the divergence list's section C is empty of R3b rows after this round.
-3. FR-52's replay checks and audit; FR-53's cap and batches; FR-50's authorisation pair and `409`; the digest's
-   `409 digest_unconfigured` and audit.
-4. No wire-contract change: `openapi.json` untouched.
-5. `verify` 4/4 + `smoke` pass; both drivers' repository tests pass.
+1. `0037` and `0038` land, and `N-14`, the build plan and backlog row 175 carry the reconciled numbers. —
+   **met**; the reconciliation completed in the fix leg (the build plan's Lands/Ordering/Rollback rows,
+   backlog `175`/`177`, the spec's `kind_bodies` sentence, and the dated changelog line).
+2. All eleven endpoints answer with a handler; the divergence list's section C is empty of R3b rows. —
+   **met**; the divergence test asserts the empty state in both directions (a returning phantom and an
+   empty list both fail it).
+3. FR-52's replay checks and audit; FR-53's cap and per-id outcomes; FR-50's authorisation pair and
+   `409`; the digest's `409 digest_unconfigured` and audit. — **met** after the fix leg (the five contract
+   drifts are record, not silence; FR-45's terminal refusal now holds on the single path too).
+4. No wire-contract change: `openapi.json` untouched. — **met** (the worker's and the parent's `git
+status` both confirm).
+5. `verify` + `smoke`; both drivers. — **met locally as**: `smoke` **PASS** (twice — at the worker leg and
+   after the fix leg), `verify:fast` **4/4** (`gate-run 2026-12-07T15:14:24.649Z`; 1529 tests), and the
+   full gate's pooled `pg` lane has no local `TEST_DATABASE_URL` and runs in CI on the PR (as it did for
+   #285/#286). The same repository tests are the ones both drivers run against (PGlite locally, `pg` in
+   the pooled lane).
 
 ## Review
 
@@ -132,6 +171,27 @@ columns and their closed set.
 **Plan review, round 2 (2026-12-07, `0813`): ACCEPT, `Seat: consistent`.** All seven findings closed;
 the reviewer confirmed the partial-index shape holds "one original and at most one replay" per unit.
 One nit (the item said "four places" for five) is fixed.
+
+Seat: consistent
+
+**Code review, round 1 (2026-12-07, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`, the owner's
+2026-12-07 window seat per Grill 12): REWORK, `Seat: consistent`.** Two **P1s** — the summary counts
+missed FR-49's occurrence-cancelled exclusion, and the single retry accepts a terminal failure against
+FR-45/AC-47 while a test enshrined the contrary — five **P2s** (the replay cadence check passed the
+delivery id instead of the instance id; the bulk retry ignored a live kind/slot suppression; a replay
+race and a non-UUID bulk id both reached the 500 handler unmapped; the new Drizzle table was absent
+from both mirror sets and the mirror dropped the `on delete cascade`), and fourteen **P3s** (an
+empty-page cursor, a dead clause, the digest's provider send inside the lock transaction, `live=false`
+refused against a boolean contract, false comments, numbering leftovers, a wrong "batches" wording, and
+the missing changelog line). **Fix leg:** every P1/P2 closed and the P3s fixed or recorded; parent gates
+re-run (`smoke` PASS, `verify:fast` **4/4**, `gate-run 2026-12-07T15:14:24.649Z`, 1529 tests).
+
+**Code review, round 2 (2026-12-07, same seat): ACCEPT, `Seat: consistent`.** All findings verified
+closed against the working tree; no P1/P2 remains. Four **non-blocking P3s** are recorded as a backlog
+row (the summary range's session-timezone `::date`, cursor value validation, the route docstring, the
+historical retired numbers) rather than reopening an accepted review; both judgment calls (the build
+plan's `:35` rollback row, accepting `live=false` as the live read) judged sound. The snapshot test
+holds `openapi.json` in substance; `ui/` rides nothing.
 
 Seat: consistent
 

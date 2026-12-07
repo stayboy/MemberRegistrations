@@ -2802,4 +2802,80 @@ create unique index if not exists event_notification_suppressions_live_key
   where revoked_at is null;
 `,
   },
+  {
+    version: '0037_notification_replay',
+    sql: `
+-- Replay (FR-52, AC-56). A replay is a NEW delivery row pointing at its
+-- original through replay_of; the original row is untouched, so the pointer is
+-- the only link between the two. Null on every original.
+alter table notification_deliveries
+  add column if not exists replay_of uuid;
+
+alter table notification_deliveries add constraint notification_deliveries_replay_fkey
+  foreign key (replay_of) references notification_deliveries(id);
+
+-- Each original is replayed at most once: the partial unique index only sees
+-- rows that carry a pointer, so an original (replay_of null) is never blocked
+-- and a second replay of the same original collides with the first.
+create unique index if not exists notification_deliveries_replay_of
+  on notification_deliveries (replay_of) where replay_of is not null;
+
+-- The unit key is relaxed, not removed. It is today a full unique index on
+-- (instance_id, member_id, channel) and a replay carries exactly that triple,
+-- so the first replay could never persist beside its original. Recreated as a
+-- partial index that admits only originals, the originals stay unique per unit
+-- and a replay row may sit beside its own; with replay_of unique above, a unit
+-- holds one original and at most one replay.
+drop index if exists notification_deliveries_unit_key;
+create unique index notification_deliveries_unit_key
+  on notification_deliveries (instance_id, member_id, channel)
+  where replay_of is null;
+
+-- The retry/replay audit (FR-37; FR-45, FR-52, FR-53). Delivery_id is the row
+-- the event is about - the new replay row, or the retried delivery - and
+-- replay_of is the original's id, set only for a replay (AC-56: the actor and
+-- the original id are recorded). The built single retry keeps its
+-- notification_preference_events row; reconciling it is a backlog row.
+create table notification_delivery_events (
+  id uuid primary key default gen_random_uuid(),
+  delivery_id uuid not null,
+  actor text not null,
+  event text not null,
+  replay_of uuid,
+  at timestamptz not null default now(),
+  constraint notification_delivery_events_delivery_fkey
+    foreign key (delivery_id) references notification_deliveries(id) on delete cascade,
+  constraint notification_delivery_events_event_check
+    check (event in ('replay', 'retry', 'retry_bulk'))
+);
+create index notification_delivery_events_delivery
+  on notification_delivery_events (delivery_id, at);
+`,
+  },
+  {
+    version: '0038_notification_lift_authorisation',
+    sql: `
+-- The lift's authorisation pair (FR-50, AC-54). A lift of a live mute or
+-- channel block records how the member gave it - in person, by phone or by
+-- USSD code - and the reference they gave, beside the actor and the time the
+-- audit row already carries. Both are nullable so every other preference write
+-- (cadence changes, retries) leaves them null, and the pair check refuses a
+-- lift that records one without the other.
+alter table notification_preference_events
+  add column if not exists authorised_via text,
+  add column if not exists reference text;
+
+alter table notification_preference_events
+  drop constraint if exists notification_preference_events_authorised_via_check;
+alter table notification_preference_events
+  add constraint notification_preference_events_authorised_via_check
+  check (authorised_via is null or authorised_via in ('in_person', 'phone', 'ussd_code'));
+
+alter table notification_preference_events
+  drop constraint if exists notification_preference_events_authorisation_pair_check;
+alter table notification_preference_events
+  add constraint notification_preference_events_authorisation_pair_check
+  check ((authorised_via is null) = (reference is null));
+`,
+  },
 ];

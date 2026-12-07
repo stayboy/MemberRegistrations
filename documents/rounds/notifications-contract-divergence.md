@@ -23,22 +23,16 @@ Resolved by R1's contract.
 
 ## C. Advertised endpoints with no handler
 
-`openapi.json` advertises these and no route file serves them. Each is a **phantom**: a documented endpoint that
-answers 404. The entry is `VERB /path`, not the path alone, because a path can be served for one verb and not another.
-
-| Endpoint                                                     | Resolved by                                                                       |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| `POST /v1/notification-deliveries/{id}/replay`               | R3b                                                                               |
-| `POST /v1/notification-deliveries/retry`                     | R3b - bulk retry, and its `422 batch_too_large` mapping, which Zod cannot express |
-| `GET /v1/notification-summary`                               | R3b                                                                               |
-| `GET /v1/notification-preferences`                           | R3b                                                                               |
-| `POST /v1/notification-digest`                               | R3b - named there on 2026-12-01; the landing round moved it out, R3b took it      |
-| `GET /v1/members/{memberNo}/notifications`                   | R3b                                                                               |
-| `GET /v1/members/{memberNo}/notification-deliveries`         | R3b                                                                               |
-| `GET /v1/members/{memberNo}/notification-settings`           | R3b                                                                               |
-| `POST /v1/members/{memberNo}/notification-mutes/{id}/revoke` | R3b                                                                               |
-| `POST /v1/members/{memberNo}/channel-blocks/{id}/revoke`     | R3b                                                                               |
-| `GET /v1/notification-deliveries`                            | R3b - the cross-event grid                                                        |
+This section held the phantoms - `VERB /path` rows the frozen contract advertised
+while no route file served them. **Emptied on 2026-12-07 by round
+`notifications-r3b`**: its migration gate landed (`0037_notification_replay`,
+`0038_notification_lift_authorisation`) and all eleven rows below it gained
+handlers - the replay and the audited bulk retry on the deliveries router, the
+grid, the summary, the preferences list and the on-demand digest on the page
+router, and the five member reads and lifts on the members mount. The list is
+empty and stays empty until a new phantom is documented: the guard keeps running
+in both directions, so a documented endpoint with no handler must be entered
+here, and a row still listed here while the app serves it fails the same way.
 
 `/v1/events/{eventId}/notification-plan/instances` is present in the same family and served by the plan routes - it is
 listed here only so the next sweep does not re-derive it.

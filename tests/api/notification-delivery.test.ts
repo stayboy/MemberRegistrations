@@ -13,7 +13,8 @@ import { deliverNotification, fanOutInstance } from '../../src/repos/notificatio
 /**
  * The send path: `channel_unconfigured` and `provider_rejected` are terminal,
  * `transport_unavailable` backs off to five attempts, and the audited retry
- * route accepts only a failed row (N-8; FR-21, FR-45). AC-10, AC-15, AC-47.
+ * route accepts only a failed, `transport_unavailable` row - a terminal failure
+ * is refused `delivery_not_retryable` (N-8; FR-21, FR-45). AC-10, AC-15, AC-47.
  */
 let harness: TestApp;
 let app: TestApp['app'];
@@ -134,9 +135,9 @@ describe('an unconfigured channel', () => {
 });
 
 describe('the retry route', () => {
-  it('re-enqueues a failed row once and audits the actor and time', async () => {
+  it('re-enqueues a failed transport_unavailable row once and audits the actor and time', async () => {
     await harness.db.query(
-      `update notification_deliveries set status = 'failed', last_error_code = 'provider_rejected' where id = $1`,
+      `update notification_deliveries set status = 'failed', last_error_code = 'transport_unavailable' where id = $1`,
       [emailDelivery],
     );
     const response = await request(app)
@@ -201,6 +202,45 @@ describe('the retry route', () => {
     expect(await row(emailDelivery)).toMatchObject({ status: 'sent', attempts: 1 });
     expect(fresh.calls).toHaveLength(1);
   });
+
+  // AC-47: a retry cannot fix a terminal failure - the route refuses it and
+  // leaves the row exactly as it was (FR-45).
+  it.each(['provider_rejected', 'channel_unconfigured'] as const)(
+    'refuses a failed row with %s as terminal (409 delivery_not_retryable)',
+    async (code) => {
+      await harness.db.query(
+        `update notification_deliveries set status = 'failed', last_error_code = $2, attempts = 3 where id = $1`,
+        [emailDelivery, code],
+      );
+      const [before] = await harness.db.query<{ n: string | number }>(
+        `select count(*)::text as n from notification_preference_events
+        where field = 'delivery_retry'
+          and member_id = (select member_id from notification_deliveries where id = $1)`,
+        [emailDelivery],
+      );
+
+      const response = await request(app)
+        .post(`/v1/notification-deliveries/${emailDelivery}/retry`)
+        .set(writeHeaders)
+        .send({});
+
+      expect(response.status).toBe(409);
+      expect(response.body.code).toBe('delivery_not_retryable');
+      // The refusal re-enqueues nothing and writes no audit: the row is untouched.
+      expect(await row(emailDelivery)).toMatchObject({
+        status: 'failed',
+        attempts: 3,
+        last_error_code: code,
+      });
+      const [after] = await harness.db.query<{ n: string | number }>(
+        `select count(*)::text as n from notification_preference_events
+        where field = 'delivery_retry'
+          and member_id = (select member_id from notification_deliveries where id = $1)`,
+        [emailDelivery],
+      );
+      expect(Number(after!.n)).toBe(Number(before!.n));
+    },
+  );
 });
 
 describe('provider rejection is terminal', () => {
