@@ -104,16 +104,17 @@ row, not this round's scope.
 
 ## Git writes
 
-| #   | Actor                 | Verb                    | Variant      | Content                                                                                                                                                           |
-| --- | --------------------- | ----------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | `parent`              | branch                  | open         | cut `feat/notifications-r3b` from `60f3fa7`; round doc committed (`c8acc9a`, rebased to `1b107da` after the seat merge)                                           |
-| 2   | `parent`              | commit, push, pr, merge | seat changes | `chore/window-seats` -> **#286**, squash `430f2c3`, branch deleted — the owner's "merge seat changes before proceeding"; the R3b branch carries it via the rebase |
-| 3   | `git-executor rung 1` | commit                  | round close  | the round's change set (27 paths: 14 modified, 13 added) + this doc, staged exactly as the brief's `files:` names them                                            |
-| 4   | `git-executor rung 1` | push                    | round close  | `feat/notifications-r3b` to `origin`                                                                                                                              |
-| 5   | `git-executor rung 1` | pr                      | round close  | PR to `main`, body authored by the parent                                                                                                                         |
-| 6   | `git-executor rung 1` | merge                   | round close  | squash + delete branch once `verify`, `ui` and `ui-e2e` are green; then pull `main`                                                                               |
+| #   | Actor                 | Verb                    | Variant      | Content                                                                                                                                                                                         |
+| --- | --------------------- | ----------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `parent`              | branch                  | open         | cut `feat/notifications-r3b` from `60f3fa7`; round doc committed (`c8acc9a`, rebased to `1b107da` after the seat merge)                                                                         |
+| 2   | `parent`              | commit, push, pr, merge | seat changes | `chore/window-seats` -> **#286**, squash `430f2c3`, branch deleted — the owner's "merge seat changes before proceeding"; the R3b branch carries it via the rebase                               |
+| 3   | `git-executor rung 2` | commit                  | round close  | the round's change set (27 paths: 14 modified, 13 added) + this doc, staged exactly as the brief's `files:` names them — `1f4183f`; rung 1 refused (`fallbackReason: free usage limit reached`) |
+| 4   | `git-executor rung 2` | commit                  | record       | this table's actor correction and the fallback note, after `1f4183f`                                                                                                                            |
+| 5   | `git-executor rung 2` | push                    | round close  | `feat/notifications-r3b` to `origin`                                                                                                                                                            |
+| 6   | `git-executor rung 2` | pr                      | round close  | PR to `main`, body authored by the parent                                                                                                                                                       |
+| 7   | `git-executor rung 2` | merge                   | round close  | squash + delete branch once `verify`, `ui` and `ui-e2e` are green; then pull `main`                                                                                                             |
 
-`git-seat-budget: 1 branch (spent) + 3 commits (1 spent) + 1 push + 1 pr + 2 merges (1 spent on the seat change) — 8 briefs, within the 12 default` — the owner's `merge` authorises the round's close chain, one verb per brief; the seat change's chain was the owner's "merge seat changes before proceeding".
+`git-seat-budget: 1 branch (spent) + 3 commits (1 spent) + 1 push + 1 pr + 2 merges (1 spent on the seat change) — 8 briefs, within the 12 default` — the owner's `merge` authorises the round's close chain, one verb per brief; the seat change's chain was the owner's "merge seat changes before proceeding". Rung 1's first dispatch returned `FALLBACK: free usage limit reached` without running a command, so the chain runs on rung 2 (`ollama-cloud/mimo-v2.6-flash`), with the classification recorded here and in each commit's trailer.
 
 ## Verification
 
