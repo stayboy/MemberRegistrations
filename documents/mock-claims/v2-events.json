@@ -67,7 +67,8 @@
         "Name collision across the library",
         "Readiness, and only a ready template is offered",
         "Applies to targets, and the tag deferral",
-        "The offset in words"
+        "The offset in words",
+        "The plans landing"
       ]
     },
     {
@@ -447,12 +448,17 @@
     "27-notifications-deliveries": {
       "mock": {
         "path": "mockups/notifications/27-notifications-deliveries.png",
-        "sha256": "e368d61703425bd86c8d63c60b2e5208f47385da5100f612ca566b32f3cf1eaf",
+        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e",
         "source": "mockups/notifications/27-notifications-deliveries.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the status control is a select whose list is drawn open, and the derived Retryable failures (12) option sits at its foot with the count in its own label; the panel meta reads 12 retryable · 4 terminal, and the channel chip row is unchanged. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 5, Q7): the channel chips, the status select - its list drawn open on the derived Retryable failures (12) - and the date range leave the panel with the search to form one page bar below the four digest tiles (search, chips, status, range; no visible labels), while the range chips, Message search and Send failure report stay in the head; the sixth Plans item is in the sub-nav and the drawn sums still hold - tiles 2,134, cards 459/1,335/340 with their four stats, the panel meta over 8 rows. Signed by the owner 2026-12-07."
     },
     "28-notification-plan-page": {
       "mock": {
@@ -472,12 +478,17 @@
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "10b38a42ecaea85a74f66f31bbdc55862bc357a9865c04045675f334539ec83f",
+        "sha256": "841710773767ed3a12c63ffbb666ae06da6476a73b68a2910d73678a1a20ddf3",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the preview is the dialog over the template editor - its own route retires - with the sample-event selector in the dialog header, the twelve labelled blocks and the suppression-aware neutral SMS lines with each Inbox block still drawn. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "841710773767ed3a12c63ffbb666ae06da6476a73b68a2910d73678a1a20ddf3"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07."
     },
     "31-notification-change-notice": {
       "mock": {
@@ -497,92 +508,137 @@
     "33-notifications-unmute": {
       "mock": {
         "path": "mockups/notifications/33-notifications-unmute.png",
-        "sha256": "a93eff4c782bc494662aa8f53bc573898032bbe2101e529a468f72bcadb1c64c",
+        "sha256": "f3d73378da1e0cc044ec98312815739a5d29202da3340df7e5b8a981df457530",
         "source": "mockups/notifications/33-notifications-unmute.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-framed at 1440 x natural height 2026-12-02 in round notifications-drawings for parity with the recut states; the unmute dialog is otherwise unchanged. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "f3d73378da1e0cc044ec98312815739a5d29202da3340df7e5b8a981df457530"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the unmute dialog is unchanged. Signed by the owner 2026-12-07."
     },
     "34-notifications-member-inbox": {
       "mock": {
         "path": "mockups/notifications/34-notifications-member-inbox.png",
-        "sha256": "0fdaed51fc9e2244da59eb53a4f19664c50ef0c82980a00572fda8b516625dbe",
+        "sha256": "12e80fa57dce5334a40d23e3b97f02ec3bb2099b60f52dde9a0449a27eb40b77",
         "source": "mockups/notifications/34-notifications-member-inbox.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the Deliveries backdrop takes the status select and the rebalanced columns; the member drawer itself is unchanged. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "12e80fa57dce5334a40d23e3b97f02ec3bb2099b60f52dde9a0449a27eb40b77"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the member drawer is unchanged. Signed by the owner 2026-12-07."
     },
     "35-notifications-replay": {
       "mock": {
         "path": "mockups/notifications/35-notifications-replay.png",
-        "sha256": "a89c07244b4668f652655f42c089bc9fa163aa7a23fa22bffddf6db2cadf3f23",
+        "sha256": "17c97ce2ab6ae7fc89ac5d0d0ac7f66f8434b79fc9d8c5c8a5923274438a35a1",
         "source": "mockups/notifications/35-notifications-replay.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the Deliveries backdrop takes the status select and the rebalanced columns; the replay dialog itself is unchanged. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "17c97ce2ab6ae7fc89ac5d0d0ac7f66f8434b79fc9d8c5c8a5923274438a35a1"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the replay dialog is unchanged. Signed by the owner 2026-12-07."
     },
     "36-notifications-retry-all": {
       "mock": {
         "path": "mockups/notifications/36-notifications-retry-all.png",
-        "sha256": "863125538dc5795759849e1191d921f54885c5d6a1bd4b6c5d166b2b222f5bfe",
+        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96",
         "source": "mockups/notifications/36-notifications-retry-all.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the view is the filtered Failed set of sixteen - twelve retryable rows checked and four terminal rows with no checkbox - the meta reads 16 of 16 in view · Failed · 12 retryable · 4 terminal · 12 selected, the action reads Retry selected (12), and the confirmation names 12 of 16, the four events in the batch and Email 2 · SMS 9 · WhatsApp 1. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the filtered Failed set of sixteen, the twelve retryable checks, the meta, Retry selected (12) and the confirmation naming 12 of 16 are otherwise unchanged. Signed by the owner 2026-12-07."
     },
     "38-notification-templates": {
       "mock": {
         "path": "mockups/notifications/38-notification-templates.png",
-        "sha256": "82baf0a179e37f3c5cc695fe615613e18e025eb8f1e90b71a6e2759296e8bebc",
+        "sha256": "9d90c7f425c562877ebc9b06c16473e285588511aa7f6368e1ef1088fc6bfc52",
         "source": "mockups/notifications/38-notification-templates.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-02 in round notifications-drawings: templates only, one row per template with its state and last edit. The Sunday announcement row now lists Email, WhatsApp, SMS and Inbox at r8 ready (published 1 Dec), and the Carols announcement row reads r5 ready after its publish (2 Dec); the footnote separates matching from in force. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "9d90c7f425c562877ebc9b06c16473e285588511aa7f6368e1ef1088fc6bfc52"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q9; Grill 4): the chips All 8 / Draft 2 / Ready 5 / Archived 1 and the search move into the page-level filter bar below the page head, the search carrying the magnifier inside the field first; the page head keeps only New template and the panel head its title and meta; each row ends in a kebab whose one open menu on row 1 carries icon-bearing Edit and Archive, and the archived row offers Edit only (no restore endpoint). Re-cut 2026-12-07, v10 (owner: keep the name and description in one column; amended FR-77): the Name and Description columns merge into one Template cell - the name strong on the first line, the description as a muted sub-line beneath with the two-line clamp retained - the other eight columns keep their widths and positions, the record's own description is drawn (aligned with 39 and 45), nothing clips, and the page is 957 px. Signed by the owner 2026-12-07."
     },
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "f7cfc08539fda59645c3bcb74ee4b49404819a68beaad1b485d4874c472ce7b8",
+        "sha256": "84bc2a7854f56d53ef360316a880af24a9bde1f43adc83b071cb6db8d61ee710",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: Schedule and content lists the slots only - the Change row is removed because there is no change content kind (FR-54, FR-67) - and the head keeps its Preview verb, which opens the preview dialog of 29."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "84bc2a7854f56d53ef360316a880af24a9bde1f43adc83b071cb6db8d61ee710"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07."
     },
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "d41ec232cfa52c8ec123b690a0e5f1c867af469639951e1dc03cd9ab996cc089",
+        "sha256": "cb2c08bb2e79dc79b1ad5408011903485c090cf48acdaca7df38d0f605be9d3e",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: behind the unchanged WhatsApp slot dialog, the editor Schedule and content lists the slots only; the Change row is removed."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "cb2c08bb2e79dc79b1ad5408011903485c090cf48acdaca7df38d0f605be9d3e"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07."
     },
     "42-applies-to-dialog": {
       "mock": {
         "path": "mockups/notifications/42-applies-to-dialog.png",
-        "sha256": "3f0f7aaff027d2785fddfa0981f753cccfcc2c310940f5316fffbf5437fe6e57",
+        "sha256": "bfbb9171cd5adc8b51fe89e66cd0579079e2fe1bcf7b063718b80fde1eaf992e",
         "source": "mockups/notifications/42-applies-to-dialog.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: the Add target dialog is unchanged - the type chosen first, then its value list with Tag disabled - and the editor behind it no longer carries a Change body."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "bfbb9171cd5adc8b51fe89e66cd0579079e2fe1bcf7b063718b80fde1eaf992e"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - over the re-cut editor, which carries the Slots/Variables tab strip and the collapsed Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) disclosures. Signed by the owner 2026-12-07."
     },
     "43-mutes-blocks": {
       "mock": {
         "path": "mockups/notifications/43-mutes-blocks.png",
-        "sha256": "77caa7ec7523170b19e4b098149501d4f35156adcd601fbe78591c2503bc3015",
+        "sha256": "21bd85842b3e079bdd17daf7095190821e0ede02cba30ec665267c936039b577",
         "source": "mockups/notifications/43-mutes-blocks.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-framed at 1440 x natural height 2026-12-02 in round notifications-drawings for parity with the recut states; the Mutes & blocks page is otherwise unchanged. Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "21bd85842b3e079bdd17daf7095190821e0ede02cba30ec665267c936039b577"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q10; Grill 4): the chips All 16 / Mutes 12 / Blocks 4 and Search member no. move into the page-level filter bar below the page head, the search carrying the magnifier inside the field first, and the panel head keeps its title and meta; all sixteen live records are drawn - twelve mutes and four blocks - so the chips, the page meta and 16 of 16 in view describe the rows, and each row keeps its one inline Unmute or Unblock. Signed by the owner 2026-12-07."
     },
     "44-plan-not-revised": {
       "mock": {
@@ -597,42 +653,62 @@
     "45-template-create": {
       "mock": {
         "path": "mockups/notifications/45-template-create.png",
-        "sha256": "a227f68ab73824a8a8d4d3a8b1a4acfbe93a0251a0a1208bfc45aecad16ac7d3",
+        "sha256": "80167d23cd67949356f6d5222589126f1c9f7b590d3c189dbb8a414e2dc0acf4",
         "source": "mockups/notifications/45-template-create.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "checked 2026-12-03 against the owner’s capsule request: the create state’s Applies to is the global empty state with no target row, so the capsule has nothing to draw and the image is unchanged; the capsule treatment is carried by 39, 40 and 42. The state still reads details and Applies to, then one row per preset slot - the kind, the schedule and one line per channel it holds - with the Announcement row carrying an SMS body and its inbox inheriting it, and the four Reminder, Start and Last rows reading Needs content (FR-71, FR-76, FR-89, AC-79, AC-95). Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "80167d23cd67949356f6d5222589126f1c9f7b590d3c189dbb8a414e2dc0acf4"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07."
     },
     "46-template-slot-dialog-sms": {
       "mock": {
         "path": "mockups/notifications/46-template-slot-dialog-sms.png",
-        "sha256": "95a10e947d24ee014119ff6cdcc5c15bb1dbc254a7de61b1d3270c071f494c3b",
+        "sha256": "753241cc06170d366dd18f73fa8ed6e5d71f2926c4d950da81620184062bb24a",
         "source": "mockups/notifications/46-template-slot-dialog-sms.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row SMS line after choosing Own is unchanged, and the editor behind it lists the slots only."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "753241cc06170d366dd18f73fa8ed6e5d71f2926c4d950da81620184062bb24a"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the SMS tab inside Content, where Own message shows the copied 140-character body with its 1 segment against the limit of 3; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
     },
     "47-template-slot-dialog-email": {
       "mock": {
         "path": "mockups/notifications/47-template-slot-dialog-email.png",
-        "sha256": "93549c936d595da9d01a51df9103a36a3bc5625b59270341115c42ffef9a773f",
+        "sha256": "1615d51b5549d520dcf2e38fd979fb78cdcbbbc17483a0b6a9afd928dffd398b",
         "source": "mockups/notifications/47-template-slot-dialog-email.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row Email line after choosing Own is unchanged, and the editor behind it lists the slots only."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "1615d51b5549d520dcf2e38fd979fb78cdcbbbc17483a0b6a9afd928dffd398b"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Email tab inside Content, where Own message shows the copied rich body, its generated plain-text alternative and the generated flag; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
     },
     "48-template-slot-dialog-inbox": {
       "mock": {
         "path": "mockups/notifications/48-template-slot-dialog-inbox.png",
-        "sha256": "cb23a00c5b35131f647030b040ce8da0cb5c497f68b1beaeab342f349a746258",
+        "sha256": "f61e8745850765a0df682dc81fead225db75189129149a706ca96ed5f9631e22",
         "source": "mockups/notifications/48-template-slot-dialog-inbox.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "Re-cut 2026-12-03: the slot dialog opened from the second Reminder row Inbox line is unchanged, and the editor behind it lists the slots only."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "f61e8745850765a0df682dc81fead225db75189129149a706ca96ed5f9631e22"
+      },
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Inbox tab inside Content, where Inherits SMS shows the slot's SMS body as the read-only source counted 2 of 4 USSD screens; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
     },
     "49-suppression-dialog": {
       "mock": {
@@ -672,77 +748,77 @@
     "50-change-reasons": {
       "mock": {
         "path": "mockups/notifications/50-change-reasons.png",
-        "sha256": "797ec70fc619b3be6bfbb86a51152a44fb6b15449d2886982c6b06a9112ff550",
+        "sha256": "0335a362b6903218aa13cf8f6ae6869af019d22321914d7d974aa69a7c9631d1",
         "source": "mockups/notifications/50-change-reasons.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "797ec70fc619b3be6bfbb86a51152a44fb6b15449d2886982c6b06a9112ff550"
+        "at": "2026-12-07",
+        "sha256": "0335a362b6903218aa13cf8f6ae6869af019d22321914d7d974aa69a7c9631d1"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): the list joins the grid pattern - a chip filter row (All 6 / Live 5 / Retired 1) holding the search, one State column as a grid-status chip, the label-side badge gone, and a trailing 26px row menu per row carrying Edit and (while live) Retire; no About filter, no bulk selection, Used in a plain count."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 4; Grill 3 Q12): the page-level filter bar carries Search reasons with the magnifier inside the field first, then All 6 / Live 5 / Retired 1; the row-1 menu is drawn open with icon-bearing Edit and Retire and the retired row menu offers Edit only; the State chips read Live in the set green and Retired in grey; the six-item sub-nav carries Plans after Deliveries. Signed by the owner 2026-12-07."
     },
     "51-change-reason-editor": {
       "mock": {
         "path": "mockups/notifications/51-change-reason-editor.png",
-        "sha256": "4355052161a240f27c5fda6e28fda305816a07750c0d8d99281a342a653afcb1",
+        "sha256": "5b9ee3c347f842ad58ff5c065d76eef770ca886cf0a69f3633b06974007bb31e",
         "source": "mockups/notifications/51-change-reason-editor.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "4355052161a240f27c5fda6e28fda305816a07750c0d8d99281a342a653afcb1"
+        "at": "2026-12-07",
+        "sha256": "5b9ee3c347f842ad58ff5c065d76eef770ca886cf0a69f3633b06974007bb31e"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): the reason editor is now a 720px dialog over the dimmed 50 list on the composer's shell - head, vertical rail, pane, Close far left, Previous/Next bottom-right, no context band; step Reason current, with Label, About, Body, the caps note and the SMS/Inbox inheritance line."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): the SMS bubble and the Inbox screen sit beneath the Reason step's fields on the fixed labelled sample - Sunday Service · Sun 29 Nov 2026 · 09:00–11:00 · Auditorium, a sample sentence and Sample recipient - writing nothing; the backdrop is 50's reasons landing (page-level filter bar, icon row menus, green Live chips). Signed by the owner 2026-12-07."
     },
     "52-change-reason-email": {
       "mock": {
         "path": "mockups/notifications/52-change-reason-email.png",
-        "sha256": "b663b0dc6915db09f5a4e19d0fe525f014279ddf821ba809b1cb5770e4590466",
+        "sha256": "227327737909ca89b3e4546b350961c09b10622a38c5182cc9b72cd27bf6c161",
         "source": "mockups/notifications/52-change-reason-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "b663b0dc6915db09f5a4e19d0fe525f014279ddf821ba809b1cb5770e4590466"
+        "at": "2026-12-07",
+        "sha256": "227327737909ca89b3e4546b350961c09b10622a38c5182cc9b72cd27bf6c161"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): same dialog shell, rail current on Email (Reason ticked), subject and the optional email-only body."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): the email card (subject, body, signature and footer) sits beneath the Email step's subject field on the fixed labelled sample, writing nothing; the backdrop is 50's reasons landing. Signed by the owner 2026-12-07."
     },
     "53-change-reason-whatsapp": {
       "mock": {
         "path": "mockups/notifications/53-change-reason-whatsapp.png",
-        "sha256": "208763c549c4730ad8dfcb542cb14c653eb273a9437065277cfba472fa7e03b6",
+        "sha256": "28d05b3095250ba5b74c3c82b4ff139410f0f18c86cf6fc72810bebaab94a037",
         "source": "mockups/notifications/53-change-reason-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "208763c549c4730ad8dfcb542cb14c653eb273a9437065277cfba472fa7e03b6"
+        "at": "2026-12-07",
+        "sha256": "28d05b3095250ba5b74c3c82b4ff139410f0f18c86cf6fc72810bebaab94a037"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): same dialog shell, rail current on WhatsApp (Reason and Email ticked), approved template and ordered parameters."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): the WhatsApp bubble with the approved template and its ordered parameters sits beneath the template binding on the fixed labelled sample, writing nothing; the backdrop is 50's reasons landing. Signed by the owner 2026-12-07."
     },
     "54-change-reason-review": {
       "mock": {
         "path": "mockups/notifications/54-change-reason-review.png",
-        "sha256": "97a03198274018f49bdae0e17a4b16b690744d4292cf408ca6f438c4c6fd107f",
+        "sha256": "af314ebb85d8dffe20e8763efa26b479349c13d747f81451369bb567c2dd2951",
         "source": "mockups/notifications/54-change-reason-review.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "97a03198274018f49bdae0e17a4b16b690744d4292cf408ca6f438c4c6fd107f"
+        "at": "2026-12-07",
+        "sha256": "af314ebb85d8dffe20e8763efa26b479349c13d747f81451369bb567c2dd2951"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): the dialog's last step - rail current on Review, first three ticked, read-only label/About/body/subject/WhatsApp, Saving does not send, the retired note, and the primary verb Save reason."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): all four renders - SMS bubble, Inbox screen, email card and WhatsApp bubble - sit beneath the Review summary on the fixed labelled sample, writing nothing; the backdrop is 50's reasons landing. Signed by the owner 2026-12-07."
     },
     "55-plan-cancel": {
       "mock": {
@@ -762,17 +838,17 @@
     "56-notification-change-notice-content": {
       "mock": {
         "path": "mockups/notifications/56-notification-change-notice-content.png",
-        "sha256": "f5eb8e5a54d2de5492ee6bd7353fafde3259c59709a0252c16a9aa06f841a51f",
+        "sha256": "5de0063b9543ede7e0d16e0b400882abeb9411f49fa3e5b3ee6e29ae5068bde5",
         "source": "mockups/notifications/56-notification-change-notice-content.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "f5eb8e5a54d2de5492ee6bd7353fafde3259c59709a0252c16a9aa06f841a51f"
+        "at": "2026-12-07",
+        "sha256": "5de0063b9543ede7e0d16e0b400882abeb9411f49fa3e5b3ee6e29ae5068bde5"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): each channel tab carries a state marker (SMS off, the rest ready) and the pane ends with Next channel: Inbox; no second stepper, the foot keeps the only step verbs."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the Content step is a numbered channel pager - page 1 of 4, SMS, marked off · suppressed - with the actual render for Sun 13 Dec 2026 beneath its fields and the pane's Next channel: Inbox; the three-step rail and the dialog foot keep the only step verbs. Signed by the owner 2026-12-07."
     },
     "57-notification-change-notice-send": {
       "mock": {
@@ -792,17 +868,17 @@
     "58-notification-change-notice-whatsapp": {
       "mock": {
         "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
-        "sha256": "20df1b7d1204771721edaab9ec7fb2b59c7e9a9e893875ec96efde725c89a6fd",
+        "sha256": "bd4b74e486792ec0c8a2e6f69fadf8154e55448b6df2e5342d45b61e9347ac5b",
         "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "20df1b7d1204771721edaab9ec7fb2b59c7e9a9e893875ec96efde725c89a6fd"
+        "at": "2026-12-07",
+        "sha256": "bd4b74e486792ec0c8a2e6f69fadf8154e55448b6df2e5342d45b61e9347ac5b"
       },
-      "note": "Re-cut 2026-12-05 (Grill 2): the WhatsApp tab reads ready and the pane ends with Next: Review and send - the last channel's iteration link; no second stepper, foot unchanged."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the channel pager lands on page 4 of 4, WhatsApp, marked ready - the approved template and its ordered parameters, the actual render for Sun 13 Dec 2026 beneath them, and Next: Review and send in the pane. Signed by the owner 2026-12-07."
     },
     "59-notification-change-notice-why-before-cancel": {
       "mock": {
@@ -833,6 +909,21 @@
         "sha256": "a93f9b7c55a52132e08e8b37c8af43b40622d5bbdb8e401d7a092a49b21db746"
       },
       "note": "New 2026-12-05 in round notifications-mocks-about: the kind-about notice Review - the starts-about reason with the warning that the notice reaches everyone on 13 Dec 2026, the untouched line, the rebuilt base and Close."
+    },
+    "61-notification-plans": {
+      "mock": {
+        "path": "mockups/notifications/61-notification-plans.png",
+        "sha256": "02bcb35b0f316169ad7b3912c71e49a6dbd0934675cac6e28963ccc0aa555fc6",
+        "source": "mockups/notifications/61-notification-plans.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-07",
+        "sha256": "02bcb35b0f316169ad7b3912c71e49a6dbd0934675cac6e28963ccc0aa555fc6"
+      },
+      "note": "New 2026-12-07 in round notifications-mocks-final (Grill 3, Q4a/Q5; FR-97, AC-106): the Plans landing - Plans sits after Deliveries in the six-item sub-nav, one row per active event left-joined to its plan (seven rows: four in force, two not revised, one cancelled), the All 7 / In force 4 / Not revised 2 / Cancelled 1 chips holding Search event in the page-level filter bar, the panel meta 7 of 7 in view · 4 sending, and the row-1 kebab drawn open with icon-bearing Open plan and Open event; no New plan verb. Re-cut v3 2026-12-07 (Grill 6, Q1a/Q2/Q4/Q5/Q7/Q9): the head subtitle becomes the purpose caption while the counts stay in the chips and the panel meta; the Plan cell reads revised <date> on the four in-force rows and cancelled <date> on the cancelled row (the spec-required claim keeps FR-97's in-force/cancelled wording; these are drawing labels); the Template cell names the frozen template and its template revision (template r8/r3/r2/r5/r1, em dash on the two not-revised rows); Next send reads relatively to 7 Dec 2026 (13 Dec · in 6 days, 10 Dec · in 3 days, 20 Dec · in 13 days); one footnote under the panel carries the lifetime rule. The caption and footnote are a mock-only claim (Grill 6 Q13): FR-97 names the columns, chips and meta, not a subtitle. Re-cut v5 2026-12-07 (owner: the sub-line is the template's own description): each row holding a frozen template gains a small grey description line beneath its name and revision (the five fictional descriptions drawn), the two not-revised rows keep the em dash and no sub-line, row heights unchanged; the caption and footnote are unchanged. Signed by the owner 2026-12-07."
     }
   },
   "inventory": [
@@ -970,7 +1061,8 @@
             "NTF-COMPOSER-STEPPER",
             "NTF-COMPOSER-SEND-OFF",
             "NTF-COMPOSER-GATE",
-            "NTF-COMPOSER-WARN"
+            "NTF-COMPOSER-WARN",
+            "NTF-PLANS-LIST"
           ]
         },
         {
@@ -1002,6 +1094,12 @@
           "id": "AC-87",
           "disposition": "claimed",
           "entry": "NTF-EDT-NAME"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-106",
+          "disposition": "claimed",
+          "entry": "NTF-PLANS-LANDING"
         }
       ]
     },
@@ -1726,7 +1824,7 @@
       "id": "NTF-DEL-SHELL",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar with Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "claim": "The app shell carries the six-item sub-nav - Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults - with Plans after Deliveries and Deliveries marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1735,7 +1833,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**"
       },
       "control": "spec"
     },
@@ -1777,7 +1875,7 @@
       "id": "NTF-DEL-FILTERS",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The grid is filtered by channel chips that carry their counts, a status select, a date range and a search field; the status select offers the derived Retryable failures (12) option, whose label carries the count of failed rows whose last error is transport_unavailable, and the four terminal failures stay counted beside it.",
+      "claim": "The page's filter bar filters the grid: below the four digest tiles it carries the search first (Search event or member no.), then the channel chips with their counts, the status select and the date range; the status select offers the derived Retryable failures (12) option, whose label carries the count of failed rows whose last error is transport_unavailable, and the four terminal failures stay counted beside it, while the head keeps the range presets, Message search and Send failure report.",
       "expect": "PRESENT",
       "class": "spec-required",
       "assert": "image",
@@ -1856,7 +1954,7 @@
       "id": "NTF-MUT-SHELL",
       "story": "NTF-MUTES",
       "state": "43-mutes-blocks",
-      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar with Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
+      "claim": "The app shell carries the six-item sub-nav - Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults - with Plans after Deliveries and Mutes & blocks marked, the main navigation marks Notifications active, the page head carries the title and the page's own verbs, and the landing item is Templates; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1865,7 +1963,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav"
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**"
       },
       "control": "spec"
     },
@@ -1899,7 +1997,7 @@
       "id": "NTF-TPL-ROWS",
       "story": "NTF-TEMPLATES",
       "state": "38-notification-templates",
-      "claim": "One row per template carrying its name, description, Applies to, Matching events, In force, kinds, content channels, revision count, its state (ready, draft or archived) and last edit, behind one New template verb.",
+      "claim": "One row per template carrying its name with its description beneath in one cell, Applies to, Matching events, In force, kinds, content channels, revision count, its state (ready, draft or archived) and last edit, behind one New template verb.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -1952,7 +2050,7 @@
       "id": "NTF-TPL-SHELL",
       "story": "NTF-TEMPLATES",
       "state": "38-notification-templates",
-      "claim": "The app shell carries the five-item sub-nav, including Reasons in the sidebar, the main navigation marks Notifications active, and the page head carries the title and the page’s own verbs; no second nav row sits above the content.",
+      "claim": "The app shell carries the six-item sub-nav - Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults - with Plans after Deliveries, the main navigation marks Notifications active, and the page head carries the title and the page's own verbs; no second nav row sits above the content.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1961,7 +2059,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-71",
-        "quote": "the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**"
+        "quote": "the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**"
       },
       "control": "spec"
     },
@@ -1987,7 +2085,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-79",
-        "quote": "revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not\noffered for a revision until **Publish** makes the revision ready."
+        "quote": "revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not\noffered for a revision until **Publish** makes the revision ready"
       },
       "control": "spec"
     },
@@ -2161,7 +2259,7 @@
       "id": "NTF-EDT-IN-FORCE",
       "story": "NTF-TEMPLATES",
       "state": "39-template-editor-email",
-      "claim": "The read-only In force rail groups four plans by the revision they froze - three at r7 and one at r6 - and says a plan keeps the revision it froze while a draft is written, so a re-freeze with no newer revision answers 409 no_newer_revision.",
+      "claim": "The In force list is a collapsed disclosure in the rail whose header carries its counts - In force · 4 plans · 3 at r7; expanded, it groups the four plans by the revision they froze - three at r7 and one at r6 - and says a plan keeps the revision it froze while a draft is written, so a re-freeze with no newer revision answers 409 no_newer_revision.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2178,7 +2276,7 @@
       "id": "NTF-EDT-REVISION",
       "story": "NTF-TEMPLATES",
       "state": "39-template-editor-email",
-      "claim": "The rail lists r8 as a draft, r7 as the ready revision serving, and the superseded revisions before it, and names the revision a save writes.",
+      "claim": "The Revisions list is a collapsed disclosure in the rail whose header reads Revisions · 4 · r8 draft; expanded, it lists r8 as a draft, r7 as the ready revision serving, and the superseded revisions before it, and names the revision a save writes.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2212,9 +2310,14 @@
       "id": "NTF-EDT-PALETTE",
       "story": "NTF-TEMPLATES",
       "state": "39-template-editor-email",
-      "claim": "The Variables rail lists the names that resolve for the kind and says the two positional counters belong to a reminder body.",
+      "claim": "The Variables tab inside Schedule & content lists, beside the slot matrix, the names that resolve for the kind, what each resolves to and where - a reference, not a control: the bodies keep typed atoms, an unknown name is refused 422 unknown_variable at save, and there is no Insert variable control.",
       "expect": "PRESENT",
       "class": "mock-only",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-7. Templates, the library, the formats and the editors",
+        "quote": "The editor's palette offers only the names that resolve\n  for the kind\n  being authored"
+      },
       "assert": "image"
     },
     {
@@ -2266,7 +2369,7 @@
       "id": "NTF-INBOX-SOURCE",
       "story": "NTF-TEMPLATES",
       "state": "48-template-slot-dialog-inbox",
-      "claim": "The dialog opened from the Inbox line lands on Inbox, where the Inherits SMS choice sits above the slot’s SMS body drawn as the read-only source, counted as 2 of 4 USSD screens at 120 characters per screen, with Revert to inherited disabled and the four channel tabs.",
+      "claim": "The dialog opened from the Inbox line lands on the Inbox tab inside Content, where the Inherits SMS choice sits above the slot's SMS body drawn as the read-only source, counted as 2 of 4 USSD screens at 120 characters per screen, with Revert to inherited disabled and the four channel tabs.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2301,7 +2404,7 @@
       "id": "NTF-SLOT-CHOICE",
       "story": "NTF-TEMPLATES",
       "state": "40-template-editor-whatsapp",
-      "claim": "The dialog opens on the channel the line belongs to and carries the Inherits / Own message choice at the top, Revert to inherited beside it and disabled while the slot inherits, with the four channel tabs beneath it.",
+      "claim": "The slot dialog opens as a three-step wizard - Message (Inherits / Own message choice) -> Content -> Preview - and the clicked channel line is where it lands; the four channel tabs sit inside Content and Revert to inherited stays disabled while the slot inherits.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2319,7 +2422,7 @@
       "id": "NTF-SLOT-DIALOG",
       "story": "NTF-TEMPLATES",
       "state": "46-template-slot-dialog-sms",
-      "claim": "Opening a channel line opens the slot dialog on that channel with the channel tabs, the body editor, Revert to inherited and the channel’s counter, so nothing is edited inline on the page.",
+      "claim": "Opening a channel line opens the slot dialog's three-step wizard on that channel - Message -> Content -> Preview, with the four channel tabs inside Content - landed on SMS with the body editor, Revert to inherited and the channel's counter, so nothing is edited inline on the page.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2840,7 +2943,7 @@
       "id": "NTF-SUP-NOTE",
       "story": "NTF-SUPPRESS",
       "state": "49-suppression-dialog",
-      "claim": "The dialog carries one optional short note beside the value.",
+      "claim": "The dialog carries one optional note, capped at 280 characters (the API cap), with no counter in the surface.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -2848,7 +2951,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "`created_by`, `created_at`, an optional short `note`, `revoked_by` and `revoked_at`,"
+        "quote": "an optional `note` of at most **280 characters** - the API cap, a clarifying sentence\n  with no counter in the surface"
       },
       "control": "spec"
     },
@@ -3217,14 +3320,14 @@
       "id": "NTF-COMPOSER-CHANNELS",
       "story": "NTF-PLAN",
       "state": "56-notification-change-notice-content",
-      "claim": "Each channel tab carries a marker of its state - ready, off or own - and the pane offers Next channel in channel order, the last one reading Next: Review and send; the dialog foot keeps the only step verbs and the three-step rail stays authoritative.",
+      "claim": "The Content step is a numbered channel pager as drawn on 56 and 58: one channel per page, the pages numbered in channel order with each page's state marker (ready, off or own), the actual render for the date beneath the fields, and the pane's Next channel walking to Next: Review and send; the pager is pagination inside the step, the dialog foot keeps the only step verbs, and the three-step rail stays authoritative.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "  panel is **iterable without a second stepper**: each channel tab carries a marker of its state\n  (`ready` rendered, `off` suppressed, `own` taken over) and the pane offers **Next channel** in the\n  channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step\n  verbs, and the three-step rail stays authoritative (owner, 2026-12-05, Q5 - no sub-steppers under\n  Content)."
+        "quote": "The\n  panel is a **numbered channel pager**: one channel per page, the page numbered in the channel order,\n  each page carrying the channel's state marker (`ready` rendered, `off` suppressed, `own` taken over)\n  and, beneath its fields, the **actual render for this date** - the composer holds the event, and the\n  reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel** in the channel\n  order, the last one reading **Next: Review and send**; the dialog foot keeps the only step verbs, and\n  the three-step rail stays authoritative - the pager is pagination inside the step, not a second\n  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a numbered\n  channel pager under Content)."
       },
       "assert": "image",
       "control": "spec"
@@ -3639,6 +3742,48 @@
         "quote": "for a reason whose `about` is a kind or the plan, the warning that the notice reaches\n  **everyone** for that date"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-PLANS-LIST",
+      "story": "NTF-PLAN",
+      "state": "61-notification-plans",
+      "claim": "The Plans landing lists one row per active event, left-joined to its plan so a never-revised event still appears and reads Not revised; the chips All / In force / Not revised / Cancelled hold Search event, and each row carries the Event name with its cycle or next occurrence, the Plan state chip with its in-force or cancelled date, the frozen template revision named and described by the template record's current name and description as one line (clipped with an ellipsis when long; the whole cell an em dash when the event has no plan revision), the Next send date with its kind (an em dash when none) and the event's own Audience count, behind one trailing row menu with Open plan and Open event; there is no New plan verb.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "lists **one row\n  per active event**, left-joined to that event's plan, so an event whose plan was never revised still appears and\n  reads **Not revised**; a plan whose event is archived MUST leave the list, and its history MUST stay on the\n  event. The chips **All / In force / Not revised / Cancelled** MUST hold **Search event**, resolved server-side by\n  `GET /v1/notification-plans`, and each row MUST carry the columns **Event** (the name with its cycle or next\n  occurrence), **Plan** (the state chip with its in-force or cancelled date), **Template** (the frozen template\n  revision, named and described by the template record's current name and description as one line, clipped with\n  an ellipsis when long - the pair is the frozen fact and the record's labels are live, so a later name or\n  description edit shows beside an older frozen revision, a deliberate reading; the whole cell reads an em dash\n  when the event has no plan revision), **Next send** (the date and kind, an em dash when none) and **Audience**\n  (the event's own count), behind one trailing row menu carrying **Open plan** and **Open event**. The\n  panel meta MUST read **N of N in view · N sending**, and every number on the page MUST derive from the rows\n  shown. The landing MUST carry **no New plan verb** - Revise on the plan page makes a plan - and MUST carry no\n  destructive or authoring verb: Cancel, Re-freeze and the change notice stay on the plan page. Its **Template**\n  cell MUST NOT run the per-event matching query; the three matching captions stay on the plan page (FR-49,\n  FR-79, FR-80)."
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLANS-LANDING",
+      "story": "NTF-PLAN",
+      "state": "61-notification-plans",
+      "claim": "The landing is drawn to AC-106's shape: a row per active event, the never-revised rows' Plan cell reading Not revised and their Template cell an em dash, and each row that has a plan revision carries the template's current description as one line beneath its name and revision, the chips All / In force / Not revised / Cancelled carrying their counts beside Search event, the panel meta reading 7 of 7 in view · 4 sending, and a row's open menu carrying Open plan and Open event with no destructive verb and no New plan verb on the page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-106"],
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-106",
+        "quote": "**Given** three active events - one with a plan in force, one never revised and one cancelled - **When** the\n**Plans** landing loads, **Then** it lists three rows, the never-revised row's **Plan** cell reads **Not revised**\nand its **Template** cell an em dash, and each row that has a plan revision carries the template's current\ndescription as one line beneath its name and revision, the chips **All / In force / Not revised / Cancelled**\ncarry those counts beside **Search event**, and the panel meta reads \"3 of 3 in view · 1 sending\"; **When** the\nofficer picks **Not revised**, **Then** one row is listed and the meta reads \"1 of 3 in view · 0 sending\"; **When** a\nrow's menu opens, **Then** it carries **Open plan** and **Open event** and no destructive verb, and the page carries\nno **New plan** verb; **Given** an event archived while its plan is in force, **Then** its row leaves the list and\nits history stays on the event. (FR-49, FR-97)"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLANS-CAPTION",
+      "story": "NTF-PLAN",
+      "state": "61-notification-plans",
+      "claim": "The landing's purpose caption and panel footnote are explanatory strings, not controls: the caption says a plan is what an event tells its audience and when, one plan per event, a change is a revision that sends from then on, and an event with no plan tells no one; the footnote says a plan sends from its last revision until its event ends, cancelling stops it sooner, and an archived event's plan leaves the list while its history stays on the event.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
     }
   ]
 }

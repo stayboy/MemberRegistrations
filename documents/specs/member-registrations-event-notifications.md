@@ -852,8 +852,8 @@ per budget reasons").
 
 - **The section is a top-level item and a sidebar section.** The app's main navigation carries **Notifications**,
   immediately after **Events**; the sidebar section head is **Notifications**, and its **landing page is Notification
-  templates**. The section carries a **five-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes &
-  blocks · Reasons · Defaults** - each item with an icon and the active one marked. The app shell renders the top-nav item and
+  templates**. The section carries a **six-item section sub-nav in the sidebar** - **Templates · Deliveries · Plans ·
+  Mutes & blocks · Reasons · Defaults** - each item with an icon and the active one marked. The app shell renders the top-nav item and
   the sub-nav on every **Notifications** route; the **page head carries the page title and the page's own verbs**, not a
   second nav. The event's plan page is an **Events route**: it carries **Events** active, the event as its breadcrumb,
   **no Notifications sub-nav**, a link to the frozen template and one line that the event owns the plan and the template
@@ -880,6 +880,16 @@ per budget reasons").
   sent delivery offers **Replay** one at a time (FR-52); a skipped one offers the lift
   that unblocks it (FR-50) rather than a replay. The grid's **Event cell links to that event's plan page**, and the
   plan page gains a **back link to its event**.
+- **Plans is the plans landing.** It lists **one row per active event**, left-joined to that event's plan, so an
+  event whose plan was never revised still appears and reads **Not revised**; the chips **All / In force / Not
+  revised / Cancelled** hold **Search event**, and each row carries the **Event** name with its cycle or next
+  occurrence, the **Plan** state chip with its in-force or cancelled date, the frozen **Template** revision,
+  named and described by the template record's current name and description beneath (one line; the whole cell an
+  em dash when the event has no plan revision), the **Next send** date and kind (an em dash when none) and the
+  event's own **Audience** count, behind a trailing menu with **Open plan** and **Open event** (FR-97). It carries no **New
+  plan** verb - Revise on the plan page makes a plan - and no destructive verb: Cancel, Re-freeze and the change
+  notice stay on the plan page, which stays an **Events** route whose breadcrumb is its event and which carries no
+  **back to Plans** link.
 - **Mutes & blocks** is the live list with its lift: the named mutes and channel blocks, their end date and how each
   was set, and the authorisation a lift records (FR-44, FR-50).
 - **Defaults links to the Admin surface FR-31 already gives the church defaults.** There is **one editor and no
@@ -1034,9 +1044,9 @@ reader.
 | Method                 | Path                                                         | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GET`                  | `/v1/notification-templates?scope&q`                         | The library: name, description, scope, matching-event count, `inForceCount`, `inForceOlderRevisionCount`, kinds, content channels, revision count, last edit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `POST`                 | `/v1/notification-templates`                                 | Create a template and revision 1 as a **draft**; a duplicate name is `409 template_name_in_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `POST`                 | `/v1/notification-templates`                                 | Create a template and revision 1 as a **draft**; a duplicate name is `409 template_name_in_use`; `422 template_name_too_long` (over 120), `422 template_description_empty` and `422 template_description_too_long` (over 60)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `GET`                  | `/v1/notification-templates/{id}`                            | The record, its head revision, its newest **ready** revision, and that revision's scope, schedule, content and state                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `PUT`                  | `/v1/notification-templates/{id}`                            | Write `revision + 1` as a **draft** beside the ready revision; a second save before Publish overwrites that draft in place at the same revision; save-time refusals `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`; `If-Match` on the head revision; `409 template_revision_stale` when stale, `422 if_match_required` when absent                                                                                                                                                                                                                                                                                                           |
+| `PUT`                  | `/v1/notification-templates/{id}`                            | Write `revision + 1` as a **draft** beside the ready revision; a second save before Publish overwrites that draft in place at the same revision; save-time refusals `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`; `If-Match` on the head revision; `409 template_revision_stale` when stale, `422 if_match_required` when absent; `422 template_name_too_long` (over 120), `422 template_description_empty` and `422 template_description_too_long` (over 60)                                                                                                                                                                              |
 | `POST`                 | `/v1/notification-templates/{id}/publish`                    | Flip the head draft to **ready** and the ready revision it replaces to `superseded`; idempotent `200` when the head is already ready; publish-time refusals `422 no_content`, `422 template_empty` across the revision, `422 template_schedule_empty`, and `422 unknown_target` naming the type and id                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-templates/{id}/events`                     | The events the scope selects; derived at read time                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `GET`                  | `/v1/notification-templates/{id}/in-force`                   | The events whose plan revision is in force from this template: event name, event status, frozen revision, in force since; cursor-paged; carries `total` and `olderRevisionCount`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -1049,6 +1059,7 @@ reader.
 | ~~`PUT`~~              | ~~`/v1/notification-slot-patterns/{id}`~~                    | **Retired (FR-56)** - edit the template's schedule instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ~~`POST`~~             | ~~`/v1/notification-slot-patterns/{id}/archive`~~            | **Retired (FR-56)** - no pattern to retire and no `standard_pattern_in_use`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ~~`GET`~~              | ~~`/v1/notification-slot-patterns/{id}/plans`~~              | **Retired (FR-56)** - a template's matching events are `GET /v1/notification-templates/{id}/events`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `GET`                  | `/v1/notification-plans?state&q`                             | The plans landing: one row per active event, left-joined to its plan - the event's name, cycle and next occurrence, the plan's state with its in-force or cancelled date, the flat `templateName` and `templateDescription` (the template record's live values, left-joined so an archived template still resolves) and `templateRevision` (the frozen revision from the plan's own pointer), the next send's date and kind, and the event's audience count; a never-revised event reads **Not revised**; `state` (`all`, `in_force`, `not_revised`, `cancelled`) and `q` are resolved server-side; `no-store`                                                                                                                       |
 | `GET`                  | `/v1/events/{eventId}/notification-plan`                     | Plan state: revisions, the revision in force, the event's eligibility and its matching templates, the frozen `(template_id, template_revision)`, slots, **each instance's occurrence, `cancellation_code`, `cancellation_reason` and `noticeId`**, flier meta, counts                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ~~`PUT`~~              | ~~`/v1/events/{eventId}/notification-plan`~~                 | **Retired (N-15, Q12)** - a plan row is created by the first revision and authoring lives on the template editor                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ~~`POST`~~             | ~~`/v1/events/{eventId}/notification-plan/preview`~~         | **Retired (N-15, Q12)** - replaced by `GET /v1/notification-templates/{id}/preview?sampleEventId=`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -1526,8 +1537,8 @@ true` (N-3).
   as pre-authorising them.
 - **FR-49 (the Notifications section).** The app's main navigation MUST carry **Notifications**, immediately after
   **Events**, and the sidebar section MUST be **Notifications**; its **landing page MUST be Notification templates**,
-  and it MUST carry a **five-item section sub-nav in the sidebar** - **Templates · Deliveries · Mutes & blocks · Reasons ·
-  Defaults**, icon and active state on each - rendered by the app shell, so every **Notifications** route carries both
+  and it MUST carry a **six-item section sub-nav in the sidebar** - **Templates · Deliveries · Plans · Mutes & blocks ·
+  Reasons · Defaults**, icon and active state on each - rendered by the app shell, so every **Notifications** route carries both
   the top-nav item and the sub-nav; the page head carries the page title and its own verbs, not a second nav. The
   event's **plan page is an Events route, not a Notifications destination**: it MUST carry the **Events** top-nav item
   active, the event as its breadcrumb, **no Notifications sub-nav**, one line saying the **event owns the plan and the
@@ -1542,7 +1553,8 @@ true` (N-3).
   sub-count that labels the `Retryable failures` filter and does not join the partition (`queued` is `pending` or `sending`) and MUST
   NOT count a skip as a failure, the per-channel rail, the deliveries grid with the member column and its drawer,
   **created** and **sent** as two instants (`sent` an em dash until sent), retry (FR-53), replay (FR-52), the
-  on-demand digest and the message search. **Mutes & blocks** MUST carry the live
+  on-demand digest and the message search. **Plans** MUST list one row per active event, left-joined to its plan, with a
+  never-revised event reading **Not revised**, and MUST carry no authoring or destructive verb (FR-97). **Mutes & blocks** MUST carry the live
   list and its lift. **Defaults** MUST link to the Admin editor FR-31 owns and MUST NOT edit a default itself. The
   grid's Event cell MUST link to that event's plan page, and the plan page MUST link back to its event. The counts
   MUST be computed live from `notification_deliveries` over the range - no rollup table - and the search MUST be a
@@ -1552,8 +1564,12 @@ true` (N-3).
   template and plan revision, the next send and a link to the plan, and no authoring controls, because authoring lives
   on the template (N-15).
 
-- **FR-64 (the template record).** A template MUST have a `name` and a `description`; the name MUST be unique
-  across the library and a duplicate MUST answer `409 template_name_in_use`.
+- **FR-64 (the template record).** A template MUST have a `name` and a `description`, the name unique across
+  the library, and a description trimmed of surrounding whitespace and
+  required at 1-60 characters (N-15 caps the name at 1-120), so the record's free text is bounded and a blank
+  description is refused `422 template_description_empty`; a name over 120 is refused `422 template_name_too_long`
+  and a description over 60 is refused `422 template_description_too_long`; a duplicate name MUST answer
+  `409 template_name_in_use`.
 - **FR-65 (scope selects).** A template revision MUST carry include and exclude targets of these six types - `event`,
   `period`, `audience`, `venueType`, `weekday` and `tag` (FR-89) - no include rows MUST mean global, and scope MUST NOT
   be the audience.
@@ -1614,7 +1630,9 @@ true` (N-3).
   a fixed arrangement spends width on a channel that carries nothing (owner, 2026-12-02).
 - **FR-77 (landing).** The Templates landing MUST list one row per template with its name, description, **Applies to**,
   **Matching events**, **`In force`**, kinds, channels, revision count, its state (`draft` when its head revision is
-  unpublished) and last edit, and one **New template** verb.
+  unpublished) and last edit - the **name and its description sit in one cell**, the description beneath the name,
+  and that description line MUST clip to at most **two lines** with an ellipsis (a line
+  clamp) at the 1440 x 900 design frame, the full text being the editor's own field - and one **New template** verb.
 - **FR-78 (preview).** The preview MUST take a `sampleEventId`, defaulting to the first matching event, and render one
   block per slot per content channel, with the event's real values, a fixed placeholder name, the per-channel recipient
   count and the SMS segment range; it MUST write nothing and call no provider.
@@ -1674,11 +1692,14 @@ true` (N-3).
   and a **Write this channel myself** deviation is a legitimate difference the officer approved. The dialog MUST show **one channel at a
   time** in a switchable panel - SMS, Inbox, Email, WhatsApp - each with its own status line (segments, screens,
   subject, template and parameters), and the confirmation MUST still name every channel's count. The
-  panel is **iterable without a second stepper**: each channel tab carries a marker of its state
-  (`ready` rendered, `off` suppressed, `own` taken over) and the pane offers **Next channel** in the
-  channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step
-  verbs, and the three-step rail stays authoritative (owner, 2026-12-05, Q5 - no sub-steppers under
-  Content). From a reason, the
+  panel is a **numbered channel pager**: one channel per page, the page numbered in the channel order,
+  each page carrying the channel's state marker (`ready` rendered, `off` suppressed, `own` taken over)
+  and, beneath its fields, the **actual render for this date** - the composer holds the event, and the
+  reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel** in the channel
+  order, the last one reading **Next: Review and send**; the dialog foot keeps the only step verbs, and
+  the three-step rail stays authoritative - the pager is pagination inside the step, not a second
+  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a numbered
+  channel pager under Content). From a reason, the
   server MUST resolve the
   template's placeholders from **this event's** values and render each channel with FR-16's synthetic sample recipient,
   labelled "Sample recipient". The sample and the send MUST use **one resolver**: the occurrence for the date, its
@@ -1745,7 +1766,8 @@ true` (N-3).
 whatsapp`), from one section of the event's notification plan page labelled **Send controls**, editable whether or
   not a revision is in force. A suppression is **live**: it is read at fan-out and at delivery time, is never copied
   into a frozen plan revision, carries no duration, and is revoked rather than deleted (AGENTS 5). Each row carries
-  `created_by`, `created_at`, an optional short `note`, `revoked_by` and `revoked_at`, in
+  `created_by`, `created_at`, an optional `note` of at most **280 characters** - the API cap, a clarifying sentence
+  with no counter in the surface - `revoked_by` and `revoked_at`, in
   `event_notification_suppressions` with `event_id`, `axis` (`kind | slot | channel`) and the named value. A **slot** is named by its **kind and its 1-based position in that kind** ("the second `reminder`"), not by a slot
   id, so the same row means the same slot after a revision or a re-freeze and can be authored before a plan exists; a
   position that no revision fills is carried as **inert** and shown as "no second reminder in this revision" rather
@@ -1812,6 +1834,22 @@ whatsapp`), from one section of the event's notification plan page labelled **Se
   **survives with no slot**, so a notice is still an instance, distinguished by its notice link, and the content-kind
   enum and the instance-kind enum now differ. The trigger, its prefilled occurrence note and the template-carried body
   this clause defined retire with it; the plan offers no trigger for a body a revision no longer carries.
+- **FR-97 (the plans landing).** The Notifications section MUST carry a **Plans** landing that lists **one row
+  per active event**, left-joined to that event's plan, so an event whose plan was never revised still appears and
+  reads **Not revised**; a plan whose event is archived MUST leave the list, and its history MUST stay on the
+  event. The chips **All / In force / Not revised / Cancelled** MUST hold **Search event**, resolved server-side by
+  `GET /v1/notification-plans`, and each row MUST carry the columns **Event** (the name with its cycle or next
+  occurrence), **Plan** (the state chip with its in-force or cancelled date), **Template** (the frozen template
+  revision, named and described by the template record's current name and description as one line, clipped with
+  an ellipsis when long - the pair is the frozen fact and the record's labels are live, so a later name or
+  description edit shows beside an older frozen revision, a deliberate reading; the whole cell reads an em dash
+  when the event has no plan revision), **Next send** (the date and kind, an em dash when none) and **Audience**
+  (the event's own count), behind one trailing row menu carrying **Open plan** and **Open event**. The
+  panel meta MUST read **N of N in view · N sending**, and every number on the page MUST derive from the rows
+  shown. The landing MUST carry **no New plan verb** - Revise on the plan page makes a plan - and MUST carry no
+  destructive or authoring verb: Cancel, Re-freeze and the change notice stay on the plan page. Its **Template**
+  cell MUST NOT run the per-event matching query; the three matching captions stay on the plan page (FR-49,
+  FR-79, FR-80).
 
 ## Acceptance Criteria
 
@@ -1975,7 +2013,7 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-70 (**superseded** - superseded by Q9 and FR-63 - the changed-revision diff and its acknowledgement retire): **Given** a further revision, **When** its instances would differ, **Then** no instance diff is computed and no moved-instant acknowledgement is required; a wrong pick is corrected by Cancel then Revise (FR-85). (FR-17, FR-60, N-3)
 
-### AC-71: **Given** any **Notifications** route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event - and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
+### AC-71: **Given** any **Notifications** route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event - and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
 
 ### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the `whatsapp` payload of the kind the instance's slot carries and no signature is injected. (FR-61, FR-62)
 
@@ -1996,7 +2034,8 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 **Given** the Templates landing, **When** the officer chooses **New template**, **Then** the editor opens with name,
 description, **Applies to**, schedule and one empty kind, **And** saving with a name, one slot and one body writes
 revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not
-offered for a revision until **Publish** makes the revision ready.
+offered for a revision until **Publish** makes the revision ready, **And** a description of 61 characters is refused
+`422 template_description_too_long`, while a description of whitespace only is refused `422 template_description_empty`.
 
 ### AC-80: Content by kind, channel inside the kind (FR-68, FR-69, FR-71, FR-88)
 
@@ -2222,7 +2261,25 @@ ordered parameters are editable, a body or subject without `{{reason}}` is refus
 `422 reason_placeholder_required`, and the save validates the merged body against the SMS segment cap and the inbox
 screen count together; **When** a reason is retired, **Then** it is not offered in the composer and every notice that
 used it still reads the text it sent. The editor MAY present these in **steps**; a step MUST appear only for a
-channel the reason drafts, and the **review MUST be the last step**. (FR-83)
+channel the reason drafts, and the **review MUST be the last step**. Its live steps MUST show the render previews
+stacked beneath the fields - the **Reason** step the SMS bubble and the inbox row (the body is theirs), the
+**Email** step the email card (subject, body and signature/footer), the **WhatsApp** step the WhatsApp bubble
+(approved template and ordered parameters), and the **Review** step all four. The reason editor holds no event, so
+the previews MUST carry a **fixed labelled sample** - "Sunday Service · Sun 29 Nov 2026 · 09:00–11:00 ·
+Auditorium", a sample sentence and "Sample recipient" - labelled as a sample; they MUST write nothing and MUST
+carry no real member data. (FR-83, FR-16)
+
+### AC-106: The plans landing (FR-49, FR-97)
+
+**Given** three active events - one with a plan in force, one never revised and one cancelled - **When** the
+**Plans** landing loads, **Then** it lists three rows, the never-revised row's **Plan** cell reads **Not revised**
+and its **Template** cell an em dash, and each row that has a plan revision carries the template's current
+description as one line beneath its name and revision, the chips **All / In force / Not revised / Cancelled**
+carry those counts beside **Search event**, and the panel meta reads "3 of 3 in view · 1 sending"; **When** the
+officer picks **Not revised**, **Then** one row is listed and the meta reads "1 of 3 in view · 0 sending"; **When** a
+row's menu opens, **Then** it carries **Open plan** and **Open event** and no destructive verb, and the page carries
+no **New plan** verb; **Given** an event archived while its plan is in force, **Then** its row leaves the list and
+its history stays on the event. (FR-49, FR-97)
 
 ## Edge Cases
 
@@ -2403,7 +2460,7 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
 - **`member-registrations-ui.md`** — FR-42e and AC-62 give the activity detail its write verbs; they gain
   **Activate**, **Return to draft** and the Notifications panel, and the 2026-11-23 "archived is terminal" ruling is
   untouched by this round. Its navigation map gains the **Notifications** top-level item, immediately after **Events**,
-  with the **Templates · Deliveries · Mutes & blocks · Reasons · Defaults** submenu and the event plan route
+  with the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** submenu and the event plan route
   `#/events/:id/notifications`, the template editor, and the Admin defaults page FR-31 now owns as the
   **only** defaults editor; the Events submenu loses its Notifications item.
 - **`member-registrations-api.md`** — the route list gains the template reads and writes, the template **publish**
@@ -2899,6 +2956,48 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-07 (the final mocks round: the channel pager, the plans landing and the previews).** Four settled
+  decisions from the final mock review (round `notifications-mocks-final`, Grill 3, Q2c, Q3, Q4a, Q5 and Q11).
+  **The Content panel is a numbered channel pager** - one channel per page, the page numbered in the channel
+  order, each page carrying its state marker and the **actual render for this date** beneath its fields, the
+  pane's **Next channel** walking to **Next: Review and send**, with the three-step rail and the foot still the
+  only step verbs; this **reverses the 2026-12-05 Q5 decision** that banned sub-steppers under Content, because
+  the pager is pagination inside the step, not a second stepper (FR-83). **The reason editor's live steps show
+  render previews** stacked beneath the fields - the SMS bubble and the inbox row at Reason, the email card at
+  Email, the WhatsApp bubble at WhatsApp and all four at Review - in a **fixed labelled sample** ("Sunday Service ·
+  Sun 29 Nov 2026 · 09:00–11:00 · Auditorium", a sample sentence, "Sample recipient") that writes nothing and
+  carries no real member data (AC-105). **A sixth sub-nav item, Plans**, sits after Deliveries and opens a **plans
+  landing**: one row per active event, left-joined to its plan so a never-revised event reads **Not revised**, with
+  the All / In force / Not revised / Cancelled chips, the Event, Plan, Template, Next send and Audience columns, an
+  Open plan / Open event menu, no **New plan** verb and no destructive verb, and every number derived from the rows
+  shown (N-12, FR-49, AC-71, FR-97, AC-106); the plan page stays an Events route with no **back to Plans** link,
+  and the new read is `GET /v1/notification-plans?state&q`, both filters resolved server-side. **The suppression
+  note's cap is stated**: at most 280 characters, the API cap, with no counter in the surface (FR-90, a clarifying
+  sentence - changelog only). This is a behavioural change to approved text and awaits the reviewer's pass and the
+  owner's re-approval (AGENTS.md §2).
+
+  **The plans landing's Template cell carries the template's own description** (owner, 2026-12-07): one line beneath
+  the frozen template's name and revision, truncated with an ellipsis when long. It is the template record's
+  description, not a revision field, so a later description edit shows beside an older frozen revision - a
+  deliberate reading, because the description orients an officer rather than recording what was sent. The read is
+  unbuilt (`GET /v1/notification-plans` has no route yet), so this is a spec line now and a field the landing's
+  build adds with the rest of the read. An archived template's record still resolves, so the line shows with no
+  extra mark - the plan's own chip says Cancelled where it matters. The cell does not link to the template
+  (rejected: the landing is a status surface and the plan page already carries the frozen-template link). The
+  Templates landing clips its description to two lines while this cell clips to one line - a local layout decision, not an
+  inconsistency (FR-77).
+
+  **The template description's cap and the landing's clamp** (Grill 10, owner "all yes", 2026-12-07): the record's
+  description is required at 1-60 characters after trimming (FR-64), and the Templates landing's description line
+  clips to at most two lines with an ellipsis at the design frame (FR-77) - a character number alone cannot promise
+  two lines in a fluid shell (the same column measured 72.6 px at 1280 and 373.6 at 2560 before the merge), so the clamp carries the widths
+  and the cap bounds the data. No counter and no hint in the editor, matching FR-90's 280-character precedent; the
+  refusal speaks through `422 template_description_too_long` and `422 template_description_empty`. The name gains
+  `422 template_name_too_long` beside its already-declared 1-120, so both record fields carry a code. `61`'s
+  one-line clip is unchanged. Mock `38` re-cuts in this round with the clamp and each record's own description (its
+  drawn strings disagreed with `39` and `45` for the same records), voiding its 2026-12-07 signature for
+  re-signing.
 
 - **2026-12-05 (the reason editor becomes a dialog; the Content panel iterates).** Three settled
   decisions from the mock-fidelity grill (round `notifications-mocks-about`, Q1-Q9, owner "all as
