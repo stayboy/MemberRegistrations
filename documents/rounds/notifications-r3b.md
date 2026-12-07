@@ -1,17 +1,17 @@
 # Round - notifications-r3b
 
-|                        |                                                                                                                |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                           |
-| Tier                   | 2                                                                                                              |
-| Mode                   | `attended`                                                                                                     |
-| Base                   | `60f3fa7`                                                                                                      |
-| Review rounds          | 0                                                                                                              |
-| Gate runs in parent    | 0                                                                                                              |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-14, FR-33, FR-45, FR-50, FR-52, FR-53, FR-84) |
-| Workers                | `single`                                                                                                       |
-| Implementer            | worker ollama-cloud/glm-5.3-flash (migrations, routes, repos, tests)                                           |
-| Verbs this round needs | `n/a - no git writes yet`                                                                                      |
+|                        |                                                                                                                                                                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN                                                                                                                                                                                                                                                                       |
+| Tier                   | 2                                                                                                                                                                                                                                                                          |
+| Mode                   | `attended`                                                                                                                                                                                                                                                                 |
+| Base                   | `60f3fa7`                                                                                                                                                                                                                                                                  |
+| Review rounds          | 0                                                                                                                                                                                                                                                                          |
+| Gate runs in parent    | 0                                                                                                                                                                                                                                                                          |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-14, FR-33, FR-45, FR-50, FR-52, FR-53, FR-84)                                                                                                                                                             |
+| Workers                | `single`                                                                                                                                                                                                                                                                   |
+| Implementer            | worker ollama-cloud/glm-5.3-flash (migrations, routes, repos, tests)                                                                                                                                                                                                       |
+| Verbs this round needs | `commit`, `push`, `pr`, `merge` — the owner's 2026-12-07 "merge" authorises the whole chain (AGENTS §9; `.github/merge-policy.md`'s Verb glossary). The line said `n/a - no git writes yet` at open, before the gate was named; corrected here when the owner's go arrived |
 
 ## Seats
 
@@ -114,7 +114,7 @@ row, not this round's scope.
 | 6   | `git-executor rung 2` | pr                      | round close  | PR to `main`, body authored by the parent                                                                                                                                                       |
 | 7   | `git-executor rung 2` | merge                   | round close  | squash + delete branch once `verify`, `ui` and `ui-e2e` are green; then pull `main`                                                                                                             |
 
-`git-seat-budget: 1 branch (spent) + 3 commits (1 spent) + 1 push + 1 pr + 2 merges (1 spent on the seat change) — 8 briefs, within the 12 default` — the owner's `merge` authorises the round's close chain, one verb per brief; the seat change's chain was the owner's "merge seat changes before proceeding". Rung 1's first dispatch returned `FALLBACK: free usage limit reached` without running a command, so the chain runs on rung 2 (`ollama-cloud/mimo-v2.6-flash`), with the classification recorded here and in each commit's trailer.
+`git-seat-budget: 1 branch (spent) + 3 commits (1 spent) + 1 push + 1 pr + 2 merges (1 spent on the seat change) — 8 briefs, within the 12 default` — the owner's `merge` authorises the round's close chain, one verb per brief; the seat change's chain was the owner's "merge seat changes before proceeding". Rung 1's first dispatch returned `FALLBACK: free usage limit reached` without running a command, so the chain runs on rung 2 (`ollama-cloud/mimo-v2.6-flash`), with the classification recorded here and in each commit's trailer. The dispatches that returned `FALLBACK` ran no verb; none was a metered rung, so the cap is untouched.
 
 ## Verification
 
