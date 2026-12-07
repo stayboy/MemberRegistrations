@@ -1673,7 +1673,12 @@ true` (N-3).
   refused with the same `422` codes rather than stored; the etag guards the facts, the schema guards the document,
   and a **Write this channel myself** deviation is a legitimate difference the officer approved. The dialog MUST show **one channel at a
   time** in a switchable panel - SMS, Inbox, Email, WhatsApp - each with its own status line (segments, screens,
-  subject, template and parameters), and the confirmation MUST still name every channel's count. From a reason, the
+  subject, template and parameters), and the confirmation MUST still name every channel's count. The
+  panel is **iterable without a second stepper**: each channel tab carries a marker of its state
+  (`ready` rendered, `off` suppressed, `own` taken over) and the pane offers **Next channel** in the
+  channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step
+  verbs, and the three-step rail stays authoritative (owner, 2026-12-05, Q5 - no sub-steppers under
+  Content). From a reason, the
   server MUST resolve the
   template's placeholders from **this event's** values and render each channel with FR-16's synthetic sample recipient,
   labelled "Sample recipient". The sample and the send MUST use **one resolver**: the occurrence for the date, its
@@ -2616,8 +2621,10 @@ Approving this spec is not that authorisation, and this section says so plainly 
 - **A wire contract** — the plan's frozen template revision, its re-freeze, the
   preference, inbox, flier, search, retry, bulk-retry and replay routes, the summary, cross-event deliveries, live
   preferences and on-demand digest, and the two event transitions.
-- **A UI surface - the reason editor.** Reasons get their own page under Notifications, with its own drawing and
-  mock-claim; it is not the Admin defaults editor (FR-31, FR-83).
+- **A UI surface - the reason editor.** Reasons get their own surface under Notifications - **a dialog
+  opened over the Reasons list, reusing the composer's shell** (head, vertical left rail, pane, foot)
+  and reached by `New reason` and the row menu - with its own drawing and mock-claim; it is not the
+  Admin defaults editor (FR-31, FR-83). It is not a page of its own (owner, 2026-12-05).
 - **A behavioural re-approval** — N-7's closed node set changes: the variable atom and `image` leave, the
   positional and date names join in this amendment, and the per-kind bodies replace `whatsapp_kinds`. The node set is
   part of the approved text, so the owner must re-approve this amendment before the build continues (AGENTS.md §2).
@@ -2892,6 +2899,21 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-05 (the reason editor becomes a dialog; the Content panel iterates).** Three settled
+  decisions from the mock-fidelity grill (round `notifications-mocks-about`, Q1-Q9, owner "all as
+  recommended"). **The reason editor is a dialog, not a page**: it opens from `New reason` and the row
+  menu over the Reasons list, on the composer's vertical left rail, with `Close` far left and
+  `Previous`/`Next` - the last verb `Save reason` - bottom-right; its step set is **variable** (Reason,
+  then Email and/or WhatsApp only for channels the reason drafts, Review always last, per AC-105), and
+  the gates sentence that gave it "its own page" is rewritten above. **The Content panel iterates
+  without sub-steppers**: each channel tab carries its marker (`ready`/`off`/`own`) and a **Next
+  channel** link walks SMS → Inbox → Email → WhatsApp, ending at **Next: Review and send**; the
+  three-step rail stays authoritative and the foot keeps the only step verbs (FR-83 amended above).
+  **The Reasons list joins the grid pattern**: a chip filter row (`All`/`Live`/`Retired`), the search
+  inside it, one status column, and a trailing row menu carrying `Edit` and - while live - `Retire`;
+  no About filter, no bulk selection, `Used in` stays a plain count. This is a behavioural change to
+  approved text and awaits the reviewer's pass and the owner's re-approval (AGENTS.md §2).
 
 - **2026-12-02 (kinds and readiness).** Nine settled decisions amend the reshape above. **The template's member
   audience retires**: applicability is the **Applies to** (scope) alone, and a plan's recipients are **the event's own

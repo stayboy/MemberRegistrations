@@ -46,6 +46,21 @@ interface SuppressionRow {
 
 const NOTE = 'Pastor asked us to hold this one';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A UTC calendar date `offsetDays` from `anchor` (AGENTS §4: backend dates are UTC). */
+function calendarDate(anchor: string, offsetDays: number): string {
+  const base = Date.parse(`${anchor}T00:00:00.000Z`);
+  return new Date(base + offsetDays * DAY_MS).toISOString().slice(0, 10);
+}
+
+/**
+ * Dates drift relative to "now", so the fixture takes its calendar from today:
+ * the publish route refuses a slot before the current instant, which is what
+ * made a hardcoded date a time bomb.
+ */
+const anchorDate = calendarDate(new Date().toISOString().slice(0, 10), 14);
+
 const senders: NotificationSenders = {
   email: new FakeNotificationSender('email'),
   sms: new FakeNotificationSender('sms'),
@@ -72,12 +87,12 @@ function createMember(memberNo: string, contacts: Array<{ kind: 'phone'; value: 
 async function planFor(name: string, slots: Slot[]) {
   const seeded = await seedEvent(harness.db, {
     name,
-    startDate: '2026-12-06',
-    endDate: '2026-12-06',
+    startDate: anchorDate,
+    endDate: anchorDate,
     startTime: '09:00',
     endTime: '12:00',
     venueName: 'The Hall',
-    sessions: [{ date: '2026-12-06' }],
+    sessions: [{ date: anchorDate }],
   });
 
   const saved = await request(app)
