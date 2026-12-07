@@ -937,22 +937,25 @@ Migrations `0030_event_notifications` (the plan side), `0031_pgboss_schema`, `00
 took `0035` and `0036` ahead of the replay and lift-authorisation work: `0035_change_notice_and_cancellation` (the
 notice's date, draft, reason and document columns, the `notification_change_reasons` table, the instance's
 cancellation columns and the widened `skip_reason`) and `0036_event_notification_suppressions` (the live suppression
-table, its shape check and the closed sets). `notification_replay` and `notification_lift_authorisation` have not
-landed and take the next free numbers, as do the reason's `about` (`notification_change_reasons_about`: the closed
-set and the `date` backfill), the template library (`notification_templates_first`: records,
-revisions, scope, **readiness**, schedule, kind -> content channel, the flier re-key) and the materialised plan
-(`notification_plan_materialised`: the plan pointer, `inbox_skipped`, the widened `skip_reason`, the widened slot
-offset check and the drops) - their numbers are provisional. The schema is split because a table lands with the code
-that uses it.
+table, its shape check and the closed sets). The replay and lift-authorisation pair landed in the
+`notifications-r3b` round (2026-12-07): `0037_notification_replay` (the replay pointer, the partial unit key, the
+`notification_delivery_events` audit) and `0038_notification_lift_authorisation` (`authorised_via`, `reference`, and
+the closed set and pair checks). Still to land, **provisionally numbered `0039`/`0040`**, are the reason's `about`
+(`notification_change_reasons_about`: the closed set and the `date` backfill), the template library
+(`notification_templates_first`: records, revisions, scope, **readiness**, schedule, kind -> content channel, the
+flier re-key) and the materialised plan (`notification_plan_materialised`: the plan pointer, `inbox_skipped`, the
+widened `skip_reason`, the widened slot offset check and the drops) - their numbers are provisional. The schema is
+split because a table lands with the code that uses it.
 
-**Readiness lands in `0037`, and the tag entity lands elsewhere.** The readiness states (`state`, `published_at`) and
-the scope target types are written into `0037`, which has not landed, so they add no migration number. The **tag**
+**Readiness lands with the library (`0039`), and the tag entity lands elsewhere.** The readiness states (`state`,
+`published_at`) and the scope target types are written into `0039`, which has not landed, so they add no migration
+number. The **tag**
 entity (FR-89) is not part of this migration at all: it is a **separate round with its own migration gate**, which the
 owner must name before it is built. Until it lands, a `tag` target cannot be authored because there is no tag to pick,
 and the other five targets work.
 
-The library is a **rewrite, not a backfill** (Q11). `0037` renames the landed plan-scoped `notification_templates`
-aside and creates the library of that name; `0038` deletes the local plan rows in dependency order - deliveries,
+The library is a **rewrite, not a backfill** (Q11). `0039` renames the landed plan-scoped `notification_templates`
+aside and creates the library of that name; `0040` deletes the local plan rows in dependency order - deliveries,
 messages, `event_fliers` rows, instances, change notices, slots, `notification_plan_revisions`, plans - and drops the
 legacy table. Nothing in the plan-scoped table becomes a template: with `default` retired a per-channel body has no
 kind to become, so there is no move for the `default`/`body_key` values and no name to invent.
@@ -967,7 +970,7 @@ from the frozen template revision, the **re-freeze**, send-time resolution and F
 columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its first code commit.
 
 ```sql
--- The template-first library (0037) and the materialised plan (0038). Exact DDL is the migration
+-- The template-first library (0039) and the materialised plan (0040). Exact DDL is the migration
 -- round's; this block names the shape the text requires.
 --
 --   notification_templates            id, name (unique), description, archived_at, timestamps
@@ -993,7 +996,7 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 --                                     published_at (FR-19; append-only; unique on (plan_id, draft_id))
 --   notification_plan_templates       does not exist (Q9: one pair on the plan revision)
 --   notification_scope_targets        does not exist (Q3: targets live in the revision's scope)
---   the landed plan-scoped notification_templates is dropped by 0038, with no backfill (Q11)
+--   the landed plan-scoped notification_templates is dropped by 0040, with no backfill (Q11)
 ```
 
 **Content by kind and the slot counters.** A revision's `content` holds one payload per kind per content channel
@@ -1038,7 +1041,7 @@ when there is no message to point at — the uncontactable member, or a row a pu
 
 Every new table carries the Drizzle mirror in `src/db/schema.ts` for the drift check; the SQL migration stays the owner.
 The `pgboss` schema is the documented exception (N-8) and has its own drift check. The library and its revisions are new
-tables in the same sense: the mirror lands with `0037`, and `notification_defaults.slots` keeps its preset column and
+tables in the same sense: the mirror lands with `0039`, and `notification_defaults.slots` keeps its preset column and
 reader.
 
 | Method                 | Path                                                         | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -1172,7 +1175,7 @@ matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived`
   `(template_id, template_revision)`. `notification_plan_revisions` gains the template pointer;
   `notification_slot_instances` gains `inbox_skipped`; `notification_deliveries.skip_reason` admits `no_template`.
   The landed plan-scoped `notification_templates` and every local plan row are **dropped**, with no backfill
-  (migrations `0037`/`0038`); the `default`/`body_key` values live only inside that dropped table, so there is no
+  (migrations `0039`/`0040`); the `default`/`body_key` values live only inside that dropped table, so there is no
   data move for them.
 - **The API.** `GET/POST /v1/notification-templates`, `GET/PUT /v1/notification-templates/{id}`,
   `POST /v1/notification-templates/{id}/publish`, `POST /v1/notification-templates/{id}/archive`,
@@ -2498,7 +2501,7 @@ Every source item the template-first reshape touches, and where. An item not nam
 | N-9                                                                  | amended                                | the flier hangs off the template revision                                                                                |
 | N-12                                                                 | amended                                | the library lists templates only; the plan page has three states                                                         |
 | N-13                                                                 | amended                                | the digest gains the "inbox not written" line, but still sends only for a failure                                        |
-| N-14                                                                 | superseded                             | the rewrite in `0037`/`0038`, with no backfill; the endpoint table marks each retired row in place                       |
+| N-14                                                                 | superseded                             | the rewrite in `0039`/`0040`, with no backfill; the endpoint table marks each retired row in place                       |
 | FR-3, FR-4                                                           | rewritten                              | slots come from the frozen template revision; no pattern provenance or resolve-into-the-draft                            |
 | FR-7, FR-9                                                           | rewritten                              | the inbox exception is a slot with no SMS body; `no_template` is a missing kind body                                     |
 | FR-12                                                                | amended                                | one frozen pair, not one assignment per channel (FR-12)                                                                  |
@@ -2636,8 +2639,8 @@ kind.
 Under AGENTS.md §17 these are **hard gates**: they park for the owner unless the owner names _that round_ and the gate.
 Approving this spec is not that authorisation, and this section says so plainly rather than leaving it implied.
 
-- **A migration** - `0037_notification_templates_first` (the library: records, revisions, **readiness**, scope,
-  schedule, kind -> content channel, the flier re-key) and `0038_notification_plan_materialised` (the plan pointer,
+- **A migration** - `0039_notification_templates_first` (the library: records, revisions, **readiness**, scope,
+  schedule, kind -> content channel, the flier re-key) and `0040_notification_plan_materialised` (the plan pointer,
   `inbox_skipped`, the widened `skip_reason`, the widened slot offset check, and the **destructive** drop of the
   landed plan-scoped `notification_templates` and every local plan row, deleted in dependency order and including
   `notification_change_notices`). The drop is an AGENTS §5 exception for local authoring that never shipped, and the
@@ -3213,7 +3216,7 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   admin-extensible variables in v1, and instance-side counters instead of plan-slot counters. `officePhone` was
   explicitly **not** added as a built-in; it is the deferred user-defined variable (`documents/backlog.md`). The
   counter columns (`notification_plan_slots.position_in_kind` and `kind_count`) and the `kind_bodies` change land in
-  `0036`, which is a migration gate.
+  `0039` (renumbered 2026-12-07 from the `0036` this entry named), which is a migration gate.
 - **2026-11-30 (status correction, non-behavioural).** N-14 said "the first five are landed" and the Gates bullet said
   "beside the landed `0030`-`0035`", but the tracked runner ends at `0033_event_period_definition`: `0034` and `0035`
   are planned and unlanded. Corrected in place under §2's clarifying class, and the Gates bullet now names `0034`/`0035`
@@ -3355,3 +3358,8 @@ last | plan`, default `date` - which **orders** the composer's reasons and warns
   by the owner on 2026-12-04**; the migration `notification_change_reasons_about` and the
   reasons-route wire change are named gates, and the migration is named rather than numbered because the numbering is
   recorded as stale.
+- **2026-12-07 (migration numbering reconciled - clarifying).** The replay-and-lift migrations R3b lands took
+  `0037`/`0038` on `main`, which frees the library and the materialised plan to keep the provisional numbers the
+  N-14 ledger, its SQL block and the Gates section already name - `0039`/`0040` - and the seventh-grill entry's
+  sentence about the counter columns and `kind_bodies` now names `0039` where it said the retired `0036`. No route,
+  behaviour or model text changes.

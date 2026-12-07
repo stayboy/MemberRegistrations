@@ -1312,12 +1312,20 @@ export const notificationDeliveries = pgTable(
     providerRef: text('provider_ref'),
     sentAt: timestamp('sent_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    // 0037 appended the replay pointer; ALTER TABLE adds it after created_at,
+    // so the mirror keeps the migration's column order.
+    replayOf: uuid('replay_of'),
   },
   (table) => [
     foreignKey({
       name: 'notification_deliveries_instance_fkey',
       columns: [table.instanceId],
       foreignColumns: [notificationSlotInstances.id],
+    }),
+    foreignKey({
+      name: 'notification_deliveries_replay_fkey',
+      columns: [table.replayOf],
+      foreignColumns: [table.id],
     }),
     foreignKey({
       name: 'notification_deliveries_member_fkey',
@@ -1354,11 +1362,12 @@ export const notificationDeliveries = pgTable(
       'notification_deliveries_last_error_code_check',
       sql`${table.lastErrorCode} in ('channel_unconfigured', 'transport_unavailable', 'provider_rejected')`,
     ),
-    uniqueIndex('notification_deliveries_unit_key').on(
-      table.instanceId,
-      table.memberId,
-      table.channel,
-    ),
+    uniqueIndex('notification_deliveries_unit_key')
+      .on(table.instanceId, table.memberId, table.channel)
+      .where(sql`${table.replayOf} is null`),
+    uniqueIndex('notification_deliveries_replay_of')
+      .on(table.replayOf)
+      .where(sql`${table.replayOf} is not null`),
     check(
       'notification_deliveries_own_message_check',
       sql`${table.routedVia} <> 'own' or ${table.messageId} is not null or ${table.anonymisedAt} is not null`,
@@ -1366,6 +1375,36 @@ export const notificationDeliveries = pgTable(
     index('notification_deliveries_failed')
       .on(table.createdAt.desc())
       .where(sql`${table.status} = 'failed'`),
+  ],
+);
+
+/**
+ * The retry/replay audit (`0037_notification_replay`; FR-37, FR-45, FR-52,
+ * FR-53). `deliveryId` is the row the event is about - the new replay row, or
+ * the retried delivery - and `replayOf` is the original's id, set only for a
+ * replay.
+ */
+export const notificationDeliveryEvents = pgTable(
+  'notification_delivery_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    deliveryId: uuid('delivery_id').notNull(),
+    actor: text('actor').notNull(),
+    event: text('event').notNull(),
+    replayOf: uuid('replay_of'),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'notification_delivery_events_delivery_fkey',
+      columns: [table.deliveryId],
+      foreignColumns: [notificationDeliveries.id],
+    }).onDelete('cascade'),
+    check(
+      'notification_delivery_events_event_check',
+      sql`${table.event} in ('replay', 'retry', 'retry_bulk')`,
+    ),
+    index('notification_delivery_events_delivery').on(table.deliveryId, table.at),
   ],
 );
 
@@ -1531,6 +1570,9 @@ export const notificationPreferenceEvents = pgTable(
     source: text('source').notNull(),
     actor: text('actor').notNull(),
     at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    // 0038 appended the lift's authorisation pair after `at`.
+    authorisedVia: text('authorised_via'),
+    reference: text('reference'),
   },
   (table) => [
     foreignKey({
@@ -1539,5 +1581,13 @@ export const notificationPreferenceEvents = pgTable(
       foreignColumns: [members.id],
     }),
     check('notification_preference_events_source_check', sql`${table.source} in ('ussd', 'admin')`),
+    check(
+      'notification_preference_events_authorised_via_check',
+      sql`${table.authorisedVia} is null or ${table.authorisedVia} in ('in_person', 'phone', 'ussd_code')`,
+    ),
+    check(
+      'notification_preference_events_authorisation_pair_check',
+      sql`(${table.authorisedVia} is null) = (${table.reference} is null)`,
+    ),
   ],
 );

@@ -779,6 +779,7 @@ export type NotificationPreferenceRevokeResult = z.infer<
 export type NotificationDigestResult = z.infer<typeof notificationDigestResultSchema>;
 export type NotificationReplayResult = z.infer<typeof notificationReplayResultSchema>;
 export type NotificationBulkRetryInput = z.infer<typeof notificationBulkRetryInputSchema>;
+export type NotificationBulkRetryRow = z.infer<typeof notificationBulkRetryRowSchema>;
 export type NotificationBulkRetryResult = z.infer<typeof notificationBulkRetryResultSchema>;
 
 /** Send suppressions (FR-90..FR-94). The axes and their values are closed sets. */

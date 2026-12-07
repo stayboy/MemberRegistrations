@@ -74,11 +74,15 @@ import { notificationDeliveriesRouter } from './routes/notification-deliveries.j
 import { notificationSuppressionsRouter } from './routes/notification-suppressions.js';
 import { notificationChangeRouter } from './routes/notification-change.js';
 import { notificationChangeReasonsRouter } from './routes/notification-change-reasons.js';
+import { notificationPageRouter } from './routes/notification-page.js';
+import { memberNotificationsRouter } from './routes/member-notifications.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
 import { NotificationInstanceRepository } from './repos/notification-instances.js';
 import { NotificationDeliveryRepository } from './repos/notification-deliveries.js';
 import { EventNotificationSuppressionRepository } from './repos/event-notification-suppressions.js';
 import { NotificationChangeRepository } from './repos/notification-change-notices.js';
+import { NotificationPreferenceRepository } from './repos/notification-preferences.js';
+import { NotificationDigestRepository } from './repos/notification-digest.js';
 import type { Queue } from './queue/port.js';
 import { createDbFlierStore } from './storage/db.js';
 import { createS3FlierStore } from './storage/s3.js';
@@ -230,6 +234,14 @@ export function createApp(options: AppOptions): Express {
   const notificationChange = new NotificationChangeRepository(options.db, {
     queue: options.notificationQueue,
   });
+  const notificationPreferences = new NotificationPreferenceRepository(options.db);
+  // The digest rides the deployment's officer email port: the same `senders`
+  // option the verification delivery wires, whose email adapter is the Resend
+  // one in production and a capturing double in tests.
+  const notificationDigest = new NotificationDigestRepository(
+    options.db,
+    options.senders?.email ?? null,
+  );
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
   const auth = new AuthService(new AuthRepository(options.db), authConfig);
@@ -438,6 +450,27 @@ export function createApp(options: AppOptions): Express {
   v1.use('/events', notificationFliersRouter(notificationPlans));
   v1.use('/notification-defaults', notificationDefaultsRouter(notificationPlans));
   v1.use('/notification-deliveries', notificationDeliveriesRouter(notificationDeliveries));
+  // Mounted at the root so it owns the page-level reads the divergence sweep
+  // found unwired: the summary, the live preference list and the digest send.
+  v1.use(
+    notificationPageRouter({
+      deliveries: notificationDeliveries,
+      preferences: notificationPreferences,
+      digest: notificationDigest,
+    }),
+  );
+  // The member drawer's reads and lifts. The path shapes, not this mount's
+  // order, keep the routes unshadowed: every `/members` route the earlier
+  // mounts declare pairs `/:memberNo` with a different literal sub-path (or
+  // none), and Express serves the first route whose full path matches, so
+  // `/members/{memberNo}/notifications*` is only ever served here.
+  v1.use(
+    '/members',
+    memberNotificationsRouter({
+      deliveries: notificationDeliveries,
+      preferences: notificationPreferences,
+    }),
+  );
   // Registered before /events so /events/:eventId/codes reaches this router.
   v1.use(attendanceCodesRouter(attendanceCodes));
   v1.use('/events', eventsRouter(events, clocking, headcounts, offeringCounts));

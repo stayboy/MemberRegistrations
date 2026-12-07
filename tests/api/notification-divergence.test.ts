@@ -141,9 +141,11 @@ function pageEntries(markdown: string): string[] {
     if (row) entries.push(row[1].replace(/\s+/g, ' ').trim());
   }
 
-  if (entries.length === 0) {
-    throw new Error('section C lists no `VERB /path` rows; its table shape changed');
-  }
+  // An empty section C is the terminal state, not a broken table: round
+  // `notifications-r3b` landed the last eleven phantoms' handlers on
+  // 2026-12-07, and the page records that. The found direction below still
+  // guards it - a handler removed from a documented endpoint reappears here as
+  // "a new phantom" and fails this test.
   return entries;
 }
 
