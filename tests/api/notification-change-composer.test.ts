@@ -48,6 +48,7 @@ const pastDate = calendarDate(new Date().toISOString().slice(0, 10), -2);
 
 const REASON = {
   label: 'Cancellation - weather (roofing work)',
+  about: 'date',
   content: {
     body: '{{eventName}} on {{eventDate}} is cancelled. {{reason}} Grace Chapel.',
     email: { subject: '{{eventName}} on {{eventDate}} is cancelled - {{reason}}' },
@@ -639,17 +640,140 @@ describe('the reason catalogue', () => {
     const response = await request(app).get('/v1/notification-change-reasons').set(readHeaders);
     expect(response.status).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
-    const reason = (response.body.reasons as Array<{ id: string }>).find(
+    const reason = (response.body.reasons as Array<{ id: string; about: string }>).find(
       (entry) => entry.id === reasonId,
     );
     expect(reason).toBeDefined();
+    expect(reason?.about).toBe('date');
+  });
+
+  it('creates with plan and lists about', async () => {
+    const created = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({
+        label: 'The whole plan changes',
+        about: 'plan',
+        content: { body: 'The whole plan moves. {{reason}}' },
+      });
+    expect(created.status).toBe(201);
+    expect(created.body.about).toBe('plan');
+
+    const response = await request(app).get('/v1/notification-change-reasons').set(readHeaders);
+    const listed = (response.body.reasons as Array<{ id: string; about: string }>).find(
+      (entry) => entry.id === created.body.id,
+    );
+    expect(listed?.about).toBe('plan');
+  });
+
+  it('changes about on an edit and keeps it through retirement', async () => {
+    const created = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({
+        label: 'Start time moves',
+        about: 'date',
+        content: { body: '{{reason}}' },
+      });
+    expect(created.status).toBe(201);
+    const id = created.body.id as string;
+
+    const edited = await request(app)
+      .put(`/v1/notification-change-reasons/${id}`)
+      .set(writeHeaders)
+      .send({
+        label: 'Start time moves',
+        about: 'starts',
+        content: { body: '{{reason}} The start time has moved.' },
+      });
+    expect(edited.status).toBe(200);
+    expect(edited.body.about).toBe('starts');
+
+    const retired = await request(app)
+      .post(`/v1/notification-change-reasons/${id}/retire`)
+      .set(writeHeaders)
+      .send({});
+    expect(retired.status).toBe(200);
+    expect(retired.body.about).toBe('starts');
+  });
+
+  it('refuses an omitted about as validation_error naming about', async () => {
+    const omitted = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({ label: 'No subject', content: { body: '{{reason}}' } });
+    expect(omitted.status).toBe(422);
+    expect(omitted.body.code).toBe('validation_error');
+    expect(omitted.body.detail).toContain('about');
+
+    const wrongType = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({ label: 'Wrong type', about: 42, content: { body: '{{reason}}' } });
+    expect(wrongType.status).toBe(422);
+    expect(wrongType.body.code).toBe('validation_error');
+    expect(wrongType.body.detail).toContain('about');
+  });
+
+  it('refuses an out-of-set about as about_invalid on create and edit', async () => {
+    const created = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({ label: 'Bad subject', about: 'moved', content: { body: '{{reason}}' } });
+    expect(created.status).toBe(422);
+    expect(created.body.code).toBe('about_invalid');
+    expect(created.body.detail).toContain('about');
+
+    const live = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({ label: 'Starts', about: 'starts', content: { body: '{{reason}}' } });
+    expect(live.status).toBe(201);
+
+    const edited = await request(app)
+      .put(`/v1/notification-change-reasons/${live.body.id}`)
+      .set(writeHeaders)
+      .send({ label: 'Starts', about: 'moved', content: { body: '{{reason}}' } });
+    expect(edited.status).toBe(422);
+    expect(edited.body.code).toBe('about_invalid');
+  });
+
+  it('composes from a plan reason on a date whose only stopped kind is reminder', async () => {
+    const created = await request(app)
+      .post('/v1/notification-change-reasons')
+      .set(writeHeaders)
+      .send({
+        label: 'The plan takes a new shape',
+        about: 'plan',
+        content: { body: '{{reason}}' },
+      });
+    expect(created.status).toBe(201);
+
+    const suppression = await request(app)
+      .post(`/v1/events/${eventId}/notification-suppressions`)
+      .set(writeHeaders)
+      .send({ axis: 'kind', kind: 'reminder', note: 'No reminder this cycle' });
+    expect(suppression.status).toBe(201);
+
+    const drafted = await compose({
+      occurrenceDate: firstDate,
+      reasonId: created.body.id as string,
+      reason: 'The plan takes a new shape.',
+    });
+    expect(drafted.status).toBe(200);
+    expect(drafted.body.document).toBeTruthy();
+
+    const revoked = await request(app)
+      .delete(`/v1/events/${eventId}/notification-suppressions/${suppression.body.id}`)
+      .set(writeHeaders);
+    expect(revoked.status).toBe(200);
   });
 
   it('refuses a body or an email subject without {{reason}}', async () => {
     const noBody = await request(app)
       .post('/v1/notification-change-reasons')
       .set(writeHeaders)
-      .send({ label: 'No placeholder', content: { body: 'Cancelled.' } });
+      .send({ label: 'No placeholder', about: 'date', content: { body: 'Cancelled.' } });
     expect(noBody.status).toBe(422);
     expect(noBody.body.code).toBe('reason_placeholder_required');
 
@@ -658,6 +782,7 @@ describe('the reason catalogue', () => {
       .set(writeHeaders)
       .send({
         label: 'No subject placeholder',
+        about: 'date',
         content: { body: '{{reason}}', email: { subject: 'Cancelled' } },
       });
     expect(noSubject.status).toBe(422);
@@ -670,6 +795,7 @@ describe('the reason catalogue', () => {
       .set(writeHeaders)
       .send({
         label: 'Venue unavailable',
+        about: 'date',
         content: { body: '{{eventName}} is cancelled. {{reason}}' },
       });
     expect(created.status).toBe(201);
@@ -678,7 +804,11 @@ describe('the reason catalogue', () => {
     const edited = await request(app)
       .put(`/v1/notification-change-reasons/${id}`)
       .set(writeHeaders)
-      .send({ label: 'Venue unavailable', content: { body: '{{eventName}} is off. {{reason}}' } });
+      .send({
+        label: 'Venue unavailable',
+        about: 'date',
+        content: { body: '{{eventName}} is off. {{reason}}' },
+      });
     expect(edited.status).toBe(200);
     expect(edited.body.content.body).toBe('{{eventName}} is off. {{reason}}');
 

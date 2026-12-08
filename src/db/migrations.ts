@@ -2878,4 +2878,22 @@ alter table notification_preference_events
   check ((authorised_via is null) = (reference is null));
 `,
   },
+  {
+    version: '0039_notification_change_reasons_about',
+    sql: `
+-- What a reason's sentence is about (FR-83; owner, 2026-12-08). One of the
+-- six officer-asserted subjects: the date as a whole, the kind a slot carries,
+-- or the whole plan. It orders the composer's reasons and warns at Review; it
+-- never filters, blocks a save or derives from a notice. Existing reasons read
+-- 'date' through the default, so no data pass is needed.
+alter table notification_change_reasons
+  add column if not exists about text not null default 'date';
+
+alter table notification_change_reasons
+  drop constraint if exists notification_change_reasons_about_check;
+alter table notification_change_reasons
+  add constraint notification_change_reasons_about_check
+  check (about in ('date', 'announce', 'reminder', 'starts', 'last', 'plan'));
+`,
+  },
 ];

@@ -1101,8 +1101,15 @@ export const notificationChangeReasons = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /** What the sentence is about (0039, FR-83); the officer asserts it. */
+    about: text('about').notNull().default('date'),
   },
-  () => [],
+  (table) => [
+    check(
+      'notification_change_reasons_about_check',
+      sql`${table.about} in ('date', 'announce', 'reminder', 'starts', 'last', 'plan')`,
+    ),
+  ],
 );
 
 /**

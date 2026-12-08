@@ -13,6 +13,14 @@ import { z } from 'zod';
 export const NOTIFICATION_SLOT_KINDS = ['announce', 'reminder', 'starts', 'last'] as const;
 export type NotificationSlotKind = (typeof NOTIFICATION_SLOT_KINDS)[number];
 
+/** What a reason's sentence is about (FR-83): the date, a kind, or the whole plan. */
+export const NOTIFICATION_CHANGE_REASON_ABOUTS = [
+  'date',
+  ...NOTIFICATION_SLOT_KINDS,
+  'plan',
+] as const;
+export type NotificationChangeReasonAbout = (typeof NOTIFICATION_CHANGE_REASON_ABOUTS)[number];
+
 export const NOTIFICATION_SLOT_ANCHORS = [
   'publish',
   'event_start',
@@ -508,6 +516,8 @@ export const notificationChangeResultSchema = z
 export const notificationChangeReasonInputSchema = z
   .object({
     label: z.string().trim().min(1).max(120),
+    /** The officer asserts it; the register never derives it (FR-83). */
+    about: z.enum(NOTIFICATION_CHANGE_REASON_ABOUTS),
     content: notificationChangeReasonContentSchema,
   })
   .strict();
@@ -516,6 +526,7 @@ export const notificationChangeReasonSchema = z
   .object({
     id: z.string(),
     label: z.string(),
+    about: z.enum(NOTIFICATION_CHANGE_REASON_ABOUTS),
     content: notificationChangeReasonContentSchema,
     /** A retired reason is never offered, and a sent notice keeps the text it sent. */
     retiredAt: z.string().nullable(),

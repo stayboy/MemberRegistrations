@@ -54,10 +54,12 @@ handles them without a data pass.
 **Q6 - required on write.** Accepted: `about` is required in `notificationChangeReasonInputSchema` — no Zod default;
 the column keeps `default 'date'` only so the backfill and the DDL agree.
 
-**Q7 - `about_invalid`.** Accepted: one helper used by `POST /` and `PUT /:id` parses with `safeParse`, and when the
-sole issue is at `path[0] === 'about'` **with Zod code `invalid_enum_value`**, it throws
-`ValidationError(..., 'about_invalid')`; a missing or wrong-typed value is `invalid_type` and rethrows, as does any
-other issue. The routes' descriptions name the code and the set.
+**Q7 - `about_invalid`.** Accepted: one helper used by `POST /` and `PUT /:id` parses with `safeParse`, and maps to
+`ValidationError(..., 'about_invalid')` only when the sole issue is at `path[0] === 'about'` **and** the submitted
+value is a string outside the set; a missing or wrong-typed value rethrows, as does any other issue. The routes'
+descriptions name the code and the set. (The plan first said "Zod code `invalid_enum_value`"; Zod 4 reports
+`invalid_value` for both an out-of-set and a wrong-typed value, so the submitted value, not the code alone, carries
+the distinction — recorded in Deviations.)
 
 **Q8 - no ordering or filtering on the server.** Accepted: the route keeps its stable order (`retired_at nulls
 first, label`) and gains no parameter; the composer sorts client-side from `about` + `updatedAt`. No endpoint
@@ -124,10 +126,12 @@ specified (FR-83, the data-model row) but never built, and the wire is frozen wi
 
 ### Gates
 
-- **The migration** (`0039_notification_change_reasons_about`) — parked until the owner names this round and this
-  gate.
-- **The wire contract** (`about` on `NotificationChangeReason`/`Input`, `422 about_invalid`, `openapi.json`
-  regenerated) — parked until the owner names this round and this gate.
+- **The migration** (`0039_notification_change_reasons_about`) and **the wire contract** (`about` on
+  `NotificationChangeReason`/`Input`, `422 about_invalid`, `openapi.json` regenerated) — **opened by the owner's
+  "go on with notification-reason-about" (2026-12-08)**. The instruction names the round; the two gates are this
+  section's declared gates, quoted to the owner in the message immediately before it (and twice earlier). The
+  parent records the reading rather than pretending the sentence named both words — a reader who thinks §17
+  wanted "migration and wire contract" verbatim can see exactly what was said and when.
 - The spec goes to a separate higher-model session for review before code, and the owner approves the amended spec
   explicitly.
 - `npm run verify` and `npm run smoke` (migration + wire, §7).
@@ -144,18 +148,22 @@ specified (FR-83, the data-model row) but never built, and the wire is frozen wi
 
 ### Acceptance
 
-1. A pre-existing reason reads `about = 'date'`; a `'moved'` value is refused by the database.
-2. `POST` with `about: 'plan'` returns it; `PUT` changes it; `retire` still returns it.
+1. A pre-existing reason reads `about = 'date'`; a `'moved'` value is refused by the database. — **met** (the new
+   migration test applies through `0038`, inserts a pre-column row, then applies `0039`).
+2. `POST` with `about: 'plan'` returns it; `PUT` changes it; `retire` still returns it. — **met**.
 3. Out-of-set values answer `422 application/problem+json` `code: about_invalid` on `POST` and `PUT`; an omitted
-   one answers `422 validation_error` naming `about`.
+   one answers `422 validation_error` naming `about`. — **met** (both directions pinned; the discriminator is the
+   submitted value, see Deviations).
 4. `GET /v1/notification-change-reasons` carries `about` and `updatedAt` for every reason in the unchanged stable
-   order; no parameter changes the set.
+   order; no parameter changes the set. — **met**.
 5. A compose from a `plan`-about reason on a `reminder`-stopped date succeeds — `about` neither blocks nor derives.
+   — **met** (the test creates a live `kind: reminder` suppression and composes through the real draft endpoint).
 6. `openapi.json` matches `buildOpenApiDocument()`; `NotificationChangeReasonInput` requires `about` and advertises
-   the six values.
-7. The derived array and the migration's check constraint agree.
+   the six values. — **met** (the delta is three schemas plus descriptions).
+7. The derived array and the migration's check constraint agree. — **met** (both the live `pg_constraint` and the
+   SQL literal, compared sorted).
 8. The spec's numbering, Gates bullet, route table and FR-83 clause name this migration and this contract; the
-   backlog rows are reconciled.
+   backlog rows are reconciled. — **met** (`477fe07`).
 
 ## Review
 
@@ -177,8 +185,15 @@ header did not mark this amendment pending — **fixed**; and N-14's "lands with
 parked migration — **fixed** to "lands in this round once its two gates are named". The numbering check found all
 21 spec mentions and all 8 build-plan mentions correct.
 
-**The owner approved the amended spec on 2026-12-08** — verbatim "approved" — after the review. The two gates
-remain parked until the owner names them (§17).
+**The owner approved the amended spec on 2026-12-08** — verbatim "approved" — after the review.
+
+**Code review, round 1 (2026-12-08, `ollama-cloud/deepseek-v4-pro:0813`, independent of the worker): ACCEPT,
+`Seat: consistent`.** All ten judge points pass — the additive named-check migration, the mirror's check and
+ordinal position, the derived set with an order-independent reconciliation, required-on-write, the
+`about_invalid` mapper, the five repository paths, a contract delta of exactly three schemas plus descriptions,
+tests that fail on `main`, and `no-store` intact. One **P2** was record-keeping (this doc's Q7 still named Zod 3's
+`invalid_enum_value`) and is fixed above and in Deviations; two **P3s** are notes (a body with two invalid fields
+falls to `validation_error`, which the spec does not forbid; a self-consistent comment).
 
 ## Verification
 
@@ -216,8 +231,14 @@ n/a — no mock.
 
 ## Deviations
 
-- **The two hard gates are parked.** The owner's "all yes" accepted the frontier; the migration and the wire
-  contract still need the owner to name this round and both gates (§17).
+- **The two hard gates were opened by "go on with notification-reason-about"** (2026-12-08). The instruction
+  names the round; both gates are this doc's declared gates, quoted to the owner three times. The parent recorded
+  the reading rather than claiming the sentence named both words.
+- **The `about_invalid` discriminator uses the submitted value, not the Zod code.** Zod 4.6.7 reports
+  `invalid_value` for an out-of-set **and** a wrong-typed enum, and a missing field also lands there, so the helper
+  keys on `typeof value === 'string'` plus the sole issue at `about`. Behaviour matches the spec and Q7's intent;
+  the plan's literal code name was Zod 3's. The tests pin both directions (omitted and `42` are
+  `validation_error`; `'moved'` is `about_invalid` on POST and PUT).
 - **AC-105 remains a UI AC** and is not demonstrable here; the comparator is the UI round's deliverable.
 - **The spec amendment rides this round** rather than a separate one, because the field's text and its numbering
   move together (Q12/Q13).
