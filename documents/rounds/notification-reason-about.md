@@ -170,6 +170,16 @@ the design is unchanged.
 
 Seat: consistent
 
+**Spec review, round 1 (2026-12-08, `ollama-cloud/deepseek-v4-pro:0813`, a separate session): ACCEPT,
+`Seat: consistent`.** No P1 or P2. Three **P3s**: the 2026-12-07 changelog entry still names `0039`/`0040` for the
+library and plan — deliberately left, already recorded as an open full-name rewrite in backlog 175; the Status
+header did not mark this amendment pending — **fixed**; and N-14's "lands with this round" was present tense for a
+parked migration — **fixed** to "lands in this round once its two gates are named". The numbering check found all
+21 spec mentions and all 8 build-plan mentions correct.
+
+**The owner approved the amended spec on 2026-12-08** — verbatim "approved" — after the review. The two gates
+remain parked until the owner names them (§17).
+
 ## Verification
 
 | Gate                                     | Command          | Result |
@@ -180,6 +190,7 @@ Seat: consistent
 | Spec review (separate higher-model seat) | manual           |        |
 
 gate-run 2026-12-08T08:19:11.903Z profile=fast steps=4/4 lines=4 bytes=703
+gate-run 2026-12-08T08:35:49.567Z profile=fast steps=4/4 lines=4 bytes=702
 
 ## Git writes
 
