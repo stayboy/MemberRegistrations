@@ -199,15 +199,15 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 ## 10a. Governing documents are review-gated
 
 `AGENTS.md`, `documents/agents/orchestrator-policy.md`, `documents/agents/component-first.md`,
-`documents/lessons.md`, `documents/rounds/README.md`, `.github/merge-policy.md`, every markdown file
-under `.opencode/skills/`, every `documents/mock-claims/*.json` mock-claim catalogue (owner, 2026-11-22),
-`documents/agents/parallel-ui-api.md` (owner, 2026-11-24),
-and every markdown file in the canonical orchestrator skill (`~/.agents/skills/orchestrator/`) are **protected**: a change
-lands only after the reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` outside
-the window, and `mimo-v2.6-pro` (the window seat, served by whichever configured provider answers)
-between 12:00 and 18:00 local on Monday to Friday, or when no provider answers with `0813` (credit
-exhaustion, HTTP 429 and timeouts count as unavailable; a registry listing does not). The basis is
-stated in `fallbackReason`.
+`documents/lessons.md`, `documents/rounds/README.md`, `.github/merge-policy.md`, every markdown file under
+`.opencode/skills/`, every `documents/mock-claims/*.json` mock-claim catalogue (owner, 2026-11-22),
+`documents/agents/parallel-ui-api.md` (owner, 2026-11-24), and every markdown file in the canonical
+orchestrator skill (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
+reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` outside the window, or the
+`reviewer-pro` window seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` between 12:00 and 18:00 local on
+Monday to Friday (owner, 2026-12-07). When no provider answers with the pinned seat — credit exhaustion,
+HTTP 429 and timeouts count as unavailable; a registry listing does not — a fallback review states its basis
+in `fallbackReason`.
 
 The record is `documents/agents/protected-doc-reviews.json` — one entry per file with `path`, `sha256`
 (of the exact reviewed text: line endings normalised to LF, trailing whitespace trimmed, a leading BOM

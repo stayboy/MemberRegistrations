@@ -300,13 +300,12 @@ their consent to begin instead.
 ## 2026-11-10 — The reviewer seat is chosen by the clock, not by the model you prefer
 
 **Rule.** `documents/agents/orchestrator-policy.md` (Seats) makes the reviewer, plan-gate, spec-review
-and acceptance seat `cline-pass/cline-pass/mimo-v2.6-pro` between 12:00 and 18:00 local on Monday to
-Friday; outside that window, and all weekend, the ranked pro seat applies. Read the clock and the table
-before dispatching, and name the seat in the round doc. A review dispatched on the wrong seat is no
-verdict until it is re-run on the right one — or on the ranked fallback, with the reason recorded,
-because a provider that refuses a model is a fallback, not a second seat. `AGENTS.md` §10a still words
-the protected-document gate as a review by `0813`; the Seats ruling (owner, 2026-11-09) applies inside
-the window, and harmonising that sentence is queued in `documents/backlog.md`.
+and acceptance seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` between 12:00 and 18:00 local on
+Monday to Friday (seat updated 2026-12-07, Grill 12); outside that window, and all weekend, the ranked
+pro seat applies. Read the clock and the table before dispatching, and name the seat in the round doc. A
+review dispatched on the wrong seat is no verdict until it is re-run on the right one — or on the ranked
+fallback, with the reason recorded, because a provider that refuses a model is a fallback, not a second
+seat. `AGENTS.md` §10a names the same window seat since 2026-12-07.
 
 **Evidence.** The #101 code review (13:24) sat on `deepseek-v4-pro` `0813` inside the window, and so did
 the ruleset round's merge-policy review (14:41); the owner caught both. The code review was re-run as
