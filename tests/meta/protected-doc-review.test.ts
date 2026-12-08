@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const recordPath = join(repoRoot, 'documents', 'agents', 'protected-doc-reviews.json');
+const seatsPath = join(repoRoot, 'documents', 'agents', 'seats.json');
 const canonicalDir =
   process.env.ORCHESTRATOR_SKILL_DIR ?? join(homedir(), '.agents', 'skills', 'orchestrator');
 const canonicalPresent = existsSync(canonicalDir);
@@ -88,9 +89,34 @@ interface Review {
   at?: string;
 }
 
+interface ReviewRecord {
+  firstChoice: { model: string; build: string };
+  fallback: { model: string; provider?: string; build?: string };
+  previousWindowSeats?: string[];
+  reviews: Review[];
+}
+
+function record(): ReviewRecord {
+  return JSON.parse(readFileSync(recordPath, 'utf8')) as ReviewRecord;
+}
+
 function reviews(): Review[] {
-  const record = JSON.parse(readFileSync(recordPath, 'utf8')) as { reviews: Review[] };
-  return record.reviews;
+  return record().reviews;
+}
+
+/** The record's first-choice reviewer; the record, not this file, names the seat. */
+function firstChoice(): { model: string; build: string } {
+  return record().firstChoice;
+}
+
+/** The record's window seat for 12:00-18:00 local Monday to Friday. */
+function fallback(): { model: string; provider?: string; build?: string } {
+  return record().fallback;
+}
+
+/** Window seats the record retired but that an older review may still name. */
+function previousWindowSeats(): string[] {
+  return record().previousWindowSeats ?? [];
 }
 
 describe('protected documents', () => {
@@ -127,18 +153,29 @@ describe('protected documents', () => {
     }
   });
 
-  it('uses the first-choice reviewer, or the fallback with a stated reason', () => {
+  it('uses the first-choice reviewer, or the named window seat', () => {
+    const { model: firstModel, build: firstBuild } = firstChoice();
+    const windowSeats = new Set(
+      [fallback().model, ...previousWindowSeats()].map((seat) => seat.toLowerCase()),
+    );
     for (const review of reviews()) {
-      if (review.model.toLowerCase() === 'mimo-v2.6-pro') {
+      if (windowSeats.has(review.model.toLowerCase())) {
         expect(
           review.fallbackReason?.trim(),
           `${review.path} fell back without a reason`,
         ).toBeTruthy();
+        // The window entry names the seat, not the pin: its build is not asserted here.
         continue;
       }
-      expect(review.model).toBe('deepseek-v4-pro');
-      expect(review.build).toBe('0813');
+      expect(review.model).toBe(firstModel);
+      expect(review.build).toBe(firstBuild);
     }
+
+    const seats = JSON.parse(readFileSync(seatsPath, 'utf8')) as {
+      classes: Record<string, { insideWindow?: string[] }>;
+    };
+    const bareWindowSeat = seats.classes['reviewer-pro']?.insideWindow?.[0]?.split('/').pop();
+    expect(fallback().model).toBe(bareWindowSeat);
   });
 
   it('requires a reason naming changes, why and rejected', () => {
