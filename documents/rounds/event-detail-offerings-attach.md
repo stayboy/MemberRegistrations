@@ -44,8 +44,10 @@ AC-12, EC-5/6 and the changelog; the 2026-11-30 entry stands as history.
 rows; one array feeds all three.
 
 **Q3 - panel contents.** Non-detached attachments only; expired listed and badged; Offering · Kind · Currency ·
-Available until · Status · Terms; no money, no View terms, no links in rows; archived keeps the identity line only; on
-a cancelled event attach is disabled with its reason and detach stays available.
+Available until · Terms (the cell is `terms.version`); no money, no View terms, no links in rows; archived keeps the
+identity line only. **Deviation after the spec review:** the cancelled case is not a disabled verb — no field on the
+event read says "attachment is allowed", and FR-3 forbids deriving it from a local date — so the verb renders and the
+server's `409 event_not_active` carries the reason; only an archived event suppresses the list and the verb.
 
 **Q4 - draft versus active.** Correct FR-36 and EC-5 to the shipped predicate: archived, ended or wholly cancelled
 refuse `409 event_not_active`; **draft or active** attaches; an API case pins it.
@@ -91,8 +93,9 @@ merges the two tables in the same round.
   `Recurrence` (`ui/e2e/events.spec.ts:59-60,395-397,428-430,440-448`; `EventDetailPage.dom.test.tsx:647,661`), plus
   the new order assertion (the schedule row precedes the exception row). The offerings list, picker and detach on the
   same page: non-detached rows only, expired listed and badged, Offering · Kind · Currency · Available until ·
-  Status · Terms, no money, no View terms, no links; a cancelled event disables attach with its reason and keeps
-  detach; the picker reads `GET /v1/offerings`, filters attached client-side, disables past terms with their date,
+  Terms, no money, no View terms, no links; an archived event shows no list and no verb, and every other refusal is the
+  server's `409 event_not_active` in the panel's MessageBar; the picker reads `GET /v1/offerings`, filters attached
+  client-side, disables past terms with their date,
   has no `availableUntil` field and no create verb; four failure paths with no optimistic row. Fixtures: the e2e
   series fixture gains the exception reason and the API `insertEvent` cast widens to `draft`. Fluent only; a
   semantic `<ul>` for offerings; archived read-only.
@@ -125,7 +128,8 @@ merges the two tables in the same round.
    recorded") and a trailing Remove; the two Add verbs sit in the panel head.
 3. The offerings panel is a list (never a table), no money, no View terms, no links; `Attach offering` and per-row
    `Detach`; the count and the rail agree with it.
-4. A draft event attaches (`201`); archived, ended and wholly cancelled refuse `409 event_not_active`.
+4. A draft event attaches (`201`); an archived, ended or wholly cancelled event refuses `409 event_not_active`
+   ("when it has any" occurrences); a zero-occurrence event is not refused.
 5. The picker excludes attached definitions and disables past terms with the date; both empty states written.
 6. `npm run verify` green; the mock catalogue records three signed states with their hashes.
 
@@ -180,3 +184,9 @@ The parity row for this screen (`documents/parity/events-parity-audit.md:43`) is
 - **The first frontier's Q9 was withdrawn** after the owner ruled the one grid the target; the re-posed frontier is
   the record above.
 - **The drafted spec amendment was made on `main` before the branch existed**; it rides this branch's first commit.
+- **Q3's cancelled verb is the server's refusal, not a disabled control** (review round 2, P2b). Q3 said a
+  cancelled event's **Attach offering** is disabled with its reason; the spec now renders the verb on every
+  non-archived event and shows the server's `409 event_not_active` reason in the panel's MessageBar. No field on
+  `GET /v1/events/{id}` carries attachability and FR-3 forbids the client deriving an event's status from dates,
+  so a truthful client-side disable does not exist; an archived event shows neither list nor verb, and its
+  status is already on the read.

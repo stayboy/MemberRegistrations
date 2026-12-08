@@ -21,6 +21,16 @@ collected against a session** (owner, 2026-11-24); the per-session attachment th
 `member-registrations-session-offerings.md` specified is **withdrawn**, and that document is kept only as the
 record of what was considered.
 
+**The offerings-attach amendment (2026-12-08)** gives the event detail's **Active offerings** list its
+`Attach offering` verb and a per-row detach. It **reverses the 2026-11-30 retirement** of the read-only
+panel **for the list and its two verbs only**; the money rule (2026-11-26), the no-**View terms** rule
+and the post-MVP per-date offering detail **stand**. It also states the recurrence's schedule versions
+and exceptions as the one grid the event detail carries, and corrects offering attachment to the shipped
+predicate - a **draft or active** event that has not ended and whose occurrences are not all cancelled
+accepts, while an archived, ended or wholly cancelled event refuses with `409 event_not_active`. It is
+**pending the reviewer seat and the owner's approval** (AGENTS §2); the owner asked for it on 2026-12-08:
+"i want the offering in now" / "all yes".
+
 |         |                                                                                |
 | ------- | ------------------------------------------------------------------------------ |
 | Repo    | `MemberRegistrations`                                                          |
@@ -83,9 +93,12 @@ contracts they will use.
 - **Events list**: one row per event - event name, its dates or schedule, audience, venue, per-date
   attendance summary, offerings summary and derived status. A recurring row carries a **Repeats** mark
   and its next occurrence; a standalone row carries its dates.
-- **Event detail**: the recurrence's schedule versions and exceptions, the occurrence rows with
-  per-date present/expected and imported-row source, the offerings attached to the event as a count with
-  their names (never a table), and the attendance import on each occurrence row.
+- **Event detail**: the recurrence's schedule versions and exceptions **in one grid**, an exception row
+  marked by a pill rather than a second table; the occurrence rows with per-date present/expected and
+  imported-row source; an **Active offerings** list — never a table — carrying the event's active
+  attachments by name with the **Attach offering** verb (a picker of offering definitions; an active
+  duplicate is `409 offering_already_attached`) and a per-row detach; and the attendance import on each
+  occurrence row.
 - **Attendance import** is launched from an occurrence row on the event detail; it is scoped to one
   occurrence (`eventId` + `sessionDate`), and its rows are `memberNo` plus an optional `datetime` checked
   against that occurrence. There is no standalone attendance import page (owner, 2026-11-15).
@@ -157,8 +170,12 @@ rule becomes an HTTP rejection.
   stored (null when unnamed) and a UI label falls back to the kind label.
 - **Attachment.** An offering attaches to an event. `POST /v1/events/{eventId}/offerings` takes
   `{ offeringId, availableUntil? }` and returns `201` + `Location`; `GET` on the same path lists the
-  event's active attachments. An active duplicate is `409 offering_already_attached`; a past or archived
-  event is `409 event_not_active`; an inactive offering is `422 validation_error`. Detaching is
+  event's active attachments. An active duplicate is `409 offering_already_attached`; a **draft or
+  active** event that has not ended - its last occurrence is on or after today in UTC - and whose occurrences
+  are not all cancelled accepts an attachment;
+  an archived event, an event whose last occurrence has ended, or an event whose occurrences are all
+  cancelled (when it has any) refuses with `409 event_not_active`; an inactive offering is
+  `422 validation_error`. Detaching is
   `DELETE /v1/events/{eventId}/offerings/{offeringId}`: it sets `detachedOn`, keeps the row and returns
   `204`; a detach with no active attachment is `404`. A re-attach after a detach is a new attachment
   row, and exceptions belong to that row, so they do not carry over.
@@ -479,11 +496,11 @@ keep a separate Attendance section, that is Q1.
 - FR-3: Event status MUST be derived by the API from the parent and its occurrences; the UI MUST NOT
   classify an event by comparing dates locally.
 - FR-4: Selecting an event MUST open `#/events/:id`, read with `GET /v1/events/:id`: name, audience, the
-  recurrence's schedule versions (`effectiveFrom`, `rrule`, `endsOn`) and exceptions, the occurrence
-  rows, per-date attendance, the recorded headcount, imported-row source, and the offerings attached to
-  the event as a count with their names (FR-39). Each occurrence row carries the row controls - **View rows**, **Record
-  headcount** and the attendance import - and a recorded count shows its total with its lane buckets,
-  never a bare number (owner, 2026-11-15). There is no `?kind=` discriminator.
+  recurrence's schedule versions and exceptions **in one grid**, the occurrence rows, per-date attendance,
+  the recorded headcount, imported-row source, and the offerings attached to the event as a count with
+  their names **and the Active offerings list** (FR-39). Each occurrence row carries the row controls -
+  **View rows**, **Record headcount** and the attendance import - and a recorded count shows its total with
+  its lane buckets, never a bare number (owner, 2026-11-15). There is no `?kind=` discriminator.
 - FR-4a: An occurrence written with `status = 'cancelled'` MUST carry a non-empty reason in its `note`;
   the API rejects one without it with `422 reason_required`. A legacy row without a reason is displayed
   as "No reason recorded".
@@ -517,9 +534,12 @@ keep a separate Attendance section, that is Q1.
   capped at 90 days, and null when there is none. A standalone row carries its dates instead. There is
   no per-series occurrence read and no separate series list (owner, 2026-11-15); the UI MUST NOT expand
   the RRULE locally.
-- FR-6: The event detail MUST show each schedule version (`effectiveFrom`, `rrule`, `endsOn`), exceptions
-  (`cancelled` / `extra`), a date-window occurrence list and the attendance/offering summary for the
-  event.
+- FR-6: The event detail MUST show each schedule version (`effectiveFrom`, `rrule`, `endsOn`) and its
+  exceptions (`cancelled` / `extra`) in **one grid ordered by date**: a schedule row carries its rule and
+  end, an exception row carries its kind as a pill, the schedule in force on its date, and its reason or
+  "No reason recorded" (owner, 2026-12-08). The grid carries the recurrence only: it sits above the
+  date-window occurrence list, and the four-tile summary sits above it (FR-6e), so neither is part of the
+  grid; a **period** event, which carries no schedules, shows its period there instead.
 - FR-6a: The summary MUST come from **one** request, `GET /v1/events/{eventId}` with the page's `from`/`to`.
   `from` and `to` are required UTC dates with `from <= to` (400 otherwise); an unknown event answers
   404; the response is `no-store`. During the read transition this is `GET /v1/events/{eventId}?view=parent`
@@ -550,7 +570,7 @@ keep a separate Attendance section, that is Q1.
   largest paid currency in the window is the reporting currency, counted cash is reported beside the
   gifts and never added to them, pledges are as at `min(to, today)` with today in the event timezone,
   and first-time visitor gifts are reported separately.
-- FR-6e: The summary MUST render as four tiles above Schedule versions: **Next occurrence** (the date;
+- FR-6e: The summary MUST render as four tiles above the recurrence grid: **Next occurrence** (the date;
   caption "None in 90 days" when null), **Occurrences** (the window count; caption "in this window"),
   **Attendance** (the ratio as a percentage; caption "{present} present · Roster {expected} on
   {lastHeld.date}" — the expected figure is the roster, labelled **Roster** and never merged with the
@@ -571,8 +591,9 @@ keep a separate Attendance section, that is Q1.
   every date's register is 0. Attendance and
   Offerings keep their rules, with "No date has started" and "None attached" as the period event's empty
   captions.
-  An archived event still shows the tiles, read-only (AC-10). The mock's attached-offerings rail and the
-  per-occurrence attendance/offering columns are separate queued work, not part of this requirement.
+  An archived event still shows the tiles, read-only (AC-10). The mock's attached-offerings rail is the
+  **money** rail, and it and the per-occurrence attendance/offering columns are separate queued work, not
+  part of this requirement - the queued rail is not FR-39's **Active offerings** list.
 - FR-6f: An attendance import MUST be a capture that never ends the session. The page MUST show the
   computed state — "Live · recorded 10:42", "Not started · 10:42" for an open occurrence on or after
   today whose window has not begun, "Past session · recorded 10:42" for an open occurrence whose window
@@ -598,9 +619,9 @@ session_closed`. The close is optional and nothing enforces it: an occurrence ma
   refusal left is `422 headcount_only` for a `tracksMembers = false` event. After a successful batch the
   events and imports queries MUST be invalidated (AC-7). There is no standalone attendance import page
   (owner, 2026-11-15).
-- FR-9: An event MUST show the offerings attached to it (two or more) as the count with their names, and each
-  occurrence MUST show what was collected against it as the recorded total, not as a per-occurrence offering
-  list. The per-session offering list with a skipped mark, which the withdrawn session-offerings
+- FR-9: An event MUST show the offerings attached to it (two or more) as the count with their names and the
+  **Active offerings** list - except an archived event, which shows the count only (FR-39) - and each occurrence MUST show what was collected against it as the recorded total,
+  not as a per-occurrence offering list. The per-session offering list with a skipped mark, which the withdrawn session-offerings
   spec would have introduced, is **not** part of the screen. This data MUST come from the event aggregate or the
   offerings API; the UI MUST NOT aggregate contributions client-side from partial pages.
 - FR-10: The event attendance report MUST show present/expected per occurrence date and, when the API
@@ -745,20 +766,30 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
   the old and new officer remain in the history.
 - FR-35: Contributions, pledges and pledge events MUST be append-only. Refunds/corrections are new
   records, never destructive edits.
-- FR-36: Offering attachment MUST be possible only on an active event; an archived or past event MUST
-  reject new attachments.
+- FR-36: A **draft or active** event that has not ended - its last occurrence is on or after today in UTC -
+  and whose occurrences are not all cancelled
+  accepts an offering attachment; an archived event, an event whose last occurrence has ended, or an
+  event whose occurrences are all cancelled (when it has any) refuses with `409 event_not_active`.
 - FR-37: A pledge expected date MUST NOT be in the past when created; overdue is a status derived from
   the date, not a manual edit.
 - FR-38: The USSD/payment flow MUST reject zero/negative amounts, unsupported currencies, expired
   sessions and offerings not attached to the selected active event.
 - FR-39: Selecting an event MUST display the offerings attached to it as a **count with their names** -
-  `2 (Sunday offering · Building fund)`, or `None` when nothing is attached - and not as a table, and not with
-  money. The names render as links with no destination yet: the giving surfaces have no per-offering route, so the
-  link is presentational and claims nothing (review, 2026-11-30). There is no **View terms** action on the detail.
-  The read-only **Active offerings** panel this requirement used to demand (seven columns, per-occurrence rows and
-  **View terms**) is **retired** (owner, 2026-11-30): the shipped detail renders the count, and the owner's
-  2026-11-26 ruling keeps money off it. The full offering detail, including its per-date exceptions, remains O1
-  post-MVP, and the terms route is unchanged for the surfaces that still use it.
+  `2 (Sunday offering · Building fund)`, or `None` - **and** in the **Active offerings** list. The count's
+  names render as inert links with no destination (the giving surfaces still have no per-offering route).
+  The list is a semantic **list** of per-attachment rows, not a `Table`: one row per non-detached
+  attachment with **Offering · Kind · Currency · Available until · Terms** (the **Terms** cell shows
+  `terms.version`), an expired attachment carrying an **Expired** badge, and no money and no **View
+  terms**; it carries the **Attach offering** verb and a per-row **Detach**. The **Attach offering** verb
+  renders on every non-archived event; an **archived** event shows the count in the identity line and no
+  list and no verb (its status is on the read), and a **cancelled** event - one whose occurrences are all
+  cancelled - keeps its rows but allows only **Detach**; every other refusal - an ended event, or
+  one whose occurrences are all cancelled - comes from the server as `409 event_not_active` with its
+  reason, shown in the panel's MessageBar; the client MUST NOT pre-empt it and MUST NOT classify the event
+  by comparing dates locally (FR-3). The 2026-11-30 retirement of the
+  read-only panel - the seven-column panel, its per-occurrence rows and its **View terms** action - is
+  **reversed for the list and its two verbs only**; the money rule (2026-11-26) and the post-MVP
+  per-date offering detail stand.
 - FR-40: The church landing MUST be usable without exposing individual contact data; member totals
   show member number/name only, not phone/email.
 
@@ -797,18 +828,19 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
 
 ### AC-3: **Given** an event row, **When** it opens, **Then** the detail shows the event, its status,
 
-present/expected, the imported-row source, and the offerings attached to it as a **count with their names**
-(`2 (Sunday offering · Building fund)`, no table and no money - FR-39, owner 2026-11-30);
-each occurrence row offers **Record headcount** and, once counted, shows the total with its lane buckets.
+present/expected, the imported-row source, the offerings attached to it as a **count with their names**
+(`2 (Sunday offering · Building fund)`), and the **Active offerings** list with its two verbs (no money, no
+**View terms** - FR-39, owner 2026-12-08), except an archived event, which shows the count only (FR-39); each occurrence row offers **Record headcount** and, once
+counted, shows the total with its lane buckets.
 (FR-4, FR-9, FR-39)
 
 ### AC-4: **Given** the events list, **When** it loads, **Then** each recurring event shows a human-readable schedule, its next occurrence and archived state, and a standalone event shows its dates. (FR-5)
 
-### AC-5: **Given** an event, **When** its detail opens, **Then** schedule versions,
+### AC-5: **Given** an event, **When** its detail opens, **Then** the schedule versions and exceptions
 
-exceptions, occurrences and the four summary tiles are visible on the one event detail; the three
-window figures come from the one `GET /v1/events/{id}` request and the Occurrences tile counts the same
-occurrence list the table renders. A **period** event's detail renders **Dates** and **Roster** in place
+render in one recurrence grid, and the occurrences and the four summary tiles are visible on the one event
+detail; the three window figures come from the one `GET /v1/events/{id}` request and the Occurrences tile counts the same
+occurrence table. A **period** event's detail renders **Dates** and **Roster** in place
 of Next occurrence and Occurrences, its Dates tile counting that same window list and its Roster tile
 reading the register from the list's first date. (FR-6, FR-6a,
 FR-6b, FR-6e)
@@ -842,7 +874,9 @@ standalone attendance import page. (FR-8)
 
 ### AC-11: **Given** an offering definition, **When** it is created, **Then** name, purpose, kind, currency, target, dates, active flag and gateway metadata are persisted with a version. (FR-20, FR-33)
 
-### AC-12: **Given** an active event, **When** two or more offerings are attached, **Then** every occurrence carries the same attached offerings; one offering MAY be skipped on a single date or opted back in on it without changing the others, and a re-generation does not undo that change. The detail shows the set only as the count with its names (FR-39). (FR-22, FR-23, FR-39)
+### AC-12: **Given** an active event, **When** two or more offerings are attached, **Then** every occurrence carries the same attached offerings; one offering MAY be skipped on a single date or opted back in on it without changing the others, and a re-generation does not undo that change. The detail shows the set as the count with its names and the
+
+**Active offerings** list with its two verbs (FR-39). (FR-22, FR-23, FR-39)
 
 ### AC-13: **Given** an active member, **When** they give to an offering, **Then** the contribution records amount in minor units, currency, event, session date, channel, status, terms version and idempotency reference. (FR-21, FR-25)
 
@@ -862,7 +896,7 @@ standalone attendance import page. (FR-8)
 
 ### AC-21: **Given** a pledge follow-up officer, **When** it is reassigned, **Then** the reason and both officers remain in history. (FR-34)
 
-### AC-22: **Given** a past or cancelled event, **When** a new offering attachment is attempted, **Then** it is rejected. (FR-36)
+### AC-22: **Given** a **draft or active** event that has not ended (its last occurrence is on or after today in UTC) and whose occurrences are not all cancelled, **When** a new offering attachment is attempted, **Then** it is accepted; **Given** an archived event, an event whose last occurrence has ended, or an event whose occurrences are all cancelled (when it has any), **When** a new attachment is attempted, **Then** it is refused with `409 event_not_active`. (FR-36)
 
 ### AC-23: **Given** an event timezone, **When** dates are displayed, **Then** they remain UTC calendar dates, formatted locally; the event timezone is used only to decide “today” for that event. (FR-12)
 
@@ -894,8 +928,13 @@ standalone attendance import page. (FR-8)
 - EC-2: An occurrence is cancelled or extra: status is explicit; attendance writes are disabled for cancelled.
 - EC-3: Attendance import contains an unknown `eventname`: all-or-nothing failure with the names.
 - EC-4: Event report endpoint is missing: show the imported-row count and an explicit “not available” state.
-- EC-5: Event has no offerings attached: show an empty offerings state and “Attach offering” only for active events.
-- EC-6: Offering is attached to the event but skipped on an occurrence: the event does not collect against it that day. The skip lives on the occurrence in the aggregate; the detail draws the count, not a per-occurrence offering list, so the skip is not a row on the screen (FR-39, owner 2026-11-30).
+- EC-5: Event has no offerings attached: on a non-archived event the **Active offerings** list shows its empty
+  state and every non-archived event carries the **Attach offering** verb, an archived event showing neither
+  list nor verb
+  (FR-39); a refusal — an ended event or one whose occurrences are all cancelled — comes from the server as
+  `409 event_not_active` with its reason in the panel's MessageBar, never pre-empted by the client and never
+  derived from local dates (FR-3, FR-36).
+- EC-6: Offering is attached to the event but skipped on an occurrence: the event does not collect against it that day. The skip lives on the occurrence in the aggregate; the detail draws the count, not a per-occurrence offering list - though it now lists the attachments - so the skip is not a row on the screen (FR-39, owner 2026-11-30; list 2026-12-08).
 - EC-7: Member is archived/purged: no new contribution/pledge; historical totals remain.
 - EC-8: Pledge expected date is past on creation: reject with an inline date error.
 - EC-9: Pledge overdue: status becomes overdue/pending per policy; reminder is scheduled; no silent dishonor.
@@ -1536,6 +1575,16 @@ recurrence. S-Q3, S-Q4, S-Q6, S-Q7 and S-Q8 stand.
   spec.
 
 ## Change log
+
+- 2026-12-08 (owner: "i want the offering in now" / "all yes"): the event detail's offerings return as the
+  **Active offerings** list - one row per non-detached attachment with Offering, Kind, Currency, Available
+  until and Terms, an expired attachment badged, no money and no **View terms** - carrying the
+  **Attach offering** verb and a per-row **Detach**, beside the count with their names. This **reverses the
+  2026-11-30 retirement of the panel for the list and its two verbs only**: the money rule (2026-11-26) and
+  the post-MVP per-date offering detail stand. The same amendment states the recurrence's schedule versions
+  and exceptions **in one grid** ordered by date, and corrects FR-36, AC-22 and the API's Attachment paragraph
+  to the shipped predicate - a **draft or active** event that has not ended and whose occurrences are not all
+  cancelled accepts, while an archived, ended or wholly cancelled event refuses with `409 event_not_active`.
 
 - 2026-12-01 (owner, "yes"): a **period** event's detail renders **Dates** and **Roster** in place of Next
   occurrence and Occurrences — the tiles the signed drawing always had (round `events-implementation-b`) —
