@@ -1,7 +1,8 @@
 > **Superseded on approval (2026-12-02).** The template-first reshape folds into
 > `documents/specs/member-registrations-event-notifications.md` (N-15, FR-64-FR-85) and drops the
-> expand-and-contract backfill (Q11). R3b renumbers to `0035`/`0036`; R1/R2 are re-planned against
-> the merged spec with `0037`/`0038` in the round that plans them. The tables below describe the retired shape.
+> expand-and-contract data move (Q11). R3b renumbers to `0035`/`0036`; R1/R2 are re-planned against
+> the merged spec with `0037`/`0038` in the round that plans them. The R1, R2 and UI rows below were
+> rewritten against the merged spec on 2026-12-08; the rest of the page keeps its dated history.
 
 # The notifications build plan
 
@@ -9,8 +10,8 @@ One page that binds the spec's gates to rounds, so authorising a round is a shor
 sentence. It records the shape the owner has approved; where it differs from an older record, it says so and reconciles
 it (§1).
 
-Every row marked a migration or a contract is a **hard gate** under `AGENTS.md` §17; R4's mock signatures are a §14
-gate, not a §17 one. This page does not authorise any of them, and it does not amend §17.
+Every row marked a migration or a contract is a **hard gate** under `AGENTS.md` §17; a UI round's mock signature is a
+§14 gate, not a §17 one. This page does not authorise any of them, and it does not amend §17.
 
 ## Round R3b - the smallest gate in the queue
 
@@ -27,13 +28,13 @@ endpoints in `documents/rounds/notifications-contract-divergence.md` are adverti
 
 ## Round R1 - the library
 
-|                  |                                                                                                                                                                                                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lands**        | `0040_notification_templates`: the library, `kind_bodies`, the `notification_plan_slots` counters, the scope targets, the slot patterns, the seeded "Church standard" pattern and the `standard_slot_pattern_id` pointer; plus the **templates/slot-pattern contract** |
-| **Gate needed**  | **two**: the migration, and the contract                                                                                                                                                                                                                               |
-| **Exit test**    | the contract snapshot matches; the drift check passes; two records of one channel list beside each other; a duplicate name answers `409`                                                                                                                               |
-| **Rollback**     | a companion migration while `notification_templates_legacy` and `notification_defaults.slots` still exist - `0040` adds and renames aside, **it drops nothing**                                                                                                        |
-| **Not included** | `0041`, the backfill, any UI                                                                                                                                                                                                                                           |
+|                  |                                                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lands**        | `0040_notification_templates`: the library of records and revisions, the revision's scope targets, readiness and publication, the schedule, the kind → content-channel payloads, and the `event_fliers` re-key to `(template_id, template_revision)`; plus the **template wire contract**                                                                             |
+| **Gate needed**  | **two**: the migration, and the template wire contract. States 45-48 were signed on 2026-12-07, so no §14 gate blocks the library                                                                                                                                                                                                                                     |
+| **Exit test**    | the contract snapshot matches; the drift check passes; a template's revisions list one ready beside one draft; publishing flips the head draft to `ready` and the revision it replaces to `superseded`; a touched empty body answers `422 template_empty`; a duplicate name answers `409`; the flier re-keys to `(template_id, template_revision)`; both drivers pass |
+| **Rollback**     | a companion migration while the plan-scoped table (renamed `notification_templates_plan_scoped` in `0040`) and `notification_defaults.slots` still exist - `0040` adds and renames aside, **it drops nothing**                                                                                                                                                        |
+| **Not included** | `0041`, the plan rewiring, any data move, any UI                                                                                                                                                                                                                                                                                                                      |
 
 **Order inside the round:** the contract-only PR first (`parallel-ui-api.md`: schemas, examples and the snapshot, no
 handler change), merged before the handlers, because a contract generated from Zod schemas cannot be written after
@@ -41,42 +42,89 @@ them without becoming a description of them.
 
 ## Round R2 - the plan rewiring
 
-|                  |                                                                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lands**        | `0041_notification_plan_templates`: the assignments and frozen revisions, the backfill (`<event name> · <channel> · r<revision>`), and the **drops** of the legacy body table and `notification_defaults.slots`; the plan contract |
-| **Gate needed**  | **two**: the migration, and the contract                                                                                                                                                                                           |
-| **Exit test**    | every legacy row is a library record at revision 1 and frozen on the revision that carried it; the picker holds the backfilled cohort; nothing publishes against the legacy table in between                                       |
-| **Rollback**     | **none from code.** This is the only migration that destroys data; its rehearsal is part of the round                                                                                                                              |
-| **Not included** | the UI                                                                                                                                                                                                                             |
+|                  |                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lands**        | `0041_notification_plan_materialised`: the plan's template pointer, `inbox_skipped`, the widened `skip_reason`, the widened slot offset check, and the **drops** - the `notification_templates_plan_scoped` aside and every local plan row, in dependency order. `notification_defaults.slots` stays as the preset                                                                                                                  |
+| **Gate needed**  | **two, named separately**: the destructive migration `0041_notification_plan_materialised` - it is never in the standing list - and the plan wire contract                                                                                                                                                                                                                                                                          |
+| **Exit test**    | a revision records one `(template_id, template_revision)` pointer and materialises its slots against the event's occurrences; a re-freeze takes the newest ready revision and answers `409 no_newer_revision` when the plan already holds it; a slot with no SMS body writes no inbox message and records `inbox_skipped`; `skip_reason` admits `no_template`; `notification_defaults.slots` still holds the preset after the drops |
+| **Rollback**     | **none from code.** This is the only migration that destroys data; its rehearsal is part of the round                                                                                                                                                                                                                                                                                                                               |
+| **Not included** | the UI                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
-## Round R4 - the screens
+## The four UI rounds
 
-|                  |                                                                                                                                                                                                                                   |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Lands**        | the templates landing with both kinds, the editor with its four channel forms and kind selector, the scope editor, the pattern editor, the plan's assignment and per-slot text choice, the preview per slot, the re-freeze action |
-| **Gate needed**  | the UI wire contract, and the mock signatures (§14)                                                                                                                                                                               |
-| **Exit test**    | `ui` and `ui-e2e` green; the captured baselines match the signed mocks                                                                                                                                                            |
-| **Rollback**     | ordinary - no migration                                                                                                                                                                                                           |
-| **Not included** | anything requiring an endpoint that has not landed                                                                                                                                                                                |
+The screens are four rounds. Each signs its own mocks at open (Q10), and none parks on a wire contract: the snapshot
+test and the `ui`/`ui-e2e` jobs are the contract's control (Q6).
 
-**Mocks:** the notification set is drawn in `documents/rounds/notifications-mocks.md` **before** R1's contract, not
-after it: `parallel-ui-api.md` puts the signed wire design first and the contract is authored from it. States 27-30 are
-stale, not void; the round re-cuts them, draws the six library surfaces, retires 37 and leaves one `target` set for the
-owner's signature.
+| Round                                   | Lands                                                                                                                                                             | Gate (its only park)                                       | Mock states                | Depends on       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------- | ---------------- |
+| **U1 - the shell and Templates**        | the Notifications section and its six-item sub-nav (Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults), the templates landing, list and editor | §14: 45-48 signed 2026-12-07; any re-cut is signed at open | 45-48                      | R1               |
+| **U2 - Deliveries**                     | the grid, its summary, replay and bulk retry, preferences, the event detail's Notifications summary card (AC-52) and the occurrence-cancel dialog                 | §14: 13 and 27 signed at open                              | 13, 27 (cancel-occurrence) | R3b's endpoints  |
+| **U3 - Mutes and Reasons**              | the member settings, mutes and blocks with their lifts, and the reason catalogue page                                                                             | §14: 43 and 50-54 signed 2026-12-07                        | 43, 50-54                  | the `about` wire |
+| **U4 - the plan page and the composer** | the plan page, its revision note, the composer and the cancel                                                                                                     | §14: 44, 49 and the 28 re-cut signed at open               | 44, 49, 28 (re-cut)        | R2               |
 
 ## Ordering rule
 
 The mock round draws **after the spec is approved** (owner, 2026-12-02) - the reshape's screens are drawn against the
-approved model, not before it. Then R3b (`0037`/`0038`, which closes the contracted endpoints with no handler) — renumbered 2026-12-07 in round `notifications-r3b`; the library and the plan rewiring move to `0040`/`0041`,
-then R1/R2 re-planned against `0040`/`0041`, then R4. The expand-and-contract order this page used to state is
-retired: Q11 drops the backfill, so there is no window to preserve and no rename to sequence.
+approved model, not before it. Then R3b (`0037`/`0038`, which closes the contracted endpoints with no handler) —
+renumbered 2026-12-07 in round `notifications-r3b`; the library and the plan rewiring move to `0040`/`0041`,
+then R1's contract and handlers, then `notifications-api-truth`, then R2, then the four UI rounds. The
+expand-and-contract order this page used to state is retired: Q11 drops the plan-scoped table with no data move, so
+there is no window to preserve and no rename to sequence.
+
+`publish` is not a round: the Compose rebuild runs on clean `main` after `notifications-reason-about` (`0037`-`0039`)
+and again after R2 (`0040`-`0041`).
+
+**Done** is the authoring loop — a template library, a plan materialised from a frozen revision, and the four
+screens — with **five of six** _Applies to_ targets; the `tag` entity is N-14's separate gated round.
+
+## How to authorise a round
+
+§17 needs the owner to name the round **and** the gate; that rule is `AGENTS.md` §17's, and this page does not change
+it. What this page does is make the naming short.
+
+- The owner's go **names the round and its gate(s)**. The parent always quotes the sentence it is about to spend, so a
+  one-word "yes" is the instruction rather than a paraphrase of one.
+- The **standing list** below authorises the named gates for these rounds up to the milestone. An entry is **void**
+  when that round's approved plan adds a gate the entry did not name, and the owner re-names it before the round builds.
+- Anything **destructive, security, auth, tenant-isolation or a public-route deletion** is never in the list. It keeps
+  its own sentence.
+- The sentence shape is `` `<round slug>`: <gate one> and <gate two> `` — for example
+  `notifications-reason-about: the migration and the wire contract`.
+
+The parent records the sentence beside the row it spends, in the round doc.
+
+**Standing list (2026-12-08).** A row authorises these gates only:
+
+| Round                                                                                   | Gates it carries                                                                                         | Depends on                         |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `notifications-reason-about` (landed `e168bf4`)                                         | migration `0039_notification_change_reasons_about`; the reason wire contract                             | —                                  |
+| `notifications-template-library` (R1)                                                   | migration `0040_notification_templates`; the template wire contract                                      | the spec's N-15                    |
+| `notifications-api-truth`                                                               | the contract-truth wire change (three items)                                                             | R1                                 |
+| the four UI rounds (shell + Templates, Deliveries, Mutes/Reasons, plan page + composer) | none beyond the §14 mock signature                                                                       | their mocks and, for Templates, R1 |
+| `notifications-plan-materialised` (R2)                                                  | **excluded**: its migration `0041_notification_plan_materialised` is destructive and is named separately | R1, api-truth, the rehearsal       |
+| the `tag` entity                                                                        | **excluded**: its own migration gate, deferred past the milestone                                        | —                                  |
+
+## The programme after R3b
+
+Eight rounds remain after `notifications-reason-about` (landed `e168bf4`, `0037`-`0039`):
+
+| Round                                         | Gates it carries                                                                                                         | Depends on                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `notifications-programme-repair` (this round) | none - documents only                                                                                                    | `notifications-reason-about`                 |
+| `notifications-template-library` (R1)         | migration `0040_notification_templates`; the template wire contract                                                      | N-15; states 45-48 signed                    |
+| `notifications-api-truth`                     | the contract-truth wire change (the `retryableFailed` count, the widened `skipReason` set, the masked-recipient example) | R1                                           |
+| `notifications-plan-materialised` (R2)        | the destructive migration `0041_notification_plan_materialised`, named separately; the plan wire contract                | R1, `notifications-api-truth`, the rehearsal |
+| UI 1 - shell + Templates                      | none beyond the §14 signature (45-48 signed)                                                                             | R1                                           |
+| UI 2 - Deliveries                             | none beyond the §14 signature (13 and 27 at open)                                                                        | R3b's endpoints                              |
+| UI 3 - Mutes & Reasons                        | none beyond the §14 signature (43, 50-54 signed)                                                                         | the `about` wire                             |
+| UI 4 - plan page + composer                   | none beyond the §14 signature (44, 49 and the 28 re-cut at open)                                                         | R2                                           |
 
 ## Records this page reconciles
 
 **R3b's gate.** Three records said R3b parks on a **wire contract**; that was true when they were written and is not
 true now:
 
-- `documents/backlog.md` - "R3b parks on its wire-contract gate". The row is corrected in this change.
+- `documents/backlog.md` - "R3b parks on its wire-contract gate". The row now carries the migration gate.
 - `documents/rounds/event-notifications-r3.md` §Deviations - "R3b parks on its wire contract". It carries a dated
   correction rather than a rewrite, because a round doc is a record of what was known then.
 - The spec's `## Gates` marks replay, bulk-retry and the rest as **a wire contract**. That is a category of change that
@@ -97,14 +145,3 @@ deferred work, and the backlog's "no round" row is gone.
 library surfaces - retires `37`, adds the surfaces and AC claims, and corrects `history.json`. It runs **before** R1's
 contract, because `parallel-ui-api.md` puts the signed wire design first and the contract is authored from it. Its gate
 is the owner's signature (§14), not a §17 gate.
-
-## How to authorise a round
-
-§17 needs the owner to name the round **and** the gate; that rule is `AGENTS.md` §17's, and this page does not change
-it. What this page does is make the naming short: each row's Gate cell is what to name.
-
-- **R3b** has one gate - the migration. "R3b, migration gate" is the whole instruction.
-- **R1** and **R2** each have two - the migration and the contract - and §17 wants both named.
-
-The parent records the owner's verbatim words beside the row they name, so the round doc carries the authorisation
-rather than a paraphrase of it. If the shorthand alone is ever ambiguous, the record quotes the row as well.

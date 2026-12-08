@@ -103,14 +103,17 @@ unwritten. The gate protocol also lives only in transcripts, which is what has s
 
 ### Acceptance
 
-1. A reader can name every remaining round, its gates and its dependency from the build plan alone.
+1. A reader can name every remaining round, its gates and its dependency from the build plan alone. — **met** (the
+   standing list and "The programme after R3b").
 2. No build-plan text describes the retired model: no slot patterns, no seeded pattern, no backfill, no dropped preset,
-   no "UI wire contract".
-3. The migration names are `0040_notification_templates` / `0041_notification_plan_materialised` throughout.
-4. The four UI rounds are written out with their mock states and their §14 signature, and AC-52 has an owner.
-5. The standing gate list carries the exact sentence the parent quotes, and the void rule.
-6. The milestone sentence records the `tag` exclusion.
-7. `npm run verify:fast` green; `check-round` green; the grep is clean.
+   no "UI wire contract". — **met** (the grep returns nothing).
+3. The migration names are `0040_notification_templates` / `0041_notification_plan_materialised` throughout. —
+   **met**.
+4. The four UI rounds are written out with their mock states and their §14 signature, and AC-52 has an owner. —
+   **met** (Deliveries carries the event card and the occurrence-cancel dialog).
+5. The standing gate list carries the exact sentence the parent quotes, and the void rule. — **met**.
+6. The milestone sentence records the `tag` exclusion. — **met**.
+7. `npm run verify:fast` green; `check-round` green; the grep is clean. — **met**.
 
 ## Verification
 
@@ -149,3 +152,9 @@ n/a — no mock is drawn or re-cut.
   ("all yes", 2026-12-08).
 - **Q8's round, Q13's seat replacement and Q14's `publish` are not here** — they belong to `notifications-api-truth`,
   the close of this round, and the owner's own dispatch respectively.
+- **Two of the grill's premises were wrong, and no row was invented.** Q10 and Q15 each named a backlog row that does
+  not exist: there is no row stating that the four mock targets must be signed before their UI rounds, and no
+  `Status`-column row anywhere. The corrections they intended are carried by the rows that do exist — backlog 173's
+  false "50-54 stay `target`" clause now states the truth (13/27/44/49 are `target`, each UI round signs its own at
+  open, 50-54 are signed), and the contract-drift row now reads four plus the deferred digest stamp. The round doc
+  records the correction rather than a row that was never there.
