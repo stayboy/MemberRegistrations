@@ -4867,7 +4867,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the change-reason catalogue',
           description:
-            'The reasons an officer may start a notice from: label, the channels each drafts, retirement, author and instants. A retired reason is listed and never offered in the composer.',
+            'The reasons an officer may start a notice from: label, what the sentence is about (`about`), the channels each drafts, retirement, author and instants. A retired reason is listed and never offered in the composer.',
           responses: {
             200: {
               description: 'Every reason, live first.',
@@ -4881,7 +4881,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Create a reason',
           description:
-            'One label and the channel-complete content: **one body** for SMS and the inbox, an optional email deviation with its own subject, and a WhatsApp binding by approved template name plus the name-to-slot map. A body or email subject without `{{reason}}` is refused.',
+            'One label, what the sentence is about, and the channel-complete content: **one body** for SMS and the inbox, an optional email deviation with its own subject, and a WhatsApp binding by approved template name plus the name-to-slot map. `about` is required and is one of `date`, `announce`, `reminder`, `starts`, `last` or `plan`; an omitted one is `422 validation_error` naming `about`, and a value outside the set is `422 about_invalid`. A body or email subject without `{{reason}}` is refused.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -4903,7 +4903,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         put: {
           summary: 'Edit a reason',
           description:
-            'The same refusals as create. A sent notice keeps the document it sent, so an edit never rewrites history.',
+            'The same refusals as create: `about` is required on every write, an out-of-set value answers `422 about_invalid`, and an omitted one answers `422 validation_error` naming `about`. A sent notice keeps the document it sent, so an edit never rewrites history.',
           parameters: [actorHeader],
           requestBody: {
             required: true,

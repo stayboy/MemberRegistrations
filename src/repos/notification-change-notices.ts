@@ -71,6 +71,7 @@ interface ReasonRow extends Row {
   id: string;
   label: string;
   content: unknown;
+  about: string;
   retired_at: Date | string | null;
   created_by: string;
   created_at: Date | string;
@@ -285,7 +286,7 @@ export class NotificationChangeRepository {
 
   async listReasons(): Promise<NotificationChangeReason[]> {
     const rows = await this.db.query<ReasonRow>(
-      `select id, label, content, retired_at, created_by, created_at, updated_by, updated_at
+      `select id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at
          from notification_change_reasons
         order by retired_at nulls first, label`,
     );
@@ -298,10 +299,10 @@ export class NotificationChangeRepository {
   ): Promise<NotificationChangeReason> {
     this.assertReasonPlaceholders(input.content);
     const [row] = await this.db.query<ReasonRow>(
-      `insert into notification_change_reasons (label, content, created_by, updated_by)
-       values ($1, $2::jsonb, $3, $3)
-       returning id, label, content, retired_at, created_by, created_at, updated_by, updated_at`,
-      [input.label, JSON.stringify(input.content), actor],
+      `insert into notification_change_reasons (label, content, about, created_by, updated_by)
+       values ($1, $2::jsonb, $3, $4, $4)
+       returning id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at`,
+      [input.label, JSON.stringify(input.content), input.about, actor],
     );
     return this.toReason(row!);
   }
@@ -314,10 +315,10 @@ export class NotificationChangeRepository {
     this.assertReasonPlaceholders(input.content);
     const [row] = await this.db.query<ReasonRow>(
       `update notification_change_reasons
-          set label = $2, content = $3::jsonb, updated_by = $4, updated_at = now()
+          set label = $2, content = $3::jsonb, about = $4, updated_by = $5, updated_at = now()
         where id = $1
-        returning id, label, content, retired_at, created_by, created_at, updated_by, updated_at`,
-      [id, input.label, JSON.stringify(input.content), actor],
+        returning id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at`,
+      [id, input.label, JSON.stringify(input.content), input.about, actor],
     );
     if (!row) throw new NotFoundError('The reason was not found', 'reason_not_found');
     return this.toReason(row);
@@ -329,7 +330,7 @@ export class NotificationChangeRepository {
       `update notification_change_reasons
           set retired_at = coalesce(retired_at, now()), updated_by = $2, updated_at = now()
         where id = $1
-        returning id, label, content, retired_at, created_by, created_at, updated_by, updated_at`,
+        returning id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at`,
       [id, actor],
     );
     if (!row) throw new NotFoundError('The reason was not found', 'reason_not_found');
@@ -398,7 +399,7 @@ export class NotificationChangeRepository {
   ): Promise<ReasonRow | null> {
     if (!reasonId) return null;
     const [row] = await client.query<ReasonRow>(
-      `select id, label, content, retired_at, created_by, created_at, updated_by, updated_at
+      `select id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at
          from notification_change_reasons where id = $1`,
       [reasonId],
     );
@@ -887,6 +888,7 @@ export class NotificationChangeRepository {
     return {
       id: row.id,
       label: row.label,
+      about: row.about as NotificationChangeReason['about'],
       content: this.parseContent(row.content),
       retiredAt: row.retired_at ? iso(row.retired_at) : null,
       createdBy: row.created_by,

@@ -106,6 +106,11 @@ behavioural and **reviewed twice by the required seat on 2026-11-30** (`deepseek
 **ACCEPT** with five P2 findings, the fixes then drew a **REWORK** on one P1 they had left standing, and the targeted
 confirmation was **ACCEPT** on the corrected bytes. The sixth round's waiver did not carry to it.
 
+**The 2026-12-08 reason-`about` amendment** - the catalogue's `about` column and its named check, `about` required on
+every write with `422 about_invalid`, the composer's ordering clause, and the migration renumber to
+`0039`/`0040`/`0041` - is **reviewed ACCEPT** by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813`
+(2026-12-08) and **pending the owner's re-approval**; its changelog entry is at the end of this file.
+
 **Author:** Solomon Owoo (synthesised by the agent with the `to-spec` template, into this repository's spec format)
 
 **Date:** 2026-11-25, amended 2026-11-29, 2026-11-30 and 2026-12-02
@@ -233,6 +238,11 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   FR-83, on its own append-only row with the required `occurrence_date`. It is an **instance** of kind `change` with
   **no slot**, and never a **content kind**: a template revision carries `announce | reminder | starts | last` only, so
   the content-kind enum and the instance-kind enum differ (FR-95). Its **reason** is a drafting aid, not a template.
+- **A reason's about** - what the reason's sentence is about, one of six: `date` the date as a whole;
+  `announce`, `reminder`, `starts` or `last` the **kind** the sentence speaks to (the start-time message, the last
+  call), never a position in a run; `plan` the whole plan, and never an audience. The officer asserts it and the
+  register only corroborates it through the date's stopped kinds (FR-83); it **orders** the composer's reasons and
+  warns at Review, and never filters a list or decides an act.
 - **Inbox message** — the member-facing record of one slot instance. It is written for every targeted member with a
   contact, before any delivery, and is what USSD and a future app read. It is **not** written for a member reachable
   only through a guardian (N-4) or when the slot carries no SMS body and so has no inbox body to inherit or
@@ -940,22 +950,26 @@ cancellation columns and the widened `skip_reason`) and `0036_event_notification
 table, its shape check and the closed sets). The replay and lift-authorisation pair landed in the
 `notifications-r3b` round (2026-12-07): `0037_notification_replay` (the replay pointer, the partial unit key, the
 `notification_delivery_events` audit) and `0038_notification_lift_authorisation` (`authorised_via`, `reference`, and
-the closed set and pair checks). Still to land, **provisionally numbered `0039`/`0040`**, are the reason's `about`
-(`notification_change_reasons_about`: the closed set and the `date` backfill), the template library
-(`notification_templates_first`: records, revisions, scope, **readiness**, schedule, kind -> content channel, the
-flier re-key) and the materialised plan (`notification_plan_materialised`: the plan pointer, `inbox_skipped`, the
-widened `skip_reason`, the widened slot offset check and the drops) - their numbers are provisional. The schema is
-split because a table lands with the code that uses it.
+the closed set and pair checks). The reason's `about` lands in this round (2026-12-08, once its two gates are
+named) as
+`0039_notification_change_reasons_about`: the `about` column (`date | announce | reminder | starts | last | plan`,
+not null, default `date`), its named check `notification_change_reasons_about_check`, and a **backfill by default**,
+so every reason written since `0035` reads `date` without a data pass. Still to land, **provisionally numbered
+`0040`/`0041`**, are the template library (`notification_templates_first`: records, revisions, scope,
+**readiness**, schedule, kind -> content channel, the flier re-key) and the materialised plan
+(`notification_plan_materialised`: the plan pointer, `inbox_skipped`, the widened `skip_reason`, the widened slot
+offset check and the drops) - their numbers are provisional. The schema is split because a table lands with the
+code that uses it.
 
-**Readiness lands with the library (`0039`), and the tag entity lands elsewhere.** The readiness states (`state`,
-`published_at`) and the scope target types are written into `0039`, which has not landed, so they add no migration
+**Readiness lands with the library (`0040`), and the tag entity lands elsewhere.** The readiness states (`state`,
+`published_at`) and the scope target types are written into `0040`, which has not landed, so they add no migration
 number. The **tag**
 entity (FR-89) is not part of this migration at all: it is a **separate round with its own migration gate**, which the
 owner must name before it is built. Until it lands, a `tag` target cannot be authored because there is no tag to pick,
 and the other five targets work.
 
-The library is a **rewrite, not a backfill** (Q11). `0039` renames the landed plan-scoped `notification_templates`
-aside and creates the library of that name; `0040` deletes the local plan rows in dependency order - deliveries,
+The library is a **rewrite, not a backfill** (Q11). `0040` renames the landed plan-scoped `notification_templates`
+aside and creates the library of that name; `0041` deletes the local plan rows in dependency order - deliveries,
 messages, `event_fliers` rows, instances, change notices, slots, `notification_plan_revisions`, plans - and drops the
 legacy table. Nothing in the plan-scoped table becomes a template: with `default` retired a per-channel body has no
 kind to become, so there is no move for the `default`/`body_key` values and no name to invent.
@@ -970,7 +984,7 @@ from the frozen template revision, the **re-freeze**, send-time resolution and F
 columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its first code commit.
 
 ```sql
--- The template-first library (0039) and the materialised plan (0040). Exact DDL is the migration
+-- The template-first library (0040) and the materialised plan (0041). Exact DDL is the migration
 -- round's; this block names the shape the text requires.
 --
 --   notification_templates            id, name (unique), description, archived_at, timestamps
@@ -996,7 +1010,7 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 --                                     published_at (FR-19; append-only; unique on (plan_id, draft_id))
 --   notification_plan_templates       does not exist (Q9: one pair on the plan revision)
 --   notification_scope_targets        does not exist (Q3: targets live in the revision's scope)
---   the landed plan-scoped notification_templates is dropped by 0040, with no backfill (Q11)
+--   the landed plan-scoped notification_templates is dropped by 0041, with no backfill (Q11)
 ```
 
 **Content by kind and the slot counters.** A revision's `content` holds one payload per kind per content channel
@@ -1026,8 +1040,8 @@ whose code is `occurrence_cancelled`; the "N cancelled" rail line counts the can
 because one date sweeps several kinds; a notice appears in the notice history, not
 in the instances list.
 
-**The reason catalogue.** Reasons live in their own table, `notification_change_reasons`, not in
-`notification_change_reasons`: `{ id, label, about, content, retired_at, created_by, created_at, updated_by, updated_at }`, where
+**The reason catalogue.** Reasons live in their own table, `notification_change_reasons`, not inside a notice or a
+plan: `{ id, label, about, content, retired_at, created_by, created_at, updated_by, updated_at }`, where
 `content` is the inherited shape - one body, an optional email deviation, and a WhatsApp binding. Retiring is not
 deleting; a sent notice stores the document that sent - its non-member text already resolved and frozen at the send,
 with only member atoms left to render per member - and a later edit never rewrites it (AGENTS 5).
@@ -1041,7 +1055,7 @@ when there is no message to point at — the uncontactable member, or a row a pu
 
 Every new table carries the Drizzle mirror in `src/db/schema.ts` for the drift check; the SQL migration stays the owner.
 The `pgboss` schema is the documented exception (N-8) and has its own drift check. The library and its revisions are new
-tables in the same sense: the mirror lands with `0039`, and `notification_defaults.slots` keeps its preset column and
+tables in the same sense: the mirror lands with `0040`, and `notification_defaults.slots` keeps its preset column and
 reader.
 
 | Method                 | Path                                                         | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -1076,8 +1090,8 @@ reader.
 | `PUT`                  | `/v1/events/{eventId}/notification-plan/change-notice-draft` | Compose a notice for one date; returns a `draftId`, the rendered document and a `composeEtag` over the rendered values, the live suppression state of each channel it drafts, the reason's `updated_at` and the plan revision; `422 occurrence_not_found`, `422 occurrence_ended`, `422 reason_not_found` (absent or retired), `422 body_empty`, `422 reason_empty`, `422 reason_not_plain`, `422 reason_too_long` naming the channel; sends nothing and stores no draft                                                                                                                                                                                                                                                             |
 | `POST`                 | `/v1/events/{eventId}/notification-plan/change`              | Send the drafted notice; names the `draftId`, carries the document the draft write returned and the `composeEtag`, and the timing (`now` by default, or `with_plan`), and is idempotent on the draft id; it re-validates the carried document, so it can raise the draft's `422` codes (`body_empty`, `reason_empty`, `reason_not_plain`, `reason_too_long`, `unknown_variable`, `whatsapp_parameter_missing`, `whatsapp_parameter_gap`, `whatsapp_parameter_empty`); `409 plan_not_in_force`, `409 event_not_active`, `422 occurrence_not_found`, `422 occurrence_ended`, `409 compose_stale`, `422 plan_send_after_occurrence`, `422 plan_send_none`, `409 whatsapp_template_retired`, `409 notice_conflict` (FR-19, FR-83, FR-94) |
 | `GET`                  | `/v1/notification-change-reasons`                            | The reason catalogue: label, content, **`about`**, retirement; `no-store`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `POST`                 | `/v1/notification-change-reasons`                            | Create a reason; `422 reason_placeholder_required` when a body or its email subject lacks `{{reason}}`, and `422 about_invalid` outside the closed set                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `PUT`                  | `/v1/notification-change-reasons/{id}`                       | Edit a reason; the same refusals                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `POST`                 | `/v1/notification-change-reasons`                            | Create a reason; `about` is **required** in the body and is one of `date`, `announce`, `reminder`, `starts`, `last` or `plan` - an omitted one is `422 validation_error` naming `about`; `422 reason_placeholder_required` when a body or its email subject lacks `{{reason}}`, and `422 about_invalid` outside that closed set                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `PUT`                  | `/v1/notification-change-reasons/{id}`                       | Edit a reason; the same refusals, with `about` **required** in the body on every write                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `POST`                 | `/v1/notification-change-reasons/{id}/retire`                | Retire it, never delete it; a sent notice keeps the document it sent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `GET`                  | `/v1/events/{eventId}/notification-plan/deliveries`          | Delivery log, `?kind&status&q&cursor`; `status=retryable` is the derived option; cursor-paged                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `POST`                 | `/v1/notification-deliveries/{id}/retry`                     | One audited retry of a `failed` delivery                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
@@ -1175,7 +1189,7 @@ matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived`
   `(template_id, template_revision)`. `notification_plan_revisions` gains the template pointer;
   `notification_slot_instances` gains `inbox_skipped`; `notification_deliveries.skip_reason` admits `no_template`.
   The landed plan-scoped `notification_templates` and every local plan row are **dropped**, with no backfill
-  (migrations `0039`/`0040`); the `default`/`body_key` values live only inside that dropped table, so there is no
+  (migrations `0040`/`0041`); the `default`/`body_key` values live only inside that dropped table, so there is no
   data move for them.
 - **The API.** `GET/POST /v1/notification-templates`, `GET/PUT /v1/notification-templates/{id}`,
   `POST /v1/notification-templates/{id}/publish`, `POST /v1/notification-templates/{id}/archive`,
@@ -1673,9 +1687,11 @@ true` (N-3).
   _Cancel this date…_ - which closes the composer and runs the occurrence cancel, reopening the composer with the date
   cancelled; **Next is unavailable until the fact the step asserts is true**, so a cancellation statement cannot be
   sent for a date that still stands; it shows the live channel state read-only and carries **no suppression control**
-  and no plan-wide control. The reason dropdown MUST be **ordered** by `about` match and then recency - a reason whose
-  `about` names the kind that stopped floats first - and **every non-retired reason MUST stay visible and
-  selectable**; the field orders, it never filters. `about` is a property of the **sentence**, asserted by the officer:
+  and no plan-wide control. The reason dropdown MUST be **ordered**: a reason whose `about` names a **stopped kind**
+  first, then `about = date`, then `about = plan`, then `updatedAt` **descending** and the label as the last
+  tie-break - and **every non-retired reason MUST stay visible and selectable**; the field orders, it never
+  filters. The comparator is the **UI round's** deliverable; the route keeps its stable order and gains no
+  parameter, and no read filters by `about`. `about` is a property of the **sentence**, asserted by the officer:
   the register corroborates it through the date's stopped kinds and MUST never confirm it, block a save on it, or
   derive it from a notice. **Content** carries the switchable
   pane and the per-pane takeover. **Review and send** MUST repeat every channel's **final render** read-only - so
@@ -2501,7 +2517,7 @@ Every source item the template-first reshape touches, and where. An item not nam
 | N-9                                                                  | amended                                | the flier hangs off the template revision                                                                                |
 | N-12                                                                 | amended                                | the library lists templates only; the plan page has three states                                                         |
 | N-13                                                                 | amended                                | the digest gains the "inbox not written" line, but still sends only for a failure                                        |
-| N-14                                                                 | superseded                             | the rewrite in `0039`/`0040`, with no backfill; the endpoint table marks each retired row in place                       |
+| N-14                                                                 | superseded                             | the rewrite in `0040`/`0041`, with no backfill; the endpoint table marks each retired row in place                       |
 | FR-3, FR-4                                                           | rewritten                              | slots come from the frozen template revision; no pattern provenance or resolve-into-the-draft                            |
 | FR-7, FR-9                                                           | rewritten                              | the inbox exception is a slot with no SMS body; `no_template` is a missing kind body                                     |
 | FR-12                                                                | amended                                | one frozen pair, not one assignment per channel (FR-12)                                                                  |
@@ -2639,8 +2655,13 @@ kind.
 Under AGENTS.md §17 these are **hard gates**: they park for the owner unless the owner names _that round_ and the gate.
 Approving this spec is not that authorisation, and this section says so plainly rather than leaving it implied.
 
-- **A migration** - `0039_notification_templates_first` (the library: records, revisions, **readiness**, scope,
-  schedule, kind -> content channel, the flier re-key) and `0040_notification_plan_materialised` (the plan pointer,
+- **A migration and a wire contract - the reason `about`.** This round builds **two** gates, and the owner must name
+  **this round and both**: the migration `0039_notification_change_reasons_about` (the `about` column, its named
+  check `notification_change_reasons_about_check` and the `date` backfill by the default) and the wire contract
+  (`about` on `NotificationChangeReason` and `NotificationChangeReasonInput`, the `422 about_invalid` code, and
+  `openapi.json` regenerated from the schemas). A go that names one without the other is not authorisation.
+- **A migration** - `0040_notification_templates_first` (the library: records, revisions, **readiness**, scope,
+  schedule, kind -> content channel, the flier re-key) and `0041_notification_plan_materialised` (the plan pointer,
   `inbox_skipped`, the widened `skip_reason`, the widened slot offset check, and the **destructive** drop of the
   landed plan-scoped `notification_templates` and every local plan row, deleted in dependency order and including
   `notification_change_notices`). The drop is an AGENTS §5 exception for local authoring that never shipped, and the
@@ -3216,7 +3237,8 @@ last`), replacing `whatsapp_kinds`; `default` stays in the revision's columns (W
   admin-extensible variables in v1, and instance-side counters instead of plan-slot counters. `officePhone` was
   explicitly **not** added as a built-in; it is the deferred user-defined variable (`documents/backlog.md`). The
   counter columns (`notification_plan_slots.position_in_kind` and `kind_count`) and the `kind_bodies` change land in
-  `0039` (renumbered 2026-12-07 from the `0036` this entry named), which is a migration gate.
+  `0040` (renumbered 2026-12-08 from the `0039` this entry last named, itself a 2026-12-07 correction of the `0036`
+  the entry first named), which is a migration gate.
 - **2026-11-30 (status correction, non-behavioural).** N-14 said "the first five are landed" and the Gates bullet said
   "beside the landed `0030`-`0035`", but the tracked runner ends at `0033_event_period_definition`: `0034` and `0035`
   are planned and unlanded. Corrected in place under §2's clarifying class, and the Gates bullet now names `0034`/`0035`
@@ -3363,3 +3385,18 @@ last | plan`, default `date` - which **orders** the composer's reasons and warns
   N-14 ledger, its SQL block and the Gates section already name - `0039`/`0040` - and the seventh-grill entry's
   sentence about the counter columns and `kind_bodies` now names `0039` where it said the retired `0036`. No route,
   behaviour or model text changes.
+- **2026-12-08 (the reason `about` - pending review and re-approval).** The catalogue's `about` becomes real: a
+  `text` column on `notification_change_reasons`, not null, default `date`, over the closed set
+  `date | announce | reminder | starts | last | plan`, with the named check
+  `notification_change_reasons_about_check` and a backfill by that default, so every reason written since `0035`
+  reads `date` with no data pass and nothing is derived (FR-83). `about` is **required** on every write - an omitted
+  one is `422 validation_error` naming it, and one outside the set is `422 about_invalid` - while the column keeps
+  its default only so the DDL and the backfill agree. The composer's dropdown gains its **order**: a reason whose
+  `about` names a stopped kind, then `date`, then `plan`, then `updatedAt` descending and the label; every
+  non-retired reason stays visible and selectable, and the field never filters. The migration takes **`0039`**
+  (`0039_notification_change_reasons_about`), so the template library and the materialised plan move to the
+  provisional **`0040`/`0041`** throughout N-14, the SQL sketch, N-15's data bullet, the disposition table and the
+  Gates section, and the build plan follows; the dated entries stay historical except the seventh-grill entry,
+  brought to `0040`. The reason-catalogue paragraph's duplicated table name is fixed to say that reasons live in
+  their own table, not inside a notice or a plan. The migration and the reasons-route wire change are both named
+  gates, and **the owner must name this round and both** (AGENTS §17).
