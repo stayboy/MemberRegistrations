@@ -35,6 +35,51 @@ export const useEventStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground1,
     overflow: 'hidden',
   },
+  // The detail's body (mock v8): the books in the main column and the indirect
+  // facts - the window summary - in a 320 px rail, with the drawing's 24 px
+  // gutter. Below 1100 px the rail drops under the column, because a 320 px rail
+  // beside a narrow column leaves neither enough width for its table.
+  detailBody: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) 320px',
+    gap: tokens.spacingHorizontalXXL,
+    alignItems: 'start',
+    '@media (max-width: 1100px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+  detailColumn: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    minWidth: 0,
+  },
+  detailRail: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    minWidth: 0,
+  },
+  // Recurrence and Active offerings are both thin, so they share one row of equal
+  // columns rather than two half-empty full-width panels. The pair stacks at the
+  // same 1100 px the rail does.
+  detailPair: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+    gap: tokens.spacingHorizontalL,
+    alignItems: 'stretch',
+    '@media (max-width: 1100px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+    },
+  },
+  // One survivor - a period event has no recurrence, an archived event no
+  // offerings - keeps the row's shape and takes the column whole.
+  detailSingle: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    gap: tokens.spacingHorizontalL,
+    alignItems: 'stretch',
+  },
   tableWrap: {
     overflowX: 'auto',
   },
@@ -206,6 +251,86 @@ export const useEventStyles = makeStyles({
   panelBanner: {
     padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
   },
+  // The one recurrence grid carries the recurrence only; it is narrower than the
+  // occurrence table and scrolls inside its panel when it has to. It now sits in
+  // the pair's half column (mock v8), where the drawing's four columns have no
+  // floor at all; this build's grid carries a fifth, the per-row Remove, so the
+  // floor drops to what the four content columns plus that control actually need.
+  recurrenceTable: {
+    minWidth: '480px',
+  },
+  // An exception's reason is a second line under its rule, as the landing's
+  // when-sub sits under when-main.
+  ruleStack: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS,
+    minWidth: 0,
+  },
+  // "The schedule's generated dates stand as they are." - a sub-line under the
+  // grid, not the panel's centred empty block (FR-6).
+  recurrenceFootnote: {
+    display: 'block',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+  },
+  panelVerbs: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+    flexWrap: 'wrap',
+    marginLeft: 'auto',
+  },
+  // The Active offerings list (FR-39): a semantic list in a grid, never a table.
+  offeringGrid: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(180px, 1.4fr) 140px 90px 130px 70px auto',
+    gap: tokens.spacingHorizontalM,
+    alignItems: 'center',
+    minWidth: '720px',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+  },
+  offeringHeader: {
+    ...shorthands.borderBottom('1px', 'solid', tokens.colorNeutralStroke2),
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    textTransform: 'uppercase',
+    letterSpacing: '0.04em',
+  },
+  offeringList: {
+    display: 'flex',
+    flexDirection: 'column',
+    margin: 0,
+    padding: 0,
+    listStyleType: 'none',
+    minWidth: '720px',
+  },
+  offeringRow: {
+    ...shorthands.borderBottom('1px', 'solid', tokens.colorNeutralStroke2),
+    ':last-child': { borderBottomWidth: 0 },
+  },
+  // The column head is aria-hidden (the grid is a list, not a table), so each
+  // row's values carry their own label for a screen reader: "Kind: Tithe".
+  visuallyHidden: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    margin: '-1px',
+    padding: 0,
+    overflow: 'hidden',
+    clip: 'rect(0 0 0 0)',
+    whiteSpace: 'nowrap',
+    border: 0,
+  },
+  offeringName: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    flexWrap: 'wrap',
+    minWidth: 0,
+  },
+  offeringLastCell: {
+    justifySelf: 'end',
+  },
   // A row's controls: View rows and, where the parent allows it, Cancel. The
   // draft reason sits beside the disabled button and wraps under it on a narrow
   // table rather than stretching the cell (AC-62).
@@ -238,8 +363,44 @@ export const useEventStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold,
     lineHeight: tokens.lineHeightBase600,
   },
-  metricCaption: {
+  // The window summary in the detail's rail (mock v8): four facts as a vertical
+  // list - label above value, the caption under it, a hairline between - and no
+  // tile chrome. The `dl` carries the pairs; each row is one `div` grouping, which
+  // the HTML content model allows inside a description list.
+  railFacts: {
+    display: 'flex',
+    flexDirection: 'column',
+    margin: 0,
+    padding: 0,
+  },
+  railFact: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS,
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalL}`,
+    ...shorthands.borderBottom('1px', 'solid', tokens.colorNeutralStroke2),
+    ':last-child': { borderBottomWidth: 0 },
+  },
+  railFactLabel: {
     color: tokens.colorNeutralForeground3,
     fontSize: tokens.fontSizeBase200,
+  },
+  // `dd` carries a 40 px inline start margin by default; the row owns its inset.
+  railFactValue: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXXS,
+    margin: 0,
+  },
+  railFactFigure: {
+    color: tokens.colorNeutralForeground1,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  railFactNote: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
   },
 });

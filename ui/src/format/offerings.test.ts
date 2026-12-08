@@ -6,6 +6,7 @@ import {
   USSD_OFFERING_PAGE_SIZE,
   worklistScopeLabel,
   yearToDateWindow,
+  offeringKindLabel,
 } from './offerings';
 
 const EMPTY_STATS = {
@@ -241,5 +242,15 @@ describe('ussdPreviewFromEvents', () => {
 describe('worklistScopeLabel', () => {
   it('states the unwindowed, limit-bounded scope', () => {
     expect(worklistScopeLabel(3, 50)).toBe('Newest first, unwindowed · first 3 of up to 50');
+  });
+});
+
+describe('offeringKindLabel', () => {
+  it('labels every kind in the closed vocabulary', () => {
+    expect(offeringKindLabel('freewill')).toBe('Freewill');
+    expect(offeringKindLabel('tithe')).toBe('Tithe');
+    expect(offeringKindLabel('building')).toBe('Building');
+    expect(offeringKindLabel('missions')).toBe('Missions');
+    expect(offeringKindLabel('other')).toBe('Other');
   });
 });

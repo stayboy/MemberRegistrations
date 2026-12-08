@@ -69,7 +69,8 @@ in place of "this date is skipped", the resolved rule, the trailing Remove, the 
 re-cut, and the collapsed section heads.
 
 **Q10 - mock states and sequencing.** Three states: `13-event-detail-draft` re-cut (reason, Remove, two offering rows,
-one expired), `13b-…-offerings-empty`, `13c-attach-offering-picker`; all signed `target -> signed` at the sitting. The
+one expired), `13b-…-offerings-empty`, `13c-attach-offering-picker`; all three land as `target` and the owner signs them
+at the sitting. The
 round runs now, before the Deliveries UI round touches `EventDetailPage`.
 
 ## Plan
@@ -100,8 +101,10 @@ merges the two tables in the same round.
   series fixture gains the exception reason and the API `insertEvent` cast widens to `draft`. Fluent only; a
   semantic `<ul>` for offerings; archived read-only.
 - **Stage 3 - mock**: the three states above, shell-checked, each compared 1:1 against its archived previous
-  version, the existing AC-52 Notifications claims preserved on state 13, hashes and `target -> signed` in the
+  version, the existing AC-52 Notifications claims preserved on state 13, hashes and `target` in the
   protected catalogue, and `documents/agents/protected-doc-reviews.json` re-recorded in the same commit (§10a).
+  The owner's signature is a **separate** edit to the catalogue — it moves the hash, so it gets its own §10a review
+  and re-record.
 - **Stage 4 - gates**: `npm run verify`; `tests/meta/mock-claims.test.ts`; no `smoke` (no migration, auth or wire
   change).
 
@@ -131,7 +134,8 @@ merges the two tables in the same round.
 4. A draft event attaches (`201`); an archived, ended or wholly cancelled event refuses `409 event_not_active`
    ("when it has any" occurrences); a zero-occurrence event is not refused.
 5. The picker excludes attached definitions and disables past terms with the date; both empty states written.
-6. `npm run verify` green; the mock catalogue records three signed states with their hashes.
+6. `npm run verify` green; the mock catalogue records the three states as `target` with their hashes, and this
+   change's §10a record entry is written for the exact catalogue bytes.
 
 ## Review
 
@@ -145,6 +149,26 @@ panel; plus two **P3s** (the draft-201 is a characterisation pin, not a fail-bef
 fixed in the plan above**; the design is unchanged.
 
 Seat: consistent - the seat's earlier finding on FR-9 is closed by Stage 1's amended clause list.
+
+**Code review, round 1 (2026-12-08, the in-window seat): REWORK.** Three **P1s** - FR-39 contradicted itself on a
+cancelled event (the clause said "allows only Detach" while the next sentence said the server refuses), the mock and
+catalogue stage was not yet in the tree (it is Stage 3, cut after this pass), and the Playwright baseline was absent -
+plus eight **P2s**: the spec's header still "pending"; a comment that now lied; the list's column labels hidden from a
+screen reader; the kind label reading "Building fund"; the picker's null-name fallback; four untested behaviours
+(the 409 on an ended event, a stale 404, a 201 attach, an archived event); and the layout drift between the drawing and
+the build. **Fixed:** the spec's clause and header, the labels, the vocabulary, the fallback, the note rule, the shared
+failure map, five new DOM tests, the API draft case, and - on the owner's instruction - **the drawing's layout adopted
+in the build**: a 320 px rail carrying the four facts, occurrences first, Recurrence beside Active offerings, a
+1100 px breakpoint.
+
+**Layout pass (2026-12-08):** the event detail now renders the mock's skeleton; the summary tiles are restyled as the
+rail card (their only caller); the recurrence table's floor is 480 px; the occurrence table keeps its 1180 px floor.
+`verify:fast` 4/4; the DOM lane 308/308.
+
+**Mock cuts (Stage 3):** `13-event-detail-draft` v9 (`c87ee6c4...`, the reason, the Remove, two attached rows, one
+expired), `13b-event-detail-offerings-empty` (`bfa119c4...`), `13c-attach-offering-picker` (`2b592950...`); all
+shell-checked at 29/29. The drawing keeps the Notifications card, which the build does not yet have - AC-52, the
+Deliveries round's deliverable.
 
 ## Verification
 
@@ -172,8 +196,19 @@ gate-run 2026-12-08T13:59:10.873Z profile=fast steps=4/4 lines=4 bytes=903
 
 ## Mock sign-off
 
-Three states to sign at the sitting: `mockups/v2-events/13-event-detail-draft.png`,
-`mockups/v2-events/13b-event-detail-offerings-empty.png`, `mockups/v2-events/13c-attach-offering-picker.png`.
+| State                              | Drawing                                                  | sha256      | Status                          |
+| ---------------------------------- | -------------------------------------------------------- | ----------- | ------------------------------- |
+| `13-event-detail-draft` (v9)       | `mockups/v2-events/13-event-detail-draft.png`            | `c87ee6c4…` | `signed` by `owner`, 2026-12-08 |
+| `13b-event-detail-offerings-empty` | `mockups/v2-events/13b-event-detail-offerings-empty.png` | `bfa119c4…` | `signed` by `owner`, 2026-12-08 |
+| `13c-attach-offering-picker`       | `mockups/v2-events/13c-attach-offering-picker.png`       | `2b592950…` | `signed` by `owner`, 2026-12-08 |
+
+Mock coverage: claimed 3 · e2e-only 0 · deferred 0 · prose 0.
+
+**Baseline.** `npm run ui:capture` re-ran the full suite; the five event-detail-surface captures are committed as
+this round's build record — `ui/e2e/baseline/event-detail.png`, `event-detail-period.png`,
+`event-attendance-dialog.png`, `event-headcount-dialog.png`, `event-import-panel.png`. The six the capture also
+rewrote for surfaces this round did not change were restored from `HEAD` (the parent ran the restore after the git
+seat's shell was denied; the reason is recorded here).
 
 ## Mock parity
 
@@ -184,6 +219,15 @@ The parity row for this screen (`documents/parity/events-parity-audit.md:43`) is
 - **The first frontier's Q9 was withdrawn** after the owner ruled the one grid the target; the re-posed frontier is
   the record above.
 - **The drafted spec amendment was made on `main` before the branch existed**; it rides this branch's first commit.
+- **The mock's layout was adopted in the build on the owner's instruction ("adopt it now")** - the 320 px rail and the
+  Recurrence-beside-offerings pair - so the drawing and the page agree. The drawing's **Notifications card is not
+  built**: it is AC-52, the Deliveries round's deliverable, and the DOM test asserts its absence so it cannot appear by
+  accident.
+- **The offerings grid is narrower in the drawing than in the build.** At 1440 the pair column is ~384 px; the drawing
+  compresses the six columns to fit, the build keeps a 720 px floor and scrolls. One of the two must move; the round
+  records it rather than deciding silently.
+- **The page is 1078 px, not 900.** The rail governs it; fitting would need the Notifications card shortened or a block
+  removed, not padding.
 - **Q3's cancelled verb is the server's refusal, not a disabled control** (review round 2, P2b). Q3 said a
   cancelled event's **Attach offering** is disabled with its reason; the spec now renders the verb on every
   non-archived event and shows the server's `409 event_not_active` reason in the panel's MessageBar. No field on

@@ -27,9 +27,13 @@ panel **for the list and its two verbs only**; the money rule (2026-11-26), the 
 and the post-MVP per-date offering detail **stand**. It also states the recurrence's schedule versions
 and exceptions as the one grid the event detail carries, and corrects offering attachment to the shipped
 predicate - a **draft or active** event that has not ended and whose occurrences are not all cancelled
-accepts, while an archived, ended or wholly cancelled event refuses with `409 event_not_active`. It is
-**pending the reviewer seat and the owner's approval** (AGENTS §2); the owner asked for it on 2026-12-08:
-"i want the offering in now" / "all yes".
+accepts, while an archived, ended or wholly cancelled event refuses with `409 event_not_active`. It also
+adopts the drawing's two-column body - the summary became a rail card beside the main column, the
+occurrence table leads it, and the recurrence grid sits beside the Active offerings list below the table, on the
+owner's "adopt it now" (owner, 2026-12-08). It was reviewed by
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` - ACCEPT on the amendment's earlier text (2026-12-08) and a
+final pass on the layout and count sentences (2026-12-08) - and approved by the owner on 2026-12-08 ("agreed with
+all 3"); the owner asked for it on 2026-12-08: "i want the offering in now" / "all yes".
 
 |         |                                                                                |
 | ------- | ------------------------------------------------------------------------------ |
@@ -537,8 +541,9 @@ keep a separate Attendance section, that is Q1.
 - FR-6: The event detail MUST show each schedule version (`effectiveFrom`, `rrule`, `endsOn`) and its
   exceptions (`cancelled` / `extra`) in **one grid ordered by date**: a schedule row carries its rule and
   end, an exception row carries its kind as a pill, the schedule in force on its date, and its reason or
-  "No reason recorded" (owner, 2026-12-08). The grid carries the recurrence only: it sits above the
-  date-window occurrence list, and the four-tile summary sits above it (FR-6e), so neither is part of the
+  "No reason recorded" (owner, 2026-12-08). The grid carries the recurrence only: the occurrence table
+  leads the main column, the grid sits beside the Active offerings list below it, and the summary is the
+  rail's four facts (FR-6e), so neither the occurrence list nor the summary is part of the
   grid; a **period** event, which carries no schedules, shows its period there instead.
 - FR-6a: The summary MUST come from **one** request, `GET /v1/events/{eventId}` with the page's `from`/`to`.
   `from` and `to` are required UTC dates with `from <= to` (400 otherwise); an unknown event answers
@@ -548,7 +553,7 @@ keep a separate Attendance section, that is Q1.
   reads (NFR-1, NFR-5).
 - FR-6b: The summary window is the page's single UTC `from`/`to`, shared with the occurrence list;
   attendance and offering money are bounded by it. "Today" is the date in the **event timezone**
-  (FR-12). The Occurrences tile is the count of dates the recurrence generates inside that window — the
+  (FR-12). The Occurrences fact is the count of dates the recurrence generates inside that window — the
   same list the occurrence table renders (cancelled exceptions removed, extras added) — so an unbounded
   recurrence (no `endsOn`) never has a lifetime total. The **next occurrence** is the first generated
   date on or after that today, capped at 90 days, and null when there is none. `lastHeld` is the latest
@@ -566,20 +571,24 @@ keep a separate Attendance section, that is Q1.
   reported as a count in their own block and never enter the ratio; no expected headcount exists, so
   none is invented. The ratio is null when `expected` is 0.
 - FR-6d: The summary's offering money reuses the church-summary semantics scoped to the event. It is
-  **carried for the offerings surfaces and never rendered by the tiles** (FR-6e): the
+  **carried for the offerings surfaces and never rendered by the rail's facts** (FR-6e): the
   largest paid currency in the window is the reporting currency, counted cash is reported beside the
   gifts and never added to them, pledges are as at `min(to, today)` with today in the event timezone,
   and first-time visitor gifts are reported separately.
-- FR-6e: The summary MUST render as four tiles above the recurrence grid: **Next occurrence** (the date;
+- FR-6e: The summary MUST render as a **summary rail** beside the main column: the four facts
+  (Next occurrence, Occurrences, Attendance, Offerings) as a labelled list in a right-hand rail, the
+  event occurrences table first in the main column, and the recurrence grid beside the Active offerings
+  list (owner, 2026-12-08). The facts are: **Next occurrence** (the date;
   caption "None in 90 days" when null), **Occurrences** (the window count; caption "in this window"),
   **Attendance** (the ratio as a percentage; caption "{present} present · Roster {expected} on
   {lastHeld.date}" — the expected figure is the roster, labelled **Roster** and never merged with the
   present count — or "No held sessions in this window"), and **Offerings** (the attached count; caption
-  "attached to this event", or "None attached" — the tile states the count and never a sum of money, which
-  belongs to the offerings surfaces (owner, 2026-11-26)). The attached count is the number of distinct
-  offerings active on at least one occurrence in the window; a session's skip removes the offering from
-  that date, not from the other dates.
-  **On a period parent** the first two tiles are **Dates** and **Roster** (owner, 2026-12-01). **Dates**
+  "attached to this event", or "None attached" — the fact states the count and never a sum of money, which
+  belongs to the offerings surfaces (owner, 2026-11-26)). The Offerings fact is the **event's own attachment
+  count**, the same number the identity line carries - not the window's attached count, which stays in the
+  payload for the reports that read it (owner, 2026-12-08). A session's skip removes the offering from that
+  date, not from the event's attachments.
+  **On a period parent** the first two facts are **Dates** and **Roster** (owner, 2026-12-01). **Dates**
   is that same window count - never a lifetime total (FR-6b) - captioned with the event's stored range:
   the start and end dates, or the start alone when it has no end. **Roster** is the register count the
   occurrence list carries for its first date in the window, and its caption says how far that figure
@@ -591,7 +600,7 @@ keep a separate Attendance section, that is Q1.
   every date's register is 0. Attendance and
   Offerings keep their rules, with "No date has started" and "None attached" as the period event's empty
   captions.
-  An archived event still shows the tiles, read-only (AC-10). The mock's attached-offerings rail is the
+  An archived event still shows the facts, read-only (AC-10). The mock's attached-offerings rail is the
   **money** rail, and it and the per-occurrence attendance/offering columns are separate queued work, not
   part of this requirement - the queued rail is not FR-39's **Active offerings** list.
 - FR-6f: An attendance import MUST be a capture that never ends the session. The page MUST show the
@@ -783,8 +792,9 @@ headcount_only` (a closed event or occurrence still answers its own `409`/`422` 
   terms**; it carries the **Attach offering** verb and a per-row **Detach**. The **Attach offering** verb
   renders on every non-archived event; an **archived** event shows the count in the identity line and no
   list and no verb (its status is on the read), and a **cancelled** event - one whose occurrences are all
-  cancelled - keeps its rows but allows only **Detach**; every other refusal - an ended event, or
-  one whose occurrences are all cancelled - comes from the server as `409 event_not_active` with its
+  cancelled - keeps its rows and its **Detach**, and the **Attach offering** verb still renders; a new
+  attachment to it is refused by the server (§ the next sentence); every refusal - an ended event's, or
+  a wholly cancelled event's - comes from the server as `409 event_not_active` with its
   reason, shown in the panel's MessageBar; the client MUST NOT pre-empt it and MUST NOT classify the event
   by comparing dates locally (FR-3). The 2026-11-30 retirement of the
   read-only panel - the seven-column panel, its per-occurrence rows and its **View terms** action - is
@@ -838,10 +848,11 @@ counted, shows the total with its lane buckets.
 
 ### AC-5: **Given** an event, **When** its detail opens, **Then** the schedule versions and exceptions
 
-render in one recurrence grid, and the occurrences and the four summary tiles are visible on the one event
-detail; the three window figures come from the one `GET /v1/events/{id}` request and the Occurrences tile counts the same
+render in one recurrence grid, the occurrence table precedes the pair of that grid and the Active offerings
+list, and the summary renders as the rail's four facts on the one event detail; the three window
+figures come from the one `GET /v1/events/{id}` request and the Occurrences fact counts the same
 occurrence table. A **period** event's detail renders **Dates** and **Roster** in place
-of Next occurrence and Occurrences, its Dates tile counting that same window list and its Roster tile
+of Next occurrence and Occurrences, its Dates fact counting that same window list and its Roster fact
 reading the register from the list's first date. (FR-6, FR-6a,
 FR-6b, FR-6e)
 
@@ -1331,11 +1342,12 @@ export interface ChurchOfferingSummary {
 
 `GET /v1/events/{eventId}?from&to` returns the parent, its recurrence and its occurrences, with the
 window's attendance and offering figures alongside them (FR-6a–FR-6d). It is one read and is `no-store`.
-The four tiles are derived from it: **Next occurrence** is the first returned occurrence on or after
+The rail's four facts are derived from it: **Next occurrence** is the first returned occurrence on or after
 today, capped at 90 days; **Occurrences** counts the returned occurrences; **Attendance** sums their
 `present`/`expected` over the held member-tracking ones, with `lastHeld` the latest of them; **Offerings**
-reads the attached count from `offerings`; the window's money rides `stats`, which the detail scopes to the
-same `from`/`to` and the offerings surfaces read - no tile renders it (FR-6d, FR-6e).
+reads the **event's own attachment count** (the identity line's number, not the payload's window count, which
+the reports read); the window's money rides `stats`, which the detail scopes to the
+same `from`/`to` and the offerings surfaces read - no fact renders it (FR-6d, FR-6e).
 
 `rate` is a ratio in [0, 1] or null; the UI formats it as a percentage. `lastHeld` is null when the
 window holds no held member-tracking occurrence. `expected` is the register count for each held date
@@ -1585,6 +1597,10 @@ recurrence. S-Q3, S-Q4, S-Q6, S-Q7 and S-Q8 stand.
   and exceptions **in one grid** ordered by date, and corrects FR-36, AC-22 and the API's Attachment paragraph
   to the shipped predicate - a **draft or active** event that has not ended and whose occurrences are not all
   cancelled accepts, while an archived, ended or wholly cancelled event refuses with `409 event_not_active`.
+  The same amendment adopts the drawing's two-column body: the summary became a rail card beside the main
+  column, the occurrence table leads it and the recurrence grid sits beside the Active offerings list below it,
+  on the owner's "adopt it now" (owner, 2026-12-08); the Offerings fact now reads the event's own attachment
+  count, not the window's.
 
 - 2026-12-01 (owner, "yes"): a **period** event's detail renders **Dates** and **Roster** in place of Next
   occurrence and Occurrences — the tiles the signed drawing always had (round `events-implementation-b`) —

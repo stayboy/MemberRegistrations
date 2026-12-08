@@ -26,6 +26,21 @@ describe('writeFailure', () => {
     ).toEqual({ title: 'The schedule cannot change', message: 'The event has history' });
   });
 
+  it('titles the Active offerings list’s two refusals by their codes', () => {
+    expect(
+      writeFailure(
+        new ApiError(409, 'The event has ended', { code: 'event_not_active' }),
+        'The offering was not attached',
+      ),
+    ).toEqual({ title: 'The event does not accept offerings', message: 'The event has ended' });
+    expect(
+      writeFailure(
+        new ApiError(409, 'Already attached', { code: 'offering_already_attached' }),
+        'The offering was not attached',
+      ),
+    ).toEqual({ title: 'This offering is already attached', message: 'Already attached' });
+  });
+
   it('keeps the surface title for an uncoded or unrecognised failure', () => {
     expect(
       writeFailure(new ApiError(422, 'The date is invalid'), 'The date was not cancelled'),

@@ -1,4 +1,4 @@
-import type { EventItem } from '../api/events';
+import type { EventItem, OfferingTermsItem } from '../api/events';
 import type { DateWindow } from './date-window';
 import { shiftUtcDate } from './date-window';
 import { utcToday } from './member-form';
@@ -12,6 +12,22 @@ import { utcToday } from './member-form';
 export const USSD_OFFERING_PAGE_SIZE = 5;
 export const USSD_OFFERING_WIDTH = 20;
 export const DEFAULT_WORKLIST_LIMIT = 50;
+
+/** The kind vocabulary, from the terms' own closed set (events FR-39). */
+export type OfferingKind = OfferingTermsItem['kind'];
+
+export const OFFERING_KIND_LABELS: Record<OfferingKind, string> = {
+  freewill: 'Freewill',
+  tithe: 'Tithe',
+  building: 'Building',
+  missions: 'Missions',
+  other: 'Other',
+};
+
+/** The Active offerings list's Kind cell; the closed set has a label for every value. */
+export function offeringKindLabel(kind: OfferingKind): string {
+  return OFFERING_KIND_LABELS[kind];
+}
 
 /** The default landing window: 1 January of the current UTC year to today. */
 export function yearToDateWindow(today: string = utcToday()): DateWindow {

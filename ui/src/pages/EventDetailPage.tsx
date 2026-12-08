@@ -35,8 +35,10 @@ import {
   removeEventRecurrenceException,
   updateEventParent,
   type EventOccurrenceItem,
+  type EventOfferingItem,
   type EventParentStatus,
   type EventRecurrenceException,
+  type EventRecurrenceSchedule,
   type EventVenueType,
 } from '../api/events';
 import { useSession } from '../auth/SessionProvider';
@@ -58,6 +60,7 @@ import {
   venueLabel,
 } from '../format/events';
 import { periodProvenanceLine } from '../format/period';
+import { offeringKindLabel } from '../format/offerings';
 import { cadenceLabel, fromRrule } from '../format/rrule';
 import { exceptionKindLabel, exceptionNoteLabel } from '../format/series';
 import { writeFailure, type WriteFailure } from '../format/write-errors';
@@ -65,7 +68,9 @@ import { writeFailure, type WriteFailure } from '../format/write-errors';
 import { useDateTimeFormat } from '../shell/DateTimeProvider';
 import { AddExceptionDialog } from './AddExceptionDialog';
 import { AddScheduleVersionDialog } from './AddScheduleVersionDialog';
+import { AttachOfferingDialog } from './AttachOfferingDialog';
 import { CancelOccurrenceDialog } from './CancelOccurrenceDialog';
+import { DetachOfferingDialog } from './DetachOfferingDialog';
 import { EventAttendanceDialog } from './EventAttendanceDialog';
 import { SeriesSummaryTiles } from './SeriesSummaryTiles';
 import { useEventStyles } from './events-styles';
@@ -106,18 +111,95 @@ function statusColor(status: EventParentStatus): BadgeColor {
 }
 
 /**
- * Events → event detail (events FR-4/FR-5/FR-6, UI FR-42/FR-42e): the parent read
- * with its identity, the server-rendered audience summary, the recurrence's
- * schedule versions and exceptions, the window occurrence table with the derived
- * status and capture state and the window summary tiles. **The offerings are a
- * summary, not a panel**: the count and the names sit in the identity card, and
- * the full offering detail is post-MVP (owner, 2026-11-26).
+ * FR-6 (owner, 2026-12-08): the recurrence is **one grid ordered by date**. A
+ * schedule row carries its version; an exception row carries the schedule in
+ * force on its date, resolved by label selection - the newest stored version
+ * whose `effectiveFrom` is on or before the date. The rule is never expanded
+ * locally (FR-5). A schedule and an exception on the same date order the
+ * schedule first: the version applies from that date, the exception overrides it.
+ */
+type RecurrenceRow =
+  | {
+      readonly key: string;
+      readonly date: string;
+      readonly kind: 'schedule';
+      readonly version: EventRecurrenceSchedule;
+    }
+  | {
+      readonly key: string;
+      readonly date: string;
+      readonly kind: 'cancelled' | 'extra';
+      readonly exception: EventRecurrenceException;
+    };
+
+function recurrenceRowsOf(
+  schedules: readonly EventRecurrenceSchedule[],
+  exceptions: readonly EventRecurrenceException[],
+): RecurrenceRow[] {
+  const rows: RecurrenceRow[] = [
+    ...schedules.map((version) => ({
+      key: `schedule-${version.effectiveFrom}`,
+      date: version.effectiveFrom,
+      kind: 'schedule' as const,
+      version,
+    })),
+    ...exceptions.map((exception) => ({
+      key: `exception-${exception.date}`,
+      date: exception.date,
+      kind: exception.kind,
+      exception,
+    })),
+  ];
+  return rows.sort((left, right) => {
+    const byDate = left.date.localeCompare(right.date);
+    if (byDate !== 0) return byDate;
+    const leftSchedule = left.kind === 'schedule' ? 0 : 1;
+    const rightSchedule = right.kind === 'schedule' ? 0 : 1;
+    return leftSchedule - rightSchedule;
+  });
+}
+
+/** The list's Rule cell vocabulary; an unknown rule prints its stored string. */
+function ruleLabel(rrule: string): string {
+  const cadence = fromRrule(rrule);
+  return cadence ? cadenceLabel(cadence) : rrule;
+}
+
+/**
+ * The version in force on a date: the newest `effectiveFrom <= date`. The page
+ * holds the versions newest-first, so the first match is the resolved one.
+ */
+function resolvedRule(
+  schedules: readonly EventRecurrenceSchedule[],
+  date: string,
+): EventRecurrenceSchedule | null {
+  return schedules.find((version) => version.effectiveFrom <= date) ?? null;
+}
+
+/**
+ * Events → event detail (events FR-4/FR-5/FR-6/FR-39, UI FR-42/FR-42e): the
+ * parent read with its identity, the server-rendered audience summary, the
+ * recurrence's schedule versions and exceptions **in one grid**, the window
+ * occurrence table, the **window summary** and the **Active offerings** list.
+ * The identity row keeps the count with the names; the list carries the
+ * attachments, its **Attach offering** verb
+ * and a per-row **Detach**, still with no money and no **View terms** (owner,
+ * 2026-12-08 - the list clause reverses the 2026-11-30 retirement, the money rule
+ * and the post-MVP per-date detail stand).
+ *
+ * The body under the identity card is the mock's two columns (drawing v8, owner
+ * 2026-12-08): the occurrence table first at the main column's width, then the
+ * recurrence and offerings panels side by side in equal columns, with the window
+ * summary as a vertical stat list in a 320 px right rail. The rail and the pair
+ * both collapse to one column below 1100 px. The drawing's second rail card -
+ * Notifications - is AC-52, the Deliveries round's deliverable, and is not drawn
+ * here.
  *
  * The page's write verbs follow the parent's state (AC-62): **Edit** and, on a
  * draft, **Activate** and a disabled **Archive**, or **Archive** on an active
  * parent, sit in the one `Actions` menu with `Refresh` as the bare utility to its
  * left. An occurrence's **Cancel** is a row control; **Add schedule version** and
- * **Add exception** are buttons inside the recurrence panel. An archived parent
+ * **Add exception** are the recurrence grid's panel-head verbs. An archived parent
  * offers no write verb and no **Restore** - archiving is terminal - and the page
  * says it is read-only.
  *
@@ -151,6 +233,11 @@ export function EventDetailPage() {
   const [exceptionOpen, setExceptionOpen] = useState(false);
   const [recurrenceFailure, setRecurrenceFailure] = useState<WriteFailure | null>(null);
   const [removingException, setRemovingException] = useState<EventRecurrenceException | null>(null);
+  // FR-39: the Active offerings list's own surfaces - the picker, the detach
+  // confirmation and the refusal banner on the panel the operator acted on.
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [detachTarget, setDetachTarget] = useState<EventOfferingItem | null>(null);
+  const [offeringsFailure, setOfferingsFailure] = useState<WriteFailure | null>(null);
 
   const eventQuery = useQuery({
     queryKey: ['events', baseUrl, 'detail', id, window.from, window.to],
@@ -187,9 +274,17 @@ export function EventDetailPage() {
     right.effectiveFrom.localeCompare(left.effectiveFrom),
   );
   const exceptions = event?.recurrence?.exceptions ?? [];
+  const recurrenceRows = recurrenceRowsOf(schedules, exceptions);
   const archived = event?.status === 'archived';
   const draft = event?.status === 'draft';
   const actionBusy = activateMutation.isPending || archiveMutation.isPending;
+
+  // The pair is two equal columns only while both panels are drawn. A period event
+  // has no recurrence and an archived event has no offerings list, so one survivor
+  // takes the column on its own rather than sitting in half of it.
+  const showsRecurrence = event !== undefined && !event.period;
+  const showsOfferings = !archived;
+  const pairClass = showsRecurrence && showsOfferings ? styles.detailPair : styles.detailSingle;
 
   // The rule in words, for the block's tooltip: the event's own span (the API
   // derives it from the occurrences it holds, never from this page's window) and
@@ -204,6 +299,12 @@ export function EventDetailPage() {
 
   function invalidateEvent(): void {
     void queryClient.invalidateQueries({ queryKey: ['events', baseUrl] });
+  }
+
+  /** The picker's catalogue is filtered by the event's attachments, so it moves with them. */
+  function invalidateOfferings(): void {
+    invalidateEvent();
+    void queryClient.invalidateQueries({ queryKey: ['offerings', baseUrl] });
   }
 
   /** FR-42g/AC-64: a refusal is a banner on the surface the operator acted on. */
@@ -457,8 +558,12 @@ export function EventDetailPage() {
                     Owner, 2026-11-26 (drawing v16): the count, then the names in
                     brackets as anchors, middle-dot separated, inline in the meta
                     value - `2 (Sunday offering · Building fund)`. Names only: an
-                    offering is not tied to a currency. The grid retired with this
-                    line, and the full offering detail is post-MVP, so the anchors
+                    offering is not tied to a currency. The identity row carries the
+                    count, and the rail's Offerings fact repeats it as a window fact
+                    from the same attachments, so the two cannot disagree: the
+                    **Active offerings** list below carries the rows and the two
+                    verbs (Attach offering and per-row Detach), and the full offering
+                    detail is post-MVP, so the anchors
                     have **no destination yet**: Fluent `Link` with `as="a"` and no
                     `href` is blue and hover-underlined but inert - never a button,
                     and never an invented route.
@@ -538,109 +643,165 @@ export function EventDetailPage() {
               </MessageBar>
             ) : null}
 
-            <SeriesSummaryTiles
-              summary={event.summary}
-              occurrenceCount={occurrences.length}
-              formatDate={formatDate}
-              label="Event summary"
-              expectedLabel="Roster"
-              // FR-6e (owner 2026-12-01): a period event's first two tiles are Dates and
-              // Roster. The register comes from the occurrence list's first date - the
-              // dates share one register - so the tile never counts anything itself.
-              period={
-                event.period
-                  ? {
-                      from: event.startDate,
-                      to: event.endDate ?? event.startDate,
-                      firstDate: occurrences[0]?.date ?? event.startDate,
-                      audienceName: event.audience.name,
-                      registers: occurrences.map((occurrence) => occurrence.expected),
-                    }
-                  : undefined
-              }
-            />
-
             {/*
-              A period event has no schedule versions and no exceptions, so it has
-              no recurrence panel: the block at the foot of the identity card carries
-              the name, the catalogue's definition and the mechanics on its tooltip.
+              The body is two columns, as the mock's draft detail is (drawing v8): the
+              books - the occurrence table and the recurrence/offerings pair - in the main
+              column, and the indirect facts - the window summary - in a 320 px rail with a
+              24 px gutter. Below 1100 px the rail drops under the column and the pair stacks
+              (the styles own both breakpoints).
             */}
-            {event.period ? null : (
-              <section className={styles.panel} aria-label="Recurrence">
-                <div className={styles.sectionHeader}>
-                  <h2 className={styles.panelTitle}>Recurrence</h2>
-                  <Text size={200} className={styles.muted}>
-                    {event.recurrence
-                      ? `${schedules.length} schedule version${schedules.length === 1 ? '' : 's'} · ${exceptions.length} exception${exceptions.length === 1 ? '' : 's'}`
-                      : 'Standalone event'}
-                  </Text>
-                </div>
-
-                {recurrenceFailure ? (
-                  <div className={styles.panelBanner}>
-                    <MessageBar intent="error">
-                      <MessageBarBody>
-                        <MessageBarTitle>{recurrenceFailure.title}</MessageBarTitle>
-                        {recurrenceFailure.message}
-                      </MessageBarBody>
-                    </MessageBar>
-                  </div>
-                ) : null}
-
-                {!event.recurrence ? (
-                  <div className={styles.empty}>
-                    <Text className={styles.emptyTitle}>No recurrence</Text>
+            <div className={styles.detailBody}>
+              <div className={styles.detailColumn}>
+                <section className={styles.panel} aria-label="Event occurrences">
+                  <div className={styles.sectionHeader}>
+                    <h2 className={styles.panelTitle}>Event occurrences</h2>
                     <Text size={200} className={styles.muted}>
-                      This event is standalone: its dated occurrences stand on their own, with no
-                      schedule versions or exceptions.
+                      {occurrences.length} occurrence{occurrences.length === 1 ? '' : 's'} in this
+                      window
                     </Text>
                   </div>
-                ) : (
-                  <>
-                    <div className={styles.sectionHeader}>
-                      <Text className={styles.emptyTitle}>Schedule versions</Text>
-                      {archived ? null : (
-                        <Button
-                          icon={<AddRegular />}
-                          appearance="secondary"
-                          onClick={() => {
-                            setRecurrenceFailure(null);
-                            setScheduleOpen(true);
-                          }}
-                        >
-                          Add schedule version
-                        </Button>
-                      )}
+                  {occurrences.length === 0 ? (
+                    <div className={styles.empty}>
+                      <Text className={styles.emptyTitle}>No occurrences in this window</Text>
+                      <Text size={200} className={styles.muted}>
+                        Widen the window; the API generates the dates and the screen never expands
+                        the RRULE.
+                      </Text>
                     </div>
+                  ) : (
                     <div className={styles.tableWrap}>
-                      <Table className={styles.table} size="small" aria-label="Schedule versions">
+                      <Table
+                        className={styles.sessionTable}
+                        size="small"
+                        aria-label="Event occurrences"
+                      >
                         <TableHeader>
                           <TableRow>
-                            <TableHeaderCell>Effective from</TableHeaderCell>
-                            <TableHeaderCell>Schedule</TableHeaderCell>
-                            <TableHeaderCell>Ends on</TableHeaderCell>
+                            <TableHeaderCell>Date</TableHeaderCell>
+                            <TableHeaderCell>Status</TableHeaderCell>
+                            <TableHeaderCell>Capture</TableHeaderCell>
+                            <TableHeaderCell>Headcount</TableHeaderCell>
+                            <TableHeaderCell>Present / Roster</TableHeaderCell>
+                            <TableHeaderCell>Imported rows</TableHeaderCell>
+                            <TableHeaderCell>Source</TableHeaderCell>
+                            <TableHeaderCell aria-label="Action" />
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {schedules.map((version) => {
-                            // AC-63: a stored version renders the vocabulary's own
-                            // label; anything outside it is read-only from the string.
-                            const cadence = fromRrule(version.rrule);
+                          {occurrences.map((occurrence) => {
+                            const cancelReasonId = `cancel-reason-${occurrence.id}`;
                             return (
-                              <TableRow key={version.effectiveFrom}>
-                                <TableCell>{formatDate(version.effectiveFrom)}</TableCell>
-                                <TableCell>
-                                  <div className={styles.identity}>
-                                    <Text>{cadence ? cadenceLabel(cadence) : version.rrule}</Text>
-                                    {cadence ? null : (
+                              <TableRow key={occurrence.id}>
+                                <TableCell>{formatDate(occurrence.date)}</TableCell>
+                                <TableCell className={styles.statusCell}>
+                                  <div className={styles.statusStack}>
+                                    <Badge
+                                      appearance="tint"
+                                      color={
+                                        occurrence.status === 'held'
+                                          ? 'success'
+                                          : occurrence.status === 'cancelled'
+                                            ? 'danger'
+                                            : 'informative'
+                                      }
+                                      size="small"
+                                    >
+                                      {sessionStatusLabel(occurrence.status)}
+                                    </Badge>
+                                    {occurrence.status === 'cancelled' ? (
                                       <Text size={200} className={styles.muted}>
-                                        Outside the recurrence vocabulary · cannot be edited here
+                                        {occurrence.note
+                                          ? `Reason: ${occurrence.note}`
+                                          : 'No reason recorded'}
                                       </Text>
-                                    )}
+                                    ) : null}
                                   </div>
                                 </TableCell>
                                 <TableCell>
-                                  {version.endsOn ? formatDate(version.endsOn) : 'No end date'}
+                                  <Text size={200} className={styles.muted}>
+                                    {sessionCaptureLine(
+                                      {
+                                        date: occurrence.date,
+                                        startTime: occurrence.startTime,
+                                        endTime: occurrence.endTime,
+                                        timezone: event.timezone,
+                                        status: occurrence.status,
+                                        capture: occurrence.capture,
+                                      },
+                                      new Date(),
+                                    )}
+                                  </Text>
+                                </TableCell>
+                                <TableCell>
+                                  <SessionHeadcount
+                                    eventId={event.id}
+                                    sessionDate={occurrence.date}
+                                    disabled={
+                                      occurrence.status === 'cancelled' ||
+                                      Boolean(occurrence.capture?.ended)
+                                    }
+                                    onImport={
+                                      event.tracksMembers
+                                        ? () => setImportFor(occurrenceFrom(event, occurrence))
+                                        : undefined
+                                    }
+                                    endAction={
+                                      event.tracksMembers
+                                        ? endActionState(
+                                            captureState(
+                                              {
+                                                date: occurrence.date,
+                                                startTime: occurrence.startTime,
+                                                endTime: occurrence.endTime,
+                                                timezone: event.timezone,
+                                                status: occurrence.status,
+                                                capture: occurrence.capture,
+                                              },
+                                              new Date(),
+                                            ),
+                                          )
+                                        : 'hidden'
+                                    }
+                                  />
+                                </TableCell>
+                                <TableCell>
+                                  <div className={styles.counts}>
+                                    <Text size={200}>{occurrence.present} present</Text>
+                                    <Text size={200}>Roster {occurrence.expected}</Text>
+                                  </div>
+                                </TableCell>
+                                <TableCell>{occurrence.importedRows}</TableCell>
+                                <TableCell>{sessionSourceLabel(occurrence.source)}</TableCell>
+                                <TableCell>
+                                  <div className={styles.rowActions}>
+                                    <Button
+                                      size="small"
+                                      appearance="transparent"
+                                      aria-label={`View rows for ${formatDate(occurrence.date)}`}
+                                      onClick={() => setSelected(occurrence)}
+                                    >
+                                      View rows
+                                    </Button>
+                                    {archived || occurrence.status === 'cancelled' ? null : (
+                                      <Button
+                                        size="small"
+                                        appearance="transparent"
+                                        disabled={draft}
+                                        aria-label={`Cancel ${formatDate(occurrence.date)}`}
+                                        aria-describedby={draft ? cancelReasonId : undefined}
+                                        onClick={() => {
+                                          setCancelTarget(occurrence);
+                                        }}
+                                      >
+                                        Cancel
+                                      </Button>
+                                    )}
+                                    {draft ? (
+                                      <Text id={cancelReasonId} size={200} className={styles.muted}>
+                                        {DRAFT_CANCEL_REASON}
+                                      </Text>
+                                    ) : null}
+                                  </div>
                                 </TableCell>
                               </TableRow>
                             );
@@ -648,254 +809,327 @@ export function EventDetailPage() {
                         </TableBody>
                       </Table>
                     </div>
+                  )}
+                </section>
 
-                    <div className={styles.sectionHeader}>
-                      <Text className={styles.emptyTitle}>Exceptions</Text>
-                      {archived ? null : (
-                        <Button
-                          icon={<AddRegular />}
-                          appearance="secondary"
-                          onClick={() => {
-                            setRecurrenceFailure(null);
-                            setExceptionOpen(true);
-                          }}
-                        >
-                          Add exception
-                        </Button>
-                      )}
-                    </div>
+                {showsRecurrence || showsOfferings ? (
+                  <div className={pairClass}>
+                    {/*
+                      A period event has no schedule versions and no exceptions, so it
+                      has no recurrence panel: the block at the foot of the identity
+                      card carries the name, the catalogue's definition and the
+                      mechanics on its tooltip.
+                    */}
+                    {event.period ? null : (
+                      <section className={styles.panel} aria-label="Recurrence">
+                        <div className={styles.sectionHeader}>
+                          <h2 className={styles.panelTitle}>Recurrence</h2>
+                          <Text size={200} className={styles.muted}>
+                            {event.recurrence
+                              ? `${schedules.length} schedule version${schedules.length === 1 ? '' : 's'} · ${exceptions.length} exception${exceptions.length === 1 ? '' : 's'}`
+                              : 'Standalone event'}
+                          </Text>
+                          {event.recurrence && !archived ? (
+                            <div className={styles.panelVerbs}>
+                              <Button
+                                icon={<AddRegular />}
+                                appearance="secondary"
+                                onClick={() => {
+                                  setRecurrenceFailure(null);
+                                  setScheduleOpen(true);
+                                }}
+                              >
+                                Add schedule version
+                              </Button>
+                              <Button
+                                icon={<AddRegular />}
+                                appearance="secondary"
+                                onClick={() => {
+                                  setRecurrenceFailure(null);
+                                  setExceptionOpen(true);
+                                }}
+                              >
+                                Add exception
+                              </Button>
+                            </div>
+                          ) : null}
+                        </div>
 
-                    {exceptions.length === 0 ? (
-                      <div className={styles.empty}>
-                        <Text size={200} className={styles.muted}>
-                          The schedule&apos;s generated dates stand as they are.
-                        </Text>
-                      </div>
-                    ) : (
-                      <div className={styles.tableWrap}>
-                        <Table className={styles.table} size="small" aria-label="Exceptions">
-                          <TableHeader>
-                            <TableRow>
-                              <TableHeaderCell>Date</TableHeaderCell>
-                              <TableHeaderCell>Kind</TableHeaderCell>
-                              <TableHeaderCell>Note</TableHeaderCell>
-                              <TableHeaderCell aria-label="Action" />
-                            </TableRow>
-                          </TableHeader>
-                          <TableBody>
-                            {exceptions.map((exception) => (
-                              <TableRow key={exception.date}>
-                                <TableCell>{formatDate(exception.date)}</TableCell>
-                                <TableCell>
-                                  <Badge
-                                    appearance="tint"
-                                    color={
-                                      exception.kind === 'cancelled' ? 'danger' : 'informative'
+                        {!event.recurrence ? (
+                          <div className={styles.empty}>
+                            <Text className={styles.emptyTitle}>No recurrence</Text>
+                            <Text size={200} className={styles.muted}>
+                              This event is standalone: its dated occurrences stand on their own,
+                              with no schedule versions or exceptions.
+                            </Text>
+                          </div>
+                        ) : (
+                          <>
+                            {recurrenceFailure ? (
+                              <div className={styles.panelBanner}>
+                                <MessageBar intent="error">
+                                  <MessageBarBody>
+                                    <MessageBarTitle>{recurrenceFailure.title}</MessageBarTitle>
+                                    {recurrenceFailure.message}
+                                  </MessageBarBody>
+                                </MessageBar>
+                              </div>
+                            ) : null}
+
+                            <div className={styles.tableWrap}>
+                              <Table
+                                className={styles.recurrenceTable}
+                                size="small"
+                                aria-label="Recurrence"
+                              >
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHeaderCell>Date</TableHeaderCell>
+                                    <TableHeaderCell>Rule</TableHeaderCell>
+                                    <TableHeaderCell>Ends on</TableHeaderCell>
+                                    <TableHeaderCell>Kind</TableHeaderCell>
+                                    <TableHeaderCell aria-label="Action" />
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {recurrenceRows.map((row) => {
+                                    if (row.kind === 'schedule') {
+                                      const cadence = fromRrule(row.version.rrule);
+                                      return (
+                                        <TableRow key={row.key}>
+                                          <TableCell>{formatDate(row.date)}</TableCell>
+                                          <TableCell>
+                                            <div className={styles.ruleStack}>
+                                              <Text>
+                                                {cadence
+                                                  ? cadenceLabel(cadence)
+                                                  : row.version.rrule}
+                                              </Text>
+                                              {cadence ? null : (
+                                                <Text size={200} className={styles.muted}>
+                                                  Outside the recurrence vocabulary · cannot be
+                                                  edited here
+                                                </Text>
+                                              )}
+                                            </div>
+                                          </TableCell>
+                                          <TableCell>
+                                            {row.version.endsOn
+                                              ? formatDate(row.version.endsOn)
+                                              : 'No end date'}
+                                          </TableCell>
+                                          <TableCell>
+                                            <Badge appearance="tint" color="subtle" size="small">
+                                              Schedule
+                                            </Badge>
+                                          </TableCell>
+                                          <TableCell />
+                                        </TableRow>
+                                      );
                                     }
-                                    size="small"
-                                  >
-                                    {exceptionKindLabel(exception.kind)}
-                                  </Badge>
-                                </TableCell>
-                                <TableCell>
-                                  {exception.note ? (
-                                    exception.note
-                                  ) : (
-                                    <Text size={200} className={styles.muted}>
-                                      {exceptionNoteLabel(exception.kind, exception.note)}
-                                    </Text>
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                  {archived ? (
-                                    <Text size={200} className={styles.muted}>
-                                      Read-only
-                                    </Text>
-                                  ) : (
-                                    <Button
-                                      size="small"
-                                      appearance="transparent"
-                                      icon={<DeleteRegular />}
-                                      aria-label={`Remove exception on ${formatDate(exception.date)}`}
-                                      onClick={() => {
-                                        setRecurrenceFailure(null);
-                                        setRemovingException(exception);
-                                      }}
-                                    >
-                                      Remove
-                                    </Button>
-                                  )}
-                                </TableCell>
-                              </TableRow>
-                            ))}
-                          </TableBody>
-                        </Table>
-                      </div>
-                    )}
-                  </>
-                )}
-              </section>
-            )}
 
-            <section className={styles.panel} aria-label="Event occurrences">
-              <div className={styles.sectionHeader}>
-                <h2 className={styles.panelTitle}>Event occurrences</h2>
-                <Text size={200} className={styles.muted}>
-                  {occurrences.length} occurrence{occurrences.length === 1 ? '' : 's'} in this
-                  window
-                </Text>
+                                    const inForce = resolvedRule(schedules, row.date);
+                                    return (
+                                      <TableRow key={row.key}>
+                                        <TableCell>{formatDate(row.date)}</TableCell>
+                                        <TableCell>
+                                          <div className={styles.ruleStack}>
+                                            <Text>{inForce ? ruleLabel(inForce.rrule) : '—'}</Text>
+                                            <Text size={200} className={styles.muted}>
+                                              {exceptionNoteLabel(row.kind, row.exception.note)}
+                                            </Text>
+                                          </div>
+                                        </TableCell>
+                                        <TableCell>—</TableCell>
+                                        <TableCell>
+                                          <Badge
+                                            appearance="tint"
+                                            color={
+                                              row.kind === 'cancelled' ? 'danger' : 'informative'
+                                            }
+                                            size="small"
+                                          >
+                                            {exceptionKindLabel(row.kind)}
+                                          </Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                          {archived ? null : (
+                                            <Button
+                                              size="small"
+                                              appearance="transparent"
+                                              icon={<DeleteRegular />}
+                                              aria-label={`Remove exception on ${formatDate(row.date)}`}
+                                              onClick={() => {
+                                                setRecurrenceFailure(null);
+                                                setRemovingException(row.exception);
+                                              }}
+                                            >
+                                              Remove
+                                            </Button>
+                                          )}
+                                        </TableCell>
+                                      </TableRow>
+                                    );
+                                  })}
+                                </TableBody>
+                              </Table>
+                            </div>
+
+                            {exceptions.length === 0 ? (
+                              <div className={styles.recurrenceFootnote}>
+                                <Text size={200} className={styles.muted}>
+                                  The schedule&apos;s generated dates stand as they are.
+                                </Text>
+                              </div>
+                            ) : null}
+                          </>
+                        )}
+                      </section>
+                    )}
+
+                    {/*
+                      FR-39 (owner, 2026-12-08): the **Active offerings** list - a
+                      semantic list, never a table, with no money and no **View terms**.
+                      An archived event shows neither the list nor the verb: its status
+                      is on the read, and the identity line keeps the count. Every other
+                      refusal is the server's `409 event_not_active` in this panel's
+                      MessageBar, never a client-side guess (FR-3).
+                    */}
+                    {archived ? null : (
+                      <section className={styles.panel} aria-label="Active offerings">
+                        <div className={styles.sectionHeader}>
+                          <h2 className={styles.panelTitle}>Active offerings</h2>
+                          <Text size={200} className={styles.muted}>
+                            Every offering attached · current terms
+                          </Text>
+                          <div className={styles.panelVerbs}>
+                            <Button
+                              icon={<AddRegular />}
+                              appearance="secondary"
+                              onClick={() => {
+                                setOfferingsFailure(null);
+                                setAttachOpen(true);
+                              }}
+                            >
+                              Attach offering
+                            </Button>
+                          </div>
+                        </div>
+
+                        {offeringsFailure ? (
+                          <div className={styles.panelBanner}>
+                            <MessageBar intent="error">
+                              <MessageBarBody>
+                                <MessageBarTitle>{offeringsFailure.title}</MessageBarTitle>
+                                {offeringsFailure.message}
+                              </MessageBarBody>
+                            </MessageBar>
+                          </div>
+                        ) : null}
+
+                        {event.offerings.length === 0 ? (
+                          <div className={styles.empty}>
+                            <Text className={styles.emptyTitle}>No offerings attached</Text>
+                            <Text size={200} className={styles.muted}>
+                              Attach an offering to this event before recording giving.
+                            </Text>
+                          </div>
+                        ) : (
+                          <div className={styles.tableWrap}>
+                            <div
+                              className={`${styles.offeringGrid} ${styles.offeringHeader}`}
+                              aria-hidden="true"
+                            >
+                              <Text size={200}>Offering</Text>
+                              <Text size={200}>Kind</Text>
+                              <Text size={200}>Currency</Text>
+                              <Text size={200}>Available until</Text>
+                              <Text size={200}>Terms</Text>
+                              <Text size={200} />
+                            </div>
+                            <ul className={styles.offeringList} aria-label="Attached offerings">
+                              {event.offerings.map((offering) => (
+                                <li key={offering.offeringId} className={styles.offeringRow}>
+                                  <div className={styles.offeringGrid}>
+                                    <div className={styles.offeringName}>
+                                      <span className={styles.visuallyHidden}>Offering: </span>
+                                      <Text weight="semibold">{offering.name}</Text>
+                                      {offering.expired ? (
+                                        <Badge appearance="tint" color="warning" size="small">
+                                          Expired
+                                        </Badge>
+                                      ) : null}
+                                    </div>
+                                    <Text>
+                                      <span className={styles.visuallyHidden}>Kind: </span>
+                                      {offeringKindLabel(offering.terms.kind)}
+                                    </Text>
+                                    <Text>
+                                      <span className={styles.visuallyHidden}>Currency: </span>
+                                      {offering.terms.currency}
+                                    </Text>
+                                    <Text>
+                                      <span className={styles.visuallyHidden}>
+                                        Available until:{' '}
+                                      </span>
+                                      {offering.availableUntil
+                                        ? formatDate(offering.availableUntil)
+                                        : '—'}
+                                    </Text>
+                                    <Text>
+                                      <span className={styles.visuallyHidden}>Terms: </span>
+                                      {offering.terms.version}
+                                    </Text>
+                                    <div className={styles.offeringLastCell}>
+                                      <Button
+                                        size="small"
+                                        appearance="transparent"
+                                        aria-label={`Detach ${offering.name}`}
+                                        onClick={() => {
+                                          setOfferingsFailure(null);
+                                          setDetachTarget(offering);
+                                        }}
+                                      >
+                                        Detach
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </section>
+                    )}
+                  </div>
+                ) : null}
               </div>
-              {occurrences.length === 0 ? (
-                <div className={styles.empty}>
-                  <Text className={styles.emptyTitle}>No occurrences in this window</Text>
-                  <Text size={200} className={styles.muted}>
-                    Widen the window; the API generates the dates and the screen never expands the
-                    RRULE.
-                  </Text>
-                </div>
-              ) : (
-                <div className={styles.tableWrap}>
-                  <Table
-                    className={styles.sessionTable}
-                    size="small"
-                    aria-label="Event occurrences"
-                  >
-                    <TableHeader>
-                      <TableRow>
-                        <TableHeaderCell>Date</TableHeaderCell>
-                        <TableHeaderCell>Status</TableHeaderCell>
-                        <TableHeaderCell>Capture</TableHeaderCell>
-                        <TableHeaderCell>Headcount</TableHeaderCell>
-                        <TableHeaderCell>Present / Roster</TableHeaderCell>
-                        <TableHeaderCell>Imported rows</TableHeaderCell>
-                        <TableHeaderCell>Source</TableHeaderCell>
-                        <TableHeaderCell aria-label="Action" />
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {occurrences.map((occurrence) => {
-                        const cancelReasonId = `cancel-reason-${occurrence.id}`;
-                        return (
-                          <TableRow key={occurrence.id}>
-                            <TableCell>{formatDate(occurrence.date)}</TableCell>
-                            <TableCell className={styles.statusCell}>
-                              <div className={styles.statusStack}>
-                                <Badge
-                                  appearance="tint"
-                                  color={
-                                    occurrence.status === 'held'
-                                      ? 'success'
-                                      : occurrence.status === 'cancelled'
-                                        ? 'danger'
-                                        : 'informative'
-                                  }
-                                  size="small"
-                                >
-                                  {sessionStatusLabel(occurrence.status)}
-                                </Badge>
-                                {occurrence.status === 'cancelled' ? (
-                                  <Text size={200} className={styles.muted}>
-                                    {occurrence.note
-                                      ? `Reason: ${occurrence.note}`
-                                      : 'No reason recorded'}
-                                  </Text>
-                                ) : null}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <Text size={200} className={styles.muted}>
-                                {sessionCaptureLine(
-                                  {
-                                    date: occurrence.date,
-                                    startTime: occurrence.startTime,
-                                    endTime: occurrence.endTime,
-                                    timezone: event.timezone,
-                                    status: occurrence.status,
-                                    capture: occurrence.capture,
-                                  },
-                                  new Date(),
-                                )}
-                              </Text>
-                            </TableCell>
-                            <TableCell>
-                              <SessionHeadcount
-                                eventId={event.id}
-                                sessionDate={occurrence.date}
-                                disabled={
-                                  occurrence.status === 'cancelled' ||
-                                  Boolean(occurrence.capture?.ended)
-                                }
-                                onImport={
-                                  event.tracksMembers
-                                    ? () => setImportFor(occurrenceFrom(event, occurrence))
-                                    : undefined
-                                }
-                                endAction={
-                                  event.tracksMembers
-                                    ? endActionState(
-                                        captureState(
-                                          {
-                                            date: occurrence.date,
-                                            startTime: occurrence.startTime,
-                                            endTime: occurrence.endTime,
-                                            timezone: event.timezone,
-                                            status: occurrence.status,
-                                            capture: occurrence.capture,
-                                          },
-                                          new Date(),
-                                        ),
-                                      )
-                                    : 'hidden'
-                                }
-                              />
-                            </TableCell>
-                            <TableCell>
-                              <div className={styles.counts}>
-                                <Text size={200}>{occurrence.present} present</Text>
-                                <Text size={200}>Roster {occurrence.expected}</Text>
-                              </div>
-                            </TableCell>
-                            <TableCell>{occurrence.importedRows}</TableCell>
-                            <TableCell>{sessionSourceLabel(occurrence.source)}</TableCell>
-                            <TableCell>
-                              <div className={styles.rowActions}>
-                                <Button
-                                  size="small"
-                                  appearance="transparent"
-                                  aria-label={`View rows for ${formatDate(occurrence.date)}`}
-                                  onClick={() => setSelected(occurrence)}
-                                >
-                                  View rows
-                                </Button>
-                                {archived || occurrence.status === 'cancelled' ? null : (
-                                  <Button
-                                    size="small"
-                                    appearance="transparent"
-                                    disabled={draft}
-                                    aria-label={`Cancel ${formatDate(occurrence.date)}`}
-                                    aria-describedby={draft ? cancelReasonId : undefined}
-                                    onClick={() => {
-                                      setCancelTarget(occurrence);
-                                    }}
-                                  >
-                                    Cancel
-                                  </Button>
-                                )}
-                                {draft ? (
-                                  <Text id={cancelReasonId} size={200} className={styles.muted}>
-                                    {DRAFT_CANCEL_REASON}
-                                  </Text>
-                                ) : null}
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
-                </div>
-              )}
-            </section>
+
+              <aside className={styles.detailRail} aria-label="Event facts">
+                <SeriesSummaryTiles
+                  summary={event.summary}
+                  occurrenceCount={occurrences.length}
+                  offeringCount={event.offerings.length}
+                  formatDate={formatDate}
+                  label="Event summary"
+                  expectedLabel="Roster"
+                  // FR-6e (owner 2026-12-01): a period event's first two facts are Dates
+                  // and Roster. The register comes from the occurrence list's first date -
+                  // the dates share one register - so the fact never counts anything itself.
+                  period={
+                    event.period
+                      ? {
+                          from: event.startDate,
+                          to: event.endDate ?? event.startDate,
+                          firstDate: occurrences[0]?.date ?? event.startDate,
+                          audienceName: event.audience.name,
+                          registers: occurrences.map((occurrence) => occurrence.expected),
+                        }
+                      : undefined
+                  }
+                />
+              </aside>
+            </div>
           </>
         )}
       </div>
@@ -959,6 +1193,42 @@ export function EventDetailPage() {
         />
       ) : null}
 
+      {event && attachOpen ? (
+        <AttachOfferingDialog
+          eventId={event.id}
+          attachedOfferingIds={event.offerings.map((offering) => offering.offeringId)}
+          onClose={() => setAttachOpen(false)}
+          onAttached={() => {
+            setAttachOpen(false);
+            setOfferingsFailure(null);
+            invalidateOfferings();
+          }}
+          onRefused={(failure) => {
+            setAttachOpen(false);
+            setOfferingsFailure(failure);
+            invalidateOfferings();
+          }}
+        />
+      ) : null}
+
+      {event && detachTarget ? (
+        <DetachOfferingDialog
+          eventId={event.id}
+          offering={detachTarget}
+          onClose={() => setDetachTarget(null)}
+          onDetached={() => {
+            setDetachTarget(null);
+            setOfferingsFailure(null);
+            invalidateOfferings();
+          }}
+          onRefused={(failure) => {
+            setDetachTarget(null);
+            setOfferingsFailure(failure);
+            invalidateOfferings();
+          }}
+        />
+      ) : null}
+
       <ConfirmDialog
         open={archiveOpen}
         title="Archive this event?"
@@ -980,7 +1250,11 @@ export function EventDetailPage() {
                 removingException.kind,
               ).toLowerCase()} exception on ${formatDate(
                 removingException.date,
-              )}? The occurrence list changes; the schedule versions are untouched.`
+              )}? The occurrence list changes; the schedule versions are untouched.${
+                removingException.kind === 'cancelled'
+                  ? ' Removing a cancelled exception returns the date to the schedule and does not resurrect its notifications.'
+                  : ''
+              }`
             : ''
         }
         confirmLabel="Remove exception"

@@ -1,15 +1,37 @@
+import { EVENTS_PATH, type OfferingTermsItem } from './events';
 import { ApiError } from './errors';
 import { gatewayRequest } from './gateway';
-import type { OfferingTermsItem } from './events';
 
 /**
  * Wire types mirror `src/schemas/offerings.ts` and `src/schemas/pledges.ts`.
  * The landing makes one summary request and reuses the pledges list for the
- * worklist; the terms dialog reads the existing terms route.
+ * worklist; the terms dialog reads the existing terms route. The event detail's
+ * **Active offerings** list reads the definitions once for its picker and writes
+ * through the event's own attachment routes (FR-39).
  */
 
 export const OFFERINGS_PATH = '/gateway/v1/offerings';
 export const PLEDGES_PATH = '/gateway/v1/pledges';
+
+/** `OfferingList.items[]` (openapi `OfferingList`): a definition and its current terms. */
+export interface OfferingDefinitionItem {
+  readonly id: string;
+  readonly active: boolean;
+  readonly terms: OfferingTermsItem;
+  readonly createdAt: string;
+}
+
+interface OfferingListResponse {
+  readonly items: readonly OfferingDefinitionItem[];
+}
+
+/** `OfferingAttachment` (openapi): the row the attach route returns. */
+export interface OfferingAttachmentItem {
+  readonly attachmentId: string;
+  readonly offeringId: string;
+  readonly availableUntil: string | null;
+  readonly terms: OfferingTermsItem;
+}
 
 /** `ChurchOfferingSummary`; money is integer minor units in `currency`. */
 export interface OfferingSummaryMember {
@@ -171,6 +193,65 @@ export async function reassignPledge(
   );
   if (!pledge) throw new ApiError(500, 'The pledge reassignment response was empty.');
   return pledge;
+}
+
+/**
+ * `GET /v1/offerings`: the definition catalogue, active first-class rows only.
+ * The event detail's picker filters the attached ids client-side; the route
+ * returns one page and the picker reads it once (FR-39).
+ */
+export async function listOfferings(
+  baseUrl: string,
+  sessionToken: string,
+  signal?: AbortSignal,
+): Promise<OfferingDefinitionItem[]> {
+  const page = await gatewayRequest<OfferingListResponse>(baseUrl, OFFERINGS_PATH, {
+    sessionToken,
+    signal,
+  });
+  if (!page) throw new ApiError(500, 'The offering list response was empty.');
+  return [...(page.items ?? [])];
+}
+
+/** The event's attachment collection; the id is encoded for the path segment. */
+export function eventOfferingsPath(eventId: string): string {
+  return `${EVENTS_PATH}/${encodeURIComponent(eventId)}/offerings`;
+}
+
+/**
+ * `POST /v1/events/{eventId}/offerings`: attach one definition. The body carries
+ * only `offeringId` - the picker collects no `availableUntil` (FR-39).
+ */
+export async function attachOffering(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  offeringId: string,
+): Promise<OfferingAttachmentItem> {
+  const attachment = await gatewayRequest<OfferingAttachmentItem>(
+    baseUrl,
+    eventOfferingsPath(eventId),
+    { method: 'POST', body: { offeringId }, sessionToken },
+  );
+  if (!attachment) throw new ApiError(500, 'The attachment response was empty.');
+  return attachment;
+}
+
+/**
+ * `DELETE /v1/events/{eventId}/offerings/{offeringId}`: ends the attachment and
+ * keeps its history; `204` carries no body.
+ */
+export async function detachOffering(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  offeringId: string,
+): Promise<void> {
+  await gatewayRequest(
+    baseUrl,
+    `${eventOfferingsPath(eventId)}/${encodeURIComponent(offeringId)}`,
+    { method: 'DELETE', sessionToken },
+  );
 }
 
 /** `GET /v1/offerings/:id/terms`: newest version first. */

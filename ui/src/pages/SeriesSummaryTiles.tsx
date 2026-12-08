@@ -1,4 +1,4 @@
-import { Card, Text } from '@fluentui/react-components';
+import { Text } from '@fluentui/react-components';
 import type { SeriesSummaryDto } from '../api/series';
 import { useEventStyles } from './events-styles';
 
@@ -9,7 +9,13 @@ function percentLabel(rate: number): string {
   }).format(rate);
 }
 
-function SummaryTile({
+/**
+ * One fact in the rail's list: the label above the value, the caption under it
+ * (mock v8's `Summary` rows). The `dt`/`dd` pair carries the fact's semantics; the
+ * caption sits inside the `dd`, because a `dl` row grouping holds terms and
+ * descriptions only.
+ */
+function RailFact({
   label,
   value,
   caption,
@@ -20,27 +26,34 @@ function SummaryTile({
 }) {
   const styles = useEventStyles();
   return (
-    <Card className={styles.metric}>
-      <Text className={styles.metricLabel}>{label}</Text>
-      <Text className={styles.metricValue}>{value}</Text>
-      <Text className={styles.metricCaption}>{caption}</Text>
-    </Card>
+    <div className={styles.railFact}>
+      <dt className={styles.railFactLabel}>{label}</dt>
+      <dd className={styles.railFactValue}>
+        <span className={styles.railFactFigure}>{value}</span>
+        <span className={styles.railFactNote}>{caption}</span>
+      </dd>
+    </div>
   );
 }
 
 /**
- * Call site: EventDetailPage's parent read (the retired SeriesDetailPage used it
- * too, FR-6e). Four presentational tiles fed by one summary request. The
- * occurrence count is the list the page already renders, so the tile and the
- * table cannot disagree; the mock's rail and per-occurrence columns stay queued.
+ * Call site: EventDetailPage's parent read, in the detail's 320 px rail (mock v8,
+ * owner 2026-12-08). Four presentational facts drawn as a vertical stat list in a
+ * panel rather than as a row of tiles: label, value, caption, one row each, no
+ * tile chrome. Three facts come from the one summary request; the Offerings count
+ * is the event's own attachments, the same list the identity row and the Active
+ * offerings panel render, so the rail and the row cannot disagree. The occurrence
+ * count is the list the page already renders, so that fact and the table cannot
+ * disagree either.
  *
- * The Offerings tile is a **count with no money in it** (owner, 2026-11-26): an
+ * The Offerings fact is a **count with no money in it** (owner, 2026-11-26): an
  * offering is not tied to one currency, so its caption names the attachment only
  * and the names live in the identity card's summary row.
  */
 export function SeriesSummaryTiles({
   summary,
   occurrenceCount,
+  offeringCount,
   formatDate,
   label = 'Series summary',
   expectedLabel,
@@ -48,6 +61,13 @@ export function SeriesSummaryTiles({
 }: {
   summary: SeriesSummaryDto;
   occurrenceCount: number;
+  /**
+   * The event's own attachments (FR-6e). The rail states this count, because it is
+   * the count the identity row and the Active offerings list carry; the summary's
+   * `attachedCount` is a window metric (offerings active on a date in the window)
+   * and may name a different figure, so it never feeds this fact.
+   */
+  offeringCount: number;
   formatDate: (date: string) => string;
   /** The region's accessible name; an event detail passes "Event summary". */
   label?: string;
@@ -57,7 +77,7 @@ export function SeriesSummaryTiles({
    */
   expectedLabel?: string;
   /**
-   * The period variant (FR-6e, owner 2026-12-01): a period event's first two tiles
+   * The period variant (FR-6e, owner 2026-12-01): a period event's first two facts
    * are **Dates** and **Roster**. `from`/`to` are the event's stored range, the
    * caption of Dates; `roster` is the register the occurrence list carries for its
    * first date, captioned with the audience's name - a period's dates share one
@@ -89,7 +109,7 @@ export function SeriesSummaryTiles({
         ? `${period.audienceName}, at every date`
         : `${period.audienceName}, on ${formatDate(period.firstDate)}`
     : '';
-  const { attendance, offerings } = summary;
+  const { attendance } = summary;
   const { memberSessions, lastHeld, headcountSessions } = attendance;
   const headcountNote =
     headcountSessions.held > 0 ? ` · ${headcountSessions.held} headcount-only` : '';
@@ -101,37 +121,49 @@ export function SeriesSummaryTiles({
       ? 'No date has started'
       : 'No held sessions in this window';
 
+  const facts: readonly { label: string; value: string | number; caption: string }[] = [
+    ...(period
+      ? [
+          {
+            label: 'Dates',
+            value: occurrenceCount,
+            caption: `${formatDate(period.from)} – ${formatDate(period.to)}`,
+          },
+          { label: 'Roster', value: roster, caption: rosterCaption },
+        ]
+      : [
+          {
+            label: 'Next occurrence',
+            value: summary.nextOccurrence ? formatDate(summary.nextOccurrence) : 'None in 90 days',
+            caption: 'From today, up to 90 days',
+          },
+          { label: 'Occurrences', value: occurrenceCount, caption: 'in this window' },
+        ]),
+    {
+      label: 'Attendance',
+      value: memberSessions.rate === null ? '—' : percentLabel(memberSessions.rate),
+      caption: lastHeldCaption,
+    },
+    {
+      label: 'Offerings',
+      value: offeringCount,
+      caption: offeringCount > 0 ? 'attached to this event' : 'None attached',
+    },
+  ];
+
   return (
-    <section className={styles.metrics} aria-label={label}>
-      {period ? (
-        <>
-          <SummaryTile
-            label="Dates"
-            value={occurrenceCount}
-            caption={`${formatDate(period.from)} – ${formatDate(period.to)}`}
-          />
-          <SummaryTile label="Roster" value={roster} caption={rosterCaption} />
-        </>
-      ) : (
-        <>
-          <SummaryTile
-            label="Next occurrence"
-            value={summary.nextOccurrence ? formatDate(summary.nextOccurrence) : 'None in 90 days'}
-            caption="From today, up to 90 days"
-          />
-          <SummaryTile label="Occurrences" value={occurrenceCount} caption="in this window" />
-        </>
-      )}
-      <SummaryTile
-        label="Attendance"
-        value={memberSessions.rate === null ? '—' : percentLabel(memberSessions.rate)}
-        caption={lastHeldCaption}
-      />
-      <SummaryTile
-        label="Offerings"
-        value={offerings.attachedCount}
-        caption={offerings.attachedCount > 0 ? 'attached to this event' : 'None attached'}
-      />
+    <section className={styles.panel} aria-label={label}>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.panelTitle}>Summary</h2>
+        <Text size={200} className={styles.muted}>
+          This window
+        </Text>
+      </div>
+      <dl className={styles.railFacts}>
+        {facts.map((fact) => (
+          <RailFact key={fact.label} label={fact.label} value={fact.value} caption={fact.caption} />
+        ))}
+      </dl>
     </section>
   );
 }

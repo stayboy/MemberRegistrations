@@ -42,22 +42,24 @@ test('the events list shows one parent row with its audience, next occurrence an
   await expect(table.getByText('Weekly on Sunday', { exact: true }).first()).toBeVisible();
 });
 
-test('the event detail shows schedule versions, exceptions, occurrences and the four summary tiles', async ({
+test('the event detail shows schedule versions, exceptions, occurrences and the summary rail', async ({
   page,
 }) => {
   await open(page, '/events/event-1');
 
-  // AC-5: one detail carries the four summary tiles beside the schedule
-  // versions, the exceptions and the occurrence list. The Occurrences tile
-  // counts the same list the table renders (FR-6b/FR-6e).
+  // AC-5: one detail carries the summary as the rail's four facts, with the
+  // recurrence grid beside the Active offerings list in the main column and the
+  // occurrence table above them. The Occurrences fact counts the same list the
+  // table renders (FR-6b/FR-6e).
   const summary = page.getByRole('region', { name: 'Event summary' });
   await expect(summary).toBeVisible();
   for (const tile of ['Next occurrence', 'Occurrences', 'Attendance', 'Offerings']) {
     await expect(summary.getByText(tile, { exact: true })).toBeVisible();
   }
 
-  await expect(page.getByRole('table', { name: 'Schedule versions' })).toBeVisible();
-  await expect(page.getByRole('table', { name: 'Exceptions' })).toBeVisible();
+  // FR-6 (owner, 2026-12-08): one grid carries the schedule versions and the
+  // exceptions, ordered by date.
+  await expect(page.getByRole('table', { name: 'Recurrence' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
 });
 
@@ -270,16 +272,16 @@ test('a create 409 is the form banner, not a field error', async ({ page, gatewa
   await expect(page.locator('form').getByRole('alert')).toHaveCount(0);
 });
 
-// --- The period detail's tiles, and the edit route (FR-6e, FR-42b) ----------
+// --- The period detail's facts, and the edit route (FR-6e, FR-42b) -------------
 
-test('a period event’s detail renders the Dates and Roster tiles, not the window pair', async ({
+test('a period event’s detail renders the Dates and Roster facts, not the window pair', async ({
   page,
 }) => {
   await open(page, '/events/event-period');
 
   const summary = page.getByRole('region', { name: 'Event summary' });
   await expect(summary).toBeVisible();
-  // FR-6e (owner 2026-12-01): a period's first two tiles are Dates and Roster.
+  // FR-6e (owner 2026-12-01): a period's first two facts are Dates and Roster.
   await expect(summary.getByText('Dates', { exact: true })).toBeVisible();
   await expect(summary.getByText('Roster', { exact: true })).toBeVisible();
   await expect(summary.getByText('Next occurrence')).toHaveCount(0);
@@ -392,7 +394,7 @@ test('Add schedule version appends a version built from the closed vocabulary', 
   await page.getByRole('option', { name: 'Fortnightly' }).click();
   await dialog.getByRole('button', { name: 'Add version' }).click();
 
-  const versions = page.getByRole('table', { name: 'Schedule versions' });
+  const versions = page.getByRole('table', { name: 'Recurrence' });
   await expect(versions.getByText('Fortnightly', { exact: true })).toBeVisible();
   await expect(versions.getByText('Jun 7, 2026', { exact: true })).toBeVisible();
 
@@ -425,7 +427,7 @@ test('Add exception offers extra dates only and shows the added date', async ({
   await dialog.getByLabel('Note (optional)').fill('Harvest thanksgiving');
   await dialog.getByRole('button', { name: 'Add extra date' }).click();
 
-  const exceptions = page.getByRole('table', { name: 'Exceptions' });
+  const exceptions = page.getByRole('table', { name: 'Recurrence' });
   await expect(exceptions.getByText('Nov 29, 2026', { exact: true })).toBeVisible();
   await expect(exceptions.getByText('Harvest thanksgiving')).toBeVisible();
 
@@ -437,13 +439,13 @@ test('Add exception offers extra dates only and shows the added date', async ({
 
 test('Remove deletes one date’s exception directive', async ({ page, gateway }) => {
   await open(page, '/events/series-1');
-  const exceptions = page.getByRole('table', { name: 'Exceptions' });
-  await exceptions.getByRole('button', { name: 'Remove exception on Jan 11, 2026' }).click();
+  const recurrence = page.getByRole('table', { name: 'Recurrence' });
+  await recurrence.getByRole('button', { name: 'Remove exception on Jan 11, 2026' }).click();
 
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: 'Remove exception' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Remove exception' }).click();
 
-  await expect(exceptions.getByRole('row', { name: /Jan 11, 2026/ })).toHaveCount(0);
+  await expect(recurrence.getByRole('row', { name: /Jan 11, 2026/ })).toHaveCount(0);
   expect(gateway.lastExceptionDelete).toEqual({ eventId: 'series-1', date: '2026-01-11' });
 });
