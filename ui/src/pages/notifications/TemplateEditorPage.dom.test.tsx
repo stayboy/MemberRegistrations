@@ -1,0 +1,309 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../api/errors';
+import type {
+  NotificationTemplateDetail,
+  NotificationTemplateRevision,
+} from '../../api/notification-templates';
+import { DateTimeProvider } from '../../shell/DateTimeProvider';
+import { ThemeProvider } from '../../theme/ThemeProvider';
+import { renderWithProviders } from '../../test/render';
+import { TemplateEditorPage } from './TemplateEditorPage';
+
+/**
+ * The record editor (FR-76, FR-87, FR-89; FR-9a's head). The discriminating
+ * cases: the save carries the read's `If-Match` and echoes the untouched
+ * schedule and content (the update replaces the whole revision), a `409
+ * template_revision_stale` shows one **Reload** that re-reads and discards the
+ * typed edits, `Publish` exists only on a draft head, and the `tag` target is
+ * present but disabled with its separate-round note.
+ */
+
+function revision(
+  overrides: Partial<NotificationTemplateRevision> = {},
+): NotificationTemplateRevision {
+  return {
+    revision: 3,
+    state: 'ready',
+    scope: {
+      include: [{ type: 'period', id: 'per-communion', label: 'Communion Week' }],
+      exclude: [],
+    },
+    schedule: [{ slotId: 'slot_announce', kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+    content: { kinds: { announce: { sms: { bodyText: 'Hello {{firstName}}' } } } },
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: '2026-12-05T10:20:00.000Z',
+    publishedBy: 'officer_ada',
+    publishedAt: '2026-12-05T10:20:00.000Z',
+    frozenAt: null,
+    ...overrides,
+  };
+}
+
+function detail(overrides: Partial<NotificationTemplateDetail> = {}): NotificationTemplateDetail {
+  const head = revision();
+  return {
+    id: 'template-1',
+    name: 'Sunday reminder',
+    description: 'Sunday service run-up',
+    archivedAt: null,
+    archivedBy: null,
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: '2026-12-05T10:20:00.000Z',
+    revisionCount: 3,
+    headRevision: head,
+    readyRevision: head,
+    revisions: [head],
+    ...overrides,
+  };
+}
+
+const state = vi.hoisted(() => ({
+  current: null as unknown as NotificationTemplateDetail,
+  etag: '"etag-3"' as string | null,
+  reads: 0,
+  /** When set, the detail read waits on it, so a test can observe the pre-read page. */
+  readGate: null as Promise<void> | null,
+  saveCalls: [] as unknown[][],
+  createCalls: [] as unknown[][],
+  publishCalls: 0,
+  saveError: null as unknown,
+}));
+
+vi.mock('../../api/notification-templates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-templates')>();
+  return {
+    ...actual,
+    getNotificationTemplate: vi.fn(async () => {
+      state.reads += 1;
+      if (state.readGate) await state.readGate;
+      return { detail: state.current, etag: state.etag };
+    }),
+    listNotificationTemplateEvents: vi.fn(async () => ({ items: [], total: 0 })),
+    saveNotificationTemplate: vi.fn(async (...args: unknown[]) => {
+      state.saveCalls.push(args);
+      if (state.saveError) {
+        const failure = state.saveError;
+        state.saveError = null;
+        throw failure;
+      }
+      return state.current;
+    }),
+    createNotificationTemplate: vi.fn(async (...args: unknown[]) => {
+      state.createCalls.push(args);
+      return state.current;
+    }),
+    publishNotificationTemplate: vi.fn(async () => {
+      state.publishCalls += 1;
+      return state.current;
+    }),
+    archiveNotificationTemplate: vi.fn(async () => state.current),
+    previewNotificationTemplate: vi.fn(async () => ({
+      revision: 3,
+      sampleEventId: null,
+      blocks: [],
+      counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
+      smsSegmentRange: { min: 0, max: 0 },
+    })),
+  };
+});
+
+vi.mock('../../api/gateway', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/gateway')>();
+  return {
+    ...actual,
+    fetchMe: vi.fn(async () => ({
+      id: 'officer-1',
+      name: 'Efua Boateng',
+      email: 'efua@example.test',
+      actorId: 'efua',
+    })),
+    probeGateway: vi.fn(async () => true),
+  };
+});
+
+function renderEditor(id: string | null): void {
+  renderWithProviders(
+    <MemoryRouter
+      initialEntries={[id ? `/notifications/templates/${id}` : '/notifications/templates/new']}
+    >
+      <ThemeProvider>
+        <DateTimeProvider>
+          <Routes>
+            <Route path="/notifications/templates/new" element={<TemplateEditorPage />} />
+            <Route path="/notifications/templates/:id" element={<TemplateEditorPage />} />
+          </Routes>
+        </DateTimeProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
+  );
+}
+
+describe('TemplateEditorPage', () => {
+  beforeEach(() => {
+    state.current = detail();
+    state.etag = '"etag-3"';
+    state.reads = 0;
+    state.readGate = null;
+    state.saveCalls = [];
+    state.createCalls = [];
+    state.publishCalls = 0;
+    state.saveError = null;
+  });
+
+  it('holds the form until the read resolves, then seeds the fields once', async () => {
+    let release!: () => void;
+    state.readGate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    renderEditor('template-1');
+
+    // No field paints before its seed: the page shows the read's spinner only.
+    expect(await screen.findByText('Loading the template…')).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
+    expect(screen.queryByRole('textbox', { name: 'Description' })).toBeNull();
+
+    release();
+
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue('Sunday reminder');
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Sunday service run-up',
+    );
+  });
+
+  it('loads the record, its Applies to, and no Publish on a ready head', async () => {
+    renderEditor('template-1');
+
+    expect(await screen.findByRole('textbox', { name: 'Name' })).toHaveValue('Sunday reminder');
+    expect(screen.getByRole('textbox', { name: 'Description' })).toHaveValue(
+      'Sunday service run-up',
+    );
+    expect(screen.getByText('Period: Communion Week')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+    // A ready head has two verbs, so they live in the one `Actions` menu.
+    expect(screen.getByRole('button', { name: 'Actions' })).toBeVisible();
+  });
+
+  it("saves with the read's If-Match and echoes the untouched schedule and content", async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const name = await screen.findByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Sunday reminder II');
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Save draft' }));
+
+    await waitFor(() => expect(state.saveCalls).toHaveLength(1));
+    const [, , id, body, ifMatch] = state.saveCalls[0] as [
+      string,
+      string,
+      string,
+      Record<string, unknown>,
+      string,
+    ];
+
+    expect(id).toBe('template-1');
+    expect(ifMatch).toBe('"etag-3"');
+    expect(body.name).toBe('Sunday reminder II');
+    // The update replaces the whole revision, so both parts travel back:
+    // the slot without its server-assigned id, and the content verbatim.
+    expect(body.schedule).toEqual([{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }]);
+    expect(body.content).toEqual(state.current.headRevision.content);
+    expect((body.scope as { include: unknown[] }).include).toHaveLength(1);
+  });
+
+  it('shows Reload on a stale save, and Reload discards the typed edits', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const name = await screen.findByRole('textbox', { name: 'Name' });
+    await user.clear(name);
+    await user.type(name, 'Typed and lost');
+
+    state.saveError = new ApiError(409, 'The draft moved past the token in If-Match', {
+      code: 'template_revision_stale',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Save draft' }));
+
+    expect(await screen.findByText('The draft moved since you opened it')).toBeVisible();
+
+    // The next read is the other officer's write; Reload lands it and drops the typing.
+    state.current = detail({
+      name: 'Sunday reminder (server)',
+      updatedAt: '2026-12-09T08:00:00.000Z',
+    });
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
+
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Sunday reminder (server)'),
+    );
+    expect(state.reads).toBeGreaterThan(1);
+  });
+
+  it('renders Publish only on a draft head, and publishes it', async () => {
+    state.current = detail({ headRevision: revision({ state: 'draft' }) });
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const publish = await screen.findByRole('button', { name: 'Publish' });
+    await user.click(publish);
+
+    await waitFor(() => expect(state.publishCalls).toBe(1));
+  });
+
+  it('offers the tag target disabled, naming its separate round', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await screen.findByRole('textbox', { name: 'Name' });
+    await user.click(screen.getByRole('button', { name: 'Add include' }));
+
+    await user.click(await screen.findByRole('combobox', { name: 'Target type' }));
+    const tag = await screen.findByRole('option', { name: /Tag/ });
+
+    expect(tag).toHaveAttribute('aria-disabled', 'true');
+    expect(tag).toHaveTextContent('separate round');
+  });
+
+  it('creates a new template as an empty draft, with no Publish and no menu', async () => {
+    state.current = detail({
+      revisionCount: 1,
+      headRevision: revision({ revision: 1, state: 'draft' }),
+    });
+    const user = userEvent.setup();
+    renderEditor(null);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'New template' })).toBeVisible();
+    // One verb: it renders visibly, and a page with one verb draws no menu (AC-50).
+    const save = screen.getByRole('button', { name: 'Save draft' });
+    expect(save).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
+
+    // An empty record is refused in the client, before any request is sent.
+    await user.click(save);
+    expect(await screen.findByText('A name is required.')).toBeVisible();
+    expect(state.createCalls).toHaveLength(0);
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Harvest notice');
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Harvest run-up');
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    await waitFor(() => expect(state.createCalls).toHaveLength(1));
+    const [, , body] = state.createCalls[0] as [string, string, Record<string, unknown>];
+    expect(body.name).toBe('Harvest notice');
+    expect(body.description).toBe('Harvest run-up');
+    expect(body.schedule).toEqual([]);
+    expect(body.content).toEqual({ kinds: {} });
+  });
+});

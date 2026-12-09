@@ -13,6 +13,12 @@ function ussdSection() {
   return section;
 }
 
+function notificationsSection() {
+  const section = SECTIONS.find((candidate) => candidate.id === 'notifications');
+  if (!section) throw new Error('The Notifications section is missing.');
+  return section;
+}
+
 describe('USSD section render', () => {
   it('renders one USSD top-level link between Shepherding and Admin', () => {
     const markup = renderToStaticMarkup(
@@ -83,5 +89,73 @@ describe('USSD section render', () => {
 
     const localItems = visibleNavItems(ussdSection(), true).map((item) => item.label);
     expect(localItems).toContain('Simulator');
+  });
+});
+
+describe('Notifications section render', () => {
+  it('renders one top-level link after Events and before Imports', () => {
+    const markup = renderToStaticMarkup(
+      <MemoryRouter>
+        <TopNav activeSection={notificationsSection()} isNarrow={false} />
+      </MemoryRouter>,
+    );
+
+    expect(markup).toContain('href="/notifications/templates"');
+    expect(markup).toContain('aria-current="page"');
+    expect(markup.indexOf('>Events<')).toBeLessThan(markup.indexOf('>Notifications<'));
+    expect(markup.indexOf('>Notifications<')).toBeLessThan(markup.indexOf('>Imports<'));
+  });
+
+  it("renders FR-49's six sub-nav items, in its order, with the Defaults hand-off", () => {
+    const markup = renderToStaticMarkup(
+      <ThemeProvider>
+        <DateTimeProvider>
+          <MemoryRouter>
+            <Sidebar
+              section={notificationsSection()}
+              collapsed={false}
+              showToggle={false}
+              onToggle={() => {}}
+            />
+          </MemoryRouter>
+        </DateTimeProvider>
+      </ThemeProvider>,
+    );
+
+    const labels = [
+      'Templates',
+      'Deliveries',
+      'Plans',
+      'Mutes &amp; blocks',
+      'Reasons',
+      'Defaults',
+    ];
+    let previous = -1;
+    for (const label of labels) {
+      const at = markup.indexOf(`>${label}<`);
+      expect(at, `${label} is missing from the sub-nav`).toBeGreaterThan(previous);
+      previous = at;
+    }
+
+    expect(markup).toContain('href="/notifications/templates"');
+    expect(markup).toContain('href="/notifications/deliveries"');
+    expect(markup).toContain('href="/notifications/plans"');
+    expect(markup).toContain('href="/notifications/mutes-blocks"');
+    expect(markup).toContain('href="/notifications/reasons"');
+    expect(markup).toContain('href="/admin/defaults"');
+    expect(markup).toContain('aria-label="Notifications navigation"');
+  });
+
+  it('resolves every Notifications route to the section, except Defaults to Admin', () => {
+    for (const item of notificationsSection().items) {
+      if (item.path === '/admin/defaults') {
+        expect(sectionForPath(item.path).id).toBe('admin');
+        continue;
+      }
+      expect(sectionForPath(item.path).id).toBe('notifications');
+      expect(sectionForPath(`${item.path}/detail`).id).toBe('notifications');
+    }
+
+    expect(sectionForPath('/notifications').id).toBe('notifications');
   });
 });

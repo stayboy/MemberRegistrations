@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { navItemForPath, SECTIONS, sectionForPath } from './navigation';
+import { navItemForPath, SECTIONS, sectionForPath, titleForPath } from './navigation';
 
 describe('contextual section resolution', () => {
   it('maps a section route to its section and first submenu', () => {
@@ -17,6 +17,15 @@ describe('contextual section resolution', () => {
     expect(sectionForPath('/connect').id).toBe('admin');
     expect(sectionForPath('/settings').id).toBe('admin');
     expect(navItemForPath('/connect').label).toBe('API connection');
+  });
+
+  it("titles the Defaults hand-off page, not Admin's first item (FR-31)", () => {
+    // The Admin section lists no item for `/admin/defaults`, so the first-item
+    // fallback would name the tab "Ministries"; the page's own title wins.
+    expect(titleForPath('/admin/defaults')).toBe('Notification defaults');
+    expect(navItemForPath('/admin/ministries').label).toBe('Ministries');
+    // Every listed path keeps its item's label as its title.
+    expect(titleForPath('/admin/ministries')).toBe('Ministries');
   });
 
   it('maps each top-level section', () => {

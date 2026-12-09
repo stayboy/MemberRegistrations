@@ -5,7 +5,7 @@ import { PageSpinner } from '../components/PageSpinner';
 import { AccountMenu } from './AccountMenu';
 import { Sidebar } from './Sidebar';
 import { TopNav } from './TopNav';
-import { BRAND_ICON, navItemForPath, sectionForPath } from './navigation';
+import { BRAND_ICON, sectionForPath, titleForPath } from './navigation';
 import { persistSidebarState, readSidebarState, type SidebarState } from './nav-state';
 import { useMediaQuery } from './useMediaQuery';
 
@@ -101,12 +101,12 @@ export function AppShell() {
   const [sidebarState, setSidebarState] = useState<SidebarState>(() => readSidebarState());
   const collapsed = isNarrow || sidebarState === 'collapsed';
   const section = sectionForPath(location.pathname);
-  const currentItem = navItemForPath(location.pathname);
+  const title = titleForPath(location.pathname);
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    document.title = `${currentItem.label} · Church Register`;
-  }, [currentItem.label]);
+    document.title = `${title} · Church Register`;
+  }, [title]);
 
   // Route changes move focus into the content slot, so a keyboard user does not
   // have to tab through the shell again (NFR-1).

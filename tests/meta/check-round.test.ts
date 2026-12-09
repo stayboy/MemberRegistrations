@@ -107,6 +107,10 @@ function checkText(text: string, changedPaths: string[] | null = null): string[]
 const CATALOGUE = 'documents/mock-claims/headcount.json';
 const MOCK = 'mockups/headcount/14-headcount-not-live.png';
 const COVERAGE = 'Mock coverage: claimed 4 · e2e-only 3 · deferred 1 · prose 1';
+// A state may catalogue under a set whose name its image path never names: v2-events.json holds
+// the notifications' 33 states while their images sit in mockups/notifications/.
+const V2_EVENTS = 'documents/mock-claims/v2-events.json';
+const NOTIFICATIONS_MOCK = 'mockups/notifications/38-notification-templates.png';
 
 function catalogueText(coverage = 'signed'): string {
   return JSON.stringify(
@@ -115,6 +119,24 @@ function catalogueText(coverage = 'signed'): string {
       states: {
         'not-live': {
           mock: { path: MOCK, sha256: 'a'.repeat(64) },
+          baseline: null,
+          coverage,
+        },
+      },
+    },
+    null,
+    2,
+  );
+}
+
+/** A differently-named catalogue whose one state's mock.path is `path`, as v2-events does. */
+function notificationsCatalogueText(path: string, coverage = 'signed'): string {
+  return JSON.stringify(
+    {
+      set: 'v2-events',
+      states: {
+        '38-notification-templates': {
+          mock: { path, sha256: 'b'.repeat(64) },
           baseline: null,
           coverage,
         },
@@ -537,11 +559,16 @@ describe('check-round: the mock sign-off (R6)', () => {
     expect(failures[0]).toContain('R6');
   });
 
-  it('fails a row whose catalogue file does not exist', () => {
+  it('fails a row whose only candidate catalogue is missing when no listing is injected', () => {
+    // Without a listing the row's folder is the sole candidate; unable to serve it, no catalogue
+    // resolves the row, so the failure is the no-catalogue one.
     const failures = checkSurface(roundDoc({ mockSignOff: [SIGNED_ROW, COVERAGE] }), {});
     expect(failures).toHaveLength(1);
-    expect(failures[0]).toContain(CATALOGUE);
-    expect(failures[0]).toContain('does not exist');
+    expect(failures[0]).toContain(
+      'no catalogue in documents/mock-claims/ has a state whose mock.path is',
+    );
+    expect(failures[0]).toContain(MOCK);
+    expect(failures[0]).toContain('R6');
   });
 
   it('fails a section whose only rows name no mock image', () => {
@@ -553,12 +580,60 @@ describe('check-round: the mock sign-off (R6)', () => {
     expect(failures[0]).toContain('R6');
   });
 
-  it('fails a row whose png is not any state mock.path in the catalogue', () => {
+  it('fails a row whose png is not any state mock.path in any catalogue', () => {
     const row = '| mockups/headcount/99-unknown-state.png | not-live | signed |';
     const failures = checkSurface(roundDoc({ mockSignOff: [row, COVERAGE] }));
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain(
-      'has no state whose mock.path is mockups/headcount/99-unknown-state.png',
+      'no catalogue in documents/mock-claims/ has a state whose mock.path is mockups/headcount/99-unknown-state.png',
+    );
+    expect(failures[0]).toContain('R6');
+  });
+
+  it('resolves a row through a differently-named catalogue whose state carries the mock.path', () => {
+    // The notifications' states are catalogued in v2-events.json while their images sit in
+    // mockups/notifications/, and the row's folder names no catalogue at all: the search walks the
+    // injected listing, passes headcount's non-matching state over and resolves in v2-events.
+    const row = `| ${NOTIFICATIONS_MOCK} | not-live | signed |`;
+    const failures = checkSurface(
+      roundDoc({ mockSignOff: [row, COVERAGE] }),
+      {
+        [CATALOGUE]: catalogueText(),
+        [V2_EVENTS]: notificationsCatalogueText(NOTIFICATIONS_MOCK),
+      },
+      undefined,
+      { listCatalogues: () => ['headcount', 'v2-events'] },
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it('walks the listing sorted, so a shared path resolves the same way in any listing order', () => {
+    // Two catalogues claim the same image and differ in coverage; the worse one
+    // carries the later name, which the injected listing happens to name first.
+    // Sorted iteration answers from the sorted-first catalogue, so the listing's
+    // order cannot flip the verdict.
+    const row = `| ${MOCK} | not-live | signed |`;
+    const files = {
+      'documents/mock-claims/aa-events.json': catalogueText('signed'),
+      'documents/mock-claims/zz-events.json': catalogueText('target'),
+    };
+    const failures = checkSurface(roundDoc({ mockSignOff: [row, COVERAGE] }), files, undefined, {
+      listCatalogues: () => ['zz-events', 'aa-events'],
+    });
+    expect(failures).toEqual([]);
+  });
+
+  it('fails a row naming a path no catalogue carries, naming the path', () => {
+    const row = '| mockups/notifications/99-unknown-state.png | not-live | signed |';
+    const failures = checkSurface(
+      roundDoc({ mockSignOff: [row, COVERAGE] }),
+      { [V2_EVENTS]: notificationsCatalogueText(NOTIFICATIONS_MOCK) },
+      undefined,
+      { listCatalogues: () => ['v2-events'] },
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain(
+      'no catalogue in documents/mock-claims/ has a state whose mock.path is mockups/notifications/99-unknown-state.png',
     );
     expect(failures[0]).toContain('R6');
   });

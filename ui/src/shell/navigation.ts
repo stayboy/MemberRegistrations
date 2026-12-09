@@ -1,8 +1,11 @@
 import {
+  AlertRegular,
   ArchiveRegular,
   BookContactsRegular,
   CalendarLtrRegular,
+  ClipboardTaskRegular,
   ClockRegular,
+  DocumentBulletListRegular,
   DocumentRegular,
   DocumentTableRegular,
   DocumentTextRegular,
@@ -11,6 +14,7 @@ import {
   HistoryRegular,
   KeyRegular,
   MoneyRegular,
+  NotepadRegular,
   PeopleAddRegular,
   PeopleRegular,
   PeopleTeamRegular,
@@ -19,12 +23,15 @@ import {
   PhoneDesktopRegular,
   PhoneRegular,
   PlugConnectedRegular,
+  SendRegular,
   SettingsRegular,
+  SpeakerMuteRegular,
   type FluentIcon,
 } from '@fluentui/react-icons';
 import { isLocalTools } from '../env/localTools';
 
-export type SectionId = 'members' | 'events' | 'imports' | 'shepherding' | 'ussd' | 'admin';
+export type SectionId =
+  'members' | 'events' | 'notifications' | 'imports' | 'shepherding' | 'ussd' | 'admin';
 
 export interface NavItem {
   readonly label: string;
@@ -84,6 +91,52 @@ export const SECTIONS: readonly NavSection[] = [
         path: '/events/offerings',
         icon: MoneyRegular,
         description: 'Church giving totals, pledge follow-up, terms and the USSD preview.',
+      },
+    ],
+  },
+  {
+    // FR-49: immediately after Events, and its landing is Notification templates.
+    id: 'notifications',
+    label: 'Notifications',
+    icon: AlertRegular,
+    items: [
+      {
+        label: 'Templates',
+        path: '/notifications/templates',
+        icon: DocumentBulletListRegular,
+        description: 'Author, publish and archive the message templates a plan picks.',
+      },
+      {
+        label: 'Deliveries',
+        path: '/notifications/deliveries',
+        icon: SendRegular,
+        description: 'Every sent, skipped, failed and queued delivery across the four channels.',
+      },
+      {
+        label: 'Plans',
+        path: '/notifications/plans',
+        icon: ClipboardTaskRegular,
+        description: "Each active event's plan and the template revision it froze.",
+      },
+      {
+        label: 'Mutes & blocks',
+        path: '/notifications/mutes-blocks',
+        icon: SpeakerMuteRegular,
+        description: 'Live member mutes and channel blocks, and how one is lifted.',
+      },
+      {
+        label: 'Reasons',
+        path: '/notifications/reasons',
+        icon: NotepadRegular,
+        description: 'The change-notice reasons the composer offers, in their stable order.',
+      },
+      {
+        // A hand-off, not a second editor: the Admin editor owns this page
+        // (FR-31, UI spec §4.3), so `sectionForPath` resolves `/admin` to Admin.
+        label: 'Defaults',
+        path: '/admin/defaults',
+        icon: SettingsRegular,
+        description: 'The notification defaults the Admin editor owns.',
       },
     ],
   },
@@ -234,6 +287,13 @@ function itemMatchesPath(item: NavItem, pathname: string): boolean {
 }
 
 export function sectionForPath(pathname: string): NavSection {
+  // A path inside `/admin` belongs to the Admin section even when a Notifications
+  // item carries it: the Notifications sub-nav's **Defaults** is a hand-off to the
+  // Admin editor at `/admin/defaults`, which is also where the Admin row points
+  // (UI spec §4.3, FR-31/FR-49; owner, 2026-12-09).
+  const admin = SECTIONS.find((section) => section.id === 'admin');
+  if (admin && (pathname === '/admin' || pathname.startsWith('/admin/'))) return admin;
+
   for (const section of SECTIONS) {
     if (section.items.some((item) => itemMatchesPath(item, pathname))) return section;
   }
@@ -255,6 +315,23 @@ export function navItemForPath(pathname: string): NavItem {
     .sort((left, right) => right.path.length - left.path.length)[0];
 
   return prefixed ?? section.items[0];
+}
+
+/**
+ * Paths a page occupies that no section's item list carries, with the page title
+ * the browser tab reads: the Notifications sub-nav's **Defaults** is a hand-off
+ * to the Admin editor at `/admin/defaults`, which `sectionForPath` resolves to
+ * the Admin section by prefix - so `navItemForPath` would fall back to Admin's
+ * first item ("Ministries") and name the wrong page (UI spec §4.3, FR-31,
+ * FR-49). The shell's tab title reads this map before that fallback.
+ */
+const PATH_TITLES: Readonly<Record<string, string>> = {
+  '/admin/defaults': 'Notification defaults',
+};
+
+/** The tab title for a path: an unlisted page's explicit title, else the item it resolves to. */
+export function titleForPath(pathname: string): string {
+  return PATH_TITLES[pathname] ?? navItemForPath(pathname).label;
 }
 
 export function firstItemOf(section: NavSection): NavItem {

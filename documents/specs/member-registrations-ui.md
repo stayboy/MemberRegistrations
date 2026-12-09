@@ -61,6 +61,7 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 | 2026-12-01: the list gains an **Occurrences** column and a next date read from the parent summary; the badge keeps the parent lifecycle (round `events-occurrences`).                                                                                                                                                                                                                                 |
 | 2026-12-02: the navigation map gains the Notifications top level and its four-item submenu; the event plan is a route, not a submenu item; the Admin section gains the Notification defaults page (the notifications spec's N-12/FR-49/AC-71).                                                                                                                                                        |
 | 2026-12-03: the Notifications submenu gains a fifth item, **Reasons** (`#/notifications/reasons`), for the officer-defined change-reason templates (owner); AC-62's composer handoff names the date only, because the register's note is not prefilled into member-facing text, and the card's active form names the frozen pair and the live suppression line.                                       |
+| 2026-12-09: the map's Notifications rows are corrected to FR-49's six items - Plans is a placeholder until U4, the Defaults hand-off note gains the `/admin` prefix rule that resolves it to Admin, and the Templates row names the landed `/v1/notification-templates*` reads and drops the "unlanded R1 gate" clause (round `notifications-ui-shell`).                                              |
 | 2026-11-30: the events list gains a third mark - a **period** row reads **Period** and the count line names the three kinds (round `period-date-complete`).                                                                                                                                                                                                                                           |
 | 2026-11-30: FR-42f takes the **toggle row** the weekly rule already uses in place of the multiselect: seven Fluent toggle buttons over the period's own labels,                                                                                                                                                                                                                                       |
 | so four or more days are visible at once; the day control sits in the period's second column with the frequency beneath the named period and its radios inline; and the                                                                                                                                                                                                                               |
@@ -297,8 +298,9 @@ that signing in as a different officer changes what that officer can see or do (
 | Events        | Offerings             | `#/events/offerings`           | V3 — not in V2                                                                                                | V3       |
 | Events        | New event (action)    | `#/events/new`                 | `POST /v1/events`                                                                                             | 5        |
 | Events        | Event detail          | `#/events/:id`                 | `GET /v1/events/:id` (parent + recurrence + occurrences)                                                      | 5        |
-| Notifications | Templates             | `#/notifications/templates`    | the template reads and writes (the templates wire contract, an unlanded R1 gate)                              | 5        |
+| Notifications | Templates             | `#/notifications/templates`    | `GET/POST /v1/notification-templates`, `GET/PUT …/{id}`, publish, archive, events, in-force, preview, flier   | 5        |
 | Notifications | Deliveries            | `#/notifications/deliveries`   | `GET /v1/notification-deliveries`, `GET /v1/notification-summary`                                             | 5        |
+| Notifications | Plans                 | `#/notifications/plans`        | `GET /v1/notification-plans`                                                                                  | 5        |
 | Notifications | Mutes & blocks        | `#/notifications/mutes-blocks` | `GET /v1/notification-preferences`, the revoke writes                                                         | 5        |
 | Notifications | Reasons               | `#/notifications/reasons`      | `GET/POST/PUT /v1/notification-change-reasons`, `POST /v1/notification-change-reasons/{id}/retire`            | 5        |
 | Notifications | Defaults              | `#/admin/defaults`             | `GET/PUT /v1/notification-defaults`                                                                           | 5        |
@@ -331,9 +333,11 @@ Deliveries grid's Event cell, and it carries the **Events** top-level item activ
 **no Notifications sub-nav**, with one link to the frozen template and the line that the event owns the plan and the
 template owns the words (the notifications spec's FR-49, AC-71, AC-92; owner, 2026-12-02).
 
-**Defaults is a hand-off.** The Notifications **Defaults** item points at `#/admin/defaults`, an Admin route: there
-the **Admin** top-nav item is active and the Notifications sub-nav is not rendered, so no notification mock draws it.
-The Admin row above is the page's home; the Notifications row is the pointer to it.
+**Defaults is a hand-off.** The Notifications **Defaults** item links to `#/admin/defaults`, the Admin editor FR-31
+owns: the map's Notifications row is the pointer, not a second route. A path inside `/admin` MUST resolve to the
+**Admin** section even when a Notifications item carries it, so `sectionForPath` gains that prefix rule when U1a lands
+the section (today it would match the item and return Notifications); there the **Admin** top-nav item is active and the
+Notifications sub-nav is not rendered, so no notification mock draws it. The Admin row above is the page's home.
 
 **One event detail (owner, 2026-11-15; event-as-parent, 2026-11-22).** The event is the parent of its
 recurrence and its dates. The events list holds one row per event, and `#/events/:id` serves that event -

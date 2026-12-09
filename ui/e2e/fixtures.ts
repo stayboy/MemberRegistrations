@@ -20,6 +20,12 @@ import type {
 import type { ChurchOfferingSummary, PledgeItem } from '../src/api/offerings';
 import type { OfferingCount } from '../src/api/offering-counts';
 import type { ContributionItem } from '../src/api/giving';
+import type {
+  NotificationTemplateDetail,
+  NotificationTemplateListRow,
+  NotificationTemplatePreview,
+  NotificationTemplateRevision,
+} from '../src/api/notification-templates';
 import type { Headcount } from '../src/api/ussd';
 import type {
   Gender,
@@ -2274,6 +2280,264 @@ const IMPORT_FORMATS = {
 };
 
 // ---------------------------------------------------------------------------
+// The notification templates: hand-written from the contract's examples
+// ---------------------------------------------------------------------------
+
+/**
+ * **The hand-written-fixture exception** (round `notifications-ui-shell`, Q20):
+ * the template shapes are transcribed from `openapi.json`'s examples rather than
+ * generated, because the read carries content payloads the app does not own. The
+ * exception is recorded in the round doc's plan.
+ *
+ * Eight rows so the landing's four chip counts, its meta line and its empty
+ * state are all reachable from one response: four ready, two drafts, two
+ * archived.
+ */
+const NOTIFICATION_TEMPLATE_ROWS: readonly NotificationTemplateListRow[] = [
+  {
+    id: 'template-1',
+    name: 'Sunday reminder',
+    description: 'Sunday service run-up',
+    state: 'ready',
+    headRevision: 3,
+    kinds: ['announce', 'reminder'],
+    channels: ['email', 'sms', 'ussd'],
+    scope: {
+      include: [{ type: 'weekday', id: 'SUN', label: 'Sunday' }],
+      exclude: [],
+    },
+    matchingEventCount: 4,
+    inForceCount: 2,
+    inForceOlderRevisionCount: 1,
+    lastEditedAt: '2026-12-05T10:20:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-2',
+    name: 'Communion Week announce',
+    description: 'The week’s announcement',
+    state: 'ready',
+    headRevision: 2,
+    kinds: ['announce'],
+    channels: ['sms', 'ussd'],
+    scope: {
+      include: [{ type: 'period', id: 'communion-week', label: 'Communion Week' }],
+      exclude: [],
+    },
+    matchingEventCount: 3,
+    inForceCount: 0,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-12-04T09:00:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-3',
+    name: 'Midweek reminder',
+    description: 'Wednesday reminder',
+    state: 'ready',
+    headRevision: 1,
+    kinds: ['reminder'],
+    channels: ['sms', 'ussd'],
+    scope: { include: [{ type: 'weekday', id: 'WED', label: 'Wednesday' }], exclude: [] },
+    matchingEventCount: 0,
+    inForceCount: 1,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-12-03T09:00:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-4',
+    name: 'Harvest appeal',
+    description: 'Harvest giving',
+    state: 'ready',
+    headRevision: 2,
+    kinds: ['announce', 'last'],
+    channels: ['email', 'sms', 'ussd'],
+    scope: { include: [{ type: 'event', id: 'event-1', label: 'Sunday Service' }], exclude: [] },
+    matchingEventCount: 1,
+    inForceCount: 0,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-12-02T09:00:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-5',
+    name: 'Leaders retreat',
+    description: 'Retreat run-up',
+    state: 'draft',
+    headRevision: 1,
+    kinds: ['announce'],
+    channels: ['email'],
+    scope: {
+      include: [{ type: 'audience', id: 'aud-presbyters', label: 'Presbyters' }],
+      exclude: [],
+    },
+    matchingEventCount: 2,
+    inForceCount: 0,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-12-01T09:00:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-6',
+    name: 'Youth night',
+    description: 'Youth reminder',
+    state: 'draft',
+    headRevision: 2,
+    kinds: ['reminder', 'starts'],
+    channels: ['sms', 'ussd'],
+    scope: { include: [], exclude: [] },
+    matchingEventCount: 1,
+    inForceCount: 1,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-11-30T09:00:00.000Z',
+    archivedAt: null,
+  },
+  {
+    id: 'template-7',
+    name: 'Old pattern',
+    description: 'Retired text',
+    state: 'archived',
+    headRevision: 4,
+    kinds: ['announce'],
+    channels: ['sms', 'ussd'],
+    scope: { include: [], exclude: [] },
+    matchingEventCount: 0,
+    inForceCount: 3,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-11-20T09:00:00.000Z',
+    archivedAt: '2026-11-01T09:00:00.000Z',
+  },
+  {
+    id: 'template-8',
+    name: 'Retired flow',
+    description: 'Never sent',
+    state: 'archived',
+    headRevision: 1,
+    kinds: [],
+    channels: [],
+    scope: { include: [], exclude: [] },
+    matchingEventCount: 0,
+    inForceCount: 0,
+    inForceOlderRevisionCount: 0,
+    lastEditedAt: '2026-11-02T09:00:00.000Z',
+    archivedAt: '2026-11-02T09:00:00.000Z',
+  },
+];
+
+function notificationTemplateRevision(
+  overrides: Partial<NotificationTemplateRevision> = {},
+): NotificationTemplateRevision {
+  return {
+    revision: 3,
+    state: 'ready',
+    scope: {
+      include: [{ type: 'weekday', id: 'SUN', label: 'Sunday' }],
+      exclude: [],
+    },
+    schedule: [
+      { slotId: 'slot_announce', kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+      { slotId: 'slot_reminder_1', kind: 'reminder', anchor: 'event_start', offsetMinutes: -1440 },
+    ],
+    content: {
+      kinds: {
+        announce: {
+          sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+          ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+        },
+        reminder: {
+          sms: { bodyText: '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.' },
+        },
+      },
+    },
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: '2026-12-05T10:20:00.000Z',
+    publishedBy: 'officer_ada',
+    publishedAt: '2026-12-05T10:20:00.000Z',
+    frozenAt: null,
+    ...overrides,
+  };
+}
+
+function notificationTemplateDetail(
+  overrides: Partial<NotificationTemplateDetail> = {},
+): NotificationTemplateDetail {
+  const head = notificationTemplateRevision();
+  return {
+    id: 'template-1',
+    name: 'Sunday reminder',
+    description: 'Sunday service run-up',
+    archivedAt: null,
+    archivedBy: null,
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: '2026-12-05T10:20:00.000Z',
+    revisionCount: 3,
+    headRevision: head,
+    readyRevision: head,
+    revisions: [head],
+    ...overrides,
+  };
+}
+
+/** The `If-Match` token the fixture's detail read advertises. */
+const NOTIFICATION_TEMPLATE_ETAG = '"e2e-template-3"';
+
+const NOTIFICATION_TEMPLATE_EVENTS = {
+  items: [
+    {
+      id: 'event-1',
+      eventNo: 'EVT-2026-001',
+      name: 'Sunday Service',
+      status: 'active' as const,
+      nextOccurrence: '2026-01-04',
+    },
+    {
+      id: 'event-2',
+      eventNo: 'EVT-2026-002',
+      name: 'Leaders retreat',
+      status: 'draft' as const,
+      nextOccurrence: '2026-01-10',
+    },
+  ],
+  total: 2,
+};
+
+const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
+  revision: 3,
+  sampleEventId: 'event-1',
+  blocks: [
+    {
+      slotId: 'slot_announce',
+      kind: 'announce',
+      anchor: 'revision',
+      offsetMinutes: 0,
+      channel: 'sms',
+      subject: null,
+      body: 'Ada, Sunday Service is on 2026-01-04.',
+      screens: [],
+      headerMediaUrl: null,
+    },
+    {
+      slotId: 'slot_announce',
+      kind: 'announce',
+      anchor: 'revision',
+      offsetMinutes: 0,
+      channel: 'ussd',
+      subject: null,
+      body: 'Ada, Sunday Service is on 2026-01-04.',
+      screens: ['Ada, Sunday Service is on 2026-01-04.'],
+      headerMediaUrl: null,
+    },
+  ],
+  counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
+  smsSegmentRange: { min: 1, max: 2 },
+};
+
+// ---------------------------------------------------------------------------
 // The stubbed gateway
 // ---------------------------------------------------------------------------
 
@@ -2281,6 +2545,7 @@ interface GatewayCall {
   readonly method: string;
   readonly path: string;
   readonly search: URLSearchParams;
+  readonly headers: Record<string, string>;
   readonly body: unknown;
 }
 
@@ -2681,7 +2946,168 @@ function buildRoutes(
     return { recurrence: current.recurrence };
   };
 
+  /** FR-46/FR-75: the notification template's own state, so a write is visible to the refetch. */
+  const templateState = new Map<string, NotificationTemplateDetail>([
+    ['template-1', notificationTemplateDetail()],
+  ]);
+  let templateSeq = 0;
+
+  const currentTemplate = (id: string): NotificationTemplateDetail | null =>
+    templateState.get(id) ?? null;
+
   return [
+    // --- Notifications (FR-49, FR-77, FR-87) --------------------------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates$/,
+      handle: (call) => {
+        // `q` is the landing's only query: chips filter client-side. `state` is
+        // part of the contract but the landing never sends it.
+        const needle = call.search.get('q')?.toLowerCase();
+        const items = NOTIFICATION_TEMPLATE_ROWS.filter((row) => {
+          const state = templateState.get(row.id);
+          const current =
+            state === undefined
+              ? row
+              : {
+                  ...row,
+                  name: state.name,
+                  description: state.description,
+                  state: state.archivedAt
+                    ? ('archived' as const)
+                    : state.headRevision.state === 'ready'
+                      ? ('ready' as const)
+                      : ('draft' as const),
+                  archivedAt: state.archivedAt,
+                };
+          if (!needle) return true;
+          return `${current.name} ${current.description}`.toLowerCase().includes(needle);
+        });
+        return reply({ items, total: items.length });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-templates$/,
+      handle: (call) => {
+        const body = asRecord(call.body);
+        templateSeq += 1;
+        const id = `template-new-${templateSeq}`;
+        const created = notificationTemplateDetail({
+          id,
+          name: text(body.name),
+          description: text(body.description),
+          revisionCount: 1,
+          headRevision: notificationTemplateRevision({
+            revision: 1,
+            state: 'draft',
+            scope: (asRecord(body.scope).include === undefined
+              ? { include: [], exclude: [] }
+              : body.scope) as NotificationTemplateDetail['headRevision']['scope'],
+            schedule: [],
+            content: { kinds: {} },
+            publishedBy: null,
+            publishedAt: null,
+          }),
+          readyRevision: null,
+          revisions: [],
+        });
+        templateState.set(id, created);
+        return reply(created, 201, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    {
+      method: 'PUT',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)$/,
+      handle: (call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        const ifMatch = call.headers['if-match'] ?? '';
+        if (!ifMatch) {
+          return codedProblem(422, 'if_match_required', 'If-Match is required to save a revision');
+        }
+        if (ifMatch !== NOTIFICATION_TEMPLATE_ETAG) {
+          return codedProblem(
+            409,
+            'template_revision_stale',
+            'The draft moved past the token in If-Match; read it again before saving',
+          );
+        }
+        const body = asRecord(call.body);
+        const nextRevision = current.headRevision.revision + 1;
+        const saved = notificationTemplateDetail({
+          ...current,
+          name: text(body.name) || current.name,
+          description: text(body.description) || current.description,
+          revisionCount: nextRevision,
+          updatedAt: FIXED_INSTANT,
+          headRevision: notificationTemplateRevision({
+            ...current.headRevision,
+            revision: nextRevision,
+            state: 'draft',
+            scope: body.scope as NotificationTemplateDetail['headRevision']['scope'],
+            content: body.content as NotificationTemplateDetail['headRevision']['content'],
+          }),
+        });
+        templateState.set(saved.id, saved);
+        return reply(saved, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/publish$/,
+      handle: (_call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        const published = notificationTemplateDetail({
+          ...current,
+          headRevision: { ...current.headRevision, state: 'ready' },
+          readyRevision: { ...current.headRevision, state: 'ready' },
+        });
+        templateState.set(published.id, published);
+        return reply(published, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/archive$/,
+      handle: (_call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        const archived = notificationTemplateDetail({
+          ...current,
+          archivedAt: current.archivedAt ?? FIXED_INSTANT,
+          archivedBy: current.archivedBy ?? 'officer-1',
+        });
+        templateState.set(archived.id, archived);
+        return reply(archived, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/events$/,
+      handle: (_call, [id]) => {
+        if (!currentTemplate(id!)) return problem(404, `Template ${id} was not found`);
+        return reply(NOTIFICATION_TEMPLATE_EVENTS);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/preview$/,
+      handle: (_call, [id]) => {
+        if (!currentTemplate(id!)) return problem(404, `Template ${id} was not found`);
+        return reply(NOTIFICATION_TEMPLATE_PREVIEW);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)$/,
+      handle: (_call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        return reply(current, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/members$/,
@@ -4021,6 +4447,7 @@ class GatewayStub {
         method: request.method(),
         path: url.pathname,
         search: url.searchParams,
+        headers: request.headers(),
         body: parseJson(request.postData()),
       };
 

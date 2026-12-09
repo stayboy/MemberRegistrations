@@ -51,11 +51,19 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `member-detail-overview-narrow.png` | Member overview in one column                                          | 860 × 900   | `v2-shell/19-member-overview-narrow.png`         |
 | `member-detail-verified.png`        | Verified record header and badge, three proofs                         | 1440 × 900  | `v2-shell/23-member-verification-badge.png`      |
 | `acceptance.png`                    | Public acceptance page, the entry form                                 | 1440 × 900  | `v2-shell/24-member-acceptance.png`              |
+| `notifications-templates.png`       | Notifications → Templates, the P-2 bar over the P-1 grid               | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)          |
+| `notifications-template-editor.png` | New template, the record and Applies to; the U1b regions as notes      | 1440 × 1123 | `notifications/` 45 (signed 2026-12-07), partial |
 
 `member-add` uses the step-flow entry's 1123 px, and `series-detail` its 1000 px because the event detail under the
 legacy series path is taller than the fold, rather than a
 rounded 900 px, because the form's first step and the series screen are taller than the fold. `imports-batches` has no local
 mock; its viewport follows the other 900 px screens.
+
+`notifications-template-editor` is a **partial** against drawing 45 (`notifications/` 45-template-create, signed
+2026-12-07): the capture is the create page, and U1a builds its record and its Applies to, while where 45 draws the
+schedule and content, the Variables tab and the rail, the capture shows the "Arrives with the next slice" notes instead -
+those regions are U1b's, with the re-cuts it signs (`39b` schedule, `39c` rail, `39d` variables), so the full drawing is
+not implied by this row.
 
 `member-detail-verified` and `acceptance` were added by the member-verification round (MR-34, MR-51):
 the first shows the record header with the badge naming the newest of three proofs on `M-1010`, the
