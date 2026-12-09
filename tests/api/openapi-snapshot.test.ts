@@ -33,6 +33,14 @@ describe('OpenAPI contract snapshot', () => {
       '/v1/members/{memberNo}/notification-settings',
       '/v1/members/{memberNo}/notification-mutes/{id}/revoke',
       '/v1/members/{memberNo}/channel-blocks/{id}/revoke',
+      '/v1/notification-templates',
+      '/v1/notification-templates/{id}',
+      '/v1/notification-templates/{id}/publish',
+      '/v1/notification-templates/{id}/archive',
+      '/v1/notification-templates/{id}/events',
+      '/v1/notification-templates/{id}/in-force',
+      '/v1/notification-templates/{id}/preview',
+      '/v1/notification-templates/{id}/flier',
     ]) {
       expect(paths[path]).toBeDefined();
     }

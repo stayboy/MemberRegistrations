@@ -78,9 +78,13 @@
 
 # Spec - Event notifications, revisions and member alert preferences
 
-**Status:** **APPROVED 2026-12-02** for kinds, readiness and Applies to, inbox inheritance, per-slot content, the
+**Status:** **APPROVED 2026-12-02** for inbox inheritance, per-slot content, the
 per-slot preview, **send suppressions** and **the plan's home**; **APPROVED 2026-12-03** for the **change kind**, the
-**plan page's rail** and **retry by selection**; **AMENDED 2026-12-03 (a cancelled occurrence stops that date) and
+**plan page's rail** and **retry by selection**; **APPROVED 2026-12-09** for the **kinds, readiness and Applies to**
+amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` on the text at
+`58cf8c70…`, and re-approved by the owner on 2026-12-09 against the server-assigned `slotId`, the
+`422 slot_override_invalid`, `422 inbox_without_sms` and save-time `tag` refusals it adds);
+**AMENDED 2026-12-03 (a cancelled occurrence stops that date) and
 PENDING the reviewer seat and the owner's re-approval**; **AMENDED again 2026-12-03 (the notice is authored per date,
 reversing the change kind) and PENDING the same pass.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
@@ -90,13 +94,15 @@ returned **ACCEPT** from `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813`, 
 amendment on 2026-12-02**. The earlier amendment is
 reviewed by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` (the owner's named seat); the ACCEPT covers the
 text at `d0d19d11…`, and the clauses settled since its ACCEPT - one draft with the template ETag's `409`
-`template_revision_stale` (and `422 if_match_required` when absent), and `422 unknown_target` at publish), so the final text awaits one confirmation pass and the owner's explicit
-re-approval. The owner approved this spec on 2026-11-25, the first template amendment on 2026-11-30, the
-seventh-grill amendment on 2026-11-30, the mock round's sub-nav reading on 2026-12-01 and the findings amendment on
-2026-12-02. Any further behavioural change needs re-approval (AGENTS.md §2), and no
-approval authorises a commit (AGENTS.md §9). The 2026-12-02 kinds-and-readiness amendment is applied to this text and
-is **pending the reviewer seat's pass and the owner's re-approval**: the approved status above describes the text
-before it. The five grill rounds of the first
+`template_revision_stale` (and `422 if_match_required` when absent), `422 unknown_target` at publish, and on
+2026-12-09 the server-assigned `slotId`, `422 slot_override_invalid`, `422 inbox_without_sms` and the save-time `tag`
+refusal - were confirmed by the 2026-12-09 pass and re-approved by the owner. The owner approved this spec on
+2026-11-25, the first template amendment on 2026-11-30, the
+seventh-grill amendment on 2026-11-30, the mock round's sub-nav reading on 2026-12-01, the findings amendment on
+2026-12-02, and the kinds-and-readiness amendment on 2026-12-09. Any further behavioural change needs re-approval
+(AGENTS.md §2), and no
+approval authorises a commit (AGENTS.md §9). The kinds-and-readiness amendment is applied to this text and
+was **reviewed ACCEPT and re-approved by the owner on 2026-12-09**; the approved status above describes it. The five grill rounds of the first
 approval (37 questions), the five template rounds written in on 2026-11-29, and the sixth round of 2026-11-30 are in
 this text; their record is `documents/rounds/event-notifications-templates-amendment.md`. The seventh round retired
 the word "pin" in favour of **assignment** (itself retired by the 2026-12-02 vocabulary amendment), **frozen revision**
@@ -419,13 +425,15 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
 - `offsetMinutes` is an integer in `[-20160, 20160]` (a fortnight either way), and a plan may carry at most **20
   slots**, so N-6's "daily run-up for a fortnight" is expressible. The two numbers must agree: N-6 may not promise a
   run-up the offset range or the slot cap cannot hold.
-- **The offset carries the timing, in words.** A slot is `{ kind, anchor, offsetMinutes }`, and the editor renders it as
-  `<n> <unit> before|after <anchor>` - units minutes, hours, days and weeks, and anchors in words, so `event_start`
-  reads "the event" and `occurrence_start` reads "each occurrence", visibly distinct because the first happens **once**
+- **The offset carries the timing, in words.** A slot is `{ slotId, kind, anchor, offsetMinutes }`, and the editor
+  renders it as `<n> <unit> before|after <anchor>` - units minutes, hours, days and weeks, and anchors in words, so
+  `event_start` reads "the event" and `occurrence_start` reads "each occurrence", visibly distinct because the first happens **once**
   and the second **every time** (owner, 2026-12-02). Under each row the editor shows the instant it resolves to against
   a real event, offers presets for the common cases, and disables its controls at the 20-slot cap and the ±14-day bound
-  rather than letting the officer reach save and be refused. This is the only place a template's timing lives: the
-  effective-date windows retire on 2026-12-02 (N-7, FR-87).
+  rather than letting the officer reach save and be refused. Each slot carries a server-assigned `slotId` - a short
+  stable string - preserved when a draft revision is overwritten in place at the same revision number; the client never
+  invents or reorders it. This is the only place a template's timing lives: the effective-date windows retire on
+  2026-12-02 (N-7, FR-87).
 - - A plan's slots are its **own rows**, written by materialisation from the template revision (N-15). A template
     revision carries 1-20 slots; the church's standard shape is a **preset** in `notification_defaults.slots`, not a
     record (FR-31), so a plan carries no provenance - there is no pattern to name.
@@ -987,11 +995,13 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 -- The template-first library (0040) and the materialised plan (0041). Exact DDL is the migration
 -- round's; this block names the shape the text requires.
 --
---   notification_templates            id, name (unique), description, archived_at, timestamps
+--   notification_templates            id, name (unique), description, created_by, updated_by, archived_by,
+--                                     archived_at, timestamps
 --   notification_template_revisions   template_id, revision, state (draft | ready | superseded), scope (include/
---                                     exclude targets, jsonb), schedule (jsonb slot rows),
---                                     content (jsonb: kind -> content channel -> payload), published_at,
---                                     frozen_at; immutable except the state transition
+--                                     exclude targets, jsonb), schedule (jsonb slot rows: slotId, kind, anchor,
+--                                     offsetMinutes), content (jsonb: kind -> content channel -> payload), created_by,
+--                                     updated_by, published_by, published_at, frozen_at; immutable except the state
+--                                     transition
 --   notification_tags                 does not exist (2026-12-02: a separate round, with its own migration gate)
 --   notification_plans                event_id (unique), next_revision
 --   notification_plan_revisions       plan_id, revision, status, template_id, template_revision,
@@ -1015,7 +1025,7 @@ columns removed. (3) The **UI**, with the mocks re-cut and signed **before** its
 
 **Content by kind and the slot counters.** A revision's `content` holds one payload per kind per content channel
 (`kind -> content channel -> payload`); there is no `default` and no `body_key`. A later slot of a kind renders that
-kind's body unless the revision carries a **per-slot override** for it, keyed by the slot's id and shaped
+kind's body unless the revision carries a **per-slot override** for it, keyed on the slot's `slotId` and shaped
 `slotId -> content channel -> payload`, which is the slot's own message and stands alone (FR-70). The **first** slot
 of a kind owns the kind's body and cannot carry an override; `reminderNumber`/`reminderCount` distinguish a run-up
 inside the text. A kind with no payload for a
@@ -1063,7 +1073,7 @@ reader.
 | `GET`                  | `/v1/notification-templates?scope&q`                         | The library: name, description, scope, matching-event count, `inForceCount`, `inForceOlderRevisionCount`, kinds, content channels, revision count, last edit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `POST`                 | `/v1/notification-templates`                                 | Create a template and revision 1 as a **draft**; a duplicate name is `409 template_name_in_use`; `422 template_name_too_long` (over 120), `422 template_description_empty` and `422 template_description_too_long` (over 60)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `GET`                  | `/v1/notification-templates/{id}`                            | The record, its head revision, its newest **ready** revision, and that revision's scope, schedule, content and state                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `PUT`                  | `/v1/notification-templates/{id}`                            | Write `revision + 1` as a **draft** beside the ready revision; a second save before Publish overwrites that draft in place at the same revision; save-time refusals `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`; `If-Match` on the head revision; `409 template_revision_stale` when stale, `422 if_match_required` when absent; `422 template_name_too_long` (over 120), `422 template_description_empty` and `422 template_description_too_long` (over 60)                                                                                                                                                                              |
+| `PUT`                  | `/v1/notification-templates/{id}`                            | Write `revision + 1` as a **draft** beside the ready revision; a second save before Publish overwrites that draft in place at the same revision; save-time refusals `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target` for a `tag` type, `409 template_name_in_use`; `If-Match` on the head revision; `409 template_revision_stale` when stale, `422 if_match_required` when absent; `422 template_name_too_long` (over 120), `422 template_description_empty` and `422 template_description_too_long` (over 60)                                                                                 |
 | `POST`                 | `/v1/notification-templates/{id}/publish`                    | Flip the head draft to **ready** and the ready revision it replaces to `superseded`; idempotent `200` when the head is already ready; publish-time refusals `422 no_content`, `422 template_empty` across the revision, `422 template_schedule_empty`, and `422 unknown_target` naming the type and id                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-templates/{id}/events`                     | The events the scope selects; derived at read time                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `GET`                  | `/v1/notification-templates/{id}/in-force`                   | The events whose plan revision is in force from this template: event name, event status, frozen revision, in force since; cursor-paged; carries `total` and `olderRevisionCount`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -1155,9 +1165,11 @@ reader.
   re-freeze freeze the newest ready revision and ignore a draft**; re-freeze answers `409 no_newer_revision` when the
   plan already holds the newest ready, and `422 template_not_ready` when the template has no ready revision at all. A
   draft is never offered and is never frozen.
-- **Schedule is the plan.** 1-20 slots, each with an allowed anchor and an offset in `[-20160, 20160]`. The church's
-  standard shape is a **preset** in `notification_defaults.slots` that the editor copies at create; there is no
-  slot-pattern record, no provenance and no re-take (FR-56).
+- **Schedule is the plan.** 1-20 slots, each with an allowed anchor and an offset in `[-20160, 20160]`. The plan's
+  landed input schema is narrower than this text - 12 slots and `[-10080, 10080]` minutes - until R2 rewrites the plan,
+  so a template wider than 12 slots cannot materialise before then; this is a recorded divergence, not a second rule.
+  The church's standard shape is a **preset** in `notification_defaults.slots` that the editor copies at create; there
+  is no slot-pattern record, no provenance and no re-take (FR-56).
 - **Materialisation.** An event the scope selects, for a template with a ready revision, is **eligible**. Revising that
   event's plan **materialises** it from the frozen template revision: slots against the event's occurrences, **the
   event's own audience**, the inbox bodies the kinds carry, the per-channel deliveries and the flier pointer. A revision
@@ -1184,13 +1196,14 @@ matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived`
   instance of a slot with no SMS body writes **no** inbox message, records `inbox_skipped` on the instance, and shows
   "inbox not written" on the plan status page and in a failure digest already being sent; its other delivery channels
   proceed normally.
-- **The data.** `notification_templates` (id, name, description, archived_at), `notification_template_revisions`
-  (state, scope, schedule, content, published_at, frozen_at), and `event_fliers` **re-keyed in place** to
+- **The data.** `notification_templates` (id, name, description, created_by, updated_by, archived_by, archived_at),
+  `notification_template_revisions` (state, scope, schedule, content, created_by, updated_by, published_by,
+  published_at, frozen_at), and `event_fliers` **re-keyed in place** to
   `(template_id, template_revision)`. `notification_plan_revisions` gains the template pointer;
   `notification_slot_instances` gains `inbox_skipped`; `notification_deliveries.skip_reason` admits `no_template`.
   The landed plan-scoped `notification_templates` and every local plan row are **dropped**, with no backfill
   (migrations `0040`/`0041`); the `default`/`body_key` values live only inside that dropped table, so there is no
-  data move for them.
+  data move for them. Template acts are attributed in those columns, and FR-37 governs the plan acts it lists.
 - **The API.** `GET/POST /v1/notification-templates`, `GET/PUT /v1/notification-templates/{id}`,
   `POST /v1/notification-templates/{id}/publish`, `POST /v1/notification-templates/{id}/archive`,
   `GET /v1/notification-templates/{id}/events`, `GET /v1/notification-templates/{id}/preview?sampleEventId=` and
@@ -1499,10 +1512,11 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   `email | sms | whatsapp | ussd`,
   and one template MAY carry any subset. `change` MUST NOT appear in this map: it is not a content kind (FR-95), so a
   revision that carries one MUST be refused `422 body_not_allowed` at save and at publish (FR-88), and the
-  content-kind enum and the instance-kind enum now differ. Each revision MUST carry a payload per kind per channel it uses, and MAY
-  carry a **per-slot override** keyed by slot id for a slot that owns its own message (FR-70); there is no `default`
-  body and no `body_key`. An edit MUST write `revision + 1` as a **draft** and MUST NOT update or delete a
-  revision; the ready revision it sits beside keeps serving until the draft is published (FR-87). An
+  content-kind enum and the instance-kind enum now differ. Each revision MUST carry a payload per kind per channel it
+  uses, and MAY carry a **per-slot override** keyed on that slot's `slotId` for a slot that owns its own message
+  (FR-70); there is no `default` body and no `body_key`. An edit MUST write `revision + 1` as a **draft** and MUST NOT
+  update or delete a revision; the ready revision it sits beside keeps serving until the draft is published
+  (FR-87). An
   archived record MUST be hidden from new picks, MUST still render every revision a plan has frozen, and MUST answer
   `422 template_archived` when a new revision names it. A duplicate template name across the library MUST be
   `409 template_name_in_use`, mapped in the repository so no driver error reaches a route (§12).
@@ -1605,9 +1619,11 @@ true` (N-3).
   channel sends nothing for the kind and is reported `no_template`.
 - **FR-70 (slots).** A template MUST define 1-20 slots, each with an allowed anchor and an offset in
   `[-20160, 20160]`. Several slots of a kind MAY exist: the **first** slot of a kind owns its content, and every later
-  slot of that kind **inherits** it unless the officer gives that slot its **own** body, which MUST copy the inherited
-  text and then stand alone - a kind's slots are no longer forced to share one message (owner, 2026-12-02). `change`
-  has **no row in the schedule and no kind in it** (FR-95): the notice is authored per date (FR-19, FR-83), so the
+  slot of that kind **inherits** it unless the officer gives that slot its **own** body, keyed on its `slotId`, which
+  MUST copy the inherited text and then stand alone - a kind's slots are no longer forced to share one message (owner,
+  2026-12-02). An override whose `slotId` names the first slot of its kind, or one the schedule does not carry, MUST
+  be refused `422 slot_override_invalid` naming the slot. `change` has **no row in the schedule and no kind in it**
+  (FR-95): the notice is authored per date (FR-19, FR-83), so the
   editor neither draws it beside the schedule nor offers it as a slot kind. The editor MUST express the
   offset in words as `<n> <unit> before|after <anchor>` - units minutes, hours, days and weeks, anchors in words, with
   **the event** (once) and **each occurrence** (every time) visibly distinct - MUST show each row's resolved instant
@@ -1617,8 +1633,10 @@ true` (N-3).
   with no slots yet.
   The **inbox (USSD) body inherits that slot's SMS body** unless the officer customises it, and the inbox is present on
   every slot that carries an SMS body - it is the member's readable copy, not an optional delivery channel; a slot
-  with no SMS body has no inbox body, and its instance records `inbox_skipped` (FR-84) (owner, 2026-12-02). The
-  editor MUST offer **Revert to inherited** on a slot that owns its own body, and MUST name all four content
+  with no SMS body has no inbox body, and its instance records `inbox_skipped` (FR-84) (owner, 2026-12-02). A slot that
+  carries a `ussd` payload MUST also carry an `sms` payload for the inbox to inherit; a `ussd` body without one MUST be
+  refused `422 inbox_without_sms` at **save**, naming the slot. The editor MUST offer **Revert to inherited** on a slot
+  that owns its own body, and MUST name all four content
   channels when it says an own body applies to every one of them (owner, 2026-12-02).
 - **FR-71 (body refusals).** **At publish**, a scheduled kind with no body on any content channel MUST be refused
   `422 no_content`, an empty or whitespace-only body anywhere in the revision MUST be refused `422 template_empty`, and
@@ -1739,7 +1757,9 @@ true` (N-3).
 - **FR-84 (inbox).** An instance of a slot with no SMS body - and therefore no inbox body to inherit or own - MUST NOT write an inbox
   message; it MUST record
   `inbox_skipped`, show "inbox not written" on the plan status page and in a failure digest already being sent, and
-  still deliver on the other channels. The editor MUST show such a slot as inbox-silent in the band the inbox would occupy.
+  still deliver on the other channels. A slot that carries a `ussd` body without an `sms` body is refused at save
+  (FR-70, `422 inbox_without_sms`), so it never reaches a revision; `inbox_skipped` stays the plan's recorded column.
+  The editor MUST show such a slot as inbox-silent in the band the inbox would occupy.
 - **FR-85 (a wrong pick).** Re-making a revision in force with a differing `templateId` MUST answer
   `409 plan_in_force`; the correction is Cancel then Revise, and there is no change-template verb.
 - **FR-86 (recipients are the event's own audience).** A notification plan's recipients MUST be the members the event's
@@ -1752,16 +1772,20 @@ true` (N-3).
   nothing. An edit MUST write a draft **beside** the ready revision, which MUST keep serving until the draft is
   published. A template MUST hold **at most one draft**: a second save before **Publish** MUST overwrite that draft
   in place at the same revision number rather than write a second, and every save MUST carry the template revision's
-  `If-Match` token; a stale token MUST answer `409` with the code `template_revision_stale`, and an absent token MUST be refused `422 if_match_required` rather than skipping the check. Materialisation and re-freeze MUST freeze the **newest ready** revision and MUST ignore a draft: re-freeze
+  `If-Match` token; a stale token MUST answer `409` with the code `template_revision_stale`, and an absent token MUST be refused `422 if_match_required` rather than skipping the check. The `If-Match` token names the current draft's content - the contract fixes its exact form - so an overwrite in place and a stale-revision refusal are the same check. Materialisation and re-freeze MUST freeze the **newest ready** revision and MUST ignore a draft: re-freeze
   answers `409 no_newer_revision` when the plan holds the newest ready revision, and `422 template_not_ready` when the
   template has no ready revision. Only a ready template MAY be offered for a revision: the revise pick MUST list only
   ready matches, and the plan page MUST name a scoped but unready template under its `not ready yet` caption rather than
   offering it (FR-80). A template MUST NOT carry an effective date (owner, 2026-12-02; FR-74 superseded).
 - **FR-88 (three validation points).** **Save** MUST refuse only structural faults - `422 body_not_allowed`,
-  `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `409 template_name_in_use`.
+  `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid`,
+  `422 inbox_without_sms`, `422 unknown_target` for a `tag` type, `409 template_name_in_use`.
   **Publish** MUST refuse incompleteness -
   `422 no_content`, `422 template_empty` across every body in the revision, and `422 template_schedule_empty` when the
-  revision has no slots, and `422 unknown_target` naming the type and id when an include or exclude target does not exist - a target whose entity disappears after publish matches nothing and is not a new refusal. A revision carrying
+  revision has no slots, and `422 unknown_target` naming the type and id when an include or exclude target does not
+  exist - a target whose entity disappears after publish matches nothing and is not a new refusal. The `tag`
+  **type** is refused at **save** with `422 unknown_target` naming `tag`, because its entity does not exist yet (FR-89);
+  an `event`, `period`, `audience`, `venueType` or `weekday` id is validated at **publish**. A revision carrying
   a `change` body MUST be refused `422 body_not_allowed` at **save and at publish**, because `change` is not a content
   kind (FR-95). **Revise** MUST refuse the runtime facts - `422 slot_in_past`, `422 duplicate_slot_time`, a
   WhatsApp name outside the allowlist or parameters missing a variable, and `409 cadence_too_coarse`. The three points
@@ -1775,7 +1799,9 @@ true` (N-3).
   with a case-insensitive unique name, many tags per event, create-from-picker, Admin rename and archive, optional on the
   event form, **editable while the event is published**, and officer-side only. It is a **separate round with its own
   migration gate**, which the owner must name; until it lands a `tag` target cannot be authored and the other five work
-  (owner, 2026-12-02). The UI label for the whole scope is **Applies to**.
+  (owner, 2026-12-02). Because the entity does not exist, a `tag` target is refused at **save** with `422 unknown_target`
+  naming `tag`, while the other five targets' ids are validated at **publish** (FR-88). The UI label for the whole
+  scope is **Applies to**.
   The page MUST show **one compact list of applications**, each row marked **include** or **except** and removable
   in place, with one **Add include** and one **Add except** button together beside the list, in the section head row; choosing a target MUST open a
   dialog that picks the **type first** and then its value, because the six types do not share one list (owner,
@@ -1790,7 +1816,9 @@ whatsapp`), from one section of the event's notification plan page labelled **Se
   `event_notification_suppressions` with `event_id`, `axis` (`kind | slot | channel`) and the named value. A **slot** is named by its **kind and its 1-based position in that kind** ("the second `reminder`"), not by a slot
   id, so the same row means the same slot after a revision or a re-freeze and can be authored before a plan exists; a
   position that no revision fills is carried as **inert** and shown as "no second reminder in this revision" rather
-  than being refused. Each `slot` row therefore carries `kind` and `position_in_kind`, and MUST be refused
+  than being refused. The plan's stored slot rows keep that kind + 1-based `position_in_kind` key, and materialisation
+  maps each template `slotId` to the row it becomes, so a preview and a send use one mapping. Each `slot` row therefore
+  carries `kind` and `position_in_kind`, and MUST be refused
   `422 suppression_invalid` only when it names `ussd` (the inbox is not a delivery channel, N-5), a position below 1 or
   above the 20-slot cap, or value outside the closed sets. Revoking MUST answer `404` when the row is absent and
   `409 suppression_revoked` when it is already revoked. Any authenticated officer MAY suppress: V2 has
@@ -2200,7 +2228,7 @@ stay editable while the event is `active` and a `tag` include matches every even
 
 ### AC-96: The offset in words (N-2, FR-70)
 
-**Given** a slot with `{ kind: reminder, anchor: occurrence_start, offsetMinutes: -1440 }`, **When** the editor renders
+**Given** a slot with `{ slotId, kind: reminder, anchor: occurrence_start, offsetMinutes: -1440 }`, **When** the editor renders
 it, **Then** it reads "1 day before each occurrence" and the event-anchored equivalent reads "1 day before the event",
 so "once" and "every time" are visibly distinct; **And** a resolved line under the row names the instant it computes for
 a real event, except a revision-anchored slot, whose instant is the act of revising and so reads "resolves at the
@@ -2485,7 +2513,8 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
 - **`member-registrations-api.md`** — the route list gains the template reads and writes, the template **publish**
   route, the plan, preferences, inbox,
   flier, search, retry, bulk-retry and replay routes, the `delivery_not_retryable`, `replay_not_valid`,
-  `batch_too_large`, `template_archived`, `template_not_ready`, `template_schedule_empty`, `body_not_allowed` and
+  `batch_too_large`, `template_archived`, `template_not_ready`, `template_schedule_empty`, `body_not_allowed`,
+  `slot_override_invalid`, `inbox_without_sms` and
   `template_empty` codes, and `/fliers/{token}` sits
   outside `/v1` with `/ussd/*`. Its `GET`/`PUT /v1/notification-defaults` entries keep `slots` as the standard schedule
   preset and lose `standardSlotPatternId`; the error list gains `template_name_in_use` and
