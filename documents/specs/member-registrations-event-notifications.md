@@ -1664,7 +1664,9 @@ true` (N-3).
   content channel it carries as an inherited mark or a short snippet that opens the full editor on that channel, with
   the **inbox present in the same row** wherever the slot carries SMS (FR-70). The row MUST NOT expand in place, and
   the arrangement inside it - columns for the channels or a labelled line per channel - is the UI's choice, because
-  a fixed arrangement spends width on a channel that carries nothing (owner, 2026-12-02).
+  a fixed arrangement spends width on a channel that carries nothing (owner, 2026-12-02). Opening a row MUST edit the
+  slot in the three-step **Message → Content → Preview** wizard, with the channel panes inside **Content**, so a
+  channel is chosen after the message and before the preview.
 - **FR-77 (landing).** The Templates landing MUST list one row per template with its name, description, **Applies to**,
   **Matching events**, **`In force`**, kinds, channels, revision count, its state (`draft` when its head revision is
   unpublished) and last edit - the **name and its description sit in one cell**, the description beneath the name,
@@ -2081,10 +2083,11 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 ### AC-79: Create a template (FR-64, FR-65, FR-67, FR-76, FR-77)
 
 **Given** the Templates landing, **When** the officer chooses **New template**, **Then** the editor opens with name,
-description, **Applies to**, schedule and one empty kind, **And** saving with a name, one slot and one body writes
-revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not
-offered for a revision until **Publish** makes the revision ready, **And** a description of 61 characters is refused
-`422 template_description_too_long`, while a description of whitespace only is refused `422 template_description_empty`.
+description, **Applies to**, schedule and the preset's slots copied from the notification defaults, edited in place,
+**And** saving with a name and the preset's slots edited writes revision 1 as a **draft**, **And** the template appears on
+the landing and lists its matching events, **And** it is not offered for a revision until **Publish** makes the
+revision ready, **And** a description of 61 characters is refused `422 template_description_too_long`, while a
+description of whitespace only is refused `422 template_description_empty`.
 
 ### AC-80: Content by kind, channel inside the kind (FR-68, FR-69, FR-71, FR-88)
 
@@ -3011,6 +3014,19 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-09 (two behavioural corrections: the slot editor's three steps and AC-79's preset opening).** Two
+  corrections to approved text, both the owner's ("all yes", round `notifications-ui-shell`) and both against
+  AC-40, FR-31 and drawing 45. **FR-76 gains the slot dialog's three steps** - opening a row edits the slot in
+  the **Message → Content → Preview** wizard, with the channel panes inside **Content**, so a channel is chosen
+  after the message and before the preview, the shape the signed slot dialogs are drawn in; the addition
+  constrains only the arrangement the clause had left to the UI (the row's own channel layout stays the UI's
+  choice), so no field, write or refusal moves. **AC-79's opening is corrected** from one empty kind to the
+  preset's slots: the editor opens with the notification defaults' slots copied in and edited in place, because
+  the server never preselects and the preset itself is unchanged - which is what AC-40 already required - and its
+  saving clause now reads saving with a name and the preset's slots edited, in place of one slot and one body.
+  Both carry the owner's approval and were reviewed in this round's pass (AGENTS.md §2), which accepted them and
+  asked only that FR-76 drop its reference to the drawings - done above.
 
 - **2026-12-07 (the final mocks round: the channel pager, the plans landing and the previews).** Four settled
   decisions from the final mock review (round `notifications-mocks-final`, Grill 3, Q2c, Q3, Q4a, Q5 and Q11).
