@@ -625,13 +625,18 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
     70/67) and shown.
   - **USSD / inbox** — the payload is `{body_text}`: plain text rendered as a paginated screen sequence under the
     whole-screen budget, with the adapter's own cap and `pageSize` applied (Nalo 120, `{2,3}`).
-- **Variables are an inline atom**, an allowlisted name, not literal `{{…}}` text, so an editor can delete one as a
-  unit and the validator can see it. The closed set is `firstName`, `fullName`, `eventName`, `eventDate`,
+- **Variables are typed literal `{{name}}` text, shown as an atom.** The **stored form is the literal `{{name}}` text**,
+  which is the validator's form, so a stored document and a plain-text render read the same string. The editor renders a
+  **presentational atom over that text** - a decoration that makes the name one unit to the officer's eye and keyboard,
+  and **never a document node**, so it can carry no name the validator cannot read. The **Variables panel is a reference
+  with no insert control**: it lists each name and what it renders, and the officer types or pastes the text. The closed
+  set is `firstName`, `fullName`, `eventName`, `eventDate`,
   `startTime`, `endTime`, `venue`, `periodName`, `memberNo`, `churchName`, `daysToGo`, `reminderNumber`,
   `reminderCount`, `weekday`, `occurrenceDate` and `eventEndDate`, plus `reason` on a reason template and a notice
   (FR-83). **`image` leaves the closed node set**: the flier
   is the image, attached to email and shown as WhatsApp's header, so a pasted image would be a second, unattributed
-  copy. `link` admits `https:` and `mailto:` only. `{{flierUrl}}` is available to email's plain-text alternative only.
+  copy. `link` admits **`https:` and `mailto:` only**, and the editor's link extension is configured to that pair and
+  refuses any other scheme. `{{flierUrl}}` is available to email's plain-text alternative only.
   A null field renders empty; `{{firstName}}` falls back to `{{fullName}}`, then "friend"; each channel escapes for its
   own syntax.
 - **The positional and date names.** `daysToGo` renders the whole calendar days to the instance's occurrence date,
@@ -659,12 +664,12 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
   being authored, and the change form's palette omits every positional name. `kindName` is not a name; it was
   rejected. `officePhone` is a user-defined variable, deferred (`documents/backlog.md`).
 - **The extension seam.** Variable resolution is one `resolveVariable(name, context)` behind a registry whose entries
-  carry `scope: global | plan | event | member`, with only `global` populated in v1. v1 must not reserve a prefix,
-  store a name as `{{…}}` text, validate by a regex over the built-in list, or let the WhatsApp parameter allowlist
-  diverge from the body allowlist. User-defined per-event variables are the deferred feature this seam exists for; v1
-  does not build them (`documents/backlog.md`).
+  carry `scope: global | plan | event | member`, with only `global` populated in v1. v1 must not reserve a prefix, hold
+  a name in any form other than the literal `{{…}}` text the shared validator reads, or let the WhatsApp parameter
+  allowlist diverge from the body allowlist. User-defined per-event variables are the deferred feature this seam exists
+  for; v1 does not build them (`documents/backlog.md`).
 - **One validator, three points.** A single shared validator refuses an unknown node, mark or attribute at **save**,
-  at **preview** and at **render**, with `422 body_not_allowed` naming the offending node; an atom whose name is
+  at **preview** and at **render**, with `422 body_not_allowed` naming the offending node; a `{{name}}` whose name is
   outside the allowlist is `422 unknown_variable`. Every kind's content payload is validated by the same rule against
   its channel's payload shape. The renderer accepts only a validated document and never sanitises: sanitising at render
   would be a second rule, and the one at the end would win silently.
@@ -681,8 +686,9 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
   ready revision is `422 template_not_ready` (FR-80, FR-87). An empty or whitespace-only body the officer touched is
   refused **at save** with `422 template_empty`; the same check runs **across the whole revision at publish** (FR-88).
 - **Preview is a synthetic sample**: the event's real values with a fixed placeholder name, a **segment range** over
-  the audience's shortest and longest names, and one block per **kind per content channel** for a `sampleEventId`
-  (defaulting to the first matching event), so three kinds on three channels read as nine labelled blocks. The
+  the audience's shortest and longest names, and one block per **slot** per content channel for a `sampleEventId`
+  (defaulting to the first matching event), so three slots on four channels read as twelve labelled blocks and a slot
+  carrying SMS shows its derived inbox block from that body (FR-70, FR-78, AC-85). The
   WhatsApp preview is ours - the name, the ordered parameters and a header thumbnail - with a caption that the
   provider's spacing may differ.
 - **Editors: one shell, a kind and its channels.** The officer picks a kind, then its content channel; the form
@@ -690,9 +696,11 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
   approved template. Each form edits one kind on one channel: there is no `default` body and no per-slot variant.
 - **The editor engine.** Fluent UI v9 has no rich-text editor, so a bespoke one is a §16 finding. The engine is
   **TipTap** (MIT core, headless, ProseMirror) with a closed extension set: paragraph, heading 2 and 3, bold, italic,
-  underline, strike, bullet list, ordered list, link, hard break, history. The `image` extension is **removed** with
-  the node, since the flier is the only image. The toolbar composes Fluent `Button`, `ToggleButton`, `Menu` and
-  `Tooltip`; no second component library.
+  underline, strike, bullet list, ordered list, link, hard break, history. StarterKit is configured **down to that
+  set**, so the nodes and marks it ships that the set omits (heading 1 and 4-6, code, code block, blockquote,
+  horizontal rule) are disabled, and the link extension's protocols are configured to `https:` and `mailto:` only. The
+  `image` extension is **removed** with the node, since the flier is the only image. The toolbar composes Fluent
+  `Button`, `ToggleButton`, `Menu` and `Tooltip`; no second component library.
 
 ### N-8. The queue: pg-boss behind a port
 
@@ -812,8 +820,11 @@ per budget reasons").
   **header media** — the provider fetches it from `GET /fliers/{token}`, so the poster renders in the chat and no
   message body contains a URL (owner, 2026-11-25); SMS has no MMS and USSD cannot show an image, so both carry the
   write-up and details instead.
-- Replacing the flier on the revision being edited replaces the object. A frozen revision is never replaced: an edit
-  writes a new template revision with its own token, so a sent message's URL keeps resolving to the image it sent.
+- Replacing the flier on the draft being edited replaces that revision's object. A frozen revision is never replaced:
+  an edit writes a new template revision, and the save **carries the head revision's flier forward as a new token with a
+  copied object**, so the new draft displays the same poster while the old `/fliers/{token}` keeps resolving to the image
+  it sent (FR-61). The bytes are copied, never shared, so a delete on the new draft removes only the new row and never
+  the image a sent message still points at.
 - No resizing or conversion; the upload dialog warns that a large image is fetched by every mail client.
 
 ### N-10. Member preferences, mutes, blocks and the inbox
@@ -1099,7 +1110,7 @@ reader.
 | `POST`                 | `/v1/notification-templates/{id}/publish`                    | Flip the head draft to **ready** and the ready revision it replaces to `superseded`; idempotent `200` when the head is already ready; publish-time refusals `422 no_content`, `422 template_empty` across the revision, `422 template_schedule_empty`, and `422 unknown_target` naming the type and id                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-templates/{id}/events`                     | The events the scope selects; derived at read time                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `GET`                  | `/v1/notification-templates/{id}/in-force`                   | The events whose plan revision is in force from this template: event name, event status, frozen revision, in force since; cursor-paged; carries `total` and `olderRevisionCount`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `GET`                  | `/v1/notification-templates/{id}/preview?sampleEventId=`     | One block per slot per content channel, the per-channel count and the SMS segment range; writes nothing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `GET`                  | `/v1/notification-templates/{id}/preview?sampleEventId=`     | One block per slot per content channel (a slot storing no `ussd` but carrying SMS renders its **derived inbox block** from that body), the per-channel count, the SMS segment range, `sampleEventTimezone` and one `slots[]` entry per schedule slot (`slotId`, `resolvedAt`, `occurrenceCount`); no matching event answers `200` with nulls and empty arrays; writes nothing                                                                                                                                                                                                                                                                                                                                                        |
 | `POST`                 | `/v1/notification-templates/{id}/archive`                    | Retire it; every plan that has materialised it still renders its frozen revision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `PUT`, `GET`, `DELETE` | `/v1/notification-templates/{id}/flier`                      | Upload, read the metadata of, or remove the template revision's flier                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | ~~`GET`~~              | ~~`/v1/notification-slot-patterns`~~                         | **Retired (FR-56)** - there is no pattern resource; a template revision carries its own `schedule`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -1152,6 +1163,15 @@ reader.
 | `GET`                  | `/v1/notification-defaults`                                  | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `PUT`                  | `/v1/notification-defaults`                                  | Edit policy and chrome, including the standard schedule preset; a send-mode or hours change runs the audited re-enqueue                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `GET`                  | `/internal/notifications/tick`                               | The hosted worker entry; `CRON_SECRET`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+**The preview read's shape.** `GET /v1/notification-templates/{id}/preview?sampleEventId=` returns `sampleEventTimezone`
+and one `slots[]` entry per schedule slot (`slotId`, `resolvedAt`, `occurrenceCount`) beside the labelled blocks:
+`resolvedAt` is that slot's **first** instant against the sample event in UTC ISO-8601, a past instant included, and
+**null** for a `revision` anchor or an anchor with no live occurrence; `occurrenceCount` counts the live instants. The
+blocks are one per **slot** per content channel, and a slot whose effective payload carries SMS with no stored `ussd`
+renders the **derived inbox block** from that SMS body, so the preview and the fan-out show the same inbox copy
+(FR-70, FR-78, AC-85, AC-90). No matching event is not an error: `200` with `sampleEventTimezone: null`, `slots: []`,
+no blocks and zero counts. The read writes nothing and calls no provider.
 
 ### N-15. The template-first authoring model (2026-12-02)
 
@@ -1346,19 +1366,21 @@ re-opened.
   ordered parameters for that kind, with the **header carrying the flier image itself** (no URL in the body); SMS
   MUST be plain text with an encoding and segment count; and USSD MUST be a plain screen sequence within the screen
   budget.
-- **FR-14 (variables).** A variable MUST be an inline atom with an allowlisted name, never literal `{{…}}` text. The
-  set MUST be closed and server-substituted; an unknown name MUST be `422 unknown_variable`, an unknown node, mark
-  or attribute MUST be `422 body_not_allowed` naming it; a null value MUST render empty; each channel MUST escape for
-  its own syntax. The set is `firstName`, `fullName`, `eventName`, `eventDate`, `startTime`, `endTime`, `venue`,
-  `periodName`, `memberNo`, `churchName`, `daysToGo`, `reminderNumber`, `reminderCount`, `weekday`,
-  `occurrenceDate` and `eventEndDate`, plus `reason`, which is scoped to a reason template and a notice and MUST be
-  refused on slot content, where a schedule has no change to explain (FR-83). Resolution MUST be one `resolveVariable(name, context)` behind a registry
-  whose entries carry `scope: global | plan | event | member`, with only `global` populated in v1; the implementation
-  MUST NOT reserve a prefix, store a name as `{{…}}` text, validate by a regex over the built-in list, or let the
-  WhatsApp parameter allowlist diverge from the body allowlist. A positional name MUST count only the slots of the
-  slot's own anchor frame and MUST rank scheduled slots by resolved `sendAt`, then `sortOrder`; `reminderNumber`
-  MUST be a cardinal numeral; a date atom MUST be ISO-8601 in v1; and a positional name with no value MUST render
-  empty rather than refuse.
+- **FR-14 (variables).** A variable MUST be typed as the literal `{{name}}` text - the stored form the validator reads
+  - and MUST name an allowlisted name; the editor MAY draw it as a **presentational atom over that text**, but the stored
+    document holds no node for it. The
+    set MUST be closed and server-substituted; an unknown name MUST be `422 unknown_variable`, an unknown node, mark
+    or attribute MUST be `422 body_not_allowed` naming it; a null value MUST render empty; each channel MUST escape for
+    its own syntax. The set is `firstName`, `fullName`, `eventName`, `eventDate`, `startTime`, `endTime`, `venue`,
+    `periodName`, `memberNo`, `churchName`, `daysToGo`, `reminderNumber`, `reminderCount`, `weekday`,
+    `occurrenceDate` and `eventEndDate`, plus `reason`, which is scoped to a reason template and a notice and MUST be
+    refused on slot content, where a schedule has no change to explain (FR-83). Resolution MUST be one `resolveVariable(name, context)` behind a registry
+    whose entries carry `scope: global | plan | event | member`, with only `global` populated in v1; the implementation
+    MUST NOT reserve a prefix, hold a name in any form other than the literal `{{…}}` text the validator reads, or let
+    the WhatsApp parameter allowlist diverge from the body allowlist. A positional name MUST count only the slots of the
+    slot's own anchor frame and MUST rank scheduled slots by resolved `sendAt`, then `sortOrder`; `reminderNumber`
+    MUST be a cardinal numeral; a date variable MUST be ISO-8601 in v1; and a positional name with no value MUST render
+    empty rather than refuse.
 - **FR-15 (no client HTML).** The browser MUST send structured JSON or plain text, never HTML; **one shared
   validator** MUST run at save, preview and render, and the renderer MUST accept only a validated document rather
   than sanitise it.
@@ -1572,10 +1594,15 @@ true` (N-3).
   pointer moved to the newer ready revision. A draft MUST be ignored: a plan holding the newest ready revision answers
   `409 no_newer_revision`, and a template with no ready revision answers `422 template_not_ready` (FR-87). A re-freeze
   MUST move no instance and MUST need no `acknowledgement`.
-- **FR-61 (email alternative and chrome).** The plain-text alternative MUST be generated on save unless the officer
-  has edited it, MUST offer an explicit **Regenerate**, and the revision MUST record which of the two it holds. The
-  signature, reply-to and manage-alerts footer MUST be injected on **email only**; SMS, USSD and WhatsApp MUST NOT
-  carry a signature.
+- **FR-61 (email alternative, the flier across a revise, and chrome).** `body_text` MUST be **optional on the
+  write**: when the officer omits it the server MUST generate the plain-text alternative from the body and MUST record
+  `body_text_generated: true`; an edited alternative MUST be stored with `false`, and the explicit **Regenerate** MUST
+  replace it and set `true` again. The **read** MUST carry `body_text_generated` (a required field), and a stored row
+  without it MUST normalise to `false` - a legacy row reads as edited, so no client infers the flag. A save that writes
+  a **new revision** MUST carry the head revision's flier forward as a **new token with a copied object**, so the old
+  `/fliers/{token}` keeps resolving and the new draft displays the same poster (N-9); a delete on the new draft MUST
+  remove only the new row. The signature, reply-to and manage-alerts footer MUST be injected on **email only**; SMS,
+  USSD and WhatsApp MUST NOT carry a signature.
 - **FR-62 (WhatsApp per slot kind).** A WhatsApp revision MUST carry, for each kind it defines, a
   `(name, ordered parameters)` payload on the `whatsapp` content channel, seeded from
   `notification_defaults.whatsapp_templates`, which stays the allowlist and the pre-fill. Making a revision in force
@@ -1645,7 +1672,14 @@ true` (N-3).
   `[-20160, 20160]`. Several slots of a kind MAY exist: the **first** slot of a kind owns its content, and every later
   slot of that kind **inherits** it unless the officer gives that slot its **own** body, keyed on its `slotId`, which
   MUST copy the inherited text and then stand alone - a kind's slots are no longer forced to share one message (owner,
-  2026-12-02). An override whose `slotId` names the first slot of its kind, or one the schedule does not carry, MUST
+  2026-12-02). An override **replaces the whole kind payload**, never one channel: choosing **Own message** copies every
+  channel payload the kind carries and the slot then stands alone on each of them. Removing the **first** slot of a kind
+  MUST **promote** the surviving first slot's override into the kind's content (`content.kinds[kind]` takes the
+  survivor's payloads and its override row is dropped), so a kind never loses the body its remaining slots send. Slots
+  MUST NOT be reordered, and a slot's **kind MUST be fixed once it is added** - a correction is remove and add, so a
+  positional id is never stranded. The editor's presets MUST be the five standard instants - **at the event's start**,
+  and **1 hour, 1 day and 1 week before each occurrence**, plus **30 minutes after each occurrence** - which are the
+  wizard's own suggestions and are **distinct from FR-31's standard schedule preset**. An override whose `slotId` names the first slot of its kind, or one the schedule does not carry, MUST
   be refused `422 slot_override_invalid` naming the slot. `change` has **no row in the schedule and no kind in it**
   (FR-95): the notice is authored per date (FR-19, FR-83), so the
   editor neither draws it beside the schedule nor offers it as a slot kind. The editor MUST express the
@@ -1696,7 +1730,15 @@ true` (N-3).
   clamp) at the 1440 x 900 design frame, the full text being the editor's own field - and one **New template** verb.
 - **FR-78 (preview).** The preview MUST take a `sampleEventId`, defaulting to the first matching event, and render one
   block per slot per content channel, with the event's real values, a fixed placeholder name, the per-channel recipient
-  count and the SMS segment range; it MUST write nothing and call no provider.
+  count and the SMS segment range; it MUST write nothing and call no provider. The read MUST also carry
+  `sampleEventTimezone: string | null` - the sample event's series timezone, null when the sample carries none - and
+  `slots: [{ slotId, resolvedAt, occurrenceCount }]`, one entry per schedule slot in schedule order: `resolvedAt` is
+  that slot's **first** instant against the sample event as UTC ISO-8601 (a past instant included; **null** for the
+  `revision` anchor and for an anchor that has no live occurrence) and `occurrenceCount` is the number of its live
+  instants. A slot whose **effective** payload carries SMS and no stored `ussd` MUST render the **derived inbox block**
+  from that SMS body, so a block exists per slot per content channel and never per kind alone (AC-85). A template with
+  no matching event MUST still answer `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts:
+  the **no-sample branch** validates rather than erroring.
 - **FR-79 (a revision names its template).** Making a revision in force MUST accept an optional `templateId`,
   omittable only when exactly one template selects the event and has a **ready** revision; several without it MUST
   answer `422 template_ambiguous`, a name that does not select the event MUST answer `422 no_matching_template`, and one
@@ -1767,7 +1809,7 @@ true` (N-3).
   template's placeholders from **this event's** values and render each channel with FR-16's synthetic sample recipient,
   labelled "Sample recipient". The sample and the send MUST use **one resolver**: the occurrence for the date, its
   start and end time and its status, and the event for the name, venue and period; at the **send** every non-member
-  atom is resolved and frozen into the stored document, so a later edit never rewrites what was sent (N-12), and at
+  variable is resolved and frozen into the stored document, so a later edit never rewrites what was sent (N-12), and at
   fan-out only `firstName`, `fullName` and `memberNo` resolve. The officer MUST write **one reason sentence** in a
   single textarea that fills the template's `{{reason}}` placeholder: it is an **opaque value**, substituted last and
   never re-scanned, refused `422 reason_not_plain` if it contains `{{`, refused `422 reason_empty` when empty or
@@ -2068,7 +2110,7 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-62 (**superseded 2026-12-02** - by FR-87 - the validity window and the word `current` retire; eligibility is scope + ready): **Given** a template revision whose `effective_to` is 1 December and an event with an occurrence after that date, **When** eligibility is evaluated, **Then** the event is current only while an occurrence date falls inside the window, and a plan in force keeps rendering its frozen revision. (FR-55, FR-74, N-3)
 
-### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a variable atom whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
+### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a `{{name}}` whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
 
 ### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body above `sms_max_segments` (default 3), **Then** save is refused and the response names the segment count it measured, so the editor's live counter and the server agree. (FR-57)
 
@@ -2088,7 +2130,15 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-71: **Given** any **Notifications** route, **When** it renders, **Then** the app's main navigation carries **Notifications** immediately after **Events** and marks it active on every Notifications route, the app shell renders the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** sub-nav **in the sidebar**, and the page head carries the page title and its own verbs, not a second nav; the landing is **Notification templates**; the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event - and the Events sidebar lists no Notifications item; **Defaults** is a hand-off to the Admin editor FR-31 owns and no second editor exists; and the deliveries grid's Event cell opens that event's plan page. (FR-31, FR-49)
 
-### AC-72: **Given** an email revision whose alternative the officer has not edited, **When** it is saved, **Then** the plain-text alternative is generated and `body_text_generated` is true; **When** the officer edits it and saves, **Then** it is false and **Regenerate** replaces it; **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its name and ordered parameters come from the `whatsapp` payload of the kind the instance's slot carries and no signature is injected. (FR-61, FR-62)
+### AC-72: The body-text flag and the chrome (FR-61, FR-62)
+
+**Given** an email revision saved with the alternative omitted, **When** it is saved, **Then** the server
+generates the plain-text alternative and stores `body_text_generated: true`, and the read carries that flag; **When**
+the officer edits the alternative and saves, **Then** it is `false` and **Regenerate** replaces it and sets `true`
+again; **Given** a stored row with no such flag, **Then** the read normalises it to `false` (legacy reads as edited);
+**Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its
+name and ordered parameters come from the `whatsapp` payload of the kind the instance's slot carries and no signature
+is injected.
 
 ### AC-73 (**superseded** - superseded by FR-31 and Q8 - the standard is a preset, not a pointer): **Given** the standard slot pattern is renamed, **When** an officer creates a new plan, **Then** its slots are still pre-selected from that pattern, because the standard is held by `standardSlotPatternId` and not by the name; **When** an attempt is made to archive the standard, **Then** the API answers `422 standard_pattern_in_use`, and it succeeds only after another pattern is chosen as the standard. (FR-31)
 
@@ -2149,7 +2199,12 @@ instances stop, **And** archiving stops new materialisations while the three kee
 
 **Given** a template with three kinds and three channels, **When** the preview renders, **Then** it shows one block per
 slot per channel, with the event's real values and a fixed placeholder name, **And** omitting `sampleEventId` renders
-the first matching event, **And** it carries the recipient count and the SMS segment range, and writes nothing.
+the first matching event, **And** it carries the recipient count and the SMS segment range, **And** it carries
+`sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt` the slot's first instant
+against the sample event as UTC ISO-8601 with a past instant included, null for a `revision` anchor or an anchor with no
+live occurrence, and `occurrenceCount` the count of its live instants - **And** a slot carrying SMS with no stored
+`ussd` renders the derived inbox block from that SMS body, **And** a template with no matching event answers `200` with
+`sampleEventTimezone: null`, `slots: []`, no blocks and zero counts, and writes nothing.
 
 ### AC-86 (**superseded 2026-12-02** - by FR-86 - a template carries no member audience, so nothing narrows): **Given** a template audience of one ministry and an event whose audience includes members outside it, **When** the plan materialises, **Then** only the intersection is messaged and no member who cannot see the event is messaged. (FR-73)
 
@@ -3036,6 +3091,27 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-09 (the slot editor's wire properties: the preview read, the body-text flag and the flier carry).** The U1b
+  slot round (`documents/rounds/notifications-ui-editor-slot.md`) needed text for the wire it builds, and the owner
+  answered **"all yes"** to the round's re-run grill: these edits implement that answer, and the reviewer pass follows
+  (AGENTS.md §2). **Clarifying edits** - FR-78, AC-85 and the route table gain the preview read's
+  `sampleEventTimezone`, its per-slot `slots[]` (`slotId`, `resolvedAt` as the first instant against the sample event
+  in UTC with a past instant included and null for a `revision` anchor or an anchor with no live occurrence,
+  `occurrenceCount`), the **derived inbox block** for a slot that carries SMS and stores no `ussd` (so a block exists
+  per slot per content channel, and N-7's "nine labelled blocks" is corrected to twelve), and the **no-sample branch**
+  (`sampleEventTimezone: null`, `slots: []`, empty blocks, zero counts, `200`); FR-70 gains the whole-payload override,
+  the removal promotion, the no-reorder and fixed-kind rules and the wizard's five presets (distinct from FR-31's
+  standard schedule preset); FR-61 and AC-72 make `body_text` optional on the write, generated when absent with
+  `body_text_generated: true`, `false` when edited, required on the read and normalised to `false` for a legacy row;
+  N-9 and FR-61 carry the flier across a revise as a **new token with a copied object**, so the old `/fliers/{token}`
+  keeps resolving and a delete on the new draft removes only the new row. **Two behavioural edits**: N-7's variable
+  sentence now makes the **stored form the literal `{{name}}` text** with a **presentational atom** over it (never a
+  document node), states that the Variables panel is a reference with no insert control, aligns FR-14, AC-63 and the
+  extension-seam and validator bullets with that form, and states the **`link` allowlist** (`https:` and `mailto:`
+  only, configured on TipTap's link extension) - which is what the owner's "all yes" governs; and the editor-engine
+  bullet configures StarterKit down to the closed set. The reviewer seat's pass is pending, and no approval authorises a
+  commit (AGENTS.md §9).
 
 - **2026-12-09 (the AC-79 correction's paragraph re-wrapped to the catalogue's quotes).** The 2026-12-09 correction
   above changed AC-79's paragraph's **line wrapping only** - no word of the clause moved. The paragraph is re-wrapped to

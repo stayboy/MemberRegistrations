@@ -1,27 +1,38 @@
 # Round - notifications-ui-editor-slot
 
-|                        |                                                                                                                                                  |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN - **parked at the wire gate**                                                                                                               |
-| Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                               |
-| Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                      |
-| Base                   | `275ba43`                                                                                                                                        |
-| Review rounds          | 0                                                                                                                                                |
-| Gate runs in parent    | 0                                                                                                                                                |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-61, FR-70-FR-78, AC-72, AC-79, AC-85, AC-96; N-7)                              |
-| Workers                | `single`                                                                                                                                         |
-| Implementer            | worker ollama-cloud/minimax-m3.1-flash (the owner's standing override)                                                                           |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                                          |
-| Grill seat             | `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (in-window, Wednesday 2026-12-09) — skill: `grilling`; `grill-me` read and quoted |
+|                        |                                                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN - **parked at the wire gate**                                                                                                                                                      |
+| Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                      |
+| Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                             |
+| Base                   | `275ba43`                                                                                                                                                                               |
+| Review rounds          | 0                                                                                                                                                                                       |
+| Gate runs in parent    | 0                                                                                                                                                                                       |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-61, FR-70-FR-78, AC-72, AC-79, AC-85, AC-96; N-7)                                                                     |
+| Workers                | `single`                                                                                                                                                                                |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (the `worker-flash` class's outside-window first candidate, after the owner's `ollama-cloud/minimax-m3.1-flash` override produced no work) |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                                                                                 |
+| Grill seat             | `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (inside 12:00-18:00, Wednesday 2026-12-09) - skill: `grilling`; `grill-me` read and quoted                               |
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate                                              | Basis                                                                             |
-| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| worker       | `2026-12-09`   | in     | `worker-flash` | `ollama-cloud/minimax-m3.1-flash` — **owner override** | the owner's "switch to minimax-m3.1-flash:cloud ... as the worker", recorded here |
-| plan review  | `2026-12-09`   | in     | `reviewer-pro` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017`       | the amended section 10a's inside-window seat                                      |
-| code review  | `2026-12-09`   | in     | `reviewer-pro` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017`       | the same, independent of the worker                                               |
-| git-executor | `2026-12-09`   | any    | `git-executor` | `ollama-cloud/mimo-v2.6-flash`                         | the free rung's replacement                                                       |
+| Seat                 | Picked (local) | Window | Class              | Candidate                                        | Basis                                                                                                 |
+| -------------------- | -------------- | ------ | ------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| worker               | `2026-12-09`   | out    | `worker-flash`     | `ollama-cloud/deepseek-v4.1-flash:1017`          | outside the window this is the class's first candidate; the override ran first and produced no work   |
+| plan review, round 1 | `2026-12-09`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | dispatched at 17:2x, inside 12:00-18:00, so the section 10a window seat                               |
+| plan review, round 2 | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | the window closed at 18:00; section 10a's outside-window pin applies to the revised plan              |
+| spec review          | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | the amendment has behavioural edits (N-7's variable wording, the link set), so it needs the same seat |
+| code review          | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | the same, independent of the worker                                                                   |
+| mock-builder         | `2026-12-09`   | any    | `mock-builder`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | the class is unclocked; this is its first rung                                                        |
+| protected-writer     | `2026-12-09`   | any    | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017`          | one rung, unclocked, no fallback                                                                      |
+| git-executor         | `2026-12-09`   | any    | `git-executor`     | `ollama-cloud/mimo-v2.6-flash`                   | the free rung's replacement                                                                           |
+
+**The window closed mid-round.** The grill and the first plan review were dispatched inside 12:00-18:00 and
+legitimately took the in-window pins. At 19:20 local the window is closed, so every remaining review - the revised
+plan, the spec amendment, the code - reverts to `reviewer-pro`'s outside-window first candidate,
+`ollama-cloud/deepseek-v4-pro:0813` (AGENTS section 10a), and the worker leg runs on `worker-flash`'s outside-window
+first candidate. `minimax-m3.1-flash` is not a rung in `documents/agents/seats.json`, so it entered as the owner's
+override and leaves with it.
 
 ## Grill
 
@@ -61,49 +72,129 @@ dialog and the wizard's Preview step, with no wire.
 - **Component-first**: schedule panel, slot row, wizard and panes stay page-local; the pure helpers go to
   `ui/src/format/`; the object-URL hook is reused, not re-extracted.
 
+**Note beside the round (2026-12-09, after the plan review).** Two bullets above are superseded and are corrected in
+`## Plan` rather than rewritten here: the wire bullet's "absent means legacy = generated" is replaced by FR-61's read
+rule (`bodyTextGenerated` is required on the read and a stored row without it normalises to `false`, i.e. edited), and
+the schedule bullet's "the client mirrors `withSlotIds`" is replaced by the server returning each slot's `slotId` (the
+plan review's P1 3 and P1 6).
+
 ## Plan
 
-### Scope
+**Goal.** Build U1b-1 ("the slot"): the schedule rows and their presets, the slot wizard's Message -> Content ->
+Preview with all four panes, TipTap down to the closed set, the Variables reference, the create preset, the wire the
+preview read needs, and the server fixes the panes promise - with the mocks and captures that prove the page.
 
-- **The wire** (the gate): the four properties and the derived inbox block; the contract, `openapi.json`, the snapshot,
-  the preview tests.
-- **The send fix**: `bodyContext` reads `ussd ?? sms`.
-- **The flier carry-forward**: `save` writing a new draft copies the head's flier row and pointer.
-- **The schedule panel** and its pure helpers (id mirror, override remap, offset formatter, presets).
-- **The wizard** with the four panes, TipTap, the plain-text generator, the counters and their parity tests.
-- **The Variables reference**.
-- **The create preset** from `GET /v1/notification-defaults`.
-- **Spec edits** (clarifying except N-7's atom sentence, which is behavioural): FR-70's presets and the no-reorder /
-  fixed-kind rule, FR-76's landing and "Preview shows the saved revision", N-7's variable text, FR-61's flier carry, and
-  AC-72 against the flag.
-- **The mock re-cuts**: `39b` (the slot wizard step 1), `39c` (the rail expanded), `39d` (the Variables list, 16), `29`
-  without the exclusion bar, and `46` without the three-segment claim, signed at open; `NTF-SLOT-COUNTER`'s protected
-  text corrected through the protected-writer.
+**Scope.** Five stages, run in order; a stage does not start until the one before it is green. Stage 1 is documents
+only; stages 2-4 are the build; stage 5 is evidence.
+
+### Stage 1 - the spec amendment, its review, and the wire gate
+
+- **Applied by this pass** in `documents/specs/member-registrations-event-notifications.md`: FR-78, AC-85 and the
+  preview route gain `sampleEventTimezone`, the per-slot `slots[]` (`slotId`, `resolvedAt` as the first instant against
+  the sample event in UTC with a past instant included and null for a `revision` anchor or an anchor with no live
+  occurrence, `occurrenceCount`), the **derived inbox block** and the **no-sample branch**; FR-61 and AC-72 make
+  `bodyText` optional on the write, generated when absent with `bodyTextGenerated: true`, `false` when edited, required
+  on the read and normalised to `false` for a legacy row; FR-70 gains the whole-payload override, the removal
+  promotion, no reorder, the fixed kind and the wizard's five presets; N-9 and FR-61 carry the flier across a revise as
+  a new token with copied bytes; N-7 stores literal `{{name}}` text with a presentational atom, makes the Variables panel
+  a reference, and fixes the `https:`/`mailto:` link set and StarterKit's closed configuration. The changelog names the
+  two behavioural edits (N-7's wording and the link set).
+- **Review first.** The behavioural amendment goes to the reviewer seat (`reviewer-pro`) before any code (AGENTS §2);
+  a REWORK re-cuts the text, and nothing else starts until it returns ACCEPT.
+- **The wire gate is a stop, not a note.** Stage 2 begins only when the owner gives the sentence in full:
+  `notifications-ui-editor: the template preview read's per-slot resolved instants and sample-event timezone, its
+derived inbox blocks, and the email payload's body-text generated flag`. Without it the contract is split into a
+  contract-only PR that merges first and the UI builds against the snapshot; otherwise the round stays parked.
+
+### Stage 2 - the wire, with no client mirror
+
+- **Contract first**: `src/schemas/` gains the preview read's `sampleEventTimezone` and `slots[]`, and the email
+  payload's `bodyText` (optional on the write) and `bodyTextGenerated` (required on the read); `openapi.json` is
+  regenerated and the committed snapshot updated in the same PR, so the UI has a frozen seam (`parallel-ui-api`).
+- **The slot id stays the server's.** The template read returns each schedule slot's `slotId`, and the schedule panel's
+  **add and remove persist the draft through the PUT before the wizard opens**, so every row the wizard edits already
+  carries a server id and a new slot's override is authored after the write that created it. There is **no client copy
+  of `withSlotIds`**: one server function assigns and returns ids for save and read, and the UI only carries back the
+  ids it was given (the plan review's P1 3 removed the mirror).
+- **The server normalises the two content invariants on every write**: an override replaces the whole kind payload, and
+  removing a kind's first slot promotes the survivor's override into `content.kinds[kind]`.
+- **Tests**: the preview read's four properties, the derived inbox block, the no-sample `200`, and `bodyTextGenerated`
+  with a legacy row normalised to `false`.
+
+### Stage 3 - the server fixes
+
+- **One inbox helper**, shared by the preview read and the fan-out (`ussd ?? sms`), so the derived block the officer
+  sees is the body the member receives (FR-70, AC-90). The send path's `bodyContext` calls it; the preview calls it.
+- **The flier carry**: the save that writes a new revision mints a **new token** and **copies the object** through
+  `FlierStore`, so the old `/fliers/{token}` still resolves and the new draft shows the poster; a delete on the new draft
+  removes only the new row. Tests: the old token resolves after the save, the new draft reads the flier, a delete on
+  the new draft leaves the old row intact.
+- **`bodyText` generated in `save` when absent**, with `body_text_generated` true; an edited alternative stores false;
+  Regenerate sets it back to true.
+- **`image` retired** from the validator's node set, with the **fixture sweep**: every fixture document carrying an
+  `image` node is converted or removed, so no fixture fails the new validator.
+- **The link allowlist**: `https:` and `mailto:` only, refused as `422 body_not_allowed` naming the mark.
+
+### Stage 4 - the UI
+
+- **The schedule panel** (page-local under `ui/src/pages/notifications/`): rows carrying the kind, the offset in words,
+  the resolved instant and the channel lines; add and remove (remove + add is the only way to change a kind); no drag,
+  no reorder; the five presets land their anchor and offset in one choice; controls disabled at the 20-slot cap and the
+  ±14-day bound. The removal's promotion and the override's whole-payload copy are the server's rules, stated in the
+  UI's copy.
+- **The wizard**: Message (kind, anchor, offset, Inherits/Own) -> Content (four panes: Email, SMS, WhatsApp, Inbox) ->
+  Preview. TipTap from `@tiptap/react` + `starter-kit` + `link`, pinned, with StarterKit configured **down to the closed
+  set** and `link` limited to `https:`/`mailto:`; a variable is typed `{{name}}` text shown as a presentational atom;
+  `bodyText` generated on save while the flag is true, with Regenerate; the inbox pane read-only when inheriting.
+- **The counters**: SMS segment and USSD screen counts are **pure client copies** of the server rules, **parity-tested**
+  against the server's functions. The `sms_max_segments` cap comes from **`GET /v1/notification-defaults`** - the same
+  read that seeds the create preset - not from the preview wire, so the gate stays exactly the four properties above.
+- **The Variables reference**: the sixteen names, kind-filtered, from one guarded constant, with no insert control.
+- **The create preset**: `POST /v1/notification-templates` with the defaults' `slots` copied in and edited in place.
+- **`If-Match`** on every PUT (the head revision's ETag) and the **six save refusals** surfaced in the UI:
+  `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`,
+  `422 inbox_without_sms` and `422 unknown_target`, plus `409 template_revision_stale` and `422 if_match_required` for a
+  stale or missing header.
+
+### Stage 5 - the mocks, the captures and the parity rows
+
+- **The re-cuts**: `39b-slot-wizard` (new), `39c-rail-expanded` (new), `39d-variables` (new), `29-notification-preview`
+  without the exclusion bar, `46-template-slot-dialog-sms` without the three-segment claim, and
+  `40-template-editor-whatsapp` and `45-template-create`, which show the same wizard and reference. Each is a §14
+  signature request at open and names the folder `mockups/notifications/`.
+- **The capture spec**: new entries for the slot wizard, the rail and the Variables reference, and re-captured
+  baselines for the template editor and the create screen (`ui/e2e/capture.spec.ts`, `ui/e2e/baseline/`); every
+  `## Mock sign-off` row and `## Parity` row names its baseline and hash.
+- **`NTF-SLOT-COUNTER`**'s protected claim says "against the church's limit of three segments"; the cap is a church
+  default, so the catalogue text is corrected **through the protected-writer seat**, re-hashed, and the mock re-cut.
+- **The parity rows**: one per built state in `documents/parity/events-implementation.md`, with its test name.
 
 ### Gates
 
-- **The wire contract** - **PARKED**: the owner must name it. The sentence the re-run requires:
-  `notifications-ui-editor: the template preview read's per-slot resolved instants and sample-event timezone, its
-derived inbox blocks, and the email payload's body-text generated flag`.
+- **The wire contract** - **PARKED** until the owner names it (the sentence in Stage 1).
 - The two server-behaviour fixes are not §17 gates but are named in the round doc (member-facing).
-- The five mock re-cuts are §14 signatures at open.
+- The seven mock re-cuts are §14 signatures at open.
 - `npm run verify`; `npm run smoke` (wire-adjacent).
 
 ### Risk and rollback
 
-- The id mirror is a duplicated algorithm; its parity test is the control.
-- The inbox send fix changes what members receive for a customised inbox - the behaviour the pane promises.
-- The flier carry-forward touches `save`; its test proves a ready-headed template keeps its flier on the new draft.
-- Rollback is a revert of the contract, the repo and the UI together.
+- **Add/remove writes the draft** so the server assigns the id; the cost is a write on the officer's first click, and
+  the test proves a failed write leaves the panel unchanged.
+- The inbox fix changes what members receive for a customised inbox - the behaviour the pane promises.
+- The flier carry touches `save`; its test proves a ready-headed template keeps its flier on the new draft while the old
+  token still resolves.
+- Retiring `image` breaks any stored fixture that carries one; the sweep is the control.
+- Rollback is a revert of the contract, the repo, the UI and the fixtures together.
 
 ### Acceptance
 
-1. The owner's gate sentence is recorded before any wire code lands.
+1. The spec amendment is reviewed ACCEPT and the owner's gate sentence is recorded before any wire code lands.
 2. The preview read carries the four properties and the derived inbox block; the send path honours a customised inbox.
-3. The schedule panel adds and removes with the override remap; the wizard's panes match the closed set; TipTap cannot
-   produce a node the renderer rejects.
-4. The create route carries the preset's slots; the Variables reference matches the server's names.
-5. `verify` and `smoke` pass; the five re-cuts are signed.
+3. The schedule panel adds and removes with the server's ids and promotion; the wizard's panes match the closed set;
+   TipTap cannot produce a node the renderer rejects, and the link set is `https:`/`mailto:`.
+4. The create route carries the preset's slots; the counters match the server's rules in a parity test; the Variables
+   reference matches the server's names and has no insert control.
+5. `verify` and `smoke` pass; the seven re-cuts are signed and their captures recorded.
 
 ## Review
 
@@ -163,15 +254,17 @@ gate-run 2026-12-09T17:18:32.388Z profile=fast steps=4/4 lines=4 bytes=963
 
 ## Mock sign-off
 
-| State                                                | Drawing                                             | Status                  |
-| ---------------------------------------------------- | --------------------------------------------------- | ----------------------- |
-| `39b-slot-wizard` (new)                              | `mockups/notifications/39b-slot-wizard.png`         | to cut and sign at open |
-| `39c-rail-expanded` (new)                            | `mockups/notifications/39c-rail-expanded.png`       | to cut and sign at open |
-| `39d-variables` (new)                                | `mockups/notifications/39d-variables.png`           | to cut and sign at open |
-| `29-notification-preview` (re-cut, no exclusion bar) | `mockups/notifications/29-notification-preview.png` | re-cut and sign at open |
-| `46-slot-content` (re-cut, no three-segment claim)   | `mockups/notifications/46-slot-content.png`         | re-cut and sign at open |
+| State                                                          | Drawing                                                 | Status                  |
+| -------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- |
+| `39b-slot-wizard` (new)                                        | `mockups/notifications/39b-slot-wizard.png`             | to cut and sign at open |
+| `39c-rail-expanded` (new)                                      | `mockups/notifications/39c-rail-expanded.png`           | to cut and sign at open |
+| `39d-variables` (new)                                          | `mockups/notifications/39d-variables.png`               | to cut and sign at open |
+| `29-notification-preview` (re-cut, no exclusion bar)           | `mockups/notifications/29-notification-preview.png`     | re-cut and sign at open |
+| `46-template-slot-dialog-sms` (re-cut, no three-segment claim) | `mockups/notifications/46-template-slot-dialog-sms.png` | re-cut and sign at open |
+| `40-template-editor-whatsapp` (re-cut)                         | `mockups/notifications/40-template-editor-whatsapp.png` | re-cut and sign at open |
+| `45-template-create` (re-cut)                                  | `mockups/notifications/45-template-create.png`          | re-cut and sign at open |
 
-Mock coverage: claimed 5 · e2e-only 0 · deferred 0 · prose 0.
+Mock coverage: claimed 7 · e2e-only 0 · deferred 0 · prose 0.
 
 ## Mock parity
 
@@ -185,4 +278,13 @@ A row per built state in `documents/parity/events-implementation.md`, with its t
   not been given, so no wire code lands yet.
 - **U1a's "backlog the flier carry" is reversed here**: the pane needs the carry, and the earlier call was made when no
   pane existed.
-- **The worker override** (`ollama-cloud/minimax-m3.1-flash`) beats the window ranking and is recorded in the Seats row.
+- **The worker override** (`ollama-cloud/minimax-m3.1-flash`) beats the window ranking and is recorded in the Seats row -
+  until the window rule was reasserted at 18:00 (below).
+- **The worker leg was re-dispatched.** `ollama-cloud/minimax-m3.1-flash` (the owner's override) produced no work in
+  twenty minutes on this leg, so the round continued on `ollama-cloud/deepseek-v4.1-flash:1017`; the Seats row and the
+  Implementer row record both, and the work in this delta is the fallback seat's.
+- **The window closed at 18:00 and the seats reverted (owner, 2026-12-09, 19:20).** The grill and the first plan review
+  ran in-window on the cline-pass pins and stand. Every review from here - the revised plan, the spec amendment, the
+  code - runs on `reviewer-pro`'s outside-window first candidate, `ollama-cloud/deepseek-v4-pro:0813`, which is
+  section 10a's outside-window pin. The worker leg's model is `worker-flash`'s outside-window first candidate, so the
+  fallback that did the work is also the ranked seat for the hour it ran in.
