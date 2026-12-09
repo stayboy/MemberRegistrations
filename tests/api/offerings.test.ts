@@ -57,7 +57,7 @@ async function insertEvent(seed: SeedEvent): Promise<string> {
     startDate: seed.startDate,
     endDate: seed.endDate,
     startTime: '09:00',
-    status: seed.status as 'scheduled' | 'cancelled' | 'archived' | undefined,
+    status: seed.status as 'draft' | 'scheduled' | 'cancelled' | 'archived' | undefined,
     series: seed.seriesId !== null && seed.seriesId !== undefined,
     sessions: seed.sessions.map((session) => ({
       date: session.date,
@@ -488,6 +488,22 @@ describe('event attachments', () => {
       expect(response.status).toBe(409);
       expect(response.body.code).toBe('event_not_active');
     }
+  });
+
+  it('attaches to a draft event, 201', async () => {
+    const eventId = await insertEvent({
+      name: 'Draft Gathering',
+      startDate: '2999-06-05',
+      endDate: '2999-06-05',
+      status: 'draft',
+      sessions: [{ date: '2999-06-05' }],
+    });
+    const offering = await makeOffering({ purpose: 'Draft attach' });
+
+    const attached = await attachToEvent(eventId, { offeringId: offering.id });
+    expect(attached.status).toBe(201);
+    expect(attached.headers.location).toBe(`/v1/events/${eventId}/offerings/${offering.id}`);
+    expect(attached.body).toMatchObject({ offeringId: offering.id, availableUntil: null });
   });
 
   it('rejects an archived offering with 422 validation_error', async () => {

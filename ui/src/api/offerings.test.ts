@@ -2,11 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   getOfferingsSummary,
   listOfferingTerms,
+  listOfferings,
   listPledges,
   offeringsSummaryPath,
   pledgesPath,
   reassignPledge,
+  attachOffering,
+  detachOffering,
+  eventOfferingsPath,
   type ChurchOfferingSummary,
+  type OfferingDefinitionItem,
   type PledgeItem,
 } from './offerings';
 
@@ -139,5 +144,82 @@ describe('listOfferingTerms', () => {
     await listOfferingTerms(BASE, TOKEN, 'offering-1');
 
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${BASE}/gateway/v1/offerings/offering-1/terms`);
+  });
+});
+
+const DEFINITION: OfferingDefinitionItem = {
+  id: 'offering-1',
+  active: true,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  terms: {
+    version: 2,
+    name: 'Tithe',
+    purpose: 'Tithe support',
+    kind: 'tithe',
+    currency: 'GHS',
+    targetMinor: null,
+    defaultAmountMinor: null,
+    startsOn: null,
+    endsOn: null,
+    availableUntil: null,
+    scripture: null,
+    gatewayAccount: null,
+    gatewayMetadata: null,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    createdBy: 'officer-1',
+    reason: null,
+  },
+};
+
+describe('eventOfferingsPath', () => {
+  it('encodes the event id and names the attachment collection', () => {
+    expect(eventOfferingsPath('event 1')).toBe('/gateway/v1/events/event%201/offerings');
+  });
+});
+
+describe('listOfferings', () => {
+  it('GETs the definition catalogue once, no-store', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ items: [DEFINITION] }));
+
+    const offerings = await listOfferings(BASE, TOKEN);
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${BASE}/gateway/v1/offerings`);
+    expect(requestOptions(0)).toMatchObject({ method: 'GET', cache: 'no-store' });
+    expect(offerings).toEqual([DEFINITION]);
+  });
+});
+
+describe('attachOffering', () => {
+  it('POSTs only the offering id to the event’s attachment collection', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        attachmentId: 'att-1',
+        offeringId: 'offering-1',
+        availableUntil: null,
+        terms: DEFINITION.terms,
+      }),
+    );
+
+    const attachment = await attachOffering(BASE, TOKEN, 'event-1', 'offering-1');
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${BASE}/gateway/v1/events/event-1/offerings`);
+    expect(requestOptions(0)).toMatchObject({
+      method: 'POST',
+      body: JSON.stringify({ offeringId: 'offering-1' }),
+    });
+    expect(attachment.attachmentId).toBe('att-1');
+  });
+});
+
+describe('detachOffering', () => {
+  it('DELETEs the one attachment and accepts the empty 204', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await detachOffering(BASE, TOKEN, 'event-1', 'offering-1');
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(
+      `${BASE}/gateway/v1/events/event-1/offerings/offering-1`,
+    );
+    expect(requestOptions(0)).toMatchObject({ method: 'DELETE' });
   });
 });

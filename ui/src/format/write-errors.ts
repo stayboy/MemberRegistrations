@@ -8,10 +8,14 @@ import { problemCode } from '../api/errors';
  *
  * `reason_required` is listed because the API owns the rule even though the
  * dialog also validates it locally; the other codes are the ones the event
- * detail's verbs can return.
+ * detail's verbs can return - including the Active offerings list's two
+ * refusals, `event_not_active` (the event does not accept new attachments) and
+ * `offering_already_attached`.
  */
 const CODE_TITLES: Readonly<Record<string, string>> = {
   event_draft: 'The event is still a draft',
+  event_not_active: 'The event does not accept offerings',
+  offering_already_attached: 'This offering is already attached',
   recurrence: 'This event has no recurrence to change',
   recurrence_locked: 'The schedule cannot change',
   status: 'The API refused this status change',

@@ -288,12 +288,47 @@
     "13-event-detail-draft": {
       "mock": {
         "path": "mockups/v2-events/13-event-detail-draft.png",
-        "sha256": "e3d6e5aa589ad8f4b77c4b508cc023e5973bfaf10bb7ef74528305f1dc141252",
+        "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1",
         "source": "mockups/v2-events/13-event-detail-draft.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: the draft event detail gains the Notifications summary card - Not notified yet, the draft named as the reason, one line of explanation, and the Open plan link as its only control, with no authoring verb (AC-52). Target."
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-08",
+        "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1"
+      },
+      "note": "re-cut 2026-12-08 in round event-detail-offerings-attach: the exception row now carries its reason - `Venue flooded` in place of `this date is skipped` - the grid's `From` header now reads `Date`, and the exception row gains a trailing `Remove` in an unheaded fifth cell; Active offerings shows two attached rows (Sunday offering with Tithe, and Building fund with Building and Expired), so the identity count reads 2 (Sunday offering · Building fund) and the rail 2. The page keeps the rail and the Recurrence-beside-offerings pair, and the Notifications summary card is unchanged - Not notified yet, the draft named as the reason, one line of explanation, and the Open plan link as its only control, with no authoring verb (AC-52). Signed 2026-12-08."
+    },
+    "13b-event-detail-offerings-empty": {
+      "mock": {
+        "path": "mockups/v2-events/13b-event-detail-offerings-empty.png",
+        "sha256": "bfa119c44863d550de253d62511fd0b6199e71a1dbaff6f9a06479b944449880",
+        "source": "mockups/v2-events/13b-event-detail-offerings-empty.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-08",
+        "sha256": "bfa119c44863d550de253d62511fd0b6199e71a1dbaff6f9a06479b944449880"
+      },
+      "note": "new 2026-12-08 in round event-detail-offerings-attach: the draft detail before any offering is attached - the identity count reads None, the rail 0, and Active offerings draws its empty state with the Attach offering verb in its head. Otherwise the state is unchanged from 13. Signed 2026-12-08."
+    },
+    "13c-attach-offering-picker": {
+      "mock": {
+        "path": "mockups/v2-events/13c-attach-offering-picker.png",
+        "sha256": "2b59295078056ff96a4f08063a741d5b6c2904ff0a472695d5ae2d4ec6094eb1",
+        "source": "mockups/v2-events/13c-attach-offering-picker.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-08",
+        "sha256": "2b59295078056ff96a4f08063a741d5b6c2904ff0a472695d5ae2d4ec6094eb1"
+      },
+      "note": "new 2026-12-08 in round event-detail-offerings-attach: the Attach offering picker over the draft detail - three definitions, one greyed with `Terms ended 3 Nov 2026`, `Cancel`, and the primary verb disabled until a selection. Signed 2026-12-08."
     },
     "14-event-detail-archived": {
       "mock": {

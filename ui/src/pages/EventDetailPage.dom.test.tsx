@@ -16,6 +16,12 @@ import {
   type EventParentDetailItem,
   type EventWindowSummary,
 } from '../api/events';
+import {
+  attachOffering,
+  detachOffering,
+  listOfferings,
+  type OfferingDefinitionItem,
+} from '../api/offerings';
 import { DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
@@ -25,8 +31,9 @@ import { EventDetailPage } from './EventDetailPage';
  * Event detail on the parent read (events FR-4/FR-5/FR-6, UI FR-42). The
  * occurrence table is the discriminating surface: the transitional roster
  * figure is labelled Roster and never merged with present, the capture state is
- * the computed line, and the four window tiles come from the single `summary`
- * the endpoint returns rather than from local arithmetic.
+ * the computed line, and the rail's four window facts come from the single
+ * `summary` the endpoint returns and from the event's own attachments, never
+ * from local arithmetic.
  */
 
 const SUMMARY: EventWindowSummary = {
@@ -136,7 +143,7 @@ const PARENT: EventParentDetailItem = {
  * so the terms are deliberately uninteresting - no currency, amount or status is
  * allowed to reach the line, and this fixture would show it if one did.
  */
-function offering(name: string): EventOfferingItem {
+function offering(name: string, overrides: Partial<EventOfferingItem> = {}): EventOfferingItem {
   return {
     offeringId: `offering-${name.toLowerCase().replace(/\s+/g, '-')}`,
     name,
@@ -162,6 +169,22 @@ function offering(name: string): EventOfferingItem {
     },
     exceptions: [],
     stats: PARENT.stats,
+    ...overrides,
+  };
+}
+
+/** One catalogue definition for the picker (`GET /v1/offerings`). */
+function definition(
+  id: string,
+  name: string,
+  overrides: Partial<OfferingDefinitionItem> = {},
+): OfferingDefinitionItem {
+  return {
+    id,
+    active: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    terms: { ...offering(name).terms, name },
+    ...overrides,
   };
 }
 
@@ -183,6 +206,19 @@ vi.mock('../api/events', async (importOriginal) => {
     addEventRecurrenceException: vi.fn(),
     removeEventRecurrenceException: vi.fn(),
     listEventPeriods: vi.fn(async () => []),
+  };
+});
+
+vi.mock('../api/offerings', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/offerings')>();
+  return {
+    ...actual,
+    // The Active offerings panel's own reads and writes; the page renders the
+    // attachments from the event read, so only the picker and the two verbs call
+    // these.
+    listOfferings: vi.fn(async () => []),
+    attachOffering: vi.fn(),
+    detachOffering: vi.fn(),
   };
 });
 
@@ -245,6 +281,9 @@ const addScheduleVersionMock = vi.mocked(addEventScheduleVersion);
 const addExceptionMock = vi.mocked(addEventRecurrenceException);
 const removeExceptionMock = vi.mocked(removeEventRecurrenceException);
 const listPeriodsMock = vi.mocked(listEventPeriods);
+const listOfferingsMock = vi.mocked(listOfferings);
+const attachOfferingMock = vi.mocked(attachOffering);
+const detachOfferingMock = vi.mocked(detachOffering);
 
 beforeEach(() => {
   getEventParentMock.mockReset();
@@ -267,6 +306,17 @@ beforeEach(() => {
   removeExceptionMock.mockResolvedValue({ schedules: [], exceptions: [] });
   listPeriodsMock.mockReset();
   listPeriodsMock.mockResolvedValue([]);
+  listOfferingsMock.mockReset();
+  listOfferingsMock.mockResolvedValue([]);
+  attachOfferingMock.mockReset();
+  attachOfferingMock.mockResolvedValue({
+    attachmentId: 'att-1',
+    offeringId: 'offering-attached',
+    availableUntil: null,
+    terms: offering('Attached offering').terms,
+  });
+  detachOfferingMock.mockReset();
+  detachOfferingMock.mockResolvedValue(undefined);
 });
 
 function renderDetail(importDate?: string): void {
@@ -296,26 +346,73 @@ describe('EventDetailPage parent read', () => {
     expect(within(table).getAllByText('Import').length).toBeGreaterThan(0);
   });
 
-  it('feeds the four window tiles from the parent summary', async () => {
+  it('feeds the rail’s four window facts, the offerings count from the event', async () => {
     renderDetail();
 
-    const tiles = await screen.findByRole('region', { name: 'Event summary' });
-    expect(within(tiles).getByText('Next occurrence')).toBeVisible();
-    expect(within(tiles).getByText('Occurrences')).toBeVisible();
-    expect(within(tiles).getByText('in this window')).toBeVisible();
-    expect(within(tiles).getByText('75%')).toBeVisible();
-    expect(within(tiles).getByText('86 present · Roster 120 on Oct 13, 2026')).toBeVisible();
-    // The offerings tile is a count with a caption that implies no money; empty reads None.
-    expect(within(tiles).getByText('None attached')).toBeVisible();
+    const facts = await screen.findByRole('region', { name: 'Event summary' });
+    expect(within(facts).getByText('Next occurrence')).toBeVisible();
+    expect(within(facts).getByText('Occurrences')).toBeVisible();
+    expect(within(facts).getByText('in this window')).toBeVisible();
+    expect(within(facts).getByText('75%')).toBeVisible();
+    expect(within(facts).getByText('86 present · Roster 120 on Oct 13, 2026')).toBeVisible();
+    // The offerings fact is a count with a caption that implies no money; empty reads None.
+    expect(within(facts).getByText('None attached')).toBeVisible();
   });
 
-  it('summarises no offerings as None and draws no offerings grid', async () => {
+  /**
+   * The body adopts the drawing's two columns (mock v8, owner 2026-12-08): the
+   * occurrences table leads the main column, the recurrence and offerings panels
+   * follow it as one pair of equal columns, and the summary is the 320 px rail's
+   * child rather than a row of tiles above the panels. The drawing's Notifications
+   * card is AC-52 and is not part of this build, so it is asserted absent.
+   */
+  it('draws the occurrences first, the pair after them and the summary in the rail', async () => {
+    renderDetail();
+
+    const occurrences = await screen.findByRole('region', { name: 'Event occurrences' });
+    const recurrence = screen.getByRole('region', { name: 'Recurrence' });
+    const offerings = screen.getByRole('region', { name: 'Active offerings' });
+    const summary = screen.getByRole('region', { name: 'Event summary' });
+
+    // The table leads the column: the pair follows the occurrences in document order.
+    expect(
+      occurrences.compareDocumentPosition(recurrence) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+
+    // Recurrence and Active offerings are the pair's two children, and the pair is
+    // the main column's second child, beside the rail.
+    const pair = recurrence.parentElement;
+    expect(pair).not.toBeNull();
+    expect(offerings.parentElement).toBe(pair);
+    expect(pair?.parentElement).toBe(occurrences.parentElement);
+
+    // The summary is the rail's child; the rail is the column's sibling in the body.
+    const rail = summary.parentElement;
+    expect(rail?.tagName).toBe('ASIDE');
+    expect(rail?.getAttribute('aria-label')).toBe('Event facts');
+    expect(rail?.parentElement).toBe(occurrences.parentElement?.parentElement);
+    // The body is the two-column container, and it holds the column and the rail only.
+    expect(rail?.parentElement?.children.length).toBe(2);
+    // The rail card keeps the drawing's own head over the fact list.
+    expect(within(summary).getByRole('heading', { name: 'Summary' })).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();
+  });
+
+  it('summarises no offerings as None, shows the list’s empty state and draws no table', async () => {
     renderDetail();
 
     const identity = await screen.findByTestId('event-identity');
     expect(within(identity).getByText('Offerings')).toBeVisible();
     expect(within(identity).getByTestId('event-offerings')).toHaveTextContent(/^None$/);
-    // The grid retired: its table and its View terms control are gone.
+    // FR-39: the list is a semantic list, never the retired table, and its empty
+    // state is the panel's own copy.
+    const panel = screen.getByRole('region', { name: 'Active offerings' });
+    expect(within(panel).getByText('No offerings attached')).toBeVisible();
+    expect(
+      within(panel).getByText('Attach an offering to this event before recording giving.'),
+    ).toBeVisible();
+    expect(within(panel).getByRole('button', { name: 'Attach offering' })).toBeVisible();
+    expect(within(panel).queryByRole('table')).toBeNull();
     expect(screen.queryByRole('table', { name: 'Active offerings' })).toBeNull();
     expect(screen.queryByText('View terms')).toBeNull();
   });
@@ -352,6 +449,19 @@ describe('EventDetailPage parent read', () => {
     expect(within(identity).getByText('Building fund').closest('a')).not.toBeNull();
     // Names only: no currency, no money, no terms in the summary line.
     expect(within(identity).queryByText(/GHS|paid|terms/)).toBeNull();
+
+    // The rail's Offerings fact repeats the identity count from the same
+    // attachments. This fixture's window summary still says 0 attached (it is a
+    // window metric), so the fact reading 2 is what keeps `2` from sitting beside
+    // `0` on the page.
+    const rail = screen.getByRole('region', { name: 'Event summary' });
+    const offeringTerm = within(rail).getByText('Offerings', { exact: true });
+    const railCount = offeringTerm.parentElement?.querySelector('dd > span')?.textContent;
+    const identityCount = within(identity)
+      .getByTestId('event-offerings')
+      .textContent?.match(/^\d+/)?.[0];
+    expect(identityCount).toBe('2');
+    expect(railCount).toBe(identityCount);
   });
 
   it('shows the server-rendered audience summary and the Draft badge on a draft parent', async () => {
@@ -644,7 +754,7 @@ describe('EventDetailPage write verbs', () => {
     });
     renderDetail();
 
-    const versions = await screen.findByRole('table', { name: 'Schedule versions' });
+    const versions = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(versions).getByText('Fortnightly', { exact: true })).toBeVisible();
   });
 
@@ -658,7 +768,7 @@ describe('EventDetailPage write verbs', () => {
     });
     renderDetail();
 
-    const versions = await screen.findByRole('table', { name: 'Schedule versions' });
+    const versions = await screen.findByRole('table', { name: 'Recurrence' });
     expect(within(versions).getByText('FREQ=YEARLY')).toBeVisible();
     expect(within(versions).getByText(/cannot be edited here/)).toBeVisible();
   });
@@ -678,6 +788,337 @@ describe('EventDetailPage write verbs', () => {
     expect(token).toBe('dom-lane-session');
     expect(eventId).toBe('evt-1');
     expect(date).toBe('2026-10-14');
+  });
+
+  it('orders one grid by date, resolves the exception’s rule version and pills its kind', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      recurrence: {
+        schedules: [
+          { effectiveFrom: '2025-01-05', rrule: 'FREQ=WEEKLY;BYDAY=SU', endsOn: null },
+          { effectiveFrom: '2026-12-06', rrule: 'FREQ=MONTHLY;BYMONTHDAY=6', endsOn: null },
+        ],
+        exceptions: [{ date: '2026-12-27', kind: 'cancelled', note: 'Christmas break' }],
+      },
+    });
+    renderDetail();
+
+    const grid = await screen.findByRole('table', { name: 'Recurrence' });
+    expect(within(grid).getByRole('columnheader', { name: 'Date' })).toBeVisible();
+    expect(within(grid).getByRole('columnheader', { name: 'Rule' })).toBeVisible();
+    expect(within(grid).getByRole('columnheader', { name: 'Ends on' })).toBeVisible();
+    expect(within(grid).getByRole('columnheader', { name: 'Kind' })).toBeVisible();
+
+    const body = within(grid).getAllByRole('row').slice(1);
+    expect(body).toHaveLength(3);
+    // The one grid can assert the order the split tables could not: the 6 Dec
+    // schedule row precedes the 27 Dec exception row.
+    expect(within(body[1]!).getByText('Dec 6, 2026')).toBeVisible();
+    const exceptionRow = body[2]!;
+    expect(within(exceptionRow).getByText('Dec 27, 2026')).toBeVisible();
+
+    // The rule in force on 27 Dec is the newest version on or before it.
+    expect(within(exceptionRow).getByText('Monthly on the day')).toBeVisible();
+    expect(within(exceptionRow).queryByText('Weekly on Sunday')).toBeNull();
+    expect(within(exceptionRow).getByText('Cancelled')).toBeVisible();
+    expect(within(exceptionRow).getByText('—')).toBeVisible();
+    expect(within(exceptionRow).getByText('Christmas break')).toBeVisible();
+  });
+
+  it('says No reason recorded for a cancelled exception with no note, and a dash for an extra', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      recurrence: {
+        schedules: [{ effectiveFrom: '2026-10-13', rrule: 'FREQ=DAILY', endsOn: '2026-10-15' }],
+        exceptions: [
+          { date: '2026-10-14', kind: 'cancelled', note: null },
+          { date: '2026-10-20', kind: 'extra', note: null },
+        ],
+      },
+    });
+    renderDetail();
+
+    const grid = await screen.findByRole('table', { name: 'Recurrence' });
+    expect(within(grid).getByText('No reason recorded')).toBeVisible();
+    // FR-4a requires a reason only for `cancelled`; an extra with no note prints a dash.
+    const extraRow = within(grid)
+      .getAllByRole('row')
+      .find((row) => within(row).queryByText('Oct 20, 2026') !== null)!;
+    expect(within(extraRow).queryByText('No reason recorded')).toBeNull();
+    expect(within(extraRow).getAllByText('—')).toHaveLength(2);
+  });
+
+  it('keeps Remove in the exception row', async () => {
+    renderDetail();
+
+    const grid = await screen.findByRole('table', { name: 'Recurrence' });
+    expect(
+      within(grid).getByRole('button', { name: 'Remove exception on Oct 14, 2026' }),
+    ).toBeVisible();
+  });
+
+  it('drops Remove from the exception row on an archived event', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'archived' });
+    renderDetail();
+
+    const grid = await screen.findByRole('table', { name: 'Recurrence' });
+    expect(within(grid).queryByRole('button', { name: /Remove exception/ })).toBeNull();
+    expect(within(grid).getByText('Cancelled')).toBeVisible();
+  });
+
+  it('renders the attachments as a semantic list with no money, terms dialog or table', async () => {
+    const sunday: EventOfferingItem = {
+      ...offering('Sunday offering'),
+      terms: { ...offering('Sunday offering').terms, kind: 'tithe', version: 2 },
+    };
+    const building: EventOfferingItem = {
+      ...offering('Building fund'),
+      terms: { ...offering('Building fund').terms, kind: 'building' },
+    };
+    getEventParentMock.mockResolvedValue({ ...PARENT, offerings: [sunday, building] });
+    renderDetail();
+
+    const panel = await screen.findByRole('region', { name: 'Active offerings' });
+    const list = within(panel).getByRole('list', { name: 'Attached offerings' });
+    const rows = within(list).getAllByRole('listitem');
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByText('Sunday offering')).toBeVisible();
+    expect(within(rows[0]!).getByText('Tithe')).toBeVisible();
+    expect(within(rows[0]!).getByText('GHS')).toBeVisible();
+    expect(within(rows[0]!).getByText('2')).toBeVisible();
+    // The Kind cell is the vocabulary's label, never the terms' own name.
+    expect(within(rows[1]!).getByText('Building')).toBeVisible();
+    expect(within(rows[1]!).getByText('Building fund')).toBeVisible();
+    expect(within(panel).queryByRole('table')).toBeNull();
+    expect(within(panel).queryByText(/GHS\s*\d/)).toBeNull();
+    expect(within(panel).queryByText(/View terms/i)).toBeNull();
+  });
+
+  it('lists an expired attachment and badges it', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Building fund', { expired: true })],
+    });
+    renderDetail();
+
+    const panel = await screen.findByRole('region', { name: 'Active offerings' });
+    const row = within(panel).getByRole('listitem');
+    expect(within(row).getByText('Building fund')).toBeVisible();
+    expect(within(row).getByText('Expired')).toBeVisible();
+  });
+
+  it('excludes attached definitions and disables a definition whose terms ended', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([
+      definition('offering-sunday-offering', 'Sunday offering'),
+      definition('offering-tithe', 'Tithe', {
+        terms: { ...offering('Tithe').terms, availableUntil: '2000-01-01' },
+      }),
+    ]);
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering')],
+    });
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Offering' }));
+
+    const options = await screen.findAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent(/^Tithe · Other · GHS · v1 · Terms ended Jan 1, 2000$/);
+    expect(options[0]).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('writes the picker’s no-definitions empty state', async () => {
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    expect(await screen.findByText('No offering definitions exist yet.')).toBeVisible();
+  });
+
+  it('writes the picker’s every-offering-attached empty state', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([
+      definition('offering-sunday-offering', 'Sunday offering'),
+    ]);
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering')],
+    });
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    expect(
+      await screen.findByText('Every active offering is already attached to this event.'),
+    ).toBeVisible();
+  });
+
+  it('closes the picker and messages the panel when the server says already attached', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([definition('offering-attached', 'Missions')]);
+    attachOfferingMock.mockRejectedValueOnce(
+      new ApiError(409, 'The offering is already attached', {
+        code: 'offering_already_attached',
+      }),
+    );
+    renderDetail();
+    const before = getEventParentMock.mock.calls.length;
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Offering' }));
+    await user.click(await screen.findByRole('option', { name: /Missions/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Attach offering' }));
+
+    expect(await screen.findByText('This offering is already attached')).toBeVisible();
+    expect(await screen.findByText('The offering is already attached')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(getEventParentMock.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('keeps the picker open and refetches the catalogue on a stale definition', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([definition('offering-stale', 'Missions')]);
+    attachOfferingMock.mockRejectedValueOnce(new ApiError(422, 'The offering has ended'));
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Offering' }));
+    await user.click(await screen.findByRole('option', { name: /Missions/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Attach offering' }));
+
+    expect(await within(dialog).findByText('The offering has ended')).toBeVisible();
+    await waitFor(() => expect(listOfferingsMock).toHaveBeenCalledTimes(2));
+  });
+
+  it('confirms a detach and refreshes the event read on 204', async () => {
+    const user = userEvent.setup();
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering')],
+    });
+    renderDetail();
+    const before = getEventParentMock.mock.calls.length;
+
+    await user.click(await screen.findByRole('button', { name: 'Detach Sunday offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Detach Sunday offering?' });
+    expect(
+      within(dialog).getByText(/Gifts and counts already recorded stay in the register/),
+    ).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Detach' }));
+
+    await waitFor(() => expect(detachOfferingMock).toHaveBeenCalledTimes(1));
+    const [, token, eventId, offeringId] = detachOfferingMock.mock.calls[0] ?? [];
+    expect(token).toBe('dom-lane-session');
+    expect(eventId).toBe('evt-1');
+    expect(offeringId).toBe('offering-sunday-offering');
+    await waitFor(() => expect(getEventParentMock.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('closes the picker and messages the panel with the server reason on 409 event_not_active', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([definition('offering-attached', 'Missions')]);
+    attachOfferingMock.mockRejectedValueOnce(
+      new ApiError(409, 'The event has ended', { code: 'event_not_active' }),
+    );
+    renderDetail();
+    const before = getEventParentMock.mock.calls.length;
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Offering' }));
+    await user.click(await screen.findByRole('option', { name: /Missions/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Attach offering' }));
+
+    const panel = await screen.findByRole('region', { name: 'Active offerings' });
+    expect(await within(panel).findByText('The event does not accept offerings')).toBeVisible();
+    expect(within(panel).getByText('The event has ended')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(getEventParentMock.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('attaches on 201: the picker closes and the event read refreshes', async () => {
+    const user = userEvent.setup();
+    listOfferingsMock.mockResolvedValue([definition('offering-attached', 'Missions')]);
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering')],
+    });
+    renderDetail();
+    const before = getEventParentMock.mock.calls.length;
+
+    await user.click(await screen.findByRole('button', { name: 'Attach offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Attach offering' });
+    await user.click(within(dialog).getByRole('combobox', { name: 'Offering' }));
+    await user.click(await screen.findByRole('option', { name: /Missions/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Attach offering' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    const [, token, eventId, offeringId] = attachOfferingMock.mock.calls[0] ?? [];
+    expect(token).toBe('dom-lane-session');
+    expect(eventId).toBe('evt-1');
+    expect(offeringId).toBe('offering-attached');
+    await waitFor(() => expect(getEventParentMock.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('closes a stale detach on 404, refreshes the event read and messages the panel', async () => {
+    const user = userEvent.setup();
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering')],
+    });
+    detachOfferingMock.mockRejectedValueOnce(new ApiError(404, 'No active attachment'));
+    renderDetail();
+    const before = getEventParentMock.mock.calls.length;
+
+    await user.click(await screen.findByRole('button', { name: 'Detach Sunday offering' }));
+    const dialog = screen.getByRole('dialog', { name: 'Detach Sunday offering?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Detach' }));
+
+    const panel = await screen.findByRole('region', { name: 'Active offerings' });
+    expect(await within(panel).findByText('The offering was not detached')).toBeVisible();
+    expect(within(panel).getByText('No active attachment')).toBeVisible();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(getEventParentMock.mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('shows no list and no attach verb on an archived event, and still counts the names', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      status: 'archived',
+      offerings: [offering('Sunday offering'), offering('Building fund')],
+    });
+    renderDetail();
+
+    expect(await screen.findByTestId('event-offerings')).toHaveTextContent(
+      '2 (Sunday offering · Building fund)',
+    );
+    expect(screen.queryByRole('region', { name: 'Active offerings' })).toBeNull();
+    expect(screen.queryByRole('list', { name: 'Attached offerings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Attach offering' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Detach / })).toBeNull();
+  });
+
+  it('labels each list value for a screen reader while the column head stays visual', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      offerings: [offering('Sunday offering', { availableUntil: '2026-12-31' })],
+    });
+    renderDetail();
+
+    const panel = await screen.findByRole('region', { name: 'Active offerings' });
+    const row = within(panel).getByRole('listitem');
+    expect(within(row).getByText('Offering:')).toBeInTheDocument();
+    expect(within(row).getByText('Kind:')).toBeInTheDocument();
+    expect(within(row).getByText('Currency:')).toBeInTheDocument();
+    expect(within(row).getByText('Available until:')).toBeInTheDocument();
+    expect(within(row).getByText('Terms:')).toBeInTheDocument();
+    // The head stays decorative: the values carry their own labels.
+    expect(within(panel).queryByRole('columnheader')).toBeNull();
   });
 });
 
@@ -881,7 +1322,7 @@ describe('EventDetailPage period block', () => {
 
   it('names the first date when the registers differ', async () => {
     // A member who joins mid-period is in the later dates' register and not the earlier ones,
-    // so the tile states which date its figure belongs to (A-3).
+    // so the fact states which date its figure belongs to (A-3).
     getEventParentMock.mockResolvedValue({
       ...PERIOD_TILES,
       occurrences: PERIOD_TILES.occurrences.map((row, index) => ({
@@ -891,30 +1332,30 @@ describe('EventDetailPage period block', () => {
     });
     renderDetail();
 
-    const tiles = await screen.findByRole('region', { name: 'Event summary' });
-    expect(within(tiles).getByText('Choir, on Dec 6, 2026')).toBeVisible();
-    expect(within(tiles).queryByText('Choir, at every date')).toBeNull();
+    const facts = await screen.findByRole('region', { name: 'Event summary' });
+    expect(within(facts).getByText('Choir, on Dec 6, 2026')).toBeVisible();
+    expect(within(facts).queryByText('Choir, at every date')).toBeNull();
   });
-  it('gives a period event the Dates and Roster tiles, not Next occurrence and Occurrences', async () => {
+  it('gives a period event the Dates and Roster facts, not Next occurrence and Occurrences', async () => {
     getEventParentMock.mockResolvedValue(PERIOD_TILES);
     renderDetail();
 
-    const tiles = await screen.findByRole('region', { name: 'Event summary' });
-    // FR-6e (owner 2026-12-01): the period's first two tiles are Dates and Roster.
-    expect(within(tiles).getByText('Dates', { exact: true })).toBeVisible();
-    expect(within(tiles).getByText('Roster', { exact: true })).toBeVisible();
-    expect(within(tiles).queryByText('Next occurrence')).toBeNull();
-    expect(within(tiles).queryByText('Occurrences', { exact: true })).toBeNull();
+    const facts = await screen.findByRole('region', { name: 'Event summary' });
+    // FR-6e (owner 2026-12-01): the period's first two facts are Dates and Roster.
+    expect(within(facts).getByText('Dates', { exact: true })).toBeVisible();
+    expect(within(facts).getByText('Roster', { exact: true })).toBeVisible();
+    expect(within(facts).queryByText('Next occurrence')).toBeNull();
+    expect(within(facts).queryByText('Occurrences', { exact: true })).toBeNull();
 
     // Dates counts the list the table renders; its caption is the event's stored range.
-    expect(within(tiles).getByText('3')).toBeVisible();
-    expect(within(tiles).getByText('Dec 6, 2026 – Feb 7, 2027')).toBeVisible();
+    expect(within(facts).getByText('3')).toBeVisible();
+    expect(within(facts).getByText('Dec 6, 2026 – Feb 7, 2027')).toBeVisible();
     // The roster is the list's own figure for its first date, stated once with the audience.
-    expect(within(tiles).getByText('12')).toBeVisible();
-    expect(within(tiles).getByText('Choir, at every date')).toBeVisible();
+    expect(within(facts).getByText('12')).toBeVisible();
+    expect(within(facts).getByText('Choir, at every date')).toBeVisible();
     // Nothing has been held, so the period says so in its own words.
-    expect(within(tiles).getByText('No date has started')).toBeVisible();
-    expect(within(tiles).getByText('None attached')).toBeVisible();
+    expect(within(facts).getByText('No date has started')).toBeVisible();
+    expect(within(facts).getByText('None attached')).toBeVisible();
   });
 
   it('says whole week in the tooltip when a monthly period names no day', async () => {
