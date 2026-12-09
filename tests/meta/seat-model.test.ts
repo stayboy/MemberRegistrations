@@ -99,8 +99,12 @@ describe('seat models', () => {
     expect(isUnlisted('no-such-class', 'opencode/beam-free')).toBe(true);
   });
 
-  it('ranks a free candidate first for the git executor', () => {
-    expect(seats.classes['git-executor'].anyWindow?.[0]).toBe('opencode/deepseek-v4.1-flash-free');
+  it('ranks the probed working candidate first for the git executor, and the free rung last', () => {
+    // Owner 2026-12-09: the free rung failed twice on two rounds, so the probed mimo rung leads and the
+    // free rung stays last rather than being dropped (an exhausted monthly pass is not a dead model).
+    const anyWindow = seats.classes['git-executor'].anyWindow ?? [];
+    expect(anyWindow[0]).toBe('ollama-cloud/mimo-v2.6-flash');
+    expect(anyWindow.at(-1)).toBe('opencode/deepseek-v4.1-flash-free');
   });
 
   it('no longer accepts the retired beam-free model for any class', () => {

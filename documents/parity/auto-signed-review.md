@@ -19,9 +19,11 @@ What moved each set, in one line:
 | `v2-imports`  | the four attendance-capture states were adopted as records and remain the design for the capture states                        | `mock-catalogues-v2`                                  |
 | `v2-settings` | the settings screen was rebuilt on the shell, then re-cut to the radios and inline preview the build has                       | `activity-dialogs-and-settings`, `mock-recuts-parity` |
 
-**`v2-events` closed on 2026-12-01.** It held no auto-signed state after the events sitting: the
-owner signed the fourteen the refresh and the two copy rounds left open, so the set is 31 of 31 and
-nothing on this sheet belongs to it. The rows below are the other three sets.
+**`v2-events`, corrected 2026-12-09.** It held no auto-signed state after the events sitting on 2026-12-01, when the
+set was 31 states, all signed, and nothing on this sheet belonged to it. The catalogue now holds **56** states there -
+**53 signed, 3 `target`** - so the set is not closed: `27-cancel-occurrence`, `44-plan-not-revised` and
+`49-suppression-dialog` are the three targets. None is auto-signed, so the 25 states here (17 `v2-shell`, 5
+`v2-imports`, 3 `v2-settings`) are unchanged. The rows below are the other three sets.
 
 ### v2-shell (17)
 
