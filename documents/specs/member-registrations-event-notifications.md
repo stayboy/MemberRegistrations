@@ -633,10 +633,13 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
   set is `firstName`, `fullName`, `eventName`, `eventDate`,
   `startTime`, `endTime`, `venue`, `periodName`, `memberNo`, `churchName`, `daysToGo`, `reminderNumber`,
   `reminderCount`, `weekday`, `occurrenceDate` and `eventEndDate`, plus `reason` on a reason template and a notice
-  (FR-83). **`image` leaves the closed node set**: the flier
-  is the image, attached to email and shown as WhatsApp's header, so a pasted image would be a second, unattributed
-  copy. `link` admits **`https:` and `mailto:` only**, and the editor's link extension is configured to that pair and
-  refuses any other scheme. `{{flierUrl}}` is available to email's plain-text alternative only.
+  (FR-83). **The editor's produce-set and the validator's accept-set are two layers, one validator, three points.** The
+  editor can only **produce** the closed node set - **no `image`**, because the flier is the image, attached to email
+  and shown as WhatsApp's header, so a pasted image would be a second, unattributed copy - and link targets beginning
+  `https://` or `mailto:`; its link extension is configured to that pair and refuses any other scheme. The shared
+  validator's accept-set is wider for **stored** content: it keeps accepting `http://`, same-origin `/` and `image`
+  nodes until a census of stored revisions shows none, and narrowing it is backlogged (`documents/backlog.md`).
+  `{{flierUrl}}` is available to email's plain-text alternative only.
   A null field renders empty; `{{firstName}}` falls back to `{{fullName}}`, then "friend"; each channel escapes for its
   own syntax.
 - **The positional and date names.** `daysToGo` renders the whole calendar days to the instance's occurrence date,
@@ -679,8 +682,11 @@ body_text?}`, WhatsApp `{name, parameters[]}` with an optional flier header, SMS
   signature, because every character is billed and the sender ID names the church; WhatsApp's church name is an
   ordered parameter and is therefore counted.
 - **Budgets.** Making a revision in force refuses a WhatsApp ordered parameter that resolves empty, and a USSD body
-  above **four screens**. SMS segments are shown live and refuse only above `sms_max_segments` (default **3**, a new
-  default); `sms_confirm_threshold` stays the spend guard, not a length guard.
+  above **four screens**. Template save does **not** enforce an SMS segment cap today - no `sms_max_segments` exists; the
+  only cap is a hardcoded **3** in the change-notice path, which refuses above three segments. `sms_max_segments`
+  (default **3**) remains the intended rule and is backlogged (`documents/backlog.md`); until it lands the U1b-1
+  editor's segment and screen counters are **limit-free**, showing the measured count with no cap.
+  `sms_confirm_threshold` stays the spend guard, not a length guard.
 - **Zero recipients still needs a matching, ready template** (R3): the revision succeeds with zero counts only when a
   template matches the event; no match is `422 no_matching_template` whatever the recipient count, and a match with no
   ready revision is `422 template_not_ready` (FR-80, FR-87). An empty or whitespace-only body the officer touched is
@@ -1371,7 +1377,10 @@ re-opened.
     document holds no node for it. The
     set MUST be closed and server-substituted; an unknown name MUST be `422 unknown_variable`, an unknown node, mark
     or attribute MUST be `422 body_not_allowed` naming it; a null value MUST render empty; each channel MUST escape for
-    its own syntax. The set is `firstName`, `fullName`, `eventName`, `eventDate`, `startTime`, `endTime`, `venue`,
+    its own syntax. The editor's **produce-set** is narrower than this validator's **accept-set**: the editor produces
+    the closed node set (no `image`) and link targets beginning `https://` or `mailto:`, while the validator keeps
+    accepting `http://`, same-origin `/` and `image` nodes in **stored** content until a census of stored revisions
+    shows none - the produce-set and the accept-set are two layers over one validator at save, preview and render. The set is `firstName`, `fullName`, `eventName`, `eventDate`, `startTime`, `endTime`, `venue`,
     `periodName`, `memberNo`, `churchName`, `daysToGo`, `reminderNumber`, `reminderCount`, `weekday`,
     `occurrenceDate` and `eventEndDate`, plus `reason`, which is scoped to a reason template and a notice and MUST be
     refused on slot content, where a schedule has no change to explain (FR-83). Resolution MUST be one `resolveVariable(name, context)` behind a registry
@@ -1598,7 +1607,10 @@ true` (N-3).
   write**: when the officer omits it the server MUST generate the plain-text alternative from the body and MUST record
   `body_text_generated: true`; an edited alternative MUST be stored with `false`, and the explicit **Regenerate** MUST
   replace it and set `true` again. The **read** MUST carry `body_text_generated` (a required field), and a stored row
-  without it MUST normalise to `false` - a legacy row reads as edited, so no client infers the flag. A save that writes
+  without it MUST normalise to `false` - a legacy row reads as edited, so no client infers the flag. The write schema
+  MUST **accept and ignore** a `bodyTextGenerated` a client echoes, because the server derives it; generation MUST run
+  **before** the non-empty-body check, so a generated body is not seen as missing; and the shared payload's non-empty
+  rule MUST apply on the **read**, not on the write. A save that writes
   a **new revision** MUST carry the head revision's flier forward as a **new token with a copied object**, so the old
   `/fliers/{token}` keeps resolving and the new draft displays the same poster (N-9); a delete on the new draft MUST
   remove only the new row. The signature, reply-to and manage-alerts footer MUST be injected on **email only**; SMS,
@@ -1673,13 +1685,15 @@ true` (N-3).
   slot of that kind **inherits** it unless the officer gives that slot its **own** body, keyed on its `slotId`, which
   MUST copy the inherited text and then stand alone - a kind's slots are no longer forced to share one message (owner,
   2026-12-02). An override **replaces the whole kind payload**, never one channel: choosing **Own message** copies every
-  channel payload the kind carries and the slot then stands alone on each of them. Removing the **first** slot of a kind
-  MUST **promote** the surviving first slot's override into the kind's content (`content.kinds[kind]` takes the
-  survivor's payloads and its override row is dropped), so a kind never loses the body its remaining slots send. Slots
-  MUST NOT be reordered, and a slot's **kind MUST be fixed once it is added** - a correction is remove and add, so a
-  positional id is never stranded. The editor's presets MUST be the five standard instants - **at the event's start**,
-  and **1 hour, 1 day and 1 week before each occurrence**, plus **30 minutes after each occurrence** - which are the
-  wizard's own suggestions and are **distinct from FR-31's standard schedule preset**. An override whose `slotId` names the first slot of its kind, or one the schedule does not carry, MUST
+  channel payload the kind carries and the slot then stands alone on each of them. A slot is removable **only when it is
+  the last slot of its kind**, so no positional `slotId` ever shifts; the server never re-keys an override, and a save
+  that renumbers a kind's slots while an override still names a later one MUST be refused `422 slot_override_invalid`.
+  Slots MUST NOT be reordered, and a slot's **kind MUST be fixed once it is added** - a correction is remove and add, so
+  a positional id is never stranded. The editor's presets MUST be the five standard instants - **at the event's start**
+  (`event_start` +0), **1 hour before each occurrence** (`occurrence_start` -60), **1 day before each occurrence**
+  (`occurrence_start` -1440), **1 week before each occurrence** (`occurrence_start` -10080) and **30 minutes after each
+  occurrence** (`occurrence_end` +30) - which are the wizard's own suggestions and are **distinct from FR-31's standard
+  schedule preset**. An override whose `slotId` names the first slot of its kind, or one the schedule does not carry, MUST
   be refused `422 slot_override_invalid` naming the slot. `change` has **no row in the schedule and no kind in it**
   (FR-95): the notice is authored per date (FR-19, FR-83), so the
   editor neither draws it beside the schedule nor offers it as a slot kind. The editor MUST express the
@@ -1735,10 +1749,14 @@ true` (N-3).
   `slots: [{ slotId, resolvedAt, occurrenceCount }]`, one entry per schedule slot in schedule order: `resolvedAt` is
   that slot's **first** instant against the sample event as UTC ISO-8601 (a past instant included; **null** for the
   `revision` anchor and for an anchor that has no live occurrence) and `occurrenceCount` is the number of its live
-  instants. A slot whose **effective** payload carries SMS and no stored `ussd` MUST render the **derived inbox block**
-  from that SMS body, so a block exists per slot per content channel and never per kind alone (AC-85). A template with
-  no matching event MUST still answer `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts:
-  the **no-sample branch** validates rather than erroring.
+  instants; for the `revision` anchor **both are null together**, because the slot resolves at the act of revising and
+  has no instant to count. A slot whose **effective** payload carries SMS and no stored `ussd` MUST render the **derived
+  inbox block** from that SMS body, so a block exists per slot per content channel and never per kind alone (AC-85). The
+  preview has **three branches, keyed on the request**: (i) the request omits `sampleEventId` and no event selected by
+  the scope exists MUST answer `200` with `sampleEventTimezone: null`, `slots: []`, empty blocks and zero counts (the
+  **no-sample branch** validates rather than erroring); (ii) a request naming a `sampleEventId` the scope does not select
+  MUST answer `422 validation_error` naming the id; (iii) a named, selected event whose anchored slots have no live
+  occurrence MUST answer `200` with every `resolvedAt` null and every `occurrenceCount` 0.
 - **FR-79 (a revision names its template).** Making a revision in force MUST accept an optional `templateId`,
   omittable only when exactly one template selects the event and has a **ready** revision; several without it MUST
   answer `422 template_ambiguous`, a name that does not select the event MUST answer `422 no_matching_template`, and one
@@ -2112,7 +2130,7 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a `{{name}}` whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
 
-### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body above `sms_max_segments` (default 3), **Then** save is refused and the response names the segment count it measured, so the editor's live counter and the server agree. (FR-57)
+### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body, **Then** template save enforces **no** segment cap today - the only cap is the hardcoded `3` in the change-notice path, which refuses above three segments - so the U1b-1 editor's segment and screen counters are **limit-free** and show the measured count with no limit, while `sms_max_segments` (default 3) remains the intended rule and is backlogged. (FR-57)
 
 ### AC-65 (**amended** - zero recipients no longer excuses a missing template, R3): **Given** a plan whose audience has zero recipients and a matching template, **When** a revision is made in force, **Then** it succeeds with zero counts and no inbox row is written; **Given** no matching template, **Then** it answers `422 no_matching_template` (FR-80); **Given** an empty or whitespace-only body on any channel the officer touches, **Then** save answers `422 template_empty`. (FR-57, FR-58, FR-80, EC-3)
 
@@ -2133,12 +2151,14 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 ### AC-72: The body-text flag and the chrome (FR-61, FR-62)
 
 **Given** an email revision saved with the alternative omitted, **When** it is saved, **Then** the server
-generates the plain-text alternative and stores `body_text_generated: true`, and the read carries that flag; **When**
+generates the plain-text alternative and stores `body_text_generated: true`, and the read carries that flag, **And**
+generation runs before the non-empty-body check so the generated body is not seen as missing; **Given** a write that
+echoes `bodyTextGenerated`, **Then** it is accepted and ignored because the server derives it; **When**
 the officer edits the alternative and saves, **Then** it is `false` and **Regenerate** replaces it and sets `true`
 again; **Given** a stored row with no such flag, **Then** the read normalises it to `false` (legacy reads as edited);
 **Given** an SMS or USSD body, **Then** no signature or footer is injected; **Given** a WhatsApp revision, **Then** its
 name and ordered parameters come from the `whatsapp` payload of the kind the instance's slot carries and no signature
-is injected.
+is injected. The shared payload's non-empty rule applies on the **read**, not on the write.
 
 ### AC-73 (**superseded** - superseded by FR-31 and Q8 - the standard is a preset, not a pointer): **Given** the standard slot pattern is renamed, **When** an officer creates a new plan, **Then** its slots are still pre-selected from that pattern, because the standard is held by `standardSlotPatternId` and not by the name; **When** an attempt is made to archive the standard, **Then** the API answers `422 standard_pattern_in_use`, and it succeeds only after another pattern is chosen as the standard. (FR-31)
 
@@ -2201,10 +2221,13 @@ instances stop, **And** archiving stops new materialisations while the three kee
 slot per channel, with the event's real values and a fixed placeholder name, **And** omitting `sampleEventId` renders
 the first matching event, **And** it carries the recipient count and the SMS segment range, **And** it carries
 `sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt` the slot's first instant
-against the sample event as UTC ISO-8601 with a past instant included, null for a `revision` anchor or an anchor with no
-live occurrence, and `occurrenceCount` the count of its live instants - **And** a slot carrying SMS with no stored
-`ussd` renders the derived inbox block from that SMS body, **And** a template with no matching event answers `200` with
-`sampleEventTimezone: null`, `slots: []`, no blocks and zero counts, and writes nothing.
+against the sample event as UTC ISO-8601 with a past instant included, and `occurrenceCount` the count of its live
+instants, where the `revision` anchor returns **both null together** - **And** a slot carrying SMS with no stored
+`ussd` renders the derived inbox block from that SMS body, **And** the request omits `sampleEventId` and no event
+selected by the scope exists answers `200` with `sampleEventTimezone: null`, `slots: []`, empty blocks and zero counts,
+**And** a named `sampleEventId` the scope does not select answers `422 validation_error` naming the id, **And** a named,
+selected event whose anchored slots have no live occurrence answers `200` with every `resolvedAt` null and every
+`occurrenceCount` 0, and the preview writes nothing.
 
 ### AC-86 (**superseded 2026-12-02** - by FR-86 - a template carries no member audience, so nothing narrows): **Given** a template audience of one ministry and an event whose audience includes members outside it, **When** the plan materialises, **Then** only the intersection is messaged and no member who cannot see the event is messaged. (FR-73)
 
@@ -3095,23 +3118,30 @@ migration and API rounds and are exempt, because none of them alters a screen.
 - **2026-12-09 (the slot editor's wire properties: the preview read, the body-text flag and the flier carry).** The U1b
   slot round (`documents/rounds/notifications-ui-editor-slot.md`) needed text for the wire it builds, and the owner
   answered **"all yes"** to the round's re-run grill: these edits implement that answer, and the reviewer pass follows
-  (AGENTS.md §2). **Clarifying edits** - FR-78, AC-85 and the route table gain the preview read's
-  `sampleEventTimezone`, its per-slot `slots[]` (`slotId`, `resolvedAt` as the first instant against the sample event
-  in UTC with a past instant included and null for a `revision` anchor or an anchor with no live occurrence,
-  `occurrenceCount`), the **derived inbox block** for a slot that carries SMS and stores no `ussd` (so a block exists
-  per slot per content channel, and N-7's "nine labelled blocks" is corrected to twelve), and the **no-sample branch**
-  (`sampleEventTimezone: null`, `slots: []`, empty blocks, zero counts, `200`); FR-70 gains the whole-payload override,
-  the removal promotion, the no-reorder and fixed-kind rules and the wizard's five presets (distinct from FR-31's
-  standard schedule preset); FR-61 and AC-72 make `body_text` optional on the write, generated when absent with
-  `body_text_generated: true`, `false` when edited, required on the read and normalised to `false` for a legacy row;
-  N-9 and FR-61 carry the flier across a revise as a **new token with a copied object**, so the old `/fliers/{token}`
-  keeps resolving and a delete on the new draft removes only the new row. **Two behavioural edits**: N-7's variable
-  sentence now makes the **stored form the literal `{{name}}` text** with a **presentational atom** over it (never a
-  document node), states that the Variables panel is a reference with no insert control, aligns FR-14, AC-63 and the
-  extension-seam and validator bullets with that form, and states the **`link` allowlist** (`https:` and `mailto:`
-  only, configured on TipTap's link extension) - which is what the owner's "all yes" governs; and the editor-engine
-  bullet configures StarterKit down to the closed set. The reviewer seat's pass is pending, and no approval authorises a
-  commit (AGENTS.md §9).
+  (AGENTS.md §2). The re-cut text below is approved **separately, against its hash**, beside the reviewer's verdict.
+  - **Wire (the gate).** FR-78, AC-85 and the route table gain the preview read's `sampleEventTimezone`; its per-slot
+    `slots[]` (`slotId`, `resolvedAt` as the first instant against the sample event in UTC with a past instant included,
+    `occurrenceCount`, and for the `revision` anchor **both null together**); the **derived inbox block** for a slot that
+    carries SMS and stores no `ussd`; the **no-sample branch** and its two sibling branches - `200` with
+    `sampleEventTimezone: null`, `slots: []`, empty blocks and zero counts, `422 validation_error` for a named,
+    unselected id, and `200` with all-null `resolvedAt` and zero `occurrenceCount` for a named event with no live
+    occurrence; and FR-61/AC-72 make `body_text` **optional on the write**, generated when absent with
+    `body_text_generated: true`, `false` when edited, **required on the read** and normalised to `false` for a legacy
+    row, with the write accepting and ignoring an echoed flag and generating **before** the non-empty-body check.
+  - **Behavioural.** FR-70 gains the **whole-payload override**, **withdraws the removal promotion** in favour of
+    **remove-only-last**, refuses a save that renumbers a kind while an override names a later slot with
+    `422 slot_override_invalid`, and keeps the no-reorder and fixed-kind rules; its five presets now name their anchor
+    (`event_start` +0; `occurrence_start` -60, -1440 and -10080; `occurrence_end` +30). The send path reads
+    `ussd ?? sms` through one inbox helper. N-9 and FR-61 carry the flier across a revise as a **new token with a
+    copied object**, so the old `/fliers/{token}` keeps resolving and a delete on the new draft removes only the new
+    row. N-7's variable sentence makes the **stored form the literal `{{name}}` text** with a **presentational atom**
+    over it (never a document node), and states that the Variables panel is a reference with no insert control. The
+    editor's produce-set is `https://`/`mailto:` links and the closed node set only; the validator's accept-set stays
+    wider for stored content until the census permits narrowing.
+  - **Wording/alignment.** The block count (N-7's "nine" corrected to twelve), the atom **terminology**, the StarterKit
+    detail, and the **AC-64/N-7 cap correction** (template save enforces no segment cap today; the change notice
+    enforces a hardcoded 3; `sms_max_segments` remains the intended, backlogged rule, and the U1b-1 counters are
+    limit-free). The reviewer seat's pass is pending, and no approval authorises a commit (AGENTS.md §9).
 
 - **2026-12-09 (the AC-79 correction's paragraph re-wrapped to the catalogue's quotes).** The 2026-12-09 correction
   above changed AC-79's paragraph's **line wrapping only** - no word of the clause moved. The paragraph is re-wrapped to

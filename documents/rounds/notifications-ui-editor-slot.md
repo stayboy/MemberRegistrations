@@ -131,21 +131,23 @@ Seat: consistent
 Preview with all four panes, TipTap down to the closed set, the Variables reference, the create preset, the wire the
 preview read needs, and the server fixes the panes promise - with the mocks and captures that prove the page.
 
-**Scope.** Five stages, run in order; a stage does not start until the one before it is green. Stage 1 is documents
-only; stages 2-4 are the build; stage 5 is evidence.
+**Scope.** Six stages, run in order; a stage does not start until the one before it is green. Stages 1 and 1.5 are
+documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ### Stage 1 - the spec amendment, its review, and the wire gate
 
 - **Applied by this pass** in `documents/specs/member-registrations-event-notifications.md`: FR-78, AC-85 and the
   preview route gain `sampleEventTimezone`, the per-slot `slots[]` (`slotId`, `resolvedAt` as the first instant against
   the sample event in UTC with a past instant included and null for a `revision` anchor or an anchor with no live
-  occurrence, `occurrenceCount`), the **derived inbox block** and the **no-sample branch**; FR-61 and AC-72 make
+  occurrence, `occurrenceCount`), the **derived inbox block** and the **three preview branches** (with the `revision`
+  anchor's null pair); FR-61 and AC-72 make
   `bodyText` optional on the write, generated when absent with `bodyTextGenerated: true`, `false` when edited, required
-  on the read and normalised to `false` for a legacy row; FR-70 gains the whole-payload override, the removal
-  promotion, no reorder, the fixed kind and the wizard's five presets; N-9 and FR-61 carry the flier across a revise as
+  on the read and normalised to `false` for a legacy row; FR-70 gains the whole-payload override, remove-only-last (the
+  promotion is withdrawn), no reorder, the fixed kind and the wizard's five presets with their anchors; N-9 and FR-61
+  carry the flier across a revise as
   a new token with copied bytes; N-7 stores literal `{{name}}` text with a presentational atom, makes the Variables panel
-  a reference, and fixes the `https:`/`mailto:` link set and StarterKit's closed configuration. The changelog names the
-  two behavioural edits (N-7's wording and the link set).
+  a reference, and fixes the `https:`/`mailto:` produce-set and StarterKit's closed configuration. The changelog groups
+  the edits as wire, behavioural and wording.
 - **Review first.** The behavioural amendment goes to the reviewer seat (`reviewer-pro`) before any code (AGENTS §2);
   a REWORK re-cuts the text, and nothing else starts until it returns ACCEPT.
 - **The wire gate is a stop, not a note.** Stage 2 begins only when the owner gives the sentence in full:
@@ -153,67 +155,72 @@ only; stages 2-4 are the build; stage 5 is evidence.
 derived inbox blocks, and the email payload's body-text generated flag`. Without it the contract is split into a
   contract-only PR that merges first and the UI builds against the snapshot; otherwise the round stays parked.
 
-### Stage 2 - the wire, with no client mirror
+### Stage 1.5 - the census, before the validator tightens
 
-- **Contract first**: `src/schemas/` gains the preview read's `sampleEventTimezone` and `slots[]`, and the email
-  payload's `bodyText` (optional on the write) and `bodyTextGenerated` (required on the read); `openapi.json` is
-  regenerated and the committed snapshot updated in the same PR, so the UI has a frozen seam (`parallel-ui-api`).
-- **The slot id stays the server's.** The template read returns each schedule slot's `slotId`, and the schedule panel's
-  **add and remove persist the draft through the PUT before the wizard opens**, so every row the wizard edits already
-  carries a server id and a new slot's override is authored after the write that created it. There is **no client copy
-  of `withSlotIds`**: one server function assigns and returns ids for save and read, and the UI only carries back the
-  ids it was given (the plan review's P1 3 removed the mirror).
-- **The server normalises the two content invariants on every write**: an override replaces the whole kind payload, and
-  removing a kind's first slot promotes the survivor's override into `content.kinds[kind]`.
-- **Tests**: the preview read's four properties, the derived inbox block, the no-sample `200`, and `bodyTextGenerated`
+- **A read-only query over stored `notification_template_revisions.content`** counts `http:`/`/` link targets and
+  `image` nodes, and its result is recorded in this round doc. **Zero rows** would allow narrowing the validator's
+  accept-set in this round; **non-zero** leaves the grandfather rule in force (FR-14, N-7) and the tightening stays
+  backlogged. The query runs before any server code and decides which layer the round may change.
+
+### Stage 2 - the contract only
+
+- **Contract first**: `src/schemas/` gains the preview read's `sampleEventTimezone` and `slots[]` (`{slotId,
+resolvedAt, occurrenceCount}` with the `revision` anchor's **null pair**), the **derived inbox block**, and the
+  **three preview branches**; the email payload gains `bodyText` (optional on the write) and `bodyTextGenerated`
+  (required on the read). `openapi.json` is regenerated and the committed snapshot updated in the same PR, so the UI
+  has a frozen seam (`parallel-ui-api`).
+- **No id round-trip, no remap, no promotion.** The contract carries the four properties - `sampleEventTimezone`,
+  `slots[]`, the derived inbox block and the `bodyText`/`bodyTextGenerated` flag - plus the three branches, and nothing
+  else; the slot id is already the server's, removal is remove-only-last, and no re-key or promotion exists.
+- **Tests**: the preview read's four properties, the derived inbox block, the three branches, and `bodyTextGenerated`
   with a legacy row normalised to `false`.
 
-### Stage 3 - the server fixes
+### Stage 3 - the server fixes, in three legs
 
-- **One inbox helper**, shared by the preview read and the fan-out (`ussd ?? sms`), so the derived block the officer
-  sees is the body the member receives (FR-70, AC-90). The send path's `bodyContext` calls it; the preview calls it.
-- **The flier carry**: the save that writes a new revision mints a **new token** and **copies the object** through
-  `FlierStore`, so the old `/fliers/{token}` still resolves and the new draft shows the poster; a delete on the new draft
-  removes only the new row. Tests: the old token resolves after the save, the new draft reads the flier, a delete on
-  the new draft leaves the old row intact.
-- **`bodyText` generated in `save` when absent**, with `body_text_generated` true; an edited alternative stores false;
-  Regenerate sets it back to true.
-- **`image` retired** from the validator's node set, with the **fixture sweep**: every fixture document carrying an
-  `image` node is converted or removed, so no fixture fails the new validator.
-- **The link allowlist**: `https:` and `mailto:` only, refused as `422 body_not_allowed` naming the mark.
+- **3.1 `bodyText` and the flag.** Generation in `save` when absent, with `body_text_generated` true; an edited
+  alternative stores false and Regenerate sets it back to true; the write schema **accepts and ignores** an echoed
+  `bodyTextGenerated`, generation runs **before** the non-empty-body check, and a legacy row normalises to `false`.
+- **3.2 the one inbox helper.** The preview read and the fan-out's `bodyContext` both call it (`ussd ?? sms`), so the
+  derived block the officer sees is the body the member receives (FR-70, AC-90).
+- **3.3 the flier carry.** The save that writes a new revision mints a **new token** and **copies the object** through
+  `FlierStore`, so the old `/fliers/{token}` still resolves and the new draft shows the poster; a delete on the new
+  draft removes only the new row. Tests: the old token resolves after the save, the new draft reads the flier, a delete
+  on the new draft leaves the old row intact.
 
-### Stage 4 - the UI
+### Stage 4 - the UI, in four legs
 
-- **The schedule panel** (page-local under `ui/src/pages/notifications/`): rows carrying the kind, the offset in words,
-  the resolved instant and the channel lines; add and remove (remove + add is the only way to change a kind); no drag,
-  no reorder; the five presets land their anchor and offset in one choice; controls disabled at the 20-slot cap and the
-  ±14-day bound. The removal's promotion and the override's whole-payload copy are the server's rules, stated in the
-  UI's copy.
-- **The wizard**: Message (kind, anchor, offset, Inherits/Own) -> Content (four panes: Email, SMS, WhatsApp, Inbox) ->
-  Preview. TipTap from `@tiptap/react` + `starter-kit` + `link`, pinned, with StarterKit configured **down to the closed
-  set** and `link` limited to `https:`/`mailto:`; a variable is typed `{{name}}` text shown as a presentational atom;
-  `bodyText` generated on save while the flag is true, with Regenerate; the inbox pane read-only when inheriting.
-- **The counters**: SMS segment and USSD screen counts are **pure client copies** of the server rules, **parity-tested**
-  against the server's functions. The `sms_max_segments` cap comes from **`GET /v1/notification-defaults`** - the same
-  read that seeds the create preset - not from the preview wire, so the gate stays exactly the four properties above.
-- **The Variables reference**: the sixteen names, kind-filtered, from one guarded constant, with no insert control.
-- **The create preset**: `POST /v1/notification-templates` with the defaults' `slots` copied in and edited in place.
-- **`If-Match`** on every PUT (the head revision's ETag) and the **six save refusals** surfaced in the UI:
-  `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`,
-  `422 inbox_without_sms` and `422 unknown_target`, plus `409 template_revision_stale` and `422 if_match_required` for a
-  stale or missing header.
+- **4.1 the pure helpers** in `ui/src/format/`, browser-free: the five presets with their anchors, the offset in words,
+  the segment and screen counters, and the sixteen variable names. The counters and presets are checked against a
+  **fixture pair** - one server test asserting a checked-in table (input -> segments/screens) and one UI test asserting
+  the same table through the UI helper - because a cross-workspace import has no path here (the root suite excludes
+  `ui`).
+- **4.2 the schedule panel** (page-local under `ui/src/pages/notifications/`): rows carrying the kind, the offset in
+  words, the resolved instant and the channel lines; add, and remove **only on the last row of a kind** with its one
+  line of copy; no drag, no reorder; the add and remove **persist the draft through the PUT before the wizard opens**,
+  so every row the wizard edits already carries a server id; the five presets land their anchor and offset in one
+  choice; cap-free counters and controls disabled at the 20-slot cap and the ±14-day bound. The override's whole-payload
+  copy and the no-re-key refusal are the server's rules, stated in the UI's copy.
+- **4.3 the wizard**: Message (kind, anchor, offset, Inherits/Own) -> Content (the shell) -> Email with TipTap down to
+  the closed set (from `@tiptap/react` + `starter-kit` + `link`, pinned, `link` limited to `https:`/`mailto:`), then
+  SMS, WhatsApp and Inbox; a variable is typed `{{name}}` text shown as a presentational atom; `bodyText` generated on
+  save while the flag is true, with Regenerate; the inbox pane read-only when inheriting.
+- **4.4 the create preset, `If-Match` and the refusals**: `POST /v1/notification-templates` with the defaults' `slots`
+  copied in and edited in place; `If-Match` on every PUT (the head revision's ETag) and the **six save refusals**
+  surfaced in the UI: `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`,
+  `422 slot_override_invalid`, `422 inbox_without_sms` and `422 unknown_target`, plus `409 template_revision_stale` and
+  `422 if_match_required` for a stale or missing header.
 
 ### Stage 5 - the mocks, the captures and the parity rows
 
 - **The re-cuts**: `39b-slot-wizard` (new), `39c-rail-expanded` (new), `39d-variables` (new), `29-notification-preview`
-  without the exclusion bar, `46-template-slot-dialog-sms` without the three-segment claim, and
+  without the exclusion bar, `46-template-slot-dialog-sms` showing no segment cap, and
   `40-template-editor-whatsapp` and `45-template-create`, which show the same wizard and reference. Each is a §14
   signature request at open and names the folder `mockups/notifications/`.
 - **The capture spec**: new entries for the slot wizard, the rail and the Variables reference, and re-captured
   baselines for the template editor and the create screen (`ui/e2e/capture.spec.ts`, `ui/e2e/baseline/`); every
   `## Mock sign-off` row and `## Parity` row names its baseline and hash.
-- **`NTF-SLOT-COUNTER`**'s protected claim says "against the church's limit of three segments"; the cap is a church
-  default, so the catalogue text is corrected **through the protected-writer seat**, re-hashed, and the mock re-cut.
+- **`NTF-SLOT-COUNTER`**'s protected claim says "against the church's limit of three segments"; the cap is not
+  enforced, so the catalogue text is corrected **through the protected-writer seat**, re-hashed, and the mock re-cut.
 - **The parity rows**: one per built state in `documents/parity/events-implementation.md`, with its test name.
 
 ### Gates
@@ -229,21 +236,29 @@ derived inbox blocks, and the email payload's body-text generated flag`. Without
 ### Risk and rollback
 
 - **Add/remove writes the draft** so the server assigns the id; the cost is a write on the officer's first click, and
-  the test proves a failed write leaves the panel unchanged.
+  the test proves a failed write leaves the panel unchanged. **Add or remove on a ready head mints a draft on the
+  officer's first click**, so a draft is the editor's normal state and **Publish is the only promotion**.
 - The inbox fix changes what members receive for a customised inbox - the behaviour the pane promises.
 - The flier carry touches `save`; its test proves a ready-headed template keeps its flier on the new draft while the old
   token still resolves.
-- Retiring `image` breaks any stored fixture that carries one; the sweep is the control.
+- **The id rule is enforced, not repaired**: a save that renumbers a kind while an override names a later slot is
+  refused `422 slot_override_invalid`, and the server never re-keys an override, so a bad edit is visible rather than
+  silently re-pointed.
+- Narrowing the validator's `image` accept-set would break any stored fixture that carries one; the **census** is the
+  control and the grandfather rule stays while rows exist.
 - Rollback is a revert of the contract, the repo, the UI and the fixtures together.
 
 ### Acceptance
 
 1. The spec amendment is reviewed ACCEPT and the owner's gate sentence is recorded before any wire code lands.
-2. The preview read carries the four properties and the derived inbox block; the send path honours a customised inbox.
-3. The schedule panel adds and removes with the server's ids and promotion; the wizard's panes match the closed set;
-   TipTap cannot produce a node the renderer rejects, and the link set is `https:`/`mailto:`.
-4. The create route carries the preset's slots; the counters match the server's rules in a parity test; the Variables
-   reference matches the server's names and has no insert control.
+2. The preview read carries the four wire properties and the derived inbox block through the three branches; the send
+   path honours a customised inbox.
+3. The schedule panel adds and removes **only on a kind's last row**, the client carries the server's ids with **no id
+   mirror**, and a save that would renumber a kind is refused `422 slot_override_invalid`; the wizard's panes match the
+   closed set; TipTap cannot produce a node the renderer rejects, and the link set is `https:`/`mailto:`.
+4. The create route carries the preset's slots; the **census** over stored revisions is recorded in this round doc; the
+   counters are **limit-free** and match the server's rules through the fixture pair; the Variables reference matches
+   the server's names and has no insert control.
 5. `verify` and `smoke` pass; the seven re-cuts are signed and their captures recorded.
 
 ## Review
