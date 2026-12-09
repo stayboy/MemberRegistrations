@@ -27,6 +27,7 @@
 | protected-writer     | `2026-12-09`   | any    | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017`          | one rung, unclocked, no fallback                                                                      |
 | git-executor         | `2026-12-09`   | any    | `git-executor`     | `ollama-cloud/mimo-v2.6-flash`                   | the free rung's replacement                                                                           |
 | probe (reviewer-pro) | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | answered at 19:2x; the day's probe for the class, recorded in `seats.json`                            |
+| grill, round 2       | `2026-12-09`   | out    | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017`          | outside the window this is the class's first candidate; `grill-me` read, quoted and invoked           |
 
 **The window closed mid-round.** The grill and the first plan review were dispatched inside 12:00-18:00 and
 legitimately took the in-window pins. At 19:20 local the window is closed, so every remaining review - the revised
@@ -78,6 +79,51 @@ dialog and the wizard's Preview step, with no wire.
 rule (`bodyTextGenerated` is required on the read and a stored row without it normalises to `false`, i.e. edited), and
 the schedule bullet's "the client mirrors `withSlotIds`" is replaced by the server returning each slot's `slotId` (the
 plan review's P1 3 and P1 6).
+
+## Grill round 2 (the review's findings)
+
+The outside-window `grill-flash` seat (`ollama-cloud/deepseek-v4.1-flash:1017`, 19:3x Wednesday) read the round, the
+amendment and the code, and proved the compliance step. Its answers **shrink** the plan except for two additions.
+
+- **Q1 - slot identity: remove only a kind's last slot.** The write schema cannot carry a `slotId` today
+  (`notificationTemplateScheduleSlotInputSchema` is strict over `kind|anchor|offsetMinutes`), so both the carried-id and
+  the stable-id options are wire changes, and the first needs a total remap whose failure mode is **silent** content
+  re-pointing: `checkNotificationTemplateDraft` matches overrides by id alone, so a key that survives at a shifted
+  position attaches to a different slot with no error. So removal is offered on the last row of a kind, with one line
+  of copy; FR-70's **promotion sentence is withdrawn** (under this rule its only trigger promotes nothing); the server
+  refuses `422 slot_override_invalid` on a save that renumbers a kind while an override names a later slot, and never
+  re-keys an override. The gate keeps four properties.
+- **Q2 - the link set is editor-side, with a census as the control.** `SAFE_LINK` accepts `http:` and `/`, and
+  `EMAIL_NODE_TYPES` still contains `image`; both would refuse a **stored** body on its next save, and FR-72's
+  immutability makes a sweep a rewrite of history. So the editor's extension is configured to `https:`/`mailto:` and to
+  the closed set; the validator tightens only if a read-only census over stored revisions finds zero `http:`/`/`
+  targets and zero `image` nodes. The spec states the two layers explicitly.
+- **Q3 - `occurrenceCount` is null for the `revision` anchor**, together with `resolvedAt`, because the slot resolves
+  at the act of revising and has no instant to count.
+- **Q4 - three branches, keyed on the request.** An unnamed read with no matching event is the `200` no-sample branch; a
+  named, unselected id is `422 validation_error`; a named, selected event whose slots have no live occurrence is `200`
+  with every `resolvedAt` null and every `occurrenceCount` 0.
+- **Q5 - no segment cap in U1b-1.** No `sms_max_segments` exists anywhere; the only cap is a hardcoded `3` in
+  `notification-change-notices.ts`, and template save enforces none - so AC-64 and N-7 are false today and are
+  corrected here, with a backlog row for the field. The counters show the measured count with no limit.
+- **Q6 - the changelog becomes three groups** (wire, behavioural, wording), and the owner's "all yes" covers the
+  substance but not the re-cut text: approval is one explicit line against the text's hash.
+- **Q7 - eight sequential worker legs in one round**, not two rounds: 3.1 `bodyText`; 3.2 the inbox helper; 3.3 the
+  flier carry; 4.1 the pure helpers; 4.2 the schedule panel; 4.3 the wizard with its three panes; 4.4 the create preset,
+  `If-Match` and the refusals; 5 the mocks and evidence.
+- **Q8 - the gate sentence gains the write side**, because the flag alone under-covers a `bodyText` that becomes
+  optional on the write.
+
+**What the eight missed**, recorded because each one changes a leg: the echoed flag must be **accepted and ignored** by
+the write schema (it is `.strict()`, so an echo would `422` on every save), and `bodyText`'s `min(1)` must move to the
+write variant's absence rule, with generation running **before** `assertNonEmptyBodies`; `image`'s retirement is the
+link set's twin and shares its census; the parity tests become a **fixture pair**, because a cross-workspace import has
+no path in this repo (the root suite excludes `ui`); the five presets must name the **anchor they pair with** ("30
+minutes after each occurrence" is `occurrence_end +30`); add or remove on a ready head mints a draft on the first
+click, so the risk table says a draft is the editor's normal state; and this seat's round is recorded here because it
+overturns a clause the previous round accepted.
+
+Seat: consistent
 
 ## Plan
 
@@ -319,6 +365,9 @@ A row per built state in `documents/parity/events-implementation.md`, with its t
 - **The worker leg was re-dispatched.** `ollama-cloud/minimax-m3.1-flash` (the owner's override) produced no work in
   twenty minutes on this leg, so the round continued on `ollama-cloud/deepseek-v4.1-flash:1017`; the Seats row and the
   Implementer row record both, and the work in this delta is the fallback seat's.
+- **Grill round 2 withdrew a rule round 1 accepted.** The first frontier's "the client mirrors `withSlotIds`" and
+  this round's promotion sentence are both gone: removal is offered only on a kind's last slot, so no id shifts and
+  the server refuses rather than re-keys. Recorded in `## Grill round 2`.
 - **The window closed at 18:00 and the seats reverted (owner, 2026-12-09, 19:20).** The grill and the first plan review
   ran in-window on the cline-pass pins and stand. Every review from here - the revised plan, the spec amendment, the
   code - runs on `reviewer-pro`'s outside-window first candidate, `ollama-cloud/deepseek-v4-pro:0813`, which is
