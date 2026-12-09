@@ -309,7 +309,7 @@ describe('a published revision is frozen', () => {
       `select r.revision,
               (select kind from notification_plan_slots s
                 where s.plan_id = r.plan_id and s.revision = r.revision limit 1) as slot,
-              (select coalesce(body_text, template_name) from notification_templates t
+              (select coalesce(body_text, template_name) from notification_templates_plan_scoped t
                 where t.plan_id = r.plan_id and t.revision = r.revision limit 1) as template
          from notification_plan_revisions r
         where r.plan_id = $1

@@ -146,6 +146,15 @@ canonicaliser and the draft-check function; the snapshot gains 8 path keys / 12 
 divergence ledger lists the twelve as advertised-until-PR2; ests/unit/notification-template-schemas.test.ts has
 16 cases including the named ETag one. erify:fast 4/4, full suite 1556.
 
+**PR2 (handlers) built 2026-12-09.** `0040_notification_templates_first`: the plan-scoped table renamed aside with
+every constraint and index, the library and its revisions, the `event_fliers` widening with the exactly-one-shape
+check; the mirror; `src/repos/notification-templates.ts`; twelve handlers mounted; the ~19 plan-side references
+renamed; 26 API cases and the migration test on both drivers; `verify:fast` 4/4, `smoke` PASS.
+
+**The in-force gap.** `notification_plan_revisions` gains its template pointer in `0041`, so `GET /{id}/in-force`
+serves an empty page and the list's two in-force counts read 0 until R2. The route and shape are wired; no template
+can honestly report an event in force yet, and the round records it rather than faking a join.
+
 ## Verification
 
 | Gate      | Command          | Result |

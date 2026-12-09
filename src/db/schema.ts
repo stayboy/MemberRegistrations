@@ -959,9 +959,13 @@ export const notificationPlanSlots = pgTable(
   ],
 );
 
-/** Email is the only rich surface; WhatsApp is an approved template, not HTML. */
-export const notificationTemplates = pgTable(
-  'notification_templates',
+/**
+ * The plan-scoped per-channel template, renamed aside by `0040`. It is the
+ * landed table, kept readable until `0041` deletes its rows and the table; the
+ * library of `notification_templates` below replaces it in R2.
+ */
+export const notificationTemplatesPlanScoped = pgTable(
+  'notification_templates_plan_scoped',
   {
     id: uuid('id').primaryKey().defaultRandom(),
     planId: uuid('plan_id').notNull(),
@@ -979,31 +983,124 @@ export const notificationTemplates = pgTable(
   },
   (table) => [
     foreignKey({
-      name: 'notification_templates_revision_fkey',
+      name: 'notification_templates_plan_scoped_revision_fkey',
       columns: [table.planId, table.revision],
       foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
     }),
-    unique('notification_templates_channel_key').on(table.planId, table.revision, table.channel),
+    unique('notification_templates_plan_scoped_channel_key').on(
+      table.planId,
+      table.revision,
+      table.channel,
+    ),
     check(
-      'notification_templates_channel_check',
+      'notification_templates_plan_scoped_channel_check',
       sql`${table.channel} in ('email', 'whatsapp', 'sms', 'ussd')`,
     ),
     check(
-      'notification_templates_no_client_html_check',
+      'notification_templates_plan_scoped_no_client_html_check',
       sql`${table.channel} = 'email' or ${table.bodyJson} is null`,
     ),
     check(
-      'notification_templates_email_body_check',
+      'notification_templates_plan_scoped_email_body_check',
       sql`${table.channel} <> 'email' or (${table.subject} is not null and ${table.bodyJson} is not null and ${table.bodyText} is not null)`,
     ),
     check(
-      'notification_templates_whatsapp_text_check',
+      'notification_templates_plan_scoped_whatsapp_text_check',
       sql`${table.channel} <> 'whatsapp' or ${table.bodyText} is null`,
     ),
     check(
-      'notification_templates_template_name_check',
+      'notification_templates_plan_scoped_template_name_check',
       sql`(${table.channel} = 'whatsapp') = (${table.templateName} is not null)`,
     ),
+  ],
+);
+
+/** The library record: name, description and its archived state (N-15, FR-64). */
+export const notificationTemplates = pgTable(
+  'notification_templates',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    description: text('description').notNull(),
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+    archivedBy: text('archived_by'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('notification_templates_name_key').on(table.name),
+    check(
+      'notification_templates_name_check',
+      sql`char_length(btrim(${table.name})) between 1 and 120`,
+    ),
+    check(
+      'notification_templates_description_check',
+      sql`char_length(btrim(${table.description})) between 1 and 60`,
+    ),
+    check(
+      'notification_templates_archive_pair_check',
+      sql`(${table.archivedAt} is null) = (${table.archivedBy} is null)`,
+    ),
+  ],
+);
+
+/**
+ * One authored revision: scope, schedule and kind -> channel -> payload. It is
+ * immutable in content; only the state transition moves (FR-72, FR-87). A
+ * template holds at most one draft and one ready revision.
+ */
+export const notificationTemplateRevisions = pgTable(
+  'notification_template_revisions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    templateId: uuid('template_id').notNull(),
+    revision: integer('revision').notNull(),
+    state: text('state').notNull().default('draft'),
+    scope: jsonb('scope')
+      .notNull()
+      .default(sql`'{"include": [], "exclude": []}'::jsonb`),
+    schedule: jsonb('schedule')
+      .notNull()
+      .default(sql`'[]'::jsonb`),
+    content: jsonb('content')
+      .notNull()
+      .default(sql`'{"kinds": {}}'::jsonb`),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    publishedBy: text('published_by'),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    frozenAt: timestamp('frozen_at', { withTimezone: true }),
+  },
+  (table) => [
+    foreignKey({
+      name: 'notification_template_revisions_template_fkey',
+      columns: [table.templateId],
+      foreignColumns: [notificationTemplates.id],
+    }),
+    unique('notification_template_revisions_revision_key').on(table.templateId, table.revision),
+    check(
+      'notification_template_revisions_state_check',
+      sql`${table.state} in ('draft', 'ready', 'superseded')`,
+    ),
+    check('notification_template_revisions_revision_check', sql`${table.revision} > 0`),
+    check(
+      'notification_template_revisions_publish_pair_check',
+      sql`(${table.publishedAt} is null) = (${table.publishedBy} is null)`,
+    ),
+    check(
+      'notification_template_revisions_published_check',
+      sql`${table.state} = 'draft' or ${table.publishedAt} is not null`,
+    ),
+    uniqueIndex('notification_template_revisions_one_draft')
+      .on(table.templateId)
+      .where(sql`${table.state} = 'draft'`),
+    uniqueIndex('notification_template_revisions_one_ready')
+      .on(table.templateId)
+      .where(sql`${table.state} = 'ready'`),
   ],
 );
 
@@ -1012,8 +1109,8 @@ export const eventFliers = pgTable(
   'event_fliers',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    planId: uuid('plan_id').notNull(),
-    revision: integer('revision').notNull(),
+    planId: uuid('plan_id'),
+    revision: integer('revision'),
     token: text('token').notNull(),
     storage: text('storage').notNull(),
     storageKey: text('storage_key'),
@@ -1023,6 +1120,9 @@ export const eventFliers = pgTable(
     sha256: text('sha256').notNull(),
     uploadedBy: text('uploaded_by').notNull(),
     uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
+    /** The template revision shape, added by `0040`; exactly one shape per row. */
+    templateId: uuid('template_id'),
+    templateRevision: integer('template_revision'),
   },
   (table) => [
     foreignKey({
@@ -1030,8 +1130,19 @@ export const eventFliers = pgTable(
       columns: [table.planId, table.revision],
       foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
     }),
+    foreignKey({
+      name: 'event_fliers_template_revision_fkey',
+      columns: [table.templateId, table.templateRevision],
+      foreignColumns: [
+        notificationTemplateRevisions.templateId,
+        notificationTemplateRevisions.revision,
+      ],
+    }),
     unique('event_fliers_token_key').on(table.token),
     unique('event_fliers_revision_key').on(table.planId, table.revision),
+    uniqueIndex('event_fliers_template_key')
+      .on(table.templateId, table.templateRevision)
+      .where(sql`${table.templateId} is not null`),
     check('event_fliers_storage_check', sql`${table.storage} in ('s3', 'db')`),
     check(
       'event_fliers_content_type_check',
@@ -1044,6 +1155,10 @@ export const eventFliers = pgTable(
     check(
       'event_fliers_storage_shape_check',
       sql`(${table.storage} = 'db') = (${table.bytes} is not null) and (${table.storage} = 's3') = (${table.storageKey} is not null)`,
+    ),
+    check(
+      'event_fliers_shape_check',
+      sql`((${table.planId} is not null and ${table.revision} is not null and ${table.templateId} is null and ${table.templateRevision} is null) or (${table.planId} is null and ${table.revision} is null and ${table.templateId} is not null and ${table.templateRevision} is not null))`,
     ),
   ],
 );

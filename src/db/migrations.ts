@@ -2896,4 +2896,119 @@ alter table notification_change_reasons
   check (about in ('date', 'announce', 'reminder', 'starts', 'last', 'plan'));
 `,
   },
+  {
+    // The template library (N-15, FR-64-FR-89, 2026-12-02; 2026-12-09).
+    //
+    // The landed `notification_templates` is plan-scoped - one row per plan
+    // revision and channel - so it is renamed aside rather than dropped: 0041
+    // deletes its rows and the table once the plan is rewired, and R1 must keep
+    // serving the plan routes meanwhile. Every constraint and index moves with
+    // it so the drift check compares one set of names.
+    version: '0040_notification_templates_first',
+    sql: `
+alter table notification_templates rename to notification_templates_plan_scoped;
+
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_pkey
+  to notification_templates_plan_scoped_pkey;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_revision_fkey
+  to notification_templates_plan_scoped_revision_fkey;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_channel_key
+  to notification_templates_plan_scoped_channel_key;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_channel_check
+  to notification_templates_plan_scoped_channel_check;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_no_client_html_check
+  to notification_templates_plan_scoped_no_client_html_check;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_email_body_check
+  to notification_templates_plan_scoped_email_body_check;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_whatsapp_text_check
+  to notification_templates_plan_scoped_whatsapp_text_check;
+alter table notification_templates_plan_scoped
+  rename constraint notification_templates_template_name_check
+  to notification_templates_plan_scoped_template_name_check;
+
+-- The library record: name, description and its archived state; content lives
+-- on the revision. The name is unique across the library (FR-64), and both
+-- free-text fields are bounded after trimming.
+create table notification_templates (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  description text not null,
+  archived_at timestamptz,
+  archived_by text,
+  created_by text not null, created_at timestamptz not null default now(),
+  updated_by text not null, updated_at timestamptz not null default now(),
+  constraint notification_templates_name_key unique (name),
+  constraint notification_templates_name_check
+    check (char_length(btrim(name)) between 1 and 120),
+  constraint notification_templates_description_check
+    check (char_length(btrim(description)) between 1 and 60),
+  constraint notification_templates_archive_pair_check
+    check ((archived_at is null) = (archived_by is null))
+);
+
+-- One authored revision: scope, schedule and kind -> channel -> payload. It is
+-- immutable in content; only draft -> ready -> superseded moves on an existing
+-- row (FR-72, FR-87). A template holds at most one draft and one ready revision,
+-- so a second save before Publish overwrites in place and a publish supersedes
+-- the previous ready revision.
+create table notification_template_revisions (
+  id uuid primary key default gen_random_uuid(),
+  template_id uuid not null,
+  revision int not null,
+  state text not null default 'draft',
+  scope jsonb not null default '{"include": [], "exclude": []}'::jsonb,
+  schedule jsonb not null default '[]'::jsonb,
+  content jsonb not null default '{"kinds": {}}'::jsonb,
+  created_by text not null, created_at timestamptz not null default now(),
+  updated_by text not null, updated_at timestamptz not null default now(),
+  published_by text, published_at timestamptz,
+  frozen_at timestamptz,
+  constraint notification_template_revisions_template_fkey
+    foreign key (template_id) references notification_templates(id),
+  constraint notification_template_revisions_revision_key unique (template_id, revision),
+  constraint notification_template_revisions_state_check
+    check (state in ('draft', 'ready', 'superseded')),
+  constraint notification_template_revisions_revision_check check (revision > 0),
+  constraint notification_template_revisions_publish_pair_check
+    check ((published_at is null) = (published_by is null)),
+  constraint notification_template_revisions_published_check
+    check (state = 'draft' or published_at is not null)
+);
+create unique index notification_template_revisions_one_draft
+  on notification_template_revisions (template_id) where state = 'draft';
+create unique index notification_template_revisions_one_ready
+  on notification_template_revisions (template_id) where state = 'ready';
+
+-- The flier moves to the template revision (N-15, Q7) by widening, not swapping:
+-- the landed plan columns stay until 0041 deletes their rows, and a row is
+-- exactly one of the two shapes. The token route is untouched.
+alter table event_fliers alter column plan_id drop not null;
+alter table event_fliers alter column revision drop not null;
+alter table event_fliers add column template_id uuid;
+alter table event_fliers add column template_revision int;
+
+alter table event_fliers
+  add constraint event_fliers_template_revision_fkey
+  foreign key (template_id, template_revision)
+  references notification_template_revisions (template_id, revision);
+create unique index event_fliers_template_key
+  on event_fliers (template_id, template_revision) where template_id is not null;
+
+alter table event_fliers
+  add constraint event_fliers_shape_check
+  check (
+    (plan_id is not null and revision is not null
+      and template_id is null and template_revision is null)
+    or (plan_id is null and revision is null
+      and template_id is not null and template_revision is not null)
+  );
+`,
+  },
 ];

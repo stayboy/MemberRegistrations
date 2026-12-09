@@ -290,7 +290,7 @@ export class NotificationInstanceRepository {
     revision: number,
   ): Promise<TemplateRow[]> {
     return client.query<TemplateRow>(
-      `select channel from notification_templates where plan_id = $1 and revision = $2`,
+      `select channel from notification_templates_plan_scoped where plan_id = $1 and revision = $2`,
       [planId, revision],
     );
   }
@@ -365,10 +365,10 @@ export class NotificationInstanceRepository {
       [plan.id, from, to],
     );
     await client.query(
-      `insert into notification_templates
+      `insert into notification_templates_plan_scoped
          (plan_id, revision, channel, subject, body_json, body_text, template_name, parameter_map, created_by)
        select plan_id, $3, channel, subject, body_json, body_text, template_name, parameter_map, $4
-         from notification_templates where plan_id = $1 and revision = $2`,
+         from notification_templates_plan_scoped where plan_id = $1 and revision = $2`,
       [plan.id, from, to, actor],
     );
   }
