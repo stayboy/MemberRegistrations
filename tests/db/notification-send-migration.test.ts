@@ -139,7 +139,6 @@ describe('0032_notification_send on PGlite', () => {
         'notification_slot_instances',
         'notification_template_revisions',
         'notification_templates',
-        'notification_templates_plan_scoped',
       ].sort(),
     );
   });
@@ -185,15 +184,26 @@ describe('0032_notification_send on PGlite', () => {
        values ($1,'seed','seed') returning id`,
       [event!.id],
     );
+    const [template] = await db.query<{ id: string }>(
+      `insert into notification_templates (name, description, created_by, updated_by)
+       values ('Send probe template', 'A probe', 'seed', 'seed') returning id`,
+    );
+    await db.query(
+      `insert into notification_template_revisions
+         (template_id, revision, state, created_by, updated_by, published_by, published_at)
+       values ($1, 1, 'ready', 'seed', 'seed', 'seed', now())`,
+      [template!.id],
+    );
     const [revision] = await db.query<{ revision: number }>(
-      `insert into notification_plan_revisions (plan_id, revision, created_by, updated_by)
-       values ($1,1,'seed','seed') returning revision`,
-      [plan!.id],
+      `insert into notification_plan_revisions
+         (plan_id, revision, status, template_id, template_revision, created_by, updated_by)
+       values ($1,1,'in_force',$2,1,'seed','seed') returning revision`,
+      [plan!.id, template!.id],
     );
     const [slot] = await db.query<{ id: string }>(
       `insert into notification_plan_slots
-         (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-       values ($1,$2,'announce','publish',0,0) returning id`,
+         (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+       values ($1,$2,'slot_announce','announce','revision',0,0) returning id`,
       [plan!.id, revision!.revision],
     );
     const [instance] = await db.query<{ id: string }>(

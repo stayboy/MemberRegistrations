@@ -10,7 +10,6 @@ import {
   notificationPlanRevisions,
   notificationPlanSlots,
   notificationPlans,
-  notificationTemplatesPlanScoped,
 } from '../../src/db/schema.js';
 import type { Db } from '../../src/db/sql.js';
 
@@ -24,7 +23,6 @@ const PLAN_TABLES = [
   'notification_plans',
   'notification_plan_revisions',
   'notification_plan_slots',
-  'notification_templates_plan_scoped',
   'event_fliers',
   'notification_defaults',
 ];
@@ -63,139 +61,119 @@ async function seedEvent(): Promise<string> {
   return event!.id;
 }
 
-async function seedPlan(): Promise<{ planId: string; eventId: string }> {
+async function seedTemplate(): Promise<{ templateId: string; revision: number }> {
+  const [template] = await db.query<{ id: string }>(
+    `insert into notification_templates (name, description, created_by, updated_by)
+     values ($1, 'A seeded template', 'seed', 'seed') returning id`,
+    [`Seeded template ${eventSeq}-${Date.now()}`],
+  );
+  await db.query(
+    `insert into notification_template_revisions
+       (template_id, revision, state, created_by, updated_by, published_by, published_at)
+     values ($1, 1, 'ready', 'seed', 'seed', 'seed', now())`,
+    [template!.id],
+  );
+  return { templateId: template!.id, revision: 1 };
+}
+
+async function seedPlan(): Promise<{ planId: string; eventId: string; templateId: string }> {
   const eventId = await seedEvent();
+  const template = await seedTemplate();
   const [plan] = await db.query<{ id: string }>(
     `insert into notification_plans (event_id, created_by, updated_by)
      values ($1,'seed','seed') returning id`,
     [eventId],
   );
   await db.query(
-    `insert into notification_plan_revisions (plan_id, revision, created_by, updated_by)
-     values ($1, 1, 'seed', 'seed')`,
-    [plan!.id],
+    `insert into notification_plan_revisions
+       (plan_id, revision, status, template_id, template_revision, created_by, updated_by)
+     values ($1, 1, 'in_force', $2, $3, 'seed', 'seed')`,
+    [plan!.id, template.templateId, template.revision],
   );
-  return { planId: plan!.id, eventId };
+  return { planId: plan!.id, eventId, templateId: template.templateId };
 }
 
 describe('0030_event_notifications', () => {
-  it('creates the six plan-side tables', async () => {
+  it('creates the plan-side tables', async () => {
     const present = await tables();
     for (const name of PLAN_TABLES) expect(present).toContain(name);
+    expect(present).not.toContain('notification_templates_plan_scoped');
   });
 
-  it('keeps one published revision per plan with a partial unique index', async () => {
+  it('keeps one in-force revision per plan with a partial unique index', async () => {
     const [index] = await db.query<{ indexdef: string }>(
-      "select indexdef from pg_indexes where indexname = 'notification_plan_one_published'",
+      "select indexdef from pg_indexes where indexname = 'notification_plan_one_in_force'",
     );
     expect(index?.indexdef).toMatch(/unique index/i);
-    expect(index?.indexdef).toContain("WHERE (status = 'published'");
+    expect(index?.indexdef).toContain("WHERE (status = 'in_force'");
   });
 
-  it('refuses a kind outside the closed set and an offset outside one week', async () => {
+  it('refuses a kind outside the closed set and an offset outside the widened bound', async () => {
     const { planId } = await seedPlan();
     await expect(
       db.query(
-        `insert into notification_plan_slots (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-         values ($1, 1, 'change', 'publish', 0, 0)`,
+        `insert into notification_plan_slots (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+         values ($1, 1, 'slot_x', 'change', 'revision', 0, 0)`,
         [planId],
       ),
     ).rejects.toThrow(/notification_plan_slots_kind_check/);
     await expect(
       db.query(
-        `insert into notification_plan_slots (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-         values ($1, 1, 'announce', 'publish', 10081, 0)`,
+        `insert into notification_plan_slots (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+         values ($1, 1, 'slot_y', 'announce', 'revision', 20161, 0)`,
         [planId],
       ),
     ).rejects.toThrow(/notification_plan_slots_offset_check/);
+    await expect(
+      db.query(
+        `insert into notification_plan_slots (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+         values ($1, 1, 'slot_z', 'announce', 'publish', 0, 0)`,
+        [planId],
+      ),
+    ).rejects.toThrow(/notification_plan_slots_anchor_check/);
   });
 
   it('requires a slot to belong to an existing (plan, revision) pair', async () => {
     const { planId } = await seedPlan();
     await expect(
       db.query(
-        `insert into notification_plan_slots (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-         values ($1, 9, 'announce', 'publish', 0, 0)`,
+        `insert into notification_plan_slots (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+         values ($1, 9, 'slot_x', 'announce', 'revision', 0, 0)`,
         [planId],
       ),
     ).rejects.toThrow(/notification_plan_slots_revision_fkey/);
   });
 
-  it('ties published status to a publish stamp and allows one published row', async () => {
-    const { planId } = await seedPlan();
-    await expect(
-      db.query(`update notification_plan_revisions set status = 'published' where plan_id = $1`, [
-        planId,
-      ]),
-    ).rejects.toThrow(/notification_plan_revisions_published_check/);
-
-    await db.query(
-      `update notification_plan_revisions
-          set status = 'published', published_at = now()
-        where plan_id = $1 and revision = 1`,
-      [planId],
-    );
-    await db.query(
-      `insert into notification_plan_revisions (plan_id, revision, created_by, updated_by)
-       values ($1, 2, 'seed', 'seed')`,
-      [planId],
-    );
+  it('allows one in-force revision per plan and keeps the frozen pair present', async () => {
+    const { planId, templateId } = await seedPlan();
     await expect(
       db.query(
-        `update notification_plan_revisions
-            set status = 'published', published_at = now()
-          where plan_id = $1 and revision = 2`,
+        `insert into notification_plan_revisions
+           (plan_id, revision, status, template_id, template_revision, created_by, updated_by)
+         values ($1, 2, 'in_force', $2, 1, 'seed', 'seed')`,
+        [planId, templateId],
+      ),
+    ).rejects.toThrow(/notification_plan_one_in_force/);
+
+    await expect(
+      db.query(
+        `insert into notification_plan_revisions
+           (plan_id, revision, status, created_by, updated_by)
+         values ($1, 3, 'in_force', 'seed', 'seed')`,
         [planId],
       ),
-    ).rejects.toThrow(/notification_plan_one_published/);
+    ).rejects.toThrow(/template_id/);
   });
 
-  it('holds the email, WhatsApp and client-HTML template shapes', async () => {
-    const { planId } = await seedPlan();
-    const document = JSON.stringify({ type: 'doc', content: [] });
-    await expect(
-      db.query(
-        `insert into notification_templates_plan_scoped (plan_id, revision, channel, body_json, body_text, created_by)
-         values ($1, 1, 'sms', $2::jsonb, 'hello', 'seed')`,
-        [planId, document],
-      ),
-    ).rejects.toThrow(/notification_templates_plan_scoped_no_client_html_check/);
-
-    await expect(
-      db.query(
-        `insert into notification_templates_plan_scoped (plan_id, revision, channel, subject, body_json, created_by)
-         values ($1, 1, 'email', 'Subject', $2::jsonb, 'seed')`,
-        [planId, document],
-      ),
-    ).rejects.toThrow(/notification_templates_plan_scoped_email_body_check/);
-
-    await expect(
-      db.query(
-        `insert into notification_templates_plan_scoped (plan_id, revision, channel, created_by)
-         values ($1, 1, 'whatsapp', 'seed')`,
-        [planId],
-      ),
-    ).rejects.toThrow(/notification_templates_plan_scoped_template_name_check/);
-
-    await expect(
-      db.query(
-        `insert into notification_templates_plan_scoped
-           (plan_id, revision, channel, body_text, template_name, created_by)
-         values ($1, 1, 'whatsapp', 'prose', 'event_announce', 'seed')`,
-        [planId],
-      ),
-    ).rejects.toThrow(/notification_templates_plan_scoped_whatsapp_text_check/);
-  });
-
-  it('caps the flier at 2 MiB and one storage shape', async () => {
-    const { planId } = await seedPlan();
+  it('holds the flier at 2 MiB, one storage shape and a template revision key', async () => {
+    const { templateId } = await seedPlan();
     const insertFlier = (values: unknown[]) =>
       db.query(
         `insert into event_fliers
-           (plan_id, revision, token, storage, storage_key, bytes, content_type, byte_size,
-            sha256, uploaded_by)
+           (template_id, template_revision, token, storage, storage_key, bytes, content_type,
+            byte_size, sha256, uploaded_by)
          values ($1, 1, $2, $3, $4, $5, $6, $7, $8, 'seed')`,
-        [planId, ...values],
+        [templateId, ...values],
       );
 
     await expect(
@@ -285,12 +263,11 @@ async function dbForeignKeyColumns(name: string): Promise<string[]> {
   return rows.map((row) => row.column_name);
 }
 
-describe('the Drizzle mirror of 0030', () => {
+describe('the Drizzle mirror of 0030 and 0041', () => {
   const tables: Array<[string, PgTable]> = [
     ['notification_plans', notificationPlans],
     ['notification_plan_revisions', notificationPlanRevisions],
     ['notification_plan_slots', notificationPlanSlots],
-    ['notification_templates_plan_scoped', notificationTemplatesPlanScoped],
     ['event_fliers', eventFliers],
     ['notification_defaults', notificationDefaults],
   ];
@@ -342,7 +319,7 @@ describe.skipIf(!testDatabaseUrl)('0030 on the pooled pg driver', () => {
     await drop?.();
   });
 
-  it('creates the six plan-side tables', async () => {
+  it('creates the plan-side tables', async () => {
     const rows = await db.query<{ table_name: string }>(
       "select table_name from information_schema.tables where table_schema = 'public'",
     );
@@ -351,8 +328,8 @@ describe.skipIf(!testDatabaseUrl)('0030 on the pooled pg driver', () => {
     for (const table of PLAN_TABLES) expect(names).toContain(table);
   });
 
-  it('keeps one published revision per plan', async () => {
-    // The partial unique index is the only thing that makes "one published" true,
+  it('keeps one in-force revision per plan', async () => {
+    // The partial unique index is the only thing that makes "one in force" true,
     // and it is the one index a portable-SQL argument cannot vouch for.
     const [audience] = await db.query<{ id: string }>(
       "insert into audiences (name, rule, created_by) values ('pg index probe', '{\"kind\":\"all\"}'::jsonb, 'test') returning id",
@@ -361,19 +338,26 @@ describe.skipIf(!testDatabaseUrl)('0030 on the pooled pg driver', () => {
       "insert into events (event_no, name, status, audience_id) values ('PG-INDEX-1', 'pg index probe', 'draft', $1) returning id",
       [audience!.id],
     );
+    const [template] = await db.query<{ id: string }>(
+      "insert into notification_templates (name, description, created_by, updated_by) values ('PG template', 'pg probe', 'test', 'test') returning id",
+    );
+    await db.query(
+      "insert into notification_template_revisions (template_id, revision, state, created_by, updated_by, published_by, published_at) values ($1, 1, 'ready', 'test', 'test', 'test', now())",
+      [template!.id],
+    );
     await db.query(
       'insert into notification_plans (event_id, created_by, updated_by) values ($1, $2, $2)',
       [event!.id, 'test'],
     );
     await db.query(
-      "insert into notification_plan_revisions (plan_id, revision, status, published_at, created_by, updated_by) select id, 1, 'published', now(), 'test', 'test' from notification_plans where event_id = $1",
-      [event!.id],
+      "insert into notification_plan_revisions (plan_id, revision, status, template_id, template_revision, created_by, updated_by) select id, 1, 'in_force', $2, 1, 'test', 'test' from notification_plans where event_id = $1",
+      [event!.id, template!.id],
     );
 
     await expect(
       db.query(
-        "insert into notification_plan_revisions (plan_id, revision, status, published_at, created_by, updated_by) select id, 2, 'published', now(), 'test', 'test' from notification_plans where event_id = $1",
-        [event!.id],
+        "insert into notification_plan_revisions (plan_id, revision, status, template_id, template_revision, created_by, updated_by) select id, 2, 'in_force', $2, 1, 'test', 'test' from notification_plans where event_id = $1",
+        [event!.id, template!.id],
       ),
     ).rejects.toThrow();
   });

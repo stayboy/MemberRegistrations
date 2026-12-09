@@ -2,18 +2,19 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 
 /**
- * The church defaults round-trip and a new plan copies their slot template
+ * The church defaults round-trip and the standard slot preset
  * (member-registrations-event-notifications.md N-12, FR-31; AC-40).
  */
 let harness: TestApp;
 let app: TestApp['app'];
 
 const TEMPLATE = [
-  { kind: 'announce', anchor: 'publish', offsetMinutes: 0 },
+  { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
   { kind: 'last', anchor: 'event_end', offsetMinutes: -2880 },
-];
+] as const;
 
 beforeAll(async () => {
   harness = await createTestApp();
@@ -88,24 +89,32 @@ describe('/v1/notification-defaults', () => {
   });
 });
 
-describe('a new plan copies the slot template', () => {
-  it('takes the defaults slots when the write names none, and leaves the defaults row alone', async () => {
+describe('the standard preset is the shape a template materialises', () => {
+  it('copies the preset slots into the plan revision and leaves the defaults row alone', async () => {
     const before = await request(app).get('/v1/notification-defaults').set(readHeaders);
 
     const seeded = await seedEvent(harness.db, {
       name: 'Defaults Copy',
-      startDate: '2026-12-06',
-      endDate: '2026-12-06',
+      startDate: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
+      endDate: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10),
       startTime: '09:00',
-      sessions: [{ date: '2026-12-06' }],
+      sessions: [{ date: new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10) }],
+    });
+
+    const made = await seedPlanInForce(harness.db, app, seeded.eventId, {
+      schedule: [...TEMPLATE],
+      content: {
+        kinds: {
+          announce: { sms: { bodyText: '{{eventName}}' } },
+          last: { sms: { bodyText: '{{eventName}}' } },
+        },
+      },
     });
 
     const plan = await request(app)
-      .put(`/v1/events/${seeded.eventId}/notification-plan`)
-      .set(writeHeaders)
-      .send({ templates: [{ channel: 'ussd', bodyText: '{{eventName}}' }] });
-
-    expect(plan.status).toBe(200);
+      .get(`/v1/events/${seeded.eventId}/notification-plan`)
+      .set(readHeaders);
+    expect(made.instances.length).toBeGreaterThan(0);
     expect(
       plan.body.slots.map((slot: { kind: string; anchor: string; offsetMinutes: number }) => ({
         kind: slot.kind,

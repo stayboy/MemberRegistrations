@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import {
   FakeNotificationSender,
@@ -42,22 +43,18 @@ async function createMember(memberNo: string, firstName: string) {
 }
 
 async function publishAndFanOut(eventId: string, name: string): Promise<string> {
-  await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }],
-      templates: [
-        { channel: 'sms', bodyText: `${name} is close` },
-        { channel: 'ussd', bodyText: `${name}` },
-      ],
-    });
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status).toBe(200);
-  const instanceId = published.body.instances[0].id as string;
+  const made = await seedPlanInForce(harness.db, app, eventId, {
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+    content: {
+      kinds: {
+        announce: {
+          sms: { bodyText: `${name} is close` },
+          ussd: { bodyText: `${name}` },
+        },
+      },
+    },
+  });
+  const instanceId = made.instances[0]!.id;
   await fanOutInstance(harness.db, instanceId);
   return instanceId;
 }
@@ -284,22 +281,13 @@ describe('GET /v1/notification-summary', () => {
       endTime: '12:00',
       sessions: [{ date: '2026-12-07' }],
     });
-    await request(app)
-      .put(`/v1/events/${seeded.eventId}/notification-plan`)
-      .set(writeHeaders)
-      .send({
-        slots: [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }],
-        templates: [
-          { channel: 'sms', bodyText: 'Rained Out' },
-          { channel: 'ussd', bodyText: 'Rained Out' },
-        ],
-      });
-    const published = await request(app)
-      .post(`/v1/events/${seeded.eventId}/notification-plan/publish`)
-      .set(writeHeaders)
-      .send({});
-    expect(published.status).toBe(200);
-    const instanceId = published.body.instances[0].id as string;
+    const made = await seedPlanInForce(harness.db, app, seeded.eventId, {
+      schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+      content: {
+        kinds: { announce: { sms: { bodyText: 'Rained Out' }, ussd: { bodyText: 'Rained Out' } } },
+      },
+    });
+    const instanceId = made.instances[0]!.id;
     await fanOutInstance(harness.db, instanceId);
 
     await harness.db.query(

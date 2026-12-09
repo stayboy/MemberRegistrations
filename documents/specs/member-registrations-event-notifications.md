@@ -4,13 +4,13 @@
 > `88d006f6c52cda6fbf82d85ee223ec57bcbeede40bd28567817364423360de91` (249,454 bytes), and the owner approved it. The
 > record is `documents/rounds/notifications-templates-reshape.md`.
 >
-> **Amendment applied, pending re-approval (2026-12-02, kinds, readiness and Applies to).** Nine settled decisions
+> **Amendment applied and APPROVED 2026-12-09 (2026-12-02, kinds, readiness and Applies to; reviewed ACCEPT and
+> re-approved by the owner on 2026-12-09).** Nine settled decisions
 > retire the template's member audience and both effective-date windows, add the `draft | ready | superseded` readiness
 > states with a template **Publish**, split validation across save, publish and revise, and widen the scope targets.
 > They are written in as FR-86-FR-89 and AC-93-AC-96, with AC-62, AC-86, EC-23, FR-73 and FR-74 marked superseded in
-> place. The approval above and its sha256 describe the **pre-amendment** text; this amendment needs the reviewer seat's
-> pass and the owner's explicit re-approval before it is approved (AGENTS.md §2), and no approval authorises a commit
-> (AGENTS.md §9).
+> place. The approval line above and its sha256 describe the **pre-amendment** text; this amendment was reviewed ACCEPT
+> and re-approved on 2026-12-09, and no approval authorises a commit (AGENTS.md §9).
 
 > **Second amendment applied and APPROVED (2026-12-02, the ten accepted recommendations).** The owner
 > accepted all ten: the inbox body **inherits the slot's SMS** unless customised and is present wherever the slot
@@ -56,14 +56,14 @@
 > `notifications-change-kind`: the **migration** is the `notification_change_notices` change and the **wire contract** is
 > the five fields above. The authorisation covers that round only.
 
-> **Sixth amendment applied, pending review (2026-12-03, a cancelled occurrence stops that date).** Cancelling an
+> **Sixth amendment applied and APPROVED 2026-12-09 (2026-12-03, a cancelled occurrence stops that date).** Cancelling an
 > occurrence now cancels that date's **pending** instances of every kind with `occurrence_cancelled` and no delivery
 > (FR-96), copies the occurrence's mandatory note onto them as the reason, keeps written inbox rows, and stops any
 > later revision materialising the date. The plan page keeps the rows and banners a cancelled date that no notice has
 > named. EC-2 is replaced. The **migration** adds the instance cancellation reason and instant; the **wire change**
 > exposes the occurrence and that reason on the instance read. Both are hard gates and must be named for the round.
 
-> **Seventh amendment applied, pending review (2026-12-03, the notice is authored per date).** The owner reversed the
+> **Seventh amendment applied and APPROVED 2026-12-09 (2026-12-03, the notice is authored per date).** The owner reversed the
 > `change` **content kind** and restored a **per-event authored notice**. `change` is no longer a content kind: **FR-19**
 > is the requirement - one append-only notice row per **date** of the event, a revision in force, a required
 > `occurrence_date`, the reason and `reason_sent`, the title, the actor and instant, and the document each channel sent,
@@ -79,14 +79,16 @@
 # Spec - Event notifications, revisions and member alert preferences
 
 **Status:** **APPROVED 2026-12-02** for inbox inheritance, per-slot content, the
-per-slot preview, **send suppressions** and **the plan's home**; **APPROVED 2026-12-03** for the **change kind**, the
-**plan page's rail** and **retry by selection**; **APPROVED 2026-12-09** for the **kinds, readiness and Applies to**
+per-slot preview, **send suppressions** and **the plan's home**; **APPROVED 2026-12-03** for the **plan page's rail**
+and **retry by selection** (the change kind was reversed the same day, below); **APPROVED 2026-12-09** for the **kinds,
+readiness and Applies to**
 amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:0813` on the text at
 `58cf8c70…`, and re-approved by the owner on 2026-12-09 against the server-assigned `slotId`, the
 `422 slot_override_invalid`, `422 inbox_without_sms` and save-time `tag` refusals it adds);
-**AMENDED 2026-12-03 (a cancelled occurrence stops that date) and
-PENDING the reviewer seat and the owner's re-approval**; **AMENDED again 2026-12-03 (the notice is authored per date,
-reversing the change kind) and PENDING the same pass.** **The second amendment** (the ten recommendations the owner
+**APPROVED 2026-12-09 for the two 2026-12-03 amendments** - a cancelled occurrence stops that date (FR-96, EC-2) and
+the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
+`0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
+ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)

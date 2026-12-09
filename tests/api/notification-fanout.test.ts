@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import {
   FakeNotificationSender,
@@ -159,41 +160,9 @@ beforeAll(async () => {
     [memberD],
   );
 
-  const saved = await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [
-        { kind: 'announce', anchor: 'publish', offsetMinutes: 0 },
-        { kind: 'reminder', anchor: 'event_start', offsetMinutes: -60 },
-        { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
-        { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -60 },
-      ],
-      templates: [
-        {
-          channel: 'email',
-          subject: '{{eventName}}',
-          body: {
-            type: 'doc',
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: '{{firstName}}' }] }],
-          },
-          bodyText: '{{firstName}}, see you.',
-        },
-        { channel: 'sms', bodyText: '{{eventName}} on {{eventDate}}' },
-        { channel: 'ussd', bodyText: '{{eventName}} is on {{eventDate}} at {{startTime}}.' },
-      ],
-    });
-  expect(saved.status).toBe(200);
-
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status).toBe(200);
+  const made = await seedPlanInForce(harness.db, app, eventId);
   // The announce slot is the first instance; fan out that one.
-  instanceId = (published.body.instances as Array<{ id: string; kind: string }>).find(
-    (instance) => instance.kind === 'announce',
-  )!.id;
+  instanceId = made.instances.find((instance) => instance.kind === 'announce')!.id;
 });
 
 afterAll(async () => {

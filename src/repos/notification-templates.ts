@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { z } from 'zod';
 import {
   ConflictError,
   FlierTooLargeError,
@@ -13,6 +14,8 @@ import {
   assertKnownVariables,
   resolvedValues,
   substitutePlain,
+  weekdayName,
+  wholeDaysBetween,
   type NotificationValues,
 } from '../domain/notifications/variables.js';
 import {
@@ -26,6 +29,11 @@ import {
   type EmailNode,
   type FlierReference,
 } from '../domain/notifications/render.js';
+import {
+  reminderPositions,
+  resolveSlot,
+  type PlanEventFacts,
+} from '../domain/notifications/plan.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
 import { PHOTO_MAX_BYTES, mediaTypeOf, sniffPhotoType } from '../domain/photos.js';
 import { audienceRegister, type RegisterMember } from './audience-members.js';
@@ -58,6 +66,7 @@ import {
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { flierStorageKey, type FlierLocator, type FlierStore } from '../storage/flier-store.js';
+import { decodeCursor, encodeCursor } from './cursors.js';
 
 const CHANNEL_ORDER = ['email', 'whatsapp', 'sms', 'ussd'] as const;
 const KIND_ORDER = ['announce', 'reminder', 'starts', 'last'] as const;
@@ -110,6 +119,8 @@ interface ListRow extends TemplateRow {
   scope: unknown;
   content: unknown;
   matching_event_count: number | string;
+  in_force_count: number | string;
+  in_force_older_count: number | string;
 }
 
 interface FlierRow extends Row {
@@ -134,6 +145,7 @@ interface SampleEventRow extends Row {
   venue_name: string | null;
   period_name: string | null;
   start_date: string;
+  end_date: string;
 }
 
 export interface TemplateFlierMeta {
@@ -168,7 +180,7 @@ function displayName(
  * what AC-95's audience *and* venueType include states. A `tag` target matches
  * nothing because its entity does not exist yet (FR-89).
  */
-function scopePredicate(scopeExpression: string): string {
+export function scopePredicate(scopeExpression: string): string {
   const matches = (target: string): string => `(
     (${target}->>'type' = 'event' and e.id::text = ${target}->>'id')
     or (${target}->>'type' = 'period' and e.period_id = ${target}->>'id')
@@ -455,7 +467,17 @@ export class NotificationTemplateRepository {
               t.created_by, t.created_at, t.updated_by, t.updated_at,
               hr.revision as head_revision, hr.state as head_state, hr.scope, hr.content,
               (select count(*)::int from events e where ${scopePredicate('hr.scope')})
-                as matching_event_count
+                as matching_event_count,
+              (select count(*)::int
+                 from notification_plan_revisions r
+                where r.status = 'in_force' and r.template_id = t.id) as in_force_count,
+              (select count(*)::int
+                 from notification_plan_revisions r
+                where r.status = 'in_force' and r.template_id = t.id
+                  and r.template_revision <
+                      (select max(rr.revision) from notification_template_revisions rr
+                        where rr.template_id = t.id and rr.state = 'ready'))
+                as in_force_older_count
          from notification_templates t
          join lateral (
            select revision, state, scope, content
@@ -504,10 +526,8 @@ export class NotificationTemplateRepository {
             exclude: this.withLabels(scope.exclude, labels),
           },
           matchingEventCount: Number(row.matching_event_count),
-          // No plan revision carries a template pointer until 0041, so nothing is
-          // in force yet. The read is wired and answers the shape the client reads.
-          inForceCount: 0,
-          inForceOlderRevisionCount: 0,
+          inForceCount: Number(row.in_force_count),
+          inForceOlderRevisionCount: Number(row.in_force_older_count),
           lastEditedAt: isoTimestamp(row.updated_at)!,
           archivedAt: isoTimestamp(row.archived_at),
         };
@@ -908,14 +928,66 @@ export class NotificationTemplateRepository {
   }
 
   /**
-   * The events whose plan revision is in force from this template. The plan
-   * revision's `(template_id, template_revision)` pointer is `0041`'s, so this
-   * round serves the empty shape the client reads and nothing is claimed to be
-   * in force.
+   * The events whose plan revision is in force from this template (FR-82). The
+   * frozen revision is the plan revision's own pointer; the template record's
+   * name is live. `olderRevisionCount` counts plans still frozen on a revision
+   * older than the newest ready one.
    */
-  async inForce(id: string, _cursor?: string): Promise<NotificationTemplateInForceList> {
+  async inForce(id: string, cursor?: string): Promise<NotificationTemplateInForceList> {
     await this.requireRecord(this.db, id);
-    return { items: [], total: 0, olderRevisionCount: 0 };
+    const keyset = decodeCursor(cursor, {
+      at: z.string().datetime(),
+      id: z.string().uuid(),
+    });
+    const rows = await this.db.query<{
+      plan_id: string;
+      event_id: string;
+      event_name: string;
+      event_status: 'draft' | 'active' | 'archived';
+      revision: number;
+      made_in_force_at: Date | string;
+    }>(
+      `select p.id as plan_id, e.id::text as event_id, e.name as event_name, e.status as event_status,
+              r.template_revision as revision, r.made_in_force_at
+         from notification_plan_revisions r
+         join notification_plans p on p.id = r.plan_id
+         join events e on e.id = p.event_id
+        where r.template_id = $1 and r.status = 'in_force'
+          and ($2::timestamptz is null
+            or (r.made_in_force_at, p.id) < ($2::timestamptz, $3::uuid))
+        order by r.made_in_force_at desc, p.id desc
+        limit 101`,
+      [id, keyset?.at ?? null, keyset?.id ?? null],
+    );
+    const page = rows.slice(0, 100);
+    const [older] = await this.db.query<{ count: number }>(
+      `select count(*)::int as count
+         from notification_plan_revisions r
+        where r.template_id = $1 and r.status = 'in_force'
+          and r.template_revision <
+              (select max(rr.revision) from notification_template_revisions rr
+                where rr.template_id = $1 and rr.state = 'ready')`,
+      [id],
+    );
+    return {
+      items: page.map((row) => ({
+        eventId: row.event_id,
+        eventName: row.event_name,
+        eventStatus: row.event_status,
+        revision: Number(row.revision),
+        inForceSince: isoTimestamp(row.made_in_force_at)!,
+      })),
+      total: page.length,
+      olderRevisionCount: Number(older?.count ?? 0),
+      ...(rows.length > 100 && page.length > 0
+        ? {
+            nextCursor: encodeCursor({
+              at: isoTimestamp(page[page.length - 1]!.made_in_force_at),
+              id: page[page.length - 1]!.plan_id,
+            }),
+          }
+        : {}),
+    };
   }
 
   private async previewValues(
@@ -946,7 +1018,43 @@ export class NotificationTemplateRepository {
       memberNo: null,
       churchName: defaults?.church_name ?? 'The Church',
       flierUrl: flier ? flierUrl(flier.token) : null,
+      occurrenceDate: at,
+      eventEndDate: event.end_date,
+      weekday: weekdayName(at),
+      daysToGo: wholeDaysBetween(at, at),
     });
+  }
+
+  /**
+   * The sample event's facts in the shape the plan resolver takes, so the
+   * preview resolves a slot's instant exactly as materialisation does.
+   */
+  private async sampleFacts(client: DbClient, sample: SampleEventRow): Promise<PlanEventFacts> {
+    const occurrences = await client.query<{
+      date: string;
+      start_time: string | null;
+      end_time: string | null;
+      status: string;
+    }>(
+      `select date::text as date, start_time, end_time, status
+         from event_occurrences
+        where event_id = $1
+        order by date`,
+      [sample.id],
+    );
+    return {
+      startDate: sample.start_date,
+      endDate: sample.end_date,
+      startTime: sample.start_time,
+      endTime: sample.end_time,
+      timezone: sample.timezone,
+      occurrences: occurrences.map((occurrence) => ({
+        date: occurrence.date,
+        startTime: occurrence.start_time,
+        endTime: occurrence.end_time,
+        status: occurrence.status,
+      })),
+    };
   }
 
   /**
@@ -987,12 +1095,48 @@ export class NotificationTemplateRepository {
       'Sample recipient',
     );
 
+    // The preview numbers a reminder by its resolved instant, exactly as the
+    // materialised instance ranks it (FR-14, FR-16, FR-78). One representative
+    // instant per slot is enough: an offset-stable slot holds the same position
+    // in every occurrence.
+    const now = new Date();
+    const facts = await this.sampleFacts(this.db, sample);
+    const positions = reminderPositions(
+      revision.schedule.flatMap((slot, sortOrder) => {
+        const [instant] = resolveSlot(
+          { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
+          facts,
+          now,
+        );
+        return instant
+          ? [
+              {
+                key: slot.slotId,
+                kind: slot.kind,
+                anchor: slot.anchor,
+                sortOrder,
+                sendAt: instant.instant,
+                occurrenceDate: instant.occurrenceDate,
+              },
+            ]
+          : [];
+      }),
+    );
+
     const blocks: NotificationTemplatePreviewBlock[] = [];
     const smsBodies: string[] = [];
     for (const slot of revision.schedule) {
       const payload =
         revision.content.slotOverrides?.[slot.slotId] ?? revision.content.kinds[slot.kind];
       if (!payload) continue;
+      const position = positions.get(slot.slotId);
+      const slotValues = position
+        ? {
+            ...values,
+            reminderNumber: String(position.reminderNumber),
+            reminderCount: String(position.reminderCount),
+          }
+        : values;
       if (payload.email) {
         const rendered = renderEmail(
           {
@@ -1000,7 +1144,7 @@ export class NotificationTemplateRepository {
             body: payload.email.body as unknown as EmailNode,
             bodyText: payload.email.bodyText,
           },
-          values,
+          slotValues,
           flierRef,
           null,
         );
@@ -1017,7 +1161,7 @@ export class NotificationTemplateRepository {
         });
       }
       if (payload.sms) {
-        const rendered = renderSms(payload.sms.bodyText, values);
+        const rendered = renderSms(payload.sms.bodyText, slotValues);
         smsBodies.push(payload.sms.bodyText);
         blocks.push({
           slotId: slot.slotId,
@@ -1032,7 +1176,7 @@ export class NotificationTemplateRepository {
         });
       }
       if (payload.ussd) {
-        const rendered = renderUssd(payload.ussd.bodyText, values, DEFAULT_USSD_BUDGET);
+        const rendered = renderUssd(payload.ussd.bodyText, slotValues, DEFAULT_USSD_BUDGET);
         blocks.push({
           slotId: slot.slotId,
           kind: slot.kind,
@@ -1051,7 +1195,7 @@ export class NotificationTemplateRepository {
             templateName: payload.whatsapp.templateName,
             parameterMap: payload.whatsapp.parameterMap,
           },
-          values,
+          slotValues,
           flierRef,
         );
         blocks.push({
@@ -1141,7 +1285,12 @@ export class NotificationTemplateRepository {
                 (select min(o.date) from event_occurrences o
                   where o.event_id = e.id and o.status <> 'cancelled'),
                 (e.created_at at time zone e.timezone)::date
-              )::text as start_date
+              )::text as start_date,
+              coalesce(
+                (select max(o.date) from event_occurrences o
+                  where o.event_id = e.id and o.status <> 'cancelled'),
+                (e.created_at at time zone e.timezone)::date
+              )::text as end_date
          from events e
         where e.id = $1 and ${scopePredicate('$2::jsonb')}`,
       [eventId, JSON.stringify(scope)],
@@ -1166,7 +1315,12 @@ export class NotificationTemplateRepository {
                 (select min(o.date) from event_occurrences o
                   where o.event_id = e.id and o.status <> 'cancelled'),
                 (e.created_at at time zone e.timezone)::date
-              )::text as start_date
+              )::text as start_date,
+              coalesce(
+                (select max(o.date) from event_occurrences o
+                  where o.event_id = e.id and o.status <> 'cancelled'),
+                (e.created_at at time zone e.timezone)::date
+              )::text as end_date
          from events e
         where ${scopePredicate('$1::jsonb')}
         order by e.event_no, e.id

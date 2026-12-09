@@ -23,7 +23,7 @@ export const NOTIFICATION_CHANGE_REASON_ABOUTS = [
 export type NotificationChangeReasonAbout = (typeof NOTIFICATION_CHANGE_REASON_ABOUTS)[number];
 
 export const NOTIFICATION_SLOT_ANCHORS = [
-  'publish',
+  'revision',
   'event_start',
   'event_end',
   'occurrence_start',
@@ -36,8 +36,8 @@ export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 /** The delivery channels; `ussd` is the inbox body and never a delivery. */
 
-export const NOTIFICATION_OFFSET_MINUTES = { min: -10080, max: 10080 } as const;
-export const NOTIFICATION_MAX_SLOTS = 12;
+export const NOTIFICATION_OFFSET_MINUTES = { min: -20160, max: 20160 } as const;
+export const NOTIFICATION_MAX_SLOTS = 20;
 
 const offsetMinutesSchema = z
   .number()
@@ -66,67 +66,12 @@ export type NotificationSlotInput = z.infer<typeof notificationSlotInputSchema>;
  */
 const emailDocumentSchema = z.record(z.string(), z.unknown());
 
-const emailTemplateInputSchema = z.object({
-  channel: z.literal('email'),
-  subject: z.string().trim().min(1).max(200),
-  /** TipTap document. */
-  body: emailDocumentSchema,
-  /** The stored plain-text alternative. */
-  bodyText: z.string().min(1),
-});
-
-const whatsappTemplateInputSchema = z.object({
-  channel: z.literal('whatsapp'),
-  /** The approved template's name. */
-  templateName: z.string().trim().min(1).max(120),
-  /** Closed variable name -> its ordered body slot (`{ firstName: 1 }`). */
-  parameterMap: z.record(z.string(), z.number().int().min(1)),
-});
-
-const smsTemplateInputSchema = z.object({
-  channel: z.literal('sms'),
-  bodyText: z.string().min(1),
-});
-
-const ussdTemplateInputSchema = z.object({
-  channel: z.literal('ussd'),
-  bodyText: z.string().min(1),
-});
-
-export const notificationTemplateInputSchema = z.discriminatedUnion('channel', [
-  emailTemplateInputSchema,
-  whatsappTemplateInputSchema,
-  smsTemplateInputSchema,
-  ussdTemplateInputSchema,
-]);
-
-export const notificationTemplatesInputSchema = z.array(notificationTemplateInputSchema);
-
-/**
- * One PUT carries the whole draft revision (round grill 5): the slot set, the
- * templates and nothing else. The flier has its own verb, and a revision is not
- * a status write.
- */
-export const notificationPlanWriteSchema = z.object({
-  slots: notificationSlotsInputSchema.optional(),
-  templates: notificationTemplatesInputSchema,
-});
-
-export type NotificationTemplateInput = z.infer<typeof notificationTemplateInputSchema>;
-export type NotificationPlanWrite = z.infer<typeof notificationPlanWriteSchema>;
-
+/** A plan slot as the read serves it: the frozen `slotId` and the resolver's positions. */
 export const notificationSlotSchema = notificationSlotInputSchema.extend({
-  id: z.string(),
+  slotId: z.string(),
   sortOrder: z.number().int().min(0),
-});
-
-export const notificationTemplateSchema = z.object({
-  channel: z.enum(NOTIFICATION_CHANNELS),
-  subject: z.string().nullable(),
-  body: z.record(z.string(), z.unknown()).nullable(),
-  bodyText: z.string().nullable(),
-  templateName: z.string().nullable(),
-  parameterMap: z.record(z.string(), z.number()).nullable(),
+  positionInKind: z.number().int().min(1).max(NOTIFICATION_MAX_SLOTS).nullable(),
+  kindCount: z.number().int().min(1).max(NOTIFICATION_MAX_SLOTS).nullable(),
 });
 
 export const notificationFlierSchema = z.object({
@@ -141,66 +86,73 @@ export const notificationFlierSchema = z.object({
 
 export const notificationRevisionSchema = z.object({
   revision: z.number().int().positive(),
-  status: z.enum(['draft', 'published', 'superseded', 'cancelled']),
-  publishedAt: z.string().nullable(),
+  status: z.enum(['in_force', 'superseded', 'cancelled']),
+  /** The frozen template revision this plan revision materialised from (FR-12). */
+  templateId: z.string(),
+  templateRevision: z.number().int().positive(),
+  madeInForceAt: z.string().nullable(),
+  madeInForceBy: z.string().nullable(),
   cancelledAt: z.string().nullable(),
+  cancelledBy: z.string().nullable(),
+  cancelReason: z.string().nullable(),
+});
+
+/** A template the event's scope selects, with the readiness the pick reads (FR-79, FR-80). */
+export const notificationPlanMatchingTemplateSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  description: z.string(),
+  archived: z.boolean(),
+  /** The newest ready revision; null when the template has none. */
+  readyRevision: z.number().int().positive().nullable(),
+});
+
+/** The frozen pair, named by the template record's live labels (FR-12, FR-97). */
+export const notificationPlanTemplateSchema = z.object({
+  id: z.string(),
+  revision: z.number().int().positive(),
+  name: z.string(),
+  description: z.string(),
 });
 
 /**
- * The plan read. `publish` states plainly that the verb is absent in this round
- * rather than leaving a gap a client could mistake for a permission problem
- * (round grill 1: R2 is the plan an officer can author and preview, not publish).
+ * The plan read (N-15, FR-12, FR-63, FR-82, FR-97). An event with no revision
+ * reads `not_revised`; the in-force revision is the one the plan page acts on.
+ * `newerReadyRevision` names the newest ready revision of the frozen template
+ * when the plan does not hold it, so Re-freeze answers "is there anything to
+ * take" where the officer is.
  */
 export const notificationPlanSchema = z.object({
   planId: z.string().nullable(),
   eventId: z.string(),
+  /** The highest revision number, or 1 before the first revision. */
   revision: z.number().int().positive(),
-  status: z.enum(['draft', 'published', 'superseded', 'cancelled']),
-  etag: z.string(),
-  /**
-   * The publish precondition: a hash over slots, templates and flier, not the
-   * revision. A draft edits in place, so the revision cannot tell two drafts
-   * apart (N-3, FR-17).
-   */
-  contentEtag: z.string(),
+  status: z.enum(['not_revised', 'in_force', 'cancelled']),
+  template: notificationPlanTemplateSchema.nullable(),
+  matchingTemplates: z.array(notificationPlanMatchingTemplateSchema),
+  /** The newest ready revision of the frozen template, when newer than the frozen one. */
+  newerReadyRevision: z.number().int().positive().nullable(),
   slots: z.array(notificationSlotSchema),
-  templates: z.array(notificationTemplateSchema),
+  instances: z.array(z.lazy(() => notificationInstanceSchema)),
   flier: notificationFlierSchema.nullable(),
   revisions: z.array(notificationRevisionSchema),
-  publish: z.object({
-    enabled: z.boolean(),
-    reason: z.string(),
-  }),
 });
 
-const emailRenderSchema = z.object({
-  subject: z.string(),
-  html: z.string(),
-  text: z.string(),
-  /** The flier is attached inline and as a download, never a body URL (FR-13). */
-  attachments: z.array(
-    z.object({
-      filename: z.string(),
-      contentType: z.string(),
-      url: z.string(),
-      inline: z.boolean(),
-    }),
-  ),
-});
+/** A revision's optional pick and typed acknowledgement (FR-46, FR-79, FR-85). */
+export const notificationPlanRevisionInputSchema = z
+  .object({
+    templateId: z.string().uuid().optional(),
+    /** The SMS spend guard's typed confirmation (N-3). */
+    confirmed: z.boolean().optional(),
+    /** FR-46: required when a `starts` send instant is deferred. */
+    acknowledgement: z
+      .object({ note: z.string().trim().min(1).max(500) })
+      .strict()
+      .optional(),
+  })
+  .strict();
 
-const whatsappRenderSchema = z.object({
-  templateName: z.string(),
-  /**
-   * The ordered parameter values the provider interpolates into `{{1}}…{{n}}`.
-   * The approved template supplies the words; nothing here is prose.
-   */
-  parameters: z.array(
-    z.object({ name: z.string(), slot: z.number().int().positive(), value: z.string() }),
-  ),
-  body: z.string(),
-  /** The flier as the template header; no channel body carries a URL (N-7). */
-  headerMediaUrl: z.string().nullable(),
-});
+export type NotificationPlanRevisionInput = z.infer<typeof notificationPlanRevisionInputSchema>;
 
 const smsRenderSchema = z.object({
   body: z.string(),
@@ -213,49 +165,6 @@ const ussdRenderSchema = z.object({
   body: z.string(),
   screens: z.array(z.string()),
   budget: z.number().int().positive(),
-});
-
-export const notificationPreviewSchema = z.object({
-  /** The revision the preview renders; a draft renders itself. */
-  revision: z.number().int().positive(),
-  /** The UTC date the audience and the sample recipient were evaluated at. */
-  at: z.string(),
-  renders: z.object({
-    email: emailRenderSchema,
-    whatsapp: whatsappRenderSchema,
-    sms: smsRenderSchema,
-    ussd: ussdRenderSchema,
-  }),
-  /**
-   * `audience` is the event's audience intersection; the four channel counts
-   * apply N-5's destination resolution to it. The exclusion sample is R3's,
-   * because it needs the preference tables (round grill 2).
-   */
-  counts: z.object({
-    audience: z.number().int().nonnegative(),
-    email: z.number().int().nonnegative(),
-    whatsapp: z.number().int().nonnegative(),
-    sms: z.number().int().nonnegative(),
-    /** Members who can authenticate, so they get an inbox row (N-4). */
-    ussd: z.number().int().nonnegative(),
-  }),
-  /** The member the rendered variables came from; null when nobody matched. */
-  sample: z.object({ memberNo: z.string(), displayName: z.string() }).nullable(),
-  /**
-   * FR-16/FR-44: aggregate counts by reason, and a named sample only of the
-   * `no_contact` exclusions. Members who muted or blocked are counted, never
-   * named.
-   */
-  excluded: z.object({
-    counts: z.object({
-      channel_blocked: z.number().int().nonnegative(),
-      event_muted: z.number().int().nonnegative(),
-      period_muted: z.number().int().nonnegative(),
-      cadence_filtered: z.number().int().nonnegative(),
-      no_contact: z.number().int().nonnegative(),
-    }),
-    sample: z.array(z.object({ memberNo: z.string(), displayName: z.string() })),
-  }),
 });
 
 /** The deployed cadence, read-only (N-8, FR-41). `0` is continuous. */
@@ -307,13 +216,9 @@ export const notificationDefaultsWriteSchema = z.object({
 });
 
 export type NotificationDefaultsWrite = z.infer<typeof notificationDefaultsWriteSchema>;
+export type NotificationDefaults = z.infer<typeof notificationDefaultsSchema>;
 
 // -- the send side (R3) -------------------------------------------------------
-
-export const notificationPublishInputSchema = z.object({
-  /** The UI's typed confirmation above the SMS threshold (N-3). */
-  confirmed: z.boolean().optional(),
-});
 
 export const notificationInstanceSchema = z.object({
   id: z.string(),
@@ -328,6 +233,8 @@ export const notificationInstanceSchema = z.object({
   sentCount: z.number().int().nonnegative(),
   skippedCount: z.number().int().nonnegative(),
   failedCount: z.number().int().nonnegative(),
+  /** True when the slot carried no SMS body, so no inbox row was written (FR-84). */
+  inboxSkipped: z.boolean(),
   /** The change notice this instance carries; null for a slot instance (FR-83). */
   noticeId: z.string().nullable(),
   /** Why the instance stopped, and who stopped it (FR-9, FR-90, FR-96). */
@@ -337,16 +244,6 @@ export const notificationInstanceSchema = z.object({
   cancellationReason: z.string().nullable(),
   cancelledAt: z.string().nullable(),
   cancelledBy: z.string().nullable(),
-});
-
-export const notificationPublishResultSchema = z.object({
-  planId: z.string(),
-  revision: z.number().int().positive(),
-  status: z.literal('published'),
-  contentEtag: z.string(),
-  /** How many instances this call created; a republish creates none. */
-  created: z.number().int().nonnegative(),
-  instances: z.array(notificationInstanceSchema),
 });
 
 export const notificationCancelResultSchema = z.object({
@@ -563,6 +460,7 @@ export const notificationDeliverySchema = z.object({
       'event_muted',
       'period_muted',
       'cadence_filtered',
+      'no_template',
       'no_contact',
       'event_suppressed',
       'occurrence_cancelled',
@@ -782,8 +680,6 @@ export const notificationBulkRetryResultSchema = z.object({
   results: z.array(notificationBulkRetryRowSchema),
 });
 
-export type NotificationPublishInput = z.infer<typeof notificationPublishInputSchema>;
-export type NotificationPublishResult = z.infer<typeof notificationPublishResultSchema>;
 export type NotificationCancelResult = z.infer<typeof notificationCancelResultSchema>;
 export type NotificationChangeDraftInput = z.infer<typeof notificationChangeDraftInputSchema>;
 export type NotificationChangeDraftResult = z.infer<typeof notificationChangeDraftResultSchema>;
@@ -797,6 +693,12 @@ export type NotificationChangeAuthoredContent = z.infer<
 export type NotificationChangeReason = z.infer<typeof notificationChangeReasonSchema>;
 export type NotificationNoticeDocument = z.infer<typeof notificationNoticeDocumentSchema>;
 export type NotificationInstance = z.infer<typeof notificationInstanceSchema>;
+export type NotificationPlan = z.infer<typeof notificationPlanSchema>;
+export type NotificationPlanMatchingTemplate = z.infer<
+  typeof notificationPlanMatchingTemplateSchema
+>;
+export type NotificationPlanTemplate = z.infer<typeof notificationPlanTemplateSchema>;
+export type NotificationPlanRevision = z.infer<typeof notificationRevisionSchema>;
 export type NotificationDelivery = z.infer<typeof notificationDeliverySchema>;
 export type NotificationCounts = z.infer<typeof notificationCountsSchema>;
 export type NotificationSummary = z.infer<typeof notificationSummarySchema>;
@@ -816,6 +718,51 @@ export type NotificationReplayResult = z.infer<typeof notificationReplayResultSc
 export type NotificationBulkRetryInput = z.infer<typeof notificationBulkRetryInputSchema>;
 export type NotificationBulkRetryRow = z.infer<typeof notificationBulkRetryRowSchema>;
 export type NotificationBulkRetryResult = z.infer<typeof notificationBulkRetryResultSchema>;
+
+/** The plans landing's filter and row (FR-97, AC-106). */
+export const NOTIFICATION_PLAN_LIST_STATES = [
+  'all',
+  'in_force',
+  'not_revised',
+  'cancelled',
+] as const;
+export type NotificationPlanListState = (typeof NOTIFICATION_PLAN_LIST_STATES)[number];
+
+export const notificationPlansQuerySchema = z.object({
+  state: z.enum(NOTIFICATION_PLAN_LIST_STATES).default('all'),
+  q: z.string().trim().max(200).optional(),
+});
+
+export const notificationPlanRowSchema = z
+  .object({
+    eventId: z.string(),
+    eventName: z.string(),
+    /** The event's cycle, when it has one; the next occurrence otherwise. */
+    eventCycle: z.string().nullable(),
+    nextOccurrence: z.string().nullable(),
+    state: z.enum(['in_force', 'not_revised', 'cancelled']),
+    /** The in-force or cancelled instant, the chip's date. */
+    statusAt: z.string().nullable(),
+    /** The template record's live name and description beside the frozen revision. */
+    templateName: z.string().nullable(),
+    templateDescription: z.string().nullable(),
+    templateRevision: z.number().int().positive().nullable(),
+    nextSendAt: z.string().nullable(),
+    nextSendKind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']).nullable(),
+    audienceCount: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export const notificationPlanListSchema = z
+  .object({
+    items: z.array(notificationPlanRowSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
+export type NotificationPlansQuery = z.infer<typeof notificationPlansQuerySchema>;
+export type NotificationPlanRow = z.infer<typeof notificationPlanRowSchema>;
+export type NotificationPlanList = z.infer<typeof notificationPlanListSchema>;
 
 /** Send suppressions (FR-90..FR-94). The axes and their values are closed sets. */
 export const suppressionAxisSchema = z.enum(['kind', 'slot', 'channel']);

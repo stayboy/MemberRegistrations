@@ -3,7 +3,7 @@ import type { AddressInfo } from 'node:net';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
-import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 import { createS3FlierStore } from '../../src/storage/s3.js';
 
 /**
@@ -75,7 +75,7 @@ for (const kind of ['db', 's3'] as const) {
   describe(`${kind} store`, () => {
     let harness: TestApp;
     let app: TestApp['app'];
-    let eventId: string;
+    let templateId: string;
     const bytes = tinyPng();
 
     beforeAll(async () => {
@@ -92,19 +92,7 @@ for (const kind of ['db', 's3'] as const) {
             : undefined,
       });
       app = harness.app;
-      const seeded = await seedEvent(harness.db, {
-        name: `${kind} flier event`,
-        startDate: '2026-12-06',
-        endDate: '2026-12-06',
-        startTime: '09:00',
-        sessions: [{ date: '2026-12-06' }],
-      });
-      eventId = seeded.eventId;
-      const plan = await request(app)
-        .put(`/v1/events/${eventId}/notification-plan`)
-        .set(writeHeaders)
-        .send({ templates: [{ channel: 'ussd', bodyText: '{{eventName}}' }] });
-      expect(plan.status).toBe(200);
+      templateId = (await seedTemplate(harness.db, { name: `${kind} flier template` })).templateId;
     });
 
     afterAll(async () => {
@@ -112,14 +100,16 @@ for (const kind of ['db', 's3'] as const) {
     });
 
     it('starts with no flier', async () => {
-      const response = await request(app).get(`/v1/events/${eventId}/flier`).set(readHeaders);
+      const response = await request(app)
+        .get(`/v1/notification-templates/${templateId}/flier`)
+        .set(readHeaders);
       expect(response.status).toBe(404);
       expect(response.body.code).toBe('flier_not_found');
     });
 
     it('stores an accepted image and serves it immutably outside /v1', async () => {
       const upload = await request(app)
-        .put(`/v1/events/${eventId}/flier`)
+        .put(`/v1/notification-templates/${templateId}/flier`)
         .set(writeHeaders)
         .set('Content-Type', 'image/png')
         .send(bytes);
@@ -133,7 +123,9 @@ for (const kind of ['db', 's3'] as const) {
       });
       expect(upload.body.sha256).toMatch(/^[a-f0-9]{64}$/);
 
-      const meta = await request(app).get(`/v1/events/${eventId}/flier`).set(readHeaders);
+      const meta = await request(app)
+        .get(`/v1/notification-templates/${templateId}/flier`)
+        .set(readHeaders);
       expect(meta.status).toBe(200);
       expect(meta.body).toEqual(upload.body);
 
@@ -157,7 +149,7 @@ for (const kind of ['db', 's3'] as const) {
     it('refuses more than 2 MiB and an unaccepted type without storing anything', async () => {
       const tooLarge = Buffer.concat([tinyPng(), Buffer.alloc(2 * 1024 * 1024, 1)]);
       const oversized = await request(app)
-        .put(`/v1/events/${eventId}/flier`)
+        .put(`/v1/notification-templates/${templateId}/flier`)
         .set(writeHeaders)
         .set('Content-Type', 'image/png')
         .send(tooLarge);
@@ -165,7 +157,7 @@ for (const kind of ['db', 's3'] as const) {
       expect(oversized.body.code).toBe('flier_too_large');
 
       const notAnImage = await request(app)
-        .put(`/v1/events/${eventId}/flier`)
+        .put(`/v1/notification-templates/${templateId}/flier`)
         .set(writeHeaders)
         .set('Content-Type', 'image/png')
         .send(Buffer.from('this is not an image'));
@@ -174,7 +166,7 @@ for (const kind of ['db', 's3'] as const) {
 
       // The bytes say PNG but the request claims JPEG: the magic bytes win.
       const mismatched = await request(app)
-        .put(`/v1/events/${eventId}/flier`)
+        .put(`/v1/notification-templates/${templateId}/flier`)
         .set(writeHeaders)
         .set('Content-Type', 'image/jpeg')
         .send(tinyPng());
@@ -182,16 +174,22 @@ for (const kind of ['db', 's3'] as const) {
       expect(mismatched.body.code).toBe('unsupported_flier');
 
       // The refused uploads did not disturb the stored one.
-      const meta = await request(app).get(`/v1/events/${eventId}/flier`).set(readHeaders);
+      const meta = await request(app)
+        .get(`/v1/notification-templates/${templateId}/flier`)
+        .set(readHeaders);
       expect(meta.status).toBe(200);
       expect(meta.body.contentType).toBe('image/png');
     });
 
     it('removes the flier and then answers 404', async () => {
-      const removed = await request(app).delete(`/v1/events/${eventId}/flier`).set(writeHeaders);
+      const removed = await request(app)
+        .delete(`/v1/notification-templates/${templateId}/flier`)
+        .set(writeHeaders);
       expect(removed.status).toBe(204);
 
-      const meta = await request(app).get(`/v1/events/${eventId}/flier`).set(readHeaders);
+      const meta = await request(app)
+        .get(`/v1/notification-templates/${templateId}/flier`)
+        .set(readHeaders);
       expect(meta.status).toBe(404);
     });
 

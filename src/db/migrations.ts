@@ -3011,4 +3011,146 @@ alter table event_fliers
   );
 `,
   },
+  {
+    // The materialised plan (N-14, N-15, FR-2..FR-5, FR-12, FR-63, FR-82).
+    //
+    // This is the destructive drop the round is gated on (AGENTS §5 exception):
+    // every local plan row goes, with no backfill. Order matters - the
+    // plan-scoped template table holds the FK into `notification_plan_revisions`,
+    // so it dies before them, and the audit's FK into `notification_deliveries`
+    // means it dies first of all. The survivors are the template library, the
+    // defaults (rewritten), the reasons, the member preferences, suppressions,
+    // template fliers and `system` inbox messages.
+    version: '0041_notification_plan_materialised',
+    sql: `
+delete from notification_delivery_events;
+delete from notification_deliveries;
+delete from notification_messages where instance_id is not null;
+delete from event_fliers where plan_id is not null;
+delete from notification_slot_instances;
+delete from notification_change_notices;
+delete from notification_plan_slots;
+drop table if exists notification_templates_plan_scoped;
+delete from notification_plan_revisions;
+delete from notification_plans;
+
+-- One revision per materialisation: the frozen (template_id, template_revision)
+-- pair, the snapshot, the acknowledgement, and the cancel stamp. Published and
+-- draft retire: a revision is made in force, superseded by a re-freeze, or
+-- cancelled.
+alter table notification_plan_revisions
+  drop constraint if exists notification_plan_revisions_status_check;
+alter table notification_plan_revisions
+  drop constraint if exists notification_plan_revisions_published_check;
+drop index if exists notification_plan_one_published;
+
+alter table notification_plan_revisions
+  drop column if exists published_by,
+  drop column if exists published_at;
+
+alter table notification_plan_revisions
+  alter column status set default 'in_force',
+  add column if not exists template_id uuid,
+  add column if not exists template_revision int,
+  add column if not exists made_in_force_by text,
+  add column if not exists default_snapshot jsonb not null default '{}'::jsonb;
+
+alter table notification_plan_revisions
+  alter column template_id set not null,
+  alter column template_revision set not null;
+
+alter table notification_plan_revisions
+  add constraint notification_plan_revisions_status_check
+  check (status in ('in_force', 'superseded', 'cancelled'));
+
+alter table notification_plan_revisions
+  add constraint notification_plan_revisions_template_fkey
+  foreign key (template_id, template_revision)
+  references notification_template_revisions (template_id, revision);
+
+create unique index notification_plan_one_in_force
+  on notification_plan_revisions (plan_id) where status = 'in_force';
+
+-- A slot copies the frozen template revision's slot_id verbatim and carries
+-- the resolver's 1-based position and kind total (FR-3, FR-70, FR-90). The
+-- template's anchor revision replaces the plan's retired publish, and the
+-- bounds widen to 20 slots and +/- 20,160 minutes.
+alter table notification_plan_slots
+  add column if not exists slot_id text,
+  add column if not exists position_in_kind int,
+  add column if not exists kind_count int;
+
+alter table notification_plan_slots
+  alter column slot_id set not null;
+
+alter table notification_plan_slots
+  drop constraint if exists notification_plan_slots_anchor_check;
+alter table notification_plan_slots
+  drop constraint if exists notification_plan_slots_offset_check;
+
+alter table notification_plan_slots
+  add constraint notification_plan_slots_anchor_check
+  check (anchor in
+    ('revision', 'event_start', 'event_end', 'occurrence_start', 'occurrence_end'));
+alter table notification_plan_slots
+  add constraint notification_plan_slots_offset_check
+  check (offset_minutes between -20160 and 20160);
+alter table notification_plan_slots
+  add constraint notification_plan_slots_slot_key
+  unique (plan_id, revision, slot_id);
+
+-- The inbox is written only when the slot's kind/override carries an SMS body
+-- (FR-84); the instance records that it was skipped.
+alter table notification_slot_instances
+  add column if not exists inbox_skipped boolean not null default false;
+
+-- A channel whose frozen kind/override carries no payload sends nothing there
+-- and reports no_template (FR-9, FR-69). Such a row has no inbox message, so a
+-- skipped own-routed row is admitted by the message check beside an anonymised
+-- one; a row that actually sends still needs its message.
+alter table notification_deliveries
+  drop constraint if exists notification_deliveries_skip_reason_check;
+alter table notification_deliveries
+  add constraint notification_deliveries_skip_reason_check
+  check (
+    skip_reason in
+      ('occurrence_cancelled', 'event_suppressed', 'channel_blocked', 'event_muted',
+       'period_muted', 'cadence_filtered', 'no_template', 'no_contact')
+  );
+
+alter table notification_deliveries
+  drop constraint if exists notification_deliveries_own_message_check;
+alter table notification_deliveries
+  add constraint notification_deliveries_own_message_check
+  check (routed_via <> 'own' or message_id is not null or anonymised_at is not null
+         or status = 'skipped');
+
+-- The flier belongs to the template revision alone (Q7); the plan-shaped rows
+-- are gone, so the columns and their constraints follow.
+alter table event_fliers drop constraint if exists event_fliers_revision_fkey;
+alter table event_fliers drop constraint if exists event_fliers_revision_key;
+alter table event_fliers drop constraint if exists event_fliers_shape_check;
+alter table event_fliers
+  drop column if exists plan_id,
+  drop column if exists revision;
+alter table event_fliers
+  alter column template_id set not null,
+  alter column template_revision set not null;
+
+-- The stored standard preset carried the retired publish anchor; rewrite it
+-- in place so the defaults read cannot return a slot the plan cannot resolve.
+update notification_defaults d
+   set slots = coalesce((
+     select jsonb_agg(
+       case when element->>'anchor' = 'publish'
+         then jsonb_set(element, '{anchor}', '"revision"')
+         else element
+       end
+       order by ordinality
+     )
+       from jsonb_array_elements(d.slots) with ordinality as t(element, ordinality)
+   ), '[]'::jsonb)
+ where d.slots is not null;
+`,
+  },
 ];

@@ -882,27 +882,32 @@ export const notificationPlans = pgTable(
   ],
 );
 
-/** One row per revision: what "published" means, and what an instance pins. */
+/** One row per materialisation: the revision in force, or its history (FR-2, FR-12). */
 export const notificationPlanRevisions = pgTable(
   'notification_plan_revisions',
   {
     planId: uuid('plan_id').notNull(),
     revision: integer('revision').notNull(),
-    status: text('status').notNull().default('draft'),
-    publishedBy: text('published_by'),
-    publishedAt: timestamp('published_at', { withTimezone: true }),
+    status: text('status').notNull().default('in_force'),
     cancelledBy: text('cancelled_by'),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
-    /** The typed publish acknowledgement, when one was required. */
+    /** The typed acknowledgement, when one was required (FR-46). */
     acknowledgement: jsonb('acknowledgement'),
     createdBy: text('created_by').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-    /** When this revision became the one in force (0035, appended by the ALTER). */
+    /** When this revision became the one in force. */
     madeInForceAt: timestamp('made_in_force_at', { withTimezone: true }),
-    /** The required reason recorded on the cancel stamp (0035, FR-18). Never sent to members. */
+    /** The required reason recorded on the cancel stamp (FR-18). Never sent to members. */
     cancelReason: text('cancel_reason'),
+    /** The frozen template revision this plan revision materialised from (FR-12). */
+    templateId: uuid('template_id').notNull(),
+    templateRevision: integer('template_revision').notNull(),
+    /** The actor that made it in force. */
+    madeInForceBy: text('made_in_force_by'),
+    /** The content-bearing defaults frozen at materialisation (FR-17). */
+    defaultSnapshot: jsonb('default_snapshot').notNull().default({}),
   },
   (table) => [
     primaryKey({ columns: [table.planId, table.revision] }),
@@ -911,17 +916,21 @@ export const notificationPlanRevisions = pgTable(
       columns: [table.planId],
       foreignColumns: [notificationPlans.id],
     }),
+    foreignKey({
+      name: 'notification_plan_revisions_template_fkey',
+      columns: [table.templateId, table.templateRevision],
+      foreignColumns: [
+        notificationTemplateRevisions.templateId,
+        notificationTemplateRevisions.revision,
+      ],
+    }),
     check(
       'notification_plan_revisions_status_check',
-      sql`${table.status} in ('draft', 'published', 'superseded', 'cancelled')`,
+      sql`${table.status} in ('in_force', 'superseded', 'cancelled')`,
     ),
-    check(
-      'notification_plan_revisions_published_check',
-      sql`${table.status} <> 'published' or ${table.publishedAt} is not null`,
-    ),
-    uniqueIndex('notification_plan_one_published')
+    uniqueIndex('notification_plan_one_in_force')
       .on(table.planId)
-      .where(sql`${table.status} = 'published'`),
+      .where(sql`${table.status} = 'in_force'`),
   ],
 );
 
@@ -936,6 +945,11 @@ export const notificationPlanSlots = pgTable(
     anchor: text('anchor').notNull(),
     offsetMinutes: integer('offset_minutes').notNull(),
     sortOrder: integer('sort_order').notNull(),
+    /** The frozen template revision's slot id, copied verbatim (FR-70, FR-90). */
+    slotId: text('slot_id').notNull(),
+    /** The resolver's 1-based position in the kind and the kind's total (FR-90). */
+    positionInKind: integer('position_in_kind'),
+    kindCount: integer('kind_count'),
   },
   (table) => [
     foreignKey({
@@ -944,73 +958,18 @@ export const notificationPlanSlots = pgTable(
       foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
     }),
     unique('notification_plan_slots_order_key').on(table.planId, table.revision, table.sortOrder),
+    unique('notification_plan_slots_slot_key').on(table.planId, table.revision, table.slotId),
     check(
       'notification_plan_slots_kind_check',
       sql`${table.kind} in ('announce', 'reminder', 'starts', 'last')`,
     ),
     check(
       'notification_plan_slots_anchor_check',
-      sql`${table.anchor} in ('publish', 'event_start', 'event_end', 'occurrence_start', 'occurrence_end')`,
+      sql`${table.anchor} in ('revision', 'event_start', 'event_end', 'occurrence_start', 'occurrence_end')`,
     ),
     check(
       'notification_plan_slots_offset_check',
-      sql`${table.offsetMinutes} between -10080 and 10080`,
-    ),
-  ],
-);
-
-/**
- * The plan-scoped per-channel template, renamed aside by `0040`. It is the
- * landed table, kept readable until `0041` deletes its rows and the table; the
- * library of `notification_templates` below replaces it in R2.
- */
-export const notificationTemplatesPlanScoped = pgTable(
-  'notification_templates_plan_scoped',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    planId: uuid('plan_id').notNull(),
-    revision: integer('revision').notNull(),
-    channel: text('channel').notNull(),
-    subject: text('subject'),
-    /** TipTap document, email only. */
-    bodyJson: jsonb('body_json'),
-    /** The sms/ussd body, and email's stored plain-text alternative. */
-    bodyText: text('body_text'),
-    templateName: text('template_name'),
-    parameterMap: jsonb('parameter_map'),
-    createdBy: text('created_by').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    foreignKey({
-      name: 'notification_templates_plan_scoped_revision_fkey',
-      columns: [table.planId, table.revision],
-      foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
-    }),
-    unique('notification_templates_plan_scoped_channel_key').on(
-      table.planId,
-      table.revision,
-      table.channel,
-    ),
-    check(
-      'notification_templates_plan_scoped_channel_check',
-      sql`${table.channel} in ('email', 'whatsapp', 'sms', 'ussd')`,
-    ),
-    check(
-      'notification_templates_plan_scoped_no_client_html_check',
-      sql`${table.channel} = 'email' or ${table.bodyJson} is null`,
-    ),
-    check(
-      'notification_templates_plan_scoped_email_body_check',
-      sql`${table.channel} <> 'email' or (${table.subject} is not null and ${table.bodyJson} is not null and ${table.bodyText} is not null)`,
-    ),
-    check(
-      'notification_templates_plan_scoped_whatsapp_text_check',
-      sql`${table.channel} <> 'whatsapp' or ${table.bodyText} is null`,
-    ),
-    check(
-      'notification_templates_plan_scoped_template_name_check',
-      sql`(${table.channel} = 'whatsapp') = (${table.templateName} is not null)`,
+      sql`${table.offsetMinutes} between -20160 and 20160`,
     ),
   ],
 );
@@ -1104,13 +1063,11 @@ export const notificationTemplateRevisions = pgTable(
   ],
 );
 
-/** One flier per revision; the bytes live in the store the row names (N-9). */
+/** One flier per template revision; the bytes live in the store the row names (N-9). */
 export const eventFliers = pgTable(
   'event_fliers',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    planId: uuid('plan_id'),
-    revision: integer('revision'),
     token: text('token').notNull(),
     storage: text('storage').notNull(),
     storageKey: text('storage_key'),
@@ -1120,16 +1077,10 @@ export const eventFliers = pgTable(
     sha256: text('sha256').notNull(),
     uploadedBy: text('uploaded_by').notNull(),
     uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
-    /** The template revision shape, added by `0040`; exactly one shape per row. */
-    templateId: uuid('template_id'),
-    templateRevision: integer('template_revision'),
+    templateId: uuid('template_id').notNull(),
+    templateRevision: integer('template_revision').notNull(),
   },
   (table) => [
-    foreignKey({
-      name: 'event_fliers_revision_fkey',
-      columns: [table.planId, table.revision],
-      foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
-    }),
     foreignKey({
       name: 'event_fliers_template_revision_fkey',
       columns: [table.templateId, table.templateRevision],
@@ -1139,7 +1090,6 @@ export const eventFliers = pgTable(
       ],
     }),
     unique('event_fliers_token_key').on(table.token),
-    unique('event_fliers_revision_key').on(table.planId, table.revision),
     uniqueIndex('event_fliers_template_key')
       .on(table.templateId, table.templateRevision)
       .where(sql`${table.templateId} is not null`),
@@ -1155,10 +1105,6 @@ export const eventFliers = pgTable(
     check(
       'event_fliers_storage_shape_check',
       sql`(${table.storage} = 'db') = (${table.bytes} is not null) and (${table.storage} = 's3') = (${table.storageKey} is not null)`,
-    ),
-    check(
-      'event_fliers_shape_check',
-      sql`((${table.planId} is not null and ${table.revision} is not null and ${table.templateId} is null and ${table.templateRevision} is null) or (${table.planId} is null and ${table.revision} is null and ${table.templateId} is not null and ${table.templateRevision} is not null))`,
     ),
   ],
 );
@@ -1308,6 +1254,8 @@ export const notificationSlotInstances = pgTable(
     cancellationReason: text('cancellation_reason'),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     cancelledBy: text('cancelled_by'),
+    /** True when the slot carried no SMS body, so no inbox row was written (FR-84). */
+    inboxSkipped: boolean('inbox_skipped').notNull().default(false),
   },
   (table) => [
     foreignKey({
@@ -1478,7 +1426,7 @@ export const notificationDeliveries = pgTable(
     ),
     check(
       'notification_deliveries_skip_reason_check',
-      sql`${table.skipReason} in ('channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_contact', 'event_suppressed', 'occurrence_cancelled')`,
+      sql`${table.skipReason} in ('occurrence_cancelled', 'event_suppressed', 'channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_template', 'no_contact')`,
     ),
     check(
       'notification_deliveries_last_error_code_check',
@@ -1492,7 +1440,7 @@ export const notificationDeliveries = pgTable(
       .where(sql`${table.replayOf} is not null`),
     check(
       'notification_deliveries_own_message_check',
-      sql`${table.routedVia} <> 'own' or ${table.messageId} is not null or ${table.anonymisedAt} is not null`,
+      sql`${table.routedVia} <> 'own' or ${table.messageId} is not null or ${table.anonymisedAt} is not null or ${table.status} = 'skipped'`,
     ),
     index('notification_deliveries_failed')
       .on(table.createdAt.desc())

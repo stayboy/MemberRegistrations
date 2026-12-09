@@ -24,6 +24,12 @@ export const NOTIFICATION_BODY_VARIABLES = [
   'periodName',
   'memberNo',
   'churchName',
+  'daysToGo',
+  'reminderNumber',
+  'reminderCount',
+  'weekday',
+  'occurrenceDate',
+  'eventEndDate',
 ] as const;
 
 export const NOTIFICATION_FLIER_URL_VARIABLE = 'flierUrl' as const;
@@ -49,6 +55,16 @@ export interface NotificationValues {
   periodName: string | null;
   memberNo: string | null;
   churchName: string | null;
+  /** Whole days from the send date to the occurrence/event date (FR-14). */
+  daysToGo?: string | null;
+  /** The reminder's cardinal position in its run-up, and the run-up's size. */
+  reminderNumber?: string | null;
+  reminderCount?: string | null;
+  /** The occurrence date's weekday name. */
+  weekday?: string | null;
+  /** The instance's occurrence date, and the event's final date. */
+  occurrenceDate?: string | null;
+  eventEndDate?: string | null;
   flierUrl: string | null;
 }
 
@@ -84,6 +100,28 @@ export function resolvedValues(values: NotificationValues): NotificationValues {
   const fullName = values.fullName?.trim() || null;
   const firstName = values.firstName?.trim() || fullName || 'friend';
   return { ...values, firstName, fullName };
+}
+
+/** The occurrence date's weekday name, or null when the date is absent. */
+export function weekdayName(date: string | null | undefined): string | null {
+  if (!date) return null;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][
+    parsed.getUTCDay()
+  ]!;
+}
+
+/** Whole days from the send date to the occurrence date (FR-14). */
+export function wholeDaysBetween(
+  occurrenceDate: string | null | undefined,
+  sendDate: string | null | undefined,
+): string | null {
+  if (!occurrenceDate || !sendDate) return null;
+  const occurrence = Date.parse(`${occurrenceDate}T00:00:00.000Z`);
+  const sent = Date.parse(`${sendDate}T00:00:00.000Z`);
+  if (Number.isNaN(occurrence) || Number.isNaN(sent)) return null;
+  return String(Math.round((occurrence - sent) / 86_400_000));
 }
 
 /** HTML escaping for the one rich channel. Text is escaped, never trusted. */

@@ -1,41 +1,23 @@
-import { createHash } from 'node:crypto';
-import {
-  ConflictError,
-  NotFoundError,
-  PreconditionFailedError,
-  ValidationError,
-} from '../errors/domain-errors.js';
+import { ConflictError, NotFoundError } from '../errors/domain-errors.js';
 import {
   assertSlots,
   type PlanEventFacts,
   type PlanSlotInput,
   type ResolvedSlotInstant,
 } from '../domain/notifications/plan.js';
-import {
-  assertTriggerCanHonourStarts,
-  futureInstances,
-  withinHorizon,
-} from '../domain/notifications/instances.js';
+import { withinHorizon } from '../domain/notifications/instances.js';
 import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
-import type { NotificationChannel } from '../schemas/notifications.js';
-import type {
-  NotificationCancelResult,
-  NotificationInstance,
-  NotificationPublishResult,
-} from '../schemas/notifications.js';
+import type { NotificationCancelResult, NotificationInstance } from '../schemas/notifications.js';
 import type { Queue } from '../queue/port.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
-import { recipientsAt, resolveRecipients } from './notification-recipients.js';
 
 /**
- * Instances, publication and cancellation (N-1, N-3, N-14; FR-5, FR-17,
- * FR-18, FR-19).
+ * Instances and cancellation (N-1, N-3, N-14; FR-5, FR-17, FR-18, FR-19, FR-96).
  *
- * Public materialises one instance per slot and occurrence over the 90-day
- * horizon, pins the published revision and applies the send-time policy to
- * `delivery_at`. A republish of the same published revision returns the same
- * rows and creates nothing. Cancel stops future instances; it deletes no job
- * and no history.
+ * A revision in force materialises one instance per slot and occurrence over the
+ * 90-day horizon; the plan's own slot rows carry the frozen `slot_id` and the
+ * resolver's positions. Cancel stops future instances; it deletes no job and no
+ * history.
  */
 
 export interface PublishDependencies {
@@ -63,21 +45,17 @@ interface PlanRow extends Row {
 
 interface RevisionRow extends Row {
   revision: number;
-  status: 'draft' | 'published' | 'superseded' | 'cancelled';
-  published_at: Date | string | null;
-  cancelled_at: Date | string | null;
+  status: 'in_force' | 'superseded' | 'cancelled';
+  default_snapshot: unknown;
 }
 
 interface SlotRow extends Row {
   id: string;
+  slot_id: string;
   kind: PlanSlotInput['kind'];
   anchor: PlanSlotInput['anchor'];
   offset_minutes: number;
   sort_order: number;
-}
-
-interface TemplateRow extends Row {
-  channel: NotificationChannel;
 }
 
 export interface InstanceRow extends Row {
@@ -94,6 +72,7 @@ export interface InstanceRow extends Row {
   skipped_count: number;
   failed_count: number;
   change_notice_id: string | null;
+  inbox_skipped: boolean;
   cancellation_code: NotificationInstance['cancellationCode'];
   cancellation_reason: string | null;
   cancelled_at: Date | string | null;
@@ -127,6 +106,7 @@ export function toInstance(row: InstanceRow): NotificationInstance {
     sentCount: Number(row.sent_count),
     skippedCount: Number(row.skipped_count),
     failedCount: Number(row.failed_count),
+    inboxSkipped: Boolean(row.inbox_skipped),
     noticeId: row.change_notice_id,
     cancellationCode: row.cancellation_code,
     cancellationReason: row.cancellation_reason,
@@ -185,23 +165,6 @@ export async function sweepOccurrenceCancelled(
   return { cancelled: cancelled.length, skippedDeliveries: skipped.length };
 }
 
-function contentToken(
-  slots: readonly SlotRow[],
-  templates: readonly TemplateRow[],
-  flierToken: string | null,
-): string {
-  const payload = JSON.stringify({
-    slots: slots.map((slot) => ({
-      kind: slot.kind,
-      anchor: slot.anchor,
-      offsetMinutes: slot.offset_minutes,
-    })),
-    templates: templates.map((template) => template.channel).sort(),
-    flier: flierToken,
-  });
-  return `"c${createHash('sha256').update(payload).digest('hex').slice(0, 16)}"`;
-}
-
 export class NotificationInstanceRepository {
   constructor(
     private readonly db: Db,
@@ -233,9 +196,8 @@ export class NotificationInstanceRepository {
       start_time: string | null;
       end_time: string | null;
       status: string;
-      id: string;
     }>(
-      `select id, date::text as date, start_time, end_time, status
+      `select date::text as date, start_time, end_time, status
          from event_occurrences
         where event_id = $1
         order by date`,
@@ -266,7 +228,7 @@ export class NotificationInstanceRepository {
 
   private async revisions(client: DbClient, planId: string): Promise<RevisionRow[]> {
     return client.query<RevisionRow>(
-      `select revision, status, published_at, cancelled_at
+      `select revision, status, default_snapshot
          from notification_plan_revisions
         where plan_id = $1
         order by revision`,
@@ -276,35 +238,12 @@ export class NotificationInstanceRepository {
 
   private async slots(client: DbClient, planId: string, revision: number): Promise<SlotRow[]> {
     return client.query<SlotRow>(
-      `select id, kind, anchor, offset_minutes, sort_order
+      `select id, slot_id, kind, anchor, offset_minutes, sort_order
          from notification_plan_slots
         where plan_id = $1 and revision = $2
         order by sort_order`,
       [planId, revision],
     );
-  }
-
-  private async templates(
-    client: DbClient,
-    planId: string,
-    revision: number,
-  ): Promise<TemplateRow[]> {
-    return client.query<TemplateRow>(
-      `select channel from notification_templates_plan_scoped where plan_id = $1 and revision = $2`,
-      [planId, revision],
-    );
-  }
-
-  private async flierToken(
-    client: DbClient,
-    planId: string,
-    revision: number,
-  ): Promise<string | null> {
-    const [row] = await client.query<{ token: string }>(
-      'select token from event_fliers where plan_id = $1 and revision = $2',
-      [planId, revision],
-    );
-    return row?.token ?? null;
   }
 
   private async sendDefaults(client: DbClient): Promise<SendDefaults> {
@@ -336,40 +275,12 @@ export class NotificationInstanceRepository {
     return client.query<InstanceRow>(
       `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
               send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count, change_notice_id,
+              skipped_count, failed_count, change_notice_id, inbox_skipped,
               cancellation_code, cancellation_reason, cancelled_at, cancelled_by
          from notification_slot_instances
         where plan_id = $1 ${revision === undefined ? '' : 'and revision = $2'}
         order by send_at, id`,
       revision === undefined ? [planId] : [planId, revision],
-    );
-  }
-
-  private async cloneRevision(
-    client: DbClient,
-    plan: PlanRow,
-    from: number,
-    to: number,
-    actor: string,
-  ): Promise<void> {
-    await client.query(
-      `insert into notification_plan_revisions (plan_id, revision, status, created_by, updated_by)
-       values ($1,$2,'draft',$3,$3)`,
-      [plan.id, to, actor],
-    );
-    await client.query(
-      `insert into notification_plan_slots
-         (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-       select plan_id, $3, kind, anchor, offset_minutes, sort_order
-         from notification_plan_slots where plan_id = $1 and revision = $2`,
-      [plan.id, from, to],
-    );
-    await client.query(
-      `insert into notification_templates_plan_scoped
-         (plan_id, revision, channel, subject, body_json, body_text, template_name, parameter_map, created_by)
-       select plan_id, $3, channel, subject, body_json, body_text, template_name, parameter_map, $4
-         from notification_templates_plan_scoped where plan_id = $1 and revision = $2`,
-      [plan.id, from, to, actor],
     );
   }
 
@@ -380,11 +291,18 @@ export class NotificationInstanceRepository {
     revision: number,
     entries: readonly ResolvedSlotInstant[],
     slots: readonly SlotRow[],
-    facts: PlanEventFacts,
-    occurrences: ReadonlyMap<string, string>,
+    eventId: string,
     defaults: SendDefaults,
   ): Promise<number> {
     const slotIdByOrder = new Map(slots.map((slot) => [slot.sort_order, slot.id]));
+    const occurrences = new Map(
+      (
+        await client.query<{ id: string; date: string }>(
+          'select id, date::text as date from event_occurrences where event_id = $1',
+          [eventId],
+        )
+      ).map((row) => [row.date, row.id]),
+    );
     let created = 0;
     for (const entry of entries) {
       const [inserted] = await client.query<{ id: string }>(
@@ -410,194 +328,6 @@ export class NotificationInstanceRepository {
     return created;
   }
 
-  async publish(
-    eventId: string,
-    actor: string,
-    ifMatch: string | undefined,
-    now: Date = new Date(),
-  ): Promise<NotificationPublishResult> {
-    const event = await this.eventContext(this.db, eventId);
-    if (event.status !== 'active') {
-      throw new ConflictError(
-        'Only an active event can publish a notification plan',
-        'event_not_active',
-      );
-    }
-
-    return this.db.transaction(async (tx) => {
-      const plan = await this.planRow(tx, eventId);
-      if (!plan) {
-        throw new ValidationError('Save the plan before publishing it', 'plan_not_saved');
-      }
-      const facts = await this.facts(tx, event);
-      const occurrences = new Map(
-        (
-          await tx.query<{ id: string; date: string }>(
-            'select id, date::text as date from event_occurrences where event_id = $1',
-            [eventId],
-          )
-        ).map((row) => [row.date, row.id]),
-      );
-
-      let revisions = await this.revisions(tx, plan.id);
-      if (revisions.length === 0) {
-        throw new ValidationError('Save the plan before publishing it', 'plan_not_saved');
-      }
-      let latest = revisions.find(
-        (revision) => revision.revision === Math.max(...revisions.map((entry) => entry.revision)),
-      )!;
-
-      // A republish of the revision that is already published is idempotent.
-      if (latest.status === 'published') {
-        const slots = await this.slots(tx, plan.id, latest.revision);
-        const templates = await this.templates(tx, plan.id, latest.revision);
-        const etag = contentToken(
-          slots,
-          templates,
-          await this.flierToken(tx, plan.id, latest.revision),
-        );
-        this.assertIfMatch(ifMatch, etag);
-        const instances = await this.instancesFor(tx, plan.id, latest.revision);
-        return {
-          planId: plan.id,
-          revision: latest.revision,
-          status: 'published',
-          contentEtag: etag,
-          created: 0,
-          instances: instances.map(toInstance),
-        };
-      }
-
-      if (latest.status === 'cancelled') {
-        const next = Math.max(...revisions.map((entry) => entry.revision)) + 1;
-        await this.cloneRevision(tx, plan, latest.revision, next, actor);
-        revisions = await this.revisions(tx, plan.id);
-        latest = revisions.find((revision) => revision.revision === next)!;
-      }
-
-      if (latest.status !== 'draft') {
-        throw new ConflictError(
-          'Only a draft revision can be published',
-          'plan_revision_not_draft',
-        );
-      }
-
-      const slots = await this.slots(tx, plan.id, latest.revision);
-      const templates = await this.templates(tx, plan.id, latest.revision);
-      const etag = contentToken(
-        slots,
-        templates,
-        await this.flierToken(tx, plan.id, latest.revision),
-      );
-      this.assertIfMatch(ifMatch, etag);
-
-      const slotInputs = slots.map((slot) => ({
-        kind: slot.kind,
-        anchor: slot.anchor,
-        offsetMinutes: slot.offset_minutes,
-      }));
-
-      assertTriggerCanHonourStarts(slotInputs, this.dependencies.triggerMinutes ?? 0);
-      const resolved = assertSlots(slotInputs, facts, now);
-      const materialised = withinHorizon(futureInstances(resolved, now), now);
-
-      // FR-12/AC-43: every channel with recipients needs a template, and the
-      // ussd inbox template is always required.
-      const at = facts.startDate;
-      const recipients = await resolveRecipients(tx, await this.audienceIds(tx, eventId, at), now);
-      const channels = new Set<NotificationChannel>(['ussd']);
-      for (const perChannel of recipients.destinations.values()) {
-        for (const channel of perChannel.keys()) channels.add(channel);
-      }
-      const provided = new Set(templates.map((template) => template.channel));
-      for (const channel of channels) {
-        if (!provided.has(channel)) {
-          throw new ValidationError(
-            `templates: a published revision needs the ${channel} template`,
-            'template_required',
-          );
-        }
-      }
-
-      // One published revision at a time; an existing instance keeps its pin.
-      await tx.query(
-        `update notification_plan_revisions
-            set status = 'superseded', updated_by = $2, updated_at = now()
-          where plan_id = $1 and status = 'published'`,
-        [plan.id, actor],
-      );
-      await tx.query(
-        `update notification_plan_revisions
-            set status = 'published', published_by = $3, published_at = $4,
-                updated_by = $3, updated_at = now()
-          where plan_id = $1 and revision = $2`,
-        [plan.id, latest.revision, actor, now],
-      );
-
-      const defaults = await this.sendDefaults(tx);
-      const created = await this.insertInstances(
-        tx,
-        plan.id,
-        latest.revision,
-        materialised,
-        slots,
-        facts,
-        occurrences,
-        defaults,
-      );
-
-      await tx.query(
-        `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
-          where id = $1`,
-        [plan.id, latest.revision + 1, actor],
-      );
-
-      const instances = await this.instancesFor(tx, plan.id, latest.revision);
-      await this.enqueueInstances(instances);
-      return {
-        planId: plan.id,
-        revision: latest.revision,
-        status: 'published',
-        contentEtag: etag,
-        created,
-        instances: instances.map(toInstance),
-      };
-    });
-  }
-
-  private async audienceIds(client: DbClient, eventId: string, at: string): Promise<string[]> {
-    return (await recipientsAt(client, eventId, at)).map((member) => member.id);
-  }
-
-  private assertIfMatch(ifMatch: string | undefined, etag: string): void {
-    const value = ifMatch?.trim();
-    if (!value || value === '*') return;
-    if (value !== etag) {
-      throw new PreconditionFailedError(
-        'If-Match: the plan content has moved on; preview again before publishing',
-        'plan_content_stale',
-      );
-    }
-  }
-
-  private async enqueueInstances(instances: readonly InstanceRow[]): Promise<void> {
-    const queue = this.dependencies.queue;
-    if (!queue) return;
-    for (const instance of instances) {
-      if (instance.status !== 'scheduled') continue;
-      await queue.enqueue(
-        'notification.fanout',
-        { instanceId: instance.id },
-        {
-          singletonKey: `instance:${instance.id}`,
-          startAfter: instance.delivery_at
-            ? new Date(instance.delivery_at)
-            : new Date(instance.send_at),
-        },
-      );
-    }
-  }
-
   async cancel(
     eventId: string,
     actor: string,
@@ -608,19 +338,16 @@ export class NotificationInstanceRepository {
       const plan = await this.planRow(tx, eventId);
       if (!plan) throw new NotFoundError('The event has no notification plan');
       const revisions = await this.revisions(tx, plan.id);
-      const published = revisions.find((revision) => revision.status === 'published');
-      if (!published) {
-        throw new ConflictError(
-          'The plan has no published revision to cancel',
-          'plan_not_published',
-        );
+      const inForce = revisions.find((revision) => revision.status === 'in_force');
+      if (!inForce) {
+        throw new ConflictError('The plan has no revision in force to cancel', 'plan_not_in_force');
       }
       await tx.query(
         `update notification_plan_revisions
             set status = 'cancelled', cancelled_by = $3, cancelled_at = $4,
                 updated_by = $3, updated_at = now()
           where plan_id = $1 and revision = $2`,
-        [plan.id, published.revision, actor, now],
+        [plan.id, inForce.revision, actor, now],
       );
       const cancelled = await tx.query<{ id: string }>(
         `update notification_slot_instances
@@ -630,11 +357,11 @@ export class NotificationInstanceRepository {
                 cancelled_by = coalesce(cancelled_by, $4)
           where plan_id = $1 and revision = $2 and status = 'scheduled'
           returning id`,
-        [plan.id, published.revision, now, actor],
+        [plan.id, inForce.revision, now, actor],
       );
       return {
         planId: plan.id,
-        revision: published.revision,
+        revision: inForce.revision,
         status: 'cancelled',
         cancelledAt: now.toISOString(),
         cancelledInstances: cancelled.length,
@@ -653,7 +380,7 @@ export class NotificationInstanceRepository {
     const rows = await this.db.query<InstanceRow>(
       `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
               send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count, change_notice_id,
+              skipped_count, failed_count, change_notice_id, inbox_skipped,
               cancellation_code, cancellation_reason, cancelled_at, cancelled_by
          from notification_slot_instances
         where status = 'scheduled' and send_at <= $1
@@ -664,16 +391,16 @@ export class NotificationInstanceRepository {
   }
 
   /**
-   * The daily maintenance path: materialise any occurrence the published plan
-   * has none for, without creating a revision or rewriting a pinned instance
-   * (N-2, AC-44).
+   * The daily maintenance path: materialise any occurrence the in-force plan has
+   * none for, without creating a revision or rewriting a pinned instance (N-2,
+   * AC-44).
    */
   async materialisePublished(now: Date = new Date()): Promise<void> {
     const plans = await this.db.query<{ plan_id: string; event_id: string; revision: number }>(
       `select p.id as plan_id, p.event_id, r.revision
          from notification_plans p
          join notification_plan_revisions r
-           on r.plan_id = p.id and r.status = 'published'`,
+           on r.plan_id = p.id and r.status = 'in_force'`,
     );
     for (const plan of plans) {
       const event = await this.eventContext(this.db, plan.event_id);
@@ -697,14 +424,6 @@ export class NotificationInstanceRepository {
       } catch {
         continue;
       }
-      const occurrences = new Map(
-        (
-          await this.db.query<{ id: string; date: string }>(
-            'select id, date::text as date from event_occurrences where event_id = $1',
-            [event.id],
-          )
-        ).map((row) => [row.date, row.id]),
-      );
       const defaults = await this.sendDefaults(this.db);
       await this.db.transaction(async (tx) => {
         await this.insertInstances(
@@ -713,8 +432,7 @@ export class NotificationInstanceRepository {
           plan.revision,
           resolved,
           slots,
-          facts,
-          occurrences,
+          plan.event_id,
           defaults,
         );
       });

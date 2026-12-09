@@ -8,7 +8,6 @@ import {
   eventFliers,
   notificationTemplateRevisions,
   notificationTemplates,
-  notificationTemplatesPlanScoped,
 } from '../../src/db/schema.js';
 import type { Db } from '../../src/db/sql.js';
 
@@ -91,27 +90,6 @@ function schemaIndexNames(table: PgTable): string[] {
   ].sort();
 }
 
-async function seedPlanRevision(db: Db): Promise<void> {
-  const [audience] = await db.query<{ id: string }>(
-    "select id from audiences where system_key = 'everyone'",
-  );
-  const [event] = await db.query<{ id: string }>(
-    `insert into events (event_no, name, status, audience_id)
-     values ('EVT-0040-1', 'Template library probe', 'active', $1) returning id`,
-    [audience!.id],
-  );
-  const [plan] = await db.query<{ id: string }>(
-    `insert into notification_plans (event_id, created_by, updated_by)
-     values ($1, 'seed', 'seed') returning id`,
-    [event!.id],
-  );
-  await db.query(
-    `insert into notification_plan_revisions (plan_id, revision, created_by, updated_by)
-     values ($1, 1, 'seed', 'seed')`,
-    [plan!.id],
-  );
-}
-
 async function seedTemplate(db: Db): Promise<string> {
   const [row] = await db.query<{ id: string }>(
     `insert into notification_templates (name, description, created_by, updated_by)
@@ -126,47 +104,15 @@ async function seedTemplate(db: Db): Promise<string> {
   return row!.id;
 }
 
-/** Runs the same 0040 assertions against either driver. */
+/** Runs the same 0041 final-state assertions against either driver. */
 async function runMigrationChecks(db: Db): Promise<void> {
   const present = await tableNames(db);
-  expect(present).toContain('notification_templates_plan_scoped');
+  expect(present).not.toContain('notification_templates_plan_scoped');
   expect(present).toContain('notification_templates');
   expect(present).toContain('notification_template_revisions');
 
-  // The rename leaves the plan table readable under its new name, with the
-  // old columns and the renamed constraints and indexes.
-  const planColumns = (await columns(db, 'notification_templates_plan_scoped')).map(
-    (column) => column.name,
-  );
-  expect(planColumns).toEqual(
-    expect.arrayContaining(['plan_id', 'revision', 'channel', 'body_text']),
-  );
-  expect(await checkNames(db, 'notification_templates_plan_scoped')).toEqual(
-    expect.arrayContaining([
-      'notification_templates_plan_scoped_channel_check',
-      'notification_templates_plan_scoped_no_client_html_check',
-      'notification_templates_plan_scoped_email_body_check',
-      'notification_templates_plan_scoped_whatsapp_text_check',
-      'notification_templates_plan_scoped_template_name_check',
-    ]),
-  );
-  expect(await indexNames(db, 'notification_templates_plan_scoped')).toContain(
-    'notification_templates_plan_scoped_channel_key',
-  );
-
-  await seedPlanRevision(db);
-  await db.query(
-    `insert into notification_templates_plan_scoped
-       (plan_id, revision, channel, body_text, created_by)
-     select p.id, 1, 'sms', 'still readable', 'seed'
-       from notification_plans p limit 1`,
-  );
-  const [readable] = await db.query<{ body_text: string }>(
-    'select body_text from notification_templates_plan_scoped limit 1',
-  );
-  expect(readable?.body_text).toBe('still readable');
-
-  // The library tables land with name uniqueness and the state checks.
+  // The plan rows are dropped; the library tables land with name uniqueness and
+  // the state checks.
   const templateId = await seedTemplate(db);
   await expect(
     db.query(
@@ -196,39 +142,32 @@ async function runMigrationChecks(db: Db): Promise<void> {
     ),
   ).rejects.toThrow(/notification_template_revisions_one_draft/);
 
-  // A flier is exactly one shape: two shapes and neither are refused, the
-  // template shape alone is accepted.
-  const [plan] = await db.query<{ id: string }>('select p.id from notification_plans p limit 1');
-  const insertFlier = (planRevision: number | null, templateRevision: number | null) =>
+  // The flier is template-only now: the plan columns are gone and a row needs
+  // the frozen pair.
+  const flierColumns = (await columns(db, 'event_fliers')).map((column) => column.name);
+  expect(flierColumns).not.toContain('plan_id');
+  expect(flierColumns).not.toContain('revision');
+  const insertFlier = (templateRevision: number | null) =>
     db.query(
       `insert into event_fliers
-         (plan_id, revision, template_id, template_revision, token, storage, storage_key,
+         (template_id, template_revision, token, storage, storage_key,
           content_type, byte_size, sha256, uploaded_by)
-       values ($1, $2, $3, $4, $5, 's3', 'fliers/probe', 'image/png', 1, 'hash', 'seed')`,
+       values ($1, $2, $3, 's3', 'fliers/probe', 'image/png', 1, 'hash', 'seed')`,
       [
-        planRevision === null ? null : plan!.id,
-        planRevision,
-        templateRevision === null ? null : templateId,
+        templateId,
         templateRevision,
         `${Math.random().toString(16).slice(2)}${'0'.repeat(64)}`.slice(0, 64),
       ],
     );
 
-  await expect(insertFlier(1, 1)).rejects.toThrow(/event_fliers_shape_check/);
-  await expect(
-    db.query(
-      `insert into event_fliers
-         (token, storage, storage_key, content_type, byte_size, sha256, uploaded_by)
-       values ('neither-shape', 's3', 'fliers/neither', 'image/png', 1, 'hash', 'seed')`,
-    ),
-  ).rejects.toThrow(/event_fliers_shape_check/);
-  await insertFlier(null, 1);
+  await expect(insertFlier(null)).rejects.toThrow(/template_revision/);
+  await insertFlier(1);
   const [flier] = await db.query<{ template_id: string }>(
     'select template_id from event_fliers where template_revision = 1',
   );
   expect(flier?.template_id).toBe(templateId);
   // One flier per template revision.
-  await expect(insertFlier(null, 1)).rejects.toThrow(/event_fliers_template_key/);
+  await expect(insertFlier(1)).rejects.toThrow(/event_fliers_template_key/);
 }
 
 describe('0040_notification_templates_first on PGlite', () => {
@@ -249,7 +188,6 @@ describe('0040_notification_templates_first on PGlite', () => {
 
   it('matches the Drizzle mirror on every column, check, index and foreign key', async () => {
     const mirror: Array<[string, PgTable]> = [
-      ['notification_templates_plan_scoped', notificationTemplatesPlanScoped],
       ['notification_templates', notificationTemplates],
       ['notification_template_revisions', notificationTemplateRevisions],
       ['event_fliers', eventFliers],
