@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { ConflictError, NotFoundError } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
 import {
@@ -957,9 +958,8 @@ const GRID_SQL = `
     join members m on m.id = d.member_id`;
 
 function toGridRow(row: GridRow): NotificationDeliveryRow {
-  // The frozen row schema's skipReason enum is narrower than the stored set (the
-  // 0035 additions `event_suppressed` and `occurrence_cancelled` exist in the
-  // data; the divergence is recorded, fixed by a contract round).
+  // The row schema's skipReason enum now carries every stored value, including
+  // the `0035` additions `event_suppressed` and `occurrence_cancelled`.
   const delivery = toDelivery({
     ...row,
     skip_reason: row.skip_reason as NotificationDelivery['skipReason'],
@@ -1007,7 +1007,10 @@ async function pageGrid(
     where.push(`(e.name ilike ${p} or m.member_no ilike ${p})`);
   }
 
-  const cursor = decodeCursor(filter.cursor, ['c', 'i']);
+  const cursor = decodeCursor(filter.cursor, {
+    c: z.string().datetime(),
+    i: z.string().uuid(),
+  });
   if (cursor) {
     params.push(cursor.c, cursor.i);
     const ts = `$${params.length - 1}::timestamptz`;
@@ -1411,10 +1414,12 @@ export class NotificationDeliveryRepository {
   }
 
   /**
-   * The four counts over a UTC date range, overall and per channel (FR-49,
-   * AC-49). Computed live from the rows, no rollup table; `queued` covers
-   * `pending` and `sending`, a `skipped` delivery is never a failure, and an
-   * instance its own occurrence cancelled (EC-2) is in none of the four.
+   * The four counts over a UTC date range, overall and per channel, plus the
+   * derived retryable sub-count (FR-49, AC-49). Computed live from the rows, no
+   * rollup table; `queued` covers `pending` and `sending`, a `skipped` delivery
+   * is never a failure, and an instance its own occurrence cancelled (EC-2) is
+   * in none of the four. `retryableFailed` is a sub-count of `failed` - the rows
+   * a retry can fix - and never a fifth partition.
    */
   async summary(from: string, to: string): Promise<NotificationSummary> {
     const rows = await this.db.query<{
@@ -1423,15 +1428,20 @@ export class NotificationDeliveryRepository {
       skipped: number;
       failed: number;
       queued: number;
+      retryable_failed: number;
     }>(
       `select d.channel,
               (count(*) filter (where d.status = 'sent'))::int as sent,
               (count(*) filter (where d.status = 'skipped'))::int as skipped,
               (count(*) filter (where d.status = 'failed'))::int as failed,
-              (count(*) filter (where d.status in ('pending', 'sending')))::int as queued
+              (count(*) filter (where d.status in ('pending', 'sending')))::int as queued,
+              (count(*) filter (
+                 where d.status = 'failed' and d.last_error_code = 'transport_unavailable'
+               ))::int as retryable_failed
          from notification_deliveries d
          join notification_slot_instances i on i.id = d.instance_id
-        where d.created_at::date >= $1::date and d.created_at::date <= $2::date
+        where (d.created_at at time zone 'UTC')::date >= $1::date
+          and (d.created_at at time zone 'UTC')::date <= $2::date
           and i.cancellation_code is distinct from 'occurrence_cancelled'
         group by d.channel`,
       [from, to],
@@ -1459,6 +1469,9 @@ export class NotificationDeliveryRepository {
       }),
       { sent: 0, skipped: 0, failed: 0, queued: 0 },
     );
-    return { from, to, overall, channels };
+    // The retryable sub-count is summed from the same grouped rows: every row
+    // has one of the three delivery channels, so no retryable failure is missed.
+    const retryableFailed = rows.reduce((sum, row) => sum + Number(row.retryable_failed ?? 0), 0);
+    return { from, to, overall, retryableFailed, channels };
   }
 }

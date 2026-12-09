@@ -867,11 +867,12 @@ const notificationFlierExample = {
   uploadedAt: '2026-11-24T11:20:00.000Z',
 };
 
-/** The four counts partition the range: 412 + 18 + 6 + 4 = 440, and so do the channels. */
+/** The four counts partition the range: 412 + 18 + 6 + 4 = 440, and so do the channels. `retryableFailed` is a sub-count of `failed`, not a fifth. */
 const notificationSummaryExample = {
   from: '2026-11-21',
   to: '2026-11-27',
   overall: { sent: 412, skipped: 18, failed: 6, queued: 4 },
+  retryableFailed: 4,
   channels: [
     { channel: 'email', sent: 208, skipped: 9, failed: 2, queued: 1 },
     { channel: 'whatsapp', sent: 143, skipped: 6, failed: 1, queued: 2 },
@@ -994,7 +995,7 @@ const notificationPreferenceRevokeResultExample = {
 };
 
 const notificationDigestResultExample = {
-  recipient: 'of***@example.org',
+  recipient: 'o***@example.org',
   failureCount: 6,
   sentAt: '2026-11-27T09:00:00.000Z',
 };
@@ -5439,9 +5440,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
 
       '/v1/notification-summary': {
         get: {
-          summary: 'The four counts overall and per channel over a range',
+          summary:
+            'The four counts overall and per channel over a range, plus the retryable sub-count',
           description:
-            'Computed **live** from `notification_deliveries` over `from`–`to` with no rollup table: `sent` is a delivery a provider accepted and carries no receipt claim, `failed` and `skipped` are their own statuses, and `queued` is `pending` or `sending`, so the four partition every delivery in the range. A skipped delivery is never counted as a failure — a mute is the member’s choice, not an outage. Dates are UTC calendar dates and default to the last seven days. The response carries `Cache-Control: no-store`.',
+            'Computed **live** from `notification_deliveries` over `from`–`to` with no rollup table: `sent` is a delivery a provider accepted and carries no receipt claim, `failed` and `skipped` are their own statuses, and `queued` is `pending` or `sending`, so the four partition every delivery in the range. A skipped delivery is never counted as a failure — a mute is the member’s choice, not an outage. `retryableFailed` is a **sub-count of `failed`**, the rows whose `lastErrorCode` is `transport_unavailable` (FR-45, FR-53); it labels the `Retryable failures` filter and is not a fifth partition member. Dates are UTC calendar dates and default to the last seven days. The response carries `Cache-Control: no-store`.',
           parameters: [
             {
               name: 'from',
@@ -5458,7 +5460,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           ],
           responses: {
             200: {
-              description: 'The overall counts and the same four per channel.',
+              description:
+                'The overall counts, the retryable sub-count, and the same four per channel.',
               content: {
                 'application/json': {
                   schema: ref('NotificationSummary'),
