@@ -344,6 +344,15 @@ policy-normalised `sha256`, in the same commit as the bytes.
 
 Seat: consistent
 
+- **A leg believed dead was still running.** The first docs leg (`ollama-cloud/deepseek-v4.1-flash:1017`, dispatched
+  before the minimax stall was diagnosed) reconnected after `2dccd68` and kept editing the same worktree. Its AC-72
+  heading and quote change - which restores `NTF-WA-PARAMS`'s protected quote and keeps AC-72 inside the
+  `notifications-templates` slice - and the two backlog rows therefore landed inside `9cee125` and `370ba5c` rather
+  than in a commit of their own. The pass-3 reviewer read the final bytes (the spec's approval hash is the text it
+  accepted), the meta suite is green at 227/227, and the tree is clean - but two workers shared one worktree for part of
+  the round, which is the collision section 3a exists to prevent: legs are dispatched one at a time and a stalled leg is
+  confirmed stopped, not merely assumed.
+
 ## Verification
 
 | Gate      | Command          | Result |
