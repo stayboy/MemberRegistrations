@@ -2,7 +2,8 @@
 
 **Status:** Draft 2026-11-05. Owner-approved direction; a **scoped** review of §24d (the
 provider-adapter layer) was recorded on 2026-11-24 by `mimo-v2.6-pro` against `ad6c028` plus the
-`chore/ussd-adoption-cost` working tree, verdict consistent; the wider spec review is still pending.
+`chore/ussd-adoption-cost` working tree, verdict consistent; the wider spec review is still pending. The
+notification-surfaces amendment is applied 2026-12-09 and awaits the reviewer seat and the owner's re-approval.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -23,7 +24,7 @@ their phone number against stored member contacts; an unknown number is an anony
 can give to today's offerings (one or several, split by amount), pledge on an offering and redeem it
 later, subscribe to welfare services they are eligible for, check their attendance for a day or a
 period, and — when they were present but not clocked in — redeem a one-time code issued by an admin.
-Presbyters can clock in members and capture headcounts by mode (adults or children); a senior
+Presbyters can clock in members and capture headcounts by lane (Adult service, Children service, Visitors and Presbyters); a senior
 presbyter who is not present delegates clocking duty to another presbyter. Anonymous callers can
 request registration while attending, using a one-time code tied to the event.
 
@@ -33,8 +34,10 @@ code. No raw phone number is stored or logged.
 ## Vocabulary
 
 - **USSD (the mock set)** — the phone-frame simulator: a dark handset frame that renders the menu
-  text as the caller sees it, generated from `mockups/ussd/simulator.html` by
-  `mockups/ussd/capture.mjs`. It is a separate surface from the web portal and its `v2-*` mock sets;
+  text as the caller sees it. The frame text comes from the shipped renderer (`render()` with a fixture per
+  state); `mockups/ussd/simulator.html` supplies the frame, and a state the build cannot render yet is
+  hand-written and marked as such. `mockups/ussd/capture.mjs` regenerates the PNGs. It is a separate surface
+  from the web portal and its `v2-*` mock sets;
   "the USSD screens" always means this handset set, and the Display glossary below is its copy
   contract.
 - **Portal** — the web officer application and its `mockups/v2-*` shell sets; a portal mock is never a
@@ -85,7 +88,7 @@ code. No raw phone number is stored or logged.
 26. As an admin, I want to see and void issued codes, so that a leaked code can be stopped.
 27. As an admin, I want to review anonymous registration requests and approve or reject them, so that
     the register stays clean.
-28. As a presbyter, I want to capture expected male, female and children counts in one entry, so that
+28. As a presbyter, I want to capture actual male, female and children counts in one entry, so that
     the headcount is recorded in seconds.
 29. As an admin, I want to correct a headcount, so that a typo does not persist.
 30. As a finance officer, I want a split gift to be one gateway charge and one receipt, so that
@@ -153,10 +156,11 @@ code. No raw phone number is stored or logged.
   pledge → amount → expected date → confirm | my pledges → redeem | my payments → week / quarter / year
   and the top three events) → `activities` (opens **today's** event list; `0 More` → this week,
   `8 A date`; an event links to attendance and giving) → `attendance` (opens **today's** status; a day /
-  period / code; presbyters also `clocking` → clock in | expected | delegate) → `welfare & services`
+  period / code; presbyters also `clocking` → clock in | headcount | delegate) → `welfare & services`
   (opens the **top three eligible services**; `0 More` → all; `8 My services` → status and claimed
-  total) → `notifications` (the latest five messages, newest first, `0 More` → older, an item opening or marking
-  itself read and offering a mute; `8 Alert settings` → cadence, muted items, blocked channels) → `my profile`
+  total) → `notifications` (the latest five messages pending-first with the pending count, `0 More` → older,
+  a summary item whose `1 Open` paginates the body and `4 Mark read` clears a pending item without opening it,
+  and a mute; `8 Alert settings` → cadence, muted items, blocked channels) → `my profile`
   (demographics, ministries, attendance and shepherd) → `register` (code → name →
   reference, anonymous only). Every top-level domain opens its primary content, never a choice screen;
   extra actions sit on that screen. On the Attendance status screen the extra actions are `1` a specific
@@ -171,7 +175,9 @@ code. No raw phone number is stored or logged.
   each later part adds its entries.
 - **Navigation keys.** `9` goes back one level (and exits at the main menu, `done: true`); `0` means
   **More** — the next page, or the next window where the screen offers one (Activities: this week) — and
-  never elsewhere; `00` returns to the main menu from any prompt.
+  never elsewhere; `00` returns to the main menu from any prompt. The main menu renders a numbered Exit entry,
+  whose number follows its list (`5` anonymous, `6` member today and `7` once Notifications ships); `9` at main
+  still exits as a silent fallback, and no `9` line is drawn.
 - The final commit is idempotent by session id: a repeated keypress or gateway retry returns the same
   confirmation code and never creates a second gift.
 
@@ -198,148 +204,157 @@ fits.
   completeness test covers every key the shipped screens use, and a key no shipped screen uses is
   allowed until its part lands. An admin-editable glossary is a backlog item, not V3.
 
-| Key                            | Full                                                         | Short           |
-| ------------------------------ | ------------------------------------------------------------ | --------------- |
-| `menu.offerings`               | Offerings                                                    | Offerings       |
-| `menu.activities`              | Activities                                                   | Activities      |
-| `menu.attendance`              | Attendance                                                   | Attendance      |
-| `menu.welfare`                 | Welfare & Services                                           | Welfare         |
-| `menu.notifications`           | Notifications                                                | Notifications   |
-| `menu.profile`                 | My Profile                                                   | Profile         |
-| `menu.register`                | Register                                                     | Register        |
-| `menu.exit`                    | Exit                                                         | Exit            |
-| `action.verify_contact`        | Verify contact                                               | Verify          |
-| `status.verification_sent`     | A code was sent to <mask>. Open the link we sent.            | Code sent       |
-| `error.verify_too_soon`        | A code was just sent. Try again shortly.                     | Too soon        |
-| `error.verify_limit`           | Too many codes this hour. Try again later or ask the office. | Hour limit      |
-| `error.not_sent`               | The code could not be sent. Ask the office.                  | Not sent        |
-| `error.code_expired`           | That code has expired                                        | Expired         |
-| `nav.back`                     | Back                                                         | Back            |
-| `nav.more`                     | More                                                         | More            |
-| `nav.main`                     | Main menu                                                    | Main            |
-| `action.give`                  | Give                                                         | Give            |
-| `action.pledge`                | Pledge                                                       | Pledge          |
-| `action.my_pledges`            | My pledges                                                   | Pledges         |
-| `action.my_payments`           | My payments                                                  | Payments        |
-| `action.redeem`                | Redeem                                                       | Redeem          |
-| `action.accept`                | Accept                                                       | Accept          |
-| `action.change`                | Change                                                       | Change          |
-| `action.pay`                   | Pay                                                          | Pay             |
-| `prompt.amount`                | Enter amount                                                 | Amount          |
-| `prompt.offerings`             | Choose offering(s)                                           | Offering(s)     |
-| `prompt.split`                 | Split amount                                                 | Split           |
-| `prompt.date`                  | Enter date DDMMYYYY                                          | Date (DDMMYYYY) |
-| `prompt.expected_date`         | Expected date                                                | Due date        |
-| `prompt.phone`                 | Enter phone number                                           | Phone           |
-| `prompt.code`                  | Enter code                                                   | Code            |
-| `prompt.name`                  | Enter name                                                   | Name            |
-| `label.total`                  | Total                                                        | Total           |
-| `label.reference`              | Reference                                                    | Ref             |
-| `label.code`                   | Confirmation code                                            | Code            |
-| `label.event`                  | Event                                                        | Event           |
-| `label.day`                    | Day                                                          | Day             |
-| `label.offering`               | Offering                                                     | Offering        |
-| `label.amount`                 | Amount                                                       | Amount          |
-| `label.currency`               | Currency                                                     | Currency        |
-| `activities.today`             | Today                                                        | Today           |
-| `activities.this_week`         | This week                                                    | This week       |
-| `activities.a_date`            | A date                                                       | Date            |
-| `activities.summary`           | Attendance summary                                           | Attendance      |
-| `activities.give`              | Give to an offering                                          | Give            |
-| `attendance.day`               | A specific day                                               | Day             |
-| `attendance.period`            | Period summary                                               | Period          |
-| `attendance.present`           | I was present                                                | Present         |
-| `attendance.clocking`          | Clocking                                                     | Clock           |
-| `attendance.clock_in`          | Clock in                                                     | Clock in        |
-| `attendance.headcount`         | Headcount                                                    | Headcount       |
-| `attendance.delegate`          | Delegate                                                     | Delegate        |
-| `attendance.no_data`           | No attendance yet                                            | No attendance   |
-| `label.attended`               | Attended                                                     | Present         |
-| `label.roster`                 | Roster                                                       | Roster          |
-| `label.male`                   | Male                                                         | Male            |
-| `label.female`                 | Female                                                       | Female          |
-| `label.children`               | Children                                                     | Children        |
-| `label.window`                 | Last 5                                                       | Last 5          |
-| `label.month`                  | This month                                                   | Month           |
-| `prompt.reason`                | Enter reason                                                 | Reason          |
-| `status.registered`            | Registration sent                                            | Registered      |
-| `status.attendance_recorded`   | Attendance recorded                                          | Recorded        |
-| `error.code_invalid`           | Invalid code                                                 | Bad code        |
-| `error.code_used`              | Code already used                                            | Code used       |
-| `error.session_closed`         | Session already closed                                       | Closed          |
-| `error.session_not_today`      | Attendance is only for today                                 | Not today       |
-| `error.not_shepherd`           | Not your member                                              | Not yours       |
-| `error.not_senior`             | Not a senior presbyter                                       | Not senior      |
-| `error.delegate_required`      | Delegate first                                               | Delegate        |
-| `error.already_clocked`        | Already clocked in                                           | Clocked         |
-| `status.regular`               | Regular                                                      | Regular         |
-| `status.non_regular`           | Non-Regular                                                  | Non-reg         |
-| `status.not_enough_data`       | Not enough data                                              | No data         |
-| `welfare.my_services`          | My services                                                  | My plans        |
-| `welfare.subscribe`            | Subscribe                                                    | Join            |
-| `welfare.eligible`             | Eligible                                                     | Eligible        |
-| `welfare.not_eligible`         | Not eligible                                                 | Not eligible    |
-| `welfare.premium`              | Premium                                                      | Premium         |
-| `welfare.payer_member`         | You pay                                                      | You pay         |
-| `welfare.payer_church`         | Church pays                                                  | Church          |
-| `welfare.cover`                | Cover                                                        | Cover           |
-| `welfare.claimed`              | Total claimed                                                | Claimed         |
-| `welfare.expired`              | Expired                                                      | Expired         |
-| `welfare.until`                | Until                                                        | Until           |
-| `welfare.paid_by_church`       | Paid by the church                                           | Church          |
-| `welfare.cover_dependents`     | Cover dependents? 1 Yes 2 No                                 | Dependents?     |
-| `welfare.no_dependents`        | No dependents                                                | None            |
-| `welfare.no_services`          | No services                                                  | None            |
-| `action.yes`                   | Yes                                                          | Yes             |
-| `action.no`                    | No                                                           | No              |
-| `label.spouse_husband`         | Husband                                                      | Husband         |
-| `label.spouse_wife`            | Wife                                                         | Wife            |
-| `profile.member_no`            | Member no.                                                   | Member no.      |
-| `profile.gender`               | Gender                                                       | Gender          |
-| `profile.age`                  | Age                                                          | Age             |
-| `profile.dob`                  | Date of birth                                                | DOB             |
-| `profile.ministries`           | Ministries                                                   | Ministries      |
-| `profile.shepherd`             | Shepherd                                                     | Shepherd        |
-| `profile.not_assigned`         | Not assigned                                                 | Not assigned    |
-| `error.session_expired`        | Session expired                                              | Session expired |
-| `error.too_many_tries`         | Too many attempts                                            | Too many tries  |
-| `error.invalid_amount`         | Invalid amount                                               | Bad amount      |
-| `error.invalid_date`           | Invalid date                                                 | Bad date        |
-| `error.invalid_choice`         | Invalid choice                                               | Invalid         |
-| `error.one_offering`           | Choose one offering                                          | One only        |
-| `error.no_event`               | No event today                                               | No event        |
-| `error.no_offering`            | No offerings today                                           | No offering     |
-| `error.officer_required`       | No follow-up officer                                         | No officer      |
-| `error.no_pledges`             | No pending pledges                                           | No pledges      |
-| `status.payment_pending`       | Payment pending                                              | Pending         |
-| `label.week`                   | This week                                                    | Week            |
-| `label.adults`                 | Adults                                                       | Adults          |
-| `label.as_of`                  | As of                                                        | As of           |
-| `headcount.adult_service`      | Adult service                                                | Adult           |
-| `headcount.children_service`   | Children service                                             | Children        |
-| `headcount.visitors_service`   | Visitors                                                     | Visitors        |
-| `headcount.presbyters_service` | Presbyters                                                   | Presbyters      |
-| `prompt.headcount_visitors`    | Enter male,female,children                                   |                 |
-| `prompt.headcount_adults`      | Enter male,female,children                                   |                 |
-| `prompt.headcount_children`    | Enter male,female,adults                                     |                 |
-| `label.last_mode`              | Last mode                                                    |                 |
-| `prompt.headcount_presbyters`  | Enter elders,deaconess,deacons                               |                 |
-| `label.elders`                 | Elders                                                       |                 |
-| `label.deaconess`              | Deaconess                                                    |                 |
-| `label.deacons`                | Deacons                                                      |                 |
-| `notifications.empty`          | You have no notifications                                    | No messages     |
-| `notifications.open_event`     | Open event                                                   | Open            |
-| `notifications.mute_event`     | Mute this event                                              | Mute            |
-| `notifications.mute_period`    | Mute this period                                             | Mute            |
-| `notifications.mark_read`      | Mark read                                                    | Read            |
-| `notifications.duration`       | How long? 1 30 days 2 90 days 3 A year                       | How long?       |
-| `notifications.muted_until`    | Muted until                                                  | Muted           |
-| `notifications.flier`          | A flier is in your email or WhatsApp                         | Flier sent      |
-| `notifications.settings`       | Alert settings                                               | Settings        |
-| `notifications.cadence`        | Cadence                                                      | Alerts          |
-| `notifications.muted_items`    | Muted items                                                  | Muted           |
-| `notifications.blocked`        | Blocked channels                                             | Blocked         |
-| `notifications.unmute`         | Unmute                                                       | Unmute          |
+| Key                              | Full                                                         | Short           |
+| -------------------------------- | ------------------------------------------------------------ | --------------- |
+| `menu.offerings`                 | Offerings                                                    | Offerings       |
+| `menu.activities`                | Activities                                                   | Activities      |
+| `menu.attendance`                | Attendance                                                   | Attendance      |
+| `menu.welfare`                   | Welfare & Services                                           | Welfare         |
+| `menu.notifications`             | Notifications                                                | Notifications   |
+| `menu.profile`                   | My Profile                                                   | Profile         |
+| `menu.register`                  | Register                                                     | Register        |
+| `menu.exit`                      | Exit                                                         | Exit            |
+| `action.verify_contact`          | Verify contact                                               | Verify          |
+| `status.verification_sent`       | A code was sent to <mask>. Open the link we sent.            | Code sent       |
+| `error.verify_too_soon`          | A code was just sent. Try again shortly.                     | Too soon        |
+| `error.verify_limit`             | Too many codes this hour. Try again later or ask the office. | Hour limit      |
+| `error.not_sent`                 | The code could not be sent. Ask the office.                  | Not sent        |
+| `error.code_expired`             | That code has expired                                        | Expired         |
+| `nav.back`                       | Back                                                         | Back            |
+| `nav.more`                       | More                                                         | More            |
+| `nav.main`                       | Main menu                                                    | Main            |
+| `action.give`                    | Give                                                         | Give            |
+| `action.pledge`                  | Pledge                                                       | Pledge          |
+| `action.my_pledges`              | My pledges                                                   | Pledges         |
+| `action.my_payments`             | My payments                                                  | Payments        |
+| `action.redeem`                  | Redeem                                                       | Redeem          |
+| `action.accept`                  | Accept                                                       | Accept          |
+| `action.change`                  | Change                                                       | Change          |
+| `action.pay`                     | Pay                                                          | Pay             |
+| `prompt.amount`                  | Enter amount                                                 | Amount          |
+| `prompt.offerings`               | Choose offering(s)                                           | Offering(s)     |
+| `prompt.split`                   | Split amount                                                 | Split           |
+| `prompt.date`                    | Enter date DDMMYYYY                                          | Date (DDMMYYYY) |
+| `prompt.expected_date`           | Expected date                                                | Due date        |
+| `prompt.phone`                   | Enter phone number                                           | Phone           |
+| `prompt.code`                    | Enter code                                                   | Code            |
+| `prompt.name`                    | Enter name                                                   | Name            |
+| `label.total`                    | Total                                                        | Total           |
+| `label.reference`                | Reference                                                    | Ref             |
+| `label.code`                     | Confirmation code                                            | Code            |
+| `label.event`                    | Event                                                        | Event           |
+| `label.day`                      | Day                                                          | Day             |
+| `label.offering`                 | Offering                                                     | Offering        |
+| `label.amount`                   | Amount                                                       | Amount          |
+| `label.currency`                 | Currency                                                     | Currency        |
+| `activities.today`               | Today                                                        | Today           |
+| `activities.this_week`           | This week                                                    | This week       |
+| `activities.a_date`              | A date                                                       | Date            |
+| `activities.summary`             | Attendance summary                                           | Attendance      |
+| `activities.give`                | Give to an offering                                          | Give            |
+| `attendance.day`                 | A specific day                                               | Day             |
+| `attendance.period`              | Period summary                                               | Period          |
+| `attendance.present`             | I was present                                                | Present         |
+| `attendance.clocking`            | Clocking                                                     | Clock           |
+| `attendance.clock_in`            | Clock in                                                     | Clock in        |
+| `attendance.headcount`           | Headcount                                                    | Headcount       |
+| `attendance.delegate`            | Delegate                                                     | Delegate        |
+| `attendance.no_data`             | No attendance yet                                            | No attendance   |
+| `label.attended`                 | Attended                                                     | Present         |
+| `label.roster`                   | Roster                                                       | Roster          |
+| `label.male`                     | Male                                                         | Male            |
+| `label.female`                   | Female                                                       | Female          |
+| `label.children`                 | Children                                                     | Children        |
+| `label.window`                   | Last 5                                                       | Last 5          |
+| `label.month`                    | This month                                                   | Month           |
+| `prompt.reason`                  | Enter reason                                                 | Reason          |
+| `status.registered`              | Registration sent                                            | Registered      |
+| `status.attendance_recorded`     | Attendance recorded                                          | Recorded        |
+| `error.code_invalid`             | Invalid code                                                 | Bad code        |
+| `error.code_used`                | Code already used                                            | Code used       |
+| `error.session_closed`           | Session already closed                                       | Closed          |
+| `error.session_not_today`        | Attendance is only for today                                 | Not today       |
+| `error.not_shepherd`             | Not your member                                              | Not yours       |
+| `error.not_senior`               | Not a senior presbyter                                       | Not senior      |
+| `error.delegate_required`        | Delegate first                                               | Delegate        |
+| `error.already_clocked`          | Already clocked in                                           | Clocked         |
+| `status.regular`                 | Regular                                                      | Regular         |
+| `status.non_regular`             | Non-Regular                                                  | Non-reg         |
+| `status.not_enough_data`         | Not enough data                                              | No data         |
+| `welfare.my_services`            | My services                                                  | My plans        |
+| `welfare.subscribe`              | Subscribe                                                    | Join            |
+| `welfare.eligible`               | Eligible                                                     | Eligible        |
+| `welfare.not_eligible`           | Not eligible                                                 | Not eligible    |
+| `welfare.premium`                | Premium                                                      | Premium         |
+| `welfare.payer_member`           | You pay                                                      | You pay         |
+| `welfare.payer_church`           | Church pays                                                  | Church          |
+| `welfare.cover`                  | Cover                                                        | Cover           |
+| `welfare.claimed`                | Total claimed                                                | Claimed         |
+| `welfare.expired`                | Expired                                                      | Expired         |
+| `welfare.until`                  | Until                                                        | Until           |
+| `welfare.paid_by_church`         | Paid by the church                                           | Church          |
+| `welfare.cover_dependents`       | Cover dependents? 1 Yes 2 No                                 | Dependents?     |
+| `welfare.no_dependents`          | No dependents                                                | None            |
+| `welfare.no_services`            | No services                                                  | None            |
+| `action.yes`                     | Yes                                                          | Yes             |
+| `action.no`                      | No                                                           | No              |
+| `label.spouse_husband`           | Husband                                                      | Husband         |
+| `label.spouse_wife`              | Wife                                                         | Wife            |
+| `profile.member_no`              | Member no.                                                   | Member no.      |
+| `profile.gender`                 | Gender                                                       | Gender          |
+| `profile.age`                    | Age                                                          | Age             |
+| `profile.dob`                    | Date of birth                                                | DOB             |
+| `profile.ministries`             | Ministries                                                   | Ministries      |
+| `profile.shepherd`               | Shepherd                                                     | Shepherd        |
+| `profile.not_assigned`           | Not assigned                                                 | Not assigned    |
+| `error.session_expired`          | Session expired                                              | Session expired |
+| `error.too_many_tries`           | Too many attempts                                            | Too many tries  |
+| `error.invalid_amount`           | Invalid amount                                               | Bad amount      |
+| `error.invalid_date`             | Invalid date                                                 | Bad date        |
+| `error.invalid_choice`           | Invalid choice                                               | Invalid         |
+| `error.one_offering`             | Choose one offering                                          | One only        |
+| `error.no_event`                 | No event today                                               | No event        |
+| `error.no_offering`              | No offerings today                                           | No offering     |
+| `error.officer_required`         | No follow-up officer                                         | No officer      |
+| `error.no_pledges`               | No pending pledges                                           | No pledges      |
+| `status.payment_pending`         | Payment pending                                              | Pending         |
+| `label.week`                     | This week                                                    | Week            |
+| `label.adults`                   | Adults                                                       | Adults          |
+| `label.as_of`                    | As of                                                        | As of           |
+| `headcount.adult_service`        | Adult service                                                | Adult           |
+| `headcount.children_service`     | Children service                                             | Children        |
+| `headcount.visitors_service`     | Visitors                                                     | Visitors        |
+| `headcount.presbyters_service`   | Presbyters                                                   | Presbyters      |
+| `prompt.headcount_visitors`      | Enter male,female,children                                   |                 |
+| `prompt.headcount_adults`        | Enter male,female,children                                   |                 |
+| `prompt.headcount_children`      | Enter male,female,adults                                     |                 |
+| `label.last_mode`                | Last mode                                                    |                 |
+| `prompt.headcount_presbyters`    | Enter elders,deaconess,deacons                               |                 |
+| `label.elders`                   | Elders                                                       |                 |
+| `label.deaconess`                | Deaconess                                                    |                 |
+| `label.deacons`                  | Deacons                                                      |                 |
+| `notifications.empty`            | You have no notifications                                    | No messages     |
+| `notifications.open`             | Open                                                         | Open            |
+| `notifications.pending`          | {n} new                                                      | {n} new         |
+| `notifications.mute_event`       | Mute this event                                              | Mute event      |
+| `notifications.mute_period`      | Mute this period                                             | Mute period     |
+| `notifications.mark_read`        | Mark read                                                    | Read            |
+| `notifications.duration`         | How long?                                                    | How long?       |
+| `notifications.duration_30`      | 30 days                                                      | 30 days         |
+| `notifications.duration_90`      | 90 days                                                      | 90 days         |
+| `notifications.duration_365`     | A year                                                       | Year            |
+| `notifications.muted_until`      | Muted until                                                  | Muted           |
+| `notifications.flier`            | A flier is in your email or WhatsApp                         | Flier sent      |
+| `notifications.settings`         | Alert settings                                               | Settings        |
+| `notifications.cadence`          | Cadence                                                      | Alerts          |
+| `notifications.muted_items`      | Muted items                                                  | Muted           |
+| `notifications.blocked`          | Blocked channels                                             | Blocked         |
+| `notifications.block_confirm`    | Blocked until                                                | Blocked         |
+| `notifications.inbox_still`      | Inbox messages still arrive                                  | Inbox stays     |
+| `notifications.channel_email`    | Email                                                        | Email           |
+| `notifications.channel_whatsapp` | WhatsApp                                                     | WhatsApp        |
+| `notifications.channel_sms`      | SMS                                                          | SMS             |
+| `notifications.unmute`           | Unmute                                                       | Unmute          |
 
 - **Zero events today.** When the selected day has no applicable event, the screen says `0 events today`
   and names the next applicable day within a **14-day** horizon: day 1 renders `1 event tomorrow`/`2
@@ -349,7 +364,7 @@ events tomorrow`, days 2–14 render `in N days` (`2 events in 2 days` ... `2 ev
   `9 Back`. The count and day phrase are computed values; the static words come from `label.event`,
   `label.events`, `label.tomorrow`, `label.in_days` and `label.no_upcoming`, composed
   with the count (`1 event`, `2 events`). The week list is always reachable, even when today is empty.
-- Offerings are the active attachments of the chosen event and its series, minus detached, expired,
+- Offerings are the active attachments of the chosen event, minus detached, expired,
   skipped on that date or opted-out; at most five are shown plus `0 More` on the 182 reference, three on
   a channel whose offerings page size is three. The resolved display name is
   the API's, never composed by USSD.
@@ -910,6 +925,18 @@ remains a review artifact.
   durable record is this spec and the round docs, never the mock files.
 
 ## Change log
+
+- 2026-12-09: the notification surfaces are settled before their drawings: the inbox is pending-first with a
+  pending count; selecting an item opens a summary whose `1 Open` paginates the body and sets it read, `4 Mark
+read` clears a pending item without opening it, and `1 Open event` retires; a system message carries no event
+  actions; the block flow is channel → the shared duration → confirmation, with email/WhatsApp/SMS and never
+  USSD. The display glossary gains `notifications.open` (replacing `open_event`), `notifications.pending`,
+  `notifications.block_confirm`, `notifications.inbox_still`, `notifications.duration_30|90|365` and
+  `notifications.channel_email|whatsapp|sms`; `mute_event`/`mute_period` shorts become "Mute event"/"Mute period";
+  `notifications.duration` is the prompt only, its options actions. The four stale headcount/series lines are
+  corrected, main's Exit is a numbered entry with `9` a silent fallback, and the Vocabulary says the frame text
+  comes from the shipped renderer. See `member-registrations-event-notifications.md` (N-11) and
+  `documents/rounds/ussd-notifications-spec.md`.
 
 - 2026-11-29 (owner, grill Q7): the profile's attendance predicate is stated as the one rule, and the Give entry and
   code-redeem fallback are named as its one exception - a backlogged visibility defect, not a second rule.

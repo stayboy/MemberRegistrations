@@ -76,6 +76,13 @@
 > migration and a wire change, so it awaits the reviewer seat and the owner's re-approval, and no approval authorises a
 > commit.
 
+> **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.**
+> The USSD inbox is a **summary** item followed by its body; the order is FR-23's pending-first; a system message
+> carries no event actions; the block flow is channel → the shared duration → confirmation; `notifications.open`
+> replaces `open_event`; the head carries the pending count. It is behavioural and changes no wire route. The USSD
+> spec's glossary, menu and Vocabulary are amended in the same round (`documents/rounds/ussd-notifications-spec.md`).
+> No approval authorises a commit.
+
 # Spec - Event notifications, revisions and member alert preferences
 
 **Status:** **APPROVED 2026-12-02** for inbox inheritance, per-slot content, the
@@ -88,7 +95,7 @@ amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:08
 **APPROVED 2026-12-09 for the two 2026-12-03 amendments** - a cancelled occurrence stops that date (FR-96, EC-2) and
 the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
 `0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
-ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The second amendment** (the ten recommendations the owner
+ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)
@@ -829,6 +836,8 @@ per budget reasons").
   inbox message** (`kind = 'system'`, no instance and no event; N-14's check allows this) plus a delivery on the best
   channel that is **not** blocked (email, then WhatsApp, then SMS, then none), naming the channel, the reason and the
   end date. If every channel is blocked, the notice is inbox-only.
+- **The USSD item for a system message** has no event and no period, so it carries `1 Open` (the body) and
+  `4 Mark read` only; it never offers a mute (N-11).
 - **Audit.** Every settings, mute and block write appends a `notification_preference_events` row (`field`,
   `from_value`, `to_value`, `source`, `actor`, `at`). The current state is a projection; the history is the audit.
 - **Inbox.** `notification_messages` stores the rendered body, `kind` (`event | system`), the instance id and event id
@@ -857,15 +866,26 @@ per budget reasons").
   the anonymous menu does not.
 - The USSD display glossary gains the `menu.notifications` and `notifications.*` keys in this round, because its
   completeness and budget property test renders every reachable state and fails on an unknown key.
-- **Inbox.** The latest five messages, newest first, each a line with the event and date (`0 More` pages older);
-  opening one shows the body as a screen sequence, with the event date, venue and a "A flier is in your
-  email/WhatsApp" line where applicable. Opening sets `read_at`.
-- **Item actions.** `1 Open event`, `2 Mute this event`, `3 Mute ‹period›` when the event carries a `period_id`,
-  `4 Mark read`, `9 Back`. Muting asks the duration (`1` 30 days, `2` 90 days, `3` a year), confirms, and returns to
-  the inbox. `4 Mark read` clears a pending item without opening it.
+- **Inbox.** The latest five messages, **pending first and then read** (FR-23, AC-48), each a line with the event
+  and date (`0 More` pages older); the head carries the pending count (`notifications.pending`). Selecting an item
+  opens its **summary**: `1 Open`, `2 Mute this event`, `3 Mute ‹period›` when the event carries a `period_id`,
+  `4 Mark read`, `9 Back`.
+- **The body.** `1 Open` shows the body as a screen sequence, with the event date, venue and a "A flier is in your
+  email/WhatsApp" line where applicable; it sets `read_at`. The body's `0 More` pages it, never a silent truncation.
+  `4 Mark read` on the summary clears a pending item without opening it, so the pending list stays the focus
+  (FR-24). `1 Open event` retires: the event is reached from Activities, and one name keeps one home.
+- **A system message** (`kind = system`, no event) shows the same summary without `2` and `3`, and its body without
+  the event date or venue.
+- **Muting.** Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year), confirms with
+  `notifications.muted_until`, and returns to the inbox.
 - **Settings.** `8 Alert settings`: `1` Cadence (All / Essential / Start & last), `2` Muted items, `3` Blocked
   channels (each with its end date, `1` to add a block, and an unpick to end one), `9` Back.
 - **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
+- **Blocking a channel.** From `3 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
+  channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
+  channel and the end date (`notifications.block_confirm`) and says "Inbox messages still arrive"
+  (`notifications.inbox_still`). The block writes the system inbox message N-10 defines, so the same flow produces a
+  system summary item.
 - The USSD session service calls the same domain service as the API.
 
 ### N-12. The Notifications section, its sub-nav and its pages
@@ -1393,9 +1413,11 @@ re-opened.
 - **FR-24 (pending).** A member MUST be able to move a pending message to read without opening it, so the pending
   list stays the focus. Nothing MUST be deleted by a member; a read message stays in the inbox history and in an
   administrator's search.
-- **FR-25 (USSD).** An identified member's menu MUST carry Notifications immediately before My Profile; it MUST list
-  the latest five with `0 More`, open an item as a screen sequence, and offer the settings screen. The glossary MUST
-  carry the notification keys.
+- **FR-25 (USSD).** An identified member's menu MUST carry Notifications immediately before My Profile; it MUST
+  list the latest five pending-first with `0 More` and the pending count, open an item as a summary whose `1 Open`
+  paginates the body and sets it read, offer `4 Mark read` without opening, and offer the settings screen. A system
+  message MUST carry no event actions. The block flow MUST offer email, WhatsApp and SMS and the shared duration,
+  and MUST NOT offer USSD. The glossary MUST carry the notification keys.
 - **FR-26 (settings).** A member MUST be able to set the cadence and mute an event or a period. Every mute MUST state a
   duration of 30, 90 or 365 days.
 - **FR-27 (mute scope).** A mute MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT
@@ -1948,7 +1970,7 @@ revision is in force, **Then** the composer refuses `409 plan_not_in_force`. (FR
 
 ### AC-19: **Given** the same upload with `s3` configured and with `db` configured, **When** the flier is fetched, **Then** both paths serve the same bytes and the same headers. (FR-22)
 
-### AC-20: **Given** an identified member in USSD, **When** they open Notifications, **Then** the menu entry sits before My Profile, the latest five are listed with `0 More`, opening one paginates and marks it read, and the settings screen changes the cadence that the next send honours. (FR-23, FR-25, FR-26)
+### AC-20: **Given** an identified member in USSD, **When** they open Notifications, **Then** the menu entry sits before My Profile, the latest five are listed pending-first with `0 More` and the pending count, an item opens as a summary whose `1 Open` paginates the body and marks it read, `4 Mark read` clears a pending item without opening it, and the settings screen changes the cadence that the next send honours. (FR-23, FR-24, FR-25, FR-26)
 
 ### AC-21: **Given** a member has three pending messages, **When** they mark two read without opening them, **Then** those two move to Earlier, one stays pending, nothing is deleted, and the pending count reads one. (FR-23, FR-24)
 
@@ -3011,6 +3033,19 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-09 (the USSD surfaces: the item summary, the system message and the block flow).** The USSD inbox
+  orders **pending first, then read** (FR-23/AC-48), replacing N-11's "newest first"; the head carries the pending
+  count. Selecting an item opens a **summary**, `1 Open` paginates the body and sets `read_at`, and `4 Mark read`
+  clears a pending item without opening it (FR-24); `1 Open event` retires, because the event is reached from
+  Activities. A **system message** (`kind=system`, no event) carries no mute actions. The **block flow** is
+  channel -> the shared duration -> confirmation; the channels are email, WhatsApp and SMS, never USSD; the
+  confirmation names the channel and end date and says the inbox still arrives. The glossary names
+  `notifications.open` (replacing `open_event`), `notifications.block_confirm`, `notifications.inbox_still`,
+  `notifications.pending`, `notifications.duration_30|90|365` and `notifications.channel_email|whatsapp|sms`; the
+  `mute_event`/`mute_period` shorts become "Mute event"/"Mute period". FR-25 and AC-20 follow. The USSD spec's
+  glossary, menu and Vocabulary are amended in the same round; no code, mock or catalogue lands here
+  (`documents/rounds/ussd-notifications-spec.md`).
 
 - **2026-12-07 (the final mocks round: the channel pager, the plans landing and the previews).** Four settled
   decisions from the final mock review (round `notifications-mocks-final`, Grill 3, Q2c, Q3, Q4a, Q5 and Q11).
