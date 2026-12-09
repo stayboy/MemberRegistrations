@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                             |
+| Status                 | CLOSED                                                                                                                                                           |
 | Tier                   | 2 - Reviewed (behavioural spec + a mock re-cut; no code)                                                                                                         |
 | Mode                   | `attended`                                                                                                                                                       |
 | Base                   | `275ba43`                                                                                                                                                        |
@@ -56,9 +56,9 @@ recent payment's amount/date on the summary; amend the two specs; record the thr
 
 **The drawings.** `05-my-payments.png` at 182: `My payments` / `This week GHS 50.00` / `This quarter GHS 180.00` /
 `This year GHS 640.00` / `Last paid: Harvest Service - 9 Nov GHS 20.00` / `1 Top events` / `9 Back` /
-`00 Main menu` (153). `05b-top-events.png` at 182: `Top events this year` / `Harvest Service GHS 300.00` /
-`Strategic Conf. GHS 220.00` / `Youth Night GHS 120.00` / `9 Back` / `00 Main menu` (118). The drawing text uses the basic
-`-` separator (the unit-2 rule), not `·`. No Nalo variant: both fit 120 (the last-paid line drops as a whole data line).
+`00 Main menu` (156; the copy lines alone are 154 and the set's blank spacing adds two). `05b-top-events.png` at 182:
+`Top events this year` / `Harvest Service GHS 300.00` / `Strategic Conf. GHS 220.00` / `Youth Night GHS 120.00` /
+`9 Back` / `00 Main menu` (118). The drawing text uses the basic `-` separator (the unit-2 rule), not `·`. No Nalo variant: both fit 120 (the last-paid line drops as a whole data line).
 
 **The record.** `05` stays uncatalogued; `05b` is a new file with no history entry; `05` gains a v2 history entry; the two
 README rows and the `†` marks (the simulator frames are hand-written until the code's head and sibling state exist; the
@@ -120,9 +120,9 @@ dispatched: the round is attended, the owner's verbs are `branch`/`commit`, and 
 
 ## Mock sign-off
 
-| Surface       | Mock                                                                 | Capture | sha256                                                                             | Signer | Date | Verdict  |
-| ------------- | -------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- | ------ | ---- | -------- |
-| ussd-payments | `mockups/ussd/05-my-payments.png`, `mockups/ussd/05b-top-events.png` | -       | the `05` v2 `history.json` hash and the `05b` capture hash, recorded here at close | -      | -    | `target` |
+| Surface       | Mock                                                                 | Capture | sha256                                                                                                                                            | Signer | Date | Verdict  |
+| ------------- | -------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | -------- |
+| ussd-payments | `mockups/ussd/05-my-payments.png`, `mockups/ussd/05b-top-events.png` | -       | `05` `056a7e317136ad338d420c02b791be313779cb1fe7ff201c42db8ba18c5ebcc6`; `05b` `f6c0c1ee38dba886c8673e5f5f728bfc2f6134e94effc85fc28210189d9d576d` | -      | -    | `target` |
 
 No signature this round; the two states are `target` predictions of the code round's head and sibling state.
 
@@ -134,21 +134,21 @@ No signature this round; the two states are `target` predictions of the code rou
 
 ## Parity
 
-| State          | mock.sha256                | Capture (baseline path) | Capture hash | Mechanism | Verdict                                |
-| -------------- | -------------------------- | ----------------------- | ------------ | --------- | -------------------------------------- |
-| 05-my-payments | the `history.json` v2 hash | -                       | -            | -         | never compared (no build for the head) |
-| 05b-top-events | the round's sign-off hash  | -                       | -            | -         | never compared (no build)              |
+| State          | mock.sha256                                                        | Capture (baseline path) | Capture hash | Mechanism | Verdict                                |
+| -------------- | ------------------------------------------------------------------ | ----------------------- | ------------ | --------- | -------------------------------------- |
+| 05-my-payments | `056a7e317136ad338d420c02b791be313779cb1fe7ff201c42db8ba18c5ebcc6` | -                       | -            | -         | never compared (no build for the head) |
+| 05b-top-events | `f6c0c1ee38dba886c8673e5f5f728bfc2f6134e94effc85fc28210189d9d576d` | -                       | -            | -         | never compared (no build)              |
 
 ## Acceptance
 
-| Criterion                                 | Met     | Evidence | Verdict |
-| ----------------------------------------- | ------- | -------- | ------- |
-| 1. The `05`/`05b` drawings                | pending | -        | PARKED  |
-| 2. The USSD spec and glossary             | pending | -        | PARKED  |
-| 3. The API `lastPaid`                     | pending | -        | PARKED  |
-| 4. The three backlog rows                 | pending | -        | PARKED  |
-| 5. Reviewer ACCEPT + owner re-approval    | pending | -        | PARKED  |
-| 6. `verify:fast` and the mock-claims test | pending | -        | PARKED  |
+| Criterion                                 | Met | Evidence                                                                            | Verdict  |
+| ----------------------------------------- | --- | ----------------------------------------------------------------------------------- | -------- |
+| 1. The `05`/`05b` drawings                | yes | the two PNGs, 156/118 at 182; the capture passes                                    | ACCEPTED |
+| 2. The USSD spec and glossary             | yes | the My payments clause, the four glossary keys, the change log                      | ACCEPTED |
+| 3. The API `lastPaid`                     | yes | `MemberContributionSummary` with `Window`/`lastPaid`, the route row, the change log | ACCEPTED |
+| 4. The three backlog rows                 | yes | `documents/backlog.md`                                                              | ACCEPTED |
+| 5. Reviewer ACCEPT + owner re-approval    | yes | spec review and confirmation ACCEPT (`0813`); the owner re-approved 2026-12-09      | ACCEPTED |
+| 6. `verify:fast` and the mock-claims test | yes | `verify:fast` 4/4 (18:51); `mock-claims` 77                                         | ACCEPTED |
 
 ## Review
 
@@ -161,8 +161,16 @@ and a `MemberContributionSummary` interface) and the P2s (the `†` reason, the 
 backlog triggers, the parent-write reasons, the `mock-claims` row and the expected-files list) are fixed above. The spec
 review follows the amendment draft; the owner's re-approval is a separate, explicit step.
 
+**Spec review, round 1 (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`, outside the 12:00-18:00 window): ACCEPT.**
+Two P2s: the 120 short forms were not recorded in the spec, and `label.quarter`/`label.year` had no keys. Fixed.
+
+**Spec confirmation (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT.** No remaining findings; the owner
+re-approved the exact text on 2026-12-09.
+
 ## Deviations
 
+- **The seat's Q2 said the `05` frame is 153; the drawn frame is 156** (the copy lines alone are 154 and the set's blank
+  spacing adds two); the copy order is unchanged.
 - **Q4 is not one group across events**: the multi-event giving is a new feature after the offering split payment, backlogged;
   the `13` re-cut is cancelled and its drawing stays single-event.
 - **The last paid uses `created_at`**, the only payment timestamp on `contributions`; a true callback time needs a migration.

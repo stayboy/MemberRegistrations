@@ -247,6 +247,8 @@ fits.
 | `prompt.code`                    | Enter code                                                   | Code            |
 | `prompt.name`                    | Enter name                                                   | Name            |
 | `label.total`                    | Total                                                        | Total           |
+| `label.last_paid`                | Last paid                                                    | Last paid       |
+| `payments.top_events`            | Top events this year                                         | Top events      |
 | `label.reference`                | Reference                                                    | Ref             |
 | `label.code`                     | Confirmation code                                            | Code            |
 | `label.event`                    | Event                                                        | Event           |
@@ -326,6 +328,8 @@ fits.
 | `error.no_pledges`               | No pending pledges                                           | No pledges      |
 | `status.payment_pending`         | Payment pending                                              | Pending         |
 | `label.week`                     | This week                                                    | Week            |
+| `label.quarter`                  | This quarter                                                 | Quarter         |
+| `label.year`                     | This year                                                    | Year            |
 | `label.adults`                   | Adults                                                       | Adults          |
 | `label.as_of`                    | As of                                                        | As of           |
 | `headcount.adult_service`        | Adult service                                                | Adult           |
@@ -387,14 +391,20 @@ events tomorrow`, days 2–14 render `in N days` (`2 events in 2 days` ... `2 ev
   requested for the total, and the confirmation code is the group reference.
 - An anonymous giver is prompted for a name before the amount; the gift is a visitor contribution with
   that name and the hashed MSISDN. A member gift never prompts for a name.
-- **My payments.** Inside Offerings a member sees their own paid totals for the week to date (Monday
-  start), the quarter to date and the year to date, and the three events with the highest paid amount
-  this year, in one prompt. The API returns one member-scoped aggregate:
+- **My payments.** Inside Offerings a member sees, on a **summary screen**, their own paid totals for the
+  week to date (Monday start), the quarter to date and the year to date, and the **last paid** — the most
+  recent paid contribution's event, amount and date; `1 Top events` opens a **second screen** with the
+  three events with the highest paid amount this year. The API returns one member-scoped aggregate:
   `GET /v1/members/{memberNo}/contributions/summary` →
-  `{ currency, week: Window, quarter: Window, year: Window, topEvents: [{ eventId, name, paidMinor }] }`,
-  where `Window = { from, to, paidMinor }` for all three. The windows are UTC calendar dates ending
-  today. Only `paid` member contributions count; visitor gifts never appear; totals are in the offering
-  currency (GHS in v3, no FX); `topEvents` is ordered by paid amount then name and holds at most three.
+  `{ currency, week: Window, quarter: Window, year: Window, topEvents: [{ eventId, name, paidMinor }],
+lastPaid: { eventId, name, paidMinor, paidOn } | null }`, where `Window = { from, to, paidMinor }` for
+  all three and `lastPaid` is the latest paid member contribution by `created_at desc, id desc` in the
+  aggregate's `currency`, `paidOn` being that instant's UTC calendar date (`contributions` has no
+  `paid_at`; a true callback time would need one). The windows are UTC calendar dates ending today. Only
+  `paid` member contributions count; visitor gifts never appear; totals are in the offering currency (GHS
+  in v3, no FX); `topEvents` is ordered by paid amount then name and holds at most three. At 120 the
+  summary uses the short glossary forms (`Payments`, `Week`, `Quarter`, `Year`) and the last-paid line is
+  a whole data line the fitting drops.
 - A single-offering gift uses the same group path (a group of one), so there is one money code path.
 
 ### Pledges and redemption
@@ -941,6 +951,12 @@ remains a review artifact.
   durable record is this spec and the round docs, never the mock files.
 
 ## Change log
+
+- 2026-12-09: the payments summary splits into a summary screen (week/quarter/year and the **last paid**)
+  and a top-events screen reached by `1 Top events`; the member-scoped aggregate gains `lastPaid` and the
+  glossary gains `payments.top_events` and `label.last_paid`. The response shape is a wire change, so the
+  zod/OpenAPI move at the giving/payments code round's wire gate. See
+  `documents/rounds/ussd-payments-split.md`.
 
 - 2026-12-09: the GSM 7-bit rule. Every rendered frame is basic GSM 03.38 (one character per septet): the
   six `·` separators become `-`, `truncate()` appends `...` and `truncateMessage()` appends `...` (a cap
