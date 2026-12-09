@@ -138,6 +138,16 @@ dynamic values), not a layout or a control. The unit-3 cut draws every state aga
 | 6. `verify` and `smoke` pass                | pending | -        | PARKED  |
 | 7. Backlog row closed                       | pending | -        | PARKED  |
 
+## Review
+
+**Spec review, round 1 (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): REWORK.** P1 - two shipped-screen
+examples still prescribed `·`; P2 - the shared alphabet module, the `renderUssd` body property and three of
+the four tests were not in the spec. Fixed in the text.
+
+**Spec confirmation (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT.** No remaining P1/P2/Nit; the
+exact text is ready for the worker under the auto-accepted approval. The parent accepts the text as the
+build contract.
+
 ## Deviations
 
 - **The unattended instruction names no milestone.** This record reads it as covering this round; the next

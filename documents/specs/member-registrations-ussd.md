@@ -4,6 +4,8 @@
 provider-adapter layer) was recorded on 2026-11-24 by `mimo-v2.6-pro` against `ad6c028` plus the
 `chore/ussd-adoption-cost` working tree, verdict consistent; the wider spec review is still pending. The
 notification-surfaces amendment is applied 2026-12-09 and awaits the reviewer seat and the owner's re-approval.
+The GSM 7-bit amendment is applied 2026-12-09 and awaits the reviewer seat; the owner's re-approval is
+auto-accepted under section 17.
 Ticket 24 expands into
 24a-24d. Supersedes the narrow USSD bullets in `member-registrations-events-offerings.md` (FR-31,
 FR-41); the offering, contribution and pledge contracts there still govern the money paths.
@@ -165,7 +167,7 @@ code. No raw phone number is stored or logged.
   reference, anonymous only). Every top-level domain opens its primary content, never a choice screen;
   extra actions sit on that screen. On the Attendance status screen the extra actions are `1` a specific
   day, `2` period summary, `3` I was present (code) and, for presbyters, `4` clocking. There is one
-  top-level entry per domain — no duplicate "my …" item beside its action. The anonymous main menu is
+  top-level entry per domain — no duplicate "my ..." item beside its action. The anonymous main menu is
   Register, Offerings, Activities, Attendance, Exit; the member menu replaces Register with Welfare &
   Services and gains **Notifications** immediately before My Profile. `My Profile` gains `1 Verify contact` for an identified member (an owned phone or WhatsApp)
   with any owned contact unproven and no officer confirmation; the `verify.sent` notice renders the `status.verification_sent`
@@ -190,14 +192,19 @@ fits.
 
 - **Static copy only.** Menus, prompts, confirmations, errors, statuses and field labels use the
   glossary. Dynamic values (member, event and offering names, amounts, dates, references) keep the
-  API's value and are never renamed. Dynamic field widths are fixed per kind: member and event name
-  **24** characters, offering name **20**, reference **16**, amount **14** and date **12**; a longer
-  value is truncated to that width with `…`, never replaced by a synonym.
+  API's value and are never renamed; they are transliterated to the **basic** GSM 03.38 table at the
+  composition boundary (diacritics folded, typographic punctuation mapped, anything left replaced with
+  `?`). Dynamic field widths are fixed per kind: member and event name **24** characters, offering name
+  **20**, reference **16**, amount **14** and date **12**; a longer value is truncated to that width
+  with `...`, never replaced by a synonym.
 - **Budgets.** A short menu label is at most **16** characters, a prompt line at most **60**, and a
   whole screen at most **182** characters including the menu and footer. `9 Back`, `0 More` and
-  `00 Main` are fixed copy and count toward the budget. A test renders every screen and fails on a
-  missing key, an exceeded budget, or a changed fixed key. The screen registry is the state list in
-  `USSD session and menu tree` plus the flows below; the test iterates it.
+  `00 Main` are fixed copy and count toward the budget. Every rendered screen is **basic** GSM 03.38,
+  one character per septet, so the character budget is the wire budget; extension characters
+  (`€ [ ] { } | ^ ~ \`) are excluded because they cost two septets. A test renders every screen and
+  fails on a missing key, an exceeded budget, a changed fixed key, or a character outside the basic
+  table. The screen registry is the state list in `USSD session and menu tree` plus the flows below;
+  the test iterates it.
 - **Maintenance.** English only in V3; keys are stable so a later locale can add variants. Wording
   changes are spec-first. The table lists the shared keys; 24a uses the giving, navigation and shared
   menu keys, 24b adds the attendance and profile keys it renders, and 24c adds the welfare keys. The
@@ -529,7 +536,7 @@ USSD.
   inherited, labelled with the relationship from the covered member to the policyholder: `spouse`
   renders Husband or Wife from gender, otherwise the relationship type. The policyholder's identity
   uses the shared label inside the same parentheses, never a nested pair — for example
-  "Life Cover (Husband · Solomon, Male, 32y)". Inherited rows are read-only in USSD (the policyholder
+  "Life Cover (Husband - Solomon, Male, 32y)". Inherited rows are read-only in USSD (the policyholder
   manages the plan); the list and detail show status, payer, period and total claimed. The member
   subscription read (`GET /v1/members/{memberNo}/subscriptions`) returns owned and inherited rows with
   `source: 'owned' | 'inherited'`, `policyholder: { memberNo, name, gender, age } | null` and
@@ -571,7 +578,7 @@ expected, window: 5, lastAttendedOn: string | null } }`. `attendance` counts the
   With no scoped sessions the status is `not_enough_data`, `attended` and `expected`
   are `0`, the date is null, and the screen says "No attendance" (`attendance.no_data`); with one or two
   it shows "No data" (`status.not_enough_data`) with the ratio and, when `lastAttendedOn` is set, the
-  date (for example, "No data · 2 of 2 · 5 Oct 2026"); when nothing was attended it shows "No data · 0
+  date (for example, "No data - 2 of 2 - 5 Oct 2026"); when nothing was attended it shows "No data - 0
   of 1". A
   floored session is dropped from the held-session window entirely, so it is neither an `expected` nor
   an `attended` session. The shepherd is the active shepherding
@@ -678,27 +685,21 @@ which this row writes.
 - **182 is also the channel baseline.** USSD user data is 160 octets, which is 182 characters under
   GSM 7-bit packing (`(160 × 8) / 7 = 182.8`). That is why the HMAC reference and the machine's
   internal budget already use 182; Hubtel coincides with the reference rather than narrowing it.
-- **7 bit is the assumption, and the shipped screens already leave it.** The same 160 octets hold only
-  80 characters outside GSM-7, so a screen with a non-GSM glyph cannot be carried in 7 bits at all and is
-  either rejected or sent in UCS-2, whatever `maxMsgChars` says; `truncateMessage` counts code units and
-  would not notice. That is not a Hubtel-side rule an adapter can keep on its own: the screens that ship
-  today already contain `·`, which `src/ussd/machine.ts` composes into six strings — the confirm screen's
-  amount-and-total subject, the welfare cover line, the payer line, the activity attendance line (two
-  separators, one rendered line) and the headcount stamp — and `…`, from `truncate()` in
-  `src/ussd/format.ts` and `truncateMessage` in `src/ussd/adapters.ts`. Neither glyph is in the GSM 7-bit
-  alphabet, and neither comes from `src/ussd/glossary.ts`, whose strings are the static half. Staying
-  inside the 7-bit budget is therefore a change to the **shared screen composition** (an
-  ASCII-or-representable rule with a per-screen budget to match). It is recorded in
-  `documents/backlog.md`, and on 2026-11-24 the owner placed the fix as the **next USSD round**; this
-  row promises none of it. That round is wider than composition, because the spec names the marker in
-  places a fix must move with it: the Nalo adapter's "To the wire" bullet (`MSG` "truncated … with `…`
-  when it is longer"), the "A screen that reaches the cut at a declared budget is a defect" paragraph,
-  where `truncateMessage`'s marker is the documented fallback for a deliberately narrowed cap, the
-  display glossary's rule that a long value is "truncated to that width with `…`", which binds
-  `truncate()`, and the Nalo route's OpenAPI description; the compact-subject example under "Fixed order
-  under pressure" prescribes the `·` this bullet indicts. The mirrored v1 guide reports a `UUE`
-  invalid-response for a single `É` in `Message`; `É` is itself a GSM 7-bit character, so that is evidence
-  about the platform's own validation, not about the 7-bit boundary this bullet describes.
+- **7 bit is the rule, not an assumption.** USSD user data is 160 octets; under GSM 03.38 **basic**-table
+  packing that is 182 characters, and a screen carrying a character outside the basic table is either
+  rejected or sent in UCS-2, where the same 160 octets hold only 80. The channel baseline is therefore a
+  **composition rule**, not a provider setting: every frame the machine renders is basic GSM 03.38, one
+  character per septet, so the 182/120 budgets are true on the wire and the UCS-2 80-character case is
+  unreachable by construction. The rule binds the static copy (already ASCII), the dynamic values
+  (transliterated at the composition boundary: diacritics folded, typographic punctuation mapped,
+  anything left replaced with `?`) and the truncation marker (`...`, not `…`). The six `·` separators in
+  `src/ussd/machine.ts` become `-`; `truncate()` and `truncateMessage()` append `...`; the adapter's
+  `truncateMessage` transliterates before it measures, so a stray glyph cannot reach the wire as a
+  182-character UCS-2 frame. **Extension characters are excluded** (`€ [ ] { } | ^ ~ \`): each costs two
+  septets while the character budget counts one, so a screen containing one can fit the count and
+  overflow the septets. The 80-character figure is recorded as the reason for the rule, not as a second
+  budget. The row is closed by round `ussd-7bit`; the durable rule is this bullet, the display glossary
+  and the guard below.
 - **No prefix tax.** The wire shape assumed here is `Type`, `Sequence`, `ClientState`, `SessionId`,
   `Message` — taken from Hubtel's .NET SDK README and a third-party Ghanaian developer doc, **not**
   from the mirrored reference, so it is a working assumption to confirm. On that shape Hubtel
@@ -745,9 +746,9 @@ unauthorized`; a malformed body answers `422 validation_error`; neither writes a
   reuses the same key and returns the same payment group. A re-delivered non-money frame may advance
   one screen; this provider limitation is documented, not papered over.
 - **To the wire.** The response is JSON and carries `USERID` (echo, mandatory), `MSISDN` (optional
-  echo), `MSG` (mandatory) and `MSGTYPE` (boolean). `MSG` is the internal `text` truncated to
-  `maxMsgChars` (Nalo publishes 120) with `…` when it is longer. `MSGTYPE` is `!done`: `true` keeps the
-  session open, `false` releases it.
+  echo), `MSG` (mandatory) and `MSGTYPE` (boolean). `MSG` is the internal `text`, transliterated to
+  basic GSM 03.38 and then truncated to `maxMsgChars` (Nalo publishes 120) with `...` when it is
+  longer. `MSGTYPE` is `!done`: `true` keeps the session open, `false` releases it.
 
 **Message limits and truncation.** The screen budget is **not** a constant: the adapter that owns a
 frame supplies its `maxMsgChars` as the frame's `budget`, so the machine lays every screen out to the
@@ -759,9 +760,10 @@ declared cap renders to 182, which is the HMAC reference's budget. The channel a
 declared `pageSize` (`{ 3, 5, 5 }` at 182, `{ 2, 3, 3 }` at Nalo's 120): `pageSize` is an adapter field, **not**
 derived from `budget`, and the machine renders exactly the supplied size. The machine receives both
 numbers as supplied and reads no cap to derive either. Fitting `maxMsgChars` is not by itself a
-delivered screen: the shipped screens also carry glyphs outside the GSM 7-bit alphabet (`·`, `…`), and
-a channel that cannot represent them encodes the frame as UCS-2 or rejects it, where 160 octets hold 80
-characters instead of 182 (see the provider table's 7-bit note and `documents/backlog.md`).
+delivered screen: the frame is also **basic** GSM 03.38 (the provider table's 7-bit rule), so 160
+octets hold 182 characters and the UCS-2 80-character case is a defect the guard fails rather than a
+channel fact. A screen that reaches a declared budget still fails the guard; the 80 figure is the
+reason for the rule, not a second budget.
 
 **A screen that reaches the cut at a declared budget is a defect.** `truncateMessage` stays: an adapter
 must still fit its `MSG` to the provider's cap, and `USSD_NALO_MAX_MSG_CHARS` lets an operator lower
@@ -783,7 +785,7 @@ budget cannot hold every line, whole lines are dropped from the **end of the dat
 no line is cut mid-word, and neither the action lines nor the footer are ever dropped to make room. A
 screen whose protected sections alone exceed a declared budget is a defect in that screen's design,
 not a truncation. A confirm screen whose full sentence does not fit renders its **compact** subject
-instead: the amounts in selection order, then the total, on one line (`GHS 30.00, GHS 20.00 · Total
+instead: the amounts in selection order, then the total, on one line (`GHS 30.00, GHS 20.00 - Total
 GHS 50.00`). The offering names may be omitted there — the selection screen named them a keypress
 earlier — but an amount and the total are never dropped, and a confirm screen never shows its actions
 without its subject. The same rule binds every action-bearing screen — Offerings, Activities, Attendance,
@@ -791,11 +793,20 @@ Welfare & Services, Payments — where the action line precedes the data it woul
 with, and it binds the screens without actions by dropping their data lines whole.
 
 **The guard.** A property test renders every state the menu tree can reach at budgets 182 and 120 and
-asserts two things: the text fits the budget, and every **action the state accepts** — every key in the
-rendered `options`, navigation keys included — is named in the text. A state that accepts no keys
-(`done`, a terminal `error`) passes the action half vacuously and is still held to the budget. A new screen, or a longer label, fails it before a member
-meets the cut. Nalo's published cap remains 120, overridable by `USSD_NALO_MAX_MSG_CHARS` (integer
-1–182, default 120).
+asserts three things: the text fits the budget, every **action the state accepts** — every key in the
+rendered `options`, navigation keys included — is named in the text, and every character is in the
+**basic** GSM 03.38 table, so one character is one septet and the budget is true on the wire. A state
+that accepts no keys (`done`, a terminal `error`) passes the action half vacuously and is still held to
+the budget and the alphabet. A new screen, or a longer label, fails it before a member meets the cut.
+Nalo's published cap remains 120, overridable by `USSD_NALO_MAX_MSG_CHARS` (integer 1–182, default 120).
+
+**The body.** The notifications renderer's `renderUssd` paginates the inbox body at 120 through the same
+alphabet: the body is transliterated before it is measured, and `paginateUssd` counts **basic** septets, so
+a body that fits the budget is basic GSM 03.38. The property test runs over a **non-ASCII fixture corpus**,
+not a single hand-picked body. The alphabet and the transliteration are **one shared module**, imported by
+`format.ts`, `adapters.ts`, `machine.ts`'s separators and `render.ts`'s SMS and USSD paths. The marker
+(`truncate()`/`truncateMessage()` ending in `...` with the width unchanged) and the transliteration table
+(diacritics, typographic punctuation, the `?` fallback) have their own unit tests.
 
 **`POST /dev/ussd/session` — the dev-only gateway.** This entry plays the gateway for the simulator. Its
 request is `{ provider: 'nalo' | 'hmac', phone, input, sessionId?, seq? }`, where `sessionId` is the value
@@ -925,6 +936,12 @@ remains a review artifact.
   durable record is this spec and the round docs, never the mock files.
 
 ## Change log
+
+- 2026-12-09: the GSM 7-bit rule. Every rendered frame is basic GSM 03.38 (one character per septet): the
+  six `·` separators become `-`, `truncate()`/`truncateMessage()` append `...`, dynamic values are
+  transliterated at the composition boundary, extension characters are excluded, and the guard asserts the
+  alphabet at 182 and 120. The 80-character UCS-2 case is recorded as the reason, not a second budget. The
+  Nalo `MSG` description and the tests are updated in the same round's code commit. See `documents/rounds/ussd-7bit.md`.
 
 - 2026-12-09: the notification surfaces are settled before their drawings: the inbox is pending-first with a
   pending count; selecting an item opens a summary whose `1 Open` paginates the body and sets it read, `4 Mark
