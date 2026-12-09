@@ -137,7 +137,9 @@ describe('0032_notification_send on PGlite', () => {
         'notification_plans',
         'notification_preference_events',
         'notification_slot_instances',
+        'notification_template_revisions',
         'notification_templates',
+        'notification_templates_plan_scoped',
       ].sort(),
     );
   });

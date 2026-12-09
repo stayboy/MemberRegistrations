@@ -10,7 +10,7 @@ import {
   notificationPlanRevisions,
   notificationPlanSlots,
   notificationPlans,
-  notificationTemplates,
+  notificationTemplatesPlanScoped,
 } from '../../src/db/schema.js';
 import type { Db } from '../../src/db/sql.js';
 
@@ -24,7 +24,7 @@ const PLAN_TABLES = [
   'notification_plans',
   'notification_plan_revisions',
   'notification_plan_slots',
-  'notification_templates',
+  'notification_templates_plan_scoped',
   'event_fliers',
   'notification_defaults',
 ];
@@ -155,36 +155,36 @@ describe('0030_event_notifications', () => {
     const document = JSON.stringify({ type: 'doc', content: [] });
     await expect(
       db.query(
-        `insert into notification_templates (plan_id, revision, channel, body_json, body_text, created_by)
+        `insert into notification_templates_plan_scoped (plan_id, revision, channel, body_json, body_text, created_by)
          values ($1, 1, 'sms', $2::jsonb, 'hello', 'seed')`,
         [planId, document],
       ),
-    ).rejects.toThrow(/notification_templates_no_client_html_check/);
+    ).rejects.toThrow(/notification_templates_plan_scoped_no_client_html_check/);
 
     await expect(
       db.query(
-        `insert into notification_templates (plan_id, revision, channel, subject, body_json, created_by)
+        `insert into notification_templates_plan_scoped (plan_id, revision, channel, subject, body_json, created_by)
          values ($1, 1, 'email', 'Subject', $2::jsonb, 'seed')`,
         [planId, document],
       ),
-    ).rejects.toThrow(/notification_templates_email_body_check/);
+    ).rejects.toThrow(/notification_templates_plan_scoped_email_body_check/);
 
     await expect(
       db.query(
-        `insert into notification_templates (plan_id, revision, channel, created_by)
+        `insert into notification_templates_plan_scoped (plan_id, revision, channel, created_by)
          values ($1, 1, 'whatsapp', 'seed')`,
         [planId],
       ),
-    ).rejects.toThrow(/notification_templates_template_name_check/);
+    ).rejects.toThrow(/notification_templates_plan_scoped_template_name_check/);
 
     await expect(
       db.query(
-        `insert into notification_templates
+        `insert into notification_templates_plan_scoped
            (plan_id, revision, channel, body_text, template_name, created_by)
          values ($1, 1, 'whatsapp', 'prose', 'event_announce', 'seed')`,
         [planId],
       ),
-    ).rejects.toThrow(/notification_templates_whatsapp_text_check/);
+    ).rejects.toThrow(/notification_templates_plan_scoped_whatsapp_text_check/);
   });
 
   it('caps the flier at 2 MiB and one storage shape', async () => {
@@ -290,7 +290,7 @@ describe('the Drizzle mirror of 0030', () => {
     ['notification_plans', notificationPlans],
     ['notification_plan_revisions', notificationPlanRevisions],
     ['notification_plan_slots', notificationPlanSlots],
-    ['notification_templates', notificationTemplates],
+    ['notification_templates_plan_scoped', notificationTemplatesPlanScoped],
     ['event_fliers', eventFliers],
     ['notification_defaults', notificationDefaults],
   ];

@@ -76,7 +76,9 @@ import { notificationChangeRouter } from './routes/notification-change.js';
 import { notificationChangeReasonsRouter } from './routes/notification-change-reasons.js';
 import { notificationPageRouter } from './routes/notification-page.js';
 import { memberNotificationsRouter } from './routes/member-notifications.js';
+import { notificationTemplatesRouter } from './routes/notification-templates.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
+import { NotificationTemplateRepository } from './repos/notification-templates.js';
 import { NotificationInstanceRepository } from './repos/notification-instances.js';
 import { NotificationDeliveryRepository } from './repos/notification-deliveries.js';
 import { EventNotificationSuppressionRepository } from './repos/event-notification-suppressions.js';
@@ -222,6 +224,7 @@ export function createApp(options: AppOptions): Express {
         })
       : createDbFlierStore(options.db));
   const notificationPlans = new NotificationPlanRepository(options.db, flierStore, triggerMinutes);
+  const notificationTemplates = new NotificationTemplateRepository(options.db, flierStore);
   const notificationInstances = new NotificationInstanceRepository(options.db, {
     queue: options.notificationQueue,
     triggerMinutes,
@@ -449,6 +452,7 @@ export function createApp(options: AppOptions): Express {
   v1.use('/events', notificationPlansRouter(notificationPlans));
   v1.use('/events', notificationFliersRouter(notificationPlans));
   v1.use('/notification-defaults', notificationDefaultsRouter(notificationPlans));
+  v1.use('/notification-templates', notificationTemplatesRouter(notificationTemplates));
   v1.use('/notification-deliveries', notificationDeliveriesRouter(notificationDeliveries));
   // Mounted at the root so it owns the page-level reads the divergence sweep
   // found unwired: the summary, the live preference list and the digest send.

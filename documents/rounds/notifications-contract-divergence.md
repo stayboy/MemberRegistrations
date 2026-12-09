@@ -34,27 +34,15 @@ empty and stays empty until a new phantom is documented: the guard keeps running
 in both directions, so a documented endpoint with no handler must be entered
 here, and a row still listed here while the app serves it fails the same way.
 
-**The template library's phantom window (PR1, 2026-12-09).** The twelve
-route-method pairs below are advertised by the template contract PR and answer
-`404` until **PR2 in the same round** (`notifications-template-library`) closes
-them with their handlers. The window is one PR, not a release: the contract
-lands first because the UI track builds against the frozen schema, and the
-ledger records the gap so no later sweep mistakes it for drift.
+**The template library's phantom window (PR1, 2026-12-09) - closed by PR2.** The twelve route-method pairs below
+were advertised by the template contract PR and answered `404` until **PR2 in the same round**
+(`notifications-template-library`) landed their handlers: the list, create, detail, save, publish, archive, events,
+in-force, preview and the three flier verbs. The window was one PR, not a release; the contract landed first because
+the UI track builds against the frozen schema. With PR2 merged the rows are served, so the table is empty again and
+the guard below reads only what is genuinely a phantom.
 
-| Method and path                                | Closes in         |
-| ---------------------------------------------- | ----------------- |
-| `GET /v1/notification-templates`               | PR2 of this round |
-| `POST /v1/notification-templates`              | PR2 of this round |
-| `GET /v1/notification-templates/{id}`          | PR2 of this round |
-| `PUT /v1/notification-templates/{id}`          | PR2 of this round |
-| `POST /v1/notification-templates/{id}/publish` | PR2 of this round |
-| `POST /v1/notification-templates/{id}/archive` | PR2 of this round |
-| `GET /v1/notification-templates/{id}/events`   | PR2 of this round |
-| `GET /v1/notification-templates/{id}/in-force` | PR2 of this round |
-| `GET /v1/notification-templates/{id}/preview`  | PR2 of this round |
-| `PUT /v1/notification-templates/{id}/flier`    | PR2 of this round |
-| `GET /v1/notification-templates/{id}/flier`    | PR2 of this round |
-| `DELETE /v1/notification-templates/{id}/flier` | PR2 of this round |
+| Method and path | Closes in |
+| --------------- | --------- |
 
 `/v1/events/{eventId}/notification-plan/instances` is present in the same family and served by the plan routes - it is
 listed here only so the next sweep does not re-derive it.

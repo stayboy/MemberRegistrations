@@ -97,7 +97,7 @@ async function rowCounts(): Promise<Record<string, number>> {
        (select count(*) from notification_plans) as plans,
        (select count(*) from notification_plan_revisions) as revisions,
        (select count(*) from notification_plan_slots) as slots,
-       (select count(*) from notification_templates) as templates,
+       (select count(*) from notification_templates_plan_scoped) as templates,
        (select count(*) from event_fliers) as fliers`,
   );
   return Object.fromEntries(Object.entries(row!).map(([key, value]) => [key, Number(value)]));

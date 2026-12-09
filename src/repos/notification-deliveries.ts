@@ -223,7 +223,7 @@ async function bodyContext(
   }
 
   const [template] = await client.query<{ body_text: string | null }>(
-    `select body_text from notification_templates
+    `select body_text from notification_templates_plan_scoped
       where plan_id = $1 and revision = $2 and channel = 'ussd'`,
     [instance.plan_id, instance.revision],
   );
@@ -741,7 +741,7 @@ async function payloadFor(
     parameter_map: unknown;
   }>(
     `select subject, body_text, template_name, parameter_map
-       from notification_templates
+       from notification_templates_plan_scoped
       where plan_id = $1 and revision = $2 and channel = $3`,
     [instance.plan_id, instance.revision, channel],
   );

@@ -304,7 +304,7 @@ export class NotificationPlanRepository {
     const channelOrder: Record<string, number> = { email: 0, whatsapp: 1, sms: 2, ussd: 3 };
     const rows = await client.query<TemplateRow>(
       `select channel, subject, body_json, body_text, template_name, parameter_map
-         from notification_templates
+         from notification_templates_plan_scoped
         where plan_id = $1 and revision = $2`,
       [planId, revision],
     );
@@ -537,10 +537,10 @@ export class NotificationPlanRepository {
         );
       }
 
-      await tx.query('delete from notification_templates where plan_id = $1 and revision = $2', [
-        plan.id,
-        target.revision,
-      ]);
+      await tx.query(
+        'delete from notification_templates_plan_scoped where plan_id = $1 and revision = $2',
+        [plan.id, target.revision],
+      );
       for (const template of input.templates) {
         await insertTemplate(tx, plan.id, target.revision, template, actor);
       }
@@ -1100,7 +1100,7 @@ async function insertTemplate(
   switch (template.channel) {
     case 'email':
       await client.query(
-        `insert into notification_templates
+        `insert into notification_templates_plan_scoped
            (plan_id, revision, channel, subject, body_json, body_text, created_by)
          values ($1,$2,'email',$3,$4::jsonb,$5,$6)`,
         [
@@ -1115,7 +1115,7 @@ async function insertTemplate(
       return;
     case 'whatsapp':
       await client.query(
-        `insert into notification_templates
+        `insert into notification_templates_plan_scoped
            (plan_id, revision, channel, template_name, parameter_map, created_by)
          values ($1,$2,'whatsapp',$3,$4::jsonb,$5)`,
         [planId, revision, template.templateName, JSON.stringify(template.parameterMap), actor],
@@ -1124,7 +1124,7 @@ async function insertTemplate(
     case 'sms':
     case 'ussd':
       await client.query(
-        `insert into notification_templates (plan_id, revision, channel, body_text, created_by)
+        `insert into notification_templates_plan_scoped (plan_id, revision, channel, body_text, created_by)
          values ($1,$2,$3,$4,$5)`,
         [planId, revision, template.channel, template.bodyText, actor],
       );
