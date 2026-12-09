@@ -196,18 +196,23 @@ function scopePredicate(scopeExpression: string): string {
 
 /**
  * The server assigns `slotId` from the kind and its 1-based position in that
- * kind (FR-70). Deriving it rather than storing a random id keeps a schedule
- * stable across a save that edits only content, so a `slotOverrides` key still
- * names the same slot.
+ * kind (FR-70). A kind that appears once carries no suffix (`slot_announce`); a
+ * repeated kind is numbered in schedule order (`slot_reminder_1`,
+ * `slot_reminder_2`). Deriving it rather than storing a random id keeps a
+ * schedule stable across a save that edits only content, so a `slotOverrides`
+ * key still names the same slot.
  */
 function withSlotIds(
   schedule: readonly NotificationTemplateScheduleSlotInput[],
 ): NotificationTemplateScheduleSlot[] {
-  const counts = new Map<NotificationSlotKind, number>();
+  const totals = new Map<NotificationSlotKind, number>();
+  for (const slot of schedule) totals.set(slot.kind, (totals.get(slot.kind) ?? 0) + 1);
+  const positions = new Map<NotificationSlotKind, number>();
   return schedule.map((slot) => {
-    const next = (counts.get(slot.kind) ?? 0) + 1;
-    counts.set(slot.kind, next);
-    return { ...slot, slotId: `slot_${slot.kind}_${next}` };
+    const next = (positions.get(slot.kind) ?? 0) + 1;
+    positions.set(slot.kind, next);
+    const suffix = (totals.get(slot.kind) ?? 1) > 1 ? `_${next}` : '';
+    return { ...slot, slotId: `slot_${slot.kind}${suffix}` };
   });
 }
 
@@ -587,32 +592,58 @@ export class NotificationTemplateRepository {
         throw new ValidationError(`no_content: the ${kind} kind carries no body`, 'no_content');
       }
     }
-    for (const payload of [
-      ...Object.values(revision.content.kinds),
-      ...Object.values(revision.content.slotOverrides ?? {}),
-    ]) {
-      this.assertNonEmptyBodies(payload);
-    }
+    this.assertNonEmptyContent(revision.content, revision.schedule);
   }
 
   private assertNonEmptyBodies(
     payload: NotificationTemplateContent['kinds'][NotificationSlotKind],
+    where?: string,
   ): void {
     if (!payload) return;
+    const at = where ? ` (${where})` : '';
     if (payload.email && (!payload.email.subject.trim() || !payload.email.bodyText.trim())) {
-      throw new ValidationError('template_empty: an email body is empty', 'template_empty');
+      throw new ValidationError(
+        `template_empty: the email subject or body is empty${at}`,
+        'template_empty',
+      );
     }
     if (payload.whatsapp && !payload.whatsapp.templateName.trim()) {
       throw new ValidationError(
-        'template_empty: a WhatsApp template name is empty',
+        `template_empty: the whatsapp template name is empty${at}`,
         'template_empty',
       );
     }
     if (payload.sms && !payload.sms.bodyText.trim()) {
-      throw new ValidationError('template_empty: an SMS body is empty', 'template_empty');
+      throw new ValidationError(`template_empty: the sms body is empty${at}`, 'template_empty');
     }
     if (payload.ussd && !payload.ussd.bodyText.trim()) {
-      throw new ValidationError('template_empty: an inbox body is empty', 'template_empty');
+      throw new ValidationError(
+        `template_empty: the ussd (inbox) body is empty${at}`,
+        'template_empty',
+      );
+    }
+  }
+
+  /**
+   * Save refuses an empty body the officer touched, naming its slot and channel
+   * (FR-88, EC-40); publish runs the same rule across the whole revision. A
+   * kind's body lives on the first slot of that kind, while an override is
+   * keyed by its own `slotId`.
+   */
+  private assertNonEmptyContent(
+    content: NotificationTemplateContent,
+    schedule: readonly NotificationTemplateScheduleSlot[],
+  ): void {
+    const firstSlotOfKind = new Map<NotificationSlotKind, string>();
+    for (const slot of schedule) {
+      if (!firstSlotOfKind.has(slot.kind)) firstSlotOfKind.set(slot.kind, slot.slotId);
+    }
+    for (const [kind, payload] of Object.entries(content.kinds)) {
+      const slotId = firstSlotOfKind.get(kind as NotificationSlotKind);
+      this.assertNonEmptyBodies(payload, slotId ? `slot ${slotId}` : `kind ${kind}`);
+    }
+    for (const [slotId, payload] of Object.entries(content.slotOverrides ?? {})) {
+      this.assertNonEmptyBodies(payload, `slot ${slotId}`);
     }
   }
 
@@ -732,6 +763,7 @@ export class NotificationTemplateRepository {
     this.assertSaveScope(scope);
     this.assertDraft(schedule, content);
     this.assertContentVariables(content);
+    this.assertNonEmptyContent(content, schedule);
 
     const target = head.state === 'draft' ? head.revision : head.revision + 1;
     try {
@@ -1146,16 +1178,8 @@ export class NotificationTemplateRepository {
 
   // -- flier (N-9) -----------------------------------------------------------
 
-  /**
-   * The revision a flier write lands on: the head draft, or the next draft
-   * cloned from a ready head, so a sent URL keeps resolving to its image.
-   */
-  private async writableRevision(
-    client: DbClient,
-    id: string,
-    actor: string,
-  ): Promise<RevisionRow> {
-    await this.requireRecord(client, id);
+  /** The newest revision, which a save or a flier write treats as the head. */
+  private async headRevisionRow(client: DbClient, id: string): Promise<RevisionRow | null> {
     const [head] = await client.query<RevisionRow>(
       `select template_id, revision, state, scope, schedule, content,
               created_by, created_at, updated_by, updated_at,
@@ -1164,8 +1188,16 @@ export class NotificationTemplateRepository {
         where template_id = $1 order by revision desc limit 1`,
       [id],
     );
-    if (!head) throw new ConflictError('The template has no revision');
-    if (head.state === 'draft') return head;
+    return head ?? null;
+  }
+
+  /** Write the next draft beside a ready head, carrying its scope, schedule and content. */
+  private async cloneDraft(
+    client: DbClient,
+    id: string,
+    head: RevisionRow,
+    actor: string,
+  ): Promise<RevisionRow> {
     const [created] = await client.query<RevisionRow>(
       `insert into notification_template_revisions
          (template_id, revision, state, scope, schedule, content, created_by, updated_by)
@@ -1185,15 +1217,27 @@ export class NotificationTemplateRepository {
     return created!;
   }
 
+  /**
+   * The revision a flier write lands on: the head draft, or the next draft
+   * cloned from a ready head, so a sent URL keeps resolving to its image.
+   */
+  private async writableRevision(
+    client: DbClient,
+    id: string,
+    actor: string,
+  ): Promise<RevisionRow> {
+    await this.requireRecord(client, id);
+    const head = await this.headRevisionRow(client, id);
+    if (!head) throw new ConflictError('The template has no revision');
+    if (head.state === 'draft') return head;
+    return this.cloneDraft(client, id, head, actor);
+  }
+
   async readFlier(id: string): Promise<TemplateFlierMeta | null> {
     await this.requireRecord(this.db, id);
-    const [head] = await this.db.query<{ revision: number }>(
-      `select revision from notification_template_revisions
-        where template_id = $1 order by revision desc limit 1`,
-      [id],
-    );
+    const head = await this.headRevisionRow(this.db, id);
     if (!head) return null;
-    return this.toFlierMeta(await this.flierRow(this.db, id, Number(head.revision)));
+    return this.toFlierMeta(await this.flierRow(this.db, id, head.revision));
   }
 
   async writeFlier(
@@ -1242,14 +1286,24 @@ export class NotificationTemplateRepository {
 
   async deleteFlier(id: string, actor: string): Promise<void> {
     await this.db.transaction(async (tx) => {
-      const revision = await this.writableRevision(tx, id, actor);
-      const row = await this.flierRow(tx, id, revision.revision);
+      await this.requireRecord(tx, id);
+      const head = await this.headRevisionRow(tx, id);
+      if (!head) throw new ConflictError('The template has no revision');
+      const row = await this.flierRow(tx, id, head.revision);
+      // A missing flier on the head is a no-op, never a reason to clone a ready
+      // head and bump the revision.
       if (!row) return;
-      await this.flierStore.discard(locatorOf(row));
-      await tx.query('delete from event_fliers where template_id = $1 and template_revision = $2', [
-        id,
-        revision.revision,
-      ]);
+      if (head.state === 'draft') {
+        await this.flierStore.discard(locatorOf(row));
+        await tx.query(
+          'delete from event_fliers where template_id = $1 and template_revision = $2',
+          [id, head.revision],
+        );
+        return;
+      }
+      // A ready head keeps its image for the URLs already sent; the draft beside
+      // it is the working copy that drops the flier.
+      await this.cloneDraft(tx, id, head, actor);
     });
   }
 }

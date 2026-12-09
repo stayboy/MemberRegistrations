@@ -270,7 +270,24 @@ describe('POST /v1/notification-templates', () => {
     expect(response.headers.etag).toMatch(/^r1\.[0-9a-f]{64}$/);
     expect(response.body).toMatchObject({ revisionCount: 1, readyRevision: null });
     expect(response.body.headRevision).toMatchObject({ revision: 1, state: 'draft' });
-    expect(response.body.headRevision.schedule[0].slotId).toBe('slot_announce_1');
+    expect(response.body.headRevision.schedule[0].slotId).toBe('slot_announce');
+  });
+
+  it('numbers a repeated kind in schedule order and leaves a single-slot kind unsuffixed', async () => {
+    const response = await createTemplate({
+      name: 'Slot id probe',
+      description: 'The slot ids',
+      schedule: [
+        { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+        { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -1440 },
+        { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -2880 },
+      ],
+      content: { kinds: { announce: ANN, reminder: REMINDER } },
+    });
+    expect(response.status).toBe(201);
+    expect(
+      response.body.headRevision.schedule.map((slot: { slotId: string }) => slot.slotId),
+    ).toEqual(['slot_announce', 'slot_reminder_1', 'slot_reminder_2']);
   });
 
   it('refuses a duplicate name with template_name_in_use', async () => {
@@ -290,6 +307,67 @@ describe('POST /v1/notification-templates', () => {
     });
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('unknown_target');
+  });
+});
+
+describe('the FR-64 record bounds', () => {
+  const longName = 'N'.repeat(121);
+  const longDescription = 'D'.repeat(61);
+
+  async function editRecord(id: string, record: Record<string, unknown>) {
+    const detail = await readTemplate(id);
+    return saveTemplate(
+      id,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: { kinds: { announce: ANN } },
+        ...record,
+      },
+      detail.headers.etag,
+    );
+  }
+
+  it('maps an over-120 name to template_name_too_long on create and edit', async () => {
+    const created = await createTemplate({ name: longName, description: 'A long name' });
+    expect(created.status).toBe(422);
+    expect(created.body.code).toBe('template_name_too_long');
+
+    const seed = await createTemplate({ name: 'Name bound probe', description: 'The name bound' });
+    const edited = await editRecord(seed.body.id, { name: longName });
+    expect(edited.status).toBe(422);
+    expect(edited.body.code).toBe('template_name_too_long');
+  });
+
+  it('maps a blank description to template_description_empty on create and edit', async () => {
+    const created = await createTemplate({ name: 'Blank description probe', description: '   ' });
+    expect(created.status).toBe(422);
+    expect(created.body.code).toBe('template_description_empty');
+
+    const seed = await createTemplate({
+      name: 'Blank description edit',
+      description: 'The description',
+    });
+    const edited = await editRecord(seed.body.id, { description: '   ' });
+    expect(edited.status).toBe(422);
+    expect(edited.body.code).toBe('template_description_empty');
+  });
+
+  it('maps an over-60 description to template_description_too_long on create and edit', async () => {
+    const created = await createTemplate({
+      name: 'Long description probe',
+      description: longDescription,
+    });
+    expect(created.status).toBe(422);
+    expect(created.body.code).toBe('template_description_too_long');
+
+    const seed = await createTemplate({
+      name: 'Long description edit',
+      description: 'The description',
+    });
+    const edited = await editRecord(seed.body.id, { description: longDescription });
+    expect(edited.status).toBe(422);
+    expect(edited.body.code).toBe('template_description_too_long');
   });
 });
 
@@ -408,7 +486,7 @@ describe('PUT /v1/notification-templates/{id}', () => {
         schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
         content: {
           kinds: { announce: ANN },
-          slotOverrides: { slot_announce_1: { sms: { bodyText: 'Not allowed' } } },
+          slotOverrides: { slot_announce: { sms: { bodyText: 'Not allowed' } } },
         },
       },
       detail.headers.etag,
@@ -430,6 +508,32 @@ describe('PUT /v1/notification-templates/{id}', () => {
     );
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('inbox_without_sms');
+  });
+
+  it('refuses a whitespace-only body at save (template_empty) and stores nothing', async () => {
+    const detail = await readTemplate(templateId);
+    const beforeText = detail.body.headRevision.content.kinds.announce.sms.bodyText;
+    const response = await saveTemplate(
+      templateId,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: { sms: { bodyText: '   ' }, ussd: { bodyText: 'Inbox body' } },
+          },
+        },
+      },
+      detail.headers.etag,
+    );
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('template_empty');
+    expect(response.body.detail).toContain('slot_announce');
+    expect(response.body.detail).toContain('sms');
+
+    const after = await readTemplate(templateId);
+    expect(after.body.revisionCount).toBe(detail.body.revisionCount);
+    expect(after.body.headRevision.content.kinds.announce.sms.bodyText).toBe(beforeText);
   });
 });
 
@@ -751,5 +855,28 @@ describe('the flier verbs', () => {
       .get(`/v1/notification-templates/${templateId}/flier`)
       .set(readHeaders);
     expect(head.body.token).toBe(second.body.token);
+  });
+
+  it('does not bump the revision when a ready head has no flier', async () => {
+    const created = await createTemplate({
+      name: 'No flier probe',
+      description: 'A ready head with no flier',
+    });
+    const id = created.body.id;
+    const published = await request(app)
+      .post(`/v1/notification-templates/${id}/publish`)
+      .set(writeHeaders);
+    expect(published.status).toBe(200);
+    const before = await readTemplate(id);
+    expect(before.body.revisionCount).toBe(1);
+
+    const removed = await request(app)
+      .delete(`/v1/notification-templates/${id}/flier`)
+      .set(writeHeaders);
+    expect(removed.status).toBe(204);
+
+    const after = await readTemplate(id);
+    expect(after.body.revisionCount).toBe(1);
+    expect(after.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
   });
 });

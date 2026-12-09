@@ -155,6 +155,30 @@ renamed; 26 API cases and the migration test on both drivers; `verify:fast` 4/4,
 serves an empty page and the list's two in-force counts read 0 until R2. The route and shape are wired; no template
 can honestly report an event in force yet, and the round records it rather than faking a join.
 
+**PR2 code review (REWORK, 2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): the review leg.** Four findings, all
+fixed in the same PR2 branch:
+
+- **P1 - save stored an empty body.** `assertNonEmptyBodies` ran only at publish, so a whitespace-only
+  `bodyText`/`subject` was stored by `PUT /{id}`. The save path now runs `assertNonEmptyContent`, naming the slot
+  and channel, and an API case saves `sms.bodyText: "   "` and asserts `422 template_empty` with nothing stored.
+  The publish-time case stays.
+- **P2 - the FR-64 record codes.** `templateNameSchema`/`templateDescriptionSchema` are plain Zod bounds, so an
+  over-120 name or a blank/over-60 description answered `validation_error`. The route now maps
+  `422 template_name_too_long`, `422 template_description_empty` and `422 template_description_too_long` on both
+  `POST /` and `PUT /:id`, with three API cases that exercise create and edit.
+- **P2 - the `slotId` form.** `withSlotIds` suffixed every slot. It now emits `slot_<kind>` for a kind with one slot
+  and `slot_<kind>_<n>` for a repeated kind, numbered in schedule order; the format is still derived, so a
+  content-only save keeps the same ids. The API format pin and the override fixture moved to `slot_announce`, and a
+  new case pins `slot_announce` / `slot_reminder_1` / `slot_reminder_2`.
+- **P3 - the flier delete cloned a ready head.** `DELETE /{id}/flier` now checks the head for a flier before choosing
+  a writable revision: a missing flier is a no-op (204) and never a clone, so a ready head with no flier keeps its
+  revision. A case asserts the revision count stays at 1.
+- **P3 - the preview placeholder.** The implementation keeps `Sample recipient`; the reviewer agreed the
+  contract's example is the drifter, so the example is left alone.
+
+`body_not_allowed` remains advertised by the route text but has no reachable path, because the content-kind set
+excludes `change`; it is recorded in `documents/backlog.md` for the contract round or R2 rather than invented here.
+
 ## Verification
 
 | Gate      | Command          | Result |
@@ -164,6 +188,7 @@ can honestly report an event in force yet, and the round records it rather than 
 | Smoke     | `npm run smoke`  |        |
 
 gate-run 2026-12-09T02:46:26.227Z profile=fast steps=4/4 lines=4 bytes=702
+PR2 review leg (2026-12-09): `npx vitest run tests/api/notification-templates.test.ts tests/unit/notification-template-schemas.test.ts` PASS (48 cases); `npm run verify:fast` PASS.
 
 ## Git writes
 
@@ -194,3 +219,8 @@ n/a — no drawing is drawn or re-cut; the `Revisions 4 · r8` header defect is 
 - **`publish` is parked, not part of this round.** The images build; `docker compose up` needs the `minio` images
   this daemon refuses to pull.
 - **The grill corrected the drawings' path**: `mockups/notifications/45`-`48`, not `mockups/v2-events`.
+- **FR-88's `body_not_allowed` is unreachable.** The content-kind set excludes `change`, so the route descriptions
+  advertise a code no request can reach (Zod answers `validation_error` first). Per the PR2 review, no rule was
+  invented; the gap is recorded in `documents/backlog.md` for the contract round or R2.
+- **The preview placeholder's contract example drifts.** The implementation keeps `Sample recipient`; the PR2
+  review agreed the contract example is the drifter, and the example is left alone.

@@ -1,7 +1,7 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { actorOf } from '../actor.js';
-import { FlierTooLargeError } from '../errors/domain-errors.js';
+import { FlierTooLargeError, ValidationError } from '../errors/domain-errors.js';
 import { sendProblem } from '../errors/problem.js';
 import { PHOTO_CONTENT_TYPES, PHOTO_MAX_BYTES } from '../domain/photos.js';
 import {
@@ -27,6 +27,40 @@ function parseFlierBody(req: Request, res: Response, next: NextFunction): void {
     }
     next(error);
   });
+}
+
+/**
+ * FR-64's record bounds carry their own codes, which plain Zod cannot express:
+ * an over-120 name, a blank description and an over-60 description are mapped
+ * at the route (`POST /` and `PUT /:id`), and anything else stays a generic
+ * `validation_error`. Only a sole issue at the field whose submitted value
+ * breaks the rule is remapped, the way the reason route maps `about_invalid`.
+ */
+function parseTemplateRecordInput<T>(schema: z.ZodType<T>, body: unknown): T {
+  const parsed = schema.safeParse(body);
+  if (parsed.success) return parsed.data;
+  const [issue] = parsed.error.issues;
+  const record = body !== null && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+  if (parsed.error.issues.length === 1 && issue?.path[0] === 'name') {
+    if (typeof record.name === 'string' && record.name.trim().length > 120) {
+      throw new ValidationError('name: must be 120 characters or fewer', 'template_name_too_long');
+    }
+  }
+  if (parsed.error.issues.length === 1 && issue?.path[0] === 'description') {
+    if (typeof record.description === 'string') {
+      const description = record.description.trim();
+      if (description.length === 0) {
+        throw new ValidationError('description: must not be blank', 'template_description_empty');
+      }
+      if (description.length > 60) {
+        throw new ValidationError(
+          'description: must be 60 characters or fewer',
+          'template_description_too_long',
+        );
+      }
+    }
+  }
+  throw parsed.error;
 }
 
 /**
@@ -61,7 +95,7 @@ export function notificationTemplatesRouter(repo: NotificationTemplateRepository
   });
 
   router.post('/', async (req, res) => {
-    const input = notificationTemplateCreateSchema.parse(req.body);
+    const input = parseTemplateRecordInput(notificationTemplateCreateSchema, req.body);
     const detail = await repo.create(input, actorOf(req));
     noStore(res);
     res.setHeader('ETag', repo.etag(detail));
@@ -133,7 +167,7 @@ export function notificationTemplatesRouter(repo: NotificationTemplateRepository
 
   router.put('/:id', async (req, res) => {
     const id = idSchema.parse(req.params.id);
-    const input = notificationTemplateUpdateSchema.parse(req.body);
+    const input = parseTemplateRecordInput(notificationTemplateUpdateSchema, req.body);
     const detail = await repo.save(id, input, actorOf(req), req.header('if-match'));
     sendDetail(res, detail);
   });
