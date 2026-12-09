@@ -66,8 +66,10 @@ first (Q18), and the round does not pass the gate until the owner names it.
 
 ### Gates
 
-- **The destructive migration `0041_notification_plan_materialised` and the plan wire contract** — **PARKED**: the
-  standing list excludes it, and only the owner's sentence opens it.
+- **The destructive migration `0041_notification_plan_materialised` and the plan wire contract** — **OPENED** by the
+  owner on 2026-12-09: "agreed with all 2", answering the parent's message whose first item was the gate sentence
+  `notifications-plan-materialised: the destructive migration 0041_notification_plan_materialised and the plan wire
+contract`. The parent records the reading rather than pretending the reply repeated the words.
 - The spec Status reconciliation and the build plan's row land before the first code commit.
 - `npm run verify`; `npm run smoke`; the rehearsal.
 
