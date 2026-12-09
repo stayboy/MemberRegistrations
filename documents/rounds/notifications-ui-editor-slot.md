@@ -26,6 +26,7 @@
 | mock-builder         | `2026-12-09`   | any    | `mock-builder`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | the class is unclocked; this is its first rung                                                        |
 | protected-writer     | `2026-12-09`   | any    | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017`          | one rung, unclocked, no fallback                                                                      |
 | git-executor         | `2026-12-09`   | any    | `git-executor`     | `ollama-cloud/mimo-v2.6-flash`                   | the free rung's replacement                                                                           |
+| probe (reviewer-pro) | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | answered at 19:2x; the day's probe for the class, recorded in `seats.json`                            |
 
 **The window closed mid-round.** The grill and the first plan review were dispatched inside 12:00-18:00 and
 legitimately took the in-window pins. At 19:20 local the window is closed, so every remaining review - the revised
@@ -226,6 +227,41 @@ override needs its provider-qualified id and probe basis in the Seats row.
 
 **The plan above is therefore not buildable as written.** The round stays parked at the gate while the plan is
 revised against these findings.
+
+Seat: consistent
+
+**Spec and plan review (2026-12-09 19:2x, `ollama-cloud/deepseek-v4-pro:0813` - the outside-window section 10a
+pin, and the day's `reviewer-pro` probe, which answered): REWORK on both.**
+
+The amendment is right in five places the review names: `slots[]` and `sampleEventTimezone` are derivable from the
+preview's existing loop, `resolveSlot` and `SampleEventRow.timezone`; the optional write and required read flag match
+FR-61 and AC-72 once the read normalises a legacy row before a strict parse; the flier's new token with copied bytes
+keeps the old URL resolving and scopes delete to the new draft; the literal-text variable matches every substitution
+path; and AC-85's derived block matches FR-70's resolution.
+
+Five findings remain, and three of them change the amendment:
+
+1. **The changelog understates the scope.** Five groups are labelled _clarifying_ that are behavioural or wire
+   changes: `slots[]`/`sampleEventTimezone`/the derived block/no-sample branch; FR-70's whole-payload override,
+   promotion, no-reorder and fixed kind; FR-61/AC-72's optional write and required flag; and the flier carry. Only the
+   atom-to-variable terminology, the nine-to-twelve renumber and the StarterKit detail are genuinely wording. It has to
+   be reclassified, or the round's own wire gate is contradicted.
+2. **Tightening the link set is a breaking change with no handling.** A stored body may carry `http:` or `/`, which
+   `SAFE_LINK` accepts today; refusing them turns a stored document into a `422` on its next save. The amendment must
+   say what happens to stored content.
+3. **Promotion closes only first-slot removal.** `withSlotIds` is positional, so removing a middle or later slot of a
+   three-plus kind shifts every later slot's id and strands its override key. The plan's "the positional id is never
+   stranded" is false for that case.
+4. **The no-sample `200` collides with the explicit `422`.** A named `sampleEventId` outside the scope is refused
+   today; the amendment must distinguish "nothing matches when no sample is named" from "the named sample is not
+   selected".
+5. **`occurrenceCount` is unpinned for the `revision` anchor**: `resolveSlot` returns one instant there while
+   `resolvedAt` is null, so the read would say `{null, 1}`.
+
+The plan closes all seven P1s of the first review. Its remaining gaps are consequences of the above (the middle-slot
+removal, the link sweep, the no-sample distinction) plus two of its own: the `sms_max_segments` the counters are said
+to read **does not exist** in `notificationDefaultsSchema` or anywhere in `src/`, so that dependency is false; and
+Stages 3 and 4 are each too broad for one flash-worker leg.
 
 Seat: consistent
 
