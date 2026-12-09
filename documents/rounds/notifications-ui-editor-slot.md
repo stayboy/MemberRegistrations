@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                         |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - **parked at the wire gate**                                                                                                                                                      |
+| Status                 | OPEN - **building**: the wire gate is named and the amendment is being re-cut against the review                                                                                        |
 | Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                      |
 | Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                             |
 | Base                   | `275ba43`                                                                                                                                                                               |
@@ -218,7 +218,10 @@ derived inbox blocks, and the email payload's body-text generated flag`. Without
 
 ### Gates
 
-- **The wire contract** - **PARKED** until the owner names it (the sentence in Stage 1).
+- **The wire contract - NAMED by the owner, 2026-12-09** ("all yes"), verbatim: _"notifications-ui-editor: the
+  template preview read's per-slot resolved instants and sample-event timezone, its derived inbox blocks, and the email
+  payload's body-text flag with the body text optional on the write."_ The approval of the re-cut text follows its
+  `sha256`, beside the reviewer's verdict.
 - The two server-behaviour fixes are not §17 gates but are named in the round doc (member-facing).
 - The seven mock re-cuts are §14 signatures at open.
 - `npm run verify`; `npm run smoke` (wire-adjacent).
@@ -356,8 +359,8 @@ A row per built state in `documents/parity/events-implementation.md`, with its t
 
 - **The re-run overturned the first grill on three points** (the exclusion bar, the CSP, the gate's breadth); the
   owner's "all yes" is to the re-run.
-- **The wire gate is parked.** The owner accepted the frontier; the sentence that names the gate is separate and has
-  not been given, so no wire code lands yet.
+- **The wire gate was parked, then named.** The owner accepted the frontier; the sentence that names the gate came
+  separately and is recorded in `## Plan`'s Gates with its wording change (the write side of the body-text flag).
 - **U1a's "backlog the flier carry" is reversed here**: the pane needs the carry, and the earlier call was made when no
   pane existed.
 - **The worker override** (`ollama-cloud/minimax-m3.1-flash`) beats the window ranking and is recorded in the Seats row -
