@@ -6,7 +6,7 @@
 | Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                      |
 | Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                             |
 | Base                   | `275ba43`                                                                                                                                                                               |
-| Review rounds          | 0                                                                                                                                                                                       |
+| Review rounds          | 3                                                                                                                                                                                       |
 | Gate runs in parent    | 0                                                                                                                                                                                       |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-61, FR-70-FR-78, AC-72, AC-79, AC-85, AC-96; N-7)                                                                     |
 | Workers                | `single`                                                                                                                                                                                |
@@ -326,6 +326,21 @@ The plan closes all seven P1s of the first review. Its remaining gaps are conseq
 removal, the link sweep, the no-sample distinction) plus two of its own: the `sms_max_segments` the counters are said
 to read **does not exist** in `notificationDefaultsSchema` or anywhere in `src/`, so that dependency is false; and
 Stages 3 and 4 are each too broad for one flash-worker leg.
+
+Seat: consistent
+
+**Spec and plan review, pass 3 (2026-12-09 20:2x, `ollama-cloud/deepseek-v4-pro:0813`, outside-window pin): **ACCEPT on
+the spec and ACCEPT on the catalogue bytes under section 10a, `Seat: consistent`.**
+
+Its three findings from pass 2 are **closed**: the segment-cap MUST is withdrawn at all six sites and no clause still
+asserts enforcement; branch (iii) is correct against `resolveSlot`/`eventAnchor` (an event anchor always yields one
+instant, an occurrence anchor yields none when nothing is live) and consistent at its four sites; and FR-70's strict-prefix
+test is implementable because `save` already reads the head for `If-Match`. One **P3** is carried, not fixed: FR-70 says
+"the stored head revision's schedule" without saying that `save` already holds that head through the `If-Match` read -
+the implementer takes it from the same value, and touching the clause now would move text the owner is about to approve.
+
+The catalogue's reason and attestation are recorded in `documents/agents/protected-doc-reviews.json` against the file's
+policy-normalised `sha256`, in the same commit as the bytes.
 
 Seat: consistent
 

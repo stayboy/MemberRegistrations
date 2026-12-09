@@ -3603,7 +3603,7 @@
       "id": "NTF-REASON-REVIEW",
       "story": "NTF-PLAN",
       "state": "54-change-reason-review",
-      "claim": "The dialog's Review step gathers the reason's label, About, body, subject and WhatsApp binding, and Save validates the merged body against both caps.",
+      "claim": "The dialog's Review step gathers the reason's label, About, body, subject and WhatsApp binding, and the save enforces no segment cap - the segment and screen counts are measured, not bounded, and the change-notice send refuses above the hardcoded 3.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3612,7 +3612,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-105",
-        "quote": "the save validates the merged body against the SMS segment cap and the inbox"
+        "quote": "the save enforces **no** SMS segment cap"
       },
       "control": "spec"
     },
