@@ -430,7 +430,7 @@ describe('USSD attendance, codes and clocking', () => {
     expect(profile.body.text).toContain('Ministries');
     expect(profile.body.text).toContain('Choir');
     expect(profile.body.text).toContain('Prayer');
-    expect(profile.body.text).toContain('Regular · 5 of 5');
+    expect(profile.body.text).toContain('Regular - 5 of 5');
     expect(profile.body.text).toContain('Shepherd Grace Okafor');
   });
 
@@ -802,7 +802,7 @@ describe('USSD attendance, codes and clocking', () => {
     await frame(correctSession, correctPhone, '4', 3, correctIp);
     const current = await frame(correctSession, correctPhone, '2', 4, correctIp);
     expect(current.body.state).toBe('attendance.headcount');
-    expect(current.body.text).toMatch(/Adult service · \d{2}:\d{2}/);
+    expect(current.body.text).toMatch(/Adult service - \d{2}:\d{2}/);
     expect(current.body.text).toContain('Total 90');
     expect(current.body.text).toContain('2 Correct');
 

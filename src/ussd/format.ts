@@ -1,4 +1,9 @@
-/** Fixed display widths for dynamic values; a longer value is truncated with `…`. */
+import { toGsm7 } from '../domain/gsm7.js';
+
+/**
+ * Fixed display widths for dynamic values, in basic GSM-7 characters; a longer
+ * value is truncated with `...`.
+ */
 export const DISPLAY_WIDTHS = {
   member: 24,
   event: 24,
@@ -12,8 +17,9 @@ export type DisplayKind = keyof typeof DISPLAY_WIDTHS;
 
 export function truncate(kind: DisplayKind, value: string): string {
   const width = DISPLAY_WIDTHS[kind];
-  if (value.length <= width) return value;
-  return `${value.slice(0, width - 1)}…`;
+  const text = toGsm7(value);
+  if (text.length <= width) return text;
+  return `${text.slice(0, Math.max(0, width - 3))}...`;
 }
 
 /** `GHS 20.00`; minor units only, one currency per offering. */

@@ -28,6 +28,7 @@ import {
   slotPositions,
   zonedWallClockToUtc,
 } from '../../src/domain/notifications/plan.js';
+import { isGsm7, septets } from '../../src/domain/gsm7.js';
 import { ValidationError } from '../../src/errors/domain-errors.js';
 
 const values: NotificationValues = {
@@ -320,6 +321,43 @@ describe('USSD pagination', () => {
       screens: ['The Convention'],
       budget: 120,
     });
+  });
+});
+
+describe('USSD body pagination stays in basic GSM-7', () => {
+  const corpus: NotificationValues[] = [
+    {
+      ...values,
+      eventName: 'Résurrection — Église du Seigneur',
+      venue: 'Accra · Ghana',
+      periodName: 'Communion…Week',
+    },
+    {
+      ...values,
+      eventName: 'Cœur de la Mission – “Espoir”',
+      venue: 'Côte d’Ivoire',
+      periodName: 'Pâques',
+    },
+    {
+      ...values,
+      eventName: '🎉 Celebration ①②③',
+      venue: 'Beyoncé Hall',
+      periodName: 'Noël',
+    },
+  ];
+
+  it('transliterates a non-ASCII corpus before it is measured', () => {
+    for (const fixture of corpus) {
+      const bodyText = '{{eventName}} - {{venue}} - {{periodName}}. '.repeat(6);
+      const rendered = renderUssd(bodyText, fixture, 120);
+
+      expect(isGsm7(rendered.body), rendered.body).toBe(true);
+      expect(rendered.screens.length).toBeGreaterThan(1);
+      for (const screen of rendered.screens) {
+        expect(isGsm7(screen), screen).toBe(true);
+        expect(septets(screen), screen).toBeLessThanOrEqual(120);
+      }
+    }
   });
 });
 

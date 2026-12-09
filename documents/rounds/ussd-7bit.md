@@ -98,6 +98,7 @@ plus a non-ASCII body fixture. `documents/backlog.md` closes the GSM-7 row with 
 | ----------- | -------------------------------------------------------------- | ------- |
 | check-round | `npm run check-round -- --files documents/rounds/ussd-7bit.md` | pending |
 | open gate   | `npm run verify:fast`                                          | pass    |
+| worker gate | `npm run verify:fast` (worker)                                 | pass    |
 | verify      | `npm run verify`                                               | pending |
 | smoke       | `npm run smoke`                                                | pending |
 
@@ -156,3 +157,9 @@ build contract.
   ACCEPT; the round doc records the reviewer's verdict and the auto-accepted basis.
 - **The work is in its own worktree** (`...\worktree\bf3bc8\ussd-7bit` on `chore/ussd-7bit`), so the owner's
   other checkout is untouched.
+- **Paused at the owner's 12:00 GMT instruction.** The worker's code, tests, OpenAPI snapshot and backlog
+  closure are in a WIP commit on `chore/ussd-7bit`; nothing is pushed, opened or merged. The resume point is
+  the branch head at 18:00 GMT, where the full `verify`/`smoke`, the parent's review and the PR chain run.
+- **Degenerate cap residual.** `truncateMessage('xx', 1)` returns `...` (length 3), so a configured
+  `maxMsgChars` below 3 cannot hold the marker. The spec does not settle the floor; the resume round should
+  raise the config floor to 3 or define a shorter marker for a degenerate cap.

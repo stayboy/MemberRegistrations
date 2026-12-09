@@ -615,7 +615,8 @@ describe('USSD display glossary', () => {
 describe('USSD format helpers', () => {
   it('truncates only when the value is wider than the kind', () => {
     expect(truncate('offering', 'Welfare Fund Appeal')).toBe('Welfare Fund Appeal');
-    expect(truncate('offering', 'ABCDEFGHIJKLMNOPQRSTUV')).toBe('ABCDEFGHIJKLMNOPQRS…');
+    expect(truncate('offering', 'ABCDEFGHIJKLMNOPQRSTUV')).toBe('ABCDEFGHIJKLMNOPQ...');
+    expect(truncate('offering', 'Café — Théâtre')).toBe('Cafe - Theatre');
     expect(truncate('reference', 'MR-ABCDEFGHIJ')).toBe('MR-ABCDEFGHIJ');
   });
 

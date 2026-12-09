@@ -929,7 +929,7 @@ function confirmedAmounts(context: UssdContext): {
  */
 function compactConfirmSubject(amounts: number[], total: number, currency: string): string[] {
   return [
-    `${amounts.map((amount) => money(amount, currency)).join(', ')} · ${t('label.total')} ${money(total, currency)}`,
+    `${amounts.map((amount) => money(amount, currency)).join(', ')} - ${t('label.total')} ${money(total, currency)}`,
   ];
 }
 
@@ -1158,7 +1158,7 @@ function renderedWelfareProduct(context: UssdContext, session: UssdSessionInfo):
     ...noticeLines(context),
     truncate('event', product?.name ?? ''),
     `${t('welfare.premium')} ${money(product?.premiumMinor ?? 0, product?.currency)}`,
-    `${t('welfare.cover')} ${welfareCoverLabel(product?.covers ?? 'individual')} · ${
+    `${t('welfare.cover')} ${welfareCoverLabel(product?.covers ?? 'individual')} - ${
       product?.periodMonths ?? 1
     } ${t('label.month')}`,
   ];
@@ -1282,7 +1282,7 @@ function renderedWelfareServices(context: UssdContext, session: UssdSessionInfo)
           ? t('welfare.payer_member')
           : '';
     const until = service.periodEnd ? shortDate(service.periodEnd) : '-';
-    data.push(`${payer ? `${payer} · ` : ''}${t('welfare.until')} ${until}`);
+    data.push(`${payer ? `${payer} - ` : ''}${t('welfare.until')} ${until}`);
     data.push(
       `${t('welfare.claimed')} ${money(service.claimedTotalMinor, service.currency ?? 'GHS')}`,
     );
@@ -1494,8 +1494,8 @@ function renderedProfile(context: UssdContext, session: UssdSessionInfo): Render
           : attendance.status === 'non_regular'
             ? t('status.non_regular')
             : t('status.not_enough_data');
-      const date = attendance.lastAttendedOn ? ` · ${shortDate(attendance.lastAttendedOn)}` : '';
-      data.push(`${status} · ${attendance.attended} of ${attendance.expected}${date}`);
+      const date = attendance.lastAttendedOn ? ` - ${shortDate(attendance.lastAttendedOn)}` : '';
+      data.push(`${status} - ${attendance.attended} of ${attendance.expected}${date}`);
     }
     data.push(
       `${t('profile.shepherd')} ${
@@ -1569,7 +1569,7 @@ function renderedHeadcount(context: UssdContext, session: UssdSessionInfo): Rend
   const options: UssdOption[] = [];
   if (headcount) {
     const buckets = headcountBucketLine(headcount);
-    data.push(`${headcountModeLabel(headcount.mode)} · ${clockTime(headcount.asOf)}`);
+    data.push(`${headcountModeLabel(headcount.mode)} - ${clockTime(headcount.asOf)}`);
     if (buckets) data.push(buckets);
     data.push(`${t('label.total')} ${headcount.total}`);
   } else {

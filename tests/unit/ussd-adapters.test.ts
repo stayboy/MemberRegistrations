@@ -165,12 +165,13 @@ describe('USSD adapter contract', () => {
     expect(truncateMessage('x'.repeat(120), 120)).toHaveLength(120);
     const cut = truncateMessage('x'.repeat(140), 120);
     expect(cut).toHaveLength(120);
-    expect(cut.endsWith('…')).toBe(true);
+    expect(cut.endsWith('...')).toBe(true);
     expect(truncateMessage('short screen', 120)).toBe('short screen');
-    expect(truncateMessage('xx', 1)).toBe('…');
+    expect(truncateMessage('xx', 1)).toBe('...');
+    expect(truncateMessage('Café — Théâtre', 120)).toBe('Cafe - Theatre');
   });
 
-  it('cuts the Nalo MSG to its own cap with … and passes a within-budget screen through', async () => {
+  it('cuts the Nalo MSG to its own cap with ... and passes a within-budget screen through', async () => {
     const { repo } = stubRepo();
     const adapter = createNaloAdapter({
       repo,
@@ -184,7 +185,7 @@ describe('USSD adapter contract', () => {
       headers: {},
     })) as { MSG: string };
     expect(long.MSG).toHaveLength(120);
-    expect(long.MSG.endsWith('…')).toBe(true);
+    expect(long.MSG.endsWith('...')).toBe(true);
 
     // A screen at the top of the internally rendered budget is untouched.
     const fits = (await adapter.toWire(render('y'.repeat(118)), {
