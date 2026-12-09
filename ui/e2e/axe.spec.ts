@@ -63,7 +63,35 @@ const SCREENS = [
   { route: '/events', label: 'events', heading: 'Events' },
   { route: '/events/offerings', label: 'offerings', heading: 'Offerings' },
   { route: '/events/event-1', label: 'event detail', heading: 'Sunday Service' },
+  {
+    route: '/notifications/templates',
+    label: 'notification templates',
+    heading: 'Notification templates',
+  },
 ] as const;
+
+/**
+ * The template editor is a form with no table, so it is not a `SCREENS` row:
+ * the loop asserts a table on every screen. Light mode is enough for the form's
+ * own controls, as the other dialogs' dedicated audits are.
+ */
+test.describe('the template editor', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page);
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`/notifications/templates/new passes WCAG 2.2 AA in ${scheme} mode`, async ({ page }) => {
+      await seedTheme(page, 'fluent', scheme);
+      await open(page, '/notifications/templates/new');
+      await expect(page.getByRole('heading', { level: 1, name: 'New template' })).toBeVisible();
+      await expect(page.getByRole('textbox', { name: 'Name' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Add except' })).toBeVisible();
+      await expectSeededTheme(page, 'fluent', scheme);
+      await audit(page, `new template (${scheme})`);
+    });
+  }
+});
 
 test.describe('accessibility', () => {
   test.beforeEach(async ({ page }) => {

@@ -20,6 +20,14 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   recurrence_locked: 'The schedule cannot change',
   status: 'The API refused this status change',
   reason_required: 'A cancellation reason is required',
+  // The notification template's own refusals (FR-64, FR-70, FR-87, FR-88, FR-89).
+  template_name_in_use: 'That name is already in use',
+  template_revision_stale: 'The draft moved since you opened it',
+  if_match_required: 'This template needs a fresh read before saving',
+  template_empty: 'A message body is empty',
+  unknown_target: 'That Applies-to target cannot be used yet',
+  slot_override_invalid: 'A slot override does not match its slot',
+  inbox_without_sms: 'The inbox body needs an SMS body beside it',
 };
 
 export interface WriteFailure {

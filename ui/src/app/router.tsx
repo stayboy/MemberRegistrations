@@ -93,18 +93,32 @@ const UssdSimulatorPage = lazy(() =>
     default: page,
   })),
 );
+const TemplatesListPage = lazy(() =>
+  import('../pages/notifications/TemplatesListPage').then(({ TemplatesListPage: page }) => ({
+    default: page,
+  })),
+);
+const TemplateEditorPage = lazy(() =>
+  import('../pages/notifications/TemplateEditorPage').then(({ TemplateEditorPage: page }) => ({
+    default: page,
+  })),
+);
 
-function placeholder(sectionId: SectionId, path: string, title?: string) {
+function placeholder(sectionId: SectionId, path: string, title?: string, description?: string) {
   const section = SECTIONS.find((candidate) => candidate.id === sectionId) ?? SECTIONS[0];
-  const item = section.items.find((candidate) => candidate.path === path) ?? section.items[0];
+  // A placeholder may be a hand-off the section's own list does not carry: the
+  // Notifications sub-nav's **Defaults** points at the Admin editor's page, so
+  // the caller names it and no item is required (UI spec §4.3, FR-31).
+  const item = section.items.find((candidate) => candidate.path === path);
+  const resolvedTitle = title ?? item?.label ?? section.label;
 
   return (
     <PlaceholderPage
       sectionId={sectionId}
-      title={title ?? item.label}
-      submenu={item.label}
-      description={item.description}
-      icon={item.icon}
+      title={resolvedTitle}
+      submenu={item?.label ?? resolvedTitle}
+      description={description ?? item?.description}
+      icon={item?.icon}
     />
   );
 }
@@ -182,6 +196,26 @@ export const router = createHashRouter([
           { path: 'events/offerings', element: <OfferingsPage /> },
           { path: 'events/:id', element: <EventDetailPage /> },
           { path: 'events/:id/edit', element: <EventFormPage /> },
+          { path: 'notifications', element: <Navigate to="/notifications/templates" replace /> },
+          { path: 'notifications/templates', element: <TemplatesListPage /> },
+          { path: 'notifications/templates/new', element: <TemplateEditorPage /> },
+          { path: 'notifications/templates/:id', element: <TemplateEditorPage /> },
+          {
+            path: 'notifications/deliveries',
+            element: placeholder('notifications', '/notifications/deliveries'),
+          },
+          {
+            path: 'notifications/plans',
+            element: placeholder('notifications', '/notifications/plans'),
+          },
+          {
+            path: 'notifications/mutes-blocks',
+            element: placeholder('notifications', '/notifications/mutes-blocks'),
+          },
+          {
+            path: 'notifications/reasons',
+            element: placeholder('notifications', '/notifications/reasons'),
+          },
           { path: 'imports/members', element: <ImportsPage /> },
           { path: 'imports/attendance', element: <AttendanceImportRedirect /> },
           { path: 'imports/batches', element: <ImportBatchesPage /> },
@@ -208,6 +242,17 @@ export const router = createHashRouter([
           { path: 'ussd/claims', element: <UssdClaimsPage /> },
           { path: 'ussd/simulator', element: <UssdSimulatorPage /> },
           { path: 'admin/ministries', element: placeholder('admin', '/admin/ministries') },
+          {
+            // The Notifications sub-nav's **Defaults** hand-off; the Admin editor
+            // owns this page, so the Admin section owns the route (FR-31/FR-49).
+            path: 'admin/defaults',
+            element: placeholder(
+              'admin',
+              '/admin/defaults',
+              'Notification defaults',
+              'The notification defaults the Admin editor owns: the standard schedule preset, the change-notice default and the digest recipient.',
+            ),
+          },
           { path: 'settings', element: <SettingsPage /> },
         ],
       },

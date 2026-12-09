@@ -41,6 +41,22 @@ named title. A row cannot rot silently; a rename fails the gate.
 | `24-event-create-period-four-days` | `EventFormPage.tsx`                                 | `ui/src/pages/EventFormPage.dom.test.tsx` :: `stores four chosen days in canonical order however they are clicked`                    | implemented                                                                                                                                                                                                                                                          |
 | `27-cancel-occurrence`             | `CancelOccurrenceDialog.tsx`, `EventDetailPage.tsx` | `ui/src/pages/EventDetailPage.dom.test.tsx` :: `cancels an occurrence from its row, refusing a blank reason first`                    | implemented; the occurrence-cancel dialog ships and is DOM-tested                                                                                                                                                                                                    |
 
+## The notification states U1a built
+
+Scope: the Notifications UI round (`notifications-ui-shell`) ships the shell section, the templates landing and the
+record editor. The two rows below name what is built and the test that gates it. The rest of the thirty-two notification
+drawings still have no build (`## What this ledger does not claim`, below), and the editor's schedule, slots, content,
+flier and preview states are **U1b's** - U1a draws those regions as an honest note rather than a control.
+
+The state cells carry the set and the state (`notifications/...`), which is the shape of the mock set's own file. The
+events guard's scope check is the events catalogue, and its row pattern does not match these cells, so this table adds
+no event state and removes none.
+
+| State                           | Surface                                             | Gating test                                                                                                                                         | Verdict                                                                                                                                                                                                                               |
+| ------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifications/templates`       | `ui/src/pages/notifications/TemplatesListPage.tsx`  | `ui/src/pages/notifications/TemplatesListPage.dom.test.tsx` :: `fetches once with q and never with state, then derives the meta from that response` | implemented; the P-2 bar sends `q` only and the chips filter client-side, so all four counts and the meta come from one response - the drawing's `Edit` menu item is dropped as a P-1 duplicate, and an archived row draws no trigger |
+| `notifications/template-editor` | `ui/src/pages/notifications/TemplateEditorPage.tsx` | `ui/src/pages/notifications/TemplateEditorPage.dom.test.tsx` :: `saves with the read's If-Match and echoes the untouched schedule and content`      | implemented for U1a (the record, Applies to, save/publish/archive, the stale Reload and the preview read); the schedule, slot and content panes are U1b's, and the editor says so where they would be                                 |
+
 ## What this ledger does not claim
 
 1. **The thirty-two notification states drawn in `mockups/notifications/`** - no build exists, by design; their UI round is

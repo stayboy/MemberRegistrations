@@ -2084,10 +2084,10 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 **Given** the Templates landing, **When** the officer chooses **New template**, **Then** the editor opens with name,
 description, **Applies to**, schedule and the preset's slots copied from the notification defaults, edited in place,
-**And** saving with a name and the preset's slots edited writes revision 1 as a **draft**, **And** the template appears on
-the landing and lists its matching events, **And** it is not offered for a revision until **Publish** makes the
-revision ready, **And** a description of 61 characters is refused `422 template_description_too_long`, while a
-description of whitespace only is refused `422 template_description_empty`.
+**And** saving with a name and the preset's slots edited writes
+revision 1 as a **draft**, **And** the template appears on the landing and lists its matching events, **And** it is not
+offered for a revision until **Publish** makes the revision ready, **And** a description of 61 characters is refused
+`422 template_description_too_long`, while a description of whitespace only is refused `422 template_description_empty`.
 
 ### AC-80: Content by kind, channel inside the kind (FR-68, FR-69, FR-71, FR-88)
 
@@ -3014,6 +3014,12 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-09 (the AC-79 correction's paragraph re-wrapped to the catalogue's quotes).** The 2026-12-09 correction
+  above changed AC-79's paragraph's **line wrapping only** - no word of the clause moved. The paragraph is re-wrapped to
+  the line breaks the mock-claim catalogue's three AC-79 quotes (`NTF-TEMPLATES`, `NTF-TPL-APPEARS`,
+  `NTF-CREATE-FIELDS`) carry, so the quotes match the spec verbatim again and **the catalogue needed no edit**: no
+  claim, no coverage and no mock path changed. The reviewer confirmed the reflow, which is what this line records.
 
 - **2026-12-09 (two behavioural corrections: the slot editor's three steps and AC-79's preset opening).** Two
   corrections to approved text, both the owner's ("all yes", round `notifications-ui-shell`) and both against
