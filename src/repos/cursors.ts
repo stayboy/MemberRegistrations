@@ -1,12 +1,14 @@
+import type { ZodType } from 'zod';
 import { ValidationError } from '../errors/domain-errors.js';
 
 /**
  * Opaque keyset cursors (FR-49's grid, FR-51's drawer). The cursor is the
  * ordering key of a page's last row, base64url-encoded so a client copies it
  * verbatim; the repository turns it back into a keyset predicate. A cursor
- * that does not decode, or that decodes without the keys the caller's keyset
- * reads, is refused rather than ignored, so a truncated or hand-mangled cursor
- * never silently restarts a list.
+ * that does not decode, that decodes without the keys the caller's keyset
+ * reads, or whose value is not the type that key binds, is refused rather than
+ * ignored, so a truncated, hand-mangled or hand-made cursor never silently
+ * restarts a list and never reaches a `::timestamptz` or `::uuid` bind.
  */
 export function encodeCursor(payload: Record<string, unknown>): string {
   return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
@@ -14,14 +16,17 @@ export function encodeCursor(payload: Record<string, unknown>): string {
 
 export function decodeCursor(
   cursor: string | undefined,
-  keys: readonly string[],
+  keys: Record<string, ZodType>,
 ): Record<string, unknown> | null {
   if (cursor === undefined || cursor === '') return null;
   try {
     const raw = Buffer.from(cursor, 'base64url').toString('utf8');
     const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === 'object' && keys.every((key) => key in (parsed as object))) {
-      return parsed as Record<string, unknown>;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const value = parsed as Record<string, unknown>;
+      if (Object.entries(keys).every(([key, schema]) => schema.safeParse(value[key]).success)) {
+        return value;
+      }
     }
   } catch {
     // falling through to the refusal

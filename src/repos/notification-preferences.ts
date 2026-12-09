@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { ConflictError, NotFoundError } from '../errors/domain-errors.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { displayName } from './notification-plans.js';
@@ -277,7 +278,11 @@ export class NotificationPreferenceRepository {
     const params: unknown[] = [member.id];
     const where: string[] = [`g.member_id = $1`];
 
-    const decoded = decodeCursor(cursor, ['r', 'c', 'i']);
+    const decoded = decodeCursor(cursor, {
+      r: z.boolean(),
+      c: z.string().datetime(),
+      i: z.string().uuid(),
+    });
     if (decoded) {
       // Pending first, then read: the group flag rises with `read_at is not
       // null`, so the keyset is (flag asc, created_at desc, id desc) written

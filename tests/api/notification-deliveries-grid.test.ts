@@ -252,6 +252,20 @@ describe('GET /v1/notification-deliveries', () => {
       .set(readHeaders);
     expect(response.status).toBe(422);
   });
+
+  it('refuses a hand-made cursor whose value is not the key’s type', async () => {
+    // The keys are right, so the key check alone would admit it; `::uuid` would
+    // then answer 500 at the bind. The decode refuses it as `cursor_not_valid`.
+    const cursor = Buffer.from(
+      JSON.stringify({ c: '2026-12-07T10:00:00.000Z', i: 'a7f4e2c1' }),
+      'utf8',
+    ).toString('base64url');
+    const response = await request(app)
+      .get(`/v1/notification-deliveries?cursor=${encodeURIComponent(cursor)}`)
+      .set(readHeaders);
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('cursor_not_valid');
+  });
 });
 
 describe('GET /v1/notification-summary', () => {
@@ -319,8 +333,9 @@ describe('GET /v1/notification-summary', () => {
       status: string;
       channel: string;
       cancellation_code: string | null;
+      last_error_code: string | null;
     }>(
-      `select d.status, d.channel, i.cancellation_code
+      `select d.status, d.channel, d.last_error_code, i.cancellation_code
          from notification_deliveries d
          join notification_slot_instances i on i.id = d.instance_id
         where d.created_at::date >= $1::date and d.created_at::date <= $2::date`,
@@ -350,6 +365,18 @@ describe('GET /v1/notification-summary', () => {
     expect(overall).toEqual(counted);
     // `queued` covers pending+sending and a skipped row is never a failure.
     expect(counted.skipped).toBeGreaterThan(0);
+
+    // `retryableFailed` is a sub-count of `failed`: the failed rows whose
+    // failure is `transport_unavailable` (FR-45), never a fifth partition.
+    const retryable = rows.filter(
+      (row) =>
+        row.cancellation_code !== 'occurrence_cancelled' &&
+        row.status === 'failed' &&
+        row.last_error_code === 'transport_unavailable',
+    ).length;
+    expect(response.body.retryableFailed).toBe(retryable);
+    expect(retryable).toBeGreaterThan(0);
+    expect(retryable).toBeLessThanOrEqual(counted.failed);
 
     // Every channel's counts sum back into the overall, and the rail is the
     // three delivery channels.
@@ -387,6 +414,55 @@ describe('GET /v1/notification-summary', () => {
     expect(old.body.from).toBe('2026-11-01');
     expect(old.body.to).toBe('2026-11-10');
     expect(old.body.overall).toEqual({ sent: 0, skipped: 0, failed: 0, queued: 0 });
+    expect(old.body.retryableFailed).toBe(0);
+  });
+
+  it('buckets the range by UTC, not the session timezone', async () => {
+    // 13:00 UTC on 15 January is already 16 January in UTC+14. The old
+    // `created_at::date` resolved in the session's timezone and moved the row;
+    // the explicit `at time zone 'UTC'` keeps it on the 15th (AGENTS §4).
+    const seeded = await seedEvent(harness.db, {
+      name: 'Boundary',
+      startDate: '2026-01-15',
+      endDate: '2026-01-15',
+      startTime: '09:00',
+      endTime: '12:00',
+      sessions: [{ date: '2026-01-15' }],
+    });
+    const instanceId = await publishAndFanOut(seeded.eventId, 'Boundary');
+    const [delivery] = await harness.db.query<{ id: string }>(
+      `select id from notification_deliveries where instance_id = $1 order by id limit 1`,
+      [instanceId],
+    );
+    expect(delivery).toBeDefined();
+    await harness.db.query(
+      `update notification_deliveries
+          set status = 'sent', created_at = '2026-01-15T13:00:00.000Z'
+        where id = $1`,
+      [delivery!.id],
+    );
+
+    await harness.db.exec(`set timezone = 'Pacific/Kiritimati'`);
+    const [session] = await harness.db.query<{ zone: string }>(
+      `select current_setting('TimeZone') as zone`,
+    );
+    expect(session!.zone).toBe('Pacific/Kiritimati');
+    try {
+      const fifteenth = await request(app)
+        .get('/v1/notification-summary?from=2026-01-15&to=2026-01-15')
+        .set(readHeaders);
+      expect(fifteenth.status).toBe(200);
+      expect(fifteenth.body.overall.sent).toBeGreaterThanOrEqual(1);
+
+      const sixteenth = await request(app)
+        .get('/v1/notification-summary?from=2026-01-16&to=2026-01-16')
+        .set(readHeaders);
+      expect(sixteenth.status).toBe(200);
+      expect(sixteenth.body.overall).toEqual({ sent: 0, skipped: 0, failed: 0, queued: 0 });
+      expect(sixteenth.body.retryableFailed).toBe(0);
+    } finally {
+      await harness.db.exec(`set timezone = 'UTC'`);
+    }
   });
 
   it('refuses a malformed range', async () => {

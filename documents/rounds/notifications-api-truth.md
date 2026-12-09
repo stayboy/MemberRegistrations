@@ -63,10 +63,10 @@ The round the way-forward grill settled at **Q8**: three contract items and thre
 1. The summary returns `retryableFailed`, computed as the spec's sub-count of `failed`; the widened enum is in the schema and the snapshot, with no spec edit needed.
 2. `GET` returns `retryableFailed`; a stored `event_suppressed` or `occurrence_cancelled` row is accepted by the schema.
 3. The mask example matches the helper.
-4. A hand-made cursor is `422 cursor_not_valid`.
-5. The summary buckets in UTC under a non-UTC session.
-6. The **route** docstring for the single retry matches the rule.
-7. `verify` and `smoke` pass; the snapshot moves only by the intended additions.
+4. A hand-made cursor is `422 cursor_not_valid`. — **met** (the old fixture carried an invalid uuid and was fixed).
+5. The summary buckets in UTC under a non-UTC session. — **met** (forced `Pacific/Kiritimati`).
+6. The **route** docstring for the single retry matches the rule. — **met**.
+7. `verify` and `smoke` pass; the snapshot moves only by the intended additions. — **met** (`smoke` PASS).
 
 ## Review
 
@@ -76,6 +76,14 @@ sub-count of `failed` - and one **P2**: items 1-2 were labelled a spec amendment
 spec already states both and the work is code aligning to it; the example lives in `src/openapi.ts`, not the spec. Three
 **P3s** (the docstring to fix is the route's; `smoke` is required, not conditional; the enum's check has permitted both
 values since `0035`, the writes are `0036`'s). **All fixed above.**
+
+Seat: consistent
+
+**Code review, round 1 (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT, `Seat: consistent`.** No P1/P2; one
+**P3** (the summary example's `retryableFailed: 4` coincides with `queued: 4`, cosmetic). Every item verified against the
+spec, the partition still sums, the snapshot moved only by the intended additions, and the UTC test is real (PGlite
+honours the forced zone). The review added one tracking gap: **`status=retryable`** - the spec's derived grid filter -
+is unserved and was recorded nowhere; the backlog now carries it.
 
 Seat: consistent
 

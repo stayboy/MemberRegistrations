@@ -21,9 +21,10 @@ function optional(value: unknown): string | undefined {
 
 /**
  * The deliveries surface (N-8, N-12; FR-45, FR-49, FR-52, FR-53). The single
- * audited retry accepts only a `failed` row; replay writes one new row pointing
- * at its original; the bulk retry re-checks every explicit id and refuses the
- * cap `422 batch_too_large` - a policy refusal, not a body validation, so the
+ * audited retry accepts only a `failed` row whose failure is
+ * `transport_unavailable`; replay writes one new row pointing at its original;
+ * the bulk retry re-checks every explicit id and refuses the cap
+ * `422 batch_too_large` - a policy refusal, not a body validation, so the
  * handler owes that mapping before the Zod schema runs.
  */
 export function notificationDeliveriesRouter(repo: NotificationDeliveryRepository): Router {

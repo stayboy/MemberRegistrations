@@ -552,8 +552,21 @@ export const notificationDeliverySchema = z.object({
   contactId: z.string().nullable(),
   destinationMasked: z.string().nullable(),
   status: z.enum(['pending', 'sending', 'sent', 'failed', 'skipped']),
+  /**
+   * Every reason a delivery never reached the provider, as the row stores it:
+   * the five live-preference skips and the two `0035` additions - a live
+   * suppression and a cancelled date (FR-9, FR-96).
+   */
   skipReason: z
-    .enum(['channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_contact'])
+    .enum([
+      'channel_blocked',
+      'event_muted',
+      'period_muted',
+      'cadence_filtered',
+      'no_contact',
+      'event_suppressed',
+      'occurrence_cancelled',
+    ])
     .nullable(),
   attempts: z.number().int().nonnegative(),
   lastErrorCode: z
@@ -583,11 +596,21 @@ export const notificationChannelCountsSchema = notificationCountsSchema.extend({
   channel: z.enum(['email', 'sms', 'whatsapp']),
 });
 
-/** `GET /v1/notification-summary`: computed live from the deliveries, no rollup (FR-49). */
+/**
+ * `GET /v1/notification-summary`: computed live from the deliveries, no rollup
+ * (FR-49).
+ *
+ * `retryableFailed` is the part of `overall.failed` a retry can fix: a `failed`
+ * row whose `lastErrorCode` is `transport_unavailable` (FR-45, FR-53). It labels
+ * the `Retryable failures` filter and is a sub-count, so it does not join the
+ * four-count partition - the counts stay `sent | skipped | failed | queued`.
+ */
 export const notificationSummarySchema = z.object({
   from: z.string(),
   to: z.string(),
   overall: notificationCountsSchema,
+  /** A sub-count of `overall.failed`, never a fifth partition member. */
+  retryableFailed: z.number().int().nonnegative(),
   channels: z.array(notificationChannelCountsSchema),
 });
 

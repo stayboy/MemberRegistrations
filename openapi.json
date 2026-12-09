@@ -16440,7 +16440,9 @@
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
-                  "no_contact"
+                  "no_contact",
+                  "event_suppressed",
+                  "occurrence_cancelled"
                 ]
               },
               {
@@ -16583,6 +16585,11 @@
             "required": ["sent", "skipped", "failed", "queued"],
             "additionalProperties": false
           },
+          "retryableFailed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "channels": {
             "type": "array",
             "items": {
@@ -16618,7 +16625,7 @@
             }
           }
         },
-        "required": ["from", "to", "overall", "channels"],
+        "required": ["from", "to", "overall", "retryableFailed", "channels"],
         "additionalProperties": false
       },
       "NotificationDeliveryRow": {
@@ -16663,7 +16670,9 @@
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
-                  "no_contact"
+                  "no_contact",
+                  "event_suppressed",
+                  "occurrence_cancelled"
                 ]
               },
               {
@@ -16771,7 +16780,9 @@
                         "event_muted",
                         "period_muted",
                         "cadence_filtered",
-                        "no_contact"
+                        "no_contact",
+                        "event_suppressed",
+                        "occurrence_cancelled"
                       ]
                     },
                     {
@@ -17363,7 +17374,9 @@
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
-                  "no_contact"
+                  "no_contact",
+                  "event_suppressed",
+                  "occurrence_cancelled"
                 ]
               },
               {
@@ -33797,8 +33810,8 @@
     },
     "/v1/notification-summary": {
       "get": {
-        "summary": "The four counts overall and per channel over a range",
-        "description": "Computed **live** from `notification_deliveries` over `from`–`to` with no rollup table: `sent` is a delivery a provider accepted and carries no receipt claim, `failed` and `skipped` are their own statuses, and `queued` is `pending` or `sending`, so the four partition every delivery in the range. A skipped delivery is never counted as a failure — a mute is the member’s choice, not an outage. Dates are UTC calendar dates and default to the last seven days. The response carries `Cache-Control: no-store`.",
+        "summary": "The four counts overall and per channel over a range, plus the retryable sub-count",
+        "description": "Computed **live** from `notification_deliveries` over `from`–`to` with no rollup table: `sent` is a delivery a provider accepted and carries no receipt claim, `failed` and `skipped` are their own statuses, and `queued` is `pending` or `sending`, so the four partition every delivery in the range. A skipped delivery is never counted as a failure — a mute is the member’s choice, not an outage. `retryableFailed` is a **sub-count of `failed`**, the rows whose `lastErrorCode` is `transport_unavailable` (FR-45, FR-53); it labels the `Retryable failures` filter and is not a fifth partition member. Dates are UTC calendar dates and default to the last seven days. The response carries `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "from",
@@ -33821,7 +33834,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The overall counts and the same four per channel.",
+            "description": "The overall counts, the retryable sub-count, and the same four per channel.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33839,6 +33852,7 @@
                         "failed": 6,
                         "queued": 4
                       },
+                      "retryableFailed": 4,
                       "channels": [
                         {
                           "channel": "email",
@@ -34098,7 +34112,7 @@
                   "sent": {
                     "summary": "A manual failure report",
                     "value": {
-                      "recipient": "of***@example.org",
+                      "recipient": "o***@example.org",
                       "failureCount": 6,
                       "sentAt": "2026-11-27T09:00:00.000Z"
                     }
