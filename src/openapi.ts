@@ -214,6 +214,25 @@ import {
   notificationTemplateInputSchema,
   notificationTemplateSchema,
   notificationTriggerSchema,
+  notificationTemplateContentSchema,
+  notificationTemplateCreateSchema,
+  notificationTemplateDetailSchema,
+  notificationTemplateEventListSchema,
+  notificationTemplateEventSchema,
+  notificationTemplateInForceListSchema,
+  notificationTemplateInForceRowSchema,
+  notificationTemplateKindContentSchema,
+  notificationTemplateListRowSchema,
+  notificationTemplateListSchema,
+  notificationTemplatePreviewBlockSchema,
+  notificationTemplatePreviewSchema,
+  notificationTemplateRecordSchema,
+  notificationTemplateRevisionSchema,
+  notificationTemplateScheduleSlotInputSchema,
+  notificationTemplateScheduleSlotSchema,
+  notificationTemplateScopeSchema,
+  notificationTemplateScopeTargetSchema,
+  notificationTemplateUpdateSchema,
 } from './schemas/notifications.js';
 import {
   createSubscriptionProductSchema,
@@ -1013,6 +1032,181 @@ const notificationBulkRetryExample = {
   ],
 };
 
+// -- the template library's examples (N-15, FR-64..FR-89) --------------------
+
+/** Applies-to: an audience and a weekday included, one event excepted. */
+const notificationTemplateScopeExample = {
+  include: [
+    { type: 'audience', id: everyoneAudienceExample.id, label: everyoneAudienceExample.name },
+    { type: 'weekday', id: 'SUN', label: 'Sunday' },
+  ],
+  exclude: [
+    { type: 'event', id: createdEventParentExample.id, label: createdEventParentExample.name },
+  ],
+};
+
+const notificationTemplateAnnounceSms =
+  '{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.';
+
+/** Two kinds carry content; the later reminder carries its own copy of the text. */
+const notificationTemplateContentExample = {
+  kinds: {
+    announce: {
+      email: {
+        subject: '{{eventName}} - {{eventDate}}',
+        body: { type: 'doc', content: [] },
+        bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.',
+      },
+      sms: { bodyText: notificationTemplateAnnounceSms },
+      ussd: { bodyText: notificationTemplateAnnounceSms },
+    },
+    reminder: {
+      sms: { bodyText: '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.' },
+      ussd: { bodyText: '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.' },
+    },
+  },
+  slotOverrides: {
+    slot_reminder_2: {
+      sms: { bodyText: '{{firstName}}, last call: {{eventName}} starts tomorrow.' },
+      ussd: { bodyText: '{{firstName}}, last call: {{eventName}} starts tomorrow.' },
+    },
+  },
+};
+
+/** The preset's five rows: announce, two reminders, starts and last. */
+const notificationTemplateScheduleExample = [
+  { slotId: 'slot_announce', kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+  { slotId: 'slot_reminder_1', kind: 'reminder', anchor: 'event_start', offsetMinutes: -1440 },
+  { slotId: 'slot_starts', kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+  { slotId: 'slot_last', kind: 'last', anchor: 'occurrence_end', offsetMinutes: -1440 },
+  { slotId: 'slot_reminder_2', kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -2160 },
+];
+
+const notificationTemplateRevisionExample = {
+  revision: 3,
+  state: 'ready',
+  scope: notificationTemplateScopeExample,
+  schedule: notificationTemplateScheduleExample,
+  content: notificationTemplateContentExample,
+  createdBy: 'officer_ada',
+  createdAt: '2026-12-01T09:00:00.000Z',
+  updatedBy: 'officer_ada',
+  updatedAt: '2026-12-05T10:20:00.000Z',
+  publishedBy: 'officer_ada',
+  publishedAt: '2026-12-05T10:20:00.000Z',
+  frozenAt: null,
+};
+
+const notificationTemplateDetailExample = {
+  id: '5f0e7c1a-9b2d-4a63-8c71-0d2e4f6a8b10',
+  name: 'Sunday reminder',
+  description: 'Sunday service run-up',
+  archivedAt: null,
+  archivedBy: null,
+  createdBy: 'officer_ada',
+  createdAt: '2026-12-01T09:00:00.000Z',
+  updatedBy: 'officer_ada',
+  updatedAt: '2026-12-05T10:20:00.000Z',
+  revisionCount: 3,
+  headRevision: notificationTemplateRevisionExample,
+  readyRevision: notificationTemplateRevisionExample,
+  revisions: [
+    notificationTemplateRevisionExample,
+    {
+      ...notificationTemplateRevisionExample,
+      revision: 2,
+      state: 'superseded',
+      publishedAt: '2026-12-03T09:30:00.000Z',
+      frozenAt: '2026-12-04T08:00:00.000Z',
+    },
+    {
+      ...notificationTemplateRevisionExample,
+      revision: 1,
+      state: 'superseded',
+      publishedAt: '2026-12-01T10:00:00.000Z',
+    },
+  ],
+};
+
+const notificationTemplateListExample = {
+  items: [
+    {
+      id: notificationTemplateDetailExample.id,
+      name: notificationTemplateDetailExample.name,
+      description: notificationTemplateDetailExample.description,
+      state: 'ready',
+      headRevision: 3,
+      kinds: ['announce', 'reminder', 'starts', 'last'],
+      channels: ['email', 'sms', 'ussd'],
+      scope: notificationTemplateScopeExample,
+      matchingEventCount: 4,
+      inForceCount: 2,
+      inForceOlderRevisionCount: 1,
+      lastEditedAt: notificationTemplateDetailExample.updatedAt,
+      archivedAt: null,
+    },
+  ],
+  total: 1,
+};
+
+const notificationTemplateEventListExample = {
+  items: [
+    {
+      id: createdEventParentExample.id,
+      eventNo: createdEventParentExample.eventNo,
+      name: createdEventParentExample.name,
+      status: 'draft',
+      nextOccurrence: '2026-11-27',
+    },
+  ],
+  total: 1,
+};
+
+const notificationTemplateInForceListExample = {
+  items: [
+    {
+      eventId: parentEventExample.id,
+      eventName: parentEventExample.name,
+      eventStatus: 'active',
+      revision: 3,
+      inForceSince: '2026-12-04T08:00:00.000Z',
+    },
+  ],
+  total: 1,
+  olderRevisionCount: 0,
+};
+
+const notificationTemplatePreviewExample = {
+  revision: 3,
+  sampleEventId: createdEventParentExample.id,
+  blocks: [
+    {
+      slotId: 'slot_announce',
+      kind: 'announce',
+      anchor: 'revision',
+      offsetMinutes: 0,
+      channel: 'sms',
+      subject: null,
+      body: 'Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00.',
+      screens: [],
+      headerMediaUrl: null,
+    },
+    {
+      slotId: 'slot_announce',
+      kind: 'announce',
+      anchor: 'revision',
+      offsetMinutes: 0,
+      channel: 'ussd',
+      subject: null,
+      body: 'Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00.',
+      screens: ['Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00.'],
+      headerMediaUrl: null,
+    },
+  ],
+  counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
+  smsSegmentRange: { min: 1, max: 2 },
+};
+
 /** A period preview: the resolved dates and both counts, nothing persisted. */
 const eventPeriodPreviewExample = {
   occurrences: [
@@ -1378,6 +1572,34 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationBulkRetry: toSchema(notificationBulkRetryInputSchema, 'input'),
         NotificationBulkRetryRow: toSchema(notificationBulkRetryRowSchema, 'output'),
         NotificationBulkRetryResult: toSchema(notificationBulkRetryResultSchema, 'output'),
+        NotificationTemplateScopeTarget: toSchema(notificationTemplateScopeTargetSchema, 'output'),
+        NotificationTemplateScope: toSchema(notificationTemplateScopeSchema, 'output'),
+        NotificationTemplateScheduleSlot: toSchema(
+          notificationTemplateScheduleSlotSchema,
+          'output',
+        ),
+        NotificationTemplateScheduleSlotInput: toSchema(
+          notificationTemplateScheduleSlotInputSchema,
+          'input',
+        ),
+        NotificationTemplateKindContent: toSchema(notificationTemplateKindContentSchema, 'output'),
+        NotificationTemplateContent: toSchema(notificationTemplateContentSchema, 'output'),
+        NotificationTemplateRecord: toSchema(notificationTemplateRecordSchema, 'output'),
+        NotificationTemplateRevision: toSchema(notificationTemplateRevisionSchema, 'output'),
+        NotificationTemplateDetail: toSchema(notificationTemplateDetailSchema, 'output'),
+        NotificationTemplateListRow: toSchema(notificationTemplateListRowSchema, 'output'),
+        NotificationTemplateList: toSchema(notificationTemplateListSchema, 'output'),
+        NotificationTemplateCreate: toSchema(notificationTemplateCreateSchema, 'input'),
+        NotificationTemplateUpdate: toSchema(notificationTemplateUpdateSchema, 'input'),
+        NotificationTemplateEvent: toSchema(notificationTemplateEventSchema, 'output'),
+        NotificationTemplateEventList: toSchema(notificationTemplateEventListSchema, 'output'),
+        NotificationTemplateInForceRow: toSchema(notificationTemplateInForceRowSchema, 'output'),
+        NotificationTemplateInForceList: toSchema(notificationTemplateInForceListSchema, 'output'),
+        NotificationTemplatePreviewBlock: toSchema(
+          notificationTemplatePreviewBlockSchema,
+          'output',
+        ),
+        NotificationTemplatePreview: toSchema(notificationTemplatePreviewSchema, 'output'),
       },
     },
     paths: {
@@ -5414,6 +5636,347 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             422: validation,
           },
+        },
+      },
+
+      '/v1/notification-templates': {
+        get: {
+          summary: 'List the template library',
+          description:
+            'One row per template: its name and description, the head revision’s number, the derived state (`archived` when the record is archived, otherwise `draft` when the head revision is unpublished and `ready` when it is), the kinds and content channels the head revision carries, the Applies-to scope with its labels resolved server-side, and three counts - matching events derived at read time from the same scope query materialisation uses, events in force from this template, and those still in force from an older revision. `state` filters (`all`, `draft`, `ready`, `archived`) and `q` matches the name or description server-side. `total` is the count of matching rows. A `state` outside its closed set is `422 validation_error`. The response carries `Cache-Control: no-store`.',
+          parameters: [
+            {
+              name: 'state',
+              in: 'query',
+              description:
+                'Which rows: `all`, `draft` (the head revision is unpublished), `ready`, or `archived`.',
+              schema: {
+                type: 'string',
+                enum: ['all', 'draft', 'ready', 'archived'],
+                default: 'all',
+              },
+            },
+            {
+              name: 'q',
+              in: 'query',
+              description: 'Matches the name or the description, joined server-side.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            200: {
+              description: 'The library rows and their total.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateList'),
+                  examples: {
+                    library: {
+                      summary: 'One ready template',
+                      value: notificationTemplateListExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            422: validation,
+          },
+        },
+        post: {
+          summary: 'Create a template and its draft revision 1',
+          description:
+            'Creates the record and revision 1 as a **draft**, carrying the whole write including the preset slots the client copied; there is no server-side defaulting, and an absent schedule is an empty draft. A draft is listed but never offered for a revision and never frozen until **Publish** flips it to ready. Refusals: `409 template_name_in_use` because the name is unique across the library, `422 template_name_too_long` over 120 characters, `422 template_description_empty` and `422 template_description_too_long` over 60, and the structural save-time codes `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid` for an override on the first slot of its kind or on a `slotId` the schedule does not carry, `422 inbox_without_sms` for a `ussd` body with no `sms` body on the same kind, and `422 unknown_target` naming `tag`, because the tag entity does not exist yet. A body outside the contract is `422 validation_error`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('NotificationTemplateCreate') } },
+          },
+          responses: {
+            201: {
+              description: 'The record and its draft revision 1.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateDetail'),
+                  examples: {
+                    created: { summary: 'A new draft', value: notificationTemplateDetailExample },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}': {
+        parameters: [idParam('id')],
+        get: {
+          summary: 'Read a template, its head and every revision',
+          description:
+            'The record, its head revision, its newest **ready** revision and every revision newest first; `revisionCount` is the head number, so the head is `revisions[0]`. A draft sits beside the ready revision that still serves, and the detail carries the head draft’s `If-Match` token as its `ETag`. A missing id is a 404. The response carries `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The record, its head and ready revisions, and its history.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateDetail'),
+                  examples: {
+                    detail: {
+                      summary: 'A published r3 beside no draft',
+                      value: notificationTemplateDetailExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        put: {
+          summary: 'Save the next draft revision',
+          description:
+            'Writes `revision + 1` as a **draft** beside the ready revision, or overwrites the existing draft in place at the same number: a template holds at most one draft, and the ready revision keeps serving until the draft is published. Every save carries the head revision’s `If-Match` token, which names the stored draft’s content - the canonical `{ scope, schedule, content }` - so an absent token is `422 if_match_required` and a stale one is `409 template_revision_stale`. The same structural save-time codes as create apply (`422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target`), plus `409 template_name_in_use` when the name moves onto another row. A save never sends and never moves a plan.',
+          parameters: [actorHeader, ifMatchHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('NotificationTemplateUpdate') } },
+          },
+          responses: {
+            200: {
+              description: 'The template after the save, with the draft as its head.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateDetail'),
+                  examples: {
+                    saved: {
+                      summary: 'A draft saved over the ready revision',
+                      value: notificationTemplateDetailExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: problem(
+              'The name is in use (template_name_in_use) or the draft moved past the token in `If-Match` (template_revision_stale).',
+            ),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/publish': {
+        parameters: [idParam('id')],
+        post: {
+          summary: 'Publish the draft revision',
+          description:
+            'Flips the head draft to **ready** and the ready revision it replaces to `superseded`; when the head is already ready it is idempotent `200` and changes nothing. Publish refuses incompleteness: `422 no_content` when a scheduled kind carries no body on any content channel, `422 template_empty` for an empty body anywhere in the revision, `422 template_schedule_empty` when the revision carries no slots (publish requires 1-20), and `422 unknown_target` naming the type and id of an include or exclude target that does not exist. A `change` body is refused `422 body_not_allowed` at save and here. Returns the full detail; materialisation and re-freeze take the newest ready revision and ignore a draft.',
+          parameters: [actorHeader],
+          responses: {
+            200: {
+              description: 'The template with the published revision as its head and newest ready.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateDetail'),
+                  examples: {
+                    published: {
+                      summary: 'The draft flipped to ready',
+                      value: notificationTemplateDetailExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/archive': {
+        parameters: [idParam('id')],
+        post: {
+          summary: 'Archive the template',
+          description:
+            'Retires the template: it leaves new picks (a revise that names it answers `422 template_archived`) and every plan that materialised it keeps rendering its frozen revision. Idempotent, and there is no un-archive. An archived template still accepts edits, still publishes a newer ready revision and is still re-freezable. Returns the full detail with `archivedAt` and `archivedBy` set.',
+          parameters: [actorHeader],
+          responses: {
+            200: {
+              description: 'The archived template.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateDetail'),
+                  examples: {
+                    archived: {
+                      summary: 'A retired template',
+                      value: notificationTemplateDetailExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/events': {
+        parameters: [idParam('id')],
+        get: {
+          summary: 'List the events the scope selects',
+          description:
+            'The events the Applies-to scope selects, derived at read time from the same query materialisation uses, with each event’s number, name, status and next occurrence. Matching is scope only: it does not mean a plan is in force, and eligibility for a revision is scope plus a ready revision. A missing id is a 404. The response carries `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The matching events and their total.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateEventList'),
+                  examples: {
+                    matching: {
+                      summary: 'One matching draft event',
+                      value: notificationTemplateEventListExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/in-force': {
+        parameters: [idParam('id')],
+        get: {
+          summary: 'List the events in force from the template',
+          description:
+            'The events whose plan revision is in force from this template: the event’s name and status, the frozen template revision and when it came into force. Cursor-paged, newest first, with `total` and `olderRevisionCount` - the events still frozen on a revision older than the newest ready one. A missing id is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [{ name: 'cursor', in: 'query', schema: { type: 'string' } }],
+          responses: {
+            200: {
+              description: 'The events in force, the total and the older-revision count.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplateInForceList'),
+                  examples: {
+                    inForce: {
+                      summary: 'One event on the newest ready revision',
+                      value: notificationTemplateInForceListExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/preview': {
+        parameters: [idParam('id')],
+        get: {
+          summary: 'Preview every slot and content channel',
+          description:
+            'Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. `sampleEventId` defaults to the first matching event; one the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.',
+          parameters: [
+            {
+              name: 'sampleEventId',
+              in: 'query',
+              description: 'The event whose values the preview uses; defaults to the first match.',
+              schema: { type: 'string' },
+            },
+          ],
+          responses: {
+            200: {
+              description: 'The blocks, the per-channel counts and the SMS segment range.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationTemplatePreview'),
+                  examples: {
+                    preview: {
+                      summary: 'The announce on SMS and the inbox',
+                      value: notificationTemplatePreviewExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/flier': {
+        parameters: [idParam('id')],
+        put: {
+          summary: 'Upload the template revision’s flier',
+          description:
+            'One image of `image/webp`, `image/jpeg` or `image/png`, at most 2 MiB, sniffed by its magic bytes (a content type that disagrees with the bytes is refused). It is stored in the configured `FlierStore` (`db` in the register, or `s3` such as MinIO locally and R2 hosted) and the row records the store, the storage key, the media type, the size, the sha256 and a 32-byte token. Uploading on a ready revision writes a new **draft** revision with a new token, because a revision is immutable in content, so a sent URL keeps resolving to the image it was sent with.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'image/webp': { schema: { type: 'string', format: 'binary' } },
+              'image/jpeg': { schema: { type: 'string', format: 'binary' } },
+              'image/png': { schema: { type: 'string', format: 'binary' } },
+            },
+          },
+          responses: {
+            200: {
+              description: 'The stored flier’s metadata and its public URL.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationFlier'),
+                  examples: {
+                    uploaded: { summary: 'A WebP poster', value: notificationFlierExample },
+                  },
+                },
+              },
+            },
+            400: badRequest,
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            413: problem('The flier exceeds the 2 MiB limit.'),
+          },
+        },
+        get: {
+          summary: 'Read the template revision’s flier metadata',
+          description:
+            'The type, size, hash, upload time and public URL; `404 flier_not_found` when the revision has none.',
+          responses: {
+            200: {
+              description: 'The stored flier’s metadata.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationFlier'),
+                  examples: {
+                    stored: { summary: 'A stored flier', value: notificationFlierExample },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        delete: {
+          summary: 'Remove the template revision’s flier',
+          description:
+            'Removes the object and its row; removing one that is already absent is still 204. Uploading on a ready revision writes a new draft, so a flier a sent message points at is never removed in place.',
+          parameters: [actorHeader],
+          responses: { 204: noContent('The flier is gone.'), 401: unauthorized, 404: notFound },
         },
       },
     },

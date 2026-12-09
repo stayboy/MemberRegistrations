@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 
 /**
@@ -823,3 +824,464 @@ export const suppressionCreateInputSchema = z.object({
 
 export type EventNotificationSuppression = z.infer<typeof eventNotificationSuppressionSchema>;
 export type SuppressionCreateInput = z.infer<typeof suppressionCreateInputSchema>;
+
+// -- the template library (N-15, FR-64..FR-89, 2026-12-02) --------------------
+//
+// Additive: the plan-scoped schemas above stay until R2 retires them with the
+// plan write. One record is the authoring point; its revision carries scope,
+// schedule and content, and its state is `draft | ready | superseded`.
+
+/** The revision's readiness, which is the only state that moves on an existing row (FR-87). */
+export const NOTIFICATION_TEMPLATE_STATES = ['draft', 'ready', 'superseded'] as const;
+export type NotificationTemplateState = (typeof NOTIFICATION_TEMPLATE_STATES)[number];
+
+/** The landing's filter. `archived` is derived from the record, never stored on a revision. */
+export const NOTIFICATION_TEMPLATE_LIST_STATES = ['all', 'draft', 'ready', 'archived'] as const;
+export type NotificationTemplateListState = (typeof NOTIFICATION_TEMPLATE_LIST_STATES)[number];
+
+/** A row's derived state: `archived` wins, otherwise the head revision's readiness. */
+export const NOTIFICATION_TEMPLATE_ROW_STATES = ['draft', 'ready', 'archived'] as const;
+export type NotificationTemplateRowState = (typeof NOTIFICATION_TEMPLATE_ROW_STATES)[number];
+
+/** The six Applies-to target types; `tag` is accepted here and refused at save (FR-89). */
+export const NOTIFICATION_TEMPLATE_SCOPE_TARGET_TYPES = [
+  'event',
+  'period',
+  'audience',
+  'venueType',
+  'weekday',
+  'tag',
+] as const;
+export type NotificationTemplateScopeTargetType =
+  (typeof NOTIFICATION_TEMPLATE_SCOPE_TARGET_TYPES)[number];
+
+/**
+ * 1-20 slots is a **publish** rule (`422 template_schedule_empty`); a draft may
+ * be saved with none, so the bound is a maximum here and the minimum lives in
+ * the description and the route (FR-70, FR-71).
+ */
+export const NOTIFICATION_TEMPLATE_MAX_SLOTS = 20;
+export const NOTIFICATION_TEMPLATE_OFFSET_MINUTES = { min: -20160, max: 20160 } as const;
+
+/**
+ * The template's anchor set: `revision` replaces the plan's `publish`, because a
+ * template is authored once and resolves its revision-anchored slots at the act
+ * of revising, not at a publish (FR-70, AC-96).
+ */
+export const NOTIFICATION_TEMPLATE_SLOT_ANCHORS = [
+  'revision',
+  'event_start',
+  'event_end',
+  'occurrence_start',
+  'occurrence_end',
+] as const;
+export type NotificationTemplateSlotAnchor = (typeof NOTIFICATION_TEMPLATE_SLOT_ANCHORS)[number];
+
+/** One Applies-to target. The read resolves `label`; the write omits it (FR-65, FR-89). */
+export const notificationTemplateScopeTargetSchema = z
+  .object({
+    type: z.enum(NOTIFICATION_TEMPLATE_SCOPE_TARGET_TYPES),
+    /**
+     * The target's id: an event, period, audience or tag id; for `venueType` one
+     * of `auditorium | virtual | hybrid`; for `weekday` a `MON`-`SUN` code. The
+     * ids are validated at publish, except `tag`, which save refuses (FR-88).
+     */
+    id: z.string().min(1).max(120),
+    /** The display name a read resolves; never authored, so a rename is picked up. */
+    label: z.string().optional(),
+  })
+  .strict();
+
+export const notificationTemplateScopeSchema = z
+  .object({
+    /** No include rows means global (FR-65). */
+    include: z.array(notificationTemplateScopeTargetSchema),
+    exclude: z.array(notificationTemplateScopeTargetSchema),
+  })
+  .strict();
+
+const templateOffsetMinutesSchema = z
+  .number()
+  .int()
+  .min(NOTIFICATION_TEMPLATE_OFFSET_MINUTES.min)
+  .max(NOTIFICATION_TEMPLATE_OFFSET_MINUTES.max);
+
+/** A slot as the client writes it; `slotId` is server-assigned (FR-70). */
+export const notificationTemplateScheduleSlotInputSchema = z
+  .object({
+    kind: z.enum(NOTIFICATION_SLOT_KINDS),
+    anchor: z.enum(NOTIFICATION_TEMPLATE_SLOT_ANCHORS),
+    offsetMinutes: templateOffsetMinutesSchema,
+  })
+  .strict();
+
+/** A stored slot. `slotId` is read-only on the client and the key overrides hang on. */
+export const notificationTemplateScheduleSlotSchema = notificationTemplateScheduleSlotInputSchema
+  .extend({
+    slotId: z.string(),
+  })
+  .strict();
+
+export const notificationTemplateScheduleInputSchema = z
+  .array(notificationTemplateScheduleSlotInputSchema)
+  .max(NOTIFICATION_TEMPLATE_MAX_SLOTS);
+
+export const notificationTemplateScheduleSchema = z
+  .array(notificationTemplateScheduleSlotSchema)
+  .max(NOTIFICATION_TEMPLATE_MAX_SLOTS);
+
+const templateEmailPayloadSchema = z
+  .object({
+    subject: z.string().min(1).max(200),
+    /** TipTap document, never HTML (FR-15). */
+    body: emailDocumentSchema,
+    bodyText: z.string().min(1),
+  })
+  .strict();
+
+const templateWhatsappPayloadSchema = z
+  .object({
+    /** The approved template's name. */
+    templateName: z.string().min(1).max(120),
+    /** Variable name -> its 1-based ordered body slot. */
+    parameterMap: z.record(z.string(), z.number().int().min(1)),
+  })
+  .strict();
+
+const templateTextPayloadSchema = z.object({ bodyText: z.string().min(1) }).strict();
+
+/** One kind's payloads: `channel -> payload`, any subset of the four (FR-68). */
+export const notificationTemplateKindContentSchema = z
+  .object({
+    email: templateEmailPayloadSchema.optional(),
+    whatsapp: templateWhatsappPayloadSchema.optional(),
+    sms: templateTextPayloadSchema.optional(),
+    ussd: templateTextPayloadSchema.optional(),
+  })
+  .strict();
+
+/**
+ * A revision's content: `kind -> channel -> payload`, with an optional
+ * `slotId -> channel -> payload` override for a later slot of a kind (FR-68,
+ * FR-70). There is no `default` and no cross-kind fallback (FR-69).
+ */
+export const notificationTemplateContentSchema = z
+  .object({
+    kinds: z.partialRecord(z.enum(NOTIFICATION_SLOT_KINDS), notificationTemplateKindContentSchema),
+    /** An override copies the inherited text and then stands alone. */
+    slotOverrides: z.record(z.string(), notificationTemplateKindContentSchema).optional(),
+  })
+  .strict();
+
+/** The record: name, description and archived state; no content (FR-64, N-15). */
+export const notificationTemplateRecordSchema = z
+  .object({
+    id: z.string(),
+    /** Unique across the library, 1-120 characters. */
+    name: z.string(),
+    /** Trimmed, 1-60 characters. */
+    description: z.string(),
+    archivedAt: z.string().nullable(),
+    archivedBy: z.string().nullable(),
+    createdBy: z.string(),
+    createdAt: z.string(),
+    updatedBy: z.string(),
+    updatedAt: z.string(),
+  })
+  .strict();
+
+/** The revision: immutable in content except the state transition (FR-72). */
+export const notificationTemplateRevisionSchema = z
+  .object({
+    revision: z.number().int().positive(),
+    state: z.enum(NOTIFICATION_TEMPLATE_STATES),
+    scope: notificationTemplateScopeSchema,
+    schedule: notificationTemplateScheduleSchema,
+    content: notificationTemplateContentSchema,
+    createdBy: z.string(),
+    createdAt: z.string(),
+    updatedBy: z.string(),
+    updatedAt: z.string(),
+    publishedBy: z.string().nullable(),
+    publishedAt: z.string().nullable(),
+    /** When a plan revision froze this one; null until then. */
+    frozenAt: z.string().nullable(),
+  })
+  .strict();
+
+/**
+ * The detail read. `revisionCount` is the head number; `revisions` is newest
+ * first, so the head is `revisions[0]` and a draft sits beside the ready one
+ * that still serves (FR-87).
+ */
+export const notificationTemplateDetailSchema = notificationTemplateRecordSchema
+  .extend({
+    revisionCount: z.number().int().positive(),
+    headRevision: notificationTemplateRevisionSchema,
+    /** The newest ready revision, which materialisation freezes; null before the first publish. */
+    readyRevision: notificationTemplateRevisionSchema.nullable(),
+    revisions: z.array(notificationTemplateRevisionSchema),
+  })
+  .strict();
+
+/** One landing row: the head's kinds and channels, the scope and the three counts (FR-77). */
+export const notificationTemplateListRowSchema = z
+  .object({
+    id: z.string(),
+    name: z.string(),
+    description: z.string(),
+    state: z.enum(NOTIFICATION_TEMPLATE_ROW_STATES),
+    /** The head revision's number, which the landing shows as the revision count. */
+    headRevision: z.number().int().positive(),
+    /** The kinds the head revision carries. */
+    kinds: z.array(z.enum(NOTIFICATION_SLOT_KINDS)),
+    /** The content channels the head revision carries across every kind. */
+    channels: z.array(z.enum(NOTIFICATION_CHANNELS)),
+    scope: notificationTemplateScopeSchema,
+    /** Events the scope selects, derived at read time (FR-66). */
+    matchingEventCount: z.number().int().nonnegative(),
+    /** Events whose plan revision is in force from this template. */
+    inForceCount: z.number().int().nonnegative(),
+    /** Those still frozen on a revision older than the newest ready one. */
+    inForceOlderRevisionCount: z.number().int().nonnegative(),
+    lastEditedAt: z.string(),
+    archivedAt: z.string().nullable(),
+  })
+  .strict();
+
+export const notificationTemplateListSchema = z
+  .object({
+    items: z.array(notificationTemplateListRowSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/** The landing's filter: `state` is closed and `q` is matched server-side, never client-side. */
+export const notificationTemplateListQuerySchema = z.object({
+  state: z.enum(NOTIFICATION_TEMPLATE_LIST_STATES).default('all'),
+  q: z.string().trim().max(200).optional(),
+});
+
+const templateNameSchema = z.string().trim().min(1).max(120);
+const templateDescriptionSchema = z.string().trim().min(1).max(60);
+
+/**
+ * Create: the record and revision 1 as a **draft**, carrying the whole write
+ * including the preset slots the client copied. There is no server-side
+ * defaulting; an absent schedule is an empty draft (N-15, FR-76).
+ */
+export const notificationTemplateCreateSchema = z
+  .object({
+    name: templateNameSchema,
+    description: templateDescriptionSchema,
+    scope: notificationTemplateScopeSchema.optional(),
+    schedule: notificationTemplateScheduleInputSchema.optional(),
+    content: notificationTemplateContentSchema.optional(),
+  })
+  .strict();
+
+/**
+ * Save: the whole draft revision. `scope`, `schedule` and `content` are
+ * required because a save replaces the revision; an empty `schedule` is how a
+ * draft with no slots is expressed (FR-70, FR-88). Name and description are the
+ * record's and stay optional so a revision-only save need not repeat them.
+ */
+export const notificationTemplateUpdateSchema = z
+  .object({
+    name: templateNameSchema.optional(),
+    description: templateDescriptionSchema.optional(),
+    scope: notificationTemplateScopeSchema,
+    schedule: notificationTemplateScheduleInputSchema,
+    content: notificationTemplateContentSchema,
+  })
+  .strict();
+
+/** One event the scope selects; derived at read time, never stored (FR-66). */
+export const notificationTemplateEventSchema = z
+  .object({
+    id: z.string(),
+    eventNo: z.string(),
+    name: z.string(),
+    status: z.enum(['draft', 'active', 'archived']),
+    nextOccurrence: z.string().nullable(),
+  })
+  .strict();
+
+export const notificationTemplateEventListSchema = z
+  .object({
+    items: z.array(notificationTemplateEventSchema),
+    total: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/** One event whose plan revision is in force from this template. */
+export const notificationTemplateInForceRowSchema = z
+  .object({
+    eventId: z.string(),
+    eventName: z.string(),
+    eventStatus: z.enum(['draft', 'active', 'archived']),
+    /** The frozen template revision the plan holds. */
+    revision: z.number().int().positive(),
+    inForceSince: z.string(),
+  })
+  .strict();
+
+export const notificationTemplateInForceListSchema = z
+  .object({
+    items: z.array(notificationTemplateInForceRowSchema),
+    total: z.number().int().nonnegative(),
+    /** Events still frozen on a revision older than the newest ready one. */
+    olderRevisionCount: z.number().int().nonnegative(),
+    nextCursor: z.string().optional(),
+  })
+  .strict();
+
+/** One slot rendered for one content channel (FR-78). */
+export const notificationTemplatePreviewBlockSchema = z
+  .object({
+    slotId: z.string(),
+    kind: z.enum(NOTIFICATION_SLOT_KINDS),
+    anchor: z.enum(NOTIFICATION_TEMPLATE_SLOT_ANCHORS),
+    offsetMinutes: z.number().int(),
+    channel: z.enum(NOTIFICATION_CHANNELS),
+    /** Email's subject; null on the other channels. */
+    subject: z.string().nullable(),
+    body: z.string(),
+    /** The inbox's USSD screen sequence; empty on the other channels. */
+    screens: z.array(z.string()),
+    /** WhatsApp's flier header; null when the channel has none. */
+    headerMediaUrl: z.string().nullable(),
+  })
+  .strict();
+
+export const notificationTemplatePreviewSchema = z
+  .object({
+    revision: z.number().int().positive(),
+    /** The event the values came from; null when nothing matches the scope yet. */
+    sampleEventId: z.string().nullable(),
+    blocks: z.array(notificationTemplatePreviewBlockSchema),
+    counts: z
+      .object({
+        audience: z.number().int().nonnegative(),
+        email: z.number().int().nonnegative(),
+        whatsapp: z.number().int().nonnegative(),
+        sms: z.number().int().nonnegative(),
+        ussd: z.number().int().nonnegative(),
+      })
+      .strict(),
+    /** The audience's shortest and longest name, measured (FR-78). */
+    smsSegmentRange: z
+      .object({
+        min: z.number().int().nonnegative(),
+        max: z.number().int().nonnegative(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export type NotificationTemplateScopeTarget = z.infer<typeof notificationTemplateScopeTargetSchema>;
+export type NotificationTemplateScope = z.infer<typeof notificationTemplateScopeSchema>;
+export type NotificationTemplateScheduleSlotInput = z.infer<
+  typeof notificationTemplateScheduleSlotInputSchema
+>;
+export type NotificationTemplateScheduleSlot = z.infer<
+  typeof notificationTemplateScheduleSlotSchema
+>;
+export type NotificationTemplateKindContent = z.infer<typeof notificationTemplateKindContentSchema>;
+export type NotificationTemplateContent = z.infer<typeof notificationTemplateContentSchema>;
+export type NotificationTemplateRecord = z.infer<typeof notificationTemplateRecordSchema>;
+export type NotificationTemplateRevision = z.infer<typeof notificationTemplateRevisionSchema>;
+export type NotificationTemplateDetail = z.infer<typeof notificationTemplateDetailSchema>;
+export type NotificationTemplateListRow = z.infer<typeof notificationTemplateListRowSchema>;
+export type NotificationTemplateList = z.infer<typeof notificationTemplateListSchema>;
+export type NotificationTemplateListQuery = z.infer<typeof notificationTemplateListQuerySchema>;
+export type NotificationTemplateCreate = z.infer<typeof notificationTemplateCreateSchema>;
+export type NotificationTemplateUpdate = z.infer<typeof notificationTemplateUpdateSchema>;
+export type NotificationTemplateEvent = z.infer<typeof notificationTemplateEventSchema>;
+export type NotificationTemplateEventList = z.infer<typeof notificationTemplateEventListSchema>;
+export type NotificationTemplateInForceRow = z.infer<typeof notificationTemplateInForceRowSchema>;
+export type NotificationTemplateInForceList = z.infer<typeof notificationTemplateInForceListSchema>;
+export type NotificationTemplatePreviewBlock = z.infer<
+  typeof notificationTemplatePreviewBlockSchema
+>;
+export type NotificationTemplatePreview = z.infer<typeof notificationTemplatePreviewSchema>;
+
+export type NotificationTemplateSaveIssueCode = 'slot_override_invalid' | 'inbox_without_sms';
+
+export type NotificationTemplateSaveIssue = {
+  code: NotificationTemplateSaveIssueCode;
+  /** The slot the refusal names; null for a kind-level issue. */
+  slotId: string | null;
+};
+
+/**
+ * The two save-time rules that span the schedule and the content, kept in one
+ * pure function so the handler maps them to their codes rather than the Zod
+ * object refusing them as a generic `validation_error` (FR-70, FR-71, FR-88).
+ *
+ * - An override keyed on the **first slot of its kind** (schedule order), or on
+ *   a `slotId` the schedule does not carry, is `422 slot_override_invalid`.
+ * - A `ussd` payload without an `sms` payload on the same kind or override has
+ *   no inbox body to inherit and is `422 inbox_without_sms` (FR-84).
+ */
+export function checkNotificationTemplateDraft(input: {
+  schedule: ReadonlyArray<Pick<NotificationTemplateScheduleSlot, 'slotId' | 'kind'>>;
+  content: NotificationTemplateContent;
+}): NotificationTemplateSaveIssue[] {
+  const issues: NotificationTemplateSaveIssue[] = [];
+
+  for (const payload of Object.values(input.content.kinds)) {
+    if (payload?.ussd && !payload.sms) {
+      issues.push({ code: 'inbox_without_sms', slotId: null });
+    }
+  }
+
+  const firstSlotOfKind = new Map<NotificationSlotKind, string>();
+  for (const slot of input.schedule) {
+    if (!firstSlotOfKind.has(slot.kind)) firstSlotOfKind.set(slot.kind, slot.slotId);
+  }
+
+  for (const [slotId, payload] of Object.entries(input.content.slotOverrides ?? {})) {
+    const slot = input.schedule.find((candidate) => candidate.slotId === slotId);
+    if (!slot || firstSlotOfKind.get(slot.kind) === slotId) {
+      issues.push({ code: 'slot_override_invalid', slotId });
+    }
+    if (payload.ussd && !payload.sms) {
+      issues.push({ code: 'inbox_without_sms', slotId });
+    }
+  }
+
+  return issues;
+}
+
+/** JSON with sorted object keys, no insignificant whitespace and array order kept. */
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, entry]) => entry !== undefined)
+    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0));
+  return `{${entries.map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`).join(',')}}`;
+}
+
+/**
+ * A revision's `If-Match` token: `r<revision>.<sha256>` over the canonical
+ * `{ scope, schedule, content }` (FR-87).
+ *
+ * The token names the **stored draft's content**, not the revision number, so a
+ * peer's save is detected while an officer's own failed save is not punished:
+ * the same draft hashes to the same token and a changed one to a new token.
+ */
+export function canonicalTemplateRevisionEtag(input: {
+  revision: number;
+  scope: NotificationTemplateScope;
+  schedule: NotificationTemplateScheduleSlot[];
+  content: NotificationTemplateContent;
+}): string {
+  const body = canonicalJson({
+    scope: input.scope,
+    schedule: input.schedule,
+    content: input.content,
+  });
+  return `r${input.revision}.${createHash('sha256').update(body).digest('hex')}`;
+}

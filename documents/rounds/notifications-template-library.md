@@ -141,6 +141,11 @@ the **build plan** is the stale one.
 
 Seat: consistent
 
+**PR1 (contract-only) built 2026-12-09.** Twelve route-method pairs, nineteen schemas, the canonical ETag
+canonicaliser and the draft-check function; the snapshot gains 8 path keys / 12 verb pairs and loses nothing; the
+divergence ledger lists the twelve as advertised-until-PR2; ests/unit/notification-template-schemas.test.ts has
+16 cases including the named ETag one. erify:fast 4/4, full suite 1556.
+
 ## Verification
 
 | Gate      | Command          | Result |
