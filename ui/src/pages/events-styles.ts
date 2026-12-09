@@ -34,6 +34,11 @@ export const useEventStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1,
     overflow: 'hidden',
+    // The panels are grid children of the body's pair: a grid item's automatic
+    // minimum size is its min-content, so a panel would refuse to shrink below a
+    // table's floor and push the track (and the page) wider. The wrapper's own
+    // scroll already caps that; this keeps the item inside the track regardless.
+    minWidth: 0,
   },
   // The detail's body (mock v8): the books in the main column and the indirect
   // facts - the window summary - in a 320 px rail, with the drawing's 24 px
@@ -80,7 +85,16 @@ export const useEventStyles = makeStyles({
     gap: tokens.spacingHorizontalL,
     alignItems: 'stretch',
   },
+  // The one wrapper around every floor-bearing child - the occurrence table
+  // (1180 px), the recurrence grid (480 px) and the offerings list (720 px): the
+  // floor scrolls inside the panel instead of widening the page. `position:
+  // relative` is containment, not decoration: an offering row's values carry
+  // absolutely positioned visually-hidden labels, and with no positioned ancestor
+  // their containing block is the document, so they escaped this clip and set the
+  // page's scrollWidth to 673 px at a 360 px viewport.
   tableWrap: {
+    position: 'relative',
+    maxWidth: '100%',
     overflowX: 'auto',
   },
   table: {

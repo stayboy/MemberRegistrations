@@ -165,6 +165,12 @@ in the build**: a 320 px rail carrying the four facts, occurrences first, Recurr
 rail card (their only caller); the recurrence table's floor is 480 px; the occurrence table keeps its 1180 px floor.
 `verify:fast` 4/4; the DOM lane 308/308.
 
+**CI close (2026-12-09):** the first `ui-e2e` run was red on `responsive.spec.ts` — the detail overflowed at
+360 px (673 > 361). The cause was the offerings list's visually-hidden labels: absolutely positioned, they
+escaped the scroll wrapper because it was not their containing block. The wrapper gained `position: relative`
+and `max-width: 100%`, and the panel `min-width: 0`, so all three tables' floors now scroll inside their panel.
+`responsive.spec.ts` 21/21, DOM 308/308, `verify:fast` 4/4.
+
 **Mock cuts (Stage 3):** `13-event-detail-draft` v9 (`c87ee6c4...`, the reason, the Remove, two attached rows, one
 expired), `13b-event-detail-offerings-empty` (`bfa119c4...`), `13c-attach-offering-picker` (`2b592950...`); all
 shell-checked at 29/29. The drawing keeps the Notifications card, which the build does not yet have - AC-52, the
