@@ -102,6 +102,20 @@ surface each re-freeze code belongs to). **All fixed above.**
 
 Seat: consistent
 
+## Review
+
+**Code review, round 1 (2026-12-09, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT with two P2s.** One was real and
+material: the **preview numbered reminders by schedule array order** while the send ranked by resolved instant, and
+FR-14/FR-16/FR-78 require one resolver - an editor preview could show a different run-up number from the one that
+sends. The other was coverage lost with the retired publish route (`slot_in_past`, `duplicate_slot_time`,
+`cadence_too_coarse`, `event_not_active`), plus P3s (a migration-test header claiming survivors it never seeded; the six
+variables thinly asserted). **Fixed:** `reminderPositions()` in `plan.ts` is the single resolver both paths call, with a
+test where array order and resolved order differ; the four refusals are asserted on `POST /revisions` with nothing
+materialised; the migration test seeds and asserts reasons, preferences, suppressions and the template-shaped flier;
+and the renderer tests cover the six atoms. The second pass returned **ACCEPT, no findings**.
+
+Seat: consistent
+
 ## Verification
 
 | Gate      | Command          | Result |

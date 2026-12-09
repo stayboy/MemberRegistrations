@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, TOKEN, writeHeaders, MemoryQueue, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import {
   FakeNotificationSender,
@@ -81,32 +82,10 @@ beforeAll(async () => {
   expect(member.status).toBe(201);
   memberId = member.body.id as string;
 
-  await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }],
-      templates: [
-        {
-          channel: 'email',
-          subject: '{{eventName}}',
-          body: {
-            type: 'doc',
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: '{{firstName}}' }] }],
-          },
-          bodyText: '{{firstName}}, see you.',
-        },
-        { channel: 'sms', bodyText: '{{eventName}}' },
-        { channel: 'ussd', bodyText: '{{eventName}}' },
-      ],
-    });
-
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status).toBe(200);
-  instanceId = published.body.instances[0].id;
+  const made = await seedPlanInForce(harness.db, app, eventId, {
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+  });
+  instanceId = made.instances[0]!.id;
   const [plan] = await harness.db.query<{ id: string }>(
     'select id from notification_plans where event_id = $1',
     [eventId],
@@ -296,8 +275,8 @@ describe('two replays of one original racing', () => {
     // admits it.
     const [slot] = await harness.db.query<{ id: string }>(
       `insert into notification_plan_slots
-         (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-       values ($1, 1, 'announce', 'publish', 60, 19)
+         (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+       values ($1, 1, 'slot_announce_extra', 'announce', 'revision', 60, 19)
        returning id`,
       [planId],
     );
@@ -360,8 +339,8 @@ describe('a cancelled instance is not replayable', () => {
   beforeAll(async () => {
     const [slot] = await harness.db.query<{ id: string }>(
       `insert into notification_plan_slots
-         (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-       values ($1, 1, 'reminder', 'occurrence_start', 0, 9)
+         (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order)
+       values ($1, 1, 'slot_reminder_extra', 'reminder', 'occurrence_start', 0, 9)
        returning id`,
       [planId],
     );

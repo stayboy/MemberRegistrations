@@ -359,12 +359,12 @@ export class NotificationChangeRepository {
     return row ?? null;
   }
 
-  /** The published revision, which is what a notice is composed against. */
+  /** The revision in force, which is what a notice is composed against. */
   private async planInForce(client: DbClient, eventId: string): Promise<PlanRow> {
     const [row] = await client.query<PlanRow>(
       `select p.id, r.revision
          from notification_plans p
-         join notification_plan_revisions r on r.plan_id = p.id and r.status = 'published'
+         join notification_plan_revisions r on r.plan_id = p.id and r.status = 'in_force'
         where p.event_id = $1
         order by r.revision desc
         limit 1`,
@@ -438,7 +438,11 @@ export class NotificationChangeRepository {
     revision: number,
   ): Promise<string | null> {
     const [row] = await client.query<{ token: string }>(
-      'select token from event_fliers where plan_id = $1 and revision = $2',
+      `select f.token
+         from event_fliers f
+         join notification_plan_revisions r
+           on r.template_id = f.template_id and r.template_revision = f.template_revision
+        where r.plan_id = $1 and r.revision = $2`,
       [planId, revision],
     );
     return row?.token ?? null;
@@ -829,7 +833,7 @@ export class NotificationChangeRepository {
        values ($1, null, $2, 'change', $3, $4, $5, $6, $7, 'scheduled')
        returning id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
                  send_at, delivery_at, status, recipient_count, sent_count,
-                 skipped_count, failed_count, change_notice_id,
+                 skipped_count, failed_count, change_notice_id, inbox_skipped,
                  cancellation_code, cancellation_reason, cancelled_at, cancelled_by`,
       [plan.id, noticeId, plan.revision, occurrence.id, occurrence.date, sendAt, sendAt],
     );
@@ -849,7 +853,7 @@ export class NotificationChangeRepository {
     const [instance] = await client.query<InstanceRow>(
       `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
               send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count, change_notice_id,
+              skipped_count, failed_count, change_notice_id, inbox_skipped,
               cancellation_code, cancellation_reason, cancelled_at, cancelled_by
          from notification_slot_instances
         where change_notice_id = $1

@@ -200,19 +200,20 @@ import {
   eventNotificationSuppressionSchema,
   suppressionCreateInputSchema,
   notificationPlanSchema,
-  notificationPlanWriteSchema,
+  notificationPlanRevisionInputSchema,
+  notificationPlanRowSchema,
+  notificationPlanListSchema,
+  notificationPlansQuerySchema,
+  notificationPlanMatchingTemplateSchema,
+  notificationPlanTemplateSchema,
+  notificationRevisionSchema,
   notificationPreferenceListSchema,
   notificationPreferenceRevokeInputSchema,
   notificationPreferenceRevokeResultSchema,
   notificationPreferenceRowSchema,
-  notificationPreviewSchema,
-  notificationPublishInputSchema,
-  notificationPublishResultSchema,
   notificationReplayResultSchema,
   notificationSlotSchema,
   notificationSummarySchema,
-  notificationTemplateInputSchema,
-  notificationTemplateSchema,
   notificationTriggerSchema,
   notificationTemplateContentSchema,
   notificationTemplateCreateSchema,
@@ -686,102 +687,90 @@ const notificationPlanExample = {
   planId: '6a1d2f5e-0c3b-4a7e-9a4f-2f1f7b8c0d11',
   eventId: '0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e',
   revision: 2,
-  status: 'draft',
-  etag: '"r2"',
-  contentEtag: '"c8f1a2b3c4d5e6f7"',
+  status: 'in_force',
+  template: {
+    id: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
+    revision: 3,
+    name: 'Convention 2026',
+    description: 'The annual convention',
+  },
+  matchingTemplates: [
+    {
+      id: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
+      name: 'Convention 2026',
+      description: 'The annual convention',
+      archived: false,
+      readyRevision: 4,
+    },
+  ],
+  newerReadyRevision: 4,
   slots: [
     {
-      id: 'b0c1d2e3-f4a5-4b6c-8d7e-9f0a1b2c3d4e',
+      slotId: 'slot_announce',
       kind: 'announce',
-      anchor: 'publish',
+      anchor: 'revision',
       offsetMinutes: 0,
       sortOrder: 0,
+      positionInKind: 1,
+      kindCount: 1,
     },
     {
-      id: 'c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f',
+      slotId: 'slot_last',
       kind: 'last',
       anchor: 'occurrence_end',
       offsetMinutes: -1440,
       sortOrder: 1,
+      positionInKind: 1,
+      kindCount: 1,
     },
   ],
-  templates: [
+  instances: [
     {
-      channel: 'ussd',
-      subject: null,
-      body: null,
-      bodyText: '{{eventName}} is on {{eventDate}} at {{startTime}}, {{venue}}.',
-      templateName: null,
-      parameterMap: null,
-    },
-    {
-      channel: 'sms',
-      subject: null,
-      body: null,
-      bodyText: '{{firstName}}, {{eventName}} starts {{eventDate}} {{startTime}} at {{venue}}.',
-      templateName: null,
-      parameterMap: null,
+      id: '2b3c4d5e-6f70-4a8b-9c1d-2e3f4a5b6c7d',
+      planId: '6a1d2f5e-0c3b-4a7e-9a4f-2f1f7b8c0d11',
+      kind: 'announce',
+      revision: 2,
+      occurrenceDate: '2026-12-06',
+      sendAt: '2026-12-06T08:00:00.000Z',
+      deliveryAt: '2026-12-06T08:00:00.000Z',
+      status: 'scheduled',
+      recipientCount: 0,
+      sentCount: 0,
+      skippedCount: 0,
+      failedCount: 0,
+      inboxSkipped: false,
+      noticeId: null,
+      cancellationCode: null,
+      cancellationReason: null,
+      cancelledAt: null,
+      cancelledBy: null,
     },
   ],
   flier: null,
   revisions: [
     {
       revision: 1,
-      status: 'published',
-      publishedAt: '2026-11-20T09:15:00.000Z',
+      status: 'superseded',
+      templateId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
+      templateRevision: 2,
+      madeInForceAt: '2026-11-20T09:15:00.000Z',
+      madeInForceBy: 'officer.one',
       cancelledAt: null,
+      cancelledBy: null,
+      cancelReason: null,
     },
-    { revision: 2, status: 'draft', publishedAt: null, cancelledAt: null },
+    {
+      revision: 2,
+      status: 'in_force',
+      templateId: '9f8e7d6c-5b4a-4392-8170-6f5e4d3c2b1a',
+      templateRevision: 3,
+      madeInForceAt: '2026-11-25T09:15:00.000Z',
+      madeInForceBy: 'officer.one',
+      cancelledAt: null,
+      cancelledBy: null,
+      cancelReason: null,
+    },
   ],
-  publish: {
-    enabled: true,
-    reason: 'Publishing materialises instances and fans them out to the audience.',
-  },
-};
-
-const notificationPreviewExample = {
-  revision: 2,
-  at: '2026-12-06',
-  renders: {
-    email: {
-      subject: 'The Convention starts on 6 December',
-      html: '<div style="font-family:Arial,Helvetica,sans-serif"><p>Ada, the Convention starts on 6 December at 09:00 at the Auditorium.</p></div>',
-      text: 'Ada, the Convention starts on 6 December at 09:00 at the Auditorium.',
-      attachments: [],
-    },
-    whatsapp: {
-      templateName: 'event_announce',
-      parameters: [
-        { name: 'firstName', slot: 1, value: 'Ada' },
-        { name: 'eventName', slot: 2, value: 'The Convention' },
-      ],
-      body: 'Ada · The Convention',
-      headerMediaUrl: '/fliers/7c1f2a3b4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8',
-    },
-    sms: {
-      body: 'Ada, The Convention starts 2026-12-06 09:00 at the Auditorium.',
-      encoding: 'gsm7',
-      length: 63,
-      segments: 1,
-    },
-    ussd: {
-      body: 'The Convention is on 2026-12-06 at 09:00, Auditorium.',
-      screens: ['The Convention is on 2026-12-06 at 09:00, Auditorium.'],
-      budget: 120,
-    },
-  },
-  counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
-  sample: { memberNo: 'M-1042', displayName: 'Ada Mensah' },
-  excluded: {
-    counts: {
-      channel_blocked: 3,
-      event_muted: 1,
-      period_muted: 0,
-      cadence_filtered: 2,
-      no_contact: 1,
-    },
-    sample: [{ memberNo: 'M-2001', displayName: 'Kofi Boateng' }],
-  },
 };
 
 const notificationInstanceExample = {
@@ -797,15 +786,12 @@ const notificationInstanceExample = {
   sentCount: 0,
   skippedCount: 0,
   failedCount: 0,
-};
-
-const notificationPublishExample = {
-  planId: notificationInstanceExample.planId,
-  revision: 2,
-  status: 'published',
-  contentEtag: '"c8f1a2b3c4d5e6f7"',
-  created: 1,
-  instances: [notificationInstanceExample],
+  inboxSkipped: false,
+  noticeId: null,
+  cancellationCode: null,
+  cancellationReason: null,
+  cancelledAt: null,
+  cancelledBy: null,
 };
 
 const notificationCancelExample = {
@@ -1530,17 +1516,21 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         MemberShepherding: toSchema(memberShepherdingSchema, 'output'),
         ShepherdingReport: toSchema(reportSchema, 'output'),
         NotificationSlot: toSchema(notificationSlotSchema, 'output'),
-        NotificationTemplate: toSchema(notificationTemplateSchema, 'output'),
         NotificationPlan: toSchema(notificationPlanSchema, 'output'),
-        NotificationPlanWrite: toSchema(notificationPlanWriteSchema, 'input'),
-        NotificationTemplateInput: toSchema(notificationTemplateInputSchema, 'input'),
-        NotificationPreview: toSchema(notificationPreviewSchema, 'output'),
+        NotificationPlanRevisionInput: toSchema(notificationPlanRevisionInputSchema, 'input'),
+        NotificationPlanRevision: toSchema(notificationRevisionSchema, 'output'),
+        NotificationPlanMatchingTemplate: toSchema(
+          notificationPlanMatchingTemplateSchema,
+          'output',
+        ),
+        NotificationPlanTemplate: toSchema(notificationPlanTemplateSchema, 'output'),
+        NotificationPlanRow: toSchema(notificationPlanRowSchema, 'output'),
+        NotificationPlanList: toSchema(notificationPlanListSchema, 'output'),
+        NotificationPlansQuery: toSchema(notificationPlansQuerySchema, 'input'),
         NotificationFlier: toSchema(notificationFlierSchema, 'output'),
         NotificationDefaults: toSchema(notificationDefaultsSchema, 'output'),
         NotificationDefaultsWrite: toSchema(notificationDefaultsWriteSchema, 'input'),
         NotificationTrigger: toSchema(notificationTriggerSchema, 'output'),
-        NotificationPublish: toSchema(notificationPublishInputSchema, 'input'),
-        NotificationPublishResult: toSchema(notificationPublishResultSchema, 'output'),
         NotificationCancelResult: toSchema(notificationCancelResultSchema, 'output'),
         NotificationChangeDraft: toSchema(notificationChangeDraftInputSchema, 'input'),
         NotificationChangeDraftResult: toSchema(notificationChangeDraftResultSchema, 'output'),
@@ -4892,16 +4882,16 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the event’s notification plan',
           description:
-            'The plan an event has or would have: its latest revision, that revision’s slots and per-channel templates, the flier metadata and the revision history. An event with no plan yet reads an empty revision 1 rather than a 404; a missing event is a 404. `publish` states that the verb is not part of this round (R2 authors and previews; R3 sends), with its reason. The response carries `Cache-Control: no-store` and an `ETag` naming the revision for `If-Match`.',
+            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision` and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
           responses: {
             200: {
-              description: 'The plan, its latest revision and its history.',
+              description: 'The plan state, its slots, instances and history.',
               content: {
                 'application/json': {
                   schema: ref('NotificationPlan'),
                   examples: {
-                    draft: {
-                      summary: 'A published revision with an edited draft',
+                    inForce: {
+                      summary: 'A revision in force with a newer ready template revision',
                       value: notificationPlanExample,
                     },
                   },
@@ -4912,85 +4902,32 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             404: notFound,
           },
         },
-        put: {
-          summary: 'Create or edit the draft revision',
-          description:
-            'One PUT carries the whole revision: its slot set (1–12 slots; `announce|reminder|starts|last` with an allowed anchor and an offset in [-10080, 10080]) and its templates. A draft edits in place; a published or cancelled revision is frozen, so the write lands on revision + 1 with its own slots and templates and the old revision keeps its own. When `slots` is omitted, a first revision copies the church defaults’ standard template and a later one copies the revision it edits. Two slots resolving to the same instant for one occurrence answer `422 duplicate_slot_time`. A stale `If-Match` answers `412`.',
-          parameters: [actorHeader, ifMatchHeader],
-          requestBody: {
-            required: true,
-            content: { 'application/json': { schema: ref('NotificationPlanWrite') } },
-          },
-          responses: {
-            200: {
-              description: 'The revision as stored after the write.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationPlan'),
-                  examples: {
-                    edited: {
-                      summary: 'An edit written as revision 2',
-                      value: notificationPlanExample,
-                    },
-                  },
-                },
-              },
-            },
-            401: unauthorized,
-            404: notFound,
-            412: problem('The plan has moved past the revision the `If-Match` names.'),
-            422: validation,
-          },
-        },
       },
 
-      '/v1/events/{eventId}/notification-plan/preview': {
+      '/v1/events/{eventId}/notification-plan/revisions': {
         parameters: [idParam('eventId')],
         post: {
-          summary: 'Preview the four renders, the counts and the SMS segments',
+          summary: 'Make a plan revision in force and materialise its instances',
           description:
-            'Renders email (HTML plus the stored plain-text alternative and the flier as an inline attachment), WhatsApp (its approved template name with ordered parameter values and the flier as header media), SMS (with its GSM-7/UCS-2 encoding and 160/153 or 70/67 segmentation) and USSD (the inbox body paginated into screens under the adapter budget). When a body is supplied the preview renders that body, so an officer can check a draft edit; otherwise it renders the stored revision. Per-channel counts apply the destination resolution to the event’s audience intersection at the preview date. It writes nothing and calls no provider. The exclusion sample is R3’s: it needs the preference tables.',
-          responses: {
-            200: {
-              description: 'The four renders, the per-channel counts and the sample recipient.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationPreview'),
-                  examples: {
-                    preview: {
-                      summary: 'A single-occurrence announce',
-                      value: notificationPreviewExample,
-                    },
-                  },
-                },
-              },
-            },
-            401: unauthorized,
-            404: notFound,
-            422: validation,
-          },
-        },
-      },
-
-      '/v1/events/{eventId}/notification-plan/publish': {
-        parameters: [idParam('eventId')],
-        post: {
-          summary: 'Publish the draft revision and materialise its instances',
-          description:
-            'Requires an `active` event and a saved draft. `If-Match` pins a content token over slots, templates and flier (not the revision, because a draft edits in place). Materialises one instance per slot and occurrence over the 90-day horizon and applies the send-time policy to `delivery_at`. Refusals: `409 event_not_active`, `409 cadence_too_coarse` when a `starts` slot meets a trigger coarser than 15 minutes, `422 slot_in_past`, `422 duplicate_slot_time`, `422 template_required`, and `412 plan_content_stale` on a stale token. Republishing the published revision returns the same instances and creates none.',
-          parameters: [actorHeader, ifMatchHeader],
+            'Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.',
+          parameters: [actorHeader],
           requestBody: {
             required: false,
-            content: { 'application/json': { schema: ref('NotificationPublish') } },
+            content: {
+              'application/json': { schema: ref('NotificationPlanRevisionInput') },
+            },
           },
           responses: {
-            200: {
-              description: 'The published revision and its instances.',
+            201: {
+              description: 'The plan with its new revision in force.',
               content: {
                 'application/json': {
-                  schema: ref('NotificationPublishResult'),
+                  schema: ref('NotificationPlan'),
                   examples: {
-                    published: { summary: 'A first publish', value: notificationPublishExample },
+                    revised: {
+                      summary: 'A first revision in force',
+                      value: notificationPlanExample,
+                    },
                   },
                 },
               },
@@ -4998,7 +4935,102 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             409: conflict,
-            412: problem('The plan content has moved past the token in `If-Match`.'),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/re-freeze': {
+        parameters: [idParam('eventId')],
+        post: {
+          summary: 'Adopt the newest ready revision of the frozen template',
+          description:
+            'Writes revision + 1 with identical slots and moves the frozen pointer to the newest ready revision of the template the plan already froze. It moves no instance and needs no acknowledgement. Refusals: `409 plan_not_in_force`, `422 template_not_ready`, `409 no_newer_revision` when the plan already holds the newest ready revision, and `409 template_schedule_changed` when the newer revision’s schedule differs slot-for-slot.',
+          parameters: [actorHeader],
+          responses: {
+            201: {
+              description: 'The plan with its re-frozen revision.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPlan'),
+                  examples: {
+                    reFrozen: {
+                      summary: 'A content-only newer revision adopted',
+                      value: notificationPlanExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-plans': {
+        get: {
+          summary: 'The Notifications section’s Plans landing',
+          description:
+            'One row per active event, left-joined to its plan, so a never-revised event reads **Not revised**. `state` (`all | in_force | not_revised | cancelled`) and `q` are resolved server-side. Each row carries the event’s name, cycle and next occurrence, the plan state with its in-force or cancelled date, the template record’s live name and description beside the frozen revision, the next send’s date and kind, and the event’s audience count. It carries no authoring or destructive verb. `Cache-Control: no-store`.',
+          parameters: [
+            {
+              name: 'state',
+              in: 'query',
+              schema: { type: 'string', enum: ['all', 'in_force', 'not_revised', 'cancelled'] },
+            },
+            { name: 'q', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: {
+            200: {
+              description: 'The landing rows.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPlanList'),
+                  examples: {
+                    landing: {
+                      summary: 'Two active events, one in force',
+                      value: {
+                        items: [
+                          {
+                            eventId: '5b0f0c1e-2a3b-4c5d-8e9f-001122334455',
+                            eventName: 'The Convention',
+                            eventCycle: null,
+                            nextOccurrence: '2026-12-06',
+                            state: 'in_force',
+                            statusAt: '2026-12-01T09:00:00.000Z',
+                            templateName: 'Convention 2026',
+                            templateDescription: 'The annual convention',
+                            templateRevision: 3,
+                            nextSendAt: '2026-12-05T09:00:00.000Z',
+                            nextSendKind: 'reminder',
+                            audienceCount: 240,
+                          },
+                          {
+                            eventId: '5b0f0c1e-2a3b-4c5d-8e9f-667788990011',
+                            eventName: 'Carols by Candlelight',
+                            eventCycle: null,
+                            nextOccurrence: '2026-12-21',
+                            state: 'not_revised',
+                            statusAt: null,
+                            templateName: null,
+                            templateDescription: null,
+                            templateRevision: null,
+                            nextSendAt: null,
+                            nextSendKind: null,
+                            audienceCount: 120,
+                          },
+                        ],
+                        total: 2,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
             422: validation,
           },
         },
@@ -5007,9 +5039,9 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       '/v1/events/{eventId}/notification-plan/cancel': {
         parameters: [idParam('eventId')],
         post: {
-          summary: 'Cancel the published revision',
+          summary: 'Cancel the revision in force',
           description:
-            'Cancels the plan’s `scheduled` instances; created inbox messages and sent deliveries remain. A queued job drains as a no-op because the handler claims with a status re-check, and a cancelled instance does not block republishing the same moment.',
+            'Cancels the revision in force and its `scheduled` instances; created inbox messages and sent deliveries remain. A queued job drains as a no-op because the handler claims with a status re-check. Refused `409 plan_not_in_force` when no revision is in force.',
           parameters: [actorHeader],
           responses: {
             200: {
@@ -5025,7 +5057,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             },
             401: unauthorized,
             404: notFound,
-            409: problem('The plan has no published revision (plan_not_published).'),
+            409: problem('The plan has no revision in force (plan_not_in_force).'),
           },
         },
       },
@@ -5351,69 +5383,6 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             422: problem('An invalid body, or more than 100 ids (batch_too_large).'),
           },
-        },
-      },
-
-      '/v1/events/{eventId}/flier': {
-        parameters: [idParam('eventId')],
-        put: {
-          summary: 'Upload the draft revision’s flier',
-          description:
-            'One image of `image/webp`, `image/jpeg` or `image/png`, at most 2 MiB, sniffed by its magic bytes (a content type that disagrees with the bytes is refused). It is stored in the configured `FlierStore` (`db` in the register, or `s3` such as MinIO locally and R2 hosted) and the row records the store, the storage key, the media type, the size, the sha256 and a 32-byte token. Uploading on a published revision writes a new revision with a new token, so a sent URL keeps resolving to the image it was sent with.',
-          parameters: [actorHeader],
-          requestBody: {
-            required: true,
-            content: {
-              'image/webp': { schema: { type: 'string', format: 'binary' } },
-              'image/jpeg': { schema: { type: 'string', format: 'binary' } },
-              'image/png': { schema: { type: 'string', format: 'binary' } },
-            },
-          },
-          responses: {
-            200: {
-              description: 'The stored flier’s metadata and its public URL.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationFlier'),
-                  examples: {
-                    uploaded: { summary: 'A WebP poster', value: notificationFlierExample },
-                  },
-                },
-              },
-            },
-            400: badRequest,
-            401: unauthorized,
-            404: notFound,
-            409: conflict,
-            413: problem('The flier exceeds the 2 MiB limit.'),
-          },
-        },
-        get: {
-          summary: 'Read the flier’s metadata',
-          description:
-            'The type, size, hash, upload time and public URL; `404 flier_not_found` when the revision has none.',
-          responses: {
-            200: {
-              description: 'The stored flier’s metadata.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationFlier'),
-                  examples: {
-                    stored: { summary: 'A stored flier', value: notificationFlierExample },
-                  },
-                },
-              },
-            },
-            401: unauthorized,
-            404: notFound,
-          },
-        },
-        delete: {
-          summary: 'Remove the revision’s flier',
-          description:
-            'Removes the object and its row; removing one that is already absent is still 204.',
-          parameters: [actorHeader],
-          responses: { 204: noContent('The flier is gone.'), 401: unauthorized, 404: notFound },
         },
       },
 

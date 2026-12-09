@@ -66,8 +66,11 @@ import { subscriptionsRouter } from './routes/subscriptions.js';
 import { verificationRouter, publicVerificationRouter } from './routes/verification.js';
 import { devUssdRouter } from './routes/dev-ussd.js';
 import { ussdRouter } from './routes/ussd.js';
-import { notificationPlansRouter } from './routes/notification-plans.js';
-import { notificationFliersRouter, publicFliersRouter } from './routes/notification-fliers.js';
+import {
+  notificationPlansRouter,
+  notificationPlansLandingRouter,
+} from './routes/notification-plans.js';
+import { publicFliersRouter } from './routes/notification-fliers.js';
 import { notificationDefaultsRouter } from './routes/notification-defaults.js';
 import { notificationPublishRouter } from './routes/notification-publish.js';
 import { notificationDeliveriesRouter } from './routes/notification-deliveries.js';
@@ -450,7 +453,7 @@ export function createApp(options: AppOptions): Express {
   v1.use('/events', notificationChangeRouter(notificationChange));
   v1.use('/notification-change-reasons', notificationChangeReasonsRouter(notificationChange));
   v1.use('/events', notificationPlansRouter(notificationPlans));
-  v1.use('/events', notificationFliersRouter(notificationPlans));
+  v1.use('/notification-plans', notificationPlansLandingRouter(notificationPlans));
   v1.use('/notification-defaults', notificationDefaultsRouter(notificationPlans));
   v1.use('/notification-templates', notificationTemplatesRouter(notificationTemplates));
   v1.use('/notification-deliveries', notificationDeliveriesRouter(notificationDeliveries));

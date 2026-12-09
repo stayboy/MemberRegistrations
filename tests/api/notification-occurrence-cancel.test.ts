@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import { fanOutInstance } from '../../src/repos/notification-deliveries.js';
 
@@ -64,28 +65,14 @@ beforeAll(async () => {
     });
   expect(member.status).toBe(201);
 
-  const saved = await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [
-        { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
-        { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -60 },
-      ],
-      templates: [
-        { channel: 'sms', bodyText: '{{eventName}} on {{eventDate}}' },
-        { channel: 'ussd', bodyText: '{{eventName}} is on {{eventDate}}.' },
-      ],
-    });
-  expect(saved.status).toBe(200);
+  const made = await seedPlanInForce(harness.db, app, eventId, {
+    schedule: [
+      { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+      { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -60 },
+    ],
+  });
 
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status, JSON.stringify(published.body)).toBe(200);
-
-  const instances = published.body.instances as Array<{
+  const instances = made.instances as Array<{
     id: string;
     kind: string;
     occurrenceDate: string;

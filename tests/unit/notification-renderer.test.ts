@@ -8,6 +8,8 @@ import {
   substituteHtml,
   substitutePlain,
   variablesIn,
+  weekdayName,
+  wholeDaysBetween,
   type NotificationValues,
 } from '../../src/domain/notifications/variables.js';
 import {
@@ -20,15 +22,13 @@ import {
   validateEmailDocument,
 } from '../../src/domain/notifications/render.js';
 import {
-  assertIfMatch,
   assertNoDuplicateInstants,
   assertSlots,
-  planEtag,
-  revisionToWrite,
   resolveSlot,
+  slotPositions,
   zonedWallClockToUtc,
 } from '../../src/domain/notifications/plan.js';
-import { PreconditionFailedError, ValidationError } from '../../src/errors/domain-errors.js';
+import { ValidationError } from '../../src/errors/domain-errors.js';
 
 const values: NotificationValues = {
   firstName: 'Ada',
@@ -93,6 +93,31 @@ describe('the closed variable set', () => {
       '&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quoted&quot;',
     );
     expect(substitutePlain('{{eventName}}', hostile)).toBe('<script>alert(1)</script> & "quoted"');
+  });
+
+  it('renders the positional date atoms', () => {
+    const positional = {
+      ...values,
+      weekday: 'Sunday',
+      occurrenceDate: '2026-12-06',
+      eventEndDate: '2026-12-08',
+    };
+    expect(substitutePlain('{{weekday}} {{occurrenceDate}} {{eventEndDate}}', positional)).toBe(
+      'Sunday 2026-12-06 2026-12-08',
+    );
+    expect(substitutePlain('[{{weekday}}]', { ...positional, weekday: null })).toBe('[]');
+  });
+
+  it('names the weekday and counts whole calendar days', () => {
+    expect(weekdayName('2026-12-06')).toBe('Sunday');
+    expect(weekdayName('2026-12-12')).toBe('Saturday');
+    expect(weekdayName(null)).toBeNull();
+    expect(weekdayName('not-a-date')).toBeNull();
+    expect(wholeDaysBetween('2026-12-08', '2026-12-06')).toBe('2');
+    expect(wholeDaysBetween('2026-12-06', '2026-12-06')).toBe('0');
+    expect(wholeDaysBetween('2026-12-06', '2026-12-08')).toBe('-2');
+    expect(wholeDaysBetween(null, '2026-12-06')).toBeNull();
+    expect(wholeDaysBetween('2026-12-06', null)).toBeNull();
   });
 });
 
@@ -336,40 +361,23 @@ describe('slot resolution and the revision rule', () => {
     expect(() => assertNoDuplicateInstants(resolved)).toThrow(/duplicate|both resolve/);
   });
 
-  it('edits a draft in place and freezes a published revision', () => {
-    expect(revisionToWrite([])).toEqual({ revision: 1, createsRevision: true });
-    expect(revisionToWrite([{ revision: 1, status: 'draft' }])).toEqual({
-      revision: 1,
-      createsRevision: false,
-    });
-    expect(revisionToWrite([{ revision: 1, status: 'published' }])).toEqual({
-      revision: 2,
-      createsRevision: true,
-    });
+  it('numbers a slot within its kind and gives the kind its total', () => {
     expect(
-      revisionToWrite([
-        { revision: 1, status: 'published' },
-        { revision: 2, status: 'draft' },
+      slotPositions([
+        { kind: 'reminder' },
+        { kind: 'announce' },
+        { kind: 'reminder' },
+        { kind: 'reminder' },
       ]),
-    ).toEqual({ revision: 2, createsRevision: false });
-  });
-
-  it('refuses an If-Match that names a different revision with HTTP 412', () => {
-    expect(planEtag(3)).toBe('"r3"');
-    expect(() => assertIfMatch('"r3"', 3)).not.toThrow();
-    expect(() => assertIfMatch('r3', 3)).not.toThrow();
-    expect(() => assertIfMatch(undefined, 3)).not.toThrow();
-    expect(() => assertIfMatch('*', 3)).not.toThrow();
-    try {
-      assertIfMatch('"r2"', 3);
-      throw new Error('expected a refusal');
-    } catch (error) {
-      expect(error).toBeInstanceOf(PreconditionFailedError);
-      expect((error as PreconditionFailedError).code).toBe('plan_revision_stale');
-    }
+    ).toEqual([
+      { positionInKind: 1, kindCount: 3 },
+      { positionInKind: 1, kindCount: 1 },
+      { positionInKind: 2, kindCount: 3 },
+      { positionInKind: 3, kindCount: 3 },
+    ]);
   });
 
   it('refuses a slot set with no slots', () => {
-    expect(() => assertSlots([], facts, new Date())).toThrow(/between 1 and 12/);
+    expect(() => assertSlots([], facts, new Date())).toThrow(/between 1 and 20/);
   });
 });

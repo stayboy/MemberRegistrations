@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, capturingSenders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import { fanOutInstance } from '../../src/repos/notification-deliveries.js';
 import { DeliveryUnavailableError } from '../../src/errors/domain-errors.js';
@@ -76,21 +77,10 @@ beforeAll(async () => {
     });
   expect(member.status).toBe(201);
 
-  await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }],
-      templates: [
-        { channel: 'sms', bodyText: '{{eventName}}' },
-        { channel: 'ussd', bodyText: '{{eventName}}' },
-      ],
-    });
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  instanceId = published.body.instances[0].id;
+  const made = await seedPlanInForce(harness.db, app, eventId, {
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+  });
+  instanceId = made.instances[0]!.id;
   await fanOutInstance(harness.db, instanceId);
 
   // Two dead-lettered failures and one rejected destination: the digest lists

@@ -1,250 +1,69 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { z } from 'zod';
+import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import {
-  ConflictError,
-  FlierTooLargeError,
-  NotFoundError,
-  UnsupportedFlierError,
-  ValidationError,
-} from '../errors/domain-errors.js';
-import {
-  EMAIL_TEXT_VARIABLES,
-  NOTIFICATION_BODY_VARIABLES,
-  assertKnownVariables,
-  resolvedValues,
-  type NotificationValues,
-} from '../domain/notifications/variables.js';
-import {
-  DEFAULT_USSD_BUDGET,
-  renderEmail,
-  renderSms,
-  renderUssd,
-  renderWhatsApp,
-  validateEmailDocument,
-  type EmailNode,
-  type FlierReference,
-  type RenderedEmail,
-  type RenderedSms,
-  type RenderedUssd,
-  type RenderedWhatsApp,
-} from '../domain/notifications/render.js';
-import {
-  assertIfMatch,
-  assertSlotAnchors,
   assertSlots,
-  planEtag,
-  revisionToWrite,
+  slotPositions,
   type PlanEventFacts,
-  type PlanRevisionFact,
   type PlanSlotInput,
+  type ResolvedSlotInstant,
 } from '../domain/notifications/plan.js';
-import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import { PHOTO_MAX_BYTES, mediaTypeOf, sniffPhotoType } from '../domain/photos.js';
+import {
+  assertTriggerCanHonourStarts,
+  futureInstances,
+  withinHorizon,
+} from '../domain/notifications/instances.js';
+import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
 import {
   notificationDefaultsSchema,
   notificationPlanSchema,
-  type NotificationChannel,
+  notificationPlanMatchingTemplateSchema,
+  type NotificationDefaults,
   type NotificationDefaultsWrite,
-  type NotificationPlanWrite,
+  type NotificationInstance,
+  type NotificationPlan,
+  type NotificationPlanRevisionInput,
+  type NotificationPlanTemplate,
+  type NotificationPlanRow,
+  type NotificationPlanList,
+  type NotificationPlansQuery,
   type NotificationSlotInput,
+  type NotificationSlotKind,
+  type NotificationTemplateScheduleSlot,
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
-import { audienceRegister, type RegisterMember } from './audience-members.js';
-import { audienceRules, eventAudiences } from './event-audiences.js';
-import { cadenceAllows } from '../domain/notifications/skip.js';
-import { eventPeriodId, preferenceStates, resolveRecipients } from './notification-recipients.js';
-import { flierStorageKey, type FlierLocator, type FlierStore } from '../storage/flier-store.js';
+import { scopePredicate } from './notification-templates.js';
+import { recipientsAt } from './notification-recipients.js';
+import type { FlierLocator, FlierStore } from '../storage/flier-store.js';
+import { flierStorageKey } from '../storage/flier-store.js';
 
 export type NotificationPlanDetail = z.infer<typeof notificationPlanSchema>;
-export type NotificationPlan = NotificationPlanDetail;
-export type NotificationDefaults = z.infer<typeof notificationDefaultsSchema>;
-
-export interface FlierMeta {
-  token: string;
-  contentType: 'image/webp' | 'image/jpeg' | 'image/png';
-  byteSize: number;
-  sha256: string;
-  url: string;
-  uploadedAt: string;
-}
-
-export interface NotificationPreview {
-  revision: number;
-  at: string;
-  renders: {
-    email: RenderedEmail;
-    whatsapp: RenderedWhatsApp;
-    sms: RenderedSms;
-    ussd: RenderedUssd;
-  };
-  counts: { audience: number; email: number; whatsapp: number; sms: number; ussd: number };
-  sample: { memberNo: string; displayName: string } | null;
-  excluded: {
-    counts: {
-      channel_blocked: number;
-      event_muted: number;
-      period_muted: number;
-      cadence_filtered: number;
-      no_contact: number;
-    };
-    sample: Array<{ memberNo: string; displayName: string }>;
-  };
-}
-
-/** The standard slot template every new plan starts from (FR-31, AC-40). */
-export const DEFAULT_SLOT_TEMPLATE: NotificationSlotInput[] = [
-  { kind: 'announce', anchor: 'publish', offsetMinutes: 0 },
-  { kind: 'reminder', anchor: 'event_start', offsetMinutes: -1440 },
-  { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
-  { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -1440 },
-];
-
-export const DEFAULT_CHURCH_NAME = 'The Church';
-
-const PUBLISH_UNAVAILABLE = {
-  enabled: true,
-  reason: 'Publishing materialises instances and fans them out to the audience.',
-};
+export type NotificationPlanResult = NotificationPlanDetail;
+export type NotificationDefaultsResult = NotificationDefaults;
 
 /**
- * The content token publish pins (N-3, FR-17). It hashes the revision's slots,
- * templates and flier, because a draft edits in place and the revision number
- * cannot tell two drafts apart.
- */
-function planContentEtag(
-  slots: readonly SlotRow[],
-  templates: readonly TemplateRow[],
-  flierToken: string | null,
-): string {
-  const payload = JSON.stringify({
-    slots: slots.map((slot) => ({
-      kind: slot.kind,
-      anchor: slot.anchor,
-      offsetMinutes: slot.offset_minutes,
-    })),
-    templates: templates.map((template) => template.channel).sort(),
-    flier: flierToken,
-  });
-  return `"c${createHash('sha256').update(payload).digest('hex').slice(0, 16)}"`;
-}
-
-function isoTimestamp(value: Date | string | null | undefined): string | null {
-  if (value === null || value === undefined) return null;
-  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function flierUrl(token: string): string {
-  return `/fliers/${token}`;
-}
-
-export function displayName(
-  firstName: string | null,
-  lastName: string | null,
-  otherNames: string | null,
-): string {
-  return [firstName, lastName, otherNames].filter((part) => part && part.trim()).join(' ');
-}
-
-interface EventRow extends Row {
-  id: string;
-  name: string;
-  start_date: string;
-  end_date: string;
-  start_time: string | null;
-  end_time: string | null;
-  timezone: string;
-  venue_name: string | null;
-  period_name: string | null;
-}
-
-interface OccurrenceRow extends Row {
-  date: string;
-  start_time: string | null;
-  end_time: string | null;
-  status: string;
-}
-
-interface PlanRow extends Row {
-  id: string;
-  next_revision: number;
-}
-
-interface RevisionRow extends Row {
-  revision: number;
-  status: PlanRevisionFact['status'];
-  published_at: Date | string | null;
-  cancelled_at: Date | string | null;
-}
-
-interface SlotRow extends Row {
-  id: string;
-  kind: PlanSlotInput['kind'];
-  anchor: PlanSlotInput['anchor'];
-  offset_minutes: number;
-  sort_order: number;
-}
-
-interface TemplateRow extends Row {
-  channel: NotificationChannel;
-  subject: string | null;
-  body_json: unknown;
-  body_text: string | null;
-  template_name: string | null;
-  parameter_map: unknown;
-}
-
-interface FlierRow extends Row {
-  token: string;
-  storage: 's3' | 'db';
-  storage_key: string | null;
-  bytes: Uint8Array | null;
-  content_type: 'image/webp' | 'image/jpeg' | 'image/png';
-  byte_size: number;
-  sha256: string;
-  uploaded_at: Date | string;
-}
-
-interface EventContext {
-  event: EventRow;
-  facts: PlanEventFacts;
-}
-
-/**
- * The authoring and preview surface of a notification plan
- * (member-registrations-event-notifications.md N-2, N-3, N-5, N-7, N-9, N-12).
+ * The materialised plan (N-14, N-15; FR-2..FR-5, FR-12, FR-63, FR-82).
  *
- * There is no publish path in this round: the repository honours a revision the
- * database already marks published (it is frozen), but nothing here sets that
- * status, and `publish.enabled` is false with its reason on every read.
+ * A plan row is created by its first revision. Each revision is a
+ * materialisation: it freezes the newest ready `(template_id,
+ * template_revision)` pointer, copies that revision's schedule slots with the
+ * template's `slot_id` verbatim, and resolves one instance per slot and
+ * occurrence. Nothing here authors content: the template owns the words.
  */
 export class NotificationPlanRepository {
   constructor(
     private readonly db: Db,
-    private readonly flierStore: FlierStore,
-    /** The deployed trigger cadence (N-8, FR-41); `0` is continuous. */
+    private readonly _flierStore: FlierStore,
+    /** The deployed trigger cadence (N-8, FR-41, FR-42); `0` is continuous. */
     private readonly triggerMinutes: number = 0,
   ) {}
 
+  // -- the read ---------------------------------------------------------------
+
   private async eventContext(client: DbClient, eventId: string): Promise<EventContext> {
-    const [event] = await client.query<EventRow>(
-      `select e.id,
-              e.name,
-              coalesce(
-                (select min(o.date) from event_occurrences o where o.event_id = e.id),
-                (e.created_at at time zone e.timezone)::date
-              )::text as start_date,
-              coalesce(
-                (select max(o.date) from event_occurrences o where o.event_id = e.id),
-                (e.created_at at time zone e.timezone)::date
-              )::text as end_date,
-              e.start_time, e.end_time, e.timezone, e.venue_name, e.period_name
-         from events e
-        where e.id = $1`,
-      [eventId],
-    );
+    const [event] = await client.query<EventRow>(EVENT_SQL, [eventId]);
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
     const occurrences = await client.query<OccurrenceRow>(
-      `select date::text as date, start_time, end_time, status
+      `select id, date::text as date, start_time, end_time, status
          from event_occurrences
         where event_id = $1
         order by date`,
@@ -278,7 +97,8 @@ export class NotificationPlanRepository {
 
   private async revisions(client: DbClient, planId: string): Promise<RevisionRow[]> {
     return client.query<RevisionRow>(
-      `select revision, status, published_at, cancelled_at
+      `select plan_id, revision, status, template_id, template_revision, default_snapshot,
+              made_in_force_at, made_in_force_by, cancelled_at, cancelled_by, cancel_reason
          from notification_plan_revisions
         where plan_id = $1
         order by revision`,
@@ -288,7 +108,7 @@ export class NotificationPlanRepository {
 
   private async slots(client: DbClient, planId: string, revision: number): Promise<SlotRow[]> {
     return client.query<SlotRow>(
-      `select id, kind, anchor, offset_minutes, sort_order
+      `select id, slot_id, kind, anchor, offset_minutes, sort_order, position_in_kind, kind_count
          from notification_plan_slots
         where plan_id = $1 and revision = $2
         order by sort_order`,
@@ -296,612 +116,54 @@ export class NotificationPlanRepository {
     );
   }
 
-  private async templates(
+  private async templateRecord(client: DbClient, templateId: string): Promise<TemplateRow | null> {
+    const [row] = await client.query<TemplateRow>(
+      `select id, name, description, archived_at from notification_templates where id = $1`,
+      [templateId],
+    );
+    return row ?? null;
+  }
+
+  private async revisionContent(
     client: DbClient,
-    planId: string,
+    templateId: string,
     revision: number,
-  ): Promise<TemplateRow[]> {
-    const channelOrder: Record<string, number> = { email: 0, whatsapp: 1, sms: 2, ussd: 3 };
-    const rows = await client.query<TemplateRow>(
-      `select channel, subject, body_json, body_text, template_name, parameter_map
-         from notification_templates_plan_scoped
-        where plan_id = $1 and revision = $2`,
-      [planId, revision],
+  ): Promise<TemplateRevisionRow | null> {
+    const [row] = await client.query<TemplateRevisionRow>(
+      `select template_id, revision, state, schedule, content
+         from notification_template_revisions
+        where template_id = $1 and revision = $2`,
+      [templateId, revision],
     );
-    return rows.sort(
-      (left, right) => (channelOrder[left.channel] ?? 9) - (channelOrder[right.channel] ?? 9),
+    return row ?? null;
+  }
+
+  private async newestReady(
+    client: DbClient,
+    templateId: string,
+  ): Promise<TemplateRevisionRow | null> {
+    const [row] = await client.query<TemplateRevisionRow>(
+      `select template_id, revision, state, schedule, content
+         from notification_template_revisions
+        where template_id = $1 and state = 'ready'
+        order by revision desc limit 1`,
+      [templateId],
     );
+    return row ?? null;
   }
 
   private async flierRow(
     client: DbClient,
-    planId: string,
+    templateId: string,
     revision: number,
   ): Promise<FlierRow | null> {
     const [row] = await client.query<FlierRow>(
       `select token, storage, storage_key, bytes, content_type, byte_size, sha256, uploaded_at
          from event_fliers
-        where plan_id = $1 and revision = $2`,
-      [planId, revision],
+        where template_id = $1 and template_revision = $2`,
+      [templateId, revision],
     );
     return row ?? null;
-  }
-
-  private toFlierMeta(row: FlierRow | null): FlierMeta | null {
-    if (!row) return null;
-    return {
-      token: row.token,
-      contentType: row.content_type,
-      byteSize: row.byte_size,
-      sha256: row.sha256,
-      url: flierUrl(row.token),
-      uploadedAt: isoTimestamp(row.uploaded_at)!,
-    };
-  }
-
-  private async highestRevision(client: DbClient, planId: string): Promise<number> {
-    const revisions = await this.revisions(client, planId);
-    return revisions.length > 0 ? Math.max(...revisions.map((row) => row.revision)) : 0;
-  }
-
-  private async detail(
-    client: DbClient,
-    eventId: string,
-    plan: PlanRow | null,
-  ): Promise<NotificationPlanDetail> {
-    if (!plan) {
-      return {
-        planId: null,
-        eventId,
-        revision: 1,
-        status: 'draft',
-        etag: planEtag(0),
-        contentEtag: planContentEtag([], [], null),
-        slots: [],
-        templates: [],
-        flier: null,
-        revisions: [],
-        publish: PUBLISH_UNAVAILABLE,
-      };
-    }
-    const revisions = await this.revisions(client, plan.id);
-    const highest = revisions.length > 0 ? Math.max(...revisions.map((row) => row.revision)) : 0;
-    const current = revisions.find((row) => row.revision === highest);
-    const slots = highest > 0 ? await this.slots(client, plan.id, highest) : [];
-    const templates = highest > 0 ? await this.templates(client, plan.id, highest) : [];
-    const flier = highest > 0 ? await this.flierRow(client, plan.id, highest) : null;
-
-    return {
-      planId: plan.id,
-      eventId,
-      revision: highest > 0 ? highest : 1,
-      status: current?.status ?? 'draft',
-      etag: planEtag(highest),
-      contentEtag: planContentEtag(slots, templates, flier?.token ?? null),
-      slots: slots.map((slot) => ({
-        id: slot.id,
-        kind: slot.kind,
-        anchor: slot.anchor,
-        offsetMinutes: slot.offset_minutes,
-        sortOrder: slot.sort_order,
-      })),
-      templates: templates.map((template) => ({
-        channel: template.channel,
-        subject: template.subject,
-        body: (template.body_json as Record<string, unknown> | null) ?? null,
-        bodyText: template.body_text,
-        templateName: template.template_name,
-        parameterMap: (template.parameter_map as Record<string, number> | null) ?? null,
-      })),
-      flier: this.toFlierMeta(flier),
-      revisions: revisions.map((row) => ({
-        revision: row.revision,
-        status: row.status,
-        publishedAt: isoTimestamp(row.published_at),
-        cancelledAt: isoTimestamp(row.cancelled_at),
-      })),
-      publish: PUBLISH_UNAVAILABLE,
-    };
-  }
-
-  /** The plan an event has or would have; an event with no plan reads empty. */
-  async read(eventId: string): Promise<NotificationPlanDetail> {
-    const context = await this.eventContext(this.db, eventId);
-    const plan = await this.planRow(this.db, eventId);
-    return this.detail(this.db, context.event.id, plan);
-  }
-
-  private assertTemplateVariables(templates: NotificationPlanWrite['templates']): void {
-    const channels = new Set<string>();
-    for (const template of templates) {
-      if (channels.has(template.channel)) {
-        throw new ValidationError(
-          `templates: ${template.channel} appears more than once`,
-          'duplicate_template',
-        );
-      }
-      channels.add(template.channel);
-      switch (template.channel) {
-        case 'email': {
-          validateEmailDocument(template.body);
-          assertKnownVariables(template.subject);
-          for (const text of emailTexts(template.body as unknown as EmailNode)) {
-            assertKnownVariables(text);
-          }
-          assertKnownVariables(template.bodyText, EMAIL_TEXT_VARIABLES);
-          break;
-        }
-        case 'whatsapp': {
-          for (const name of Object.keys(template.parameterMap)) {
-            if (!(NOTIFICATION_BODY_VARIABLES as readonly string[]).includes(name)) {
-              throw new ValidationError(
-                `templates.whatsapp.parameterMap.${name}: unknown variable {{${name}}}`,
-                'unknown_variable',
-              );
-            }
-          }
-          break;
-        }
-        case 'sms':
-        case 'ussd':
-          assertKnownVariables(template.bodyText);
-          break;
-      }
-    }
-  }
-
-  /** The defaults' standard slot template, copied into a plan that has none (AC-40). */
-  private async defaultSlots(client: DbClient): Promise<NotificationSlotInput[]> {
-    const [row] = await client.query<{ slots: unknown }>(
-      "select slots from notification_defaults where id = 'church'",
-    );
-    if (!row) return DEFAULT_SLOT_TEMPLATE;
-    const parsed = notificationDefaultsSchema.shape.slots.safeParse(row.slots);
-    return parsed.success ? parsed.data : DEFAULT_SLOT_TEMPLATE;
-  }
-
-  /**
-   * One PUT writes the whole revision (round grill 5). A draft edits in place; a
-   * published or cancelled revision is frozen, so the write lands on revision + 1
-   * with its own slots and templates and the old one keeps its own (N-3).
-   */
-  async write(
-    eventId: string,
-    input: NotificationPlanWrite,
-    actor: string,
-    ifMatch?: string,
-  ): Promise<NotificationPlanDetail> {
-    const context = await this.eventContext(this.db, eventId);
-    const now = new Date();
-
-    return this.db.transaction(async (tx) => {
-      let plan = await this.planRow(tx, eventId);
-      if (!plan) {
-        const [created] = await tx.query<PlanRow>(
-          `insert into notification_plans (event_id, created_by, updated_by)
-           values ($1, $2, $2)
-           on conflict (event_id) do nothing
-           returning id, next_revision`,
-          [eventId, actor],
-        );
-        plan = created ?? (await this.planRow(tx, eventId));
-      }
-      if (!plan) throw new ConflictError('The plan could not be created', 'plan_conflict');
-
-      const revisions = await this.revisions(tx, plan.id);
-      const highest = revisions.length > 0 ? Math.max(...revisions.map((row) => row.revision)) : 0;
-      assertIfMatch(ifMatch, highest);
-
-      const target = revisionToWrite(revisions);
-      const sourceSlots = highest > 0 ? await this.slots(tx, plan.id, highest) : [];
-      const slots =
-        input.slots ??
-        (sourceSlots.length > 0
-          ? sourceSlots.map((slot) => ({
-              kind: slot.kind,
-              anchor: slot.anchor,
-              offsetMinutes: slot.offset_minutes,
-            }))
-          : await this.defaultSlots(tx));
-
-      this.assertTemplateVariables(input.templates);
-      // The duplicate-instant rule is checked against the event's own facts.
-      assertSlots(slots, context.facts, now);
-
-      if (target.createsRevision) {
-        await tx.query(
-          `insert into notification_plan_revisions
-             (plan_id, revision, status, created_by, updated_by)
-           values ($1, $2, 'draft', $3, $3)`,
-          [plan.id, target.revision, actor],
-        );
-      } else {
-        await tx.query(
-          `update notification_plan_revisions
-              set updated_by = $3, updated_at = now()
-            where plan_id = $1 and revision = $2`,
-          [plan.id, target.revision, actor],
-        );
-      }
-
-      await tx.query('delete from notification_plan_slots where plan_id = $1 and revision = $2', [
-        plan.id,
-        target.revision,
-      ]);
-      for (const [index, slot] of slots.entries()) {
-        await tx.query(
-          `insert into notification_plan_slots
-             (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-           values ($1,$2,$3,$4,$5,$6)`,
-          [plan.id, target.revision, slot.kind, slot.anchor, slot.offsetMinutes, index],
-        );
-      }
-
-      await tx.query(
-        'delete from notification_templates_plan_scoped where plan_id = $1 and revision = $2',
-        [plan.id, target.revision],
-      );
-      for (const template of input.templates) {
-        await insertTemplate(tx, plan.id, target.revision, template, actor);
-      }
-
-      await tx.query(
-        `update notification_plans
-            set next_revision = $2, updated_by = $3, updated_at = now()
-          where id = $1`,
-        [plan.id, target.revision + 1, actor],
-      );
-
-      return this.detail(tx, eventId, plan);
-    });
-  }
-
-  /**
-   * The preview renders the body it is given, or the stored revision when the
-   * body is omitted, and writes nothing (FR-16). The exclusion sample is R3's:
-   * it needs the preference tables (round grill 2).
-   */
-  async preview(eventId: string, input?: NotificationPlanWrite): Promise<NotificationPreview> {
-    const context = await this.eventContext(this.db, eventId);
-    const plan = await this.planRow(this.db, eventId);
-    const highest = plan ? await this.highestRevision(this.db, plan.id) : 0;
-    const storedSlots = plan && highest > 0 ? await this.slots(this.db, plan.id, highest) : [];
-    const storedTemplates =
-      plan && highest > 0 ? await this.templates(this.db, plan.id, highest) : [];
-
-    const slots =
-      input?.slots ??
-      storedSlots.map((slot) => ({
-        kind: slot.kind,
-        anchor: slot.anchor,
-        offsetMinutes: slot.offset_minutes,
-      }));
-    const templates = input?.templates ?? storedTemplates.map(toTemplateInput);
-
-    if (slots.length === 0 || templates.length === 0) {
-      throw new ValidationError(
-        'A preview needs at least one slot and one template',
-        'template_required',
-      );
-    }
-    const now = new Date();
-    this.assertTemplateVariables(templates);
-    const resolved = assertSlots(slots, context.facts, now);
-
-    const occurrenceDates = resolved
-      .map((entry) => entry.occurrenceDate)
-      .filter((date): date is string => date !== null)
-      .sort();
-    const at = occurrenceDates[0] ?? context.facts.startDate;
-
-    const rules = audienceRules(await eventAudiences(this.db, eventId));
-    const register = await audienceRegister(this.db, at);
-    const matched = register.filter((member) => memberMatchesEventAudiences(rules, member, at));
-    const memberIds = matched.map((member) => member.id);
-    // The preview and the fan-out share one resolver, so their counts cannot
-    // disagree (N-5).
-    const resolvedRecipients = await resolveRecipients(this.db, memberIds, now);
-    const periodId = await eventPeriodId(this.db, eventId);
-    const states = await preferenceStates(this.db, memberIds, eventId, periodId, now);
-
-    const defaults = await this.defaults();
-    const sample = [...matched].sort((left, right) =>
-      left.memberNo.localeCompare(right.memberNo),
-    )[0];
-    const flier = plan && highest > 0 ? await this.flierRow(this.db, plan.id, highest) : null;
-    const flierRef: FlierReference | null = flier
-      ? {
-          url: flierUrl(flier.token),
-          contentType: flier.content_type,
-          token: flier.token,
-        }
-      : null;
-
-    const values = resolvedValues(this.renderValues(context, sample, at, defaults, flierRef));
-    const counts = {
-      audience: matched.length,
-      email: matched.filter((member) =>
-        resolvedRecipients.destinations.get(member.id)?.has('email'),
-      ).length,
-      whatsapp: matched.filter((member) =>
-        resolvedRecipients.destinations.get(member.id)?.has('whatsapp'),
-      ).length,
-      sms: matched.filter((member) => resolvedRecipients.destinations.get(member.id)?.has('sms'))
-        .length,
-      ussd: matched.filter((member) => resolvedRecipients.inboxEligible.has(member.id)).length,
-    };
-
-    // FR-16/FR-44: aggregate excluded counts by reason and a named sample only
-    // of the `no_contact` exclusions; the muted and blocked are never named.
-    const slotKinds = new Set(slots.map((slot) => slot.kind));
-    const cadenceOccurrence = {
-      hasStarts: slotKinds.has('starts'),
-      hasLast: slotKinds.has('last'),
-      isFirst: true,
-      isLast: true,
-    };
-    const excludedCounts = {
-      channel_blocked: 0,
-      event_muted: 0,
-      period_muted: 0,
-      cadence_filtered: 0,
-      no_contact: 0,
-    };
-    const noContact: Array<{ memberNo: string; displayName: string }> = [];
-    for (const member of matched) {
-      const destinations = resolvedRecipients.destinations.get(member.id) ?? new Map();
-      const state = states.get(member.id)!;
-      const reachableChannels = [...destinations.keys()];
-      const everyReachableBlocked =
-        reachableChannels.length > 0 &&
-        reachableChannels.every((channel) => state.blocked.has(channel));
-      const anySlotAllowed = [...slotKinds].some((kind) =>
-        cadenceAllows(state.cadence, kind, cadenceOccurrence),
-      );
-      const reason = everyReachableBlocked
-        ? 'channel_blocked'
-        : state.eventMuted
-          ? 'event_muted'
-          : state.periodMuted
-            ? 'period_muted'
-            : !anySlotAllowed
-              ? 'cadence_filtered'
-              : reachableChannels.length === 0
-                ? 'no_contact'
-                : null;
-      if (!reason) continue;
-      excludedCounts[reason] += 1;
-      if (reason === 'no_contact') {
-        noContact.push({
-          memberNo: member.memberNo,
-          displayName: displayName(member.firstName, member.lastName, member.otherNames),
-        });
-      }
-    }
-    const excludedSample = noContact
-      .sort((left, right) => left.memberNo.localeCompare(right.memberNo))
-      .slice(0, 5);
-
-    const byChannel = new Map(templates.map((template) => [template.channel, template]));
-    const email = byChannel.get('email');
-    const whatsapp = byChannel.get('whatsapp');
-    const sms = byChannel.get('sms');
-    const ussd = byChannel.get('ussd');
-
-    return {
-      revision: highest > 0 ? highest : 1,
-      at,
-      renders: {
-        email:
-          email && email.channel === 'email'
-            ? renderEmail(
-                {
-                  subject: email.subject!,
-                  body: email.body as unknown as EmailNode,
-                  bodyText: email.bodyText!,
-                },
-                values,
-                flierRef,
-                defaults.emailReplyTo,
-              )
-            : { subject: '', html: '', text: '', attachments: [] },
-        whatsapp:
-          whatsapp && whatsapp.channel === 'whatsapp'
-            ? renderWhatsApp(
-                {
-                  templateName: whatsapp.templateName!,
-                  parameterMap: whatsapp.parameterMap ?? {},
-                },
-                values,
-                flierRef,
-              )
-            : { templateName: '', parameters: [], body: '', headerMediaUrl: null },
-        sms:
-          sms && sms.channel === 'sms'
-            ? renderSms(sms.bodyText!, values)
-            : { body: '', encoding: 'gsm7', length: 0, segments: 0 },
-        ussd:
-          ussd && ussd.channel === 'ussd'
-            ? renderUssd(ussd.bodyText!, values, DEFAULT_USSD_BUDGET)
-            : { body: '', screens: [''], budget: DEFAULT_USSD_BUDGET },
-      },
-      counts,
-      sample: sample
-        ? {
-            memberNo: sample.memberNo,
-            displayName: displayName(sample.firstName, sample.lastName, sample.otherNames),
-          }
-        : null,
-      excluded: { counts: excludedCounts, sample: excludedSample },
-    };
-  }
-
-  private renderValues(
-    context: EventContext,
-    sample: RegisterMember | undefined,
-    at: string,
-    defaults: NotificationDefaults,
-    flier: FlierReference | null,
-  ): NotificationValues {
-    const occurrence = context.facts.occurrences.find(
-      (entry) => entry.date === at && entry.status !== 'cancelled',
-    );
-    return {
-      firstName: sample?.firstName ?? null,
-      fullName: sample ? displayName(sample.firstName, sample.lastName, sample.otherNames) : null,
-      eventName: context.event.name,
-      eventDate: at,
-      startTime: occurrence?.startTime ?? context.facts.startTime,
-      endTime: occurrence?.endTime ?? context.facts.endTime,
-      venue: context.event.venue_name,
-      periodName: context.event.period_name,
-      memberNo: sample?.memberNo ?? null,
-      churchName: defaults.churchName,
-      flierUrl: flier?.url ?? null,
-    };
-  }
-
-  /**
-   * The preview's exclusions used to read reachability here; the fan-out and
-   * the preview now share `resolveRecipients` (N-5) so they cannot disagree.
-   */
-
-  // -- flier (N-9) -----------------------------------------------------------
-
-  /**
-   * The revision a flier write lands on: the draft, creating one when the plan's
-   * latest revision is frozen. A new revision inherits the slots and templates
-   * and gets a new token, so a sent URL keeps resolving to the image it was sent
-   * with (N-9, EC-15).
-   */
-  private async writableRevision(
-    client: DbClient,
-    eventId: string,
-    actor: string,
-  ): Promise<{ planId: string; revision: number }> {
-    const [event] = await client.query<{ id: string }>('select id from events where id = $1', [
-      eventId,
-    ]);
-    if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
-    const plan = await this.planRow(client, eventId);
-    if (!plan) {
-      throw new ConflictError('Save the plan before attaching a flier', 'plan_not_started');
-    }
-    const revisions = await this.revisions(client, plan.id);
-    const highest = revisions.length > 0 ? Math.max(...revisions.map((row) => row.revision)) : 0;
-    const current = revisions.find((row) => row.revision === highest);
-    if (highest > 0 && current?.status === 'draft') {
-      return { planId: plan.id, revision: highest };
-    }
-
-    const revision = highest + 1;
-    const previousSlots = highest > 0 ? await this.slots(client, plan.id, highest) : [];
-    const previousTemplates = highest > 0 ? await this.templates(client, plan.id, highest) : [];
-    await client.query(
-      `insert into notification_plan_revisions (plan_id, revision, status, created_by, updated_by)
-       values ($1,$2,'draft',$3,$3)`,
-      [plan.id, revision, actor],
-    );
-    for (const [index, slot] of previousSlots.entries()) {
-      await client.query(
-        `insert into notification_plan_slots
-           (plan_id, revision, kind, anchor, offset_minutes, sort_order)
-         values ($1,$2,$3,$4,$5,$6)`,
-        [plan.id, revision, slot.kind, slot.anchor, slot.offset_minutes, index],
-      );
-    }
-    for (const template of previousTemplates) {
-      await insertTemplate(client, plan.id, revision, toTemplateInput(template), actor);
-    }
-    await client.query(
-      `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
-        where id = $1`,
-      [plan.id, revision + 1, actor],
-    );
-    return { planId: plan.id, revision };
-  }
-
-  async readFlier(eventId: string): Promise<FlierMeta | null> {
-    await this.eventContext(this.db, eventId);
-    const plan = await this.planRow(this.db, eventId);
-    if (!plan) return null;
-    const highest = await this.highestRevision(this.db, plan.id);
-    if (highest === 0) return null;
-    return this.toFlierMeta(await this.flierRow(this.db, plan.id, highest));
-  }
-
-  /**
-   * Uploads one flier to the draft revision (FR-22): 2 MiB, magic-byte sniffed,
-   * sha256 recorded, held in the store the deployment configured. The store write
-   * and the row write are one transaction, so a failed upload leaves no row and
-   * a failed row leaves no promise nothing can serve.
-   */
-  async writeFlier(
-    eventId: string,
-    bytes: Uint8Array,
-    contentType: string,
-    actor: string,
-  ): Promise<FlierMeta> {
-    if (bytes.length === 0) throw new UnsupportedFlierError('The flier body is empty');
-    if (bytes.length > PHOTO_MAX_BYTES) throw new FlierTooLargeError();
-
-    const sniffed = sniffPhotoType(bytes);
-    if (!sniffed || sniffed !== mediaTypeOf(contentType)) {
-      throw new UnsupportedFlierError();
-    }
-
-    const token = randomBytes(32).toString('hex');
-    const sha256 = createHash('sha256').update(bytes).digest('hex');
-
-    return this.db.transaction(async (tx) => {
-      const { planId, revision } = await this.writableRevision(tx, eventId, actor);
-      const write = await this.flierStore.save(token, bytes);
-      const previous = await this.flierRow(tx, planId, revision);
-      if (previous) await this.flierStore.discard(locatorOf(previous));
-      await tx.query('delete from event_fliers where plan_id = $1 and revision = $2', [
-        planId,
-        revision,
-      ]);
-      await tx.query(
-        `insert into event_fliers
-           (plan_id, revision, token, storage, storage_key, bytes, content_type, byte_size,
-            sha256, uploaded_by)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-        [
-          planId,
-          revision,
-          token,
-          this.flierStore.storage,
-          write.storageKey,
-          write.inlineBytes,
-          sniffed,
-          bytes.length,
-          sha256,
-          actor,
-        ],
-      );
-      const row = await this.flierRow(tx, planId, revision);
-      return this.toFlierMeta(row)!;
-    });
-  }
-
-  /**
-   * Removes the flier from the writable revision. A published revision is frozen
-   * (N-3), so on a published plan the removal lands on revision + 1 in the same
-   * way an upload would: the sent URL keeps resolving to the image it was sent
-   * with, and the officer's draft is the one that loses its attachment.
-   */
-  async deleteFlier(eventId: string, actor: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      const { planId, revision } = await this.writableRevision(tx, eventId, actor);
-      const row = await this.flierRow(tx, planId, revision);
-      if (!row) return;
-      await this.flierStore.discard(locatorOf(row));
-      await tx.query('delete from event_fliers where plan_id = $1 and revision = $2', [
-        planId,
-        revision,
-      ]);
-    });
   }
 
   /** The public read: the row names the store, the store returns the bytes. */
@@ -915,9 +177,640 @@ export class NotificationPlanRepository {
       [token],
     );
     if (!row) return null;
-    const bytes = await this.flierStore.load(locatorOf(row));
+    const bytes = await this._flierStore.load(locatorOf(row));
     if (!bytes) return null;
     return { bytes, contentType: row.content_type, byteSize: bytes.length };
+  }
+
+  private toFlierMeta(row: FlierRow | null): NotificationPlan['flier'] {
+    if (!row) return null;
+    return {
+      token: row.token,
+      contentType: row.content_type,
+      byteSize: row.byte_size,
+      sha256: row.sha256,
+      url: `/fliers/${row.token}`,
+      uploadedAt: iso(row.uploaded_at)!,
+    };
+  }
+
+  private async instancesFor(
+    client: DbClient,
+    planId: string,
+    revision?: number,
+  ): Promise<InstanceRow[]> {
+    return client.query<InstanceRow>(
+      `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
+              send_at, delivery_at, status, recipient_count, sent_count,
+              skipped_count, failed_count, change_notice_id, inbox_skipped,
+              cancellation_code, cancellation_reason, cancelled_at, cancelled_by
+         from notification_slot_instances
+        where plan_id = $1 ${revision === undefined ? '' : 'and revision = $2'}
+        order by send_at, id`,
+      revision === undefined ? [planId] : [planId, revision],
+    );
+  }
+
+  private toInstance(row: InstanceRow): NotificationInstance {
+    return {
+      id: row.id,
+      planId: row.plan_id,
+      kind: row.kind,
+      revision: row.revision,
+      occurrenceDate: row.occurrence_date,
+      sendAt: iso(row.send_at)!,
+      deliveryAt: iso(row.delivery_at),
+      status: row.status,
+      recipientCount: Number(row.recipient_count),
+      sentCount: Number(row.sent_count),
+      skippedCount: Number(row.skipped_count),
+      failedCount: Number(row.failed_count),
+      inboxSkipped: row.inbox_skipped,
+      noticeId: row.change_notice_id,
+      cancellationCode: row.cancellation_code,
+      cancellationReason: row.cancellation_reason,
+      cancelledAt: iso(row.cancelled_at),
+      cancelledBy: row.cancelled_by,
+    };
+  }
+
+  /** The plan an event has or would have; an event with no revision reads `not_revised`. */
+  async read(eventId: string): Promise<NotificationPlanDetail> {
+    const { event } = await this.eventContext(this.db, eventId);
+    return this.detail(this.db, event);
+  }
+
+  private async detail(client: DbClient, event: EventRow): Promise<NotificationPlanDetail> {
+    const matching = await this.matchingTemplates(client, event.id);
+    const plan = await this.planRow(client, event.id);
+    if (!plan) {
+      return {
+        planId: null,
+        eventId: event.id,
+        revision: 1,
+        status: 'not_revised',
+        template: null,
+        matchingTemplates: matching,
+        newerReadyRevision: null,
+        slots: [],
+        instances: [],
+        flier: null,
+        revisions: [],
+      };
+    }
+
+    const revisions = await this.revisions(client, plan.id);
+    const inForce = revisions.find((row) => row.status === 'in_force') ?? null;
+    const current = inForce ?? revisions[revisions.length - 1] ?? null;
+    const status: NotificationPlan['status'] = inForce
+      ? 'in_force'
+      : current?.status === 'cancelled'
+        ? 'cancelled'
+        : 'not_revised';
+
+    let template: NotificationPlanTemplate | null = null;
+    let newerReadyRevision: number | null = null;
+    if (current) {
+      const record = await this.templateRecord(client, current.template_id);
+      template = {
+        id: current.template_id,
+        revision: current.template_revision,
+        name: record?.name ?? '',
+        description: record?.description ?? '',
+      };
+      const ready = await this.newestReady(client, current.template_id);
+      if (ready && ready.revision > current.template_revision) {
+        newerReadyRevision = ready.revision;
+      }
+    }
+
+    const planSlots = current ? await this.slots(client, plan.id, current.revision) : [];
+    const flier = current
+      ? this.toFlierMeta(
+          await this.flierRow(client, current.template_id, current.template_revision),
+        )
+      : null;
+
+    return {
+      planId: plan.id,
+      eventId: event.id,
+      revision: current?.revision ?? 1,
+      status,
+      template,
+      matchingTemplates: matching,
+      newerReadyRevision,
+      slots: planSlots.map((slot) => ({
+        slotId: slot.slot_id,
+        kind: slot.kind,
+        anchor: slot.anchor,
+        offsetMinutes: Number(slot.offset_minutes),
+        sortOrder: Number(slot.sort_order),
+        positionInKind: slot.position_in_kind,
+        kindCount: slot.kind_count,
+      })),
+      instances: (await this.instancesFor(client, plan.id)).map((row) => this.toInstance(row)),
+      flier,
+      revisions: revisions.map((row) => ({
+        revision: row.revision,
+        status: row.status,
+        templateId: row.template_id,
+        templateRevision: row.template_revision,
+        madeInForceAt: iso(row.made_in_force_at),
+        madeInForceBy: row.made_in_force_by,
+        cancelledAt: iso(row.cancelled_at),
+        cancelledBy: row.cancelled_by,
+        cancelReason: row.cancel_reason,
+      })),
+    };
+  }
+
+  /** The templates whose scope selects the event, with the newest ready revision (FR-79). */
+  async matchingTemplates(
+    client: DbClient,
+    eventId: string,
+  ): Promise<NotificationPlan['matchingTemplates']> {
+    const rows = await client.query<MatchingRow>(
+      `select t.id, t.name, t.description, t.archived_at,
+              (select max(r.revision) from notification_template_revisions r
+                where r.template_id = t.id and r.state = 'ready')::int as ready_revision
+         from notification_templates t
+         join lateral (
+           select scope from notification_template_revisions
+            where template_id = t.id order by revision desc limit 1
+         ) hr on true
+        where exists (
+          select 1 from events e where e.id = $1 and ${scopePredicate('hr.scope')}
+        )
+        order by t.name, t.id`,
+      [eventId],
+    );
+    return rows.map((row) =>
+      notificationPlanMatchingTemplateSchema.parse({
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        archived: row.archived_at !== null,
+        readyRevision: row.ready_revision,
+      }),
+    );
+  }
+
+  // -- making a revision in force --------------------------------------------
+
+  private assertActive(event: EventRow): void {
+    if (event.status !== 'active') {
+      throw new ConflictError(
+        'Only an active event can make a notification plan revision in force',
+        'event_not_active',
+      );
+    }
+  }
+
+  private async pickTemplate(
+    client: DbClient,
+    eventId: string,
+    templateId?: string,
+  ): Promise<{ record: TemplateRow; ready: TemplateRevisionRow }> {
+    if (templateId) {
+      const [row] = await client.query<TemplateRow>(
+        `select t.id, t.name, t.description, t.archived_at
+           from notification_templates t
+           join lateral (
+             select scope from notification_template_revisions
+              where template_id = t.id order by revision desc limit 1
+           ) hr on true
+          where t.id = $1 and exists (
+            select 1 from events e where e.id = $2 and ${scopePredicate('hr.scope')}
+          )`,
+        [templateId, eventId],
+      );
+      if (!row) {
+        throw new ValidationError(
+          `templateId ${templateId} does not select this event`,
+          'no_matching_template',
+        );
+      }
+      if (row.archived_at !== null) {
+        throw new ValidationError(`Template ${templateId} is archived`, 'template_archived');
+      }
+      const ready = await this.newestReady(client, templateId);
+      if (!ready) {
+        throw new ValidationError(
+          `Template ${templateId} has no ready revision`,
+          'template_not_ready',
+        );
+      }
+      return { record: row, ready };
+    }
+
+    const matching = await this.matchingTemplates(client, eventId);
+    if (matching.length === 0) {
+      throw new ValidationError('No template matches this event', 'no_matching_template');
+    }
+    const ready = matching.filter((row) => row.readyRevision !== null);
+    if (ready.length === 0) {
+      throw new ValidationError('No matching template has a ready revision', 'template_not_ready');
+    }
+    if (ready.length > 1) {
+      throw new ValidationError(
+        'Several templates match this event; name one with templateId',
+        'template_ambiguous',
+      );
+    }
+    const chosen = ready[0]!;
+    const [record] = await client.query<TemplateRow>(
+      `select id, name, description, archived_at from notification_templates where id = $1`,
+      [chosen.id],
+    );
+    const newest = await this.newestReady(client, chosen.id);
+    return { record: record!, ready: newest! };
+  }
+
+  private async snapshot(client: DbClient): Promise<Record<string, unknown>> {
+    const [row] = await client.query<{
+      church_name: string;
+      email_signature: string;
+      email_reply_to: string | null;
+      whatsapp_templates: unknown;
+      send_mode: SendMode;
+      send_from: string;
+      send_to: string;
+      send_hour: string;
+      church_timezone: string;
+    }>(
+      `select church_name, email_signature, email_reply_to, whatsapp_templates,
+              send_mode, send_from::text as send_from, send_to::text as send_to,
+              send_hour::text as send_hour, church_timezone
+         from notification_defaults where id = 'church'`,
+    );
+    return {
+      churchName: row?.church_name ?? DEFAULT_CHURCH_NAME,
+      emailSignature: row?.email_signature ?? '',
+      emailReplyTo: row?.email_reply_to ?? null,
+      whatsappTemplates: row?.whatsapp_templates ?? {},
+      sendMode: row?.send_mode ?? 'window',
+      sendFrom: (row?.send_from ?? '08:00').slice(0, 5),
+      sendTo: (row?.send_to ?? '20:00').slice(0, 5),
+      sendHour: (row?.send_hour ?? '14:00').slice(0, 5),
+      churchTimezone: row?.church_timezone ?? 'Africa/Lagos',
+    };
+  }
+
+  private sendDefaults(snapshot: Record<string, unknown>): SendDefaults {
+    return {
+      sendMode: (snapshot.sendMode as SendMode) ?? 'window',
+      sendFrom: (snapshot.sendFrom as string) ?? '08:00',
+      sendTo: (snapshot.sendTo as string) ?? '20:00',
+      sendHour: (snapshot.sendHour as string) ?? '14:00',
+      churchTimezone: (snapshot.churchTimezone as string) ?? 'Africa/Lagos',
+    };
+  }
+
+  /** Resolve the frozen schedule against the event and write the plan's rows. */
+  private async materialise(
+    client: DbClient,
+    eventId: string,
+    planId: string,
+    revision: number,
+    schedule: readonly NotificationTemplateScheduleSlot[],
+    facts: PlanEventFacts,
+    now: Date,
+    snapshot: Record<string, unknown>,
+  ): Promise<{ slots: SlotRow[]; created: number }> {
+    const inputs: PlanSlotInput[] = schedule.map((slot) => ({
+      kind: slot.kind,
+      anchor: slot.anchor,
+      offsetMinutes: slot.offsetMinutes,
+    }));
+    assertTriggerCanHonourStarts(inputs, this.triggerMinutes);
+    const resolved = withinHorizon(futureInstances(assertSlots(inputs, facts, now), now), now);
+    const positions = slotPositions(inputs);
+
+    const slots: SlotRow[] = [];
+    for (const [index, slot] of schedule.entries()) {
+      const [inserted] = await client.query<SlotRow>(
+        `insert into notification_plan_slots
+           (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order,
+            position_in_kind, kind_count)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+         returning id, slot_id, kind, anchor, offset_minutes, sort_order,
+                   position_in_kind, kind_count`,
+        [
+          planId,
+          revision,
+          slot.slotId,
+          slot.kind,
+          slot.anchor,
+          slot.offsetMinutes,
+          index,
+          positions[index]!.positionInKind,
+          positions[index]!.kindCount,
+        ],
+      );
+      slots.push(inserted!);
+    }
+    const bySlotId = new Map(slots.map((row) => [row.slot_id, row.id]));
+    const defaults = this.sendDefaults(snapshot);
+    const created = await this.insertInstances(
+      client,
+      eventId,
+      planId,
+      revision,
+      resolved,
+      schedule,
+      bySlotId,
+      facts,
+      defaults,
+    );
+    return { slots, created };
+  }
+
+  private async insertInstances(
+    client: DbClient,
+    eventId: string,
+    planId: string,
+    revision: number,
+    entries: readonly ResolvedSlotInstant[],
+    schedule: readonly NotificationTemplateScheduleSlot[],
+    bySlotId: ReadonlyMap<string, string>,
+    facts: PlanEventFacts,
+    defaults: SendDefaults,
+  ): Promise<number> {
+    const occurrenceIds = new Map(
+      (
+        await client.query<{ id: string; date: string }>(
+          `select id, date::text as date from event_occurrences where event_id = $1`,
+          [eventId],
+        )
+      ).map((row) => [row.date, row.id]),
+    );
+    let created = 0;
+    for (const entry of entries) {
+      const slotId = bySlotId.get(schedule[entry.sortOrder]!.slotId) ?? null;
+      const [inserted] = await client.query<{ id: string }>(
+        `insert into notification_slot_instances
+           (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
+            delivery_at, status)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,'scheduled')
+         on conflict do nothing
+         returning id`,
+        [
+          planId,
+          slotId,
+          entry.kind,
+          revision,
+          entry.occurrenceDate ? (occurrenceIds.get(entry.occurrenceDate) ?? null) : null,
+          entry.occurrenceDate,
+          entry.instant,
+          applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults),
+        ],
+      );
+      if (inserted) created += 1;
+    }
+    return created;
+  }
+
+  /**
+   * Make a revision in force (FR-17, FR-79, FR-85). `templateId` may be omitted
+   * only when exactly one matching template has a ready revision. A repeat of
+   * the pair already in force is idempotent; a differing pick is `409
+   * plan_in_force` and is corrected with Cancel then Revise.
+   */
+  async revise(
+    eventId: string,
+    input: NotificationPlanRevisionInput,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPlanDetail> {
+    const { event, facts } = await this.eventContext(this.db, eventId);
+    this.assertActive(event);
+
+    return this.db.transaction(async (tx) => {
+      let plan = await this.planRow(tx, eventId);
+      const existing = plan ? await this.revisions(tx, plan.id) : [];
+      const inForce = existing.find((row) => row.status === 'in_force') ?? null;
+      if (inForce) {
+        if (input.templateId && input.templateId !== inForce.template_id) {
+          throw new ConflictError(
+            'The plan already has a revision in force; cancel it before revising',
+            'plan_in_force',
+          );
+        }
+        return this.detail(tx, event);
+      }
+
+      const { record, ready } = await this.pickTemplate(tx, eventId, input.templateId);
+      const snapshot = await this.snapshot(tx);
+      const nextRevision =
+        existing.length === 0 ? 1 : Math.max(...existing.map((row) => row.revision)) + 1;
+
+      if (!plan) {
+        const [created] = await tx.query<PlanRow>(
+          `insert into notification_plans (event_id, created_by, updated_by)
+           values ($1, $2, $2)
+           on conflict (event_id) do nothing
+           returning id, next_revision`,
+          [eventId, actor],
+        );
+        plan = created ?? (await this.planRow(tx, eventId));
+      }
+      if (!plan) throw new ConflictError('The plan could not be created', 'plan_conflict');
+
+      if (nextRevision === 1) {
+        // The plan row exists before its first revision; there is nothing to
+        // supersede and the unique one-in-force index is free.
+      } else {
+        await tx.query(
+          `update notification_plan_revisions
+              set status = 'superseded', updated_by = $2, updated_at = now()
+            where plan_id = $1 and status = 'in_force'`,
+          [plan.id, actor],
+        );
+      }
+
+      await tx.query(
+        `insert into notification_plan_revisions
+           (plan_id, revision, status, template_id, template_revision, default_snapshot,
+            acknowledgement, made_in_force_by, made_in_force_at, created_by, updated_by)
+         values ($1,$2,'in_force',$3,$4,$5::jsonb,$6::jsonb,$7,$8,$7,$7)`,
+        [
+          plan.id,
+          nextRevision,
+          record.id,
+          ready.revision,
+          JSON.stringify(snapshot),
+          input.acknowledgement ? JSON.stringify(input.acknowledgement) : null,
+          actor,
+          now,
+        ],
+      );
+
+      const schedule = notificationSchedule(ready.schedule);
+      await this.materialise(tx, eventId, plan.id, nextRevision, schedule, facts, now, snapshot);
+      await tx.query(
+        `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
+          where id = $1`,
+        [plan.id, nextRevision + 1, actor],
+      );
+      return this.detail(tx, event);
+    });
+  }
+
+  /**
+   * Adopt the newest ready revision of the frozen template (FR-63, FR-82): a
+   * new revision with identical slots, no moved instance and no acknowledgement.
+   * A changed schedule is `409 template_schedule_changed`; a plan that already
+   * holds the newest ready revision is `409 no_newer_revision`.
+   */
+  async reFreeze(
+    eventId: string,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPlanDetail> {
+    const { event } = await this.eventContext(this.db, eventId);
+
+    return this.db.transaction(async (tx) => {
+      const plan = await this.planRow(tx, eventId);
+      if (!plan) throw new ConflictError('The plan has no revision in force', 'plan_not_in_force');
+      const revisions = await this.revisions(tx, plan.id);
+      const inForce = revisions.find((row) => row.status === 'in_force');
+      if (!inForce) {
+        throw new ConflictError('The plan has no revision in force', 'plan_not_in_force');
+      }
+      const ready = await this.newestReady(tx, inForce.template_id);
+      if (!ready) {
+        throw new ValidationError('The template has no ready revision', 'template_not_ready');
+      }
+      if (ready.revision <= inForce.template_revision) {
+        throw new ConflictError(
+          'The plan already holds the newest ready revision',
+          'no_newer_revision',
+        );
+      }
+
+      const currentSlots = await this.slots(tx, plan.id, inForce.revision);
+      const schedule = notificationSchedule(ready.schedule);
+      if (!sameSchedule(currentSlots, schedule)) {
+        throw new ConflictError(
+          'The template schedule changed; re-freeze refuses to move a plan',
+          'template_schedule_changed',
+        );
+      }
+
+      const snapshot = await this.snapshot(tx);
+      const nextRevision = inForce.revision + 1;
+      await tx.query(
+        `update notification_plan_revisions
+            set status = 'superseded', updated_by = $2, updated_at = now()
+          where plan_id = $1 and status = 'in_force'`,
+        [plan.id, actor],
+      );
+      await tx.query(
+        `insert into notification_plan_revisions
+           (plan_id, revision, status, template_id, template_revision, default_snapshot,
+            made_in_force_by, made_in_force_at, created_by, updated_by)
+         values ($1,$2,'in_force',$3,$4,$5::jsonb,$6,$7,$6,$6)`,
+        [
+          plan.id,
+          nextRevision,
+          inForce.template_id,
+          ready.revision,
+          JSON.stringify(snapshot),
+          actor,
+          now,
+        ],
+      );
+      for (const slot of currentSlots) {
+        await tx.query(
+          `insert into notification_plan_slots
+             (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order,
+              position_in_kind, kind_count)
+           values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+          [
+            plan.id,
+            nextRevision,
+            slot.slot_id,
+            slot.kind,
+            slot.anchor,
+            slot.offset_minutes,
+            slot.sort_order,
+            slot.position_in_kind,
+            slot.kind_count,
+          ],
+        );
+      }
+      await tx.query(
+        `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
+          where id = $1`,
+        [plan.id, nextRevision + 1, actor],
+      );
+      return this.detail(tx, event);
+    });
+  }
+
+  // -- the plans landing (FR-97, AC-106) -------------------------------------
+
+  /** One row per active event, left-joined to its plan; the event list is the spine. */
+  async landing(query: NotificationPlansQuery): Promise<NotificationPlanList> {
+    const rows = await this.db.query<LandingRow>(
+      `select e.id::text as event_id, e.name as event_name, e.period_name,
+              (select min(o.date)::text from event_occurrences o
+                where o.event_id = e.id and o.status <> 'cancelled'
+                  and o.date >= (now() at time zone 'UTC')::date) as next_occurrence,
+              r.status as plan_status, r.made_in_force_at, r.cancelled_at,
+              r.template_id, r.template_revision,
+              t.name as template_name, t.description as template_description,
+              ns.send_at as next_send_at, ns.kind as next_send_kind,
+              p.id as plan_id
+         from events e
+         left join notification_plans p on p.event_id = e.id
+         left join lateral (
+           select revision, status, made_in_force_at, cancelled_at, template_id, template_revision
+             from notification_plan_revisions
+            where plan_id = p.id and status in ('in_force', 'cancelled')
+            order by revision desc limit 1
+         ) r on true
+         left join notification_templates t on t.id = r.template_id
+         left join lateral (
+           select i.send_at, i.kind
+             from notification_slot_instances i
+            where i.plan_id = p.id and i.status = 'scheduled'
+            order by i.send_at, i.id limit 1
+         ) ns on true
+        where e.status = 'active'
+          and ($1 = 'all'
+            or ($1 = 'not_revised' and r.status is null)
+            or ($1 = 'in_force' and r.status = 'in_force')
+            or ($1 = 'cancelled' and r.status = 'cancelled'))
+          and ($2::text is null or e.name ilike '%' || $2 || '%')
+        order by e.name, e.id`,
+      [query.state, query.q ?? null],
+    );
+    const today = new Date().toISOString().slice(0, 10);
+    const items: NotificationPlanRow[] = [];
+    for (const row of rows) {
+      const recipients = await recipientsAt(this.db, row.event_id, today);
+      items.push({
+        eventId: row.event_id,
+        eventName: row.event_name,
+        eventCycle: row.period_name,
+        nextOccurrence: row.next_occurrence,
+        state:
+          row.plan_status === 'in_force'
+            ? 'in_force'
+            : row.plan_status === 'cancelled'
+              ? 'cancelled'
+              : 'not_revised',
+        statusAt: iso(row.plan_status === 'in_force' ? row.made_in_force_at : row.cancelled_at),
+        templateName: row.template_name,
+        templateDescription: row.template_description,
+        templateRevision: row.template_revision,
+        nextSendAt: iso(row.next_send_at),
+        nextSendKind: row.next_send_kind,
+        audienceCount: recipients.length,
+      });
+    }
+    return { items, total: items.length };
   }
 
   // -- defaults (N-12, FR-31) ------------------------------------------------
@@ -988,7 +881,7 @@ export class NotificationPlanRepository {
         this.triggerMinutes > 0
           ? { kind: 'interval' as const, minutes: this.triggerMinutes }
           : { kind: 'continuous' as const },
-      updatedAt: isoTimestamp(row.updated_at),
+      updatedAt: iso(row.updated_at),
       updatedBy: row.updated_by,
     };
   }
@@ -1050,6 +943,211 @@ export class NotificationPlanRepository {
   }
 }
 
+/** The standard slot template every new plan starts from (FR-31, AC-40). */
+export const DEFAULT_SLOT_TEMPLATE: NotificationSlotInput[] = [
+  { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+  { kind: 'reminder', anchor: 'event_start', offsetMinutes: -1440 },
+  { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+  { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -1440 },
+];
+
+export const DEFAULT_CHURCH_NAME = 'The Church';
+
+/** A member's display name, shared by the deliveries grids and the previews. */
+export function displayName(
+  firstName: string | null,
+  lastName: string | null,
+  otherNames: string | null,
+): string {
+  return [firstName, lastName, otherNames].filter((part) => part && part.trim()).join(' ');
+}
+
+const EVENT_SQL = `
+  select e.id, e.name, e.status, e.timezone, e.period_id,
+         e.start_time, e.end_time, e.venue_name, e.period_name,
+         coalesce(
+           (select min(o.date) from event_occurrences o where o.event_id = e.id),
+           (e.created_at at time zone e.timezone)::date
+         )::text as start_date,
+         coalesce(
+           (select max(o.date) from event_occurrences o where o.event_id = e.id),
+           (e.created_at at time zone e.timezone)::date
+         )::text as end_date
+    from events e
+   where e.id = $1`;
+
+interface EventRow extends Row {
+  id: string;
+  name: string;
+  status: string;
+  timezone: string;
+  period_id: string | null;
+  start_time: string | null;
+  end_time: string | null;
+  venue_name: string | null;
+  period_name: string | null;
+  start_date: string;
+  end_date: string;
+}
+
+interface OccurrenceRow extends Row {
+  id: string;
+  date: string;
+  start_time: string | null;
+  end_time: string | null;
+  status: string;
+}
+
+interface EventContext {
+  event: EventRow;
+  facts: PlanEventFacts;
+}
+
+interface PlanRow extends Row {
+  id: string;
+  next_revision: number;
+}
+
+interface RevisionRow extends Row {
+  plan_id: string;
+  revision: number;
+  status: 'in_force' | 'superseded' | 'cancelled';
+  template_id: string;
+  template_revision: number;
+  default_snapshot: unknown;
+  made_in_force_at: Date | string | null;
+  made_in_force_by: string | null;
+  cancelled_at: Date | string | null;
+  cancelled_by: string | null;
+  cancel_reason: string | null;
+}
+
+interface SlotRow extends Row {
+  id: string;
+  slot_id: string;
+  kind: NotificationSlotKind;
+  anchor: PlanSlotInput['anchor'];
+  offset_minutes: number;
+  sort_order: number;
+  position_in_kind: number | null;
+  kind_count: number | null;
+}
+
+interface TemplateRow extends Row {
+  id: string;
+  name: string;
+  description: string;
+  archived_at: Date | string | null;
+}
+
+interface TemplateRevisionRow extends Row {
+  template_id: string;
+  revision: number;
+  state: string;
+  schedule: unknown;
+  content: unknown;
+}
+
+interface LandingRow extends Row {
+  event_id: string;
+  event_name: string;
+  period_name: string | null;
+  next_occurrence: string | null;
+  plan_id: string | null;
+  plan_status: 'in_force' | 'cancelled' | null;
+  made_in_force_at: Date | string | null;
+  cancelled_at: Date | string | null;
+  template_id: string | null;
+  template_revision: number | null;
+  template_name: string | null;
+  template_description: string | null;
+  next_send_at: Date | string | null;
+  next_send_kind: NotificationPlanRow['nextSendKind'];
+}
+
+interface MatchingRow extends Row {
+  id: string;
+  name: string;
+  description: string;
+  archived_at: Date | string | null;
+  ready_revision: number | null;
+}
+
+interface FlierRow extends Row {
+  token: string;
+  storage: 's3' | 'db';
+  storage_key: string | null;
+  bytes: Uint8Array | null;
+  content_type: 'image/webp' | 'image/jpeg' | 'image/png';
+  byte_size: number;
+  sha256: string;
+  uploaded_at: Date | string;
+}
+
+interface InstanceRow extends Row {
+  id: string;
+  plan_id: string;
+  kind: NotificationInstance['kind'];
+  revision: number;
+  occurrence_date: string | null;
+  send_at: Date | string;
+  delivery_at: Date | string | null;
+  status: NotificationInstance['status'];
+  recipient_count: number;
+  sent_count: number;
+  skipped_count: number;
+  failed_count: number;
+  change_notice_id: string | null;
+  inbox_skipped: boolean;
+  cancellation_code: NotificationInstance['cancellationCode'];
+  cancellation_reason: string | null;
+  cancelled_at: Date | string | null;
+  cancelled_by: string | null;
+}
+
+interface SendDefaults {
+  sendMode: SendMode;
+  sendFrom: string;
+  sendTo: string;
+  sendHour: string;
+  churchTimezone: string;
+}
+
+function iso(value: Date | string | null | undefined): string | null {
+  if (value === null || value === undefined) return null;
+  return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
+/** The template revision's stored schedule, parsed to the wire slot shape. */
+function notificationSchedule(value: unknown): NotificationTemplateScheduleSlot[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((entry) => {
+    const slot = entry as Record<string, unknown>;
+    return {
+      slotId: String(slot.slotId ?? ''),
+      kind: slot.kind as NotificationSlotKind,
+      anchor: slot.anchor as NotificationTemplateScheduleSlot['anchor'],
+      offsetMinutes: Number(slot.offsetMinutes),
+    };
+  });
+}
+
+function sameSchedule(
+  current: readonly SlotRow[],
+  schedule: readonly NotificationTemplateScheduleSlot[],
+): boolean {
+  if (current.length !== schedule.length) return false;
+  return current.every((slot, index) => {
+    const candidate = schedule[index]!;
+    return (
+      slot.slot_id === candidate.slotId &&
+      slot.kind === candidate.kind &&
+      slot.anchor === candidate.anchor &&
+      Number(slot.offset_minutes) === candidate.offsetMinutes
+    );
+  });
+}
+
 function locatorOf(row: FlierRow): FlierLocator {
   return {
     token: row.token,
@@ -1058,76 +1156,21 @@ function locatorOf(row: FlierRow): FlierLocator {
   };
 }
 
-function emailTexts(node: EmailNode): string[] {
-  const texts: string[] = [];
-  const visit = (current: EmailNode): void => {
-    if (typeof current.text === 'string') texts.push(current.text);
-    for (const child of current.content ?? []) visit(child);
+function assertSlotAnchors(slots: readonly NotificationSlotInput[]): void {
+  // The defaults preset is validated by the same kind/anchor pairing the plan
+  // uses; it is imported here to avoid a second rule.
+  const allowed: Record<NotificationSlotKind, readonly string[]> = {
+    announce: ['revision', 'event_start'],
+    reminder: ['event_start', 'occurrence_start', 'event_end'],
+    starts: ['occurrence_start'],
+    last: ['occurrence_end', 'event_end'],
   };
-  visit(node);
-  return texts;
-}
-
-function toTemplateInput(row: TemplateRow): NotificationPlanWrite['templates'][number] {
-  switch (row.channel) {
-    case 'email':
-      return {
-        channel: 'email',
-        subject: row.subject ?? '',
-        body: (row.body_json as Record<string, unknown> | null) ?? { type: 'doc', content: [] },
-        bodyText: row.body_text ?? '',
-      };
-    case 'whatsapp':
-      return {
-        channel: 'whatsapp',
-        templateName: row.template_name ?? '',
-        parameterMap: (row.parameter_map as Record<string, number> | null) ?? {},
-      };
-    case 'sms':
-      return { channel: 'sms', bodyText: row.body_text ?? '' };
-    case 'ussd':
-      return { channel: 'ussd', bodyText: row.body_text ?? '' };
-  }
-}
-
-async function insertTemplate(
-  client: DbClient,
-  planId: string,
-  revision: number,
-  template: NotificationPlanWrite['templates'][number],
-  actor: string,
-): Promise<void> {
-  switch (template.channel) {
-    case 'email':
-      await client.query(
-        `insert into notification_templates_plan_scoped
-           (plan_id, revision, channel, subject, body_json, body_text, created_by)
-         values ($1,$2,'email',$3,$4::jsonb,$5,$6)`,
-        [
-          planId,
-          revision,
-          template.subject,
-          JSON.stringify(template.body),
-          template.bodyText,
-          actor,
-        ],
+  slots.forEach((slot, index) => {
+    if (!allowed[slot.kind].includes(slot.anchor)) {
+      throw new ValidationError(
+        `slots.${index}.anchor: ${slot.kind} may be anchored to ${allowed[slot.kind].join(', ')}`,
+        'invalid_slot_anchor',
       );
-      return;
-    case 'whatsapp':
-      await client.query(
-        `insert into notification_templates_plan_scoped
-           (plan_id, revision, channel, template_name, parameter_map, created_by)
-         values ($1,$2,'whatsapp',$3,$4::jsonb,$5)`,
-        [planId, revision, template.templateName, JSON.stringify(template.parameterMap), actor],
-      );
-      return;
-    case 'sms':
-    case 'ussd':
-      await client.query(
-        `insert into notification_templates_plan_scoped (plan_id, revision, channel, body_text, created_by)
-         values ($1,$2,$3,$4,$5)`,
-        [planId, revision, template.channel, template.bodyText, actor],
-      );
-      return;
-  }
+    }
+  });
 }

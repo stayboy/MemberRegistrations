@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import { fanOutInstance, deliverNotification } from '../../src/repos/notification-deliveries.js';
 import {
@@ -95,27 +96,13 @@ async function planFor(name: string, slots: Slot[]) {
     sessions: [{ date: anchorDate }],
   });
 
-  const saved = await request(app)
-    .put(`/v1/events/${seeded.eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots,
-      templates: [
-        { channel: 'sms', bodyText: '{{eventName}} on {{eventDate}}' },
-        { channel: 'ussd', bodyText: '{{eventName}} is on {{eventDate}}.' },
-      ],
-    });
-  expect(saved.status, JSON.stringify(saved.body)).toBe(200);
-
-  const published = await request(app)
-    .post(`/v1/events/${seeded.eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status, JSON.stringify(published.body)).toBe(200);
+  const made = await seedPlanInForce(harness.db, app, seeded.eventId, {
+    schedule: slots as never,
+  });
 
   return {
     eventId: seeded.eventId,
-    instances: published.body.instances as InstanceRow[],
+    instances: made.instances as InstanceRow[],
   };
 }
 

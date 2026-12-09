@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import { fanOutInstance } from '../../src/repos/notification-deliveries.js';
 
@@ -32,22 +33,18 @@ async function createMember(memberNo: string, firstName: string) {
 }
 
 async function publishAndFanOut(eventId: string, name: string): Promise<void> {
-  await request(app)
-    .put(`/v1/events/${eventId}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots: [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }],
-      templates: [
-        { channel: 'sms', bodyText: `${name} is coming` },
-        { channel: 'ussd', bodyText: `${name}` },
-      ],
-    });
-  const published = await request(app)
-    .post(`/v1/events/${eventId}/notification-plan/publish`)
-    .set(writeHeaders)
-    .send({});
-  expect(published.status).toBe(200);
-  await fanOutInstance(harness.db, published.body.instances[0].id as string);
+  const made = await seedPlanInForce(harness.db, app, eventId, {
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+    content: {
+      kinds: {
+        announce: {
+          sms: { bodyText: `${name} is coming` },
+          ussd: { bodyText: `${name}` },
+        },
+      },
+    },
+  });
+  await fanOutInstance(harness.db, made.instances[0]!.id);
 }
 
 beforeAll(async () => {

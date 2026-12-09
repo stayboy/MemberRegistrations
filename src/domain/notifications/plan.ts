@@ -1,4 +1,4 @@
-import { PreconditionFailedError, ValidationError } from '../../errors/domain-errors.js';
+import { ValidationError } from '../../errors/domain-errors.js';
 import {
   NOTIFICATION_MAX_SLOTS,
   type NotificationSlotAnchor,
@@ -17,7 +17,7 @@ import {
 
 /** Which anchors a kind may use (N-2). A fifth kind is not in the contract. */
 export const SLOT_ANCHORS_BY_KIND: Readonly<Record<NotificationSlotKind, readonly string[]>> = {
-  announce: ['publish', 'event_start'],
+  announce: ['revision', 'event_start'],
   reminder: ['event_start', 'occurrence_start', 'event_end'],
   starts: ['occurrence_start'],
   last: ['occurrence_end', 'event_end'],
@@ -145,7 +145,7 @@ export function resolveSlot(
   facts: PlanEventFacts,
   now: Date,
 ): ResolvedSlotInstant[] {
-  if (slot.anchor === 'publish') {
+  if (slot.anchor === 'revision') {
     return [
       {
         ...slot,
@@ -236,46 +236,92 @@ export function assertSlots(
   return resolved;
 }
 
-export type PlanRevisionStatus = 'draft' | 'published' | 'superseded' | 'cancelled';
+export type PlanRevisionStatus = 'in_force' | 'superseded' | 'cancelled';
 
-export interface PlanRevisionFact {
-  revision: number;
-  status: PlanRevisionStatus;
+/**
+ * The resolver's per-kind positions (FR-3, FR-70, FR-90): a slot's 1-based
+ * position within its kind, in schedule order, and the kind's total. A slot
+ * suppression names a slot by kind + position, so the counters travel with the
+ * plan's own slot rows and never move with a template edit.
+ */
+export function slotPositions(
+  slots: readonly Pick<PlanSlotInput, 'kind'>[],
+): Array<{ positionInKind: number; kindCount: number }> {
+  const totals = new Map<NotificationSlotKind, number>();
+  for (const slot of slots) totals.set(slot.kind, (totals.get(slot.kind) ?? 0) + 1);
+  const positions = new Map<NotificationSlotKind, number>();
+  return slots.map((slot) => {
+    const position = (positions.get(slot.kind) ?? 0) + 1;
+    positions.set(slot.kind, position);
+    return { positionInKind: position, kindCount: totals.get(slot.kind)! };
+  });
+}
+
+/** A positional name counts only its own anchor frame, ranked by `sendAt` then `sortOrder`. */
+export function rankBySendAt<T extends { sendAt: Date; sortOrder: number }>(
+  entries: readonly T[],
+): T[] {
+  return [...entries].sort(
+    (left, right) =>
+      left.sendAt.getTime() - right.sendAt.getTime() || left.sortOrder - right.sortOrder,
+  );
+}
+
+/** One scheduled reminder as the positional resolver sees it: a slot's resolved instant. */
+export interface ReminderInstant {
+  kind: NotificationSlotKind;
+  anchor: NotificationSlotAnchor;
+  /** The slot's authored position; ties an identical instant. */
+  sortOrder: number;
+  /** The resolved send instant: the materialised `send_at`, or the sample event's. */
+  sendAt: Date;
+  /** The occurrence the instant belongs to; null for an event-anchored slot. */
+  occurrenceDate: string | null;
+  /** The caller's identity for the answer: a template `slotId` or an instance id. */
+  key: string;
+}
+
+export interface ReminderPosition {
+  reminderNumber: number;
+  reminderCount: number;
 }
 
 /**
- * Which revision an edit writes (N-3). A draft edits in place; anything else
- * (published, superseded, cancelled) is frozen, so the edit lands on the next
- * number and the old revision keeps its own slots and templates.
+ * FR-14's **one** positional resolver: a reminder's 1-based position among the
+ * reminders of its own anchor frame, and that frame's size. An occurrence
+ * anchored slot counts within its occurrence and restarts each week; an
+ * event-anchored slot counts within the event. Frames never mix.
+ *
+ * The rank is by resolved `sendAt`, tie-broken by `sortOrder` - never by the
+ * schedule array order - so the editor preview and the fan-out send read the
+ * same answer. Callers pass one entry per scheduled reminder: the preview one
+ * per slot (the sample event's first resolved instant; offset-stable, so a slot
+ * holds the same position in every occurrence), fan-out one per materialised
+ * instance. An entry whose kind is not `reminder` is ignored.
  */
-export function revisionToWrite(revisions: readonly PlanRevisionFact[]): {
-  revision: number;
-  createsRevision: boolean;
-} {
-  if (revisions.length === 0) return { revision: 1, createsRevision: true };
-  const highest = Math.max(...revisions.map((entry) => entry.revision));
-  const current = revisions.find((entry) => entry.revision === highest);
-  if (current?.status === 'draft') return { revision: highest, createsRevision: false };
-  return { revision: highest + 1, createsRevision: true };
-}
-
-/**
- * `If-Match` names the revision the client read. `*` and an absent header skip
- * the check, matching the event write's convention; anything else must equal the
- * revision this write would edit.
- */
-export function assertIfMatch(header: string | undefined, revision: number): void {
-  const value = header?.trim();
-  if (!value || value === '*') return;
-  const expected = `"r${revision}"`;
-  if (value !== expected && value !== `r${revision}`) {
-    throw new PreconditionFailedError(
-      `If-Match: the plan has moved on; read it again before editing (expected ${expected})`,
-      'plan_revision_stale',
-    );
+export function reminderPositions(
+  entries: readonly ReminderInstant[],
+): Map<string, ReminderPosition> {
+  const frames = new Map<string, ReminderInstant[]>();
+  for (const entry of entries) {
+    if (entry.kind !== 'reminder') continue;
+    const frame =
+      entry.anchor === 'occurrence_start' || entry.anchor === 'occurrence_end'
+        ? `occurrence:${entry.occurrenceDate ?? ''}`
+        : 'event';
+    const group = frames.get(frame) ?? [];
+    group.push(entry);
+    frames.set(frame, group);
   }
-}
-
-export function planEtag(revision: number): string {
-  return `"r${revision}"`;
+  const positions = new Map<string, ReminderPosition>();
+  for (const group of frames.values()) {
+    const ranked = rankBySendAt(group);
+    ranked.forEach((entry, index) => {
+      positions.set(entry.key, {
+        reminderNumber: index + 1,
+        reminderCount: ranked.length,
+      });
+    });
+  }
+  return positions;
 }

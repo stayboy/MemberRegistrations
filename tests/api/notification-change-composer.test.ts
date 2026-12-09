@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import {
   FakeNotificationSender,
@@ -77,43 +78,10 @@ async function createMember(memberNo: string, firstName: string, lastName: strin
   expect(response.status).toBe(201);
 }
 
-function savePlan(id: string, slots = [{ kind: 'announce', anchor: 'publish', offsetMinutes: 0 }]) {
-  return request(app)
-    .put(`/v1/events/${id}/notification-plan`)
-    .set(writeHeaders)
-    .send({
-      slots,
-      templates: [
-        { channel: 'sms', bodyText: '{{eventName}} {{eventDate}}' },
-        { channel: 'ussd', bodyText: '{{eventName}} is on {{eventDate}}.' },
-        {
-          channel: 'email',
-          subject: '{{eventName}}',
-          body: {
-            type: 'doc',
-            content: [
-              { type: 'paragraph', content: [{ type: 'text', text: '{{firstName}}, see you.' }] },
-            ],
-          },
-          bodyText: '{{firstName}}, see you.',
-        },
-        {
-          channel: 'whatsapp',
-          templateName: 'event_announce',
-          parameterMap: { firstName: 1, eventName: 2 },
-        },
-      ],
-    });
-}
-
-async function publish(id: string) {
-  const read = await request(app).get(`/v1/events/${id}/notification-plan`).set(readHeaders);
-  const response = await request(app)
-    .post(`/v1/events/${id}/notification-plan/publish`)
-    .set(writeHeaders)
-    .set('If-Match', read.body.contentEtag as string)
-    .send({});
-  expect(response.status).toBe(200);
+async function planInForce(id: string) {
+  await seedPlanInForce(harness.db, app, id, {
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+  });
 }
 
 function compose(body: Record<string, unknown>, id = eventId) {
@@ -172,8 +140,7 @@ beforeAll(async () => {
   await createMember('M-CHA-1', 'Ada', 'Mensah');
   await createMember('M-CHA-2', 'Boateng', 'Owusu');
 
-  expect((await savePlan(eventId)).status).toBe(200);
-  await publish(eventId);
+  await planInForce(eventId);
 
   // The change template must be on the approved allowlist for the send to pass.
   const defaults = await request(app)
@@ -610,8 +577,7 @@ describe('POST .../notification-plan/change', () => {
       endTime: '11:00',
       sessions: [{ date: pastDate }],
     });
-    expect((await savePlan(seeded.eventId)).status).toBe(200);
-    await publish(seeded.eventId);
+    await planInForce(seeded.eventId);
 
     const late = await draft(
       { occurrenceDate: pastDate, reasonId, reason: 'Roofing work is still under way.' },

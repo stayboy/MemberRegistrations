@@ -7,11 +7,20 @@ import {
 } from '../messaging/notification-sender.js';
 import {
   DEFAULT_USSD_BUDGET,
+  renderEmail,
+  renderSms,
   renderUssd,
   renderWhatsApp,
+  type EmailNode,
   type FlierReference,
 } from '../domain/notifications/render.js';
-import { resolvedValues, type NotificationValues } from '../domain/notifications/variables.js';
+import {
+  resolvedValues,
+  weekdayName,
+  wholeDaysBetween,
+  type NotificationValues,
+} from '../domain/notifications/variables.js';
+import { reminderPositions, type ReminderInstant } from '../domain/notifications/plan.js';
 import {
   cadenceAllows,
   evaluateSkip,
@@ -61,6 +70,7 @@ interface InstanceRow extends Row {
   event_id: string;
   kind: SkipKind;
   revision: number;
+  slot_id: string | null;
   occurrence_date: string | null;
   status: string;
   event_name: string;
@@ -70,7 +80,9 @@ interface InstanceRow extends Row {
   period_id: string | null;
   start_time: string | null;
   end_time: string | null;
+  event_end_date: string;
   change_notice_id: string | null;
+  inbox_skipped: boolean;
 }
 
 interface NoticeRow extends Row {
@@ -96,6 +108,26 @@ interface NoticeDocument {
 function noticeDocument(notice: NoticeRow): NoticeDocument {
   const content = notice.content;
   return content && typeof content === 'object' ? (content as NoticeDocument) : {};
+}
+
+/** A frozen template revision's `kind -> channel -> payload` and slot overrides. */
+interface FrozenContent {
+  kinds: Partial<Record<SkipKind, FrozenPayload>>;
+  slotOverrides?: Record<string, FrozenPayload>;
+}
+
+interface FrozenPayload {
+  email?: { subject: string; body: unknown; bodyText: string };
+  whatsapp?: { templateName: string; parameterMap: Record<string, number> };
+  sms?: { bodyText: string };
+  ussd?: { bodyText: string };
+}
+
+interface FrozenRevision {
+  template_id: string;
+  template_revision: number;
+  default_snapshot: Record<string, unknown>;
+  content: FrozenContent;
 }
 
 interface DeliveryRow extends Row {
@@ -149,11 +181,15 @@ function toDelivery(row: DeliveryRow): NotificationDelivery {
 }
 
 const INSTANCE_SQL = `
-  select i.id, i.plan_id, i.kind, i.revision, i.occurrence_date::text as occurrence_date,
-         i.status, i.change_notice_id,
+  select i.id, i.plan_id, i.kind, i.revision, i.slot_id, i.occurrence_date::text as occurrence_date,
+         i.status, i.change_notice_id, i.inbox_skipped,
          p.event_id,
          e.name as event_name, e.timezone as event_timezone, e.venue_name,
-         e.period_name, e.period_id, e.start_time, e.end_time
+         e.period_name, e.period_id, e.start_time, e.end_time,
+         coalesce(
+           (select max(o.date) from event_occurrences o where o.event_id = e.id),
+           (e.created_at at time zone e.timezone)::date
+         )::text as event_end_date
     from notification_slot_instances i
     join notification_plans p on p.id = i.plan_id
     join events e on e.id = p.event_id`;
@@ -181,14 +217,72 @@ async function member(client: DbClient, memberId: string): Promise<MemberRow | n
   return row ?? null;
 }
 
+async function frozenRevision(
+  client: DbClient,
+  planId: string,
+  revision: number,
+): Promise<FrozenRevision | null> {
+  const [row] = await client.query<{
+    template_id: string;
+    template_revision: number;
+    default_snapshot: unknown;
+    content: unknown;
+  }>(
+    `select r.template_id, r.template_revision, r.default_snapshot, tr.content
+       from notification_plan_revisions r
+       join notification_template_revisions tr
+         on tr.template_id = r.template_id and tr.revision = r.template_revision
+      where r.plan_id = $1 and r.revision = $2`,
+    [planId, revision],
+  );
+  if (!row) return null;
+  return {
+    template_id: row.template_id,
+    template_revision: row.template_revision,
+    default_snapshot: (row.default_snapshot as Record<string, unknown>) ?? {},
+    content: (row.content as FrozenContent) ?? { kinds: {} },
+  };
+}
+
+async function templateSlotId(client: DbClient, instance: InstanceRow): Promise<string | null> {
+  if (!instance.slot_id) return null;
+  const [row] = await client.query<{ slot_id: string }>(
+    'select slot_id from notification_plan_slots where id = $1',
+    [instance.slot_id],
+  );
+  return row?.slot_id ?? null;
+}
+
+/** The payload a slot sends on a channel: its override, else its kind (FR-13, FR-70). */
+function payloadForChannel(
+  content: FrozenContent,
+  slotId: string | null,
+  kind: SkipKind,
+): FrozenPayload | undefined {
+  const override = slotId ? content.slotOverrides?.[slotId] : undefined;
+  return override ?? content.kinds[kind];
+}
+
 interface BodyContext {
   title: string;
-  body: string;
+  /** The inbox body; null when the slot carries no SMS body (FR-84). */
+  body: string | null;
   flier: FlierReference | null;
   /** The event date for the variables; the instance's snapshot when it has one. */
   date: string | null;
   startTime: string | null;
   endTime: string | null;
+  eventEndDate: string;
+  churchName: string;
+  emailSignature: string;
+  emailReplyTo: string | null;
+  content: FrozenContent;
+  slotId: string | null;
+  /** A change notice carries WhatsApp only when its document binds a template. */
+  noticeWhatsapp: boolean;
+  /** The reminder's 1-based position in its run-up and the run-up's size (FR-14). */
+  reminderNumber: string | null;
+  reminderCount: string | null;
 }
 
 async function bodyContext(
@@ -196,10 +290,16 @@ async function bodyContext(
   instance: InstanceRow,
   _now: Date,
 ): Promise<BodyContext> {
-  const [flier] = await client.query<{ token: string; content_type: string }>(
-    `select token, content_type from event_fliers where plan_id = $1 and revision = $2`,
-    [instance.plan_id, instance.revision],
-  );
+  const frozen = await frozenRevision(client, instance.plan_id, instance.revision);
+  const flier = frozen
+    ? (
+        await client.query<{ token: string; content_type: string }>(
+          `select token, content_type from event_fliers
+            where template_id = $1 and template_revision = $2`,
+          [frozen.template_id, frozen.template_revision],
+        )
+      )[0]
+    : undefined;
   const flierRef: FlierReference | null = flier
     ? {
         token: flier.token,
@@ -207,12 +307,12 @@ async function bodyContext(
         url: `/fliers/${flier.token}`,
       }
     : null;
+  const snapshot = frozen?.default_snapshot ?? {};
+  const churchName = (snapshot.churchName as string) ?? 'The Church';
 
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(client, instance.change_notice_id);
     if (!notice) throw new NotFoundError('The change notice was not found');
-    // The inbox row carries the document's inbox body; the other channels render
-    // their own below, from the same document (FR-83).
     return {
       title: notice.title,
       body: noticeDocument(notice).inbox?.text ?? notice.body_text,
@@ -220,14 +320,22 @@ async function bodyContext(
       date: instance.occurrence_date,
       startTime: instance.start_time,
       endTime: instance.end_time,
+      eventEndDate: instance.event_end_date,
+      churchName,
+      emailSignature: (snapshot.emailSignature as string) ?? '',
+      emailReplyTo: (snapshot.emailReplyTo as string | null) ?? null,
+      content: frozen?.content ?? { kinds: {} },
+      slotId: null,
+      noticeWhatsapp: noticeDocument(notice).whatsapp !== undefined,
+      reminderNumber: null,
+      reminderCount: null,
     };
   }
 
-  const [template] = await client.query<{ body_text: string | null }>(
-    `select body_text from notification_templates_plan_scoped
-      where plan_id = $1 and revision = $2 and channel = 'ussd'`,
-    [instance.plan_id, instance.revision],
-  );
+  const slotId = await templateSlotId(client, instance);
+  const payload = payloadForChannel(frozen?.content ?? { kinds: {} }, slotId, instance.kind);
+  const reminder = await reminderPosition(client, instance);
+  const inboxBody = payload?.sms?.bodyText ?? null;
   const [occurrence] = instance.occurrence_date
     ? await client.query<{ start_time: string | null; end_time: string | null }>(
         `select start_time, end_time from event_occurrences
@@ -237,11 +345,60 @@ async function bodyContext(
     : [];
   return {
     title: `${instance.event_name} (${instance.kind})`,
-    body: template?.body_text ?? instance.event_name,
+    body: inboxBody,
     flier: flierRef,
     date: instance.occurrence_date,
     startTime: occurrence?.start_time ?? instance.start_time,
     endTime: occurrence?.end_time ?? instance.end_time,
+    eventEndDate: instance.event_end_date,
+    churchName,
+    emailSignature: (snapshot.emailSignature as string) ?? '',
+    emailReplyTo: (snapshot.emailReplyTo as string | null) ?? null,
+    content: frozen?.content ?? { kinds: {} },
+    slotId,
+    noticeWhatsapp: false,
+    reminderNumber: reminder.number,
+    reminderCount: reminder.count,
+  };
+}
+
+/**
+ * FR-14's positional names, read through the one resolver the preview also
+ * calls: rank the plan revision's scheduled reminders by resolved `sendAt`,
+ * then the slot's `sortOrder`, within the slot's own anchor frame.
+ */
+async function reminderPosition(
+  client: DbClient,
+  instance: InstanceRow,
+): Promise<{ number: string | null; count: string | null }> {
+  if (instance.kind !== 'reminder') return { number: null, count: null };
+  const rows = await client.query<{
+    id: string;
+    anchor: string | null;
+    sort_order: number | null;
+    send_at: Date | string;
+    occurrence_date: string | null;
+  }>(
+    `select i.id, i.occurrence_date::text as occurrence_date, i.send_at,
+            s.anchor, s.sort_order
+       from notification_slot_instances i
+       left join notification_plan_slots s on s.id = i.slot_id
+      where i.plan_id = $1 and i.revision = $2 and i.kind = 'reminder'
+        and i.status <> 'cancelled'`,
+    [instance.plan_id, instance.revision],
+  );
+  const entries: ReminderInstant[] = rows.map((row) => ({
+    key: row.id,
+    kind: 'reminder' as const,
+    anchor: (row.anchor ?? 'event_start') as ReminderInstant['anchor'],
+    sortOrder: Number(row.sort_order ?? 0),
+    sendAt: row.send_at instanceof Date ? row.send_at : new Date(row.send_at),
+    occurrenceDate: row.occurrence_date,
+  }));
+  const position = reminderPositions(entries).get(instance.id);
+  return {
+    number: position ? String(position.reminderNumber) : null,
+    count: position ? String(position.reminderCount) : null,
   };
 }
 
@@ -252,13 +409,12 @@ interface RenderMember {
   otherNames: string | null;
 }
 
-function renderBody(
-  template: string,
+function instanceValues(
   memberRow: RenderMember,
   instance: InstanceRow,
   context: BodyContext,
-): string {
-  const values = resolvedValues({
+): NotificationValues {
+  return resolvedValues({
     firstName: memberRow.firstName,
     fullName: [memberRow.firstName, memberRow.lastName, memberRow.otherNames]
       .filter(Boolean)
@@ -270,10 +426,25 @@ function renderBody(
     venue: instance.venue_name,
     periodName: instance.period_name,
     memberNo: memberRow.memberNo,
-    churchName: 'The Church',
+    churchName: context.churchName,
     flierUrl: context.flier?.url ?? null,
+    occurrenceDate: instance.occurrence_date ?? context.date,
+    eventEndDate: context.eventEndDate,
+    weekday: weekdayName(instance.occurrence_date ?? context.date),
+    daysToGo: wholeDaysBetween(instance.occurrence_date ?? context.date, context.date),
+    reminderNumber: context.reminderNumber,
+    reminderCount: context.reminderCount,
   });
-  return renderUssd(template, values, DEFAULT_USSD_BUDGET).body;
+}
+
+function renderBody(
+  template: string,
+  memberRow: RenderMember,
+  instance: InstanceRow,
+  context: BodyContext,
+): string {
+  return renderUssd(template, instanceValues(memberRow, instance, context), DEFAULT_USSD_BUDGET)
+    .body;
 }
 
 interface FanOutDependencies {
@@ -339,14 +510,21 @@ export async function fanOutInstance(
   );
   const context = await bodyContext(db, instance, now);
   const [flier] = await db.query<{ id: string }>(
-    `select id from event_fliers where plan_id = $1 and revision = $2`,
+    `select f.id
+       from event_fliers f
+       join notification_plan_revisions r
+         on r.template_id = f.template_id and r.template_revision = f.template_revision
+      where r.plan_id = $1 and r.revision = $2`,
     [instance.plan_id, instance.revision],
   );
+  const payload = payloadForChannel(context.content, context.slotId, instance.kind);
 
   // Inbox first, in 500-row batches, one transaction per batch (N-8). This
-  // runs before any delivery and before any provider call (FR-7, FR-40).
+  // runs before any delivery and before any provider call (FR-7, FR-40). A slot
+  // with no SMS body has no inbox body to inherit, so it writes no row (FR-84).
   const messageIds = new Map<string, string>();
-  const inbox = members.filter((entry) => resolved.inboxEligible.has(entry.id));
+  const inbox =
+    context.body === null ? [] : members.filter((entry) => resolved.inboxEligible.has(entry.id));
   const batchSize = dependencies.batchSize ?? FANOUT_BATCH_SIZE;
   for (let start = 0; start < inbox.length; start += batchSize) {
     const batch = inbox.slice(start, start + batchSize);
@@ -364,7 +542,7 @@ export async function fanOutInstance(
             entry.id,
             context.title,
             renderBody(
-              context.body,
+              context.body!,
               {
                 memberNo: entry.memberNo,
                 firstName: entry.firstName,
@@ -391,7 +569,9 @@ export async function fanOutInstance(
   }
 
   // Then one delivery per recipient and channel. A member reachable only
-  // through a guardian has no message and `routed_via = 'guardian'` (FR-47).
+  // through a guardian has no message and `routed_via = 'guardian'` (FR-47). A
+  // channel the frozen kind/override carries no payload for is skipped
+  // `no_template` rather than queued (FR-9, FR-69).
   const pending: string[] = [];
   for (const entry of members) {
     const messageId = messageIds.get(entry.id) ?? null;
@@ -399,11 +579,15 @@ export async function fanOutInstance(
     for (const channel of DELIVERY_CHANNELS) {
       const destination = destinations.get(channel) as Destination | undefined;
       const routedVia = destination?.routedVia ?? (messageId ? 'own' : 'guardian');
+      const hasTemplate =
+        instance.kind === 'change'
+          ? channel !== 'whatsapp' || context.noticeWhatsapp
+          : payload?.[channel] !== undefined;
       const [inserted] = await db.query<{ id: string }>(
         `insert into notification_deliveries
            (instance_id, member_id, message_id, channel, routed_via, contact_id,
-            destination_masked, status)
-         values ($1,$2,$3,$4,$5,$6,$7,'pending')
+            destination_masked, status, skip_reason)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
          on conflict (instance_id, member_id, channel) where replay_of is null do nothing
          returning id`,
         [
@@ -414,17 +598,19 @@ export async function fanOutInstance(
           routedVia,
           destination?.contactId ?? null,
           destination?.masked ?? null,
+          hasTemplate ? 'pending' : 'skipped',
+          hasTemplate ? null : 'no_template',
         ],
       );
-      if (inserted) pending.push(inserted.id);
+      if (inserted && hasTemplate) pending.push(inserted.id);
     }
   }
 
   await db.query(
     `update notification_slot_instances
-        set status = 'sent', finished_at = $2, recipient_count = $3
+        set status = 'sent', finished_at = $2, recipient_count = $3, inbox_skipped = $4
       where id = $1 and cancellation_code is null`,
-    [instance.id, now, members.length],
+    [instance.id, now, members.length, context.body === null],
   );
 
   const queue = dependencies.queue;
@@ -501,10 +687,6 @@ async function memberFor(client: DbClient, memberId: string): Promise<MemberRow>
   const row = await member(client, memberId);
   if (!row) throw new NotFoundError('The delivery member was not found');
   return row;
-}
-
-function whatsappParameters(parameterMap: unknown): Record<string, number> {
-  return (parameterMap as Record<string, number> | null) ?? {};
 }
 
 /**
@@ -635,7 +817,7 @@ export async function deliverNotification(
   const body =
     message?.body_text ??
     renderBody(
-      context.body,
+      context.body ?? context.title,
       {
         memberNo: memberRow.member_no,
         firstName: memberRow.first_name,
@@ -692,21 +874,16 @@ async function payloadFor(
     const document = noticeDocument(notice);
     // FR-83: the document is rendered per member at fan-out; member values exist
     // nowhere else. Ordered WhatsApp parameters keep their positions.
-    const values = resolvedValues({
-      firstName: memberRow.first_name,
-      fullName: [memberRow.first_name, memberRow.last_name, memberRow.other_names]
-        .filter(Boolean)
-        .join(' '),
-      eventName: instance.event_name,
-      eventDate: context.date,
-      startTime: context.startTime,
-      endTime: context.endTime,
-      venue: instance.venue_name,
-      periodName: instance.period_name,
-      memberNo: memberRow.member_no,
-      churchName: 'The Church',
-      flierUrl: context.flier?.url ?? null,
-    });
+    const values = instanceValues(
+      {
+        memberNo: memberRow.member_no,
+        firstName: memberRow.first_name,
+        lastName: memberRow.last_name,
+        otherNames: memberRow.other_names,
+      },
+      instance,
+      context,
+    );
     const render = (value: unknown): string =>
       interpolate(typeof value === 'string' ? value : '', values);
 
@@ -735,39 +912,31 @@ async function payloadFor(
     return { text: render(document.sms?.text ?? body) };
   }
 
-  const [template] = await db.query<{
-    subject: string | null;
-    body_text: string | null;
-    template_name: string | null;
-    parameter_map: unknown;
-  }>(
-    `select subject, body_text, template_name, parameter_map
-       from notification_templates_plan_scoped
-      where plan_id = $1 and revision = $2 and channel = $3`,
-    [instance.plan_id, instance.revision, channel],
-  );
+  const payload = payloadForChannel(context.content, context.slotId, instance.kind);
+  const renderMember: RenderMember = {
+    memberNo: memberRow.member_no,
+    firstName: memberRow.first_name,
+    lastName: memberRow.last_name,
+    otherNames: memberRow.other_names,
+  };
+  const values = instanceValues(renderMember, instance, context);
 
   if (channel === 'email') {
-    const values = resolvedValues({
-      firstName: memberRow.first_name,
-      fullName: [memberRow.first_name, memberRow.last_name, memberRow.other_names]
-        .filter(Boolean)
-        .join(' '),
-      eventName: instance.event_name,
-      eventDate: context.date,
-      startTime: context.startTime,
-      endTime: context.endTime,
-      venue: instance.venue_name,
-      periodName: instance.period_name,
-      memberNo: memberRow.member_no,
-      churchName: 'The Church',
-      flierUrl: context.flier?.url ?? null,
-    });
-    const subject = interpolate(template?.subject ?? context.title, values);
+    if (!payload?.email) return { text: body };
+    const rendered = renderEmail(
+      {
+        subject: payload.email.subject,
+        body: payload.email.body as unknown as EmailNode,
+        bodyText: payload.email.bodyText,
+      },
+      values,
+      context.flier,
+      context.emailReplyTo,
+    );
     return {
-      subject,
-      text: body,
-      html: `<p>${escapeHtml(body)}</p>`,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
       ...(context.flier
         ? {
             attachments: [
@@ -784,26 +953,13 @@ async function payloadFor(
   }
 
   if (channel === 'whatsapp') {
+    if (!payload?.whatsapp) return { text: body };
     const rendered = renderWhatsApp(
       {
-        templateName: template?.template_name ?? '',
-        parameterMap: whatsappParameters(template?.parameter_map),
+        templateName: payload.whatsapp.templateName,
+        parameterMap: payload.whatsapp.parameterMap,
       },
-      resolvedValues({
-        firstName: memberRow.first_name,
-        fullName: [memberRow.first_name, memberRow.last_name, memberRow.other_names]
-          .filter(Boolean)
-          .join(' '),
-        eventName: instance.event_name,
-        eventDate: context.date,
-        startTime: context.startTime,
-        endTime: context.endTime,
-        venue: instance.venue_name,
-        periodName: instance.period_name,
-        memberNo: memberRow.member_no,
-        churchName: 'The Church',
-        flierUrl: context.flier?.url ?? null,
-      }),
+      values,
       context.flier,
     );
     return {
@@ -815,7 +971,7 @@ async function payloadFor(
     };
   }
 
-  return { text: body };
+  return { text: payload?.sms ? renderSms(payload.sms.bodyText, values).body : body };
 }
 
 function interpolate(template: string, values: NotificationValues): string {

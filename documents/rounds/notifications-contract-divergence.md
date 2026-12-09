@@ -7,19 +7,20 @@ Checked on 2026-11-30 at `main` = `e12cf72`.
 
 ## A. The plan write carries bodies the spec has retired
 
-|                            |                                                                                                                                                            |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Where**                  | `src/schemas/notifications.ts`, `notificationPlanWriteSchema`: `{ slots?, templates: notificationTemplatesInputSchema }` - an **array of per-plan bodies** |
-| **What the spec says now** | a plan write carries **assignments**: one `templateId` per channel, and the revision is frozen at publish (`N-3`, `FR-12`, `FR-63`)                        |
-| **Why it matters**         | `PUT /v1/events/{eventId}/notification-plan` is contracted to a shape the spec no longer allows. It is not missing fields; it carries the wrong ones       |
-| **Resolved by**            | R2's handlers (the plan write and its bodies are retired with the plan rewiring)                                                                           |
-| **Risk while open**        | the page already calls this route; any handler written against the frozen shape would implement the retired model                                          |
+|                            |                                                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Where**                  | `src/schemas/notifications.ts`, `notificationPlanWriteSchema`: `{ slots?, templates: notificationTemplatesInputSchema }` - an **array of per-plan bodies**    |
+| **What the spec says now** | a plan write carries **assignments**: one `templateId` per channel, and the revision is frozen at publish (`N-3`, `FR-12`, `FR-63`)                           |
+| **Why it matters**         | `PUT /v1/events/{eventId}/notification-plan` is contracted to a shape the spec no longer allows. It is not missing fields; it carries the wrong ones          |
+| **Resolved by**            | Round `notifications-plan-materialised` (2026-12-09): the plan write and its per-plan bodies are retired; materialisation copies the frozen template revision |
+| **Risk while open**        | none - the `PUT` is not registered and its schemas are deleted                                                                                                |
 
 ## B. Per-plan template schemas still exist
 
-`notificationTemplateInputSchema`, `notificationTemplatesInputSchema` and `notificationTemplateSchema` describe bodies
-attached to a plan revision. The spec moves bodies to the library (`notification_template_revisions.kind_bodies`).
-Resolved by R2's handlers, which retire the plan write these belong to.
+`notificationTemplateInputSchema`, `notificationTemplatesInputSchema` and `notificationTemplateSchema` described bodies attached to a plan revision.
+**Resolved by round `notifications-plan-materialised` (2026-12-09):** the plan write they belonged to retired, the
+schemas are gone, and the template library's `notificationTemplateKindContentSchema` is the only body shape. The
+landed plan-scoped `notification_templates` table was dropped by `0041`.
 
 ## C. Advertised endpoints with no handler
 
