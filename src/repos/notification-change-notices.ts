@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { toGsm7 } from '../domain/gsm7.js';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import { DEFAULT_USSD_BUDGET, paginateUssd, smsSegments } from '../domain/notifications/render.js';
 import { NOTIFICATION_BODY_VARIABLES, resolvedValues } from '../domain/notifications/variables.js';
@@ -717,7 +718,9 @@ export class NotificationChangeRepository {
       flierUrl: flier ? `/fliers/${flier}` : null,
     });
     const sms = smsSegments(interpolate(document.sms.text, values));
-    const inboxBody = interpolate(document.inbox.text, values);
+    // The inbox body is the USSD body: it is transliterated before it is
+    // measured, so the preview carries the same text the inbox row will.
+    const inboxBody = toGsm7(interpolate(document.inbox.text, values));
     return {
       recipient: 'Sample recipient' as const,
       sms,

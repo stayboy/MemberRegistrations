@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { isGsm7 } from '../../src/domain/gsm7.js';
 import type { UssdRepository, UssdSessionRow } from '../../src/repos/ussd.js';
 import type { UssdAdapter, UssdAdapterRequest } from '../../src/ussd/adapters.js';
 import {
@@ -16,12 +17,13 @@ import { executeUssdAdapter } from '../../src/routes/ussd.js';
 
 /**
  * The budget guard: every state the menu tree can reach is rendered at both
- * declared budgets (182, the reference, and 120, Nalo). Two things are
- * asserted: the text fits the budget, and every action the state accepts —
- * every key in the rendered `options`, navigation included — is named on a
- * line. A state with no options passes the action half vacuously. The test
- * that pinned the 2026-11-22 defect (a Nalo frame cutting `1 Verify contact`
- * off the profile) is the profile case below.
+ * declared budgets (182, the reference, and 120, Nalo). Three things are
+ * asserted: the text fits the budget, every action the state accepts — every
+ * key in the rendered `options`, navigation included — is named on a line, and
+ * every character is in the basic GSM 03.38 table. A state with no options
+ * passes the action half vacuously. The test that pinned the 2026-11-22 defect
+ * (a Nalo frame cutting `1 Verify contact` off the profile) is the profile case
+ * below.
  */
 
 const services = {} as UssdServices;
@@ -294,6 +296,9 @@ describe('USSD screen budget (182 and 120)', () => {
         if (missing.length > 0) {
           failures.push(`${state}: missing actions ${missing.join(', ')} (${rendered.text})`);
         }
+        if (!isGsm7(rendered.text)) {
+          failures.push(`${state}: not basic GSM-7 (${rendered.text})`);
+        }
       }
       expect(failures).toEqual([]);
     });
@@ -303,7 +308,7 @@ describe('USSD screen budget (182 and 120)', () => {
     const rendered = render('profile', contextFor('profile'), sessionFor(120), services);
     expect(rendered.text.length).toBeLessThanOrEqual(120);
     expect(rendered.text).toContain('1 Verify contact');
-    expect(rendered.text.endsWith('…')).toBe(false);
+    expect(rendered.text.endsWith('...')).toBe(false);
     // The identity and the action survive; the data lines drop whole from the end.
     expect(rendered.text.split('\n')[0]).toBe('Ama Mensah (Female, 32y)');
     expect(rendered.text.split('\n')[1]).toBe('1 Verify contact');

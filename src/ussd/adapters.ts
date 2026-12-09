@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { IncomingHttpHeaders } from 'node:http';
 import { z } from 'zod';
+import { toGsm7 } from '../domain/gsm7.js';
 import { UnauthorizedError, ValidationError } from '../errors/domain-errors.js';
 import type { UssdRepository } from '../repos/ussd.js';
 import { normalizePhone, type UssdFrame, type UssdRender } from './pipeline.js';
@@ -89,11 +90,19 @@ function signatureValid(
 /**
  * The provider's published cap is a fallback, never a layout decision: the
  * machine renders to its internal budget and this only cuts a screen that is
- * still longer than the declared cap.
+ * still longer than the declared cap. The text is transliterated to the basic
+ * GSM 03.38 table before it is measured, so a stray glyph cannot reach the wire
+ * as a UCS-2 frame.
+ *
+ * The marker fits the cap: a cap of one yields `.`, two yields `..` and three
+ * or more yields `...`. A cap below three therefore never returns a longer
+ * string than the provider accepts.
  */
 export function truncateMessage(text: string, maxMsgChars: number): string {
-  if (text.length <= maxMsgChars) return text;
-  return `${text.slice(0, Math.max(0, maxMsgChars - 1))}…`;
+  const gsm = toGsm7(text);
+  if (gsm.length <= maxMsgChars) return gsm;
+  const marker = '.'.repeat(Math.min(3, Math.max(0, maxMsgChars)));
+  return `${gsm.slice(0, Math.max(0, maxMsgChars - marker.length))}${marker}`;
 }
 
 function nonceExpiry(minutes = NONCE_MINUTES): string {

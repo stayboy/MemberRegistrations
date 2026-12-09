@@ -1,4 +1,5 @@
 import { ValidationError } from '../../errors/domain-errors.js';
+import { GSM_BASIC, GSM_EXTENSION, septets, toGsm7 } from '../gsm7.js';
 import {
   EMAIL_TEXT_VARIABLES,
   escapeHtml,
@@ -309,16 +310,10 @@ export function renderWhatsApp(
 }
 
 /**
- * The GSM 03.38 basic and extension tables. A character outside both switches
- * the whole message to UCS-2, which halves the per-segment budget (FR-13).
+ * The shared GSM 03.38 tables live in `../gsm7.js`. A character outside the
+ * basic and extension tables switches the whole message to UCS-2, which halves
+ * the per-segment budget (FR-13).
  */
-const GSM_BASIC = new Set(
-  [
-    '@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?¡',
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà',
-  ].join(''),
-);
-const GSM_EXTENSION = new Set('^{}\\[~]|€');
 
 export interface RenderedSms {
   body: string;
@@ -328,17 +323,10 @@ export interface RenderedSms {
 }
 
 export function smsSegments(body: string): RenderedSms {
-  let gsm7 = true;
-  let length = 0;
-  for (const character of body) {
-    if (GSM_BASIC.has(character)) length += 1;
-    else if (GSM_EXTENSION.has(character)) length += 2;
-    else {
-      gsm7 = false;
-      break;
-    }
-  }
-  if (!gsm7) length = body.length; // UTF-16 code units, which is what UCS-2 bills
+  const gsm7 = [...body].every(
+    (character) => GSM_BASIC.has(character) || GSM_EXTENSION.has(character),
+  );
+  const length = gsm7 ? septets(body) : body.length; // UTF-16 code units, which is what UCS-2 bills
   const single = gsm7 ? 160 : 70;
   const multi = gsm7 ? 153 : 67;
   const segments = length === 0 ? 0 : length <= single ? 1 : Math.ceil(length / multi);
@@ -360,23 +348,33 @@ export interface RenderedUssd {
 }
 
 /**
- * USSD: one body, paginated into screens inside the adapter budget. Every screen
- * but the last carries the fixed `0 More` key, and the key is part of the budget
- * so a screen can never overflow it (EC-12).
+ * USSD: one body, paginated into screens inside the adapter budget. The body is
+ * transliterated to the basic GSM 03.38 table before it is measured, and the
+ * budget is counted in septets, so every screen it returns is basic GSM-7. Every
+ * screen but the last carries the fixed `0 More` key, and the key is part of the
+ * budget so a screen can never overflow it (EC-12).
  */
 export function paginateUssd(body: string, budget: number = DEFAULT_USSD_BUDGET): string[] {
   if (!Number.isInteger(budget) || budget < 9) {
     throw new ValidationError('budget: must be an integer of at least 9', 'invalid_budget');
   }
-  let remaining = body.trim();
+  let remaining = toGsm7(body).trim();
   if (remaining === '') return [''];
   const screens: string[] = [];
-  while (remaining.length > budget) {
-    const room = budget - (USSD_MORE_MARKER.length + 1);
-    const space = remaining.lastIndexOf(' ', room);
-    const cut = space > 0 ? space : room;
-    const chunk = remaining.slice(0, cut).trimEnd();
-    remaining = remaining.slice(cut).trimStart();
+  while (septets(remaining) > budget) {
+    const room = budget - septets(USSD_MORE_MARKER) - 1;
+    let cut = 0;
+    let used = 0;
+    for (const character of remaining) {
+      const cost = GSM_EXTENSION.has(character) ? 2 : 1;
+      if (used + cost > room) break;
+      used += cost;
+      cut += 1;
+    }
+    const space = remaining.lastIndexOf(' ', cut);
+    const at = space > 0 ? space : cut;
+    const chunk = remaining.slice(0, at).trimEnd();
+    remaining = remaining.slice(at).trimStart();
     screens.push(`${chunk}\n${USSD_MORE_MARKER}`);
   }
   screens.push(remaining);
@@ -388,6 +386,6 @@ export function renderUssd(
   values: NotificationValues,
   budget: number = DEFAULT_USSD_BUDGET,
 ): RenderedUssd {
-  const body = substitutePlain(bodyText, values);
+  const body = toGsm7(substitutePlain(bodyText, values));
   return { body, screens: paginateUssd(body, budget), budget };
 }
