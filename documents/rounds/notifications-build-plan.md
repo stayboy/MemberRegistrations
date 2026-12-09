@@ -75,7 +75,9 @@ there is no window to preserve and no rename to sequence.
 and again after R2 (`0040`-`0041`).
 
 **Done** is the authoring loop — a template library, a plan materialised from a frozen revision, and the four
-screens — with **five of six** _Applies to_ targets; the `tag` entity is N-14's separate gated round.
+screens — with **five of six** _Applies to_ targets; the `tag` entity is N-14's separate gated round. The member
+inbox (`34`) and the change-notice flows (`56`-`60`) are **drawn but post-milestone by design**, so "done" means
+the authoring loop, not every drawing live.
 
 ## How to authorise a round
 
@@ -108,16 +110,16 @@ The parent records the sentence beside the row it spends, in the round doc.
 
 Eight rounds remain after `notifications-reason-about` (landed `e168bf4`, `0037`-`0039`):
 
-| Round                                         | Gates it carries                                                                                                         | Depends on                                   |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `notifications-programme-repair` (this round) | none - documents only                                                                                                    | `notifications-reason-about`                 |
-| `notifications-template-library` (R1)         | migration `0040_notification_templates`; the template wire contract                                                      | N-15; states 45-48 signed                    |
-| `notifications-api-truth`                     | the contract-truth wire change (the `retryableFailed` count, the widened `skipReason` set, the masked-recipient example) | R1                                           |
-| `notifications-plan-materialised` (R2)        | the destructive migration `0041_notification_plan_materialised`, named separately; the plan wire contract                | R1, `notifications-api-truth`, the rehearsal |
-| UI 1 - shell + Templates                      | none beyond the §14 signature (45-48 signed)                                                                             | R1                                           |
-| UI 2 - Deliveries                             | none beyond the §14 signature (13 and 27 at open)                                                                        | R3b's endpoints                              |
-| UI 3 - Mutes & Reasons                        | none beyond the §14 signature (43, 50-54 signed)                                                                         | the `about` wire                             |
-| UI 4 - plan page + composer                   | none beyond the §14 signature (44, 49 and the 28 re-cut at open)                                                         | R2                                           |
+| Round                                            | Gates it carries                                                                                                         | Depends on                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `notifications-programme-inventory` (this round) | none - documents only                                                                                                    | `notifications-reason-about`                 |
+| `notifications-template-library` (R1)            | migration `0040_notification_templates`; the template wire contract                                                      | N-15; states 45-48 signed                    |
+| `notifications-api-truth`                        | the contract-truth wire change (the `retryableFailed` count, the widened `skipReason` set, the masked-recipient example) | R1                                           |
+| `notifications-plan-materialised` (R2)           | the destructive migration `0041_notification_plan_materialised`, named separately; the plan wire contract                | R1, `notifications-api-truth`, the rehearsal |
+| UI 1 - shell + Templates                         | none beyond the §14 signature (45-48 signed)                                                                             | R1                                           |
+| UI 2 - Deliveries                                | none beyond the §14 signature (13 and 27 at open)                                                                        | R3b's endpoints                              |
+| UI 3 - Mutes & Reasons                           | none beyond the §14 signature (43, 50-54 signed)                                                                         | the `about` wire                             |
+| UI 4 - plan page + composer                      | none beyond the §14 signature (44, 49 and the 28 re-cut at open)                                                         | R2                                           |
 
 ## Records this page reconciles
 

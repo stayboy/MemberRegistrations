@@ -79,12 +79,14 @@ None: no migration, wire change, auth or route. Docs and the seat map only.
 ### Acceptance
 
 1. Every ledger and audit count equals the catalogue's: 127 states, 92 signed, 25 auto-signed, 3 target, 7 reference;
-   `v2-events` 56 with 33 notification states.
-2. `27-cancel-occurrence` reads `implemented`, with its gating test named.
-3. Backlog 173 names the three true targets.
-4. The milestone sentence names the inbox and change-notice flows as drawn-but-post-milestone.
-5. The git-executor's first rung is replaced after a probe that returns the true `HEAD`.
-6. `npm run verify:fast` green; `check-round` green; the old-count grep is clean.
+   `v2-events` 56 with 33 notification states. — **met** (the worker recounted from the catalogues).
+2. `27-cancel-occurrence` reads `implemented`, with its gating test named. — **met** (`cancels an occurrence from its
+row, refusing a blank reason first`).
+3. Backlog 173 names the three true targets. — **met**.
+4. The milestone sentence names the inbox and change-notice flows as drawn-but-post-milestone. — **met**.
+5. The git-executor's first rung is replaced after a probe that returns the true `HEAD`. — **met** (mimo promoted,
+   the free rung kept last, the probe basis in the note and `probedAt` refreshed).
+6. `npm run verify:fast` green; `check-round` green; the old-count grep is clean. — **met**.
 
 ## Verification
 
@@ -124,3 +126,15 @@ n/a — the parity ledgers are corrected, not re-audited; the audit's own re-run
   round records the park rather than a failure.
 - **The grill's compliance step was proved this time** after the previous run could not certify it: the seat quoted
   the `grill-me` wrapper and reported the `grilling` call.
+- **A seventh file was edited, necessarily.** Reordering the `git-executor` candidates breaks
+  `tests/meta/seat-model.test.ts`'s "ranks a free candidate first" guard, so the guard was updated to the new ruling
+  in the same change; `verify:fast` is green.
+- **The seat agent files still self-label their rungs.** `.opencode/agents/git-executor.md` is the free-model file and
+  `git-executor-fallback.md` the mimo one, while `seats.json` now ranks mimo first; the parent dispatches the file
+  that matches the ranking, and the labels are a later tidy.
+- **Historical round docs keep their stale counts** (`notifications-programme-repair.md:158`,
+  `event-notifications-landing.md:102,104`); they are records of what was known then, and the ledgers are the live
+  claim.
+- **`publish` remains parked.** The images build, but `docker compose up` needs `minio/minio` and `minio/mc`, and this
+  daemon refuses both pulls; the `migrate` container's last exit predates `0037`-`0039`. It resumes after a
+  `docker login` or with the minio images present.
