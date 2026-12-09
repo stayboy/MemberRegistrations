@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                     |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                                                                |
+| Status                 | CLOSED                                                                                                                                                                                              |
 | Tier                   | 1 - Plan                                                                                                                                                                                            |
 | Mode                   | `unattended (auto-accept recommendations)`                                                                                                                                                          |
 | Base                   | `bb6528c`                                                                                                                                                                                           |
 | Review rounds          | 0                                                                                                                                                                                                   |
-| Gate runs in parent    | 1                                                                                                                                                                                                   |
+| Gate runs in parent    | 3                                                                                                                                                                                                   |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-11, AC-20, AC-30, AC-31); `documents/specs/member-registrations-ussd.md` (the display glossary); `documents/mock-claims/ussd.json` |
 | Workers                | `single`                                                                                                                                                                                            |
 | Implementer            | `worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock cut)`                                                                                                                                  |
@@ -135,14 +135,14 @@ stale events/headcount drawings (06/07, 10, 22/23, 31, 33/38).
 
 ## Verification
 
-| Gate        | Command                                                                      | Result  |
-| ----------- | ---------------------------------------------------------------------------- | ------- |
-| check-round | `npm run check-round -- --files documents/rounds/ussd-notification-mocks.md` | pass    |
-| verify:fast | `npm run verify:fast`                                                        | pass    |
-| mock-claims | `npx vitest run tests/meta/mock-claims.test.ts`                              | pending |
-| capture     | `node mockups/ussd/capture.mjs` (local, git-ignored)                         | pending |
+| Gate        | Command                                                                      | Result |
+| ----------- | ---------------------------------------------------------------------------- | ------ |
+| check-round | `npm run check-round -- --files documents/rounds/ussd-notification-mocks.md` | pass   |
+| verify:fast | `npm run verify:fast`                                                        | pass   |
+| mock-claims | `npx vitest run tests/meta/mock-claims.test.ts`                              | pass   |
+| capture     | `node mockups/ussd/capture.mjs` (local, git-ignored)                         | pass   |
 
-gate-run 2026-12-09T16:21:47.369Z profile=fast steps=4/4 lines=4 bytes=918
+gate-run 2026-12-09T16:41:25.000Z profile=fast steps=4/4 lines=4 bytes=717
 
 ## Git writes
 
@@ -160,35 +160,50 @@ gate-run 2026-12-09T16:21:47.369Z profile=fast steps=4/4 lines=4 bytes=918
 
 ## Mock sign-off
 
-| Surface            | Mock                                                                                                                         | Capture | sha256            | Signer | Date | Verdict  |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------- | ------ | ---- | -------- |
-| ussd-notifications | `mockups/ussd/48-inbox.png` … `59-block-confirm.png`, `02-member-main.png`, `03-presbyter-main.png`, `01-anonymous-main.png` | -       | per the catalogue | -      | -    | `target` |
+| Surface            | Mock                                                                                                                                                                          | Capture | sha256            | Signer | Date | Verdict  |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------- | ------ | ---- | -------- |
+| ussd-notifications | `mockups/ussd/48-inbox.png` … `59-block-confirm.png`, `51b-item-body-nalo.png`, `55b-settings-nalo.png`, `02-member-main.png`, `01-anonymous-main.png`, `44-ussd-console.png` | -       | per the catalogue | -      | -    | `target` |
 
-No state is signed this round; the seventeen are `target` and unit 6 signs when the build can be compared. The `44`
-re-cut voids the owner's 2026-11-22 signature through `target`, which only the owner restores.
+`03-presbyter-main.png` is drawn but not catalogued (it differs from `02` only by the identity line and carries no
+AC claim). No state is signed this round; the seventeen catalogue states are `target` and unit 6 signs when the build
+can be compared. The `44` re-cut voids the owner's 2026-11-22 signature through `target`, which only the owner restores.
 
 ## Mock parity
 
-| Claim                                      | Type | State             | Answer (max prob) | Threshold | Confirmed by | Disposition                                                                      |
-| ------------------------------------------ | ---- | ----------------- | ----------------- | --------- | ------------ | -------------------------------------------------------------------------------- |
-| The handset states have no parity baseline | -    | 48-59, 02, 03, 01 | -                 | -         | -            | never compared (no build for the notification states; the console keeps its own) |
+| Claim                                      | Type | State             | Answer (max prob) | Threshold | Confirmed by | Disposition                                                                                                                                                        |
+| ------------------------------------------ | ---- | ----------------- | ----------------- | --------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The handset states have no parity baseline | -    | 48-59, 02, 03, 01 | -                 | -         | -            | never compared (no build for the notification states; the console keeps its own)                                                                                   |
+| `03-presbyter-main` is not declared        | -    | 03                | -                 | -         | -            | absent from the catalogue: it differs from `02` only by the identity line, so `02` carries the shared AC-20 placement claim (recorded in `mockups/ussd/README.md`) |
 
 ## Acceptance
 
-| Criterion                              | Met     | Evidence | Verdict |
-| -------------------------------------- | ------- | -------- | ------- |
-| 1. The fourteen states and the re-cuts | pending | -        | PARKED  |
-| 2. The harness and dump script         | pending | -        | PARKED  |
-| 3. The catalogue and protected review  | pending | -        | PARKED  |
-| 4. The history and README rows         | pending | -        | PARKED  |
-| 5. `verify:fast` and the capture guard | pending | -        | PARKED  |
-| 6. The main checkout's copy refreshed  | pending | -        | PARKED  |
+| Criterion                              | Met | Evidence                                                                         | Verdict  |
+| -------------------------------------- | --- | -------------------------------------------------------------------------------- | -------- |
+| 1. The fourteen states and the re-cuts | yes | the 17 catalogue states + `03`; the copy table's text                            | ACCEPTED |
+| 2. The harness and dump script         | yes | `tests/helpers/ussd-context.ts`, `scripts/mock/dump-ussd.ts`; 44 profile 103/120 | ACCEPTED |
+| 3. The catalogue and protected review  | yes | `documents/mock-claims/ussd.json`, the window ACCEPT, the record entry           | ACCEPTED |
+| 4. The history and README rows         | yes | `history.json` (02/03/44), the fourteen rows, the `†` footnote, the `01` note    | ACCEPTED |
+| 5. `verify:fast` and the capture guard | yes | the gate below; the capture passed with the two pinned legacy exceptions         | ACCEPTED |
+| 6. The main checkout's copy refreshed  | yes | the 17 PNGs, `history.json` and `README.md` copied; the signed `44` archived     | ACCEPTED |
+
+## Review
+
+**Protected-document review (2026-12-09, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`, the window seat):
+ACCEPT.** The catalogue is content-identical to the proposal; every quote occurs verbatim under its anchor; the
+AC-20/AC-30/AC-31 inventory is complete; all 17 states are `target`; `03` is absent; `01` carries the ABSENT claim;
+each claim matches its drawing. Two non-blocking P2 citation-precision notes are recorded below. The parent recomputed
+the 17 state hashes (17/17 match the PNGs).
 
 ## Deviations
 
+- **Two P2 citation-precision notes (accepted).** `UN-N11-EMPTY` cites N-11's populated-inbox clause rather than the
+  `notifications.empty` key; `UN-20-SUMMARY`'s claim includes the two mute keys under an AC-20 quote that covers only
+  `1 Open`/`4 Mark read`. Both validate and the drawings support them; a later tightening can move the anchors.
 - **`52` is the system summary, not the system body** (the settled caption changed); the system body's absent
   date/venue is recorded in the README.
 - **The unpick is not drawn**: `57` shows the block and `1 Add a block`; the block's own detail screen carries the
   unpick, a gap for the code round.
 - **No `auto-signed`**: the seventeen states stay `target`; the `44` signature is void until unit 6.
+- **The proposal artifact is removed** (`documents/rounds/ussd-notification-mocks.catalogue-proposal.json`); the
+  catalogue is the durable record.
 - **The round stops at unit 3**; the next unit's grill runs when the owner accepts it.

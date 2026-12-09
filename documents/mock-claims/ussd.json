@@ -1,6 +1,9 @@
 {
   "set": "ussd",
-  "specs": ["documents/specs/member-registrations-ui.md"],
+  "specs": [
+    "documents/specs/member-registrations-ui.md",
+    "documents/specs/member-registrations-event-notifications.md"
+  ],
   "surfaces": [
     {
       "id": "ussd-console",
@@ -12,22 +15,172 @@
         }
       ],
       "acsMatch": ["AC-50"]
+    },
+    {
+      "id": "ussd-notifications",
+      "route": "/ussd/session",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["^AC-20\\b", "^AC-30\\b", "^AC-31\\b"]
     }
   ],
   "states": {
     "console": {
       "mock": {
         "path": "mockups/ussd/44-ussd-console.png",
-        "sha256": "f805a6f36b3f6ab077db1405c157f71e1762e436b6bec2c45805f41a5924663e",
+        "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc",
         "source": "mockups/ussd/console.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-11-22",
-        "sha256": "f805a6f36b3f6ab077db1405c157f71e1762e436b6bec2c45805f41a5924663e"
-      }
+      "coverage": "target"
+    },
+    "anonymous-main": {
+      "mock": {
+        "path": "mockups/ussd/01-anonymous-main.png",
+        "sha256": "48ecb8ccfc1f9462bbb4710e25080c4ff9fdd78ba8345197548c801bac664820",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "member-main": {
+      "mock": {
+        "path": "mockups/ussd/02-member-main.png",
+        "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "inbox": {
+      "mock": {
+        "path": "mockups/ussd/48-inbox.png",
+        "sha256": "b17338a072db3373a7ed8becee86d8a10ed932e9040c1e6b526cb5cb0d94c2f0",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "inbox-empty": {
+      "mock": {
+        "path": "mockups/ussd/49-inbox-empty.png",
+        "sha256": "454941e921ccd73d273aa1526245b578990b5850161b2c1fa3c13553cdf341b4",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "item-summary": {
+      "mock": {
+        "path": "mockups/ussd/50-item-summary.png",
+        "sha256": "b17c3b75e836e0fb985fd4179012bdad7ccb31cf6f670cbe09246cf1fa0edcd9",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "item-body": {
+      "mock": {
+        "path": "mockups/ussd/51-item-body.png",
+        "sha256": "37646e4c56f01c838517f628cf4b7c123ac51579415280e740f929519d47218b",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "item-body-nalo": {
+      "mock": {
+        "path": "mockups/ussd/51b-item-body-nalo.png",
+        "sha256": "b00e5ddc73cc5470b552be2798ceb8d83997d1a68cb6d4e61171632faef4badd",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "system-summary": {
+      "mock": {
+        "path": "mockups/ussd/52-system-summary.png",
+        "sha256": "3287c61a6ca1f35c2119eb7591d1a831bd82f4721009ace3e2990d4f4926a6c2",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "duration": {
+      "mock": {
+        "path": "mockups/ussd/53-duration.png",
+        "sha256": "5d7b7fe8e9da7610d329d008b0f831cc62a166509d5159f583cb590161b8e686",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "mute-confirm": {
+      "mock": {
+        "path": "mockups/ussd/54-mute-confirm.png",
+        "sha256": "802dd73c1fbcc1cdf937cc2bb35aa88cc3942a04a04fe8a09de7ddf391f75114",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "settings": {
+      "mock": {
+        "path": "mockups/ussd/55-settings.png",
+        "sha256": "6772a29584fb4f49fb5fd88aa99b712c2f7072fa8c7726d632c7b462e801238c",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "settings-nalo": {
+      "mock": {
+        "path": "mockups/ussd/55b-settings-nalo.png",
+        "sha256": "c5f841262b2a04f20a78a00fff9be8ea5948ed52dff07c3d1f816e0283f98a90",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "muted-items": {
+      "mock": {
+        "path": "mockups/ussd/56-muted-items.png",
+        "sha256": "94abd41c30c27eb02a0653c32ba782e01ec1153f8617f2a01472121969a355c8",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "blocked-channels": {
+      "mock": {
+        "path": "mockups/ussd/57-blocked-channels.png",
+        "sha256": "2c6e704960f8625b173dfc036a710e0dca10d73af299e1849919c1f5c7a05d0e",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "block-channel": {
+      "mock": {
+        "path": "mockups/ussd/58-block-channel.png",
+        "sha256": "0d3f0c9800f767da80b8f7399ec01db5416945dc6a904986d37ce4afffef64fa",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "block-confirm": {
+      "mock": {
+        "path": "mockups/ussd/59-block-confirm.png",
+        "sha256": "5deba551158debc04009cea37f2223b591b205613ed9504fa9be5a8619015952",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
     }
   },
   "inventory": [
@@ -39,6 +192,45 @@
           "id": "AC-50",
           "disposition": "claimed",
           "entry": "UC-01"
+        }
+      ]
+    },
+    {
+      "surface": "ussd-notifications",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-20",
+          "disposition": "claimed",
+          "entry": "UN-20-INBOX"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-30",
+          "disposition": "claimed",
+          "entry": "UN-30-ANON"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-31",
+          "disposition": "deferred",
+          "backlog": "Event notifications: AC-31 renders no USSD notification frame"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "anchorKind": "prose",
+          "anchor": "N-11. USSD surfaces",
+          "disposition": "claimed",
+          "entries": [
+            "UN-N11-EMPTY",
+            "UN-N11-SYSTEM",
+            "UN-N11-DURATION",
+            "UN-N11-MUTED",
+            "UN-N11-MUTES",
+            "UN-N11-BLOCKED",
+            "UN-N11-BLOCK-CHANNEL",
+            "UN-N11-BLOCK-CONFIRM"
+          ]
         }
       ]
     }
@@ -53,6 +245,17 @@
         "file": "documents/specs/member-registrations-ui.md",
         "anchor": "AC-50",
         "quote": "one Actions menu holds them"
+      }
+    },
+    {
+      "id": "UN",
+      "as": "identified member reading USSD on a basic handset",
+      "iWant": "to read my notifications and change what reaches me",
+      "soThat": "I hear about the events I care about and can stop the ones I do not",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "the menu entry sits before My Profile"
       }
     }
   ],
@@ -83,6 +286,270 @@
         }
       },
       "test": "ui/src/pages/ussd/UssdSimulatorPage.dom.test.tsx::starts a new session and clears the log from the action row"
+    },
+    {
+      "id": "UN-20-MENU",
+      "story": "UN",
+      "state": "member-main",
+      "claim": "The member main menu lists Notifications immediately before My Profile.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "the menu entry sits before My Profile"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-INBOX",
+      "story": "UN",
+      "state": "inbox",
+      "claim": "The inbox lists the latest five pending-first, with `0 More` and the pending count `4 new`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "the latest five are listed pending-first with `0 More` and the pending count"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-SUMMARY",
+      "story": "UN",
+      "state": "item-summary",
+      "claim": "The event item's summary carries `1 Open`, `2 Mute this event`, `3 Mute this period`, `4 Mark read` and `9 Back`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "an item opens as a summary whose `1 Open` paginates the body and marks it read"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-BODY",
+      "story": "UN",
+      "state": "item-body",
+      "claim": "`1 Open` shows the body with the event date and venue, the message and the flier line.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "`1 Open` paginates the body and marks it read"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-BODY-NALO",
+      "story": "UN",
+      "state": "item-body-nalo",
+      "claim": "At Nalo 120 the body paginates with `0 More` rather than truncating.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "`1 Open` paginates the body"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-SETTINGS",
+      "story": "UN",
+      "state": "settings",
+      "claim": "Alert settings carries Cadence, Muted items and Blocked channels.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "the settings screen changes the cadence that the next send honours"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-20-SETTINGS-NALO",
+      "story": "UN",
+      "state": "settings-nalo",
+      "claim": "At Nalo 120 the settings screen keeps all three entries on the short glossary forms.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-20",
+        "quote": "the settings screen changes the cadence that the next send honours"
+      },
+      "ac": ["AC-20"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-30-ANON",
+      "story": "UN",
+      "state": "anonymous-main",
+      "claim": "The anonymous main menu carries a Notifications entry.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-30",
+        "quote": "it carries no Notifications entry"
+      },
+      "ac": ["AC-30"],
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-EMPTY",
+      "story": "UN",
+      "state": "inbox-empty",
+      "claim": "With no messages the inbox shows `You have no notifications` and keeps `8 Alert settings`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "The latest five messages"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-SYSTEM",
+      "story": "UN",
+      "state": "system-summary",
+      "claim": "A system message's summary carries `1 Open` and `4 Mark read` only, with no mute.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "shows the same summary without `2` and `3`"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-DURATION",
+      "story": "UN",
+      "state": "duration",
+      "claim": "Muting asks the shared duration: `1 30 days`, `2 90 days`, `3 A year`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year)"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-MUTED",
+      "story": "UN",
+      "state": "mute-confirm",
+      "claim": "The mute is confirmed as `Muted until 9 Dec 2026` for the muted item.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "`notifications.muted_until`, and returns to the inbox"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-MUTES",
+      "story": "UN",
+      "state": "muted-items",
+      "claim": "Muted items lists each current mute with its end date.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "Current mutes, newest first, each with its end date"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-BLOCKED",
+      "story": "UN",
+      "state": "blocked-channels",
+      "claim": "Blocked channels lists each block with its end date and offers `1 Add a block`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "each with its end date, `1` to add a block"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-BLOCK-CHANNEL",
+      "story": "UN",
+      "state": "block-channel",
+      "claim": "Blocking offers email, WhatsApp and SMS, never USSD.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "lists **email, WhatsApp and SMS** (never USSD, which is the"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-BLOCK-CONFIRM",
+      "story": "UN",
+      "state": "block-confirm",
+      "claim": "The block confirmation names the channel and the end date and says the inbox still arrives.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "the end date (`notifications.block_confirm`) and says \"Inbox messages still arrive\""
+      },
+      "control": "spec"
     }
   ]
 }
