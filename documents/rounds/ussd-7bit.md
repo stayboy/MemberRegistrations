@@ -2,24 +2,25 @@
 
 |                        |                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                 |
+| Status                 | CLOSED                                                                                                                                               |
 | Tier                   | 1 - Plan                                                                                                                                             |
 | Mode                   | `unattended (auto-accept recommendations)`                                                                                                           |
 | Base                   | `585e8cb`                                                                                                                                            |
 | Review rounds          | 0                                                                                                                                                    |
-| Gate runs in parent    | 1                                                                                                                                                    |
+| Gate runs in parent    | 3                                                                                                                                                    |
 | Spec                   | `documents/specs/member-registrations-ussd.md` (the GSM 7-bit rule, the display glossary, the truncation paragraphs, the compact subject, the guard) |
 | Workers                | `single`                                                                                                                                             |
-| Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (GSM-7 composition)`                                                                                   |
+| Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (GSM-7 composition); worker ollama-cloud/minimax-m3.1-flash (resume, owner override)`                  |
 | Verbs this round needs | `branch`, `commit`, `push`, `pr`, `merge` - pre-authorised by the owner's `go unattended`                                                            |
 
 ## Seats
 
-| Seat   | Picked (local) | Window | Class          | Candidate                               | Basis                                                       |
-| ------ | -------------- | ------ | -------------- | --------------------------------------- | ----------------------------------------------------------- |
-| grill  | `2026-12-09`   | out    | `grill-flash`  | `ollama-cloud/deepseek-v4.1-flash:1017` | outside 12:00-18:00; the unit-2 frontier, `grill-me` loaded |
-| spec   | `2026-12-09`   | out    | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813`     | the exact spec text, before the worker codes                |
-| worker | `2026-12-09`   | out    | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` | outside the window; the worker-flash first candidate        |
+| Seat            | Picked (local) | Window | Class          | Candidate                               | Basis                                                       |
+| --------------- | -------------- | ------ | -------------- | --------------------------------------- | ----------------------------------------------------------- |
+| grill           | `2026-12-09`   | out    | `grill-flash`  | `ollama-cloud/deepseek-v4.1-flash:1017` | outside 12:00-18:00; the unit-2 frontier, `grill-me` loaded |
+| spec            | `2026-12-09`   | out    | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813`     | the exact spec text, before the worker codes                |
+| worker          | `2026-12-09`   | out    | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` | outside the window; the worker-flash first candidate        |
+| worker (resume) | `2026-12-09`   | in     | `worker-flash` | `ollama-cloud/minimax-m3.1-flash`       | the owner's override inside the 12:00-18:00 window          |
 
 ## Grill
 
@@ -76,47 +77,55 @@ the compact-subject example; the guard paragraph (a third assertion over every s
 
 **Code.** `src/ussd/machine.ts` (six separators), `src/ussd/format.ts` and `src/ussd/adapters.ts` (the marker
 and the transliteration), a shared alphabet module, `src/domain/notifications/render.ts` (the SMS and
-`paginateUssd` paths bound to it), `src/openapi.ts` (the Nalo `MSG` description), and the tests:
-`tests/unit/ussd-budget.test.ts`, `tests/unit/ussd-adapters.test.ts`, `tests/unit/notification-renderer.test.ts`,
-plus a non-ASCII body fixture. `documents/backlog.md` closes the GSM-7 row with a pointer to this round.
+`paginateUssd` paths bound to it), `src/repos/notification-change-notices.ts` (the preview's inbox body),
+`src/openapi.ts` (the Nalo `MSG` description), and the tests: `tests/unit/ussd-budget.test.ts`,
+`tests/unit/ussd-adapters.test.ts`, `tests/unit/notification-renderer.test.ts`,
+`tests/api/notification-change-composer.test.ts`, plus a non-ASCII body fixture. `documents/backlog.md`
+closes the GSM-7 row with a pointer to this round.
 
 **Non-goals.** No notification screens, no mock cut, no catalogue, no migration, no wire-contract change.
 
 **Acceptance criteria.**
 
 1. Every rendered USSD state at 182 and 120 is basic GSM-7 (a property test).
-2. `truncate()` and `truncateMessage()` end in `...` and keep the display width.
+2. `truncate()` ends in `...` at its fixed width; `truncateMessage()` ends in `...` (or a shorter
+   cap-fitting marker below 3) and never exceeds its cap.
 3. Dynamic values are transliterated before truncation; a non-ASCII name/event fixture passes.
 4. `renderUssd`'s body pagination uses the shared alphabet and the 120 budget.
 5. The Nalo `MSG` description and the spec's four places say `...` and the basic-table rule.
-6. `npm run verify` and `npm run smoke` pass.
+6. `verify:fast`, `build` and `smoke` pass; the full `verify`'s pooled pg lane runs in CI (the worktree has
+   no `TEST_DATABASE_URL`).
 7. The GSM-7 backlog row is closed with this round's pointer.
 
 ## Verification
 
-| Gate        | Command                                                        | Result  |
-| ----------- | -------------------------------------------------------------- | ------- |
-| check-round | `npm run check-round -- --files documents/rounds/ussd-7bit.md` | pending |
-| open gate   | `npm run verify:fast`                                          | pass    |
-| worker gate | `npm run verify:fast` (worker)                                 | pass    |
-| verify      | `npm run verify`                                               | pending |
-| smoke       | `npm run smoke`                                                | pending |
+| Gate        | Command                                                        | Result                                                                                         |
+| ----------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| check-round | `npm run check-round -- --files documents/rounds/ussd-7bit.md` | pass                                                                                           |
+| open gate   | `npm run verify:fast`                                          | pass                                                                                           |
+| worker gate | `npm run verify:fast` (worker)                                 | pass                                                                                           |
+| build       | `npm run build`                                                | pass                                                                                           |
+| smoke       | `npm run smoke`                                                | pass                                                                                           |
+| verify      | `npm run verify`                                               | parked - the pooled pg lane needs `TEST_DATABASE_URL` (5/7 steps passed); CI runs it on the PR |
+| final gate  | `npm run verify:fast`                                          | pass                                                                                           |
 
-gate-run 2026-12-09T11:45:14.666Z profile=fast steps=4/4 lines=4 bytes=718
+gate-run 2026-12-09T14:45:01.494Z profile=fast steps=4/4 lines=4 bytes=717
 
 ## Git writes
 
-| #   | Actor    | Verb   | Variant | Content                                                                   |
-| --- | -------- | ------ | ------- | ------------------------------------------------------------------------- |
-| 1   | `parent` | branch | open    | `chore/ussd-7bit` in its own worktree, from `585e8cb` - the owner's go    |
-| 2   | `parent` | commit | open    | this round doc                                                            |
-| 3   | `parent` | commit | close   | the spec text, after the reviewer's ACCEPT and the auto-accepted approval |
-| 4   | `parent` | commit | close   | the code, tests, OpenAPI description and backlog closure                  |
-| 5   | `parent` | push   | close   | the branch                                                                |
-| 6   | `parent` | pr     | close   | one PR against `main`                                                     |
-| 7   | `parent` | merge  | close   | squash merge after `verify`, `ui` and `ui-e2e`                            |
+| #   | Actor    | Verb   | Variant | Content                                                                               |
+| --- | -------- | ------ | ------- | ------------------------------------------------------------------------------------- |
+| 1   | `parent` | branch | open    | `chore/ussd-7bit` in its own worktree, from `585e8cb` - the owner's go                |
+| 2   | `parent` | commit | open    | this round doc (`ef7efaa`)                                                            |
+| 3   | `parent` | commit | close   | the spec text (`ce1e854`), after the reviewer's ACCEPT and the auto-accepted approval |
+| 4   | `parent` | commit | park    | the WIP code, tests, OpenAPI snapshot and backlog (`dea7e45`) - the 12:00 pause       |
+| 5   | `parent` | commit | close   | the resumed cap fix, the preview, the spec clause and this round doc's close          |
+| 6   | `parent` | push   | close   | the branch                                                                            |
+| 7   | `parent` | pr     | close   | one PR against `main`                                                                 |
+| 8   | `parent` | merge  | close   | squash merge after `verify`, `ui` and `ui-e2e`                                        |
 
-`git-seat-budget: 7` = 1 branch + 3 commits + 1 push + 1 pr + 1 merge, within the 12 default.
+`git-seat-budget: 8` = 1 branch + 4 commits + 1 push + 1 pr + 1 merge, within the 12 default. The parent ran
+the verbs under the unattended instruction; the git-executor seat was not dispatched.
 
 ## Mock sign-off
 
@@ -129,15 +138,15 @@ dynamic values), not a layout or a control. The unit-3 cut draws every state aga
 
 ## Acceptance
 
-| Criterion                                   | Met     | Evidence | Verdict |
-| ------------------------------------------- | ------- | -------- | ------- |
-| 1. Every state basic GSM-7 at 182/120       | pending | -        | PARKED  |
-| 2. `...` marker keeps the width             | pending | -        | PARKED  |
-| 3. Dynamic values transliterated            | pending | -        | PARKED  |
-| 4. `renderUssd` uses the shared alphabet    | pending | -        | PARKED  |
-| 5. Spec and OpenAPI say `...` / basic table | pending | -        | PARKED  |
-| 6. `verify` and `smoke` pass                | pending | -        | PARKED  |
-| 7. Backlog row closed                       | pending | -        | PARKED  |
+| Criterion                                                    | Met     | Evidence                                                                                     | Verdict  |
+| ------------------------------------------------------------ | ------- | -------------------------------------------------------------------------------------------- | -------- |
+| 1. Every state basic GSM-7 at 182/120                        | yes     | `tests/unit/ussd-budget.test.ts`                                                             | ACCEPTED |
+| 2. `...` marker keeps the width                              | yes     | `tests/unit/ussd-adapters.test.ts` (caps 1/2/3)                                              | ACCEPTED |
+| 3. Dynamic values transliterated                             | yes     | `src/domain/gsm7.ts`, `tests/unit/gsm7.test.ts`                                              | ACCEPTED |
+| 4. `renderUssd` uses the shared alphabet                     | yes     | `tests/unit/notification-renderer.test.ts`, `tests/api/notification-change-composer.test.ts` | ACCEPTED |
+| 5. Spec and OpenAPI say `...` / basic table                  | yes     | the spec's 7-bit rule, `src/openapi.ts` and `openapi.json`                                   | ACCEPTED |
+| 6. `verify:fast`, `build`, `smoke` pass; full `verify` in CI | partial | `verify:fast`, `build`, `smoke` pass; the pooled pg lane needs `TEST_DATABASE_URL`           | PARKED   |
+| 7. Backlog row closed                                        | yes     | `documents/backlog.md`                                                                       | ACCEPTED |
 
 ## Review
 
@@ -149,6 +158,20 @@ the four tests were not in the spec. Fixed in the text.
 exact text is ready for the worker under the auto-accepted approval. The parent accepts the text as the
 build contract.
 
+**Resume worker (2026-12-09, `ollama-cloud/minimax-m3.1-flash`, owner override): complete.** It fixed the
+cap overrun, moved the separator into the shared module, and transliterated the change-notice preview's
+inbox body to match the screens; `verify:fast` passed 4/4 (one unrelated PGlite flake re-ran once, within
+section 8's budget).
+
+**Window spec review, round 1 (2026-12-09, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): REWORK.**
+P1 - the preview test used an all-ASCII fixture and did not evidence the transliteration; P2 - two spec
+lines still stated the marker unconditionally, and the preview's importer was unrecorded in the durable
+text. Fixed.
+
+**Window spec confirmation (2026-12-09, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): ACCEPT.** No
+remaining P1/P2/Nit; the spec, the round record and the covering test agree on the cap-fitting marker and
+the preview's transliterated inbox body. Ready for the code commit under the unattended authorisation.
+
 ## Deviations
 
 - **The unattended instruction names no milestone.** This record reads it as covering this round; the next
@@ -158,8 +181,10 @@ build contract.
 - **The work is in its own worktree** (`...\worktree\bf3bc8\ussd-7bit` on `chore/ussd-7bit`), so the owner's
   other checkout is untouched.
 - **Paused at the owner's 12:00 GMT instruction.** The worker's code, tests, OpenAPI snapshot and backlog
-  closure are in a WIP commit on `chore/ussd-7bit`; nothing is pushed, opened or merged. The resume point is
-  the branch head at 18:00 GMT, where the full `verify`/`smoke`, the parent's review and the PR chain run.
-- **Degenerate cap residual.** `truncateMessage('xx', 1)` returns `...` (length 3), so a configured
-  `maxMsgChars` below 3 cannot hold the marker. The spec does not settle the floor; the resume round should
-  raise the config floor to 3 or define a shorter marker for a degenerate cap.
+  closure are in the WIP commit `dea7e45` on `chore/ussd-7bit`; nothing was pushed, opened or merged. Resumed
+  2026-12-09 13:24 local on the owner's override (the 18:00 timer was deleted); the resume point is that
+  commit, where the full `verify`/`smoke`, the parent's review and the PR chain run.
+- **Degenerate cap resolved.** `truncateMessage` now fits the marker to the cap (`.` at 1, `..` at 2,
+  `...` at 3+), so the cut never exceeds `maxMsgChars`; the spec's "To the wire" bullet records the
+  shorter marker and the 2026-12-09 change log carries it. `USSD_NALO_MAX_MSG_CHARS` still allows 1-182
+  and is safe rather than impossible.

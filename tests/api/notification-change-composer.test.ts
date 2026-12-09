@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { isGsm7 } from '../../src/domain/gsm7.js';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
 import { seedPlanInForce } from '../helpers/notification-fixtures.js';
@@ -116,7 +117,7 @@ async function draft(body: Record<string, unknown>, id = eventId) {
     sample: {
       recipient: string;
       sms: { body: string; segments: number };
-      inbox: { screens: string[] };
+      inbox: { body: string; screens: string[] };
       email: { subject: string; text: string };
       whatsapp: { template: string; parameters: string[] } | null;
     };
@@ -198,6 +199,25 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
       firstDate,
       'Roofing work is still under way.',
     ]);
+  });
+
+  it('shows the inbox preview in the basic GSM 03.38 table, as the inbox row will', async () => {
+    const body = await draft({
+      occurrenceDate: firstDate,
+      reasonId,
+      reason: 'Roofing work is still under way… Café “open” late.',
+    });
+
+    const inbox = body.sample.inbox;
+    // The preview body is the text the screens are cut from, and both are the
+    // transliterated USSD body — a non-ASCII glyph never reaches the inbox.
+    expect(inbox.body).toBe(
+      `The Convention on ${firstDate} is cancelled. Roofing work is still under way... Cafe "open" late. Grace Chapel.`,
+    );
+    expect(inbox.screens.join(' ')).toContain(inbox.body);
+    for (const character of inbox.body) {
+      expect(isGsm7(character), `inbox body carries ${character}`).toBe(true);
+    }
   });
 
   it('stores nothing and sends nothing', async () => {

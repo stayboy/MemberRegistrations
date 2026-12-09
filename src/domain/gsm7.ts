@@ -16,6 +16,13 @@ export const GSM_BASIC: ReadonlySet<string> = new Set(
   ].join(''),
 );
 
+/**
+ * The separator between two values on a line: a hyphen between two spaces.
+ * It lives here, beside the alphabet, so a screen that joins values with it
+ * cannot drift back onto a glyph the basic table does not carry.
+ */
+export const SEPARATOR = ' - ';
+
 /** The GSM 03.38 extension table: each character costs two septets. */
 export const GSM_EXTENSION: ReadonlySet<string> = new Set('^{}\\[~]|€');
 

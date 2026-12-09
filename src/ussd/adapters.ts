@@ -93,11 +93,16 @@ function signatureValid(
  * still longer than the declared cap. The text is transliterated to the basic
  * GSM 03.38 table before it is measured, so a stray glyph cannot reach the wire
  * as a UCS-2 frame.
+ *
+ * The marker fits the cap: a cap of one yields `.`, two yields `..` and three
+ * or more yields `...`. A cap below three therefore never returns a longer
+ * string than the provider accepts.
  */
 export function truncateMessage(text: string, maxMsgChars: number): string {
   const gsm = toGsm7(text);
   if (gsm.length <= maxMsgChars) return gsm;
-  return `${gsm.slice(0, Math.max(0, maxMsgChars - 3))}...`;
+  const marker = '.'.repeat(Math.min(3, Math.max(0, maxMsgChars)));
+  return `${gsm.slice(0, Math.max(0, maxMsgChars - marker.length))}${marker}`;
 }
 
 function nonceExpiry(minutes = NONCE_MINUTES): string {

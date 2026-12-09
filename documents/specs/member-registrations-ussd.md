@@ -693,7 +693,8 @@ which this row writes.
   unreachable by construction. The rule binds the static copy (already ASCII), the dynamic values
   (transliterated at the composition boundary: diacritics folded, typographic punctuation mapped,
   anything left replaced with `?`) and the truncation marker (`...`, not `…`). The six `·` separators in
-  `src/ussd/machine.ts` become `-`; `truncate()` and `truncateMessage()` append `...`; the adapter's
+  `src/ussd/machine.ts` become `-`; `truncate()` appends `...` and `truncateMessage()` appends `...` (a cap
+  below 3 takes a shorter marker of the cap's length); the adapter's
   `truncateMessage` transliterates before it measures, so a stray glyph cannot reach the wire as a
   182-character UCS-2 frame. **Extension characters are excluded** (`€ [ ] { } | ^ ~ \`): each costs two
   septets while the character budget counts one, so a screen containing one can fit the count and
@@ -748,7 +749,9 @@ unauthorized`; a malformed body answers `422 validation_error`; neither writes a
 - **To the wire.** The response is JSON and carries `USERID` (echo, mandatory), `MSISDN` (optional
   echo), `MSG` (mandatory) and `MSGTYPE` (boolean). `MSG` is the internal `text`, transliterated to
   basic GSM 03.38 and then truncated to `maxMsgChars` (Nalo publishes 120) with `...` when it is
-  longer. `MSGTYPE` is `!done`: `true` keeps the session open, `false` releases it.
+  longer. A configured cap below 3 is fitted with a shorter marker of the cap's length (`.` or `..`),
+  so the cut never exceeds the cap. `MSGTYPE` is `!done`: `true` keeps the session open, `false`
+  releases it.
 
 **Message limits and truncation.** The screen budget is **not** a constant: the adapter that owns a
 frame supplies its `maxMsgChars` as the frame's `budget`, so the machine lays every screen out to the
@@ -804,9 +807,11 @@ Nalo's published cap remains 120, overridable by `USSD_NALO_MAX_MSG_CHARS` (inte
 alphabet: the body is transliterated before it is measured, and `paginateUssd` counts **basic** septets, so
 a body that fits the budget is basic GSM 03.38. The property test runs over a **non-ASCII fixture corpus**,
 not a single hand-picked body. The alphabet and the transliteration are **one shared module**, imported by
-`format.ts`, `adapters.ts`, `machine.ts`'s separators and `render.ts`'s SMS and USSD paths. The marker
-(`truncate()`/`truncateMessage()` ending in `...` with the width unchanged) and the transliteration table
-(diacritics, typographic punctuation, the `?` fallback) have their own unit tests.
+`format.ts`, `adapters.ts`, `machine.ts`'s separators, `render.ts`'s SMS and USSD paths, and the
+change-notice preview (`src/repos/notification-change-notices.ts`), so the preview's inbox body is the
+same transliterated text the row carries. The marker (`truncate()` ending in `...`; `truncateMessage()`
+ending in `...`, or a shorter cap-fitting marker below 3) and the transliteration table (diacritics,
+typographic punctuation, the `?` fallback) have their own unit tests.
 
 **`POST /dev/ussd/session` — the dev-only gateway.** This entry plays the gateway for the simulator. Its
 request is `{ provider: 'nalo' | 'hmac', phone, input, sessionId?, seq? }`, where `sessionId` is the value
@@ -938,9 +943,10 @@ remains a review artifact.
 ## Change log
 
 - 2026-12-09: the GSM 7-bit rule. Every rendered frame is basic GSM 03.38 (one character per septet): the
-  six `·` separators become `-`, `truncate()`/`truncateMessage()` append `...`, dynamic values are
-  transliterated at the composition boundary, extension characters are excluded, and the guard asserts the
-  alphabet at 182 and 120. The 80-character UCS-2 case is recorded as the reason, not a second budget. The
+  six `·` separators become `-`, `truncate()` appends `...` and `truncateMessage()` appends `...` (a cap
+  below 3 takes a shorter marker of the cap's length), the change-notice preview transliterates its inbox
+  body to match the row, dynamic values are transliterated at the composition boundary, extension
+  characters are excluded, and the guard asserts the alphabet at 182 and 120. The 80-character UCS-2 case is recorded as the reason, not a second budget. The
   Nalo `MSG` description and the tests are updated in the same round's code commit. See `documents/rounds/ussd-7bit.md`.
 
 - 2026-12-09: the notification surfaces are settled before their drawings: the inbox is pending-first with a

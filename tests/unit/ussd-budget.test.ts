@@ -308,7 +308,7 @@ describe('USSD screen budget (182 and 120)', () => {
     const rendered = render('profile', contextFor('profile'), sessionFor(120), services);
     expect(rendered.text.length).toBeLessThanOrEqual(120);
     expect(rendered.text).toContain('1 Verify contact');
-    expect(rendered.text.endsWith('…')).toBe(false);
+    expect(rendered.text.endsWith('...')).toBe(false);
     // The identity and the action survive; the data lines drop whole from the end.
     expect(rendered.text.split('\n')[0]).toBe('Ama Mensah (Female, 32y)');
     expect(rendered.text.split('\n')[1]).toBe('1 Verify contact');

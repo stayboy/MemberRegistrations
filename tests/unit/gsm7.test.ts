@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { GSM_BASIC, GSM_EXTENSION, isGsm7, septets, toGsm7 } from '../../src/domain/gsm7.js';
+import {
+  GSM_BASIC,
+  GSM_EXTENSION,
+  SEPARATOR,
+  isGsm7,
+  septets,
+  toGsm7,
+} from '../../src/domain/gsm7.js';
 
 describe('the GSM 03.38 alphabet', () => {
   it('transliterates diacritics and typographic punctuation to the basic table', () => {
@@ -42,5 +49,10 @@ describe('the GSM 03.38 alphabet', () => {
     expect(GSM_BASIC.has('a')).toBe(true);
     expect(GSM_BASIC.has('€')).toBe(false);
     expect(GSM_EXTENSION.has('€')).toBe(true);
+  });
+
+  it('keeps the separator inside the basic table', () => {
+    expect(isGsm7(SEPARATOR)).toBe(true);
+    expect(septets(SEPARATOR)).toBe(SEPARATOR.length);
   });
 });

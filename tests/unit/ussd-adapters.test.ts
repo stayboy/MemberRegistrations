@@ -167,8 +167,16 @@ describe('USSD adapter contract', () => {
     expect(cut).toHaveLength(120);
     expect(cut.endsWith('...')).toBe(true);
     expect(truncateMessage('short screen', 120)).toBe('short screen');
-    expect(truncateMessage('xx', 1)).toBe('...');
     expect(truncateMessage('Café — Théâtre', 120)).toBe('Cafe - Theatre');
+  });
+
+  it('keeps the marker inside a cap below three characters', () => {
+    expect(truncateMessage('xx', 1)).toBe('.');
+    expect(truncateMessage('xx', 1)).toHaveLength(1);
+    expect(truncateMessage('xxx', 2)).toBe('..');
+    expect(truncateMessage('xxx', 2)).toHaveLength(2);
+    expect(truncateMessage('xxxx', 3)).toBe('...');
+    expect(truncateMessage('xxxx', 3)).toHaveLength(3);
   });
 
   it('cuts the Nalo MSG to its own cap with ... and passes a within-budget screen through', async () => {
