@@ -223,7 +223,11 @@ function tierFloor(changedPaths) {
   return floor;
 }
 
-/** The catalogue set names under documents/mock-claims/; [] when the directory does not exist. */
+/**
+ * The catalogue set names under documents/mock-claims/; [] when the directory does not exist. R6
+ * treats every name as a match source for a sign-off row's path, because a state may live in one
+ * catalogue while its image path sits under another set's folder.
+ */
 function catalogueNames() {
   try {
     return readdirSync(join(repoRoot, 'documents', 'mock-claims'))
@@ -256,9 +260,38 @@ function readCatalogue(readText, file) {
 }
 
 /**
+ * The first catalogue, in **sorted** `names` order, that holds a state whose `mock.path` is `path`
+ * (normalised slashes) — null when none does. The names are walked sorted, so a path two catalogues
+ * share resolves the same state however the listing orders them; a missing or unparsable catalogue
+ * is skipped, not an error a row fails on: the match sources are whatever the listing returns.
+ */
+function resolveMockState(readText, names, path) {
+  for (const name of [...names].sort()) {
+    const catalogueFile = `${CATALOGUE_DIR}${name}.json`;
+    const catalogue = readCatalogue(readText, catalogueFile);
+    if (catalogue === null) continue;
+    const states =
+      catalogue.states !== null && typeof catalogue.states === 'object' ? catalogue.states : {};
+    const hit = Object.entries(states).find(
+      ([, state]) =>
+        state !== null &&
+        typeof state === 'object' &&
+        typeof state.mock?.path === 'string' &&
+        state.mock.path.replaceAll('\\', '/') === path,
+    );
+    if (hit !== undefined) return { catalogueFile, stateName: hit[0], state: hit[1] };
+  }
+  return null;
+}
+
+/**
  * R6: a round that changes ui/src/** must carry a `## Mock sign-off` row naming a mock image whose
  * catalogue state is `signed`, plus the coverage line the generator prints. The mock file is never
  * read — mocks are git-ignored, so the row proves the sign-off and the catalogue, not the pixels.
+ * The row does not have to resolve in the catalogue its folder names: the folder is a set name, not
+ * a catalogue name (the notifications' states are catalogued in v2-events.json while their images
+ * sit in mockups/notifications/), so every catalogue the listing returns is searched for a state
+ * whose mock.path equals the row's path.
  */
 function checkMockSignOff(label, text, readText, listCatalogues, fail) {
   const tier = tierRow(text);
@@ -284,36 +317,23 @@ function checkMockSignOff(label, text, readText, listCatalogues, fail) {
     fail(`${label}: "## Mock sign-off" has no row naming "mockups/<set>/<state>.png" (R6)`);
   }
   for (const row of rows) {
-    const set = row.path.split('/')[1];
-    const catalogueFile = `${CATALOGUE_DIR}${set}.json`;
-    const catalogue = readCatalogue(readText, catalogueFile);
-    if (catalogue === null) {
+    // The png's folder is a set name, not a catalogue name: v2-events.json catalogues the
+    // notifications' states while their images sit in mockups/notifications/. The injected listing
+    // is the match-source set, and the first catalogue to hold the path resolves the row; without
+    // a listing (the readText-only test mode) the row's folder stays the one candidate, as before.
+    const names = catalogues === null ? [row.path.split('/')[1]] : catalogues;
+    const hit = resolveMockState(readText, names, row.path);
+    if (hit === null) {
       fail(
-        `${label}: the sign-off row names ${row.path}, but ${catalogueFile} does not exist (R6)`,
+        `${label}: no catalogue in ${CATALOGUE_DIR} has a state whose mock.path is ${row.path} (R6: the row must resolve to a state in a catalogue)`,
       );
       continue;
     }
-    const states =
-      catalogue.states !== null && typeof catalogue.states === 'object' ? catalogue.states : {};
-    const hit = Object.entries(states).find(
-      ([, state]) =>
-        state !== null &&
-        typeof state === 'object' &&
-        typeof state.mock?.path === 'string' &&
-        state.mock.path.replaceAll('\\', '/') === row.path,
-    );
-    if (hit === undefined) {
-      fail(
-        `${label}: ${catalogueFile} has no state whose mock.path is ${row.path} (R6: the row must resolve to a state in the catalogue)`,
-      );
-      continue;
-    }
-    const [stateName, state] = hit;
     // `auto-signed` satisfies R6 in unattended mode: the state names its basis and is listed for the
     // reviewer's second look (AGENTS.md section 17); `signed` stays owner-only.
-    if (state.coverage !== 'signed' && state.coverage !== 'auto-signed') {
+    if (hit.state.coverage !== 'signed' && hit.state.coverage !== 'auto-signed') {
       fail(
-        `${label}: state "${stateName}" in ${catalogueFile} is coverage "${state.coverage}", not "signed" (R6)`,
+        `${label}: state "${hit.stateName}" in ${hit.catalogueFile} is coverage "${hit.state.coverage}", not "signed" (R6)`,
       );
       continue;
     }

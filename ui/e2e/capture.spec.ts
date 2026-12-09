@@ -498,3 +498,25 @@ test('settings', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 2, name: 'Date and time' })).toBeVisible();
   await capture(page, 'settings');
 });
+
+// --- Notifications ---------------------------------------------------------
+
+test('notification templates', async ({ page }) => {
+  // The landing: the P-2 bar over the P-1 grid, eight fixture rows from one read.
+  await openScreen(page, '/notifications/templates', { width: 1440, height: 900 });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Notification templates' }),
+  ).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Notification templates' })).toBeVisible();
+  await expect(page.getByText('8 of 8 in view · 11 matching events · 8 in force')).toBeVisible();
+  await capture(page, 'notifications-templates');
+});
+
+test('notification template editor', async ({ page }) => {
+  // U1a's editor: the record and Applies to live; the schedule and content
+  // regions are the honest note the drawing's U1b panes become.
+  await openScreen(page, '/notifications/templates/new', { width: 1440, height: 1123 });
+  await expect(page.getByRole('heading', { level: 1, name: 'New template' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Name' })).toBeVisible();
+  await capture(page, 'notifications-template-editor');
+});

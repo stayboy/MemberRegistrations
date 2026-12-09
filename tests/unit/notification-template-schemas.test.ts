@@ -230,6 +230,10 @@ describe('the canonical revision ETag', () => {
     expect(changed).toMatch(/^r4\.[0-9a-f]{64}$/);
   });
 
+  it('keeps the token for an identical re-save of the same draft', () => {
+    expect(canonicalTemplateRevisionEtag({ ...draft })).toBe(canonicalTemplateRevisionEtag(draft));
+  });
+
   it('names the revision it belongs to', () => {
     const next = canonicalTemplateRevisionEtag({ ...draft, revision: 5 });
     expect(next.startsWith('r5.')).toBe(true);

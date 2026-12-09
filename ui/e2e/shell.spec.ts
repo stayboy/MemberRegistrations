@@ -16,7 +16,17 @@ test.describe('shell', () => {
     await expect(page.getByText('Church Register', { exact: true })).toBeVisible();
 
     const topNav = page.getByRole('navigation', { name: 'Sections' });
-    await expect(topNav.getByRole('link')).toHaveCount(6);
+    await expect(topNav.getByRole('link')).toHaveCount(7);
+    // FR-49: Notifications sits immediately after Events, and nowhere else.
+    expect(await topNav.getByRole('link').allTextContents()).toEqual([
+      'Members',
+      'Events',
+      'Notifications',
+      'Imports',
+      'Shepherding',
+      'USSD',
+      'Admin',
+    ]);
     await expect(topNav.getByRole('link', { name: 'Members' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -32,6 +42,8 @@ test.describe('shell', () => {
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Members');
   });
 
+  // The catalogue pins this title (`documents/mock-claims/v2-shell.json`), so the
+  // Notifications step is its own test below rather than a rename.
   test('navigates Members → Events → Imports → Shepherding → USSD → Admin', async ({ page }) => {
     await open(page, '/members');
     const topNav = page.getByRole('navigation', { name: 'Sections' });
@@ -62,6 +74,67 @@ test.describe('shell', () => {
     await topNav.getByRole('link', { name: 'Admin' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Ministries' })).toBeVisible();
     await expect(page).toHaveURL(/#\/admin\/ministries$/);
+  });
+});
+
+test.describe('the Notifications section', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page);
+  });
+
+  /**
+   * FR-49/AC-71: the section sits immediately after Events, opens at Templates,
+   * carries the six-item sub-nav on every Notifications route, and its Defaults
+   * hand-off lands on the Admin-owned page with no Notifications sub-nav.
+   */
+  test('opens at Templates with its six-item sub-nav, and Defaults hands off to Admin', async ({
+    page,
+  }) => {
+    await open(page, '/members');
+    const topNav = page.getByRole('navigation', { name: 'Sections' });
+
+    await topNav.getByRole('link', { name: 'Notifications' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Notification templates' }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/#\/notifications\/templates$/);
+    await expect(topNav.getByRole('link', { name: 'Notifications' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    const notificationsNav = page.getByRole('complementary', {
+      name: 'Notifications navigation',
+    });
+    expect(await notificationsNav.getByRole('link').allTextContents()).toEqual([
+      'Templates',
+      'Deliveries',
+      'Plans',
+      'Mutes & blocks',
+      'Reasons',
+      'Defaults',
+    ]);
+    await expect(notificationsNav.getByRole('link', { name: 'Templates' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    // `/notifications` redirects to the landing.
+    await open(page, '/notifications');
+    await expect(page).toHaveURL(/#\/notifications\/templates$/);
+
+    await notificationsNav.getByRole('link', { name: 'Defaults' }).click();
+    await expect(page).toHaveURL(/#\/admin\/defaults$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Notification defaults' }),
+    ).toBeVisible();
+    await expect(topNav.getByRole('link', { name: 'Admin' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(page.getByRole('complementary', { name: 'Notifications navigation' })).toHaveCount(
+      0,
+    );
   });
 });
 
