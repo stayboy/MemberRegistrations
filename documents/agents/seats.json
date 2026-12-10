@@ -8,7 +8,7 @@
         "ollama-cloud/deepseek-v4.1-flash"
       ],
       "insideWindow": [
-        "ollama-cloud/glm-5.3-flash",
+        "ollama-cloud/minimax-m3.1-flash",
         "ollama-cloud/mimo-v2.6-flash",
         "ollama-cloud/deepseek-v4.1-flash:1017"
       ]
@@ -64,7 +64,7 @@
   },
   "modelExceptions": {},
   "notes": {
-    "worker-flash": "The GMT-afternoon seat is `ollama-cloud/glm-5.3-flash` (owner, 2026-12-07), then `ollama-cloud/mimo-v2.6-flash` (owner, 2026-12-07), then `ollama-cloud/deepseek-v4.1-flash:1017`: between 12:00 and 18:00 local the worker runs on ollama-cloud only. Outside the window the ranking is unchanged. The ids were resolved against the model registry on 2026-12-07 (a resolution, not a probe); the next round's probe records the outcome.",
+    "worker-flash": "The GMT-afternoon seat is `ollama-cloud/minimax-m3.1-flash` (owner, 2026-12-10), then `ollama-cloud/mimo-v2.6-flash`, then `ollama-cloud/deepseek-v4.1-flash:1017`: between 12:00 and 18:00 local the worker runs on ollama-cloud only. Outside the window the ranking is unchanged. **Replaced permanently 2026-12-10 (owner):** the owner replaced the `ollama-cloud/glm-5.3-flash` first rung with the Minimax override already in use - the same provider, so the inside-window ollama-only shape is unchanged. The id was resolved against the model registry on 2026-12-10, and this leg itself ran on it, which is the round's probe.",
     "reviewer-pro": "The GMT-afternoon seat is `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (owner, 2026-12-07, resolved from `cline-pass/deepseek-v4.1-1017`; the cline-pass provider's only DeepSeek V4.1 build carrying the 1017 tag), with `mimo-v2.6-pro` and `0813` behind it. Outside the window the ranking is unchanged. **Resolved 2026-12-07** (round `protected-window-seat`): `AGENTS.md` section 10a now names the window seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017`, reviewed under section 10a itself with the owner's Grill 12 override; the retired pin `mimo-v2.6-pro` stays a live rung behind it. **Owner rulings, 2026-12-07 (Grill 12):** the re-instruction covers the reviewer's four surfaces (plan gate, code review, spec review, protected text) and does not touch grills or writers; the section 10a amendment is reviewed by **this amended seat**, not the predecessor - the owner waived the predecessor rule knowingly, and the entry's `reason` records it; the freemode rule is left as it stands.",
     "protected-writer": "The pen for a protected document (owner, 2026-12-04). One rung, deliberately: the owner's rule is that every write to a protected document goes through `deepseek-v4.1-flash:1017`, so the class does not turn with the window and has no fallback - a provider that cannot answer parks the change rather than substituting. It is a writer seat, not a reviewer: the gate stays `reviewer-pro` per AGENTS.md section 10a.",
     "git-executor": "Replaced `opencode/beam-free` with `opencode/deepseek-v4.1-flash-free` on 2026-12-04 (owner). Beam denied shell on every dispatch in the notifications rounds, and the free pass provider was exhausted (HTTP 429, monthly limit), so the seat had no working free rung and the parent ran the commits. Probe: `deepseek-v4.1-flash-free` answered `git rev-parse --short HEAD` with the true HEAD (`b287f56`); `ollama-cloud/glm-5.3-flash` answered with `7fd3e4c`, which is not an object in the repo, so a metered model that fabricates a hash is not a candidate for a verb that writes. The second and third rungs stay metered. **Replaced 2026-12-09 (owner, round `notifications-programme-inventory`):** `opencode/deepseek-v4.1-flash-free` failed twice across two rounds (`Free usage limit reached` on R3b's close and again on the events round's close), meeting the replacement threshold; `ollama-cloud/mimo-v2.6-flash` is promoted to first and the free rung is kept last, because an exhausted monthly pass is not a dead model. Probe basis: `mimo-v2.6-flash` returned the true `HEAD^{tree}` on every git brief it ran on 2026-12-08-09, while the free rung produced no token. **OpenRouter is unreachable (2026-12-09).** Two probes on the provider - `openrouter/deepseek/deepseek-v4.1-flash-1017` on the events round and `openrouter/baidu/ernie-5.5-flash-preview` on the owner's request - both returned `User not found` before any tool call, so the third rung cannot serve a brief with the current credential. The owner asked whether `baidu/ernie-5.5-flash-preview:free` could be the next merge's seat: the registry offers that model only metered (0.28/1.13 per million) and with no `:free` suffix, so it is not a free candidate even if the credential is fixed; it would enter as a paid last rung.",
@@ -74,7 +74,7 @@
     "publish-executor": "Runs only on clean `main` after a merge (owner, 2026-11-18). Like the git executor it is unclocked, so probe it on first use after a merge rather than at round open. `opencode/deepseek-v4.1-flash-free` is the free rung and `publish-executor-fallback.md` serves the metered second rung; a free provider exhausted twice in a day is replaced at the round’s end."
   },
   "probedAt": {
-    "worker-flash": "2026-11-24",
+    "worker-flash": "2026-12-10",
     "reviewer-pro": "2026-12-09",
     "grill-flash": "2026-12-10",
     "git-executor": "2026-12-09",
