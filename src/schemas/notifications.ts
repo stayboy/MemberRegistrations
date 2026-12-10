@@ -961,8 +961,24 @@ const templateEmailPayloadSchema = z
     /** TipTap document, never HTML (FR-15). */
     body: emailDocumentSchema,
     bodyText: z.string().min(1),
+    /**
+     * Accepted and ignored (FR-61, AC-72): the server derives the flag, so a
+     * client echoing the content it just read back is not refused. A save drops
+     * it through `storedContent` before the JSONB is written, so a client can
+     * never assert `true` over an edited body.
+     */
+    bodyTextGenerated: z.boolean().optional(),
   })
   .strict();
+
+/**
+ * The email payload as a **read** serves it (FR-61, AC-72). The flag is required
+ * on the read, and `.default(false)` is what makes a row stored before the flag
+ * existed normalise to "edited" instead of failing a strict parse.
+ */
+const templateEmailPayloadReadSchema = templateEmailPayloadSchema.extend({
+  bodyTextGenerated: z.boolean().default(false),
+});
 
 const templateWhatsappPayloadSchema = z
   .object({
@@ -985,6 +1001,11 @@ export const notificationTemplateKindContentSchema = z
   })
   .strict();
 
+/** The same payloads on the read, with the email flag its stored rows may predate (FR-61). */
+const notificationTemplateKindContentReadSchema = notificationTemplateKindContentSchema
+  .extend({ email: templateEmailPayloadReadSchema.optional() })
+  .strict();
+
 /**
  * A revision's content: `kind -> channel -> payload`, with an optional
  * `slotId -> channel -> payload` override for a later slot of a kind (FR-68,
@@ -995,6 +1016,21 @@ export const notificationTemplateContentSchema = z
     kinds: z.partialRecord(z.enum(NOTIFICATION_SLOT_KINDS), notificationTemplateKindContentSchema),
     /** An override copies the inherited text and then stands alone. */
     slotOverrides: z.record(z.string(), notificationTemplateKindContentSchema).optional(),
+  })
+  .strict();
+
+/**
+ * The content as a read parses stored JSONB: the write shape, with each email
+ * payload carrying its `bodyTextGenerated` flag (FR-61, AC-72). Only reads use
+ * this - a save still validates the write shape above.
+ */
+export const notificationTemplateContentReadSchema = notificationTemplateContentSchema
+  .extend({
+    kinds: z.partialRecord(
+      z.enum(NOTIFICATION_SLOT_KINDS),
+      notificationTemplateKindContentReadSchema,
+    ),
+    slotOverrides: z.record(z.string(), notificationTemplateKindContentReadSchema).optional(),
   })
   .strict();
 
@@ -1022,7 +1058,8 @@ export const notificationTemplateRevisionSchema = z
     state: z.enum(NOTIFICATION_TEMPLATE_STATES),
     scope: notificationTemplateScopeSchema,
     schedule: notificationTemplateScheduleSchema,
-    content: notificationTemplateContentSchema,
+    /** Parsed as a read, so a legacy email payload carries `bodyTextGenerated: false` (FR-61). */
+    content: notificationTemplateContentReadSchema,
     createdBy: z.string(),
     createdAt: z.string(),
     updatedBy: z.string(),
@@ -1179,11 +1216,29 @@ export const notificationTemplatePreviewBlockSchema = z
   })
   .strict();
 
+/**
+ * One slot's resolution against the sample event (FR-78). `resolvedAt` is the
+ * slot's **first** instant as UTC ISO-8601, a past instant included; the pair is
+ * null together for the `revision` anchor, and `resolvedAt` alone is null for an
+ * occurrence anchor with no live occurrence (`occurrenceCount` 0).
+ */
+export const notificationTemplatePreviewSlotSchema = z
+  .object({
+    slotId: z.string(),
+    resolvedAt: z.string().datetime().nullable(),
+    occurrenceCount: z.number().int().nonnegative().nullable(),
+  })
+  .strict();
+
 export const notificationTemplatePreviewSchema = z
   .object({
     revision: z.number().int().positive(),
     /** The event the values came from; null when nothing matches the scope yet. */
     sampleEventId: z.string().nullable(),
+    /** The sample event's series timezone; null when there is no sample (FR-78). */
+    sampleEventTimezone: z.string().nullable(),
+    /** One entry per schedule slot, in schedule order (FR-78). */
+    slots: z.array(notificationTemplatePreviewSlotSchema),
     blocks: z.array(notificationTemplatePreviewBlockSchema),
     counts: z
       .object({
@@ -1214,6 +1269,7 @@ export type NotificationTemplateScheduleSlot = z.infer<
 >;
 export type NotificationTemplateKindContent = z.infer<typeof notificationTemplateKindContentSchema>;
 export type NotificationTemplateContent = z.infer<typeof notificationTemplateContentSchema>;
+export type NotificationTemplateContentRead = z.infer<typeof notificationTemplateContentReadSchema>;
 export type NotificationTemplateRecord = z.infer<typeof notificationTemplateRecordSchema>;
 export type NotificationTemplateRevision = z.infer<typeof notificationTemplateRevisionSchema>;
 export type NotificationTemplateDetail = z.infer<typeof notificationTemplateDetailSchema>;
@@ -1229,6 +1285,7 @@ export type NotificationTemplateInForceList = z.infer<typeof notificationTemplat
 export type NotificationTemplatePreviewBlock = z.infer<
   typeof notificationTemplatePreviewBlockSchema
 >;
+export type NotificationTemplatePreviewSlot = z.infer<typeof notificationTemplatePreviewSlotSchema>;
 export type NotificationTemplatePreview = z.infer<typeof notificationTemplatePreviewSchema>;
 
 export type NotificationTemplateSaveIssueCode = 'slot_override_invalid' | 'inbox_without_sms';
@@ -1289,6 +1346,51 @@ function canonicalJson(value: unknown): string {
   return `{${entries.map(([key, entry]) => `${JSON.stringify(key)}:${canonicalJson(entry)}`).join(',')}}`;
 }
 
+/** One kind's payloads as the write schema models them, which is what a save stores. */
+type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationSlotKind]>;
+
+/**
+ * The **stored** shape of a revision's content: the same payloads with the email
+ * payload's `bodyTextGenerated` dropped.
+ *
+ * Two consumers share it, so there is one rule rather than two. A save writes
+ * this, so a client's echo is accepted on the write and never persists - the
+ * server derives the flag, and a client cannot assert `true` over an edited body
+ * (FR-61, AC-72). The `If-Match` token hashes it too, so a legacy row and its
+ * normalised read hash the same and the token keeps naming the stored content
+ * (FR-87).
+ */
+export function storedContent(
+  content: NotificationTemplateContent | NotificationTemplateContentRead,
+): NotificationTemplateContent {
+  const payload = (entry: StoredPayload | undefined): StoredPayload | undefined => {
+    if (!entry) return entry;
+    const { email, ...rest } = entry;
+    if (!email) return rest;
+    // Only the derived flag is dropped; every other key is kept, so a channel or
+    // field added later can neither silently stop moving the token nor vanish on
+    // a save.
+    const { bodyTextGenerated: _derived, ...stored } = email;
+    return { ...rest, email: stored };
+  };
+
+  const kinds: NotificationTemplateContent['kinds'] = {};
+  for (const [kind, entry] of Object.entries(content.kinds) as Array<
+    [NotificationSlotKind, StoredPayload | undefined]
+  >) {
+    const stored = payload(entry);
+    if (stored) kinds[kind] = stored;
+  }
+  if (!content.slotOverrides) return { kinds };
+
+  const slotOverrides: Record<string, StoredPayload> = {};
+  for (const [slotId, entry] of Object.entries(content.slotOverrides)) {
+    const stored = payload(entry);
+    if (stored) slotOverrides[slotId] = stored;
+  }
+  return { kinds, slotOverrides };
+}
+
 /**
  * A revision's `If-Match` token: `r<revision>.<sha256>` over the canonical
  * `{ scope, schedule, content }` (FR-87).
@@ -1301,12 +1403,12 @@ export function canonicalTemplateRevisionEtag(input: {
   revision: number;
   scope: NotificationTemplateScope;
   schedule: NotificationTemplateScheduleSlot[];
-  content: NotificationTemplateContent;
+  content: NotificationTemplateContent | NotificationTemplateContentRead;
 }): string {
   const body = canonicalJson({
     scope: input.scope,
     schedule: input.schedule,
-    content: input.content,
+    content: storedContent(input.content),
   });
   return `r${input.revision}.${createHash('sha256').update(body).digest('hex')}`;
 }

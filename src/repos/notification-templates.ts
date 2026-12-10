@@ -42,9 +42,11 @@ import { resolveRecipients } from './notification-recipients.js';
 import {
   canonicalTemplateRevisionEtag,
   checkNotificationTemplateDraft,
+  notificationTemplateContentReadSchema,
   notificationTemplateContentSchema,
   notificationTemplateScheduleSchema,
   notificationTemplateScopeSchema,
+  storedContent,
   type NotificationSlotKind,
   type NotificationTemplateContent,
   type NotificationTemplateCreate,
@@ -55,6 +57,7 @@ import {
   type NotificationTemplateListQuery,
   type NotificationTemplatePreview,
   type NotificationTemplatePreviewBlock,
+  type NotificationTemplatePreviewSlot,
   type NotificationTemplateRecord,
   type NotificationTemplateRevision,
   type NotificationTemplateSaveIssue,
@@ -248,7 +251,9 @@ function toRevision(row: RevisionRow): NotificationTemplateRevision {
     state: row.state,
     scope: notificationTemplateScopeSchema.parse(row.scope ?? { include: [], exclude: [] }),
     schedule: notificationTemplateScheduleSchema.parse(row.schedule ?? []),
-    content: notificationTemplateContentSchema.parse(row.content ?? { kinds: {} }),
+    // Parsed as a read: an email payload stored before `bodyTextGenerated`
+    // existed normalises to `false` (edited) instead of failing (FR-61).
+    content: notificationTemplateContentReadSchema.parse(row.content ?? { kinds: {} }),
     createdBy: row.created_by,
     createdAt: isoTimestamp(row.created_at)!,
     updatedBy: row.updated_by,
@@ -717,7 +722,9 @@ export class NotificationTemplateRepository {
   ): Promise<NotificationTemplateDetail> {
     const scope = input.scope ?? emptyScope();
     const schedule = withSlotIds(input.schedule ?? []);
-    const content = input.content ?? { kinds: {} };
+    // The one boundary a request's content is stored from: an echoed
+    // `bodyTextGenerated` is dropped here and never persists (FR-61, AC-72).
+    const content = storedContent(input.content ?? { kinds: {} });
     this.assertSaveScope(scope);
     this.assertDraft(schedule, content);
     this.assertContentVariables(content);
@@ -779,7 +786,9 @@ export class NotificationTemplateRepository {
 
     const schedule = withSlotIds(input.schedule);
     const scope = input.scope;
-    const content = input.content;
+    // The same boundary create uses: a client's echoed flag is accepted by the
+    // write schema and dropped before the revision is stored (FR-61, AC-72).
+    const content = storedContent(input.content);
     this.assertSaveScope(scope);
     this.assertDraft(schedule, content);
     this.assertContentVariables(content);
@@ -1071,9 +1080,13 @@ export class NotificationTemplateRepository {
       ? await this.sampleEvent(this.db, id, scope, sampleEventId)
       : await this.firstMatchingEvent(this.db, scope);
     if (!sample) {
+      // Branch (i) of FR-78: the request names no sample and the scope selects
+      // no event, which is a valid read with nothing to show - not an error.
       return {
         revision: revision.revision,
         sampleEventId: null,
+        sampleEventTimezone: null,
+        slots: [],
         blocks: [],
         counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
         smsSegmentRange: { min: 0, max: 0 },
@@ -1098,16 +1111,22 @@ export class NotificationTemplateRepository {
     // The preview numbers a reminder by its resolved instant, exactly as the
     // materialised instance ranks it (FR-14, FR-16, FR-78). One representative
     // instant per slot is enough: an offset-stable slot holds the same position
-    // in every occurrence.
+    // in every occurrence. The same resolution answers `slots[]`, so the read
+    // never runs a second path (FR-78).
     const now = new Date();
     const facts = await this.sampleFacts(this.db, sample);
+    const resolvedSlots = revision.schedule.map((slot, sortOrder) => ({
+      slot,
+      sortOrder,
+      instants: resolveSlot(
+        { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
+        facts,
+        now,
+      ),
+    }));
     const positions = reminderPositions(
-      revision.schedule.flatMap((slot, sortOrder) => {
-        const [instant] = resolveSlot(
-          { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
-          facts,
-          now,
-        );
+      resolvedSlots.flatMap(({ slot, sortOrder, instants }) => {
+        const [instant] = instants;
         return instant
           ? [
               {
@@ -1122,6 +1141,14 @@ export class NotificationTemplateRepository {
           : [];
       }),
     );
+    const slots: NotificationTemplatePreviewSlot[] = resolvedSlots.map(({ slot, instants }) => ({
+      slotId: slot.slotId,
+      // A `revision` slot resolves at the act of revising, so it has no instant
+      // against the sample event and nothing to count (FR-78).
+      resolvedAt:
+        slot.anchor === 'revision' || !instants[0] ? null : instants[0].instant.toISOString(),
+      occurrenceCount: slot.anchor === 'revision' ? null : instants.length,
+    }));
 
     const blocks: NotificationTemplatePreviewBlock[] = [];
     const smsBodies: string[] = [];
@@ -1175,8 +1202,13 @@ export class NotificationTemplateRepository {
           headerMediaUrl: null,
         });
       }
-      if (payload.ussd) {
-        const rendered = renderUssd(payload.ussd.bodyText, slotValues, DEFAULT_USSD_BUDGET);
+      // The inbox body is the stored `ussd` payload, or the SMS body rendered as
+      // one when the slot carries no stored `ussd` (FR-70, FR-78, AC-85, AC-90).
+      // A slot therefore previews one block per content channel, never two on
+      // `ussd`.
+      const inboxBody = payload.ussd?.bodyText ?? payload.sms?.bodyText;
+      if (inboxBody) {
+        const rendered = renderUssd(inboxBody, slotValues, DEFAULT_USSD_BUDGET);
         blocks.push({
           slotId: slot.slotId,
           kind: slot.kind,
@@ -1232,6 +1264,8 @@ export class NotificationTemplateRepository {
     return {
       revision: revision.revision,
       sampleEventId: sample.id,
+      sampleEventTimezone: sample.timezone,
+      slots,
       blocks,
       counts,
       smsSegmentRange: this.smsSegmentRange(smsBodies, matched, values),
