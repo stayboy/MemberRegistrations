@@ -15,15 +15,16 @@
 
 ## Seats
 
-| Seat                     | Picked (local) | Window | Class              | Candidate probed                                              | Basis                                                                                                                                                                                                                       |
-| ------------------------ | -------------- | ------ | ------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| grill-flash              | `2026-12-10`   | in     | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017` — answered the round  | inside-window second rung; this round (and the grill dispatch) opened before noon, when the outside-window first rung answered, and that probe holds for the local day — no cline-pass probe was made (policy: Seat health) |
-| worker-flash             | `2026-12-10`   | in     | `worker-flash`     | `ollama-cloud/minimax-m3.1-flash` — dispatched                | inside-window first rung (owner's MiniMax override, 2026-12-10; `seats.json` #311)                                                                                                                                          |
-| reviewer-pro             | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched | inside-window first rung (section 10a)                                                                                                                                                                                      |
-| reviewer-pro (spec)      | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched | the §2 behavioural spec review (N-12 amendment), before code                                                                                                                                                                |
-| reviewer-pro (protected) | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched | the protected-text review of the exact signed catalogue bytes                                                                                                                                                               |
-| mock-builder             | `2026-12-10`   | in     | `mock-builder`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched | the class's unclocked first rung; the Mutes & blocks re-cut                                                                                                                                                                 |
-| protected-writer         | `2026-12-10`   | in     | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017` — dispatched          | the catalogue is protected (section 10a)                                                                                                                                                                                    |
+| Seat                     | Picked (local) | Window | Class              | Candidate probed                                               | Basis                                                                                                                                                                                                                       |
+| ------------------------ | -------------- | ------ | ------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill-flash              | `2026-12-10`   | in     | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017` — answered the round   | inside-window second rung; this round (and the grill dispatch) opened before noon, when the outside-window first rung answered, and that probe holds for the local day — no cline-pass probe was made (policy: Seat health) |
+| grill-flash (re-look)    | `2026-12-10`   | in     | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017` — answered the re-look | the day probe holds (see the grill row above); re-look at 43/33 and the USSD-code method                                                                                                                                    |
+| worker-flash             | `2026-12-10`   | in     | `worker-flash`     | `ollama-cloud/minimax-m3.1-flash` — dispatched                 | inside-window first rung (owner's MiniMax override, 2026-12-10; `seats.json` #311)                                                                                                                                          |
+| reviewer-pro             | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched  | inside-window first rung (section 10a)                                                                                                                                                                                      |
+| reviewer-pro (spec)      | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched  | the §2 behavioural spec review (N-12 amendment), before code                                                                                                                                                                |
+| reviewer-pro (protected) | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched  | the protected-text review of the exact signed catalogue bytes                                                                                                                                                               |
+| mock-builder             | `2026-12-10`   | in     | `mock-builder`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched  | the class's unclocked first rung; the Mutes & blocks re-cut                                                                                                                                                                 |
+| protected-writer         | `2026-12-10`   | in     | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017` — dispatched           | the catalogue is protected (section 10a)                                                                                                                                                                                    |
 
 ## Grill
 
@@ -36,7 +37,7 @@ The owner answered **yes to all** on 2026-12-10. On Q10 they asked whether a dia
    stays unmet. **Settled: yes.**
 
 2. **The row's five facts, dropping `Set by`.** The member, the kind, the scope or channel, the end date, and how it
-   was set (`USSD`/`Admin`); the wire carries no actor or set date, so no new wire field. _Recommendation: yes._
+   was set (`USSD`/`Admin` — **superseded by Grill round 2 Q6**: the cell reads `Member`/`Officer`); the wire carries no actor or set date, so no new wire field. _Recommendation: yes._
    Cost: officers do not see who set it here (the audit holds it); the mock is re-cut. **Settled: yes.**
 
 3. **The table's order.** The API's order unchanged (mutes then blocks, oldest-first); no client sort; the drawing is
@@ -63,7 +64,7 @@ The owner answered **yes to all** on 2026-12-10. On Q10 they asked whether a dia
    **Settled: yes.**
 
 10. **The lift dialog.** One dialog built on the shell (Q10a): `Field` + `RadioGroup` (“In person”, “By phone”,
-    “USSD code”) and `Input` for the reference, no method preselected, Confirm disabled until a method is chosen and the
+    “USSD code” — **superseded by Grill round 2 Q12**: `In person` and `By phone` only) and `Input` for the reference, no method preselected, Confirm disabled until a method is chosen and the
     trimmed reference is non-empty, pending disables both buttons. _Recommendation: yes._ Cost: the drawing's chips
     become radios. **Settled: yes.**
 
@@ -90,7 +91,7 @@ reference, inline error, the 409 branch) stays in `LiftPreferenceDialog`. **Sett
     error. _Recommendation: yes._ Cost: two error placements to test. **Settled: yes.**
 
 12. **No invented actor or set date.** The context reads “Adaeze Okonkwo · M-0431 · muted Communion Week until 12 Dec
-    2026, set in USSD”; the audit sentence keeps actor, method, reference and time. _Recommendation: yes._
+    2026, set in USSD” (**superseded by Grill round 2 Q6/Q7**: the source reads `Member`/`Officer`); the audit sentence keeps actor, method, reference and time. _Recommendation: yes._
     **Settled: yes.**
 
 13. **Reuse.** `ui/src/api/notification-preferences.ts` (list `live=true`, the two lifts taking `(memberNo, id, body)`; not the settings read) and
@@ -111,7 +112,8 @@ reference, inline error, the 409 branch) stays in `LiftPreferenceDialog`. **Sett
 15. **Baselines and ticket 19.** Two committed captures — `notifications-mutes-blocks.png` (the page, mirroring 43's sixteen rows) and `notifications-mutes-blocks-unmute.png` (the lift dialog, mirroring 33) — axe light/dark plus the dialog,
     responsive at 360/768/1440, and a `## Parity` row per image. _Recommendation: yes._ **Settled: yes.**
 
-16. **The N-12 amendment is behavioural.** Name the five facts, `USSD`/`Admin`, the filter, no cadence, the `Unmute`/`Unblock`
+16. **The N-12 amendment is behavioural.** Name the five facts, `USSD`/`Admin` (**superseded by Grill round 2 Q6**:
+    `Member`/`Officer`), the filter, no cadence, the `Unmute`/`Unblock`
     rows and the authorisation pair; a changelog line; no FR/AC change. Because the filter and the row verbs have no AC, the amendment is classified behavioural: it gets the §2 spec review and the owner's re-approval of the exact text before any code. _Recommendation: yes._ **Settled: yes.**
 
 17. **Tier 2, the tests and the gates.** API module, format, page DOM, e2e/axe/capture/responsive, the meta test;
@@ -121,6 +123,42 @@ reference, inline error, the 409 branch) stays in `LiftPreferenceDialog`. **Sett
 18. **Seats, branch and verbs.** `feat/notifications-mutes-blocks` from `dca39bd` in this worktree; the five verbs named
     for this round; the merge gated on the three checks and the owner's mock signature (taken before the code commit, Q14). Worker on the owner's MiniMax
     override (`ollama-cloud/minimax-m3.1-flash`, now also the inside-window first rung). _Recommendation: yes._
+    **Settled: yes.**
+
+## Grill round 2 — re-look at 43/33 and the USSD-code method
+
+Grill seat: `grill-flash` `ollama-cloud/deepseek-v4.1-flash:1017` (in) – skill: `grill-me` (the wrapper calls `grilling`; the seat quoted the wrapper body before writing the round).
+
+The owner asked for a re-look at the re-cut `43`/`33`: 43 did not follow the landing-grid pattern, the spec behind
+the re-cut was unclear, and how a USSD code is verified by an officer was unanswered. The seat verified: Kind as bare
+text was the one real grid break; the description was a counts line, not a sentence; the footnote had lost its lead
+bolds; the inline row button **is** the P-1 `primary-action` variant; the API order **is** the landing pattern; the
+icon-only Refresh is correct (`PageFrame` utilities); the member name must draw as a `Link`, not a button; and nothing
+verifies a USSD code — `reference` is free text, and a member USSD lift removes the row, so no live row remains for an
+officer-side “USSD code” lift. The owner answered **yes to all fourteen (one amended afterwards)** on 2026-12-10.
+
+1. **Description is a sentence.** “Every live mute and channel block, who set it and when it ends, with the lift for a
+   member who changes their mind.” Counts stay in the chips and panel meta. **Settled: yes.**
+2. **Kind is a `Badge`** (`Muted` subtle, `Blocked` warning, tint small), recorded in `ui-patterns.md`. **Settled: yes.**
+3. **Row action stays inline** (`Unmute`/`Unblock` visible button, P-1 `primary-action`), recorded in P-1's instance
+   table. **Settled: yes.**
+4. **Footnote lead bolds** restored. **Settled: yes.**
+5. **Order stays the API's** (mutes then blocks, oldest-first, no client sort). **Settled: yes.**
+6. **How it was set reads `Member`/`Officer`** (wire `source` unchanged; “Admin” implied the Admin section). A
+   behavioural amendment with Q12, in one re-approval. **Settled: yes.**
+7. **Dialog title stays scope-named; member details beneath it are emphasized.** The title keeps the event/channel being
+   lifted (`Unmute Communion Week?` / `Unblock SMS?`), and the line directly beneath it carries the member name and
+   number emphasized (semibold), then scope, end date and `Member`/`Officer`. **Settled as amended by the owner: yes.**
+8. **Radios stay horizontal**, none preselected. **Settled: yes.**
+9. **Delete the `authorised_via` hint** (wire jargon; inherited from the signed v12). **Settled: yes.**
+10. **Primary reads `Unmute`/`Unblock`** through `DialogShell`'s confirm label. **Settled: yes.**
+11. **Warning keeps its four facts**, split into sentences. **Settled: yes.**
+12. **Drop `USSD code` from the dialog; keep the enum and DB check.** The dialog offers In person / By phone; a
+    USSD-originated lift is the member's own handset action and leaves no live row. A verified one-time-code flow is a
+    backlog row behind its own gates. One FR-50/N-12 sentence plus re-approval (with Q6). **Settled: yes.**
+13. **Chrome lives in `ui-patterns.md`/P-1**, not N-12; Q6+Q12 are the only behavioural text changes, in one amendment
+    and one re-approval. **Settled: yes.**
+14. **Re-cut both again (43→v7, 33→v14), re-sign, same sequence.** The v6/v13 re-cut is rejected and superseded.
     **Settled: yes.**
 
 ## Plan
@@ -145,6 +183,8 @@ blocks with their lift dialog, the client filter, and the page states and baseli
 - `ui/src/app/router.tsx`: the lazy page replaces the placeholder; its test's “four placeholders” name corrected.
 - Tests: API module (lift bodies), format, the page DOM, e2e, axe, responsive, the captures and the baselines.
 - The mocks: re-cut `43` and `33`, catalogue to `target`, README/history (git-ignored); the owner signs.
+- `documents/specs/ui-patterns.md`: the P-1 instance row and the categorical badge pair recorded (documenting the built
+  pattern; no behaviour change).
 
 **Expected files.** `ui/src/api/notification-preferences.ts`, `ui/src/format/notification-preferences.ts`,
 `ui/src/format/datetime.ts`, `ui/src/shell/DateTimeProvider.tsx`, `ui/src/format/write-errors.ts` (+ its test),
@@ -155,18 +195,22 @@ blocks with their lift dialog, the client filter, and the page states and baseli
 `ui/src/app/router.tsx` (+ `router.dom.test.tsx`), the Mutes & blocks DOM test, the e2e spec/fixtures/axe/responsive/
 capture-spec files, `ui/e2e/baseline/notifications-mutes-blocks.png`, `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`
 and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `documents/agents/protected-doc-reviews.json`,
-`documents/backlog.md`, `documents/specs/member-registrations-event-notifications.md`, and the git-ignored
+`documents/backlog.md`, `documents/specs/member-registrations-event-notifications.md`,
+`documents/specs/ui-patterns.md` (P-1 instance row + badge pair, documenting the built pattern), and the git-ignored
 `mockups/notifications/`.
 
 **Acceptance criteria.**
 
 1. The page lists every live mute and block in the API's order with the five facts — the source renders in the
-   **How set** column as `USSD` or `Admin` — no `Set by` column, and every row carries its `Unmute`/`Unblock` action;
-   the member name and number link to `#/members/:memberNo`.
+   **How set** column as `Member` or `Officer` — no `Set by` column, a `Badge` Kind cell, a sentence description, and
+   every row carries its inline `Unmute`/`Unblock` action; the member name and number link to `#/members/:memberNo`.
 2. The filter narrows by chip (with counts) and by member name or number; the empty and filtered-empty states keep the
    bar; loading and read-error-with-Retry states render; there is no cadence control anywhere.
-3. The lift dialog (built on `DialogShell`) asks for the method (no default) and the reference, disables Confirm until both are present, and
-   disables both buttons while pending; the context names member, scope/channel, end date and `USSD`/`Admin` only.
+3. The lift dialog (built on `DialogShell`, titled for the scope/channel being lifted with the member details
+   emphasized directly beneath the title, primary `Unmute`/`Unblock`) offers **In person**
+   and **By phone** only (no preselected method, no `USSD code`), asks for the reference, disables Confirm until both are present, and
+   disables both buttons while pending; directly beneath the title, the member's name and number are semibold and the
+   rest of the context line (scope/channel, end date, `Member`/`Officer`) is normal weight.
 4. On success the row is removed via a refetch and a page `MessageBar` names the member and what was lifted; on `409
 preference_not_live` the dialog closes, refetches and shows its title with the API detail; on any other failure the
    dialog stays open with the typed reference and an inline error.
@@ -176,8 +220,11 @@ preference_not_live` the dialog closes, refetches and shows its title with the A
    `useNotificationListStyles`), each caller owning its query, and the templates landing's capture is re-run
    byte-identical (no visual change).
 6. The P-2 extraction is recorded in `templates-styles.ts` (its “second call site is Deliveries” comment superseded).
-7. `43` and `33` are re-cut (no `Set by`; the source renders as `USSD`/`Admin`; radios; the refresh utility; live
-   dates; the API order) and **signed by the owner before the first code commit** — the catalogue records `signed`
+7. `43` (v7) and `33` (v14) are re-cut again — the v6/v13 re-cut is rejected (no `Set by`; `Member`/`Officer`; `Badge`
+   Kind; sentence description; inline row actions; footnote bolds; scope-named dialog title (`Unmute Communion Week?` /
+   `Unblock SMS?`) with the member name and number emphasized beneath it; horizontal radios for
+   In person/By phone only; no `authorised_via` hint; split warning; live dates; the API order) and **signed by the
+   owner before the first code commit** — the catalogue records `signed`
    with the new hashes, and that state is a merge precondition; two captures at 1440×1229 mirror them; axe and
    responsive pass.
 8. No API, schema, migration or server change; the drawer, Deliveries, Reasons, Plans and the plan page are untouched
@@ -206,15 +253,15 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 observations: `User not found` on 2026-12-09 (`seats.json`), and `shell-permission-denied` once on the corrected
 cadence-retire commit brief of 2026-12-10 (one retry after the budget correction, never after a refusal).
 
-| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                             |
-| ----- | --------------------- | ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `parent`              | branch | n/a                            | `feat/notifications-mutes-blocks` from `main` (`dca39bd`), cut before the round doc per the branch rule — the owner's "go" and "yes" to Q18                                        |
-| 2     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | this round doc and the N-12 amendment (spec may land first; no `ui/src` change yet) — rung 1 first, `fallbackReason` recorded on any switch                                        |
-| 3     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the signed mock catalogue edit (`v2-events.json` + its review record) after the owner signs the re-cut and before any code — rung 1 first, `fallbackReason` recorded on any switch |
-| 4     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the page, dialog, shell migration, mocks, tests and this round doc's close — rung 1 first, `fallbackReason` recorded on any switch                                                 |
-| 5     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream — rung 1 first, `fallbackReason` recorded on any switch                                                                                                   |
-| 6     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main` — rung 1 first, `fallbackReason` recorded on any switch                                                                                                      |
-| 7     | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks and with the catalogue still `signed`, then pull `main` — rung 1 first, `fallbackReason` recorded on any switch                                |
+| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                                                                 |
+| ----- | --------------------- | ------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent`              | branch | n/a                            | `feat/notifications-mutes-blocks` from `main` (`dca39bd`), cut before the round doc per the branch rule — the owner's "go" and "yes" to Q18                                                                                                                            |
+| 2     | `parent`              | commit | n/a                            | this round doc and the dialog amendment (spec may land first; no `ui/src` change yet); `fallbackReason`: rung 1 returned `shell-permission-denied` on its preflight command (one identical retry, also denied) on 2026-12-10; rung 2's observations are recorded above |
+| 3     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the signed mock catalogue edit (`v2-events.json` + its review record) after the owner signs the re-cut and before any code — rung 1 first, `fallbackReason` recorded on any switch                                                                                     |
+| 4     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the page, dialog, shell migration, mocks, tests and this round doc's close — rung 1 first, `fallbackReason` recorded on any switch                                                                                                                                     |
+| 5     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream — rung 1 first, `fallbackReason` recorded on any switch                                                                                                                                                                                       |
+| 6     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main` — rung 1 first, `fallbackReason` recorded on any switch                                                                                                                                                                                          |
+| 7     | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks and with the catalogue still `signed`, then pull `main` — rung 1 first, `fallbackReason` recorded on any switch                                                                                                                    |
 
 ## Mock sign-off
 
@@ -277,12 +324,24 @@ and kind; the API order and member link are stated.
 **Spec confirmation (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): ACCEPT.** One-word change-log fix
 ("by member and class") and a punctuation nit applied before signing.
 
+**Spec review (dialog amendment) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): REWORK on the round
+doc only; the spec text ACCEPT.** Criterion 7's title wording, the older changelog's label annotation, round 1's
+supersession markers, `ui-patterns.md` in the expected files, and AC3's emphasis split are applied.
+
+**Spec confirmation (dialog amendment) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): ACCEPT.** No P1;
+the round-1 Q10 “USSD code” marker is applied.
+
+**The owner re-approved the dialog amendment on 2026-12-10**; the spec's banner and Status now record it. The mock
+re-cut precedes the first code commit (Q14).
+
 **The owner re-approved the amended spec on 2026-12-10**; the spec's banner and Status now record it. The mock re-cut
 and signature precede the first code commit (Q14).
 
 ## Deviations
 
 - **The drawer is not in this round** (Q1): FR-51/AC-55 belong to the Deliveries round, which is still a placeholder.
+- **The first re-cut (43 v6 / 33 v13) was rejected** on the owner's re-look: 43 did not follow the landing-grid pattern
+  and the USSD-code method verified nothing. Both are re-cut (v7/v14) under Grill round 2 before signature.
 - **`DialogShell` is created now** (Q10a, owner-directed): the shell pattern already had ≥4 call sites, so
   `LiftPreferenceDialog`, `ReasonDialog` and `ConfirmDialog` migrate onto it in this round with their behaviour
   preserved. The drawer (FR-51/AC-55) is deferred to the Deliveries round and is a backlog row, never silently dropped.

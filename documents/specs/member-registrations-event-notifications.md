@@ -83,6 +83,12 @@
 > spec's glossary, menu and Vocabulary are amended in the same round (`documents/rounds/ussd-notifications-spec.md`).
 > No approval authorises a commit.
 >
+> **The Mutes & blocks dialog amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the
+> owner on 2026-12-10).** The How-it-was-set cell reads `Member` or `Officer` (the wire `source` values are unchanged),
+> and the officer lift dialog offers `In person` and `By phone` only — a USSD-originated lift is the member's own
+> handset action and leaves no live row. It is behavioural and changes no route, schema or migration. See
+> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
+>
 > **The Mutes & blocks amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the owner on
 > 2026-12-10).** N-12 names the live list's five facts, the client filter, the absence of any cadence control, the row
 > verbs and the lift's authorisation pair. It is behavioural and changes no route, schema or migration. See
@@ -100,7 +106,8 @@ amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:08
 **APPROVED 2026-12-09 for the two 2026-12-03 amendments** - a cancelled occurrence stops that date (FR-96, EC-2) and
 the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
 `0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
-ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The Mutes & blocks dialog amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
 `cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
@@ -975,12 +982,15 @@ per budget reasons").
   **back to Plans** link.
 - **Mutes & blocks** is the live list with its lift: each live mute and channel block, with the member (name and
   member number, linking to the member record), the kind (`Muted` for an event or period mute, `Blocked` for a
-  channel block), the scope the mute covers or the channel the block stops, the end date and how it was set (`USSD`
-  or `Admin`), with an `Unmute`/`Unblock` row for every entry. Rows render in the API's order (mutes then blocks,
+  channel block), the scope the mute covers or the channel the block stops, the end date and how it was set (`Member`
+  when the member set it on their own handset, `Officer` otherwise — the wire `source` values are `ussd` and `admin`),
+  with an `Unmute`/`Unblock` row for every entry. Rows render in the API's order (mutes then blocks,
   oldest-first) with no client sort. A client filter narrows by member (name or number) and by class (All; Mutes:
   event and period mutes; Blocks: channel blocks) with counts over the unfiltered live rows; there is **no
-  cadence control** — no member surface sets it (N-6, N-10). The lift asks for the authorisation method with none
-  preselected and the reference that the audit records, and is refused until both are given (FR-44, FR-50).
+  cadence control** — no member surface sets it (N-6, N-10). The lift dialog offers `In person` and `By phone` with
+  none preselected, asks for the reference that the audit records, and is refused until method and reference are both
+  given; a USSD-originated lift is the member's own handset action and leaves no live row for an officer to lift
+  (FR-44, FR-50).
 - **Defaults links to the Admin surface FR-31 already gives the church defaults.** There is **one editor and no
   second one**: the Notifications section links to it and never edits a default itself.
 - **The failure digest can be sent on demand** from Deliveries, composed by the same code the daily job uses, refused
@@ -1544,7 +1554,10 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   declined.
 - **FR-50 (lifting a mute or block).** Lifting a live mute or block before its end date MUST require the member's
   authorisation, and the request MUST record **how** it was given - in person, by phone, or by USSD code - with the
-  actor, the reference and the time, in `notification_preference_events`. That table MUST carry `authorised_via`
+  actor, the reference and the time, in `notification_preference_events`. The officer dialog in V2 offers `In person`
+  and `By phone` only, with none preselected: a USSD-originated lift is the member's own handset action, which records
+  no pair and leaves no live row, so `ussd_code` remains a wire value for direct callers and stored history but no V2
+  officer surface offers it. That table MUST carry `authorised_via`
   (`in_person | phone | ussd_code`) and `reference`, both nullable so the other preference writes are unaffected; a lift
   MUST set both. A lift of a row that is already revoked or has expired MUST answer `409 preference_not_live`: there
   is nothing to lift, and a second lift is not a second authorisation. The row is revoked, never deleted, and the
@@ -3156,8 +3169,17 @@ migration and API rounds and are exempt, because none of them alters a screen.
 
 ## Change log
 
+- **2026-12-10 (the Mutes & blocks dialog).** The How-it-was-set cell reads `Member`/`Officer` (the wire `source`
+  values `ussd`/`admin` are unchanged; “Admin” implied the Admin section, which sets nothing here), and the officer
+  lift dialog offers `In person` and `By phone` only, with none preselected — a USSD-originated lift is the member's
+  own handset action and leaves no live row, so no officer surface offers `USSD code` (the enum and DB check stay for
+  direct API callers and stored history). This is a **behavioural amendment** to N-12 and FR-50, subject to the §2
+  spec review and the owner's re-approval recorded in this spec's Status; it touches no route, schema or migration.
+  See `documents/rounds/notifications-mutes-blocks.md`.
+
 - **2026-12-10 (the Mutes & blocks page).** N-12's Mutes & blocks bullet now names the five facts on each row (the
-  member, the kind, the scope or channel, the end date and how it was set, as `USSD` or `Admin`), the client filter
+  member, the kind, the scope or channel, the end date and how it was set, as `USSD` or `Admin` — the label later
+  reads `Member`/`Officer`; see the entry above), the client filter
   by member and class, the absence of any cadence control, and the lift's authorisation pair. This is a **behavioural
   amendment** — the filter and the row verbs have no AC — so it is subject to the §2 spec review and the owner's
   re-approval, which this spec's Status records when it lands; it touches no route, schema or migration, and FR-44/FR-50
