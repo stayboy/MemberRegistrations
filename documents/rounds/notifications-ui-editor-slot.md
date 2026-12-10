@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                         |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - **building**: the wire gate is named and the amendment is being re-cut against the review                                                                                        |
+| Status                 | OPEN - **building**: the text is approved, the contract is next (contract-only PR, then the UI legs)                                                                                    |
 | Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                      |
 | Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                             |
 | Base                   | `275ba43`                                                                                                                                                                               |
@@ -28,6 +28,7 @@
 | git-executor         | `2026-12-09`   | any    | `git-executor`     | `ollama-cloud/mimo-v2.6-flash`                   | the free rung's replacement                                                                           |
 | probe (reviewer-pro) | `2026-12-09`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | answered at 19:2x; the day's probe for the class, recorded in `seats.json`                            |
 | grill, round 2       | `2026-12-09`   | out    | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017`          | outside the window this is the class's first candidate; `grill-me` read, quoted and invoked           |
+| grill, round 3       | `2026-12-10`   | out    | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1017`          | 06:2x Thursday, outside the window; the day's probe for the class, answered                           |
 
 **The window closed mid-round.** The grill and the first plan review were dispatched inside 12:00-18:00 and
 legitimately took the in-window pins. At 19:20 local the window is closed, so every remaining review - the revised
@@ -125,6 +126,44 @@ overturns a clause the previous round accepted.
 
 Seat: consistent
 
+## Grill round 3 (finishing the round)
+
+The outside-window `grill-flash` seat (`ollama-cloud/deepseek-v4.1-flash:1017`, 06:2x Thursday 2026-12-10, today's
+probe, answered) read the round, the spec and the code, and settled how the round closes. The owner answered **"all 2
+approved and yes"**.
+
+- **Q1 - one approval line covers all eight legs.** A later **behavioural** edit parks that leg for a second line; a
+  typo or clarifying edit is allowed with a changelog line and a note here.
+- **Q2 - the census cannot run here.** No database is reachable, and a scratch database would return zero because it is
+  empty - a false control. The produce-set narrows unconditionally in the editor; the validator's accept-set stays wide
+  and the tightening stays backlogged. Recorded as **unrun**, with the query text.
+- **Q3 - the contract merges first.** Stage 2 lands as a **contract-only PR** (the amendment, the contract, the
+  `openapi.json` snapshot), then the UI legs cut from the merged `main`. The seam is not mechanical here (no generator,
+  hand-written UI types and fixtures), so the split buys review isolation and unblocks U1b-2, not generated mocks.
+- **Q4 - merge `main` in, do not rebase.** It preserves the hashes this doc cites, the repo squash-merges, and only
+  `backlog.md` conflicts. Done: `1670b7f`. **`main` had moved again** (`9aec6f4`, the block notice's transport), so the
+  merge also carries that round's N-10/FR-28/AC-22 change and its changelog entry.
+- **Q5 - five signatures, not seven.** `39b`, `39d`, `46`, `45` and `29`; **`39c` is deferred to U1b-2** (the rail is
+  that round's surface) and **`40` needs no re-cut** (it shows no Variables tab and no preset list). A refused
+  signature drops the state to `target` and acceptance 5 cannot close.
+- **Q6 - TipTap stays outside the named gate**, but the plan's package list was wrong for v3: StarterKit already ships
+  `link` and `underline`, and also ships `code`, `codeBlock`, `blockquote` and `horizontalRule`, which the validator
+  rejects. Configure them **off**, add a `tiptap` chunk group in `ui/vite.config.ts`, and commit the lockfile with the
+  manifest.
+- **Q7 - a leg is proved stopped, not assumed.** Interrupt it (`session.interrupt`), then prove quiet: `git status
+--porcelain` empty, `git log -1` unchanged, the diff's file set equal to the brief's `files:`.
+- **Q8 - the per-leg gate is `verify:fast` plus the UI lanes**; `verify` needs `TEST_DATABASE_URL` and fails by policy
+  without it, so a `db` container and a migration run are a prerequisite for the final gate, not an optional extra.
+- **Q9 - the verbs, in order**: commit the contract, push, pr, merge on separate words, then re-branch the UI legs.
+  The git seat cannot act inside a worktree (`git -C` matches no pattern), so either its session moves to the worktree
+  or the parent runs the verb with the reason recorded.
+- **Q10 - the hazards it named**: the parent checkout is the wrong tree (on `chore/merge-policy-chain-gap`, without
+  U1a) so every read and gate runs in the worktree; `openapi.json` has **no generator and no drift test**, so this round
+  adds `scripts/openapi-snapshot.mjs`; this doc's sections did not match `documents/rounds/README.md` (fixed in this
+  commit); and the flier carry needs its three assertions or it proves nothing.
+
+Seat: consistent
+
 ## Plan
 
 **Goal.** Build U1b-1 ("the slot"): the schedule rows and their presets, the slot wizard's Message -> Content ->
@@ -150,25 +189,26 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
   the edits as wire, behavioural and wording.
 - **Review first.** The behavioural amendment goes to the reviewer seat (`reviewer-pro`) before any code (AGENTS §2);
   a REWORK re-cuts the text, and nothing else starts until it returns ACCEPT.
-- **The wire gate is a stop, not a note.** Stage 2 begins only when the owner gives the sentence in full:
-  `notifications-ui-editor: the template preview read's per-slot resolved instants and sample-event timezone, its
-derived inbox blocks, and the email payload's body-text generated flag`. Without it the contract is split into a
-  contract-only PR that merges first and the UI builds against the snapshot; otherwise the round stays parked.
+- **The wire gate is named.** The owner's sentence is recorded above, verbatim, and the approval of the text is
+  recorded beside it against two hashes. Stage 2 may build.
 
 ### Stage 1.5 - the census, before the validator tightens
 
-- **A read-only query over stored `notification_template_revisions.content`** counts `http:`/`/` link targets and
-  `image` nodes, and its result is recorded in this round doc. **Zero rows** would allow narrowing the validator's
-  accept-set in this round; **non-zero** leaves the grandfather rule in force (FR-14, N-7) and the tightening stays
-  backlogged. The query runs before any server code and decides which layer the round may change.
+- **The query is `select ... where content::text ~ 'http://|"type":"image"'`** over `notification_template_revisions`,
+  counting revisions and drafts that carry an `http:` or same-origin link target, or an `image` node.
+- **It is recorded here as UNRUN (2026-12-10).** No database is reachable: the local stack has never been brought up
+  and `TEST_DATABASE_URL` is unset. A scratch database would answer zero because it is empty, which is **not** a census
+  of stored content, so it is not recorded as one. The accept-set therefore stays wide, the tightening stays backlogged,
+  and the editor's produce-set is narrow regardless - it is configuration, not evidence.
 
 ### Stage 2 - the contract only
 
-- **Contract first**: `src/schemas/` gains the preview read's `sampleEventTimezone` and `slots[]` (`{slotId,
+- **A contract-only PR, merged before any UI leg** (grill round 3, Q3): `src/schemas/` gains the preview read's `sampleEventTimezone` and `slots[]` (`{slotId,
 resolvedAt, occurrenceCount}` with the `revision` anchor's **null pair**), the **derived inbox block**, and the
   **three preview branches**; the email payload gains `bodyText` (optional on the write) and `bodyTextGenerated`
-  (required on the read). `openapi.json` is regenerated and the committed snapshot updated in the same PR, so the UI
-  has a frozen seam (`parallel-ui-api`).
+  (required on the read). `openapi.json` is regenerated **by a committed script** - `scripts/openapi-snapshot.mjs`,
+  added here because the snapshot has no generator and no drift test today - and updated in the same PR, so the UI has
+  a frozen seam (`parallel-ui-api`). The UI legs then cut from the merged `main`.
 - **No id round-trip, no remap, no promotion.** The contract carries the four properties - `sampleEventTimezone`,
   `slots[]`, the derived inbox block and the `bodyText`/`bodyTextGenerated` flag - plus the three branches, and nothing
   else; the slot id is already the server's, removal is remove-only-last, and no re-key or promotion exists.
@@ -212,10 +252,11 @@ resolvedAt, occurrenceCount}` with the `revision` anchor's **null pair**), the *
 
 ### Stage 5 - the mocks, the captures and the parity rows
 
-- **The re-cuts**: `39b-slot-wizard` (new), `39c-rail-expanded` (new), `39d-variables` (new), `29-notification-preview`
-  without the exclusion bar, `46-template-slot-dialog-sms` showing no segment cap, and
-  `40-template-editor-whatsapp` and `45-template-create`, which show the same wizard and reference. Each is a §14
-  signature request at open and names the folder `mockups/notifications/`.
+- **Five re-cuts, one sitting** (grill round 3, Q5): `39b-slot-wizard` (new), `39d-variables` (new),
+  `46-template-slot-dialog-sms` (no segment cap), `45-template-create` (the reference reads sixteen, not fourteen) and
+  `29-notification-preview` (no exclusion bar). **`39c-rail-expanded` is deferred to U1b-2**, whose surface the rail is,
+  and **`40-template-editor-whatsapp` is unchanged** - it shows neither the Variables tab nor a preset list. Each
+  request names the absolute folder `mockups/notifications/` and the state's hash.
 - **The capture spec**: new entries for the slot wizard, the rail and the Variables reference, and re-captured
   baselines for the template editor and the create screen (`ui/e2e/capture.spec.ts`, `ui/e2e/baseline/`); every
   `## Mock sign-off` row and `## Parity` row names its baseline and hash.
@@ -227,8 +268,17 @@ resolvedAt, occurrenceCount}` with the `revision` anchor's **null pair**), the *
 
 - **The wire contract - NAMED by the owner, 2026-12-09** ("all yes"), verbatim: _"notifications-ui-editor: the
   template preview read's per-slot resolved instants and sample-event timezone, its derived inbox blocks, and the email
-  payload's body-text flag with the body text optional on the write."_ The approval of the re-cut text follows its
-  `sha256`, beside the reviewer's verdict.
+  payload's body-text flag with the body text optional on the write."_
+- **The text is APPROVED by the owner, 2026-12-10** ("all 2 approved and yes"), against
+  `sha256 858f11204624eed96651140f591abc8b26c6c0b2e0a4f7bfbb4adb4d5c3b858a` - the text the three reviewer passes
+  accepted. The merge of `main` (`9aec6f4`, the block notice's transport) brings that round's N-10/FR-28/AC-22 change
+  and its changelog entry, so the file's hash after the merge is
+  `812daf4b3370e5b9fae889a7095e764ef4a62062c296fbb13202af408e9f6439`; the delta touches **no clause this round
+  amends**, so it is recorded here rather than re-approved.
+- **TipTap is not a section 17 gate** (neither a migration, a wire contract nor auth); it needs no separate word, only
+  the correct dependency set (grill round 3, Q6).
+- **Five mock re-cuts** are the signature requests at open, not seven (grill round 3, Q5).
+- `npm run verify` (needs `TEST_DATABASE_URL` and a migrated `db`), `npm run smoke`, and the UI lanes.
 - The two server-behaviour fixes are not §17 gates but are named in the round doc (member-facing).
 - The seven mock re-cuts are §14 signatures at open.
 - `npm run verify`; `npm run smoke` (wire-adjacent).
@@ -248,18 +298,15 @@ resolvedAt, occurrenceCount}` with the `revision` anchor's **null pair**), the *
   control and the grandfather rule stays while rows exist.
 - Rollback is a revert of the contract, the repo, the UI and the fixtures together.
 
-### Acceptance
+## Acceptance
 
-1. The spec amendment is reviewed ACCEPT and the owner's gate sentence is recorded before any wire code lands.
-2. The preview read carries the four wire properties and the derived inbox block through the three branches; the send
-   path honours a customised inbox.
-3. The schedule panel adds and removes **only on a kind's last row**, the client carries the server's ids with **no id
-   mirror**, and a save that would renumber a kind is refused `422 slot_override_invalid`; the wizard's panes match the
-   closed set; TipTap cannot produce a node the renderer rejects, and the link set is `https:`/`mailto:`.
-4. The create route carries the preset's slots; the **census** over stored revisions is recorded in this round doc; the
-   counters are **limit-free** and match the server's rules through the fixture pair; the Variables reference matches
-   the server's names and has no insert control.
-5. `verify` and `smoke` pass; the seven re-cuts are signed and their captures recorded.
+| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                        | Verdict  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | --------------------------------------------------------------- | -------- |
+| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates | ACCEPTED |
+| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | not yet | the contract PR                                                 | -        |
+| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | not yet | the UI legs                                                     | -        |
+| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                   | -        |
+| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                         | -        |
 
 ## Review
 
@@ -355,44 +402,56 @@ Seat: consistent
 
 ## Verification
 
-| Gate      | Command          | Result |
-| --------- | ---------------- | ------ |
-| Spec pass | manual           |        |
-| Full gate | `npm run verify` |        |
-| Smoke     | `npm run smoke`  |        |
+| Gate                                                 | Command                                                      | Result                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Spec pass (three passes, `0813`, outside the window) | manual                                                       | ACCEPT: the amendment, the re-cut, then the third cut and the catalogue bytes |
+| Fast gate                                            | `npm run verify:fast`                                        | pass (pre-commit, 4/4)                                                        |
+| Census                                               | the query over `notification_template_revisions`             | **unrun** - no database reachable; the accept-set stays wide                  |
+| Contract                                             | `npm run verify`                                             | not run                                                                       |
+| Smoke                                                | `npm run smoke`                                              | not run                                                                       |
+| UI lanes                                             | `npm run ui:lint && npm run ui:typecheck && npm run ui:test` | not run                                                                       |
+| Captures                                             | `npm run ui:capture`                                         | not run                                                                       |
 
-gate-run 2026-12-09T17:18:32.388Z profile=fast steps=4/4 lines=4 bytes=963
+gate-run 2026-12-10T07:13:43.809Z profile=precommit steps=4/4 lines=4 bytes=535
 
 ## Git writes
 
-| #   | Actor                 | Verb   | Variant | Content                                                                                         |
-| --- | --------------------- | ------ | ------- | ----------------------------------------------------------------------------------------------- |
-| 1   | `parent`              | branch | open    | cut `feat/notifications-ui-editor-slot` from `main` (`275ba43`) in its own worktree — "all yes" |
-| 2   | `parent`              | commit | open    | this round doc                                                                                  |
-| 3   | `git-executor rung 2` | commit | close   | the wire, the server fixes, the UI and the tests                                                |
-| 4   | `git-executor rung 2` | push   | close   | on the owner's word                                                                             |
-| 5   | `git-executor rung 2` | pr     | close   | on the owner's word                                                                             |
-| 6   | `git-executor rung 2` | merge  | close   | after `verify`, `ui`, `ui-e2e`                                                                  |
+| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                               |
+| ----- | --------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent`              | branch | `-`                            | cut `feat/notifications-ui-editor-slot` from `main` (`275ba43`) in its own worktree - "all yes"                                                                      |
+| 2-8   | `parent`              | commit | `-`                            | the round doc, the amendment, the three review records, the re-cuts, the protected catalogue entry and its 10a record                                                |
+| 9     | `parent`              | merge  | `-`                            | `main` into the branch (`1670b7f`): the git seat's allow-list has no `git merge` and its permission patterns cannot express `git -C`, so it cannot act in a worktree |
+| 10    | `parent`              | commit | `-`                            | this doc's README re-shape and the approval record                                                                                                                   |
+| 11    | `git-executor rung 2` | commit | `ollama-cloud/mimo-v2.6-flash` | the Stage 2 contract, dispatched with the worktree as its cwd                                                                                                        |
+| 12    | `git-executor rung 2` | push   | `ollama-cloud/mimo-v2.6-flash` | on the owner's word                                                                                                                                                  |
+| 13    | `git-executor rung 2` | pr     | `ollama-cloud/mimo-v2.6-flash` | on the owner's word                                                                                                                                                  |
+| 14    | `git-executor rung 2` | merge  | `ollama-cloud/mimo-v2.6-flash` | after `verify`, `ui`, `ui-e2e`                                                                                                                                       |
+| 15    | `parent`              | branch | `-`                            | the UI legs from the merged `main` - a worktree branch is the parent's                                                                                               |
 
-`git-seat-budget: 6` = 1 branch + 2 commits + 1 push + 1 pr + 1 merge, within the 12 default.
+`git-seat-budget: 15`: 1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch for the UI legs. Over the 12
+default, which is the cost grill round 3's Q3 and Q9 named for splitting the contract into its own PR.
 
 ## Mock sign-off
 
-| State                                                          | Drawing                                                 | Status                  |
-| -------------------------------------------------------------- | ------------------------------------------------------- | ----------------------- |
-| `39b-slot-wizard` (new)                                        | `mockups/notifications/39b-slot-wizard.png`             | to cut and sign at open |
-| `39c-rail-expanded` (new)                                      | `mockups/notifications/39c-rail-expanded.png`           | to cut and sign at open |
-| `39d-variables` (new)                                          | `mockups/notifications/39d-variables.png`               | to cut and sign at open |
-| `29-notification-preview` (re-cut, no exclusion bar)           | `mockups/notifications/29-notification-preview.png`     | re-cut and sign at open |
-| `46-template-slot-dialog-sms` (re-cut, no three-segment claim) | `mockups/notifications/46-template-slot-dialog-sms.png` | re-cut and sign at open |
-| `40-template-editor-whatsapp` (re-cut)                         | `mockups/notifications/40-template-editor-whatsapp.png` | re-cut and sign at open |
-| `45-template-create` (re-cut)                                  | `mockups/notifications/45-template-create.png`          | re-cut and sign at open |
+| Surface                                                 | Mock                                                    | Capture                                             | sha256                                  | Signer | Date | Verdict |
+| ------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- | ------ | ---- | ------- |
+| Template editor - the slot wizard                       | `mockups/notifications/39b-slot-wizard.png`             | `ui/e2e/baseline/notifications-slot-wizard.png`     | to cut                                  | owner  | -    | target  |
+| Template editor - the Variables reference               | `mockups/notifications/39d-variables.png`               | `ui/e2e/baseline/notifications-variables.png`       | to cut                                  | owner  | -    | target  |
+| Template editor - the slot dialog's SMS pane            | `mockups/notifications/46-template-slot-dialog-sms.png` | `ui/e2e/baseline/notifications-slot-dialog-sms.png` | to re-cut                               | owner  | -    | target  |
+| Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | to re-cut (the reference reads sixteen) | owner  | -    | target  |
+| Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | -                                                   | to re-cut (no exclusion bar)            | owner  | -    | target  |
 
-Mock coverage: claimed 7 · e2e-only 0 · deferred 0 · prose 0.
+Mock coverage: claimed 5 - e2e-only 0 - deferred 1 (`39c-rail-expanded`, U1b-2's surface) - prose 0.
 
 ## Mock parity
 
-A row per built state in `documents/parity/events-implementation.md`, with its test name.
+| Claim              | Type          | State                         | Answer (max prob) | Threshold | Confirmed by | Disposition                                                               |
+| ------------------ | ------------- | ----------------------------- | ----------------- | --------- | ------------ | ------------------------------------------------------------------------- |
+| `NTF-SLOT-COUNTER` | spec-required | `46-template-slot-dialog-sms` | -                 | -         | -            | never compared - re-cut in Stage 5 and compared against its capture there |
+| -                  | -             | `39b-slot-wizard`             | -                 | -         | -            | never compared - a new state; its capture lands in Stage 5                |
+| -                  | -             | `39d-variables`               | -                 | -         | -            | never compared - a new state; its capture lands in Stage 5                |
+| -                  | -             | `45-template-create`          | -                 | -         | -            | never compared - re-cut in Stage 5                                        |
+| -                  | -             | `29-notification-preview`     | -                 | -         | -            | never compared - a drawn-only correction; the surface is U1b-2's          |
 
 ## Deviations
 
