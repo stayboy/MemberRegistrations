@@ -68,7 +68,10 @@ test.describe('notifications', () => {
     // One verb: Save draft renders visibly and no `Actions` menu is drawn (AC-50).
     await expect(page.getByRole('button', { name: 'Save draft' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Actions' })).toHaveCount(0);
-    // U1a is honest about what has not arrived yet.
-    await expect(page.getByText('Arrives with the next slice').first()).toBeVisible();
+    // U1b-1 leg 4.2: the schedule panel arrived, and a new template honestly
+    // says its slots are stored with its first save instead.
+    await expect(page.getByText('Schedule & content')).toBeVisible();
+    await expect(page.getByText('Save the draft first')).toBeVisible();
+    await expect(page.getByText('Arrives with the next slice')).toHaveCount(0);
   });
 });

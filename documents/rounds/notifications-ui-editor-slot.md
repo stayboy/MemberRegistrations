@@ -417,7 +417,7 @@ Seat: consistent
 | Leg 3.2 inbox helper | `npx vitest run tests/api/notification-fanout.test.ts` | 8/8; one decision point in `src/`, a customised inbox body now reaches the member |
 | Leg 3.3 flier carry | `npx vitest run tests/api/notification-flier.test.ts` | 19/19 across the db and s3 stores; new token, copied bytes, old token still serves |
 | Leg 4.1 helpers | `ui` vitest `src/format/*` + `tests/unit/notification-counters.test.ts` | 25 UI + 10 server, both bound to `tests/fixtures/notification-counters.json` |
-| Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens |
+| Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens; the `notifications.spec.ts` placeholder assertion now reads the new-template page's "Save the draft first" note |
 gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 
 ## Git writes
