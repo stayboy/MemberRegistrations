@@ -351,15 +351,15 @@ cadence-retire commit brief of 2026-12-10 (one retry after the budget correction
 
 ## Mock sign-off
 
-| Surface                    | Mock                                                      | Capture                                                    | sha256                                                             | Signer | Date       | Verdict                                     |
-| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ------------------------------------------- |
-| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v10 grouped) | `ui/e2e/baseline/notifications-mutes-blocks.png`           | `ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0` | owner  | 2026-12-10 | `signed`                                    |
-| notifications-mutes-blocks | `mockups/notifications/43d-member-detail.png`             | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | `e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f` | owner  | 2026-12-10 | `signed`                                    |
-| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (event narrowed) | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | recorded after the cut                                             | -      | -          | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png` (v3)            | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | `444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f` | owner  | 2026-12-10 | `signed`                                    |
-| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v17) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | `71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb` | owner  | 2026-12-10 | `signed`                                    |
+| Surface                    | Mock                                                      | Capture                                                    | sha256                                                             | Signer | Date       | Verdict  |
+| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | -------- |
+| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v10 grouped) | `ui/e2e/baseline/notifications-mutes-blocks.png`           | `ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0` | owner  | 2026-12-10 | `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43d-member-detail.png`             | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | `e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f` | owner  | 2026-12-10 | `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (v4)             | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | `05573b404de89c6562f05f0a760b76442f40b61f59a00318de4b3df65791d0ad` | owner  | 2026-12-10 | `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png` (v3)            | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | `444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f` | owner  | 2026-12-10 | `signed` |
+| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v17) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | `71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb` | owner  | 2026-12-10 | `signed` |
 
-Mock coverage: claimed 34 · e2e-only 2 · deferred 0 · prose 3 (recomputed when the catalogue edit lands: the AC-107 inventory row is added)
+Mock coverage: claimed 35 · e2e-only 2 · deferred 0 · prose 3 (recomputed when the catalogue edit landed: the AC-107 inventory row added)
 
 ## Mock parity
 
