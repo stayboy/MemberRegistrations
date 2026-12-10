@@ -891,8 +891,9 @@ describe('the preview read’s wire additions (FR-78, FR-61)', () => {
       })
     ).body.id;
 
-    // The write path never stores the flag (that is leg 3.1's), so it is written
-    // here directly: a stored row that carries it must read it back.
+    // An explicit alternative is stored without the derived flag (the read
+    // normalises it to `false`), so `true` is written here directly: a stored
+    // row that carries it must read it back.
     const [row] = await harness.db.query<{ content: unknown }>(
       `select content from notification_template_revisions
         where template_id = $1 and revision = 1`,
@@ -1098,6 +1099,187 @@ describe('the preview read’s wire additions (FR-78, FR-61)', () => {
     expect(saved.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(false);
     // Nothing but the echo moved, so the token is the same.
     expect(saved.headers.etag).toBe(before.headers.etag);
+  });
+});
+
+/**
+ * FR-61's write side: the plain-text alternative is optional on the write and
+ * generated from the body when omitted, recorded as `bodyTextGenerated: true`;
+ * an explicit alternative is stored verbatim and reads `false`. Generation runs
+ * before the non-empty-body check, so an untouched empty body is
+ * `422 template_empty`, not `validation_error`.
+ */
+describe('FR-61 body-text generation', () => {
+  const EMAIL_DOCUMENT = {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hello {{firstName}}' }] }],
+  };
+  const EMPTY_DOCUMENT = {
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [] }],
+  };
+
+  function emailTemplate(name: string, email: Record<string, unknown>) {
+    return {
+      name,
+      description: 'The body-text generation',
+      scope: scope(),
+      schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+      content: { kinds: { announce: { email } } },
+    };
+  }
+
+  it('generates the alternative on save when the write omits it', async () => {
+    const created = await createTemplate(
+      emailTemplate('Generated save probe', {
+        subject: 'Hello {{firstName}}',
+        body: EMAIL_DOCUMENT,
+        bodyText: 'Seed alternative',
+      }),
+    );
+    expect(created.status).toBe(201);
+
+    const saved = await saveTemplate(
+      created.body.id,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: {
+              email: { subject: 'Hello {{firstName}}', body: EMAIL_DOCUMENT },
+            },
+          },
+        },
+      },
+      created.headers.etag,
+    );
+    expect(saved.status).toBe(200);
+
+    const email = saved.body.headRevision.content.kinds.announce.email;
+    expect(email.bodyText).toBe('Hello {{firstName}}');
+    expect(email.bodyTextGenerated).toBe(true);
+
+    const read = await readTemplate(created.body.id);
+    const readEmail = read.body.headRevision.content.kinds.announce.email;
+    expect(readEmail.bodyText).toBe('Hello {{firstName}}');
+    expect(readEmail.bodyTextGenerated).toBe(true);
+
+    // The flag is stored, not merely derived on the response.
+    const [row] = await harness.db.query<{ generated: boolean | null }>(
+      `select (content->'kinds'->'announce'->'email'->>'bodyTextGenerated')::boolean as generated
+         from notification_template_revisions
+        where template_id = $1 and revision = 1`,
+      [created.body.id],
+    );
+    expect(row!.generated).toBe(true);
+  });
+
+  it('stores an explicit alternative verbatim and reads it as edited', async () => {
+    const created = await createTemplate(
+      emailTemplate('Explicit alternative probe', {
+        subject: 'Hello {{firstName}}',
+        body: EMAIL_DOCUMENT,
+        bodyText: 'Seed alternative',
+      }),
+    );
+    expect(created.status).toBe(201);
+
+    const saved = await saveTemplate(
+      created.body.id,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: {
+              email: {
+                subject: 'Hello {{firstName}}',
+                body: EMAIL_DOCUMENT,
+                bodyText: 'Typed by the officer',
+              },
+            },
+          },
+        },
+      },
+      created.headers.etag,
+    );
+    expect(saved.status).toBe(200);
+    const email = saved.body.headRevision.content.kinds.announce.email;
+    expect(email.bodyText).toBe('Typed by the officer');
+    expect(email.bodyTextGenerated).toBe(false);
+  });
+
+  it('runs generation before the non-empty check and writes no row when refused', async () => {
+    const created = await createTemplate(
+      emailTemplate('Empty generated probe', {
+        subject: 'Hello {{firstName}}',
+        body: EMAIL_DOCUMENT,
+        bodyText: 'Seed alternative',
+      }),
+    );
+    expect(created.status).toBe(201);
+    const before = await readTemplate(created.body.id);
+
+    const generated = await saveTemplate(
+      created.body.id,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: { email: { subject: 'Hello {{firstName}}', body: EMPTY_DOCUMENT } },
+          },
+        },
+      },
+      before.headers.etag,
+    );
+    expect(generated.status).toBe(422);
+    expect(generated.body.code).toBe('template_empty');
+
+    // An explicit empty alternative reaches the same rule instead of failing as
+    // `validation_error`, which proves the write shape carries no `min(1)`.
+    const explicit = await saveTemplate(
+      created.body.id,
+      {
+        scope: scope(),
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: {
+              email: { subject: 'Hello {{firstName}}', body: EMAIL_DOCUMENT, bodyText: '' },
+            },
+          },
+        },
+      },
+      before.headers.etag,
+    );
+    expect(explicit.status).toBe(422);
+    expect(explicit.body.code).toBe('template_empty');
+
+    const after = await readTemplate(created.body.id);
+    expect(after.body.revisionCount).toBe(before.body.revisionCount);
+    expect(after.body.headRevision.content.kinds.announce.email.bodyText).toBe('Seed alternative');
+  });
+
+  it('generates on create and writes revision 1 with the flag', async () => {
+    const created = await createTemplate(
+      emailTemplate('Generated create probe', {
+        subject: 'Hello {{firstName}}',
+        body: EMAIL_DOCUMENT,
+      }),
+    );
+    expect(created.status).toBe(201);
+    expect(created.body.headRevision).toMatchObject({ revision: 1, state: 'draft' });
+
+    const email = created.body.headRevision.content.kinds.announce.email;
+    expect(email.bodyText).toBe('Hello {{firstName}}');
+    expect(email.bodyTextGenerated).toBe(true);
+
+    const read = await readTemplate(created.body.id);
+    const readEmail = read.body.headRevision.content.kinds.announce.email;
+    expect(readEmail.bodyText).toBe('Hello {{firstName}}');
+    expect(readEmail.bodyTextGenerated).toBe(true);
   });
 });
 

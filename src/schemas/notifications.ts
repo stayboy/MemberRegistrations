@@ -960,7 +960,14 @@ const templateEmailPayloadSchema = z
     subject: z.string().min(1).max(200),
     /** TipTap document, never HTML (FR-15). */
     body: emailDocumentSchema,
-    bodyText: z.string().min(1),
+    /**
+     * Optional on the **write** (FR-61): omitted, the save derives the plain-text
+     * alternative from the body and records `bodyTextGenerated: true`. No
+     * `min(1)` here - an emptied alternative must reach the save rule and be
+     * refused `422 template_empty`, not `validation_error` - and the non-empty
+     * rule applies on the read.
+     */
+    bodyText: z.string().optional(),
     /**
      * Accepted and ignored (FR-61, AC-72): the server derives the flag, so a
      * client echoing the content it just read back is not refused. A save drops
@@ -972,11 +979,15 @@ const templateEmailPayloadSchema = z
   .strict();
 
 /**
- * The email payload as a **read** serves it (FR-61, AC-72). The flag is required
- * on the read, and `.default(false)` is what makes a row stored before the flag
- * existed normalise to "edited" instead of failing a strict parse.
+ * The email payload as a **read** serves it (FR-61, AC-72). `bodyText` is
+ * required here, because the read is what the client renders, though it may be
+ * empty while a draft was created with an untouched body; the save and publish
+ * rules are what refuse an empty one. The flag is required too, and
+ * `.default(false)` is what makes a row stored before the flag existed normalise
+ * to "edited" instead of failing a strict parse.
  */
 const templateEmailPayloadReadSchema = templateEmailPayloadSchema.extend({
+  bodyText: z.string(),
   bodyTextGenerated: z.boolean().default(false),
 });
 

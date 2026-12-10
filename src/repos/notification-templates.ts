@@ -2,6 +2,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import {
   ConflictError,
+  DeliveryUnavailableError,
   FlierTooLargeError,
   NotFoundError,
   UnsupportedFlierError,
@@ -20,6 +21,8 @@ import {
 } from '../domain/notifications/variables.js';
 import {
   DEFAULT_USSD_BUDGET,
+  emailDocumentText,
+  inboxBody,
   renderEmail,
   renderSms,
   renderUssd,
@@ -296,6 +299,48 @@ function emailTexts(node: EmailNode): string[] {
   };
   visit(node);
   return texts;
+}
+
+/** One kind's payloads as the write schema models them, which is what a save stores. */
+type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationSlotKind]>;
+
+/**
+ * FR-61's generation step: an email payload saved with a body and **no**
+ * plain-text alternative gets one derived from that body, recorded as
+ * generated. It runs on the **stored** content - after `storedContent()` has
+ * dropped a client's echoed flag - so the server's own `true` survives the
+ * strip, and it runs before `assertNonEmptyBodies`, so the derived text is not
+ * seen as missing. An explicit alternative (including an empty one) is kept
+ * verbatim, and the save rule then refuses it if it is blank.
+ */
+function withGeneratedEmailText(content: NotificationTemplateContent): NotificationTemplateContent {
+  const payload = (entry: StoredPayload | undefined): StoredPayload | undefined => {
+    if (!entry?.email || entry.email.bodyText !== undefined) return entry;
+    return {
+      ...entry,
+      email: {
+        ...entry.email,
+        bodyText: emailDocumentText(entry.email.body as unknown as EmailNode),
+        bodyTextGenerated: true,
+      },
+    };
+  };
+
+  const kinds: NotificationTemplateContent['kinds'] = {};
+  for (const [kind, entry] of Object.entries(content.kinds) as Array<
+    [NotificationSlotKind, StoredPayload | undefined]
+  >) {
+    const generated = payload(entry);
+    if (generated) kinds[kind] = generated;
+  }
+  if (!content.slotOverrides) return { kinds };
+
+  const slotOverrides: Record<string, StoredPayload> = {};
+  for (const [slotId, entry] of Object.entries(content.slotOverrides)) {
+    const generated = payload(entry);
+    if (generated) slotOverrides[slotId] = generated;
+  }
+  return { kinds, slotOverrides };
 }
 
 function mapTemplateError(error: unknown): unknown {
@@ -586,7 +631,9 @@ export class NotificationTemplateRepository {
       const document = validateEmailDocument(payload.email.body);
       assertKnownVariables(payload.email.subject);
       for (const text of emailTexts(document)) assertKnownVariables(text);
-      assertKnownVariables(payload.email.bodyText, EMAIL_TEXT_VARIABLES);
+      if (payload.email.bodyText !== undefined) {
+        assertKnownVariables(payload.email.bodyText, EMAIL_TEXT_VARIABLES);
+      }
     }
     if (payload.whatsapp) {
       for (const name of Object.keys(payload.whatsapp.parameterMap)) {
@@ -626,7 +673,7 @@ export class NotificationTemplateRepository {
   ): void {
     if (!payload) return;
     const at = where ? ` (${where})` : '';
-    if (payload.email && (!payload.email.subject.trim() || !payload.email.bodyText.trim())) {
+    if (payload.email && (!payload.email.subject.trim() || !payload.email.bodyText?.trim())) {
       throw new ValidationError(
         `template_empty: the email subject or body is empty${at}`,
         'template_empty',
@@ -723,8 +770,10 @@ export class NotificationTemplateRepository {
     const scope = input.scope ?? emptyScope();
     const schedule = withSlotIds(input.schedule ?? []);
     // The one boundary a request's content is stored from: an echoed
-    // `bodyTextGenerated` is dropped here and never persists (FR-61, AC-72).
-    const content = storedContent(input.content ?? { kinds: {} });
+    // `bodyTextGenerated` is dropped here and never persists, and a missing
+    // plain-text alternative is generated after the strip so the server's own
+    // `true` survives it (FR-61, AC-72).
+    const content = withGeneratedEmailText(storedContent(input.content ?? { kinds: {} }));
     this.assertSaveScope(scope);
     this.assertDraft(schedule, content);
     this.assertContentVariables(content);
@@ -759,7 +808,8 @@ export class NotificationTemplateRepository {
    * The whole draft revision. A save carries the head revision's `If-Match`;
    * an absent token is refused rather than treated as `*` (FR-87). A head draft
    * is overwritten in place; a ready head is kept and `revision + 1` is written
-   * beside it.
+   * beside it, carrying the head's flier as a new token with a copied object
+   * (FR-61, N-9).
    */
   async save(
     id: string,
@@ -787,14 +837,19 @@ export class NotificationTemplateRepository {
     const schedule = withSlotIds(input.schedule);
     const scope = input.scope;
     // The same boundary create uses: a client's echoed flag is accepted by the
-    // write schema and dropped before the revision is stored (FR-61, AC-72).
-    const content = storedContent(input.content);
+    // write schema and dropped before the revision is stored, then a missing
+    // plain-text alternative is generated before the non-empty check runs
+    // (FR-61, AC-72).
+    const content = withGeneratedEmailText(storedContent(input.content));
     this.assertSaveScope(scope);
     this.assertDraft(schedule, content);
     this.assertContentVariables(content);
     this.assertNonEmptyContent(content, schedule);
 
-    const target = head.state === 'draft' ? head.revision : head.revision + 1;
+    const writesNewRevision = head.state !== 'draft';
+    const target = writesNewRevision ? head.revision + 1 : head.revision;
+    // Read the flier to copy before the transaction opens (N-9, FR-61).
+    const carry = writesNewRevision ? await this.flierToCarry(id, head.revision, target) : null;
     try {
       return await this.db.transaction(async (tx) => {
         await this.requireRecord(tx, id);
@@ -835,6 +890,10 @@ export class NotificationTemplateRepository {
               actor,
             ],
           );
+          // A save that writes a new revision carries the head's flier forward
+          // as a new token with copied bytes, so the draft displays the poster
+          // while the URL a sent message carries keeps resolving (N-9, FR-61).
+          await this.insertCarriedFlier(tx, id, target, carry, actor);
         }
         return this.detailWith(tx, id);
       });
@@ -1202,13 +1261,14 @@ export class NotificationTemplateRepository {
           headerMediaUrl: null,
         });
       }
-      // The inbox body is the stored `ussd` payload, or the SMS body rendered as
-      // one when the slot carries no stored `ussd` (FR-70, FR-78, AC-85, AC-90).
-      // A slot therefore previews one block per content channel, never two on
-      // `ussd`.
-      const inboxBody = payload.ussd?.bodyText ?? payload.sms?.bodyText;
-      if (inboxBody) {
-        const rendered = renderUssd(inboxBody, slotValues, DEFAULT_USSD_BUDGET);
+      // The inbox body is the stored `ussd` payload, or the SMS body when the slot
+      // carries no stored `ussd` - the one helper the fan-out also calls, so the
+      // block previewed here is the body a member receives (FR-70, FR-78, AC-85,
+      // AC-90). A slot therefore previews one block per content channel, never two
+      // on `ussd`.
+      const inboxText = inboxBody(payload);
+      if (inboxText) {
+        const rendered = renderUssd(inboxText, slotValues, DEFAULT_USSD_BUDGET);
         blocks.push({
           slotId: slot.slotId,
           kind: slot.kind,
@@ -1379,7 +1439,12 @@ export class NotificationTemplateRepository {
     return head ?? null;
   }
 
-  /** Write the next draft beside a ready head, carrying its scope, schedule and content. */
+  /**
+   * Write the next draft beside a ready head, carrying its scope, schedule and content.
+   * It deliberately carries **no flier**: its two callers are the flier write
+   * (which writes the draft's own object) and the flier delete (which must drop
+   * it), while the save's copy-forward is `flierToCarry` (N-9, FR-61).
+   */
   private async cloneDraft(
     client: DbClient,
     id: string,
@@ -1403,6 +1468,66 @@ export class NotificationTemplateRepository {
       ],
     );
     return created!;
+  }
+
+  /**
+   * FR-61 and N-9: a save that writes a new revision carries the head's flier
+   * across as a **new token with a copied object**. A row/pointer copy would
+   * leave both revisions naming one object, so a delete on the new draft would
+   * remove the image a sent message still points at; the copy goes through
+   * `FlierStore`, and the old token keeps resolving to its own bytes. A store
+   * that no longer holds the object fails the save (503 `delivery_unavailable`)
+   * rather than write a revision whose flier row names nothing.
+   *
+   * The bytes are read **before** the save opens its transaction: the register
+   * adapter loads through the same connection the transaction holds, so a load
+   * inside it would wait on itself.
+   */
+  private async flierToCarry(
+    id: string,
+    fromRevision: number,
+    toRevision: number,
+  ): Promise<{ contentType: FlierRow['content_type']; bytes: Uint8Array } | null> {
+    const source = await this.flierRow(this.db, id, fromRevision);
+    if (!source) return null;
+    const bytes = await this.flierStore.load(locatorOf(source));
+    if (!bytes) {
+      throw new DeliveryUnavailableError(
+        `The flier on revision ${fromRevision} is no longer in the store, so it cannot be carried to revision ${toRevision}`,
+      );
+    }
+    return { contentType: source.content_type, bytes };
+  }
+
+  /** Write the carried copy's new row, minting the token that names its object. */
+  private async insertCarriedFlier(
+    client: DbClient,
+    id: string,
+    revision: number,
+    carry: { contentType: FlierRow['content_type']; bytes: Uint8Array } | null,
+    actor: string,
+  ): Promise<void> {
+    if (!carry) return;
+    const token = randomBytes(32).toString('hex');
+    const write = await this.flierStore.save(token, carry.bytes);
+    await client.query(
+      `insert into event_fliers
+         (template_id, template_revision, token, storage, storage_key, bytes,
+          content_type, byte_size, sha256, uploaded_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [
+        id,
+        revision,
+        token,
+        this.flierStore.storage,
+        write.storageKey,
+        write.inlineBytes,
+        carry.contentType,
+        carry.bytes.length,
+        createHash('sha256').update(carry.bytes).digest('hex'),
+        actor,
+      ],
+    );
   }
 
   /**
@@ -1472,6 +1597,21 @@ export class NotificationTemplateRepository {
     });
   }
 
+  /**
+   * Whether another row still names the stored object (N-9, FR-61). A carried
+   * flier has its own token and key, so this is false in practice; the check
+   * keeps the delete honest if two rows ever name one object.
+   */
+  private async objectIsShared(client: DbClient, row: FlierRow): Promise<boolean> {
+    const { storageKey } = locatorOf(row);
+    if (!storageKey) return false;
+    const [shared] = await client.query(
+      'select 1 from event_fliers where storage_key = $1 and token <> $2 limit 1',
+      [storageKey, row.token],
+    );
+    return Boolean(shared);
+  }
+
   async deleteFlier(id: string, actor: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       await this.requireRecord(tx, id);
@@ -1482,7 +1622,12 @@ export class NotificationTemplateRepository {
       // head and bump the revision.
       if (!row) return;
       if (head.state === 'draft') {
-        await this.flierStore.discard(locatorOf(row));
+        // The draft's own object, and only when nothing else names it: a flier
+        // carried by the save has its own token, so the object the ready
+        // revision sent stays put (N-9, FR-61). Delete never carries.
+        if (!(await this.objectIsShared(tx, row))) {
+          await this.flierStore.discard(locatorOf(row));
+        }
         await tx.query(
           'delete from event_fliers where template_id = $1 and template_revision = $2',
           [id, head.revision],
@@ -1490,7 +1635,7 @@ export class NotificationTemplateRepository {
         return;
       }
       // A ready head keeps its image for the URLs already sent; the draft beside
-      // it is the working copy that drops the flier.
+      // it is the working copy that starts with no flier - never a carried one.
       await this.cloneDraft(tx, id, head, actor);
     });
   }
