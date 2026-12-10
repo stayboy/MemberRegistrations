@@ -887,8 +887,8 @@ per budget reasons").
   (member, scope_type, scope_id): a narrowed mute and a whole-event mute on the same event replace each other. A narrowed mute still suppresses deliveries only; the inbox message is still written.
 - **A mute suppresses deliveries only.** The inbox message is still written.
 - **Channel blocks are self-service or officer-set.** `member_channel_blocks` holds `channel`, `duration_days`
-  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by` — no kinds or
-  occurrence narrowing (a block is whole-channel). One live row per (member, channel); blocks coexist with mutes. A member sets one
+  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by` — no kinds
+  narrowing (a block is whole-channel). One live row per (member, channel); blocks coexist with mutes. A member sets one
   in USSD, or an officer sets one at their request; both paths write the same row, the same audit entry and the same
   confirmation. Re-blocking a channel revokes the live row first (N-5).
 - **Adding a block sends a confirmation notice.** On creation — from either path — the member receives a **system
@@ -949,7 +949,8 @@ per budget reasons").
   `notifications.muted_until`, and returns to the inbox.
 - **Settings.** `8 Alert settings`: `1` Muted items, `2` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
 - **Muted items.** Current mutes, newest first, each with its end date and, for a narrowed mute, its narrowing
-  (`<scope> · reminders`, `<scope> · 14 Dec`, both joined by `·` when both are set); opening one offers `Unmute`. The handset lifts narrowed mutes but
+  (`<scope> - reminders` — the handset separator is `-`, the frame separator, because `·` is not basic GSM 03.38);
+  opening one offers `Unmute`. The handset lifts narrowed mutes but
   never creates them: its mute verbs stay whole-event.
 - **Blocking a channel.** From `2 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
   channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
@@ -3232,6 +3233,12 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-10 (clarifying: the handset narrowing separator).** N-11's narrowed-mute suffix is `<scope> - reminders`:
+  the separator is `-`, the frame separator, because `·` is not in the basic GSM 03.38 table (`src/domain/gsm7.ts`,
+  verified against `GSM_BASIC`/`GSM_EXTENSION`). The same edit removes N-11's `<scope> · 14 Dec` occurrence example,
+  missed by the occurrence-removal amendment. Clarifying only; no behaviour beyond the glyph. See
+  `documents/rounds/notifications-mutes-blocks.md` (Deviations).
 
 - **2026-12-10 (the Mutes & blocks grouping).** The landing lists one row per member (identity label, Status badges
   with counts, Covers, Next to end; name order; member counts and 10 members a page) and each member's detail page

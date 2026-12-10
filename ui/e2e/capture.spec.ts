@@ -520,3 +520,63 @@ test('notification template editor', async ({ page }) => {
   await expect(page.getByRole('textbox', { name: 'Name' })).toBeVisible();
   await capture(page, 'notifications-template-editor');
 });
+
+// --- Mutes & blocks ---------------------------------------------------------
+
+test('notifications mutes and blocks', async ({ page }) => {
+  // The grouped landing: one row per member, the Status counts, the covers,
+  // the next end date and the pager (drawing 43, v10).
+  await openScreen(page, '/notifications/mutes-blocks', { width: 1440, height: 960 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Mutes & blocks' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Live mutes and blocks' })).toBeVisible();
+  await capture(page, 'notifications-mutes-blocks');
+});
+
+test('notifications mutes and blocks detail', async ({ page }) => {
+  // The member's own list, with the lift verb on every row (drawing 43d).
+  await openScreen(page, '/notifications/mutes-blocks/M-0431', { width: 1440, height: 960 });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Adaeze Okonkwo (Female, 34y)' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('table', { name: 'Live mutes and blocks for Adaeze Okonkwo' }),
+  ).toBeVisible();
+  await capture(page, 'notifications-mutes-blocks-detail');
+});
+
+test('notifications add mute', async ({ page }) => {
+  // The create dialog's event branch, with the narrowing and the member fixed
+  // (drawing 43b, v4).
+  await openScreen(page, '/notifications/mutes-blocks', { width: 1440, height: 960 });
+  await page.getByRole('button', { name: 'Actions for Adaeze Okonkwo' }).click();
+  await page.getByRole('menuitem', { name: 'New mute or block for this member' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New mute or block' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('combobox', { name: 'Event' }).click();
+  await page.getByRole('option', { name: 'Leaders retreat' }).click();
+  await dialog.getByRole('checkbox', { name: 'Reminders' }).click();
+  await capture(page, 'notifications-mutes-blocks-add-mute');
+});
+
+test('notifications add block', async ({ page }) => {
+  // The create dialog's block branch, with the channel, the duration and the
+  // reason (drawing 43c, v3).
+  await openScreen(page, '/notifications/mutes-blocks', { width: 1440, height: 960 });
+  await page.getByRole('button', { name: 'Actions for Adaeze Okonkwo' }).click();
+  await page.getByRole('menuitem', { name: 'New mute or block for this member' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New mute or block' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('radio', { name: 'Block a channel' }).click();
+  await dialog.getByRole('radio', { name: 'SMS' }).click();
+  await capture(page, 'notifications-mutes-blocks-add-block');
+});
+
+test('notifications unmute', async ({ page }) => {
+  // The lift dialog: the scope-named title, the member emphasized beneath it,
+  // the authorisation pair and the reference (drawing 33, v17).
+  await openScreen(page, '/notifications/mutes-blocks/M-0431', { width: 1440, height: 960 });
+  await page.getByRole('button', { name: 'Unmute' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Unmute Communion Week?' });
+  await expect(dialog).toBeVisible();
+  await capture(page, 'notifications-mutes-blocks-unmute');
+});

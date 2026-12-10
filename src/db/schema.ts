@@ -1613,6 +1613,9 @@ export const notificationMutes = pgTable(
     source: text('source').notNull(),
     revokedAt: timestamp('revoked_at', { withTimezone: true }),
     revokedBy: text('revoked_by'),
+    // 0042: the narrowing. Null is a whole-event mute; a non-empty array is a
+    // subset of the four muteable kinds on an event scope (N-10, FR-27).
+    kinds: text('kinds').array(),
   },
   (table) => [
     foreignKey({
@@ -1623,6 +1626,10 @@ export const notificationMutes = pgTable(
     check('notification_mutes_scope_type_check', sql`${table.scopeType} in ('event', 'period')`),
     check('notification_mutes_duration_check', sql`${table.durationDays} in (30, 90, 365)`),
     check('notification_mutes_source_check', sql`${table.source} in ('ussd', 'admin')`),
+    check(
+      'notification_mutes_kinds_check',
+      sql`${table.kinds} is null or (${table.scopeType} = 'event' and cardinality(${table.kinds}) between 1 and 4 and ${table.kinds} <@ array['announce', 'reminder', 'starts', 'last'])`,
+    ),
     uniqueIndex('notification_mutes_live')
       .on(table.memberId, table.scopeType, table.scopeId)
       .where(sql`${table.revokedAt} is null`),

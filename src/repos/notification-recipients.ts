@@ -2,7 +2,7 @@ import type { DbClient, Row } from '../db/sql.js';
 import { audienceRegister, type RegisterMember } from './audience-members.js';
 import { audienceRules, eventAudiences } from './event-audiences.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import type { Cadence } from '../domain/notifications/skip.js';
+import type { Cadence, SkipKind } from '../domain/notifications/skip.js';
 import {
   DELIVERY_CHANNELS,
   resolveDestination,
@@ -20,7 +20,13 @@ import {
 
 export interface MemberPreferenceState {
   blocked: Set<DeliveryChannel>;
+  /** The whole event is muted: a mute with no narrowing (N-10). */
   eventMuted: boolean;
+  /**
+   * The kinds a narrowed event mute covers (N-10, FR-27). Empty means the
+   * mute is whole-event, which `eventMuted` carries instead.
+   */
+  eventMutedKinds: Set<SkipKind>;
   periodMuted: boolean;
   cadence: Cadence;
 }
@@ -190,6 +196,7 @@ export async function preferenceStates(
       {
         blocked: new Set<DeliveryChannel>(),
         eventMuted: false,
+        eventMutedKinds: new Set<SkipKind>(),
         periodMuted: false,
         cadence: 'all',
       },
@@ -211,8 +218,9 @@ export async function preferenceStates(
     member_id: string;
     scope_type: 'event' | 'period';
     scope_id: string;
+    kinds: SkipKind[] | null;
   }>(
-    `select member_id, scope_type, scope_id
+    `select member_id, scope_type, scope_id, kinds
        from notification_mutes
       where member_id = any($1::uuid[])
         and revoked_at is null
@@ -222,7 +230,16 @@ export async function preferenceStates(
   for (const mute of mutes) {
     const state = result.get(mute.member_id);
     if (!state) continue;
-    if (mute.scope_type === 'event' && mute.scope_id === eventId) state.eventMuted = true;
+    if (mute.scope_type === 'event' && mute.scope_id === eventId) {
+      // A narrowed mute covers its kinds only; a whole-event mute covers the
+      // event (N-10, FR-27). There is one live row per scope, so the two can
+      // never both be live.
+      if (mute.kinds && mute.kinds.length > 0) {
+        for (const kind of mute.kinds) state.eventMutedKinds.add(kind);
+      } else {
+        state.eventMuted = true;
+      }
+    }
     if (mute.scope_type === 'period' && periodId !== null && mute.scope_id === periodId) {
       state.periodMuted = true;
     }

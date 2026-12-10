@@ -3153,4 +3153,34 @@ update notification_defaults d
  where d.slots is not null;
 `,
   },
+  {
+    version: '0042_notification_mute_kinds',
+    sql: `
+-- The narrowed event mute (N-10, FR-27; owner, 2026-12-10). A mute may be
+-- narrowed to a non-empty subset of the four muteable kinds, and the
+-- narrowing belongs to an **event** scope only: a period mute covers every
+-- kind of every event in the period, so it carries none. A null column is a
+-- whole-event mute - the shape every row before this migration holds - so no
+-- backfill is needed.
+alter table notification_mutes
+  add column if not exists kinds text[];
+
+-- The narrowing is a refinement of a selected event only, never standalone and
+-- never empty: an empty list names no kind and is refused by the API with
+-- 422 invalid_kinds, so the column refuses it too. The four muteable kinds
+-- are the closed set; a change notice is never muteable (FR-27).
+alter table notification_mutes
+  drop constraint if exists notification_mutes_kinds_check;
+alter table notification_mutes
+  add constraint notification_mutes_kinds_check
+  check (
+    kinds is null
+    or (
+      scope_type = 'event'
+      and cardinality(kinds) between 1 and 4
+      and kinds <@ array['announce', 'reminder', 'starts', 'last']
+    )
+  );
+`,
+  },
 ];

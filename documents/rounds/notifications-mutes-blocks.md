@@ -319,19 +319,19 @@ and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `docume
 
 ## Verification
 
-| Gate        | Command                                                                                                  | Result  |
-| ----------- | -------------------------------------------------------------------------------------------------------- | ------- |
-| verify:fast | `npm run verify:fast`                                                                                    | pending |
-| verify      | `npm run verify` (with `TEST_DATABASE_URL`)                                                              | pending |
-| check-round | `npm run check-round -- --files documents/rounds/notifications-mutes-blocks.md`                          | pending |
-| ui gates    | `ui:lint`, `ui:typecheck`, `ui:test`, `ui:test:dom`, `ui:build`, `ui:e2e`, `ui:capture`, axe, responsive | pending |
-| smoke       | `npm run smoke` (incl. the migration and additive wire fields)                                           | pending |
-| spec review | §2 behavioural spec review (`reviewer-pro`) + owner re-approval of the exact text, before code           | pending |
-| protected   | protected-text review of the exact signed catalogue bytes + record entry, in brief 3                     | pending |
+| Gate        | Command                                                                                                                                  | Result                                                                                                                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| verify:fast | `npm run verify:fast`                                                                                                                    | PASS (worker run; superseded by the full gate below)                                                                                                                                       |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`, pooled lane, scratch Postgres `mreg-test-pg`)                                                | PASS 7/7 (skill, check-round, format, lint, typecheck, test, build)                                                                                                                        |
+| check-round | `npm run check-round -- --files documents/rounds/notifications-mutes-blocks.md`                                                          | PASS                                                                                                                                                                                       |
+| ui gates    | `ui:lint`, `ui:typecheck`, `ui:test`, `ui:test:dom`, `ui:build` (with `VITE_GATEWAY_URL`), `ui:e2e` (axe light/dark + responsive inside) | PASS — `ui:test:dom` flake: full-suite fail 1 (`SessionImportPanel` button lookup; pass in isolation), fail 2 (exit only), pass 351/351 on re-run; recorded per AGENTS §8                  |
+| smoke       | `npm run smoke` (incl. the migration and additive wire fields)                                                                           | PASS                                                                                                                                                                                       |
+| spec review | §2 behavioural spec review (`reviewer-pro`) + owner re-approval of the exact text, before code                                           | PASS — grouping amendment ACCEPT after REWORK fixes; owner re-approved 2026-12-10; the handset-separator clarifying edit rides with this close (see Deviations)                            |
+| protected   | protected-text review of the exact signed catalogue bytes + record entry, in brief 3                                                     | PASS — accepted by `reviewer-pro` `cline-pass/cline-pass/deepseek-v4.1-flash-1017`; written by `protected-writer` `ollama-cloud/deepseek-v4.1-flash:1017`; committed `911cadd` before code |
 
-gate-run 2026-12-10T12:58:17.429Z profile=precommit steps=4/4 lines=4 bytes=535
+gate-run 2026-12-10T19:52:10.345Z profile=full steps=7/7 lines=7 bytes=1168
 
-The precommit signature above is the open commit's gate, not the acceptance gate; the full `verify` signature replaces it at close.
+The full-gate signature above replaces the precommit signature at close.
 
 ## Git writes
 
@@ -363,13 +363,30 @@ Mock coverage: claimed 35 · e2e-only 2 · deferred 0 · prose 3 (recomputed whe
 
 ## Mock parity
 
-| State | mock.sha256 | Capture (baseline path) | Capture hash | Mechanism | Verdict |
-| ----- | ----------- | ----------------------- | ------------ | --------- | ------- |
+| State                         | mock.sha256                                                        | Capture (baseline path)                                    | Capture hash                                                       | Mechanism                                                  | Verdict                                                                                                                                                |
+| ----------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 43-mutes-blocks (v10)         | `ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0` | `ui/e2e/baseline/notifications-mutes-blocks.png`           | `e4b7722026724d69af34f77eb12fda33f3dbcf80e250feaec56c86e6d8804243` | e2e capture at 1440 (`ui/e2e/notifications-mutes.spec.ts`) | parity — dates follow the officer locale preference (`Dec 12, 2026`); the verb sits on the shell breadcrumb row                                        |
+| 43d-member-detail             | `e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f` | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | `5ccebbb46bcaccaca4c7bdd80b63be04e8362438719ad944ac84a5799796fde0` | e2e capture at 1440                                        | parity (dates per locale preference)                                                                                                                   |
+| 43b-add-mute (v4)             | `05573b404de89c6562f05f0a760b76442f40b61f59a00318de4b3df65791d0ad` | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | `44098b23864fcfef86f7d5bef93822725b38fc9cd91e96be5b5abf234ec2cc28` | e2e capture at 1440 (detail-launched, member fixed)        | parity — fixture event name differs from the drawing; no occurrence control, kinds panel + full-width Duration as signed                               |
+| 43c-add-block (v3)            | `444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f` | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | `fea2046df5366fca03690ddb2e9b90c6ac71b6cb0a134ffb10e5279c56636870` | e2e capture at 1440                                        | parity (parent-verified hash; layout per the signed drawing)                                                                                           |
+| 33-notifications-unmute (v17) | `71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb` | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | `c20215c08d561d2ed6b238fa6bd0f1cb4dfee80adb84daae14f50241c4ba8536` | e2e capture at 1440                                        | dialog parity — the app lifts from the member detail, so the backdrop is 43d, not the landing the drawing shows; consequence of the grouping amendment |
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion | Met | Evidence                                                                                                                                                                                                    | Verdict    |
+| --------- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1         | yes | `MutesBlocksPage` grouped rows (identity label, Status counts, Covers, Next to end, kebab; no inline lift); `NotificationPreferenceRow.gender/age` in `tests/api/notification-preference-narrowing.test.ts` | `accepted` |
+| 2         | yes | member-count chips + client 10-members paging (`MutesBlocksPage.dom.test.tsx`); meta states Mutes + Blocks may exceed All                                                                                   | `accepted` |
+| 3         | yes | `MutesBlocksMemberPage` per-row facts + lift; landing row navigational — DOM tests both pages                                                                                                               | `accepted` |
+| 4         | yes | detail refetch + `409 preference_not_live` close/refetch/empty state (`MutesBlocksPage`/`MemberPage` lift handling)                                                                                         | `accepted` |
+| 5         | yes | `DialogShell` + `LiftPreferenceDialog`/`ReasonDialog`/`ConfirmDialog` on it; existing tests green; templates capture byte-identical (no baseline diff)                                                      | `accepted` |
+| 6         | yes | `templates-styles.ts` comment supersedes the second-call-site decision (Deliveries unbuilt)                                                                                                                 | `accepted` |
+| 7         | yes | five signed drawings (`911cadd` catalogue `signed`) mirrored by five captures (parity table above); axe + responsive in `ui:e2e`                                                                            | `accepted` |
+| 8         | yes | only the named migration (`0042` kinds) + additive wire (`gender`/`age`/`kinds`, create pair); drawer/Deliveries/Reasons/Plans untouched                                                                    | `accepted` |
+| 9         | yes | `Unmute`/`Unblock` on every detail row, none on the landing (DOM + e2e assertions)                                                                                                                          | `accepted` |
+| 10        | yes | pooled `verify` 7/7 PASS, `smoke` PASS, ui gates PASS, `ui:e2e` 120 PASS (Verification table; CI still to run at PR)                                                                                        | `accepted` |
+| 11        | yes | one create dialog, pair-carrying creates land in the member detail with audit rows; block writes system message + one notice, mute sends nothing; replacement named pre-submit (AC-107 tests)               | `accepted` |
+| 12        | yes | kinds-only narrowing (event branch), API refusals, `change` never suppressed, USSD suffix lift (`-` separator, Deviations); occurrence absent                                                               | `accepted` |
 
 ## Review
 
@@ -456,6 +473,15 @@ refusals, and the changelog's scope claim. All applied.
 round-doc bookkeeping (round-1 Q5 supersession marker, Q14 five-signature count, Implementer scope) applied. The owner
 re-approved the grouping amendment on 2026-12-10 (all yes to Grill round 4); the banner/Status record it as APPROVED.
 
+**Protected-text review (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`, inside the window): REWORK then
+ACCEPT.** Prettier-canonical candidate bytes, the 43b note naming the pair/Reference, and a 43d fixed-member-create
+claim; written by `protected-writer` `ollama-cloud/deepseek-v4.1-flash:1017` and committed pre-code as `911cadd`.
+
+**Code review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`, outside the window): ACCEPT.** One P2 (a stale `·` in a
+USSD comment) fixed in the close; the scrutinized worker decisions (handset separator, chip-count contrast class,
+`aria-label` on the dialog surface, `Label` over `Field`, ui-patterns atoms, capture differences) all verified. Parent
+accepts the round on the Verification table above; CI's `verify`/`ui`/`ui-e2e` at the PR remain the merge gate.
+
 ## Deviations
 
 - **The drawer is not in this round** (Q1): FR-51/AC-55 belong to the Deliveries round, which is still a placeholder.
@@ -467,6 +493,9 @@ re-approved the grouping amendment on 2026-12-10 (all yes to Grill round 4); the
   semantics in one choice: a point date vs a 30/90/365 row life) and occurrence added complexity (picker, eligibility,
   engine argument, stale-date rows) disproportionate to its case; kinds narrowing carries the cadence-pushback case.
   Occurrence-scoped mutes are deferred to the backlog ("Which alerts for this event" row updated).
+- **Handset separator is `-`, not `·`** (clarifying, 2026-12-10): N-11's suffix glyph `·` is not in the basic GSM 03.38
+  table (`src/domain/gsm7.ts` — verified in neither `GSM_BASIC` nor `GSM_EXTENSION`), so the handset renders
+  `<scope> - reminders` with the frame separator; the spec's N-11 and change log record it in the same change.
 - **The first re-cut (43 v6 / 33 v13) was rejected** on the owner's re-look: 43 did not follow the landing-grid pattern
   and the USSD-code method verified nothing. Both are re-cut (v7/v14) under Grill round 2 before signature.
 - **`DialogShell` is created now** (Q10a, owner-directed): the shell pattern already had ≥4 call sites, so

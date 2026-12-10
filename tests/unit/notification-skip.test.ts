@@ -83,6 +83,41 @@ describe('evaluateSkip', () => {
   });
 });
 
+describe('the narrowed event mute (N-10, FR-27)', () => {
+  const narrowed = {
+    channelBlocked: false,
+    eventMuted: false,
+    eventMutedKinds: ['reminder'] as const,
+    periodMuted: false,
+    cadenceAllowed: true,
+    hasDestination: true,
+  };
+
+  it('skips only the kinds the narrowing names', () => {
+    expect(evaluateSkip({ ...narrowed, kind: 'reminder' })).toBe('event_muted');
+    for (const kind of ['announce', 'starts', 'last'] as const) {
+      expect(evaluateSkip({ ...narrowed, kind })).toBeNull();
+    }
+  });
+
+  it('never suppresses a change notice: a cancellation is not a preference', () => {
+    expect(evaluateSkip({ ...narrowed, kind: 'change' })).toBeNull();
+  });
+
+  it('a whole-event mute still skips every kind, the change notice included', () => {
+    const whole = { ...neutral, eventMuted: true };
+    for (const kind of ['announce', 'reminder', 'starts', 'last', 'change'] as const) {
+      expect(evaluateSkip({ ...whole, kind })).toBe('event_muted');
+    }
+  });
+
+  it('a channel block still comes before a narrowed mute', () => {
+    expect(evaluateSkip({ ...narrowed, channelBlocked: true, kind: 'reminder' })).toBe(
+      'channel_blocked',
+    );
+  });
+});
+
 describe('cadenceAllows', () => {
   it('all delivers every kind', () => {
     for (const kind of ['announce', 'reminder', 'starts', 'last', 'change'] as const) {

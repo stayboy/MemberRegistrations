@@ -194,6 +194,33 @@ export function formatInstantTime(
 }
 
 /**
+ * The calendar date of an ISO instant, converted to the browser zone (or
+ * `options.timeZone`). This is the date half of {@link formatInstant}, for a
+ * column that names the day a mute or a block ends and never the hour (the
+ * Mutes & blocks grid's `Ends` column).
+ */
+export function formatInstantDate(
+  value: string | null | undefined,
+  preference: DateTimePreference,
+  options: InstantFormatOptions = {},
+): string {
+  const date = parseInstant(value);
+  if (!date) return '';
+
+  try {
+    const { dateStyle } = preference;
+    return dateStyle === 'iso'
+      ? isoDateInZone(date, options.timeZone)
+      : new Intl.DateTimeFormat(
+          dateStyle === 'locale' ? options.locale : DATE_STYLE_LOCALES[dateStyle],
+          { ...dateOptions(dateStyle), timeZone: options.timeZone },
+        ).format(date);
+  } catch {
+    return '';
+  }
+}
+
+/**
  * A calendar date (`YYYY-MM-DD`, or the date part of a full ISO string) built at
  * noon UTC and formatted in UTC. It deliberately takes no time zone: a birthday
  * or a session date never moves because the reader is west of UTC.

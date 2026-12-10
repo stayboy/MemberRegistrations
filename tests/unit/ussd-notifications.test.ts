@@ -373,4 +373,46 @@ describe('the muted list', () => {
     expect(result.state).toBe('notifications.mute');
     expect(result.context.selectedPreference?.id).toBe(mutes[0]!.id);
   });
+
+  it('names a narrowed mute beside its scope and lifts it like any other', async () => {
+    const mutes = notificationMutes();
+    const context: UssdContext = {
+      ...contextFor('notifications.muted_items'),
+      mutes,
+      notificationPage: 0,
+    };
+
+    const list = render('notifications.muted_items', context, sessionFor(120), services);
+    // The first row is the narrowed one: the scope, the narrowing and the end
+    // date, in that order (N-11).
+    expect(list.text).toContain('1 Communion Service - reminders -');
+    // The second is a whole-event period mute and names no narrowing.
+    expect(list.text).toContain('2 Communion week -');
+
+    const detail = render('notifications.mute', context, sessionFor(120), services);
+    expect(detail.text).toContain('Communion Service - reminders');
+
+    // The lift itself is the ordinary one: the row is revoked and the list is
+    // left. The handset records no authorisation pair (N-11).
+    const lifted: string[] = [];
+    const liftServices = {
+      ...services,
+      notificationLiftMute: async (_memberNo: string, id: string) => {
+        lifted.push(id);
+        return { id };
+      },
+      notificationSettings: async () => ({
+        memberNo: 'M-1001',
+        displayName: 'Ama Mensah',
+        cadence: 'all',
+        updatedAt: null,
+        mutes: [],
+        blocks: [],
+      }),
+    } as unknown as UssdServices;
+
+    const result = await advance('notifications.mute', context, '1', sessionFor(120), liftServices);
+    expect(result.state).toBe('notifications.muted_items');
+    expect(lifted).toEqual([mutes[0]!.id]);
+  });
 });

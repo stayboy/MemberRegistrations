@@ -1,15 +1,5 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Text,
-  makeStyles,
-  tokens,
-} from '@fluentui/react-components';
+import { Text, makeStyles, tokens } from '@fluentui/react-components';
+import { DialogShell } from './DialogShell';
 
 const useStyles = makeStyles({
   content: {
@@ -38,6 +28,9 @@ export interface ConfirmDialogProps {
  * its own dialog, because a plain confirm cannot ask for one (FR-42e, AC-62).
  * Purge stays inline in MemberDetailPage because it needs a typed member-number
  * input (FR-28), not a plain confirm.
+ *
+ * The frame is the shared `DialogShell` (Q10a): the close stays blocked while
+ * the dialog is busy, as it always was.
  */
 export function ConfirmDialog({
   open,
@@ -52,28 +45,18 @@ export function ConfirmDialog({
   const styles = useStyles();
 
   return (
-    <Dialog
+    <DialogShell
       open={open}
-      onOpenChange={(_, data) => {
-        if (!data.open && !busy) onCancel();
-      }}
+      title={title}
+      contentClassName={styles.content}
+      pending={busy}
+      closeBlocked={busy}
+      confirmLabel={confirmLabel}
+      cancelLabel={cancelLabel}
+      onConfirm={onConfirm}
+      onCancel={onCancel}
     >
-      <DialogSurface>
-        <DialogBody>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogContent className={styles.content}>
-            <Text>{message}</Text>
-          </DialogContent>
-          <DialogActions>
-            <Button appearance="secondary" onClick={onCancel} disabled={busy}>
-              {cancelLabel}
-            </Button>
-            <Button appearance="primary" onClick={onConfirm} disabled={busy}>
-              {confirmLabel}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      <Text>{message}</Text>
+    </DialogShell>
   );
 }
