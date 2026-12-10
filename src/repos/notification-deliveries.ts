@@ -7,6 +7,7 @@ import {
 } from '../messaging/notification-sender.js';
 import {
   DEFAULT_USSD_BUDGET,
+  inboxBody,
   renderEmail,
   renderSms,
   renderUssd,
@@ -335,7 +336,10 @@ async function bodyContext(
   const slotId = await templateSlotId(client, instance);
   const payload = payloadForChannel(frozen?.content ?? { kinds: {} }, slotId, instance.kind);
   const reminder = await reminderPosition(client, instance);
-  const inboxBody = payload?.sms?.bodyText ?? null;
+  // The one place that decides the inbox body: a customised `ussd` body, else the
+  // SMS body the inbox inherits, else null (FR-70, AC-85, AC-90). The preview calls
+  // the same helper, so the block an officer sees is the body the member receives.
+  const body = inboxBody(payload);
   const [occurrence] = instance.occurrence_date
     ? await client.query<{ start_time: string | null; end_time: string | null }>(
         `select start_time, end_time from event_occurrences
@@ -345,7 +349,7 @@ async function bodyContext(
     : [];
   return {
     title: `${instance.event_name} (${instance.kind})`,
-    body: inboxBody,
+    body,
     flier: flierRef,
     date: instance.occurrence_date,
     startTime: occurrence?.start_time ?? instance.start_time,

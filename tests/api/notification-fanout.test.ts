@@ -2,7 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
-import { seedPlanInForce } from '../helpers/notification-fixtures.js';
+import { seedPlanInForce, type TemplateSeed } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import {
   FakeNotificationSender,
@@ -334,5 +334,62 @@ describe('fan-out', () => {
       [memberD],
     );
     expect(Number(messages!.count)).toBe(instances.length);
+  });
+});
+
+describe('the inbox body a slot sends (FR-70, AC-85, AC-90)', () => {
+  async function fanOutAnnounce(
+    content: NonNullable<TemplateSeed['content']>,
+  ): Promise<{ body: string | null; inboxSkipped: boolean }> {
+    const seeded = await seedEvent(harness.db, {
+      name: 'The Inbox Event',
+      startDate: anchorDate,
+      endDate: anchorDate,
+      startTime: '09:00',
+      endTime: '12:00',
+      sessions: [{ date: anchorDate }],
+    });
+    const made = await seedPlanInForce(harness.db, app, seeded.eventId, {
+      schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+      content,
+    });
+    const announce = made.instances.find((instance) => instance.kind === 'announce')!;
+    await fanOutInstance(harness.db, announce.id);
+    const [message] = await harness.db.query<{ body_text: string }>(
+      'select body_text from notification_messages where instance_id = $1 and member_id = $2',
+      [announce.id, memberA],
+    );
+    const [instance] = await harness.db.query<{ inbox_skipped: boolean }>(
+      'select inbox_skipped from notification_slot_instances where id = $1',
+      [announce.id],
+    );
+    return { body: message?.body_text ?? null, inboxSkipped: instance!.inbox_skipped };
+  }
+
+  it('stores the customised ussd body, not the SMS body it inherits', async () => {
+    const { body } = await fanOutAnnounce({
+      kinds: {
+        announce: {
+          sms: { bodyText: 'The SMS body' },
+          ussd: { bodyText: 'The customised inbox body' },
+        },
+      },
+    });
+    // Before the one helper, the inbox row stored the SMS body and the customised
+    // ussd body was previewed but never sent.
+    expect(body).toBe('The customised inbox body');
+  });
+
+  it('stores the SMS body when the slot carries no ussd body', async () => {
+    const { body } = await fanOutAnnounce({
+      kinds: { announce: { sms: { bodyText: 'The SMS body' } } },
+    });
+    expect(body).toBe('The SMS body');
+  });
+
+  it('writes no inbox row and records inbox_skipped when the slot carries neither', async () => {
+    const { body, inboxSkipped } = await fanOutAnnounce({ kinds: { announce: {} } });
+    expect(body).toBeNull();
+    expect(inboxSkipped).toBe(true);
   });
 });

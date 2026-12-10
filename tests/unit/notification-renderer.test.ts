@@ -13,6 +13,8 @@ import {
   type NotificationValues,
 } from '../../src/domain/notifications/variables.js';
 import {
+  emailDocumentText,
+  inboxBody,
   paginateUssd,
   renderEmail,
   renderSms,
@@ -232,6 +234,55 @@ describe('the email document', () => {
   it('refuses a string body as client HTML', () => {
     expect(() => validateEmailDocument('<p>hello</p>')).toThrow(/structured document/);
   });
+
+  it('derives the plain-text alternative with breaks and variables intact', () => {
+    const document = {
+      type: 'doc',
+      content: [
+        {
+          type: 'heading',
+          attrs: { level: 2 },
+          content: [{ type: 'text', text: 'Hello {{firstName}}' }],
+        },
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Line one' },
+            { type: 'hardBreak' },
+            { type: 'text', text: 'Line two' },
+          ],
+        },
+        {
+          type: 'bulletList',
+          content: [
+            {
+              type: 'listItem',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'One' }] }],
+            },
+            {
+              type: 'listItem',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Two' }] }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const text = emailDocumentText(document);
+    expect(text).toBe('Hello {{firstName}}\n\nLine one\nLine two\n\nOne\nTwo');
+    // The alternative is plain text: no markup and the variable is untouched.
+    expect(text).not.toMatch(/<[a-z/]/i);
+    expect(text).toContain('{{firstName}}');
+  });
+
+  it('derives an empty alternative from a body with no text', () => {
+    expect(
+      emailDocumentText({
+        type: 'doc',
+        content: [{ type: 'paragraph', content: [] }],
+      }),
+    ).toBe('');
+  });
 });
 
 describe('WhatsApp', () => {
@@ -321,6 +372,24 @@ describe('USSD pagination', () => {
       screens: ['The Convention'],
       budget: 120,
     });
+  });
+});
+
+describe('the inbox body', () => {
+  it('prefers a customised ussd body over the SMS body it inherits', () => {
+    expect(
+      inboxBody({ sms: { bodyText: 'The SMS body' }, ussd: { bodyText: 'The inbox body' } }),
+    ).toBe('The inbox body');
+  });
+
+  it('inherits the SMS body when the slot stores no ussd body', () => {
+    expect(inboxBody({ sms: { bodyText: 'The SMS body' } })).toBe('The SMS body');
+  });
+
+  it('returns null when the slot carries neither body', () => {
+    expect(inboxBody({})).toBeNull();
+    expect(inboxBody(undefined)).toBeNull();
+    expect(inboxBody(null)).toBeNull();
   });
 });
 

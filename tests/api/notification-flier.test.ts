@@ -18,6 +18,30 @@ function tinyPng(): Buffer {
   ]);
 }
 
+/** A content-only save of the whole draft revision (FR-88). */
+function contentSaveBody() {
+  return {
+    scope: { include: [], exclude: [] },
+    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+    content: {
+      kinds: {
+        announce: {
+          sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+          ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+        },
+      },
+    },
+  };
+}
+
+function contentSave(app: TestApp['app'], id: string, ifMatch: string) {
+  return request(app)
+    .put(`/v1/notification-templates/${id}`)
+    .set(writeHeaders)
+    .set('If-Match', ifMatch)
+    .send(contentSaveBody());
+}
+
 /**
  * A tiny S3-compatible double: put/get/delete on path-style keys. It does not
  * verify the signature (a real server would), so it records each request’s
@@ -199,8 +223,193 @@ for (const kind of ['db', 's3'] as const) {
       const malformed = await request(app).get('/fliers/not-a-token');
       expect(malformed.status).toBe(404);
     });
+
+    /**
+     * A ready revision carrying a flier (N-9): the seeded revision 1 is ready,
+     * an upload writes the draft beside it, and a publish promotes that draft.
+     */
+    async function readyWithFlier(
+      name: string,
+    ): Promise<{ id: string; etag: string; token: string; sha256: string }> {
+      const { templateId: id } = await seedTemplate(harness.db, { name: `${kind} ${name}` });
+      const upload = await request(app)
+        .put(`/v1/notification-templates/${id}/flier`)
+        .set(writeHeaders)
+        .set('Content-Type', 'image/png')
+        .send(bytes);
+      expect(upload.status).toBe(200);
+      const published = await request(app)
+        .post(`/v1/notification-templates/${id}/publish`)
+        .set(writeHeaders);
+      expect(published.status).toBe(200);
+      expect(published.body.headRevision).toMatchObject({ revision: 2, state: 'ready' });
+      return {
+        id,
+        etag: published.headers.etag,
+        token: upload.body.token,
+        sha256: upload.body.sha256,
+      };
+    }
+
+    /** A content-only save of the whole draft revision (FR-88). */
+    function saveContent(id: string, ifMatch: string) {
+      return contentSave(app, id, ifMatch);
+    }
+
+    function flierRows(id: string) {
+      return harness.db.query<{ template_revision: number; token: string }>(
+        `select template_revision, token from event_fliers
+          where template_id = $1 order by template_revision`,
+        [id],
+      );
+    }
+
+    it('carries the head flier to a new draft as a new token with copied bytes', async () => {
+      const { id, etag, token, sha256 } = await readyWithFlier('flier carry');
+
+      const saved = await saveContent(id, etag);
+      expect(saved.status).toBe(200);
+      expect(saved.body.headRevision).toMatchObject({ revision: 3, state: 'draft' });
+      expect(saved.body.readyRevision).toMatchObject({ revision: 2, state: 'ready' });
+
+      // The new draft displays the poster: same bytes, a different token.
+      const carried = await request(app)
+        .get(`/v1/notification-templates/${id}/flier`)
+        .set(readHeaders);
+      expect(carried.status).toBe(200);
+      expect(carried.body.token).not.toBe(token);
+      expect(carried.body).toMatchObject({
+        contentType: 'image/png',
+        byteSize: bytes.length,
+        sha256,
+      });
+
+      const copied = await request(app).get(carried.body.url);
+      expect(copied.status).toBe(200);
+      const copiedBytes = Buffer.isBuffer(copied.body)
+        ? copied.body
+        : Buffer.from(copied.text, 'binary');
+      expect(Buffer.compare(copiedBytes, bytes)).toBe(0);
+
+      // The URL a sent message carries keeps resolving to its own object.
+      const sent = await request(app).get(`/fliers/${token}`);
+      expect(sent.status).toBe(200);
+      const sentBytes = Buffer.isBuffer(sent.body) ? sent.body : Buffer.from(sent.text, 'binary');
+      expect(Buffer.compare(sentBytes, bytes)).toBe(0);
+
+      // Both rows exist, each on its own revision and token.
+      const rows = await flierRows(id);
+      expect(rows.map((row) => [Number(row.template_revision), row.token])).toEqual([
+        [2, token],
+        [3, carried.body.token],
+      ]);
+    });
+
+    it('removes only the new row and object on a delete of the new draft', async () => {
+      const { id, etag, token } = await readyWithFlier('flier delete');
+      const saved = await saveContent(id, etag);
+      expect(saved.status).toBe(200);
+      const carried = await request(app)
+        .get(`/v1/notification-templates/${id}/flier`)
+        .set(readHeaders);
+      expect(carried.status).toBe(200);
+      expect(carried.body.token).not.toBe(token);
+
+      const removed = await request(app)
+        .delete(`/v1/notification-templates/${id}/flier`)
+        .set(writeHeaders);
+      expect(removed.status).toBe(204);
+
+      // The new draft's row and object are gone.
+      const head = await request(app)
+        .get(`/v1/notification-templates/${id}/flier`)
+        .set(readHeaders);
+      expect(head.status).toBe(404);
+      const copied = await request(app).get(carried.body.url);
+      expect(copied.status).toBe(404);
+
+      // The ready revision's row and object survive, and its token still serves.
+      const sent = await request(app).get(`/fliers/${token}`);
+      expect(sent.status).toBe(200);
+      const sentBytes = Buffer.isBuffer(sent.body) ? sent.body : Buffer.from(sent.text, 'binary');
+      expect(Buffer.compare(sentBytes, bytes)).toBe(0);
+      const rows = await flierRows(id);
+      expect(rows.map((row) => [Number(row.template_revision), row.token])).toEqual([[2, token]]);
+    });
+
+    it('writes no flier row on a save when the head carries none', async () => {
+      const { templateId: id } = await seedTemplate(harness.db, { name: `${kind} no flier` });
+      const detail = await request(app).get(`/v1/notification-templates/${id}`).set(readHeaders);
+      expect(detail.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
+
+      const saved = await saveContent(id, detail.headers.etag);
+      expect(saved.status).toBe(200);
+      expect(saved.body.headRevision).toMatchObject({ revision: 2, state: 'draft' });
+
+      const head = await request(app)
+        .get(`/v1/notification-templates/${id}/flier`)
+        .set(readHeaders);
+      expect(head.status).toBe(404);
+      expect(await flierRows(id)).toHaveLength(0);
+    });
   });
 }
+
+/**
+ * A store that no longer holds the object its row names (N-9): a save that
+ * writes a new revision must fail rather than write a flier row that points at
+ * nothing, and it must write no revision at all.
+ */
+describe('a store that has lost the head object', () => {
+  let harness: TestApp;
+  let app: TestApp['app'];
+
+  beforeAll(async () => {
+    harness = await createTestApp({
+      flierStore: {
+        storage: 'db',
+        async save(_token, inlineBytes) {
+          return { storageKey: null, inlineBytes };
+        },
+        async load() {
+          return null;
+        },
+        async discard() {},
+      },
+    });
+    app = harness.app;
+  });
+
+  afterAll(async () => {
+    await harness.close();
+  });
+
+  it('fails the save with delivery_unavailable and writes no revision', async () => {
+    const { templateId: id } = await seedTemplate(harness.db, { name: 'lost flier object' });
+    const upload = await request(app)
+      .put(`/v1/notification-templates/${id}/flier`)
+      .set(writeHeaders)
+      .set('Content-Type', 'image/png')
+      .send(tinyPng());
+    expect(upload.status).toBe(200);
+    const published = await request(app)
+      .post(`/v1/notification-templates/${id}/publish`)
+      .set(writeHeaders);
+    expect(published.status).toBe(200);
+
+    const saved = await contentSave(app, id, published.headers.etag);
+    expect(saved.status).toBe(503);
+    expect(saved.body.code).toBe('delivery_unavailable');
+
+    const after = await request(app).get(`/v1/notification-templates/${id}`).set(readHeaders);
+    expect(after.body.revisionCount).toBe(2);
+    expect(after.body.headRevision).toMatchObject({ revision: 2, state: 'ready' });
+
+    // The head's own row is untouched, so the ready revision still reads.
+    const head = await request(app).get(`/v1/notification-templates/${id}/flier`).set(readHeaders);
+    expect(head.status).toBe(200);
+  });
+});
 
 describe('the s3 request signature', () => {
   it('signs every request with SigV4, the right scope and the payload hash', async () => {

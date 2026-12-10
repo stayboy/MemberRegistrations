@@ -161,6 +161,47 @@ function renderNode(node: EmailNode, values: NotificationValues): string {
   }
 }
 
+/**
+ * The email plain-text alternative derived from the body (FR-61): the text
+ * nodes in order, a blank line between paragraphs and headings, a line break
+ * per list item, and a hard break as one newline. `{{name}}` stays verbatim -
+ * the renderer substitutes it at send time - and no markup is emitted, because
+ * this is the text a text-only mail client receives.
+ */
+export function emailDocumentText(document: EmailNode): string {
+  const root = validateEmailDocument(document);
+
+  const inline = (node: EmailNode): string => {
+    if (node.type === 'text') return node.text ?? '';
+    if (node.type === 'hardBreak') return '\n';
+    return (node.content ?? []).map((child) => inline(child)).join('');
+  };
+
+  const blocks = (node: EmailNode): string[] => {
+    switch (node.type) {
+      case 'doc':
+        return (node.content ?? []).flatMap((child) => blocks(child));
+      case 'paragraph':
+      case 'heading':
+        return [inline(node)];
+      case 'bulletList':
+      case 'orderedList':
+        return [(node.content ?? []).map((child) => blocks(child).join('\n')).join('\n')];
+      case 'listItem':
+        return [(node.content ?? []).map((child) => inline(child)).join('\n')];
+      case 'image':
+        return [];
+      default:
+        return nodeError(`body: the editor has no \`${node.type}\` node`);
+    }
+  };
+
+  return blocks(root)
+    .join('\n\n')
+    .replaceAll(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 export interface EmailTemplateContent {
   subject: string;
   body: EmailNode;
@@ -388,4 +429,20 @@ export function renderUssd(
 ): RenderedUssd {
   const body = toGsm7(substitutePlain(bodyText, values));
   return { body, screens: paginateUssd(body, budget), budget };
+}
+
+/** The two bodies the inbox (USSD) channel can carry: the SMS body and a customised one. */
+export interface InboxBodySource {
+  sms?: { bodyText: string };
+  ussd?: { bodyText: string };
+}
+
+/**
+ * The inbox (USSD) body a slot sends (FR-70, AC-85, AC-90): the officer's
+ * customised `ussd` body when the slot carries one, else the SMS body the inbox
+ * inherits, else null when it carries neither. The fan-out and the preview both
+ * call this, so the derived block an officer sees is the body a member receives.
+ */
+export function inboxBody(payload: InboxBodySource | undefined | null): string | null {
+  return payload?.ussd?.bodyText ?? payload?.sms?.bodyText ?? null;
 }
