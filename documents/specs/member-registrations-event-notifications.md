@@ -94,13 +94,14 @@
 > verbs and the lift's authorisation pair. It is behavioural and changes no route, schema or migration. See
 > `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
 >
-> **The Mutes & blocks pagination/identity/create amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and
-> re-approved by the owner on 2026-12-10).** The grid paginates client-side at 10 rows a page over the filtered rows
-> (Previous/Next; the wire stays one live read with no `nextCursor`/`totalCount`/offset parameter), the member cell uses
-> the shared identity label (gender and age added to the preference row), the column is headed **Status**, and the page
-> verb **New mute or block** opens one dialog (member picker, kind/event/channel, duration, block-only reason,
-> authorisation pair for officer creates). It is behavioural with additive wire fields and no migration. See
-> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
+> **The Mutes & blocks pagination/identity/create/narrowing amendment is applied and APPROVED 2026-12-10 (reviewed
+> ACCEPT and re-approved by the owner on 2026-12-10).** The grid paginates client-side at 10 rows a page over the
+> filtered rows (Previous/Next; the wire stays one live read with no `nextCursor`/`totalCount`/offset parameter), the
+> member cell uses the shared identity label (gender and age added to the preference row), the column is headed
+> **Status**, and the page verb **New mute or block** opens one dialog (member picker, kind/event/channel with kinds
+> and one occurrence narrowing inside the event branch only, duration, block-only reason, authorisation pair for
+> officer creates). It is behavioural with one named migration (the kinds/occurrence columns) and additive wire fields.
+> See `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
 
@@ -115,9 +116,9 @@ amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:08
 the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
 `0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
 ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The Mutes & blocks dialog amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
-`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The Mutes & blocks pagination/identity/create amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by
-`reviewer-pro` on `cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same
-day). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The Mutes & blocks pagination/identity/create/narrowing amendment is applied and APPROVED 2026-12-10** (reviewed
+ACCEPT by `reviewer-pro` on `cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner
+the same day). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
 `cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
@@ -577,7 +578,9 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   SMS after thirty days, or re-muting an event, revokes the previous row before inserting the new one. Nothing is
   updated in place and nothing is deleted (AGENTS §5), so the history reads as a sequence of periods.
 - **Skip precedence is fixed and tested**: `channel_blocked` → `event_muted` → `period_muted` → `cadence_filtered` →
-  `no_template` → `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried.
+  `no_template` → `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried. A narrowed event mute (kinds and/or one occurrence
+  date, N-10) records `event_muted` and applies only to its kinds and, when set, its date; neither narrowing
+  suppresses a `change` delivery.
   `no_template` sits after cadence because a channel the cadence already filtered never needs a body, and before
   `no_contact` because a recipient who has a contact but no body for the kind is a different fact from one with no
   destination at all.
@@ -869,13 +872,19 @@ per budget reasons").
   the value stays `all` unless a direct API caller writes it. Channel state is **not** here — it is the block table.
 - **Mutes carry a duration.** `notification_mutes` holds `scope_type` `event | period`, `scope_id` (**text** — period
   ids are constants such as `communion-week`; `events.period_id` is `text`), `scope_name` snapshot, `duration_days`
-  ∈ {30, 90, 365}, `expires_at`, `created_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`.
+  ∈ {30, 90, 365}, `expires_at`, `created_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`, plus the narrowing columns `kinds` (null = every
+  muteable kind) and `occurrence_date` (null unless the scope is an event).
   A period mute names the period and covers **every event whose `period_id` is that period, now and later** (owner,
   2026-11-25). An event with no `period_id` can only be muted by event. There is **no permanent mute**: every mute
-  states its length, and it ends silently at `expires_at` with the end date shown wherever it is listed.
+  states its length, and it ends silently at `expires_at` with the end date shown wherever it is listed. An **event** mute may be **narrowed** to a non-empty
+  subset of `announce | reminder | starts | last` and/or one occurrence date of that event; kinds and occurrence are
+  refinements of a selected event only — never standalone, never on a period mute — and neither suppresses a `change`
+  notice. One live row per (member, scope_type, scope_id): a narrowed mute and a whole-event mute on the same event
+  replace each other. A narrowed mute still suppresses deliveries only; the inbox message is still written.
 - **A mute suppresses deliveries only.** The inbox message is still written.
 - **Channel blocks are self-service or officer-set.** `member_channel_blocks` holds `channel`, `duration_days`
-  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`. A member sets one
+  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by` — no kinds or
+  occurrence narrowing (a block is whole-channel). One live row per (member, channel); blocks coexist with mutes. A member sets one
   in USSD, or an officer sets one at their request; both paths write the same row, the same audit entry and the same
   confirmation. Re-blocking a channel revokes the live row first (N-5).
 - **Adding a block sends a confirmation notice.** On creation — from either path — the member receives a **system
@@ -935,7 +944,9 @@ per budget reasons").
 - **Muting.** Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year), confirms with
   `notifications.muted_until`, and returns to the inbox.
 - **Settings.** `8 Alert settings`: `1` Muted items, `2` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
-- **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
+- **Muted items.** Current mutes, newest first, each with its end date and, for a narrowed mute, its narrowing
+  (`<scope> · reminders`, `<scope> · 14 Dec`, both joined by `·` when both are set); opening one offers `Unmute`. The handset lifts narrowed mutes but
+  never creates them: its mute verbs stay whole-event.
 - **Blocking a channel.** From `2 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
   channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
   channel and the end date (`notifications.block_confirm`) and says "Inbox messages still arrive"
@@ -1005,7 +1016,10 @@ per budget reasons").
   cadence control** — no member surface sets it (N-6, N-10). The head carries one verb, **New mute or block**, opening
   one dialog — the member picker first (typed search, 10 results, nothing listed before typing), then Mute an event,
   Mute a period or Block a channel with its value (events within ±180 days of today and not archived, periods, or Email/WhatsApp/SMS),
-  the shared duration, a block-only reason and the authorisation pair; no second dialog opens from it. The lift dialog offers `In person` and `By phone` with
+  the shared duration, a block-only reason and the authorisation pair; in the event branch only, **Which alerts**
+  checkboxes (all checked = the whole event and sends no `kinds`; none checked refused inline) and **Every date / One
+  date** with the chosen event's future scheduled occurrences; changing what clears a narrowing already set; no second
+  dialog opens from it. The lift dialog offers `In person` and `By phone` with
   none preselected, asks for the reference that the audit records, and is refused until method and reference are both
   given; a USSD-originated lift is the member's own handset action and leaves no live row for an officer to lift
   (FR-44, FR-50).
@@ -1217,13 +1231,13 @@ reader.
 | `POST`                 | `/v1/members/{memberNo}/notifications/read-all`              | Mark every pending message read; `404 not_found` for an unknown member; a known member with none pending returns `{ marked: 0 }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `GET`                  | `/v1/members/{memberNo}/notification-settings`               | Cadence, live mutes, live blocks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `PUT`                  | `/v1/members/{memberNo}/notification-settings`               | Set the cadence; audited; `422 invalid_cadence`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `POST`                 | `/v1/members/{memberNo}/notification-mutes`                  | Mute an event or a period for 30/90/365 days; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_scope_type`, `422 invalid_duration`, `422 event_not_found`, `422 period_not_found`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| `POST`                 | `/v1/members/{memberNo}/notification-mutes`                  | Mute an event or a period for 30/90/365 days, optionally narrowed to kinds and/or one occurrence date of the selected event; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_mute_narrowing`, `422 invalid_kinds`, `422 occurrence_not_found`, `422 occurrence_ended`; `422 invalid_scope_type`, `422 invalid_duration`, `422 event_not_found`, `422 period_not_found`                                                                                                                                                                                                                                                                                                                              |
 | `POST`                 | `/v1/members/{memberNo}/notification-mutes/{id}/revoke`      | Revoke a mute                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                      | Block a channel for 30/90/365 days; sends the notice; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_channel`, `422 invalid_duration`, `422 reason_too_long`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                      | Block a channel for 30/90/365 days; sends the notice; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_mute_narrowing`, `422 invalid_kinds`, `422 occurrence_not_found`, `422 occurrence_ended`; `422 invalid_channel`, `422 invalid_duration`, `422 reason_too_long`                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `POST`                 | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`          | Revoke a block                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-summary?from&to`                           | Overall and per-channel sent, skipped, failed and queued in one payload, plus the derived `retryableFailed` count                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `GET`                  | `/v1/notification-deliveries?channel&kind&status&q&cursor`   | Cross-event deliveries, member joined, masked, cursor-paged; `status=retryable` is the derived `Retryable failures` option                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member name and number, gender and age (UTC years, null when the date of birth is absent or unusable), kind, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member name and number, gender and age (UTC years, null when the date of birth is absent or unusable), kind, kinds, occurrence date, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `POST`                 | `/v1/notification-digest`                                    | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `GET`                  | `/v1/notification-messages`                                  | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `GET`                  | `/v1/notification-defaults`                                  | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -1504,7 +1518,12 @@ re-opened.
 - **FR-26 (settings).** A member MUST be able to mute an event or a period. Every mute MUST state a duration of 30, 90
   or 365 days.
 - **FR-27 (mute scope).** A mute MUST be settable by the member in USSD **or** by an officer at the member's request,
-  MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT suppress the inbox message.
+  MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT suppress the inbox message. An `event` mute MAY carry a non-empty `kinds` subset of
+  `announce | reminder | starts | last` and/or one `occurrence_date` of that event (kinds and occurrence accompany a
+  selected event and are never standalone); a `period` mute MUST carry neither, and kinds or a date without an event
+  scope MUST be refused (`422 invalid_mute_narrowing`); an empty kinds list MUST be refused (`422 invalid_kinds`); an
+  occurrence date MUST be a future scheduled occurrence of that event (`422 occurrence_not_found` when absent or not of
+  that event, `422 occurrence_ended` when past or cancelled).
 - **FR-28 (channel block).** A channel block MUST be settable by the member in USSD **or** by an officer, MUST carry
   a duration of 30, 90 or 365 days, MUST **attempt** a best-effort confirmation send on creation from either path,
   with the system inbox message as its durable record (N-10), and MUST NOT suppress the inbox message or a
@@ -2518,7 +2537,10 @@ appears with its end date, the audit names `admin`, the pair and the actor, and 
 block SMS for 30 days with a reason, **Then** the block appears, the audit names the pair, the system inbox message is written naming the reason,
 and one best-effort notice is sent on the best unblocked channel; **When** the member already has a live row for that
 scope or channel (from the page's loaded live rows), **Then** the dialog names the replacement before submit and saving
-revokes the old row.
+revokes the old row; **When** they instead mute only reminders for one event, or one occurrence date of it, **Then**
+only those kinds (or only that date's deliveries) skip as `event_muted`, a `change` notice still sends, and neither
+narrowing exists without the selected event; all four kinds checked stores null, none checked is refused, and a past
+or cancelled occurrence is refused.
 
 ## Edge Cases
 
@@ -3209,9 +3231,9 @@ migration and API rounds and are exempt, because none of them alters a screen.
   without a usable date of birth); the column is headed **Status**; and the page verb **New mute or block** opens one
   dialog (member picker by typed search, kind/event/channel, shared duration, block-only reason, authorisation pair for
   officer creates). FR-27 gains its officer clause, FR-44 the lookup sentence, and FR-50 extends the pair to officer
-  creates; AC-107 asserts the create. This is a **behavioural amendment with additive wire fields and no migration**,
-  subject to the §2 spec review and the owner's re-approval recorded in this spec's Status; smoke runs with it. See
-  `documents/rounds/notifications-mutes-blocks.md`.
+  creates; AC-107 asserts the create. This is a **behavioural amendment with one named migration (the kinds/occurrence
+  columns) and additive wire fields**, subject to the §2 spec review and the owner's re-approval recorded in this spec's
+  Status; smoke runs with it. See `documents/rounds/notifications-mutes-blocks.md`.
 
 - **2026-12-10 (the Mutes & blocks pagination, identity and Status)** _(superseded by the entry above, which adds the create surface and corrects the scope claim)_. The grid paginates client-side at 10 rows a
   page over the filtered rows (Previous/Next; panel meta counts the page over the filtered rows) on the one live read —
@@ -3219,7 +3241,8 @@ migration and API rounds and are exempt, because none of them alters a screen.
   uses the shared identity label (gender and age, added as additive `gender`/`age` fields on the preference row, age in
   UTC years null without a usable date of birth); and the column is headed **Status**. This is a **behavioural
   amendment with one additive wire field pair and no migration**, subject to the §2 spec review and the owner's
-  re-approval recorded in this spec's Status; smoke runs with it. See `documents/rounds/notifications-mutes-blocks.md`.
+  re-approval recorded in this spec's Status; smoke runs with it. (Scope superseded by the entry above.) See
+  `documents/rounds/notifications-mutes-blocks.md`.
 
 - **2026-12-10 (the Mutes & blocks dialog).** The How-it-was-set cell reads `Member`/`Officer` (the wire `source`
   values `ussd`/`admin` are unchanged; “Admin” implied the Admin section, which sets nothing here), and the officer

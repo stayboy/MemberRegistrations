@@ -8,7 +8,7 @@
 | Base                   | `dca39bd`                                                                                                                                                           |
 | Review rounds          | 2                                                                                                                                                                   |
 | Gate runs in parent    | 0                                                                                                                                                                   |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-12, FR-27, FR-28, FR-44, FR-50, AC-54, AC-107)                                                     |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-5, N-10, N-11, N-12, FR-27, FR-28, FR-44, FR-50, AC-54, AC-107)                                    |
 | Workers                | `single`                                                                                                                                                            |
 | Implementer            | `worker ollama-cloud/minimax-m3.1-flash (the page, DialogShell + lift/create dialogs, ReasonDialog/ConfirmDialog migration, the API module + create routes, tests)` |
 | Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                   |
@@ -184,6 +184,19 @@ event window ±180d/periods/channels reads; replacement named before submit from
 page message; mocks = 43 v9 verb + two dialog states (43b mute, 43c block), 33 unchanged; spec order as Q11 with
 new AC-107. Pagination/identity/Status remain settled directives, not re-asked.
 
+## Grill round 3 — narrowed creates, event-anchored
+
+Grill seat: `grill-flash` `ollama-cloud/deepseek-v4.1-flash:1017` (in) – skill: `grill-me` + `to-spec` (both loaded and quoted; the spec skeleton is in the seat's return). The owner answered **all yes** on 2026-12-10, with the premise restated by them: **kinds and occurrence must accompany a selected event, not standalone** — their pushback against cadence. Verified in code: `preferenceStates` is per-event, occurrences are `event_occurrences(event_id, date)` (unique), and `createMute` refuses unknown events. Settled:
+
+1. Page verb `New mute or block` after Refresh; one combined dialog (member → what → value → kinds/event only → occurrence/event only → duration → reason/block only → pair), changing “what” clears a narrowing.
+2. `MemberPicker` reused unchanged; FR-44 lookup sentence (typed search, 10 results, nothing before typing, no other surface).
+3. Kinds = `announce|reminder|starts|last` checkboxes (all checked = whole event, sends null; none checked refused inline, `422 invalid_kinds`); occurrence = date of the selected event only (`occurrence_date`, future scheduled only, `422 occurrence_not_found`/`occurrence_ended`); kinds/occurrence on a period scope or without an event refused (`422 invalid_mute_narrowing`).
+4. Neither narrowing suppresses a `change` notice; skip vocabulary/precedence unchanged (`event_muted`).
+5. One live row per (member, scope_type, scope_id): narrowed ↔ whole-event replace each other; channel blocks coexist (one live per channel).
+6. Officer creates carry the pair (`in_person`/`phone`); USSD sends neither and lifts narrowed mutes but never creates them (compact suffix in Muted items).
+7. Dialog polish: Reference/Reason are `Textarea`s (Reason ≤200 with counter and server refusal; Reference `maxLength` 300 UI-only until the server cap backlog), at most one `MessageBar` per dialog by intent, replacement warning replaces the standing bar.
+8. Gates: **the owner names the migration and the wire contract for `notifications-mutes-blocks`** (kinds + occurrence_date columns; create/list wire fields); smoke required; no per-kind channel blocks, no period kinds, no USSD narrowing creation.
+
 ## Plan
 
 **Goal.** The Notifications section's Mutes & blocks page (`/notifications/mutes-blocks`): the live mutes and channel
@@ -205,7 +218,13 @@ states and baselines, against the re-cut drawings.
 - `ui/src/components/DialogShell.tsx` (Q10a): the presentational shell; `ReasonDialog` and `ConfirmDialog` migrated onto it with their props and behaviour preserved.
 - `ui/src/pages/notifications/MutesBlocksPage.tsx` + `LiftPreferenceDialog.tsx` + `AddPreferenceDialog.tsx` (page-local,
   built on the shell): the table, the filter bar, the four states, the two notes, the lift, and the create dialog — one
-  dialog with `MemberPicker` inline (no second dialog), kind/event/channel fields, duration, block-only reason, pair.
+  dialog with `MemberPicker` inline (no second dialog), kind/event/channel fields (kinds + occurrence controls only in
+  the event branch), duration, block-only reason (Textarea), pair; Reference is a Textarea in both dialogs, at most one
+  MessageBar banner per dialog.
+- The narrowing engine: `src/repos/notification-preferences.ts` (kinds/occurrence_date on create + audit encoding),
+  `src/repos/notification-recipients.ts` (`preferenceStates` carries the narrowing), `src/domain/notifications/skip.ts`
+  (change exemption), the migration (`kinds text[]`, `occurrence_date`, nullable-by-check duration untouched — duration
+  stays required; occurrence rows expire at end of date) in `src/db/migrations.ts` + `src/db/schema.ts` drift.
 - `ui/src/api/notification-preferences.ts` (extended): the two create calls with the pair fields.
 - `ui/src/components/NotificationFilterBar.tsx` + `useNotificationListStyles` (extracted at this second call site;
   presentation only — each caller owns its query; no table min-width in the shared styles) and the templates landing
@@ -216,7 +235,8 @@ states and baselines, against the re-cut drawings.
 - `documents/specs/ui-patterns.md`: the P-1 instance row and the categorical badge pair recorded (documenting the built
   pattern; no behaviour change).
 
-**Expected files.** `src/schemas/notifications.ts`, `src/repos/notification-preferences.ts`, `src/routes/member-notifications.ts`, `src/openapi.ts`,
+**Expected files.** `src/schemas/notifications.ts`, `src/repos/notification-preferences.ts`, `src/routes/member-notifications.ts`,
+`src/repos/notification-recipients.ts`, `src/domain/notifications/skip.ts`, `src/db/migrations.ts`, `src/db/schema.ts`, `src/openapi.ts`,
 `openapi.json`, `tests/api/notification-preferences.test.ts`, `tests/api/notification-member-writes.test.ts`, `ui/src/api/notification-preferences.ts`,
 `ui/src/format/notification-preferences.ts`,
 `ui/src/format/datetime.ts`, `ui/src/shell/DateTimeProvider.tsx`, `ui/src/format/write-errors.ts` (+ its test),
@@ -265,12 +285,13 @@ preference_not_live` the dialog closes, refetches and shows its title with the A
    owner before the first code commit** — the catalogue records `signed`
    with the new hashes, and that state is a merge precondition; four captures at 1440×1229 mirror them; axe and
    responsive pass.
-8. No migration or database schema change (the additive `gender`/`age` fields and the create pair are the wire additions, regenerated
+8. No database schema change beyond the named migration (kinds/occurrence columns); the additive `gender`/`age` fields and the create pair are the wire additions, regenerated
    into `openapi.json`); the drawer, Deliveries, Reasons, Plans and the plan page are untouched
    (the drawer deferral is a backlog row).
 9. The `Unmute`/`Unblock` row action is present on every row and opens the lift dialog (asserted in the DOM and e2e tests).
 10. `npm run verify` (pooled lane), `smoke`, `ui` and `ui-e2e` pass, and CI's `verify`/`ui`/`ui-e2e` are green.
 11. Create: `New mute or block` opens **one** dialog (picker inline, no nested dialog); a mute/block created with the pair appears in the list with its audit row, a block also writes the system message and sends one notice, a mute sends nothing, and a replacement is named before submit (AC-107).
+12. Narrowing: kinds/occurrence exist only inside the event branch after an event is chosen (period/block show neither; the API refuses kinds/occurrence without an event scope); a kinds mute skips only its kinds, an occurrence mute only that date, and neither suppresses a `change` notice; USSD lifts narrowed mutes with a compact suffix and creates none.
 
 ## Verification
 
@@ -280,7 +301,7 @@ preference_not_live` the dialog closes, refetches and shows its title with the A
 | verify      | `npm run verify` (with `TEST_DATABASE_URL`)                                                              | pending |
 | check-round | `npm run check-round -- --files documents/rounds/notifications-mutes-blocks.md`                          | pending |
 | ui gates    | `ui:lint`, `ui:typecheck`, `ui:test`, `ui:test:dom`, `ui:build`, `ui:e2e`, `ui:capture`, axe, responsive | pending |
-| smoke       | `npm run smoke` (the additive wire fields)                                                               | pending |
+| smoke       | `npm run smoke` (incl. the migration and additive wire fields)                                           | pending |
 | spec review | §2 behavioural spec review (`reviewer-pro`) + owner re-approval of the exact text, before code           | pending |
 | protected   | protected-text review of the exact signed catalogue bytes + record entry, in brief 3                     | pending |
 
@@ -389,11 +410,25 @@ re-cut precedes the first code commit (Q14).
 **The owner re-approved the amended spec on 2026-12-10**; the spec's banner and Status now record it. The mock re-cut
 and signature precede the first code commit (Q14).
 
+**Spec review (pagination/identity/create/narrowing) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`):
+REWORK.** The blocks bullet wrongly carried the narrowing columns (removed; one live row per channel stated), the
+banner/change log said “no migration” (now names the kinds/occurrence migration + additive wire), N-12 lacked the
+kinds/occurrence controls, FR-27 lacked the future-occurrence refusals, and the round doc's criterion 7/sign-off named
+the wrong cuts. All applied, including route-row refusals, FR-44 lookup identity-only clause, AC-107 loaded-rows source
+and pair on the block path, and the OS-17 presentation-only basis.
+
+**Spec confirmation (pagination/identity/create/narrowing) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`):
+ACCEPT.** Remaining round-doc bookkeeping (Q14/Q16/Q17 supersession markers, four captures, coverage-line note) applied.
+The owner re-approved the combined amendment on 2026-12-10 (all yes to Grill round 3, naming the migration and wire
+contract for this round); the banner/Status record it as APPROVED.
+
 ## Deviations
 
 - **The drawer is not in this round** (Q1): FR-51/AC-55 belong to the Deliveries round, which is still a placeholder.
 - **Create lives on 43** (Grill round 3, owner override): one dialog with the member picker inline; FR-44 gains the
   lookup sentence and FR-50 extends the pair to officer creates. The member-record notifications section stays deferred.
+- **Narrowing is event-anchored only** (owner, Grill round 3): kinds and occurrence accompany a selected event and are
+  never standalone — the cadence pushback applied. Channel blocks coexist with mutes (one live row per channel).
 - **The first re-cut (43 v6 / 33 v13) was rejected** on the owner's re-look: 43 did not follow the landing-grid pattern
   and the USSD-code method verified nothing. Both are re-cut (v7/v14) under Grill round 2 before signature.
 - **`DialogShell` is created now** (Q10a, owner-directed): the shell pattern already had ≥4 call sites, so
