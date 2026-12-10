@@ -20,6 +20,13 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-12-09: the member-scoped contribution summary (`GET /v1/members/{memberNo}/contributions/summary`)
+  is specified as `MemberContributionSummary` and gains `lastPaid` (the latest paid member contribution by
+  `created_at desc, id desc` in the aggregate's `currency`, its `paidOn` the UTC date of that instant); the
+  USSD spec renders the summary and the top events on two screens. The response shape is a wire change, so
+  the zod/OpenAPI move at the giving/payments code round's wire gate. See
+  `documents/rounds/ussd-payments-split.md`.
+
 - 2026-11-30: **a period event's days are a set** (owner, 2026-11-30, all as recommended; detailed in
   `member-registrations-event-periods.md`): `events.period_day` becomes `events.period_days text[]`, and every period
   shape on the wire carries `days` instead of `day` - the provenance object, the create's monthly arm, the
@@ -1294,7 +1301,7 @@ The V2 additions are `GET /v1/events`, `GET /v1/events/{eventId}` and
 | `POST`   | `/portal/verification/accept`                       | Public; `{ token, code }` -> `200` `{ channel, masked }`; `400` code errors; `429`                                             |
 | `GET`    | `/v1/members/{memberNo}/attendance`                 | Per-event counts + rows (the parent id keeps its `seriesId` wire name during the transition)                                   |
 | `GET`    | `/v1/members/{memberNo}/attendance/summary?from&to` | Windowed attendance totals for the member                                                                                      | ticket 24b |
-| `GET`    | `/v1/members/{memberNo}/contributions/summary`      | Week/quarter/year paid totals plus the top three events                                                                        | ticket 24a |
+| `GET`    | `/v1/members/{memberNo}/contributions/summary`      | Week/quarter/year paid totals, the last paid and the top three events (`MemberContributionSummary`)                            | ticket 24a |
 | `GET`    | `/v1/members/{memberNo}/profile`                    | Demographics, ministries, attendance regularity and shepherd                                                                   | ticket 24b |
 | `GET`    | `/v1/members/{memberNo}/subscriptions`              | Owned and inherited welfare cover with payer, period and claimed total                                                         | ticket 24c |
 | `POST`   | `/v1/members/{memberNo}/attendance`                 | `{ seriesId, date }`; `seriesId` is the parent event id, `date` resolves the occurrence; `422` when not held or headcount-only |
@@ -1797,6 +1804,21 @@ export interface ContributionSummary {
     visitorCount: number;
     visitorPaidMinor: number;
   }>;
+}
+
+export interface Window {
+  from: string;
+  to: string;
+  paidMinor: number;
+}
+
+export interface MemberContributionSummary {
+  currency: string;
+  week: Window;
+  quarter: Window;
+  year: Window;
+  topEvents: Array<{ eventId: string; name: string; paidMinor: number }>;
+  lastPaid: { eventId: string; name: string; paidMinor: number; paidOn: string } | null;
 }
 
 export interface Pledge {

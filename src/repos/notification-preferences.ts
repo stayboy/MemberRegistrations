@@ -1,13 +1,20 @@
 import { z } from 'zod';
-import { ConflictError, NotFoundError } from '../errors/domain-errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { displayName } from './notification-plans.js';
 import { encodeCursor, decodeCursor } from './cursors.js';
+import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
+import { periodById } from '../domain/periods.js';
+import {
+  pickContact,
+  type ContactFact,
+  type DeliveryChannel,
+} from '../domain/notifications/recipients.js';
+import type { Senders } from '../messaging/senders.js';
 import type {
   MemberNotificationSettings,
   NotificationInboxMessage,
   NotificationInboxList,
-  NotificationPreferenceRevokeInput,
   NotificationPreferenceRevokeResult,
   NotificationPreferenceRow,
 } from '../schemas/notifications.js';
@@ -21,6 +28,110 @@ import type {
  * and records the lift's authorisation pair in
  * `notification_preference_events` (0038).
  */
+
+/**
+ * How a preference was set: the member's own USSD session or an officer at the
+ * portal. Both paths write the same row, the same audit entry and the same
+ * confirmation notice (N-10, FR-28).
+ */
+export type PreferenceSource = 'ussd' | 'admin';
+
+export type PreferenceCadence = MemberNotificationSettings['cadence'];
+
+export interface SetCadenceInput {
+  cadence: PreferenceCadence;
+}
+
+export interface CreateMuteInput {
+  scopeType: 'event' | 'period';
+  /** The event id, or a named period id such as `communion-week` (N-10). */
+  scopeId: string;
+  durationDays: 30 | 90 | 365;
+}
+
+export interface CreateBlockInput {
+  channel: DeliveryChannel;
+  durationDays: 30 | 90 | 365;
+  /** Trimmed, ≤200 characters; absent or blank is stored null. */
+  reason?: string;
+}
+
+/** The lift's authorisation pair; USSD passes none and both stay null. */
+export interface PreferenceAuthorisationPair {
+  authorisedVia?: string | null;
+  reference?: string | null;
+}
+
+export interface NotificationPreferenceRepositoryOptions {
+  /** The shared delivery ports; a null entry means the deployment cannot send that channel. */
+  senders?: Senders;
+  logger?: Pick<import('pino').Logger, 'warn'>;
+  inboxPageSize?: number;
+}
+
+const CADENCES: readonly PreferenceCadence[] = ['all', 'essential', 'minimal'];
+const PREFERENCE_DURATIONS: readonly number[] = [30, 90, 365];
+const DAY_MS = 86_400_000;
+
+/** The best-unblocked-channel order (Q6): a local constant, not `DELIVERY_CHANNELS`. */
+const NOTICE_CHANNEL_ORDER: readonly DeliveryChannel[] = ['email', 'whatsapp', 'sms'];
+
+const CHANNEL_LABEL: Record<DeliveryChannel, string> = {
+  email: 'Email',
+  whatsapp: 'WhatsApp',
+  sms: 'SMS',
+};
+
+const MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/** `9 Dec 2026`, from the UTC calendar date (AGENTS §4). */
+function formatDay(date: Date): string {
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+/**
+ * The block confirmation's copy (N-10, AC-22). One exported pure function, so
+ * the tests assert the exact sentence the member receives. The reason clause
+ * sits before the last sentence when an officer supplied one.
+ */
+export function blockNotice(
+  channel: DeliveryChannel,
+  expiresAt: Date,
+  reason?: string,
+): { title: string; body: string } {
+  const label = CHANNEL_LABEL[channel];
+  return {
+    title: `${label} blocked`,
+    body: `Your ${label} notifications are blocked until ${formatDay(expiresAt)}.${
+      reason ? ` Reason: ${reason}.` : ''
+    } Inbox messages still arrive.`,
+  };
+}
+
+function assertCadence(cadence: string): void {
+  if (!(CADENCES as readonly string[]).includes(cadence)) {
+    throw new ValidationError('cadence must be one of all, essential, minimal', 'invalid_cadence');
+  }
+}
+
+function assertDuration(durationDays: number): void {
+  if (!PREFERENCE_DURATIONS.includes(durationDays)) {
+    throw new ValidationError('duration must be 30, 90 or 365 days', 'invalid_duration');
+  }
+}
 
 interface MemberRow extends Row {
   id: string;
@@ -73,6 +184,15 @@ interface BlockRow extends Row {
   source: 'ussd' | 'admin';
 }
 
+interface ContactRow extends Row {
+  id: string;
+  kind: 'email' | 'phone' | 'whatsapp';
+  value: string;
+  display_order: number;
+  verified_at: Date | string | null;
+  created_at: Date | string;
+}
+
 function iso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
@@ -111,10 +231,18 @@ const BLOCK_COLUMNS = `b.id, b.member_id, m.member_no, m.first_name, m.last_name
                        b.channel, b.expires_at, b.source`;
 
 export class NotificationPreferenceRepository {
+  private readonly senders: Senders;
+  private readonly logger: Pick<import('pino').Logger, 'warn'> | undefined;
+  private readonly inboxPageSize: number;
+
   constructor(
     private readonly db: Db,
-    private readonly inboxPageSize = 50,
-  ) {}
+    options: NotificationPreferenceRepositoryOptions = {},
+  ) {
+    this.senders = options.senders ?? { email: null, whatsapp: null, sms: null };
+    this.logger = options.logger;
+    this.inboxPageSize = options.inboxPageSize ?? 50;
+  }
 
   /**
    * The live mutes and channel blocks (FR-44, AC-54). Live means neither
@@ -175,6 +303,320 @@ export class NotificationPreferenceRepository {
     };
   }
 
+  /**
+   * Set the cadence (N-10, FR-26). A first write creates the row; every write
+   * appends a `cadence` audit row with the prior value (`all` when there was no
+   * row), even when the new value equals it. The return is the full settings
+   * payload, so the caller never re-reads.
+   */
+  async setCadence(
+    memberNo: string,
+    input: SetCadenceInput,
+    source: PreferenceSource,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<MemberNotificationSettings> {
+    assertCadence(input.cadence);
+    const member = await memberByNo(this.db, memberNo);
+
+    await this.db.transaction(async (tx) => {
+      const [prior] = await tx.query<{ cadence: string }>(
+        `select cadence from member_notification_settings where member_id = $1`,
+        [member.id],
+      );
+      const from = prior?.cadence ?? 'all';
+      await tx.query(
+        `insert into member_notification_settings
+           (member_id, cadence, updated_at, updated_by, updated_source)
+         values ($1, $2, $3, $4, $5)
+         on conflict (member_id) do update
+           set cadence = excluded.cadence,
+               updated_at = $3,
+               updated_by = $4,
+               updated_source = $5`,
+        [member.id, input.cadence, now, actor, source],
+      );
+      await tx.query(
+        `insert into notification_preference_events
+           (member_id, field, from_value, to_value, source, actor, at)
+         values ($1, 'cadence', $2, $3, $4, $5, $6)`,
+        [member.id, from, input.cadence, source, actor, now],
+      );
+    });
+
+    return this.settingsFor(memberNo, now);
+  }
+
+  /**
+   * Mute an event or a period (N-10, FR-27). The scope name is snapshotted
+   * here; a live row for the same scope is revoked first in the same
+   * transaction, so a supersession never answers 409. The audit names the
+   * scope, not the row id.
+   */
+  async createMute(
+    memberNo: string,
+    input: CreateMuteInput,
+    source: PreferenceSource,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPreferenceRow> {
+    const member = await memberByNo(this.db, memberNo);
+    if (input.scopeType !== 'event' && input.scopeType !== 'period') {
+      throw new ValidationError('scopeType must be event or period', 'invalid_scope_type');
+    }
+    assertDuration(input.durationDays);
+
+    const scopeName = await this.scopeName(input.scopeType, input.scopeId);
+    const expiresAt = new Date(now.getTime() + input.durationDays * DAY_MS);
+
+    const row = await this.db.transaction(async (tx) => {
+      await tx.query(
+        `update notification_mutes
+            set revoked_at = $3, revoked_by = $4
+          where member_id = $1 and scope_type = $2 and scope_id = $5 and revoked_at is null`,
+        [member.id, input.scopeType, now, actor, input.scopeId],
+      );
+      const [inserted] = await tx.query<{ id: string }>(
+        `insert into notification_mutes
+           (member_id, scope_type, scope_id, scope_name, duration_days, expires_at, created_by,
+            source, created_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         returning id`,
+        [
+          member.id,
+          input.scopeType,
+          input.scopeId,
+          scopeName,
+          input.durationDays,
+          expiresAt,
+          actor,
+          source,
+          now,
+        ],
+      );
+      await tx.query(
+        `insert into notification_preference_events
+           (member_id, field, from_value, to_value, source, actor, at)
+         values ($1, 'mute_create', null, $2, $3, $4, $5)`,
+        [member.id, `${input.scopeType}:${input.scopeId}`, source, actor, now],
+      );
+      const [created] = await tx.query<MuteRow>(
+        `select ${MUTE_COLUMNS}
+           from notification_mutes mu
+           join members m on m.id = mu.member_id
+          where mu.id = $1`,
+        [inserted!.id],
+      );
+      return created!;
+    });
+
+    return toPreferenceRow(row);
+  }
+
+  /**
+   * Block a delivery channel for a stated duration (N-10, FR-28). The live
+   * block on the same channel is revoked first (the partial unique index
+   * requires it), the system inbox message and the audit are written in the
+   * same transaction, and the notice send is attempted after the commit.
+   */
+  async createBlock(
+    memberNo: string,
+    input: CreateBlockInput,
+    source: PreferenceSource,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPreferenceRow> {
+    const member = await memberByNo(this.db, memberNo);
+    if (!NOTICE_CHANNEL_ORDER.includes(input.channel)) {
+      throw new ValidationError('channel must be email, whatsapp or sms', 'invalid_channel');
+    }
+    assertDuration(input.durationDays);
+
+    const trimmed = input.reason?.trim() ?? '';
+    if (trimmed.length > 200) {
+      throw new ValidationError('reason must be 200 characters or fewer', 'reason_too_long');
+    }
+    const reason = trimmed.length > 0 ? trimmed : null;
+    const expiresAt = new Date(now.getTime() + input.durationDays * DAY_MS);
+    const notice = blockNotice(input.channel, expiresAt, reason ?? undefined);
+
+    const row = await this.db.transaction(async (tx) => {
+      await tx.query(
+        `update member_channel_blocks
+            set revoked_at = $3, revoked_by = $4
+          where member_id = $1 and channel = $2 and revoked_at is null`,
+        [member.id, input.channel, now, actor],
+      );
+      const [inserted] = await tx.query<{ id: string }>(
+        `insert into member_channel_blocks
+           (member_id, channel, reason, duration_days, expires_at, created_by, source, created_at)
+         values ($1, $2, $3, $4, $5, $6, $7, $8)
+         returning id`,
+        [member.id, input.channel, reason, input.durationDays, expiresAt, actor, source, now],
+      );
+      await tx.query(
+        `insert into notification_preference_events
+           (member_id, field, from_value, to_value, source, actor, at)
+         values ($1, 'block_create', null, $2, $3, $4, $5)`,
+        [member.id, input.channel, source, actor, now],
+      );
+      // The system message is the notice's durable record: no instance, no
+      // event, so N-14's shape check and the no-delivery-row rule both hold.
+      await tx.query(
+        `insert into notification_messages (member_id, kind, title, body_text, created_at)
+         values ($1, 'system', $2, $3, $4)`,
+        [member.id, notice.title, notice.body, now],
+      );
+      const [created] = await tx.query<BlockRow>(
+        `select ${BLOCK_COLUMNS}
+           from member_channel_blocks b
+           join members m on m.id = b.member_id
+          where b.id = $1`,
+        [inserted!.id],
+      );
+      return created!;
+    });
+
+    // After the commit (FR-28): a failed or impossible send never rolls the
+    // block back and never fails the call.
+    try {
+      await this.sendBlockNotice(member.id, notice.title, notice.body, now);
+    } catch {
+      this.logger?.warn({ channel: input.channel }, 'block notice send failed');
+    }
+
+    return toPreferenceRow(row);
+  }
+
+  /** The scope's display name; a missing event or period is `422` (Q3). */
+  private async scopeName(scopeType: 'event' | 'period', scopeId: string): Promise<string> {
+    if (scopeType === 'event') {
+      const [event] = await this.db.query<{ name: string }>(
+        `select name from events where id::text = $1`,
+        [scopeId],
+      );
+      if (!event)
+        throw new ValidationError(`the event ${scopeId} was not found`, 'event_not_found');
+      return event.name;
+    }
+    if (!(EVENT_PERIOD_IDS as readonly string[]).includes(scopeId)) {
+      throw new ValidationError(`the period ${scopeId} was not found`, 'period_not_found');
+    }
+    return periodById(scopeId as EventPeriodId).name;
+  }
+
+  /**
+   * The best-effort confirmation send (N-10, Q6): `email → WhatsApp → SMS`,
+   * skipping a live-blocked channel, one whose sender is null in this
+   * deployment, and one with no own contact. Own contacts only - no guardian
+   * fallback - and exactly one send, then stop.
+   */
+  private async sendBlockNotice(
+    memberId: string,
+    title: string,
+    body: string,
+    now: Date,
+  ): Promise<void> {
+    const blocks = await this.db.query<{ channel: DeliveryChannel }>(
+      `select channel
+         from member_channel_blocks
+        where member_id = $1 and revoked_at is null and expires_at > $2`,
+      [memberId, now],
+    );
+    const blocked = new Set(blocks.map((row) => row.channel));
+
+    const contacts = await this.db.query<ContactRow>(
+      `select id, kind, value, display_order, verified_at, created_at
+         from member_contacts
+        where member_id = $1`,
+      [memberId],
+    );
+    const facts: ContactFact[] = contacts.map((row) => ({
+      id: row.id,
+      memberId,
+      kind: row.kind,
+      value: row.value,
+      displayOrder: row.display_order,
+      verifiedAt: row.verified_at ? new Date(row.verified_at) : null,
+      createdAt: new Date(row.created_at),
+    }));
+
+    for (const channel of NOTICE_CHANNEL_ORDER) {
+      if (blocked.has(channel)) continue;
+      if (channel === 'email') {
+        const sender = this.senders.email;
+        if (!sender) continue;
+        const contact = pickContact(facts, 'email');
+        if (!contact) continue;
+        try {
+          await sender.send(contact.value, title, body);
+        } catch {
+          this.logger?.warn({ channel }, 'block notice send failed');
+        }
+        return;
+      }
+      const sender = channel === 'whatsapp' ? this.senders.whatsapp : this.senders.sms;
+      if (!sender) continue;
+      const contact = pickContact(facts, channel);
+      if (!contact) continue;
+      try {
+        await sender.send(contact.value, body);
+      } catch {
+        this.logger?.warn({ channel }, 'block notice send failed');
+      }
+      return;
+    }
+  }
+
+  /**
+   * Mark one message read (N-10, FR-51). Idempotent: the first `read_at` is
+   * kept, so a second call returns the same message with the same instant. No
+   * audit row - the member's read is not a preference write.
+   */
+  async markRead(
+    memberNo: string,
+    messageId: string,
+    now: Date = new Date(),
+  ): Promise<NotificationInboxMessage> {
+    const member = await memberByNo(this.db, memberNo);
+    const [existing] = await this.db.query<{ id: string }>(
+      `select id from notification_messages where id = $1 and member_id = $2`,
+      [messageId, member.id],
+    );
+    if (!existing) throw new NotFoundError(`Message ${messageId} was not found`);
+
+    await this.db.query(
+      `update notification_messages
+          set read_at = coalesce(read_at, $3)
+        where id = $1 and member_id = $2`,
+      [messageId, member.id, now],
+    );
+
+    const [row] = await this.db.query<InboxRow>(
+      `select ${INBOX_COLUMNS}
+         from notification_messages g
+         left join notification_slot_instances i on i.id = g.instance_id
+         left join events e on e.id = g.event_id
+        where g.id = $1 and g.member_id = $2`,
+      [messageId, member.id],
+    );
+    if (!row) throw new NotFoundError(`Message ${messageId} was not found`);
+    return toInboxMessage(row);
+  }
+
+  /** Mark every pending message read and report the number actually marked. */
+  async readAll(memberNo: string, now: Date = new Date()): Promise<{ marked: number }> {
+    const member = await memberByNo(this.db, memberNo);
+    const rows = await this.db.query<{ id: string }>(
+      `update notification_messages
+          set read_at = $2
+        where member_id = $1 and read_at is null
+        returning id`,
+      [member.id, now],
+    );
+    return { marked: rows.length };
+  }
+
   /** Lift a live mute (FR-50, AC-54). The row is revoked, never deleted, and the
    * audit records the authorisation pair, the actor and the time. A second lift
    * - or a lift of an expired row - is `409 preference_not_live`.
@@ -182,8 +624,9 @@ export class NotificationPreferenceRepository {
   async liftMute(
     memberNo: string,
     id: string,
-    input: NotificationPreferenceRevokeInput,
+    source: PreferenceSource,
     actor: string,
+    input: PreferenceAuthorisationPair = {},
     now: Date = new Date(),
   ): Promise<NotificationPreferenceRevokeResult> {
     const member = await memberByNo(this.db, memberNo);
@@ -215,8 +658,8 @@ export class NotificationPreferenceRepository {
       await tx.query(
         `insert into notification_preference_events
            (member_id, field, from_value, to_value, source, actor, authorised_via, reference, at)
-         values ($1, 'mute_lift', 'live', 'revoked', 'admin', $2, $3, $4, $5)`,
-        [member.id, actor, input.authorisedVia, input.reference, now],
+         values ($1, 'mute_lift', 'live', 'revoked', $2, $3, $4, $5, $6)`,
+        [member.id, source, actor, input.authorisedVia ?? null, input.reference ?? null, now],
       );
       return { ...toPreferenceRow(row), revokedAt: iso(now), revokedBy: actor };
     });
@@ -226,8 +669,9 @@ export class NotificationPreferenceRepository {
   async liftBlock(
     memberNo: string,
     id: string,
-    input: NotificationPreferenceRevokeInput,
+    source: PreferenceSource,
     actor: string,
+    input: PreferenceAuthorisationPair = {},
     now: Date = new Date(),
   ): Promise<NotificationPreferenceRevokeResult> {
     const member = await memberByNo(this.db, memberNo);
@@ -259,8 +703,8 @@ export class NotificationPreferenceRepository {
       await tx.query(
         `insert into notification_preference_events
            (member_id, field, from_value, to_value, source, actor, authorised_via, reference, at)
-         values ($1, 'block_lift', 'live', 'revoked', 'admin', $2, $3, $4, $5)`,
-        [member.id, actor, input.authorisedVia, input.reference, now],
+         values ($1, 'block_lift', 'live', 'revoked', $2, $3, $4, $5, $6)`,
+        [member.id, source, actor, input.authorisedVia ?? null, input.reference ?? null, now],
       );
       return { ...toPreferenceRow(row), revokedAt: iso(now), revokedBy: actor };
     });
