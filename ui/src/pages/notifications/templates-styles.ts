@@ -284,4 +284,213 @@ export const useTemplateStyles = makeStyles({
     gap: tokens.spacingVerticalM,
     minWidth: '360px',
   },
+  // The slot wizard: a rail beside the pane it opens.
+  wizardSurface: {
+    maxWidth: '960px',
+    width: '960px',
+    maxHeight: '80vh',
+  },
+  wizardContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    minHeight: '420px',
+  },
+  wizardLayout: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    gap: tokens.spacingHorizontalL,
+    flexGrow: 1,
+    minHeight: 0,
+  },
+  wizardHeader: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalS,
+  },
+  wizardRail: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    minWidth: '190px',
+    paddingInlineEnd: tokens.spacingHorizontalM,
+    borderInlineEndWidth: '1px',
+    borderInlineEndStyle: 'solid',
+    borderInlineEndColor: tokens.colorNeutralStroke2,
+  },
+  railStep: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: tokens.spacingHorizontalS,
+    justifyContent: 'flex-start',
+    textAlign: 'left',
+    width: '100%',
+    padding: tokens.spacingVerticalS,
+  },
+  railNumber: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: '20px',
+    height: '20px',
+    borderRadius: '10px',
+    border: `1px solid ${tokens.colorNeutralStroke1}`,
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground2,
+  },
+  railLabel: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  railHint: {
+    fontWeight: tokens.fontWeightRegular,
+    fontSize: tokens.fontSizeBase200,
+    color: tokens.colorNeutralForeground3,
+    whiteSpace: 'normal',
+  },
+  wizardPane: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    flexGrow: 1,
+    minWidth: 0,
+    overflowY: 'auto',
+  },
+  wizardFooter: {
+    justifyContent: 'flex-end',
+  },
+  // A pane's fields.
+  paneFields: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    minWidth: 0,
+  },
+  paneLabel: {
+    fontWeight: tokens.fontWeightSemibold,
+    fontSize: tokens.fontSizeBase300,
+  },
+  paneActions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  // The email editor's surface: a toolbar over a bordered writing area.
+  editorBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+  },
+  editorToolbar: {
+    flexWrap: 'wrap',
+    rowGap: tokens.spacingVerticalXXS,
+  },
+  editorSurface: {
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  editorContent: {
+    padding: tokens.spacingVerticalM,
+    minHeight: '160px',
+    maxHeight: '320px',
+    overflowY: 'auto',
+    '& p': {
+      margin: '0 0 8px',
+    },
+    '& h2': {
+      fontSize: tokens.fontSizeBase500,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& h3': {
+      fontSize: tokens.fontSizeBase400,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& ul, & ol': {
+      paddingInlineStart: tokens.spacingHorizontalL,
+    },
+    '& a': {
+      color: tokens.colorBrandForeground1,
+    },
+  },
+  // The chip drawn over a typed `{{name}}`: presentational only, the stored
+  // document keeps the literal text.
+  variableChip: {
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorBrandForeground2,
+    borderRadius: tokens.borderRadiusSmall,
+    paddingInline: '2px',
+    fontFamily: tokens.fontFamilyMonospace,
+  },
+  linkPopover: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    padding: tokens.spacingVerticalL,
+    minWidth: '280px',
+  },
+  // The WhatsApp pane's ordered parameters.
+  parameterList: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    listStyleType: 'none',
+    margin: 0,
+    padding: 0,
+  },
+  parameterRow: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  parameterSlot: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    minWidth: '18px',
+  },
+  // The Variables reference.
+  variableBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+  },
+  variableGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+  },
+  variableGroupTitle: {
+    fontWeight: tokens.fontWeightSemibold,
+    fontSize: tokens.fontSizeBase300,
+  },
+  variableName: {
+    fontFamily: tokens.fontFamilyMonospace,
+    whiteSpace: 'nowrap',
+  },
+  // The schedule row's verbs and its channel lines.
+  rowActions: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingVerticalXS,
+  },
+  channelButton: {
+    minWidth: 0,
+    fontWeight: tokens.fontWeightRegular,
+    color: tokens.colorBrandForeground1,
+    justifyContent: 'flex-start',
+    textAlign: 'left',
+  },
+  channelButtonInherits: {
+    minWidth: 0,
+    fontWeight: tokens.fontWeightRegular,
+    fontStyle: 'italic',
+    color: tokens.colorBrandForeground1,
+    justifyContent: 'flex-start',
+    textAlign: 'left',
+  },
 });

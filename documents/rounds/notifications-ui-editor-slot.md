@@ -1,18 +1,18 @@
 # Round - notifications-ui-editor-slot
 
-|                        |                                                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - **building**: the text is approved, the contract is next (contract-only PR, then the UI legs)                                                                                    |
-| Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                      |
-| Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                             |
-| Base                   | `275ba43`                                                                                                                                                                               |
-| Review rounds          | 3                                                                                                                                                                                       |
-| Gate runs in parent    | 0                                                                                                                                                                                       |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-61, FR-70-FR-78, AC-72, AC-79, AC-85, AC-96; N-7)                                                                     |
-| Workers                | `single`                                                                                                                                                                                |
-| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (the `worker-flash` class's outside-window first candidate, after the owner's `ollama-cloud/minimax-m3.1-flash` override produced no work) |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                                                                                 |
-| Grill seat             | `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (inside 12:00-18:00, Wednesday 2026-12-09) - skill: `grilling`; `grill-me` read and quoted                               |
+|                        |                                                                                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status                 | OPEN - **building**: contract + server legs + helpers (4.1), schedule panel (4.2) and wizard (4.3) landed; 4.4 and Stage 5 remain                                                                                                                |
+| Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                                                                               |
+| Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                                                                                      |
+| Base                   | `275ba43`                                                                                                                                                                                                                                        |
+| Review rounds          | 3                                                                                                                                                                                                                                                |
+| Gate runs in parent    | 1                                                                                                                                                                                                                                                |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-61, FR-70-FR-78, AC-72, AC-79, AC-85, AC-96; N-7)                                                                                                                              |
+| Workers                | `single`                                                                                                                                                                                                                                         |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (the `worker-flash` class's outside-window first candidate, after the owner's `ollama-cloud/minimax-m3.1-flash` override produced no work); worker ollama-cloud/minimax-m3.1-flash (leg 4.3 wizard) |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                                                                                                                                          |
+| Grill seat             | `grill-flash` `cline-pass/cline-pass/deepseek-v4.1-flash-1017` (inside 12:00-18:00, Wednesday 2026-12-09) - skill: `grilling`; `grill-me` read and quoted                                                                                        |
 
 ## Seats
 
@@ -299,13 +299,13 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                       | Verdict  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------ | -------- |
-| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                | ACCEPTED |
-| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2              | -        |
-| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | partly  | leg 4.2: `SchedulePanel` + `AddSlotDialog`, 7 DOM tests; the panes are leg 4.3 | -        |
-| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                                  | -        |
-| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                        | -        |
+| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                                                                                         | Verdict  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                                                                                  | ACCEPTED |
+| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2                                                                                | -        |
+| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | yes     | leg 4.2 panel; leg 4.3 wizard/panes, `email-editor.dom.test.tsx` (schema subset, heading 2-3, link https/mailto, literal vars, image round-trip) | ACCEPTED |
+| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                                                                                                    | -        |
+| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                                                                                          | -        |
 
 ## Review
 
@@ -418,7 +418,26 @@ Seat: consistent
 | Leg 3.3 flier carry | `npx vitest run tests/api/notification-flier.test.ts` | 19/19 across the db and s3 stores; new token, copied bytes, old token still serves |
 | Leg 4.1 helpers | `ui` vitest `src/format/*` + `tests/unit/notification-counters.test.ts` | 25 UI + 10 server, both bound to `tests/fixtures/notification-counters.json` |
 | Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens; the `notifications.spec.ts` placeholder assertion now reads the new-template page's "Save the draft first" note |
-gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
+| Leg 4.3 wizard | `ui` DOM targeted (4 files) + `ui` vitest + `npm run verify:fast` + e2e notifications spec | targeted DOM 38/38, UI unit 628, `verify:fast` 4/4, e2e notifications 3/3 local; wizard (Message -> Content, Preview disabled for U1b-2), TipTap configured to the closed set with literal-{{name}} chips and stored-image round-trip, SMS/WhatsApp/Inbox panes, Variables tab (16, kind-filtered), one PUT on Save through the panel seam |
+gate-run 2026-12-10T18:37:05.462Z profile=fast steps=4/4 lines=4 bytes=760
+
+## Package introduction — TipTap (AGENTS.md section 16)
+
+Recorded at leg 4.3 integration (2026-12-10) under the rule that landed (`3b3766b`) after this leg
+was dispatched. The scoring below is **reconstructed** from the package-rule grill's retroactive
+TipTap analysis, not pre-registered before the install — stated plainly so the record does not
+pretend otherwise. The `check-round` Introduction tooth is not built yet (backlogged, due before
+the next introduction after this one); this block is recorded manually and the licence snapshot
+was regenerated in this commit.
+
+| Item                                                   | Record                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Features requested (purpose; critical = AC/N-7-traced) | **Critical:** closed-set structured JSON email body the server renderer walks (N-7, FR-15); baseline editing — selection, IME, undo, ARIA (officer-authored email); literal `{{name}}` preserved in stored text (N-7). Nice-to-have: link/heading/list formatting inside the closed set                                                                                                                                                                                                                                                                                                              |
+| Candidates scored per feature (fit 0-3, reconstructed) | TipTap (StarterKit configured down): 3/3/3 — strong on every critical feature. In-house contenteditable: closed-set JSON 1, baseline editing 0 (selection/IME/undo rebuilt, ~15-25 engineer-days, schema discipline ongoing), literal vars 2 — deficit on a critical feature blocks it. Markdown editor: fails the critical closed-set JSON feature (emits unsupported nodes). Slate/Lexical: credible close second; ties TipTap on the critical editor capability (recorded tie — aggregate decides per the rule). Paid RTEs (Quill/TinyMCE class): no better fit, licence/commercial weigh against |
+| Decision                                               | TipTap: no deficit on any critical feature, aggregate win over the credible set (Lexical tie recorded)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Approval                                               | The owner's spec approval of 2026-12-10 ("all 2 approved and yes", hash in `## Plan` Gates) named `@tiptap/react` + `starter-kit` + `link`, pinned, for the email pane; `@tiptap/pm` arrived as StarterKit v3's peer set under grill round 3 Q6's correction. Lane A (runtime, `ui/`), exact pins 3.35.2, one suite introduction                                                                                                                                                                                                                                                                     |
+| Licence evidence                                       | `scripts/licences.mjs check` exit 0 at integration: 47 new lockfile entries (`@tiptap/*`, `prosemirror-*`, deps) all MIT baseline, 0 unclassified, non-baseline count unchanged at 22; snapshot regenerated in this commit. Duties: MIT notice retention only; no paid-edition feature used                                                                                                                                                                                                                                                                                                          |
+| Exit note                                              | Stored format is ours (JSONB walked by the server renderer); import sites: `email-editor.ts` + `EmailContentPane.tsx`; MIT, forkable                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Git writes
 
@@ -438,6 +457,8 @@ gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 | 18    | `parent` | push   | `-`     | the same; the git seat cannot act in a worktree (§9, F4 backlogged)                                                                                                                              |
 | 19    | `parent` | pr     | `-`     | the same                                                                                                                                                                                         |
 | 20    | `parent` | merge  | `-`     | on the owner's **"merge both"**, after `verify`, `ui` and `ui-e2e` are green                                                                                                                     |
+| 21    | `parent` | branch | `-`     | cut `feat/notifications-editor-wizard` from `main` (`dca39bd`) in its own worktree - owner "ready"                                                                                               |
+| 22    | `parent` | commit | `-`     | leg 4.3 (wizard, TipTap, panes, Variables tab) + `main` merge (`3b3766b`) + licence snapshot regeneration + this record, parent-integrated after two worker stalls (see Deviations)              |
 
 `git-seat-budget: 15` for the original contract chain (1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch
 for the UI legs). Rows 16-20 are separate chains under the owner's **"merge both"** - the mock sign-off merge and
@@ -508,3 +529,23 @@ Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2
   it - a bare append has no fields. The worker read `AddSlotDialog` as the Message step `39b` draws: it defaults to
   `event_start` +0 (kind `reminder`), and **Add slot** performs the append-and-`PUT`. Leg 4.3 keeps this component
   rather than writing a second one, and opens the wizard's Content step onto a row that already carries its server id.
+- **Two worker stalls on leg 4.3, recorded.** The first worker completed empty twice after
+  scaffolding (helpers + TipTap install, then a jsdom scratch probe); it was confirmed idle, resumed
+  once, advanced the helpers, and completed empty again at the editor component. A fresh worker
+  then built the whole leg (18:10-18:25) and completed empty before reporting gates. The parent
+  verified the tree itself (targeted DOM 38/38, UI unit 628, typecheck/lint/format clean,
+  meta 230, e2e notifications 3/3 local, root `verify:fast` 4/4 after merging `main`) and
+  integrated it. Per section 3a the stalled sessions were confirmed stopped (idle/completed),
+  never assumed, before the fresh dispatch reused the worktree.
+- **The wizard saves once, at the end.** Message-step edits (timing, Inherits/Own) and Content edits
+  are one local draft; the single whole-revision PUT happens on Save through the panel's mutation
+  seam, and a refusal keeps the wizard open with its edits. The drawings' Next -> Preview becomes
+  real in U1b-2; Add keeps leg 4.2's PUT-on-Add so a new slot carries its server id before any pane.
+- **Preview step and flier/header-media are U1b-2.** The rail's Preview item renders disabled with
+  honest subtext, and neither pane carries flier editing; the Stage 5 mock sweep re-cuts the
+  drawings to the built surface.
+- **TipTap's Introduction record is reconstructed, not pre-registered** (see the section above):
+  the adoption predates the package rule's landing, its approval basis is the owner's spec
+  approval naming the pinned set, and its scoring is the grill's retroactive analysis. The
+  `check-round` tooth that would enforce the block mechanically is backlogged in
+  `documents/backlog.md` (package-rule machinery) and must land before the next introduction.

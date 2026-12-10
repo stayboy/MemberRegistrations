@@ -169,6 +169,22 @@ vi.mock('../../api/notification-templates', async (importOriginal) => {
   };
 });
 
+// The WhatsApp pane's allowlist: the church's defaults, read while the wizard
+// is open.
+vi.mock('../../api/notification-defaults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
+  return {
+    ...actual,
+    getNotificationDefaults: vi.fn(async () => ({
+      churchName: 'Grace Chapel',
+      whatsappTemplates: {
+        announce: 'service_announce_v1',
+        reminder: 'service_reminder_v1',
+      },
+    })),
+  };
+});
+
 /**
  * The panel reads the head from its props and re-reads through `onSaved`; the
  * harness stands in for the editor's query cache and applies the read the save
@@ -424,5 +440,131 @@ describe('SchedulePanel', () => {
     expect(bodyRows()).toHaveLength(3);
     expect(state.onSaved).toBe(0);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens the wizard on the channel a line names', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    await user.click(screen.getByRole('button', { name: 'SMS: Reminder: Sunday at 09:00.' }));
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'SMS' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('dialog')).toHaveTextContent('opened from the SMS line');
+  });
+
+  it('opens the wizard on the Message step from the row’s Edit', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Edit slot 2, Reminder 1 day before each occurrence',
+      }),
+    );
+
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+  });
+
+  it('writes the wizard’s slot and its content in one PUT', async () => {
+    const user = userEvent.setup();
+    state.saved = savedDetail(
+      detail(SCHEDULE),
+      SCHEDULE.map(({ kind, anchor, offsetMinutes }) => ({ kind, anchor, offsetMinutes })),
+    );
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    await user.click(screen.getByRole('button', { name: 'SMS: Reminder: Sunday at 09:00.' }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(state.saveCalls).toHaveLength(1));
+    const body = savedBody();
+    expect(body.schedule).toHaveLength(3);
+    expect(body.content).toEqual(CONTENT);
+    expect(state.onSaved).toBe(1);
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('writes the preset the wizard chose into the saved schedule', async () => {
+    const user = userEvent.setup();
+    state.saved = savedDetail(
+      detail(SCHEDULE),
+      SCHEDULE.map(({ kind, anchor, offsetMinutes }) => ({ kind, anchor, offsetMinutes })),
+    );
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Edit slot 2, Reminder 1 day before each occurrence',
+      }),
+    );
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('radio', { name: "At the event's start" }));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(state.saveCalls).toHaveLength(1));
+    expect(savedBody().schedule[1]).toEqual({
+      kind: 'reminder',
+      anchor: 'event_start',
+      offsetMinutes: 0,
+    });
+  });
+
+  it('keeps the wizard open when the write fails', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    state.saveError = new ApiError(422, 'template_empty (body)', {
+      code: 'template_empty',
+      detail: 'template_empty (body)',
+    });
+
+    await user.click(screen.getByRole('button', { name: 'SMS: Reminder: Sunday at 09:00.' }));
+    await screen.findByRole('dialog');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('A message body is empty')).toBeVisible();
+    expect(state.onSaved).toBe(0);
+  });
+
+  it('counts the body names the revision’s kinds can use', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    expect(screen.getByRole('tab', { name: 'Slots 3' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Variables 16' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Variables 16' }));
+
+    expect(await screen.findByText('{{firstName}}')).toBeVisible();
+    expect(screen.getByText('{{reminderNumber}}')).toBeVisible();
+    expect(screen.getByText('{{reminderCount}}')).toBeVisible();
+    // The reference names the flier's own variable in its caption alone.
+    expect(screen.getByText(/flierUrl/)).toBeVisible();
+  });
+
+  it('hides the reminder counters without a reminder slot', async () => {
+    const user = userEvent.setup();
+    renderPanel(detail([slot('slot_announce', 'announce', 'revision', 0)]));
+    await screen.findByText('resolves at the revise instant');
+
+    expect(screen.getByRole('tab', { name: 'Variables 14' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Variables 14' }));
+
+    expect(await screen.findByText('{{firstName}}')).toBeVisible();
+    expect(screen.queryByText('{{reminderNumber}}')).toBeNull();
+    expect(screen.queryByText('{{reminderCount}}')).toBeNull();
   });
 });
