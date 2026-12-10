@@ -2,12 +2,12 @@
 
 |                        |                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                               |
+| Status                 | CLOSED                                                                             |
 | Tier                   | 2                                                                                  |
 | Mode                   | `attended`                                                                         |
 | Base                   | `7605d34`                                                                          |
-| Review rounds          | 0                                                                                  |
-| Gate runs in parent    | 0                                                                                  |
+| Review rounds          | 3                                                                                  |
+| Gate runs in parent    | 3                                                                                  |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-10, FR-28, AC-22) |
 | Workers                | `single`                                                                           |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (repo writes, both-driver tests)`    |
@@ -176,13 +176,13 @@ the `source: 'admin'` audit assertion should not change), `documents/backlog.md`
 
 ## Verification
 
-| Gate        | Command               | Result  |
-| ----------- | --------------------- | ------- |
-| verify:fast | `npm run verify:fast` | pass    |
-| smoke       | `npm run smoke`       | pending |
-| verify      | `npm run verify`      | pending |
+| Gate        | Command                                     | Result |
+| ----------- | ------------------------------------------- | ------ |
+| verify:fast | `npm run verify:fast`                       | pass   |
+| smoke       | `npm run smoke`                             | pass   |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pass   |
 
-gate-run 2026-12-09T21:36:37.496Z profile=fast steps=4/4 lines=4 bytes=919
+gate-run 2026-12-10T04:29:57.109Z profile=full steps=7/7 lines=7 bytes=967
 
 ## Review
 
@@ -210,10 +210,22 @@ the complete source of truth for the block notice's transport and is ready for t
 
 **The owner re-approved the amended spec on 2026-12-10**; the worker dispatch follows.
 
+**Code review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): Standards ACCEPT, Spec ACCEPT.** No P1 and no P2;
+every acceptance criterion maps to code and a test. Four nits applied in one fix pass: specific error codes for the
+cadence and scope guards, the dead `_channel` parameter dropped, the member resolved once in `createBlock`, and
+`created_at` threaded from the caller's `now` on the three inserted rows. The review also noted the pooled-`pg` block
+was a condensed smoke; it now covers the all-blocked no-send case, the idempotent read marks and mute supersession.
+
 ## Git writes
 
-| Brief | Actor | Verb | Variant | Reason |
-| ----- | ----- | ---- | ------- | ------ |
+| Brief | Actor    | Verb   | Variant | Reason                                                                                                                                                   |
+| ----- | -------- | ------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent` | branch | open    | `feat/notifications-preference-writes` from `main` (`7605d34`) — the owner's "yes" to Q11 declares the round's verbs; the branch pre-dates the round doc |
+| 2     | `parent` | commit | open    | this round doc and the spec amendment (`1c31265`) — the owner's "yes" to Q11                                                                             |
+| 3     | `parent` | commit | close   | the worker's implementation and tests plus this round doc's close — the owner's "yes" to Q11 declares commit                                             |
+| 4     | `parent` | push   | close   | the branch with upstream — Q11 names push                                                                                                                |
+| 5     | `parent` | pr     | close   | one PR against `main` — Q11 names the PR                                                                                                                 |
+| 6     | `parent` | merge  | close   | squash merge after the required checks and pull `main` — Q11 names merge                                                                                 |
 
 ## Mock sign-off
 
@@ -225,8 +237,16 @@ n/a — no mock.
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                                     | Met | Evidence                                                                                                | Verdict  |
+| ------------------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------- | -------- |
+| 1. `setCadence` upserts, audits from the prior value, returns the payload                                     | yes | `notification-preferences.ts` `setCadence`; `notification-preference-writes.test.ts:119-177`            | ACCEPTED |
+| 2. `createMute` snapshots, expires in UTC, revokes-then-inserts, 404/422                                      | yes | `createMute`/`scopeName`; tests `:179-299`                                                              | ACCEPTED |
+| 3. `createBlock` revokes a live same-channel row, inserts and audits                                          | yes | `createBlock`; tests `:302-484`                                                                         | ACCEPTED |
+| 4. The notice: inbox row in the transaction, one best-effort send after commit, all-blocked and failure cases | yes | `blockNotice`/`sendBlockNotice`; tests `:302-484`                                                       | ACCEPTED |
+| 5. `markRead` idempotent and member-scoped; `readAll` counts; no audit                                        | yes | `markRead`/`readAll`; tests `:487-517`                                                                  | ACCEPTED |
+| 6. Lifts take `source` and an optional pair; the portal passes `admin`                                        | yes | `liftMute`/`liftBlock`; `member-notifications.ts`; tests `:519-587`                                     | ACCEPTED |
+| 7. Both drivers pass the same contract                                                                        | yes | the pooled-`pg` block ran in `npm run verify` with a `postgres:18.6` scratch container                  | ACCEPTED |
+| 8. `npm run verify` passes; no wire, OpenAPI or migration change                                              | yes | `gate-run 2026-12-10T04:29:57.109Z profile=full steps=7/7`; the diff touches three sources and one test | ACCEPTED |
 
 ## Deviations
 
@@ -236,3 +256,6 @@ n/a — no mock.
   needs a migration; the inbox message is the record and the send is best-effort. Backlogged with the retry.
 - **The notice copy is invented in this round**: `SMS blocked` plus the date sentence, because N-10 names the
   notice but not its words.
+- **The full gate needs the pooled lane**: `TEST_DATABASE_URL` is unset in this worktree, so `npm run verify` stops
+  at the test step by design. The run recorded above used a `postgres:18.6` container on `localhost:5432`
+  (`mreg-test-pg`); the same lane runs in CI's `verify` job.
