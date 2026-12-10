@@ -183,6 +183,67 @@ export const useTemplateStyles = makeStyles({
   noteTitle: {
     fontWeight: tokens.fontWeightSemibold,
   },
+  scheduleControls: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+  },
+  slotTable: {
+    minWidth: '640px',
+  },
+  kindCell: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalXS,
+  },
+  rowMarker: {
+    color: tokens.colorNeutralForeground4,
+    fontSize: tokens.fontSizeBase200,
+    minWidth: '14px',
+  },
+  scheduleCell: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+  },
+  contentCell: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    minWidth: 0,
+  },
+  channelLine: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalXS,
+    minWidth: 0,
+  },
+  channelLabel: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    minWidth: '56px',
+  },
+  channelText: {
+    fontSize: tokens.fontSizeBase200,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  inherits: {
+    fontSize: tokens.fontSizeBase200,
+    fontStyle: 'italic',
+    color: tokens.colorNeutralForeground3,
+  },
+  composerRow: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    gap: tokens.spacingHorizontalM,
+  },
+  words: {
+    color: tokens.colorNeutralForeground2,
+  },
   matches: {
     display: 'flex',
     flexDirection: 'column',
