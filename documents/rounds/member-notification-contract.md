@@ -7,7 +7,7 @@
 | Mode                   | `attended`                                                                             |
 | Base                   | `9aec6f4`                                                                              |
 | Review rounds          | 3                                                                                      |
-| Gate runs in parent    | 3                                                                                      |
+| Gate runs in parent    | 5                                                                                      |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-10, AC-48)            |
 | Workers                | `single`                                                                               |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (routes, schemas, OpenAPI, route tests)` |
@@ -158,7 +158,7 @@ worker crash. The file named in the first failure (`tests/db/event-audiences-mig
 5.9s** in isolation; the scratch container had 9 connections and no leftover databases, and after a container restart
 the third run passed. Two automatic re-runs were used; a third failure would have parked the round.
 
-gate-run 2026-12-10T09:02:24.893Z profile=full steps=7/7 lines=7 bytes=967
+gate-run 2026-12-10T09:19:49.069Z profile=full steps=7/7 lines=7 bytes=1168
 
 Smoke on the same build: `smoke: PASS`.
 
@@ -170,8 +170,10 @@ Smoke on the same build: `smoke: PASS`.
 | 2     | `parent` | commit | open    | this round doc — the branch rule's first step                                                                                |
 | 3     | `parent` | commit | close   | the implementation and this round doc's close — Q10 declares commit                                                          |
 | 4     | `parent` | push   | close   | the branch with upstream — Q10 names push                                                                                    |
-| 5     | `parent` | pr     | close   | one PR against `main` — Q10 names the PR                                                                                     |
-| 6     | `parent` | merge  | close   | squash merge after the required checks and pull `main` — Q10 names merge                                                     |
+| 5     | `parent` | pr     | close   | PR #303 against `main` — Q10 names the PR                                                                                    |
+| 6     | `parent` | commit | fix     | the inbox cursor precision fix, its regression test and the backlog row — the CI failure's repair                            |
+| 7     | `parent` | push   | fix     | update PR #303 — the same round                                                                                              |
+| 8     | `parent` | merge  | close   | squash merge after the required checks and pull `main` — Q10 names merge                                                     |
 
 ## Mock sign-off
 
@@ -224,6 +226,12 @@ portal screen). One nit applied: a wrong-typed value (`cadence: 123`, `reason: n
 `validation_error` instead of the field's named code, because in Zod 4 an enum failure carries `invalid_value` for
 both cases, so the helper compares the submitted primitive with the field's expected type.
 
+**CI (`verify`, 2026-12-10, run 48511325579): FAIL on one pooled-`pg` assertion** — the three-message `limit=1` walk
+came back with an empty third page. Root cause: the inbox cursor carried `iso(created_at)`, truncated to milliseconds,
+while the column keeps microseconds; a row created in the same millisecond but later than the truncated boundary was
+skipped. Fixed by carrying `created_at_exact` in the cursor, with a deterministic same-millisecond regression test.
+The local `verify` had passed only because the seeded rows were more than a millisecond apart.
+
 ## Deviations
 
 - **The read marks are un-audited by design** (Q5): `read_at` is the only record of who read what, per unit 4 Q7.
@@ -232,3 +240,9 @@ both cases, so the helper compares the submitted primitive with the field's expe
 - **The plan gate added a spec line and a `pg` case**: the refusal codes and the inbox read's `limit`/`pendingCount`
   are now in the member route table (2026-12-10 changelog), and unit 4's `pg` block gains the `inboxFor` cases, so
   both drivers cover the new SQL.
+- **CI caught a cursor precision defect the local run missed**: `inboxFor` built its cursor from `iso(created_at)`,
+  truncating to milliseconds while the column keeps microseconds, so a row created in the same millisecond but later
+  than the truncated boundary was skipped on the next page. The cursor now carries `created_at_exact`
+  (`to_char(… 'US')`), the predicate is unchanged but exact, and a PGlite regression test seeds two messages at
+  `.123456Z` and `.123999Z` to prove the older one is not skipped. The Deliveries cursor keeps the old pattern and
+  is a backlog row.

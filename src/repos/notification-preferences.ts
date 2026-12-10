@@ -780,7 +780,10 @@ export class NotificationPreferenceRepository {
         ? {
             nextCursor: encodeCursor({
               r: last.read_at !== null,
-              c: iso(last.created_at),
+              // The exact microsecond value, never the JS Date's milliseconds:
+              // a truncated cursor skips a row created later in the same
+              // millisecond.
+              c: last.created_at_exact,
               i: last.id,
             }),
           }
@@ -802,10 +805,14 @@ interface InboxRow extends Row {
   send_at: Date | string | null;
   created_at: Date | string;
   read_at: Date | string | null;
+  /** Microsecond-exact `created_at`, for the cursor; `created_at` truncates to ms. */
+  created_at_exact: string;
 }
 
 const INBOX_COLUMNS = `g.id, g.kind, g.title, g.body_text, g.event_id, e.name as event_name,
-                       g.instance_id, i.kind as slot_kind, i.send_at, g.created_at, g.read_at`;
+                       g.instance_id, i.kind as slot_kind, i.send_at, g.created_at, g.read_at,
+                       to_char(g.created_at at time zone 'UTC',
+                               'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_at_exact`;
 
 function toInboxMessage(row: InboxRow): NotificationInboxMessage {
   return {

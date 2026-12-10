@@ -517,6 +517,30 @@ describe('the notification preference writes (PGlite)', () => {
     });
   });
 
+  describe('inboxFor', () => {
+    it('pages two messages created in the same millisecond without skipping one', async () => {
+      const member = await seedMember(db, 'M-WRITE-INBOX-1', 'Naa');
+      // Explicit instants a few microseconds apart: a cursor built from the
+      // millisecond-truncated `created_at` would place the page boundary after
+      // the older row too, and its page would come back empty.
+      await db.query(
+        `insert into notification_messages (member_id, kind, title, body_text, created_at)
+         values ($1, 'system', 'Older', 'Older body', '2026-12-10T09:00:00.123456Z'),
+                ($1, 'system', 'Newer', 'Newer body', '2026-12-10T09:00:00.123999Z')`,
+        [member.id],
+      );
+
+      const first = await repo.inboxFor(member.memberNo, undefined, 1);
+      expect(first.items).toHaveLength(1);
+      expect(first.items[0]!.title).toBe('Newer');
+      expect(first.nextCursor).toBeTruthy();
+
+      const second = await repo.inboxFor(member.memberNo, first.nextCursor, 1);
+      expect(second.items).toHaveLength(1);
+      expect(second.items[0]!.title).toBe('Older');
+    });
+  });
+
   describe('the widened lifts', () => {
     it('writes a null pair for a USSD lift', async () => {
       const member = await seedMember(db, 'M-WRITE-LIFT-1', 'Akua');
