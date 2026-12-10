@@ -264,7 +264,9 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   own (FR-7, FR-70, FR-84).
 - **Delivery** — one channel attempt for one recipient on one instance. It normally follows an inbox message, but
   exists without one for a guardian-routed recipient and for a channel with no body for the kind (`no_template`). A
-  skipped delivery is a recorded outcome, not an absence.
+  skipped delivery is a recorded outcome, not an absence. The **block confirmation notice is the one exception**: it
+  is sent through the shared sender with no delivery row, because it is not tied to an instance, and the system
+  inbox message is its record (N-10).
 - **Mute** — a member's instruction to stop **deliveries** for one event or one named period, **for a stated
   duration**. The inbox message still exists.
 - **Channel block** — an officer-recorded switch that stops one channel's deliveries for a member, **for a stated
@@ -833,9 +835,14 @@ per budget reasons").
   in USSD, or an officer sets one at their request; both paths write the same row, the same audit entry and the same
   confirmation. Re-blocking a channel revokes the live row first (N-5).
 - **Adding a block sends a confirmation notice.** On creation — from either path — the member receives a **system
-  inbox message** (`kind = 'system'`, no instance and no event; N-14's check allows this) plus a delivery on the best
-  channel that is **not** blocked (email, then WhatsApp, then SMS, then none), naming the channel, the reason and the
-  end date. If every channel is blocked, the notice is inbox-only.
+  inbox message** (`kind = 'system'`, no instance and no event; N-14's check allows this) plus a **best-effort send**
+  through the shared sender on the best channel that is **not** blocked (email, then WhatsApp, then SMS, then none),
+  naming the channel, the reason and the end date. If every channel is blocked, the notice is inbox-only. The notice
+  has **no `notification_deliveries` row**: that table keys a delivery to a slot instance (`instance_id` is not
+  null), and the notice is not tied to one — the inbox message is its durable record, and the Deliveries grid
+  neither shows it nor retries it (backlog). The send is attempted **after** the transaction that writes the block,
+  the inbox message and the audit commits, and a failed send is logged with the channel only: it never rolls back or
+  fails the block.
 - **The USSD item for a system message** has no event and no period, so it carries `1 Open` (the body) and
   `4 Mark read` only; it never offers a mute (N-11).
 - **Audit.** Every settings, mute and block write appends a `notification_preference_events` row (`field`,
@@ -1423,8 +1430,10 @@ re-opened.
 - **FR-27 (mute scope).** A mute MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT
   suppress the inbox message.
 - **FR-28 (channel block).** A channel block MUST be settable by the member in USSD **or** by an officer, MUST carry
-  a duration of 30, 90 or 365 days, MUST send a confirmation notice on creation from either path, and MUST NOT
-  suppress the inbox message or a verification code.
+  a duration of 30, 90 or 365 days, MUST **attempt** a best-effort confirmation send on creation from either path,
+  with the system inbox message as its durable record (N-10), and MUST NOT suppress the inbox message or a
+  verification code. The attempt MUST happen after the write's transaction commits, and a failed attempt MUST NOT
+  roll back or fail the block.
 - **FR-29 (expiry).** A mute or block MUST stop applying at its `expires_at` without an officer's action, and MUST be
   evaluated at delivery time.
 - **FR-30 (verification exempt).** Verification and OTP messages MUST bypass settings, blocks and mutes.
@@ -1976,7 +1985,7 @@ revision is in force, **Then** the composer refuses `409 plan_not_in_force`. (FR
 
 ### AC-21: **Given** a member has three pending messages, **When** they mark two read without opening them, **Then** those two move to Earlier, one stays pending, nothing is deleted, and the pending count reads one. (FR-23, FR-24)
 
-### AC-22: **Given** a member blocks SMS for 90 days in USSD, or an officer blocks it at their request, **When** the block is saved, **Then** a confirmation notice is sent on the best unblocked channel and in the inbox naming the channel and the end date, the audit records the source (`ussd` or `admin`), and the next SMS delivery is `channel_blocked`. (FR-28)
+### AC-22: **Given** a member blocks SMS for 90 days in USSD, or an officer blocks it at their request, **When** the block is saved, **Then** a confirmation notice is sent best-effort on the best unblocked channel and in the inbox naming the channel and the end date, the system inbox message is the notice's record (it has no delivery row), the audit records the source (`ussd` or `admin`), and the next SMS delivery is `channel_blocked`. (FR-28)
 
 ### AC-23: **Given** a member with every channel blocked and every event muted, **When** the register issues a verification code, **Then** the code is still sent and the block notification is not confused with it. (FR-30)
 
@@ -3036,6 +3045,14 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-09 (the block notice's transport).** N-10, FR-28 and AC-22 now say the block confirmation notice is a
+  best-effort send through the shared sender with **no `notification_deliveries` row** — that table keys a delivery
+  to a slot instance (`instance_id` is not null) and the notice is not tied to one — with the system inbox message as
+  its durable record; the Vocabulary "Delivery" entry carries the exception. The send is attempted after the write's
+  transaction commits, and a failed send never rolls back or fails the block. The Deliveries grid and retry do not
+  cover it (backlog: "The block notice has no delivery row and no retry"). See
+  `documents/rounds/notifications-preference-writes.md`.
 
 - **2026-12-09 (the AC-79 correction's paragraph re-wrapped to the catalogue's quotes).** The 2026-12-09 correction
   above changed AC-79's paragraph's **line wrapping only** - no word of the clause moved. The paragraph is re-wrapped to
