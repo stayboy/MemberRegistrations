@@ -5,7 +5,16 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- the guard is plain ESM outside the type-checked src/ tree, so it has no types.
 import * as guard from '../../scripts/check-round.mjs';
 
-const { checkDocuments, isRoundDoc, parseNameOnly, stagedChangedPaths } = guard;
+const {
+  checkDocuments,
+  isRoundDoc,
+  parseNameOnly,
+  stagedChangedPaths,
+  manifestDependencyNames,
+  resolveBaseRevision,
+  newManifestDependencies,
+  stagedRecordCandidates,
+} = guard;
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -16,6 +25,10 @@ function read(path: string): string {
 interface CheckOptions {
   /** The injectable `documents/mock-claims/` listing R6 reads; omit to leave it unknown. */
   listCatalogues?: () => string[];
+  /** The injectable git seam R8 reads: the new direct dependency names for a manifest. */
+  readNewManifestDependencies?: (path: string) => string[] | null;
+  /** R8's `--staged` extra record candidates, read from the tree outside the staged set. */
+  listExtraRecordDocs?: () => string[];
 }
 
 type CheckDocuments = (
@@ -28,6 +41,17 @@ type CheckDocuments = (
 const check = checkDocuments as CheckDocuments;
 const parse = parseNameOnly as (output: string | null | undefined) => string[];
 const staged = stagedChangedPaths as (execGit: (args: string[]) => string) => string[];
+type ExecGit = (args: string[]) => string;
+const depNames = manifestDependencyNames as (content: string) => Set<string> | null;
+const resolveBase = resolveBaseRevision as (execGit: ExecGit) => string | null;
+const newDeps = newManifestDependencies as (
+  path: string,
+  options?: { execGit?: ExecGit; staged?: boolean; baseRevision?: string | null },
+) => string[] | null;
+const stagedCandidates = stagedRecordCandidates as (
+  execGit: ExecGit,
+  listUntracked?: (execGit: ExecGit) => string[],
+) => string[];
 
 const DOC = 'documents/rounds/fixture.md';
 const GATE = 'gate-run 2026-11-11T09:00:00Z profile=full steps=12/12 lines=140 bytes=8192';
@@ -681,6 +705,278 @@ describe('check-round: the mock sign-off (R6)', () => {
 
   it('does not apply in --files mode, where there is no diff', () => {
     expect(checkSurface(roundDoc(), undefined, null)).toEqual([]);
+  });
+});
+
+describe('check-round: the package introduction tooth (R8)', () => {
+  const MANIFEST = 'package.json';
+  const LOCK = 'package-lock.json';
+  const introduction = (body: string) =>
+    roundDoc().replace('## Plan', `## Introduction\n\n${body}\n\n## Plan`);
+
+  function checkManifests(
+    text: string,
+    names: string[],
+    changedPaths: string[] = [MANIFEST, LOCK],
+  ): string[] {
+    return check([DOC], changedPaths, () => text, {
+      readNewManifestDependencies: (path) => (path === MANIFEST ? names : []),
+    });
+  }
+
+  it('fails a new direct name with no introduction record, naming the package', () => {
+    const failures = checkManifests(roundDoc(), ['left-pad']);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('new package "left-pad"');
+    expect(failures[0]).toContain('R8');
+  });
+
+  it('passes when a changed round doc carries an Introduction heading naming the package', () => {
+    expect(
+      checkManifests(introduction('| left-pad@1.3.0 | MIT | owner, 2026-12-10 |'), ['left-pad']),
+    ).toEqual([]);
+  });
+
+  it('fails when the Introduction heading exists but the package is unmentioned', () => {
+    const failures = checkManifests(introduction('| lodash@4 | MIT | owner |'), ['left-pad']);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('"left-pad"');
+  });
+
+  it('does not accept a suite glob as the specific package name', () => {
+    const failures = checkManifests(introduction('| @tiptap/* | MIT | owner |'), ['@tiptap/react']);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('"@tiptap/react"');
+  });
+
+  it('accepts any heading level whose text contains "Introduction"', () => {
+    const text = introduction('left-pad is approved.').replace(
+      '## Introduction',
+      '### Package introduction',
+    );
+    expect(checkManifests(text, ['left-pad'])).toEqual([]);
+  });
+
+  it('never fires on a version-only change', () => {
+    expect(checkManifests(roundDoc(), [])).toEqual([]);
+  });
+
+  it('fails a manifest change that leaves the root lockfile behind, naming it', () => {
+    const failures = checkManifests(roundDoc(), [], [MANIFEST]);
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('package-lock.json');
+    expect(failures[0]).toContain('R8');
+  });
+
+  it('requires the lockfile even when the manifest only bumps a version', () => {
+    const failures = checkManifests(roundDoc(), [], [MANIFEST]);
+    expect(failures.some((line) => line.includes('package-lock.json'))).toBe(true);
+  });
+
+  it('fires for ui/package.json too', () => {
+    const failures = check([DOC], ['ui/package.json', LOCK], () => roundDoc(), {
+      readNewManifestDependencies: () => ['react'],
+    });
+    expect(failures.some((line) => line.includes('"react"'))).toBe(true);
+  });
+
+  it('is skipped in --files mode, where there is no diff', () => {
+    let consulted = false;
+    const failures = check([DOC], null, () => roundDoc(), {
+      readNewManifestDependencies: () => {
+        consulted = true;
+        return ['left-pad'];
+      },
+    });
+    expect(failures).toEqual([]);
+    expect(consulted).toBe(false);
+  });
+
+  // The pre-commit flaw: the staged set holds only this commit, so an earlier committed record
+  // must still count. It is served through the extra-record seam, read from the tree.
+  it('passes a staged manifest-only change when an earlier committed, now unstaged record names the package', () => {
+    const COMMITTED = 'documents/rounds/committed.md';
+    const failures = check(
+      [],
+      [MANIFEST, LOCK],
+      (path) => {
+        if (path === COMMITTED) return introduction('| left-pad@1 | MIT | owner |');
+        throw new Error(`missing ${path}`);
+      },
+      {
+        readNewManifestDependencies: () => ['left-pad'],
+        listExtraRecordDocs: () => [COMMITTED],
+      },
+    );
+    expect(failures).toEqual([]);
+  });
+
+  it('fails the same setup when the earlier committed record does not name the package', () => {
+    const COMMITTED = 'documents/rounds/committed.md';
+    const failures = check(
+      [],
+      [MANIFEST, LOCK],
+      (path) => {
+        if (path === COMMITTED) return roundDoc();
+        throw new Error(`missing ${path}`);
+      },
+      {
+        readNewManifestDependencies: () => ['left-pad'],
+        listExtraRecordDocs: () => [COMMITTED],
+      },
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('new package "left-pad"');
+  });
+
+  it('is silent when the change set carries no manifest', () => {
+    expect(
+      check([DOC], ['src/app.ts', LOCK], () => roundDoc(), {
+        readNewManifestDependencies: () => ['left-pad'],
+      }),
+    ).toEqual([]);
+  });
+
+  it('still requires the lockfile when both manifests move', () => {
+    const failures = check([DOC], ['package.json', 'ui/package.json'], () => roundDoc(), {
+      readNewManifestDependencies: () => [],
+    });
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('package-lock.json');
+  });
+});
+
+describe('check-round: reading a manifest against its base (R8 seam)', () => {
+  const MANIFEST = 'package.json';
+
+  it('unions dependencies and devDependencies only', () => {
+    const names = depNames(
+      JSON.stringify({
+        dependencies: { a: '1', b: '2' },
+        devDependencies: { c: '3', a: '4' },
+        peerDependencies: { d: '5' },
+      }),
+    );
+    expect(names).not.toBeNull();
+    expect([...(names as Set<string>)].sort()).toEqual(['a', 'b', 'c']);
+  });
+
+  it('returns null for content that is not a manifest', () => {
+    expect(depNames('not json')).toBeNull();
+  });
+
+  it('prefers origin/main, then the merge base, then skips', () => {
+    expect(resolveBase(() => 'abc123\n')).toBe('origin/main');
+    const fallback = resolveBase((args) => {
+      const key = args.join(' ');
+      if (key === 'rev-parse --verify --quiet origin/main') throw new Error('no origin/main');
+      if (key === 'merge-base origin/main HEAD') return 'abc123\n';
+      return 'abc123\n';
+    });
+    expect(fallback).toBe('abc123');
+    expect(
+      resolveBase(() => {
+        throw new Error('no git');
+      }),
+    ).toBeNull();
+  });
+
+  it('diffs the HEAD blob in default mode and the index blob in --staged mode', () => {
+    const calls: string[][] = [];
+    const execGit: ExecGit = (args) => {
+      calls.push(args);
+      if (args[1] === 'HEAD:package.json')
+        return JSON.stringify({ dependencies: { a: '1', b: '2' } });
+      if (args[1] === ':package.json') return JSON.stringify({ dependencies: { a: '1', c: '3' } });
+      if (args[1] === 'origin/main:package.json')
+        return JSON.stringify({ dependencies: { a: '0' } });
+      throw new Error(`unexpected ${args.join(' ')}`);
+    };
+    expect(newDeps(MANIFEST, { execGit, baseRevision: 'origin/main' })).toEqual(['b']);
+    expect(newDeps(MANIFEST, { execGit, staged: true, baseRevision: 'origin/main' })).toEqual([
+      'c',
+    ]);
+    expect(calls.some((args) => args[1] === ':package.json')).toBe(true);
+    expect(calls.some((args) => args[1] === 'HEAD:package.json')).toBe(true);
+  });
+
+  it('treats a manifest absent from the base as introducing every name', () => {
+    const execGit: ExecGit = (args) => {
+      if (args[1] === 'HEAD:package.json') return JSON.stringify({ dependencies: { a: '1' } });
+      throw new Error('missing base blob');
+    };
+    expect(newDeps(MANIFEST, { execGit, baseRevision: 'origin/main' })).toEqual(['a']);
+  });
+
+  it('reports a version bump as no new names', () => {
+    const execGit: ExecGit = (args) => {
+      if (args[1] === 'HEAD:package.json') return JSON.stringify({ dependencies: { a: '2' } });
+      if (args[1] === 'origin/main:package.json')
+        return JSON.stringify({ dependencies: { a: '1' } });
+      throw new Error(`unexpected ${args.join(' ')}`);
+    };
+    expect(newDeps(MANIFEST, { execGit, baseRevision: 'origin/main' })).toEqual([]);
+  });
+
+  it('skips when no base revision resolves', () => {
+    expect(
+      newDeps(MANIFEST, {
+        execGit: () => {
+          throw new Error('no git');
+        },
+      }),
+    ).toBeNull();
+  });
+
+  it('skips a staged manifest the index does not hold', () => {
+    const execGit: ExecGit = (args) => {
+      if (args[0] === 'rev-parse') return 'deadbee\n';
+      if (args[1] === ':package.json') throw new Error('not in index');
+      throw new Error(`unexpected ${args.join(' ')}`);
+    };
+    expect(newDeps(MANIFEST, { execGit, staged: true })).toBeNull();
+  });
+});
+
+describe('check-round: staged record candidates (R8 seam)', () => {
+  it('unions base-diffed round docs with untracked round docs, dropping non-round docs', () => {
+    const calls: string[][] = [];
+    const paths = stagedCandidates(
+      (args) => {
+        calls.push(args);
+        const key = args.join(' ');
+        if (key === 'rev-parse --verify --quiet origin/main') return 'deadbee\n';
+        if (key === 'diff --name-only origin/main -- documents/rounds/')
+          return 'documents/rounds/committed.md\r\ndocuments/rounds/README.md\r\n';
+        throw new Error(`unexpected ${key}`);
+      },
+      () => ['documents/rounds/untracked.md', 'documents/rounds/mvp-local.md'],
+    );
+    expect(paths.sort()).toEqual([
+      'documents/rounds/committed.md',
+      'documents/rounds/untracked.md',
+    ]);
+    expect(calls).toContainEqual(['diff', '--name-only', 'origin/main', '--', 'documents/rounds/']);
+  });
+
+  it('returns no candidates when no base revision resolves', () => {
+    expect(
+      stagedCandidates(() => {
+        throw new Error('no git');
+      }),
+    ).toEqual([]);
+  });
+
+  it('still returns untracked candidates when the diff fails', () => {
+    const paths = stagedCandidates(
+      (args) => {
+        const key = args.join(' ');
+        if (key === 'rev-parse --verify --quiet origin/main') return 'deadbee\n';
+        throw new Error('diff failed');
+      },
+      () => ['documents/rounds/untracked.md'],
+    );
+    expect(paths).toEqual(['documents/rounds/untracked.md']);
   });
 });
 

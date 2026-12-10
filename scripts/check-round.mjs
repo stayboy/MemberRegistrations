@@ -2,7 +2,7 @@
 // check-round — the round-doc gate. Modes:
 //   (default)   the change set from `origin/main...HEAD` (two-ref fallback for a shallow clone)
 //   --staged    `git diff --cached --name-only --diff-filter=ACM`, for the pre-commit hook
-//   --files ... an explicit document list; there is no diff, so the path-derived rules (R4, R6) skip
+//   --files ... an explicit document list; there is no diff, so the path-derived rules (R4, R6, R8) skip
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -53,6 +53,15 @@ const MOCK_COVERAGE_PATTERN =
 const COPY_EXEMPT_TIER = 1;
 const GIT_STAGED_ARGS = ['diff', '--cached', '--name-only', '--diff-filter=ACM'];
 
+// R8: introducing a direct dependency is a gated decision (AGENTS.md section 16). The tooth is a
+// presence check only - it cannot score a package or read its licence before `npm ci` - so it
+// requires a changed round doc to carry an Introduction heading naming every new direct name, and
+// the manifest to move together with the single root lockfile that covers the `ui` workspace.
+const MANIFEST_PATHS = ['package.json', 'ui/package.json'];
+const LOCKFILE_PATH = 'package-lock.json';
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies'];
+const INTRODUCTION_HEADING_PATTERN = /^#{1,6}\s+.*Introduction/im;
+
 const PREFIX = 'check-round: ';
 
 const defaultExecGit = (args) => execFileSync('git', args, { cwd: repoRoot, encoding: 'utf8' });
@@ -93,6 +102,119 @@ function filesFromArgs(argv) {
   const index = argv.indexOf('--files');
   if (index === -1) return null;
   return argv.slice(index + 1).filter(Boolean);
+}
+
+/** The direct dependency names a manifest declares, or null when the content is not a manifest. */
+export function manifestDependencyNames(content) {
+  let parsed;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object') return null;
+  const names = new Set();
+  for (const field of DEPENDENCY_FIELDS) {
+    const deps = parsed[field];
+    if (deps === null || typeof deps !== 'object') continue;
+    for (const name of Object.keys(deps)) names.add(name);
+  }
+  return names;
+}
+
+/**
+ * The revision the base blobs are read from. The change set diffs `origin/main...HEAD`, so
+ * `origin/main` is the primary base; a checkout that has lost the remote ref can still name the
+ * merge base that three-dot diff uses. When neither resolves, the name check skips rather than
+ * fails: an unresolvable base is a broken checkout, not a package introduction.
+ */
+export function resolveBaseRevision(execGit = defaultExecGit) {
+  try {
+    if (execGit(['rev-parse', '--verify', '--quiet', 'origin/main']).trim() !== '')
+      return 'origin/main';
+  } catch {
+    // fall through to the merge base
+  }
+  try {
+    const mergeBase = execGit(['merge-base', 'origin/main', 'HEAD']).trim();
+    if (mergeBase !== '') {
+      execGit(['rev-parse', '--verify', '--quiet', mergeBase]);
+      return mergeBase;
+    }
+  } catch {
+    // no origin/main and no merge base: the caller skips
+  }
+  return null;
+}
+
+/**
+ * The direct dependency names a manifest adds or promotes, comparing the change side to the base.
+ * Default mode reads the `HEAD` blob and `--staged` the index blob (`:path`), so the pre-commit hook
+ * judges what it is about to write, not the working tree. Returns null when the names cannot be
+ * compared (no base revision, unreadable current manifest); a manifest absent from the base
+ * contributes every current name, because a newly added manifest introduces them all.
+ */
+export function newManifestDependencies(manifestPath, options = {}) {
+  const execGit = options.execGit ?? defaultExecGit;
+  const staged = options.staged === true;
+  const baseRevision = options.baseRevision ?? resolveBaseRevision(execGit);
+  if (baseRevision === null) return null;
+  let current;
+  try {
+    // Staged mode: the index. Default mode: the commit the change set ends at.
+    current = execGit(['show', staged ? `:${manifestPath}` : `HEAD:${manifestPath}`]);
+  } catch {
+    return null;
+  }
+  const currentNames = manifestDependencyNames(current);
+  if (currentNames === null) return null;
+  let baseNames = new Set();
+  try {
+    const base = manifestDependencyNames(execGit(['show', `${baseRevision}:${manifestPath}`]));
+    if (base !== null) baseNames = base;
+  } catch {
+    // The manifest did not exist at the base: every current name is new.
+  }
+  return [...currentNames].filter((name) => !baseNames.has(name)).sort();
+}
+
+/** The untracked round docs under documents/rounds/, as `git ls-files --others` reports them. */
+function untrackedRoundDocs(execGit = defaultExecGit) {
+  return parseNameOnly(execGit(['ls-files', '--others', '--exclude-standard', '--', ROUND_DIR]));
+}
+
+/**
+ * R8 in `--staged` mode: the candidate Introduction records. The staged change set holds only what
+ * this commit writes, so a record committed earlier on the branch is invisible to it and the hook
+ * would fail every later manifest-touching commit. Add the round docs that differ from the resolved
+ * base in the working tree, plus the untracked round docs under documents/rounds/ read from the
+ * filesystem. A missing base revision leaves just the staged docs, and the name check skips anyway.
+ */
+export function stagedRecordCandidates(
+  execGit = defaultExecGit,
+  listUntracked = untrackedRoundDocs,
+) {
+  const baseRevision = resolveBaseRevision(execGit);
+  if (baseRevision === null) return [];
+  const candidates = new Set();
+  try {
+    const diff = execGit(['diff', '--name-only', baseRevision, '--', ROUND_DIR]);
+    for (const path of parseNameOnly(diff)) {
+      const normalised = path.replaceAll('\\', '/');
+      if (normalised.endsWith('.md') && isRoundDoc(normalised)) candidates.add(normalised);
+    }
+  } catch {
+    // An unreadable diff still leaves the untracked candidates.
+  }
+  try {
+    for (const path of listUntracked(execGit)) {
+      const normalised = path.replaceAll('\\', '/');
+      if (normalised.endsWith('.md') && isRoundDoc(normalised)) candidates.add(normalised);
+    }
+  } catch {
+    // No untracked listing is not a failure.
+  }
+  return [...candidates];
 }
 
 function escapeRegExp(value) {
@@ -351,13 +473,23 @@ function checkMockSignOff(label, text, readText, listCatalogues, fail) {
 /**
  * Pure check: the round docs selected by the change, the full changed-path list (null when there
  * is no diff, as in `--files` mode) and a reader. `options.listCatalogues` is the injectable
- * `documents/mock-claims/` listing R6 needs. Returns the failure lines, prefixed for the CLI.
+ * `documents/mock-claims/` listing R6 needs; `options.readNewManifestDependencies` is the injectable
+ * git seam R8 uses to diff a manifest against its base; `options.listExtraRecordDocs` adds the
+ * candidate Introduction records R8 reads outside the changed set in `--staged` mode. Returns the
+ * failure lines, prefixed for the CLI.
  */
 export function checkDocuments(files, changedPaths, readText, options = {}) {
   const failures = [];
   const fail = (message) => failures.push(`${PREFIX}${message}`);
   const listCatalogues =
     typeof options.listCatalogues === 'function' ? options.listCatalogues : null;
+  const readNewManifestDependencies =
+    typeof options.readNewManifestDependencies === 'function'
+      ? options.readNewManifestDependencies
+      : null;
+  // R8 in `--staged` mode: round docs outside the staged set that may carry an earlier record.
+  const listExtraRecordDocs =
+    typeof options.listExtraRecordDocs === 'function' ? options.listExtraRecordDocs : null;
   // R6 applies only when the diff shows a surface change; `--files` mode has no diff to read.
   const touchesUiSrc =
     changedPaths !== null &&
@@ -377,6 +509,8 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
 
   // R4: the path-derived Tier floor, computed once. It applies to every selected doc.
   const floor = changedPaths === null ? null : tierFloor(changedPaths);
+  // R8 reads the selected docs again after the loop; keep the text it already read.
+  const docTexts = [];
 
   for (const file of files) {
     let text;
@@ -386,6 +520,7 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
       fail(`${file}: round doc not found`);
       continue;
     }
+    docTexts.push({ file, text });
 
     for (const row of REQUIRED_ROWS) {
       const pattern = new RegExp(`^\\|\\s*${escapeRegExp(row)}\\s*\\|`, 'm');
@@ -474,6 +609,76 @@ export function checkDocuments(files, changedPaths, readText, options = {}) {
     if (touchesUiSrc) checkMockSignOff(file, text, readText, listCatalogues, fail);
   }
 
+  // R8: a manifest that moves a direct dependency name needs an introduction record, and the root
+  // lockfile must move with it. Path-derived, so `--files` mode (changedPaths null) skips it; the
+  // same skip applies when no reader is injected (the pure test seam) or when the base revision
+  // cannot be resolved. A version-only change has no new names and never reaches the record check.
+  if (changedPaths !== null) {
+    const manifests = changedPaths.filter((path) => MANIFEST_PATHS.includes(path));
+    if (manifests.length > 0) {
+      if (!changedPaths.includes(LOCKFILE_PATH)) {
+        fail(
+          `${manifests.join(' and ')} moved but ${LOCKFILE_PATH} did not (R8: the manifest and the root lockfile land in the same commit)`,
+        );
+      }
+      const newNames = [];
+      if (readNewManifestDependencies !== null) {
+        for (const manifest of manifests) {
+          let names;
+          try {
+            names = readNewManifestDependencies(manifest);
+          } catch {
+            names = null;
+          }
+          if (!Array.isArray(names)) continue;
+          for (const name of names) {
+            if (!newNames.includes(name)) newNames.push(name);
+          }
+        }
+      }
+      if (newNames.length > 0) {
+        // A record is a round doc whose heading contains "Introduction". One record must name every
+        // new package as an exact substring: a suite glob ("@tiptap/*") is not the name. In
+        // `--staged` mode the changed set holds only this commit, so add the candidate records the
+        // caller discovered outside it (a record committed earlier on the branch, an untracked doc).
+        const recordTexts = [...docTexts];
+        if (listExtraRecordDocs !== null) {
+          const seen = new Set(recordTexts.map(({ file }) => file));
+          let extra = [];
+          try {
+            extra = listExtraRecordDocs() ?? [];
+          } catch {
+            // No candidate list is not a failure; the staged docs still stand.
+          }
+          for (const path of extra) {
+            const normalised = path.replaceAll('\\', '/');
+            if (seen.has(normalised)) continue;
+            seen.add(normalised);
+            try {
+              recordTexts.push({ file: normalised, text: readText(normalised) });
+            } catch {
+              // A candidate that cannot be read simply does not satisfy the record.
+            }
+          }
+        }
+        const records = recordTexts.filter(({ text }) => INTRODUCTION_HEADING_PATTERN.test(text));
+        const satisfied = records.some(({ text }) => newNames.every((name) => text.includes(name)));
+        if (!satisfied) {
+          const missing = newNames.filter(
+            (name) => !records.some(({ text }) => text.includes(name)),
+          );
+          // If every name is named somewhere but no single record names them all, the record is split.
+          const toReport = missing.length > 0 ? missing : newNames;
+          for (const name of toReport) {
+            fail(
+              `new package "${name}" has no introduction record: a changed round doc needs a heading matching "Introduction" and must name it (R8; AGENTS.md section 16)`,
+            );
+          }
+        }
+      }
+    }
+  }
+
   return failures;
 }
 
@@ -507,7 +712,13 @@ function run(argv) {
     files,
     changedPaths,
     (file) => readFileSync(join(repoRoot, file), 'utf8'),
-    { listCatalogues: catalogueNames },
+    {
+      listCatalogues: catalogueNames,
+      // R8 reads the base blob per manifest; null means the names could not be compared, so it skips.
+      readNewManifestDependencies: (manifest) => newManifestDependencies(manifest, { staged }),
+      // The staged set holds only this commit; the hook also reads an earlier record from the tree.
+      listExtraRecordDocs: staged ? () => stagedRecordCandidates() : null,
+    },
   );
 
   if (failures.length > 0) {
