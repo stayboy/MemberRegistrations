@@ -32,7 +32,7 @@ export interface UssdAdapter {
   toFrame(request: UssdAdapterRequest): UssdFrame | Promise<UssdFrame>;
   toWire(render: UssdRender, request: UssdAdapterRequest): unknown | Promise<unknown>;
   maxMsgChars: number;
-  pageSize: { events: number; offerings: number };
+  pageSize: { events: number; offerings: number; notifications: number };
 }
 
 export interface UssdAdapterDeps {
@@ -115,7 +115,7 @@ export function createHmacAdapter(deps: UssdAdapterDeps): UssdAdapter {
     id: 'hmac',
     route: '/ussd/session',
     maxMsgChars: HMAC_MAX_MSG_CHARS,
-    pageSize: { events: 3, offerings: 5 },
+    pageSize: { events: 3, offerings: 5, notifications: 3 },
     async authenticator(request) {
       const timestamp = header(request.headers, 'x-ussd-timestamp');
       const nonce = header(request.headers, 'x-ussd-nonce');
@@ -177,7 +177,7 @@ export function createNaloAdapter(deps: UssdAdapterDeps): UssdAdapter {
     id: 'nalo',
     route: '/ussd/nalo',
     maxMsgChars: deps.naloMaxMsgChars,
-    pageSize: { events: 2, offerings: 3 },
+    pageSize: { events: 2, offerings: 3, notifications: 2 },
     authenticator(request) {
       const parsed = readJson(request.raw);
       const candidate =

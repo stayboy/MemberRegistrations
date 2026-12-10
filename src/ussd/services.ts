@@ -15,6 +15,11 @@ import { eventOfferingsFor, type EventOfferingItem } from '../repos/offerings.js
 import type { OfferingRepository } from '../repos/offerings.js';
 import type { PaymentGroupRepository } from '../repos/payment-groups.js';
 import type { PledgeRepository } from '../repos/pledges.js';
+import type { NotificationPreferenceRepository } from '../repos/notification-preferences.js';
+import { eventPeriodId } from '../repos/notification-recipients.js';
+import { periodById } from '../domain/periods.js';
+import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
+import type { MemberNotificationSettings } from '../schemas/notifications.js';
 import {
   isEligible,
   type EligibilityMember,
@@ -60,6 +65,8 @@ export interface UssdServiceDeps {
   phoneCipher: PhoneCipher;
   /** MR-54: the same in-process issue the officer route calls. */
   verification: VerificationService;
+  /** N-11: the same preference writes the member routes call (FR-44, FR-50). */
+  preferences: NotificationPreferenceRepository;
 }
 
 type CurrentEventRow = {
@@ -808,6 +815,48 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
         policyholder: item.policyholder,
         relationship: item.relationship,
       }));
+    },
+
+    // -- notifications (N-11) ----------------------------------------------
+
+    async notificationInbox(memberNo, cursor, limit) {
+      return deps.preferences.inboxFor(memberNo, cursor, limit);
+    },
+
+    async notificationSettings(memberNo) {
+      return deps.preferences.settingsFor(memberNo);
+    },
+
+    async notificationPeriod(eventId) {
+      if (!eventId) return null;
+      const periodId = await eventPeriodId(deps.db, eventId);
+      if (!periodId || !(EVENT_PERIOD_IDS as readonly string[]).includes(periodId)) return null;
+      return { id: periodId, name: periodById(periodId as EventPeriodId).name };
+    },
+
+    async notificationMarkRead(memberNo, messageId) {
+      return deps.preferences.markRead(memberNo, messageId);
+    },
+
+    async notificationSetCadence(memberNo, cadence: MemberNotificationSettings['cadence']) {
+      return deps.preferences.setCadence(memberNo, { cadence }, 'ussd', `member:${memberNo}`);
+    },
+
+    async notificationCreateMute(memberNo, input) {
+      return deps.preferences.createMute(memberNo, input, 'ussd', `member:${memberNo}`);
+    },
+
+    async notificationCreateBlock(memberNo, input) {
+      return deps.preferences.createBlock(memberNo, input, 'ussd', `member:${memberNo}`);
+    },
+
+    async notificationLiftMute(memberNo, id) {
+      // A member's own USSD lift records no authorisation pair (N-11).
+      return deps.preferences.liftMute(memberNo, id, 'ussd', `member:${memberNo}`, {});
+    },
+
+    async notificationLiftBlock(memberNo, id) {
+      return deps.preferences.liftBlock(memberNo, id, 'ussd', `member:${memberNo}`, {});
     },
   };
 }

@@ -36,7 +36,7 @@ export interface UssdPipelineDeps {
 }
 
 export interface UssdPipelineOptions {
-  pageSize: { events: number; offerings: number };
+  pageSize: { events: number; offerings: number; notifications: number };
   /** The adapter's declared per-message cap; a frame that declares none renders to 182. */
   budget: number;
   ip?: string;
@@ -71,7 +71,7 @@ function sessionInfo(
   phone: string,
   phoneHash: string,
   member: Awaited<ReturnType<UssdRepository['findOwnedMember']>>,
-  pageSize: { events: number; offerings: number },
+  pageSize: { events: number; offerings: number; notifications: number },
   budget: number,
 ): UssdSessionInfo {
   return {

@@ -2,12 +2,12 @@
 
 |                        |                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN                                                                                             |
+| Status                 | CLOSED                                                                                           |
 | Tier                   | 2                                                                                                |
 | Mode                   | `attended`                                                                                       |
 | Base                   | `1553081`                                                                                        |
-| Review rounds          | 0                                                                                                |
-| Gate runs in parent    | 0                                                                                                |
+| Review rounds          | 4                                                                                                |
+| Gate runs in parent    | 4                                                                                                |
 | Spec                   | `documents/specs/member-registrations-ussd.md` and `...-event-notifications.md` (N-11)           |
 | Workers                | `single`                                                                                         |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (player states, services, glossary, mocks, tests)` |
@@ -82,7 +82,7 @@ The owner answered **yes** to every question on 2026-12-10 ("go on to next", the
     glossary tests pick them up through `STATES`; a maximum-width name fixture proves the row rule.
     _Recommendation: yes._ Cost: ~60 fixtures at two budgets. **Settled: yes.**
 
-14. **AC-31, backlog, catalogue.** AC-31 moves `deferred → claimed` with the property-test pointer; the backlog row is
+14. **AC-31, backlog, catalogue.** AC-31 moves from deferred to e2e-only with the property-test pointer (the catalogue's claimed disposition requires a mock entry, and AC-31 is a property test); the backlog row is
     deleted; no `coverage` changes; the three new states join at `target`. The two catalogue quotes that name the old
     row count (`UN-20-INBOX`, `UN-N11-EMPTY`) are re-quoted to the amended text in the same protected pass.
     _Recommendation: yes._ Cost: the catalogue is protected (§10a) — protected-writer seat, reviewer verdict and
@@ -156,13 +156,21 @@ and the git-ignored `mockups/ussd/`.
 
 ## Verification
 
-| Gate        | Command                                     | Result  |
-| ----------- | ------------------------------------------- | ------- |
-| verify:fast | `npm run verify:fast`                       | pending |
-| smoke       | `npm run smoke`                             | pending |
-| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pending |
+| Gate        | Command                                     | Result                           |
+| ----------- | ------------------------------------------- | -------------------------------- |
+| verify:fast | `npm run verify:fast`                       | pass                             |
+| smoke       | `npm run smoke`                             | pass                             |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pass, second attempt (see below) |
 
 gate-run 2026-12-10T09:59:02.208Z profile=precommit steps=4/4 lines=4 bytes=535
+
+The first full run failed on infrastructure, not the change: `tests/db/pgboss-schema.test.ts` timed out at 15s (1721
+other tests passed), and the file passes **5/6 in 4s** in isolation. The second run passed. One automatic re-run was
+used.
+
+gate-run 2026-12-10T10:49:42.021Z profile=full steps=7/7 lines=7 bytes=953
+
+Smoke on the same build: `smoke: PASS`.
 
 ## Git writes
 
@@ -195,22 +203,46 @@ USSD change-log's glossary list now names `error.try_again`, and the round doc s
 that only `UN-20-INBOX` and `UN-N11-EMPTY` need re-quoting, and that the transient red `mock-claims` test between the
 open and close commits is the planned intermediate state.
 
+**Protected-text review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT.** The exact catalogue edit was read
+against the spec and the schema: every quote occurs verbatim, the three new `target` states and `image`/`spec` entries
+validate, AC-31 as `e2e-only` resolves to `ussd-glossary.test.ts`. The seat could not hash files in its read-only
+session; the parent verified `57`/`60`/`61`/`62` with `Get-FileHash`. The `protected-writer` seat wrote the catalogue
+and the record entry (`sha256 d4d7c9b9…`).
+
+**Code review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): Standards ACCEPT, Spec ACCEPT.** No P1; all eleven
+criteria evidenced. Two P2s fixed: the protected record's stale duplicate entry was removed (one entry per file), and
+the refusal catch now maps only the known refusals and rethrows anything unexpected. Three nits fixed: the system
+message's summary no longer shows a date the body omits, the empty inbox and empty muted list are render-tested at
+both budgets, and the `block_done` back handler carries its one-line rationale.
+
 ## Mock sign-off
 
-| Surface            | Mock                                                              | Capture | sha256                                         | Signer | Date | Verdict  |
-| ------------------ | ----------------------------------------------------------------- | ------- | ---------------------------------------------- | ------ | ---- | -------- |
-| ussd-notifications | `mockups/ussd/44-ussd-console.png` and the 17 notification states | -       | the catalogue's hashes, recorded after the cut | -      | -    | `target` |
-| ussd-notifications | `mockups/ussd/57-blocked.png` (re-cut), `60`-`62` (new)           | -       | recorded after the cut                         | -      | -    | `target` |
+| Surface            | Mock                                                                                                                         | Capture | sha256                                                                                                                                                                                                                                                                                             | Signer | Date | Verdict  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---- | -------- |
+| ussd-notifications | `mockups/ussd/44-ussd-console.png` and the 17 notification states                                                            | -       | the catalogue's hashes, recorded after the cut                                                                                                                                                                                                                                                     | -      | -    | `target` |
+| ussd-notifications | `57-blocked-channels.png` (102/182), `60-cadence.png` (60/182), `61-muted-item.png` (69/182), `62-blocked-item.png` (58/182) | -       | `57` `4ff897d9ecfc25e3a81afbb7d95757e8965dd1c2ccf2170a167a25891ef97abf`; `60` `5660527f4bde50883851df83b268d7c22d9e0268bd1a5018f14b40ca3be7a27c`; `61` `b8b8e33c253da0882d4c7494a7d9c7f94e384ca030e375ee0f6e6976cf849b85`; `62` `21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298` | -      | -    | `target` |
 
 ## Mock parity
 
-| Claim | Type | State | Answer (max prob) | Threshold | Confirmed by | Disposition |
-| ----- | ---- | ----- | ----------------- | --------- | ------------ | ----------- |
+| Claim                                      | Type | State                | Answer (max prob) | Threshold | Confirmed by | Disposition                                                                                             |
+| ------------------------------------------ | ---- | -------------------- | ----------------- | --------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| The handset states have no parity baseline | -    | 44, 48-59, 57, 60-62 | -                 | -         | -            | never compared (the handset has no capture baseline; the owner compares the build against the drawings) |
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                         | Met | Evidence                                                                                       | Verdict  |
+| ------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------- | -------- |
+| 1. The member menu is renumbered; anonymous untouched; `9` exits silently                         | yes | `machine.ts` menu branches; `ussd-notifications.test.ts` menu test; four knocked-on USSD tests | ACCEPTED |
+| 2. 13 states and parents; 3 rows at 182 / 2 at 120; compact date; count omitted at zero; `0 More` | yes | `STATES`/`PARENTS`; `renderedNotifications`; the API and unit row tests                        | ACCEPTED |
+| 3. Open marks read on the keypress; `4` only pending; no read-all; back-refresh                   | yes | `advance` handlers; the API walk; `readAll` absent from the USSD deps                          | ACCEPTED |
+| 4. Writes pass `ussd`/`member:<no>`; self-lift no pair; no second block notice                    | yes | `services.ts` methods; the API block test (one send)                                           | ACCEPTED |
+| 5. The packer fills the head-and-nav remainder, `0 More`, no silent truncation                    | yes | `packBody`; `ussd-notifications.test.ts` packer tests                                          | ACCEPTED |
+| 6. Refusals map to `gone`/`not_live`/`try_again`, back to the list                                | yes | `notificationRefusal`; the API and unit refusal tests                                          | ACCEPTED |
+| 7. Eleven glossary keys with both forms; the property tests render every state at 182/120         | yes | `glossary.ts`; `ussd-budget.test.ts` and `ussd-glossary.test.ts` iterate `STATES`              | ACCEPTED |
+| 8. API walk asserts rows, audit, message, one send; unit covers packer/date/row at 24 and 18      | yes | `ussd-notifications.test.ts` (API 12, unit 21)                                                 | ACCEPTED |
+| 9. `57` re-cut and `60`-`62` new at `target`, README/history current, nothing signed              | yes | the sign-off hashes; the mock builder's capture                                                | ACCEPTED |
+| 10. No migration, no wire change, no `ui/src` change                                              | yes | the diff touches `src/ussd`, `create-app`, tests, the catalogue and the docs                   | ACCEPTED |
+| 11. `npm run verify` (pooled) and `smoke` pass                                                    | yes | `gate-run` below; smoke on the same build                                                      | ACCEPTED |
 
 ## Deviations
 
@@ -220,3 +252,7 @@ open and close commits is the planned intermediate state.
   screens whose shape changes and does not re-cut them.
 - **The `48` drawing shows five rows**; the code renders three at 182 (Q3). The drift is recorded, and the owner signs
   the build rather than a re-cut.
+- **AC-31 is `e2e-only`, not `claimed`**: the catalogue's `claimed` disposition must name a mock entry, and AC-31 is a
+  property test; the pointer is `tests/unit/ussd-glossary.test.ts::renders every registered state inside the
+182-character budget`, with the 120 case in `tests/unit/ussd-budget.test.ts`. The owner's Q14 answer said "claimed",
+  and this is the schema's way to point at a test.

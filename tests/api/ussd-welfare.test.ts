@@ -156,8 +156,9 @@ describe('USSD Welfare & Services', () => {
     await createMember('W-MENU', '0801 110 0008');
     const member = await start('0801 110 0008', '10.3.0.2');
     expect(member.text).toContain('4 Welfare');
-    expect(member.text).toContain('5 Profile');
-    expect(member.text).toContain('6 Exit');
+    expect(member.text).toContain('5 Notifications');
+    expect(member.text).toContain('6 Profile');
+    expect(member.text).toContain('7 Exit');
   });
 
   it('lists only eligible member-payable products, pages with 0 More and opens My services', async () => {

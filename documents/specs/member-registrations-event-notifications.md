@@ -890,9 +890,7 @@ per budget reasons").
   the event date or venue.
 - **Muting.** Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year), confirms with
   `notifications.muted_until`, and returns to the inbox.
-- **Settings.** `8 Alert settings`: `1` Cadence (All / Essential / Start & last, a picker whose choice returns to
-  the settings screen showing the stored value), `2` Muted items, `3` Blocked channels (each with its end date, `1` to
-  add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
+- **Settings.** `8 Alert settings`: `1` Cadence (All / Essential / Start & last, a picker whose choice returns to the settings screen showing the stored value), `2` Muted items, `3` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
 - **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
 - **Blocking a channel.** From `3 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
   channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
