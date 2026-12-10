@@ -16843,9 +16843,26 @@
           },
           "nextCursor": {
             "type": "string"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
-        "required": ["items"],
+        "required": ["items", "pendingCount"],
+        "additionalProperties": false
+      },
+      "NotificationReadAllResult": {
+        "type": "object",
+        "properties": {
+          "marked": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["marked"],
         "additionalProperties": false
       },
       "NotificationPreferenceRow": {
@@ -17098,6 +17115,79 @@
           }
         },
         "required": ["memberNo", "displayName", "cadence", "updatedAt", "mutes", "blocks"],
+        "additionalProperties": false
+      },
+      "MemberNotificationCadenceWrite": {
+        "type": "object",
+        "properties": {
+          "cadence": {
+            "type": "string",
+            "enum": ["all", "essential", "minimal"]
+          }
+        },
+        "required": ["cadence"],
+        "additionalProperties": false
+      },
+      "NotificationMuteCreate": {
+        "type": "object",
+        "properties": {
+          "scopeType": {
+            "type": "string",
+            "enum": ["event", "period"]
+          },
+          "scopeId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "durationDays": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 30
+              },
+              {
+                "type": "number",
+                "const": 90
+              },
+              {
+                "type": "number",
+                "const": 365
+              }
+            ]
+          }
+        },
+        "required": ["scopeType", "scopeId", "durationDays"],
+        "additionalProperties": false
+      },
+      "NotificationChannelBlockCreate": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": ["email", "whatsapp", "sms"]
+          },
+          "durationDays": {
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 30
+              },
+              {
+                "type": "number",
+                "const": 90
+              },
+              {
+                "type": "number",
+                "const": 365
+              }
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": ["channel", "durationDays"],
         "additionalProperties": false
       },
       "NotificationPreferenceRevoke": {
@@ -31341,13 +31431,23 @@
       ],
       "get": {
         "summary": "A member’s inbox, pending first",
-        "description": "That member’s messages, **pending first and then read**, newest first within each group, cursor-paged. Each carries the **rendered body** it received — an event notification is a broadcast and not private, so an officer may read it (owner, 2026-11-27) — its event and slot kind, and its read state, `readAt` being null while unread. This read **never sets `read_at`**: only the member’s own read marks a message read, so opening the drawer writes nothing. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
+        "description": "That member’s messages, **pending first and then read**, newest first within each group, cursor-paged by `?cursor=&limit=` (limit 1-100, default 50). `pendingCount` is the member’s **whole inbox** pending total on every page, never the pending rows in this window. Each carries the **rendered body** it received — an event notification is a broadcast and not private, so an officer may read it (owner, 2026-11-27) — its event and slot kind, and its read state, `readAt` being null while unread. This read **never sets `read_at`**: only the member’s own read marks a message read, so opening the drawer writes nothing. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "cursor",
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
             }
           }
         ],
@@ -31404,7 +31504,150 @@
                           "readAt": null
                         }
                       ],
-                      "nextCursor": "M-1042:2026-11-23T08:00:00.000Z:2b3c4d5e-6f70-4a8b-9c1d-2e3f4a5b6c7e"
+                      "nextCursor": "M-1042:2026-11-23T08:00:00.000Z:2b3c4d5e-6f70-4a8b-9c1d-2e3f4a5b6c7e",
+                      "pendingCount": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/notifications/read-all": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Mark every pending message read",
+        "description": "Marks **every pending message** in that member’s inbox read at one instant and answers the number of rows it marked. A second call marks nothing and answers `{ marked: 0 }`; a known member with nothing pending answers the same. It is member-scoped and writes **no audit row** — the member’s own read is not a preference write, so `read_at` is its only record. An unknown member is a 404. The response carries `Cache-Control: no-store`.",
+        "responses": {
+          "200": {
+            "description": "The number of messages this call marked read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadAllResult"
+                },
+                "examples": {
+                  "marked": {
+                    "summary": "Three pending messages marked read",
+                    "value": {
+                      "marked": 3
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/notifications/{id}/read": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Mark one message read, once",
+        "description": "Sets `read_at` on one message of that member’s inbox and answers the message with its read instant. It is **idempotent**: the first `read_at` is kept, so a second call answers the same instant and changes nothing. It is member-scoped and writes **no audit row** — the member’s own read is not a preference write. An unknown message, or a message belonging to another member, and an unknown member are each a 404. The response carries `Cache-Control: no-store`.",
+        "responses": {
+          "200": {
+            "description": "The message, now carrying its read instant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationInboxMessage"
+                },
+                "examples": {
+                  "read": {
+                    "summary": "A pending event message marked read",
+                    "value": {
+                      "id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+                      "kind": "event",
+                      "title": "Carols by Candlelight · Reminder",
+                      "bodyText": "Join us for Carols by Candlelight on Sunday 21 December at 6:00 pm in the Main Hall. A flier is in your email.",
+                      "eventId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                      "eventName": "Carols by Candlelight",
+                      "instanceId": "2b3c4d5e-6f70-4a8b-9c1d-2e3f4a5b6c7d",
+                      "slotKind": "reminder",
+                      "sentAt": "2026-11-25T14:00:00.000Z",
+                      "createdAt": "2026-11-25T14:00:00.000Z",
+                      "readAt": "2026-11-26T08:05:00.000Z"
                     }
                   }
                 }
@@ -31604,6 +31847,315 @@
           },
           "404": {
             "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Set a member’s cadence",
+        "description": "Writes `cadence` (`all`, `essential` or `minimal`) for the member and answers the full settings payload, so the caller never re-reads. A first write creates the row; every write appends a `cadence` audit row in `notification_preference_events` with the prior value (`all` when there was no row) and the actor from `X-Actor-Id`, even when the new value equals the old. A value outside the set is `422 invalid_cadence`. An unknown member is a 404. The response carries `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberNotificationCadenceWrite"
+              },
+              "examples": {
+                "essential": {
+                  "summary": "The member keeps the essentials only",
+                  "value": {
+                    "cadence": "essential"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cadence and that member’s live preference rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberNotificationSettings"
+                },
+                "examples": {
+                  "member": {
+                    "summary": "The cadence just set, beside one live mute",
+                    "value": {
+                      "memberNo": "M-1042",
+                      "displayName": "Ada Mensah",
+                      "cadence": "essential",
+                      "updatedAt": "2026-11-19T07:30:00.000Z",
+                      "mutes": [
+                        {
+                          "id": "8b9194a5-c6d7-4e4b-9c7d-8e9f01122334",
+                          "kind": "event_mute",
+                          "memberNo": "M-1042",
+                          "displayName": "Ada Mensah",
+                          "scopeId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                          "scope": "The Convention",
+                          "channel": null,
+                          "expiresAt": "2026-12-20T09:00:00.000Z",
+                          "source": "ussd"
+                        }
+                      ],
+                      "blocks": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The cadence is outside all, essential, minimal (invalid_cadence).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/notification-mutes": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Mute an event or a period for 30, 90 or 365 days",
+        "description": "Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409. A period mute covers every event in that period, now and later. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationMuteCreate"
+              },
+              "examples": {
+                "event": {
+                  "summary": "Mute one event for 90 days",
+                  "value": {
+                    "scopeType": "event",
+                    "scopeId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                    "durationDays": 90
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created mute row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferenceRow"
+                },
+                "examples": {
+                  "mute": {
+                    "summary": "An event mute ending in 90 days",
+                    "value": {
+                      "id": "b7d3c4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+                      "kind": "event_mute",
+                      "memberNo": "M-1042",
+                      "displayName": "Ada Mensah",
+                      "scopeId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                      "scope": "Carols by Candlelight",
+                      "channel": null,
+                      "expiresAt": "2027-03-10T09:00:00.000Z",
+                      "source": "admin"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid scope type or duration, or an unknown event or period (invalid_scope_type, invalid_duration, event_not_found, period_not_found).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/channel-blocks": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Block a delivery channel for 30, 90 or 365 days",
+        "description": "Blocks one delivery channel for `durationDays` and answers the created row. The live block on the same channel is **revoked first**, so a repeat create answers 201 with a new row. Creating a block writes a **system inbox message** and sends the confirmation notice once on the best channel that is not blocked (email, then WhatsApp, then SMS, then none); the send is attempted after the write commits, and a failed send never fails the block. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An out-of-set `channel` or `durationDays` is `422 invalid_channel` or `422 invalid_duration`, and a `reason` over 200 characters is `422 reason_too_long`; an unknown member is a 404. The response carries `Cache-Control: no-store`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationChannelBlockCreate"
+              },
+              "examples": {
+                "sms": {
+                  "summary": "Block SMS for 30 days, with the member’s reason",
+                  "value": {
+                    "channel": "sms",
+                    "durationDays": 30,
+                    "reason": "Asked by phone"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created channel-block row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPreferenceRow"
+                },
+                "examples": {
+                  "block": {
+                    "summary": "An SMS block ending in 30 days",
+                    "value": {
+                      "id": "c8e4d5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f",
+                      "kind": "channel_block",
+                      "memberNo": "M-1042",
+                      "displayName": "Ada Mensah",
+                      "scopeId": null,
+                      "scope": null,
+                      "channel": "sms",
+                      "expiresAt": "2027-01-09T09:00:00.000Z",
+                      "source": "admin"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An invalid channel or duration, or a reason over 200 characters (invalid_channel, invalid_duration, reason_too_long).",
             "content": {
               "application/problem+json": {
                 "schema": {

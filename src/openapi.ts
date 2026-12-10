@@ -177,6 +177,7 @@ import {
   notificationBulkRetryInputSchema,
   notificationBulkRetryResultSchema,
   notificationBulkRetryRowSchema,
+  notificationCadenceWriteSchema,
   notificationCancelResultSchema,
   notificationChangeDraftInputSchema,
   notificationChangeDraftResultSchema,
@@ -185,6 +186,7 @@ import {
   notificationChangeReasonSchema,
   notificationChangeResultSchema,
   notificationChangeSendInputSchema,
+  notificationChannelBlockCreateSchema,
   notificationChannelCountsSchema,
   notificationCountsSchema,
   notificationDefaultsSchema,
@@ -197,6 +199,7 @@ import {
   notificationInboxListSchema,
   notificationInboxMessageSchema,
   notificationInstanceSchema,
+  notificationMuteCreateSchema,
   eventNotificationSuppressionSchema,
   suppressionCreateInputSchema,
   notificationPlanSchema,
@@ -211,6 +214,7 @@ import {
   notificationPreferenceRevokeInputSchema,
   notificationPreferenceRevokeResultSchema,
   notificationPreferenceRowSchema,
+  notificationReadAllResultSchema,
   notificationReplayResultSchema,
   notificationSlotSchema,
   notificationSummarySchema,
@@ -958,6 +962,8 @@ const notificationInboxListExample = {
     },
   ],
   nextCursor: 'M-1042:2026-11-23T08:00:00.000Z:2b3c4d5e-6f70-4a8b-9c1d-2e3f4a5b6c7e',
+  // The whole inbox's pending total: the first item and the system notice.
+  pendingCount: 2,
 };
 
 const memberNotificationSettingsExample = {
@@ -978,6 +984,54 @@ const notificationPreferenceRevokeResultExample = {
   ...notificationPreferenceListExample.items[0],
   revokedAt: '2026-11-27T10:20:00.000Z',
   revokedBy: 'test-admin',
+};
+
+/** `POST .../notifications/{id}/read`: the same message, now carrying its read instant. */
+const notificationInboxReadMessageExample = {
+  ...notificationInboxMessageExample,
+  readAt: '2026-11-26T08:05:00.000Z',
+};
+
+const notificationReadAllResultExample = { marked: 3 };
+
+const notificationCadenceWriteExample = { cadence: 'essential' };
+
+const notificationMuteCreateExample = {
+  scopeType: 'event',
+  scopeId: notificationPlanExample.eventId,
+  durationDays: 90,
+};
+
+const notificationChannelBlockCreateExample = {
+  channel: 'sms',
+  durationDays: 30,
+  reason: 'Asked by phone',
+};
+
+/** The row a mute create returns; the scope name is the snapshot the repository took. */
+const notificationMuteRowExample = {
+  id: 'b7d3c4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e',
+  kind: 'event_mute',
+  memberNo: 'M-1042',
+  displayName: 'Ada Mensah',
+  scopeId: notificationPlanExample.eventId,
+  scope: 'Carols by Candlelight',
+  channel: null,
+  expiresAt: '2027-03-10T09:00:00.000Z',
+  source: 'admin',
+};
+
+/** The row a block create returns, beside the system notice its send recorded. */
+const notificationBlockRowExample = {
+  id: 'c8e4d5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f',
+  kind: 'channel_block',
+  memberNo: 'M-1042',
+  displayName: 'Ada Mensah',
+  scopeId: null,
+  scope: null,
+  channel: 'sms',
+  expiresAt: '2027-01-09T09:00:00.000Z',
+  source: 'admin',
 };
 
 const notificationDigestResultExample = {
@@ -1550,9 +1604,13 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationDeliveryList: toSchema(notificationDeliveryListSchema, 'output'),
         NotificationInboxMessage: toSchema(notificationInboxMessageSchema, 'output'),
         NotificationInboxList: toSchema(notificationInboxListSchema, 'output'),
+        NotificationReadAllResult: toSchema(notificationReadAllResultSchema, 'output'),
         NotificationPreferenceRow: toSchema(notificationPreferenceRowSchema, 'output'),
         NotificationPreferenceList: toSchema(notificationPreferenceListSchema, 'output'),
         MemberNotificationSettings: toSchema(memberNotificationSettingsSchema, 'output'),
+        MemberNotificationCadenceWrite: toSchema(notificationCadenceWriteSchema, 'input'),
+        NotificationMuteCreate: toSchema(notificationMuteCreateSchema, 'input'),
+        NotificationChannelBlockCreate: toSchema(notificationChannelBlockCreateSchema, 'input'),
         NotificationPreferenceRevoke: toSchema(notificationPreferenceRevokeInputSchema, 'input'),
         NotificationPreferenceRevokeResult: toSchema(
           notificationPreferenceRevokeResultSchema,
@@ -4705,8 +4763,15 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'A member’s inbox, pending first',
           description:
-            'That member’s messages, **pending first and then read**, newest first within each group, cursor-paged. Each carries the **rendered body** it received — an event notification is a broadcast and not private, so an officer may read it (owner, 2026-11-27) — its event and slot kind, and its read state, `readAt` being null while unread. This read **never sets `read_at`**: only the member’s own read marks a message read, so opening the drawer writes nothing. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
-          parameters: [{ name: 'cursor', in: 'query', schema: { type: 'string' } }],
+            'That member’s messages, **pending first and then read**, newest first within each group, cursor-paged by `?cursor=&limit=` (limit 1-100, default 50). `pendingCount` is the member’s **whole inbox** pending total on every page, never the pending rows in this window. Each carries the **rendered body** it received — an event notification is a broadcast and not private, so an officer may read it (owner, 2026-11-27) — its event and slot kind, and its read state, `readAt` being null while unread. This read **never sets `read_at`**: only the member’s own read marks a message read, so opening the drawer writes nothing. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+            {
+              name: 'limit',
+              in: 'query',
+              schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
+            },
+          ],
           responses: {
             200: {
               description: 'A page of messages, pending first.',
@@ -4717,6 +4782,61 @@ export function buildOpenApiDocument(): Record<string, unknown> {
                     inbox: {
                       summary: 'A pending event message, a read one, and a system notice',
                       value: notificationInboxListExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/notifications/read-all': {
+        parameters: [memberNoParam],
+        post: {
+          summary: 'Mark every pending message read',
+          description:
+            'Marks **every pending message** in that member’s inbox read at one instant and answers the number of rows it marked. A second call marks nothing and answers `{ marked: 0 }`; a known member with nothing pending answers the same. It is member-scoped and writes **no audit row** — the member’s own read is not a preference write, so `read_at` is its only record. An unknown member is a 404. The response carries `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The number of messages this call marked read.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationReadAllResult'),
+                  examples: {
+                    marked: {
+                      summary: 'Three pending messages marked read',
+                      value: notificationReadAllResultExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/notifications/{id}/read': {
+        parameters: [memberNoParam, idParam('id')],
+        post: {
+          summary: 'Mark one message read, once',
+          description:
+            'Sets `read_at` on one message of that member’s inbox and answers the message with its read instant. It is **idempotent**: the first `read_at` is kept, so a second call answers the same instant and changes nothing. It is member-scoped and writes **no audit row** — the member’s own read is not a preference write. An unknown message, or a message belonging to another member, and an unknown member are each a 404. The response carries `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The message, now carrying its read instant.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationInboxMessage'),
+                  examples: {
+                    read: {
+                      summary: 'A pending event message marked read',
+                      value: notificationInboxReadMessageExample,
                     },
                   },
                 },
@@ -4781,6 +4901,135 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             },
             401: unauthorized,
             404: notFound,
+          },
+        },
+        put: {
+          summary: 'Set a member’s cadence',
+          description:
+            'Writes `cadence` (`all`, `essential` or `minimal`) for the member and answers the full settings payload, so the caller never re-reads. A first write creates the row; every write appends a `cadence` audit row in `notification_preference_events` with the prior value (`all` when there was no row) and the actor from `X-Actor-Id`, even when the new value equals the old. A value outside the set is `422 invalid_cadence`. An unknown member is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: ref('MemberNotificationCadenceWrite'),
+                examples: {
+                  essential: {
+                    summary: 'The member keeps the essentials only',
+                    value: notificationCadenceWriteExample,
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'The cadence and that member’s live preference rows.',
+              content: {
+                'application/json': {
+                  schema: ref('MemberNotificationSettings'),
+                  examples: {
+                    member: {
+                      summary: 'The cadence just set, beside one live mute',
+                      value: memberNotificationSettingsExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: problem('The cadence is outside all, essential, minimal (invalid_cadence).'),
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/notification-mutes': {
+        parameters: [memberNoParam],
+        post: {
+          summary: 'Mute an event or a period for 30, 90 or 365 days',
+          description:
+            'Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409. A period mute covers every event in that period, now and later. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: ref('NotificationMuteCreate'),
+                examples: {
+                  event: {
+                    summary: 'Mute one event for 90 days',
+                    value: notificationMuteCreateExample,
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+              description: 'The created mute row.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPreferenceRow'),
+                  examples: {
+                    mute: {
+                      summary: 'An event mute ending in 90 days',
+                      value: notificationMuteRowExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: problem(
+              'An invalid scope type or duration, or an unknown event or period (invalid_scope_type, invalid_duration, event_not_found, period_not_found).',
+            ),
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/channel-blocks': {
+        parameters: [memberNoParam],
+        post: {
+          summary: 'Block a delivery channel for 30, 90 or 365 days',
+          description:
+            'Blocks one delivery channel for `durationDays` and answers the created row. The live block on the same channel is **revoked first**, so a repeat create answers 201 with a new row. Creating a block writes a **system inbox message** and sends the confirmation notice once on the best channel that is not blocked (email, then WhatsApp, then SMS, then none); the send is attempted after the write commits, and a failed send never fails the block. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An out-of-set `channel` or `durationDays` is `422 invalid_channel` or `422 invalid_duration`, and a `reason` over 200 characters is `422 reason_too_long`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: ref('NotificationChannelBlockCreate'),
+                examples: {
+                  sms: {
+                    summary: 'Block SMS for 30 days, with the member’s reason',
+                    value: notificationChannelBlockCreateExample,
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+              description: 'The created channel-block row.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPreferenceRow'),
+                  examples: {
+                    block: {
+                      summary: 'An SMS block ending in 30 days',
+                      value: notificationBlockRowExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            422: problem(
+              'An invalid channel or duration, or a reason over 200 characters (invalid_channel, invalid_duration, reason_too_long).',
+            ),
           },
         },
       },
