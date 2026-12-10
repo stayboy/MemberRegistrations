@@ -5,6 +5,7 @@ import { seedEvent } from '../helpers/event-fixtures.js';
 import { seedPlanInForce } from '../helpers/notification-fixtures.js';
 import { testPhone } from '../helpers/member-fixtures.js';
 import { fanOutInstance } from '../../src/repos/notification-deliveries.js';
+import { encodeCursor } from '../../src/repos/cursors.js';
 
 /**
  * The member drawer's reads (FR-51; AC-48, AC-55): the inbox pending first with
@@ -208,6 +209,100 @@ describe('GET /v1/members/{memberNo}/notifications', () => {
   it('404s an unknown member', async () => {
     const response = await request(app).get('/v1/members/M-NOBODY/notifications').set(readHeaders);
     expect(response.status).toBe(404);
+  });
+
+  it('reports the whole inbox’s pending total on every page', async () => {
+    const [total] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_messages
+        where member_id = (select id from members where member_no = $1) and read_at is null`,
+      [memberNo],
+    );
+    expect(total!.n).toBeGreaterThan(2);
+
+    const first = await request(app)
+      .get(`/v1/members/${memberNo}/notifications?limit=2`)
+      .set(readHeaders);
+    expect(first.status).toBe(200);
+    expect(first.body.pendingCount).toBe(total!.n);
+    expect((first.body.items as unknown[]).length).toBe(2);
+    expect(first.body.nextCursor).toBeTruthy();
+
+    const second = await request(app)
+      .get(
+        `/v1/members/${memberNo}/notifications?limit=2&cursor=${encodeURIComponent(first.body.nextCursor)}`,
+      )
+      .set(readHeaders);
+    expect(second.status).toBe(200);
+    // The pending total is the member's whole inbox, not the window's count.
+    expect(second.body.pendingCount).toBe(total!.n);
+    expect(
+      (second.body.items as Array<{ id: string }>).every(
+        (item) => !(first.body.items as Array<{ id: string }>).some((seen) => seen.id === item.id),
+      ),
+    ).toBe(true);
+  });
+
+  it('keeps the true pending total on a page past the end', async () => {
+    const emptyNo = 'M-DRAW-EMPTY';
+    await createMember(emptyNo, 'Efua');
+    const [member] = await harness.db.query<{ id: string }>(
+      `select id from members where member_no = $1`,
+      [emptyNo],
+    );
+    for (const title of ['First notice', 'Second notice']) {
+      await harness.db.query(
+        `insert into notification_messages (member_id, kind, title, body_text)
+         values ($1, 'system', $2, $3)`,
+        [member!.id, title, `${title} body`],
+      );
+    }
+
+    // Walk one message at a time. The last real page emits no `nextCursor`, so
+    // the cursor over its last row is the one that points past the end; that
+    // page carries no items but must still report the member's pending total.
+    let cursor: string | undefined;
+    let last: { id: string; readAt: string | null; createdAt: string } | undefined;
+    for (let page = 0; page < 5; page += 1) {
+      const query = cursor ? `?limit=1&cursor=${encodeURIComponent(cursor)}` : '?limit=1';
+      const response = await request(app)
+        .get(`/v1/members/${emptyNo}/notifications${query}`)
+        .set(readHeaders);
+      expect(response.status).toBe(200);
+      expect(response.body.pendingCount).toBe(2);
+      const items = response.body.items as Array<{
+        id: string;
+        readAt: string | null;
+        createdAt: string;
+      }>;
+      if (items.length === 0) break;
+      last = items[items.length - 1];
+      cursor = response.body.nextCursor;
+      if (!cursor) break;
+    }
+    expect(last).toBeDefined();
+
+    const past = encodeCursor({ r: last!.readAt !== null, c: last!.createdAt, i: last!.id });
+    const empty = await request(app)
+      .get(`/v1/members/${emptyNo}/notifications?limit=1&cursor=${encodeURIComponent(past)}`)
+      .set(readHeaders);
+    expect(empty.status).toBe(200);
+    expect(empty.body.items).toEqual([]);
+    expect(empty.body.pendingCount).toBe(2);
+  });
+
+  it('honours ?limit= and refuses a value outside 1-100', async () => {
+    const one = await request(app)
+      .get(`/v1/members/${memberNo}/notifications?limit=1`)
+      .set(readHeaders);
+    expect(one.status).toBe(200);
+    expect((one.body.items as unknown[]).length).toBe(1);
+
+    for (const limit of ['0', '101', 'abc']) {
+      const refused = await request(app)
+        .get(`/v1/members/${memberNo}/notifications?limit=${limit}`)
+        .set(readHeaders);
+      expect(refused.status, `limit=${limit}`).toBe(422);
+    }
   });
 });
 

@@ -717,8 +717,13 @@ export class NotificationPreferenceRepository {
    * each group. This read never sets `read_at`: only the member's own read
    * marks a message read (FR-51), so opening the drawer writes nothing.
    */
-  async inboxFor(memberNo: string, cursor: string | undefined): Promise<NotificationInboxList> {
+  async inboxFor(
+    memberNo: string,
+    cursor: string | undefined,
+    limit?: number,
+  ): Promise<NotificationInboxList> {
     const member = await memberByNo(this.db, memberNo);
+    const pageSize = limit ?? this.inboxPageSize;
     const params: unknown[] = [member.id];
     const where: string[] = [`g.member_id = $1`];
 
@@ -744,7 +749,7 @@ export class NotificationPreferenceRepository {
       );
     }
 
-    params.push(this.inboxPageSize + 1);
+    params.push(pageSize + 1);
     const rows = await this.db.query<InboxRow>(
       `select ${INBOX_COLUMNS}
          from notification_messages g
@@ -756,15 +761,29 @@ export class NotificationPreferenceRepository {
       params,
     );
 
-    const page = rows.slice(0, this.inboxPageSize);
+    // The whole inbox's pending total, computed independently of the page: a
+    // cursor past the last message returns no rows, and the total must still be
+    // the member's unread count on every page (N-10).
+    const [pending] = await this.db.query<{ n: number }>(
+      `select count(*)::int as n
+         from notification_messages
+        where member_id = $1 and read_at is null`,
+      [member.id],
+    );
+
+    const page = rows.slice(0, pageSize);
     const last = page[page.length - 1];
     return {
       items: page.map(toInboxMessage),
-      ...(rows.length > this.inboxPageSize && last
+      pendingCount: pending?.n ?? 0,
+      ...(rows.length > pageSize && last
         ? {
             nextCursor: encodeCursor({
               r: last.read_at !== null,
-              c: iso(last.created_at),
+              // The exact microsecond value, never the JS Date's milliseconds:
+              // a truncated cursor skips a row created later in the same
+              // millisecond.
+              c: last.created_at_exact,
               i: last.id,
             }),
           }
@@ -786,10 +805,14 @@ interface InboxRow extends Row {
   send_at: Date | string | null;
   created_at: Date | string;
   read_at: Date | string | null;
+  /** Microsecond-exact `created_at`, for the cursor; `created_at` truncates to ms. */
+  created_at_exact: string;
 }
 
 const INBOX_COLUMNS = `g.id, g.kind, g.title, g.body_text, g.event_id, e.name as event_name,
-                       g.instance_id, i.kind as slot_kind, i.send_at, g.created_at, g.read_at`;
+                       g.instance_id, i.kind as slot_kind, i.send_at, g.created_at, g.read_at,
+                       to_char(g.created_at at time zone 'UTC',
+                               'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_at_exact`;
 
 function toInboxMessage(row: InboxRow): NotificationInboxMessage {
   return {
