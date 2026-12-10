@@ -171,7 +171,6 @@ export function notificationsContext(): Partial<UssdContext> {
     settingsView: notificationSettingsView(),
     mutes,
     blocks,
-    cadence: 'essential',
     notificationPeriod: { id: 'communion-week', name: 'Communion week' },
     durationScope: { kind: 'mute', scopeType: 'event', scopeId: 'e1', name: 'Communion Service' },
     selectedPreference: mutes[0],

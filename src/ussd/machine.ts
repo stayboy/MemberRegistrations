@@ -64,7 +64,6 @@ export const STATES = [
   'notifications.duration',
   'notifications.muted',
   'notifications.settings',
-  'notifications.cadence',
   'notifications.muted_items',
   'notifications.mute',
   'notifications.blocked',
@@ -382,16 +381,12 @@ export interface UssdServices {
     cursor: string | undefined,
     limit: number,
   ): Promise<NotificationInboxList>;
-  /** N-11: the cadence and the live mutes and blocks the settings screens show. */
+  /** N-11: the member's stored settings and the live mutes and blocks. */
   notificationSettings(memberNo: string): Promise<MemberNotificationSettings>;
   /** N-11: the event's period, when it carries one the summary can mute. */
   notificationPeriod(eventId: string | null): Promise<{ id: string; name: string } | null>;
   /** N-11: `1 Open` marks read on the keypress, never inside a render. */
   notificationMarkRead(memberNo: string, messageId: string): Promise<NotificationInboxMessage>;
-  notificationSetCadence(
-    memberNo: string,
-    cadence: MemberNotificationSettings['cadence'],
-  ): Promise<MemberNotificationSettings>;
   notificationCreateMute(
     memberNo: string,
     input: { scopeType: 'event' | 'period'; scopeId: string; durationDays: 30 | 90 | 365 },
@@ -490,7 +485,6 @@ export interface UssdContext {
   settingsView?: MemberNotificationSettings;
   mutes?: NotificationPreferenceRow[];
   blocks?: NotificationPreferenceRow[];
-  cadence?: MemberNotificationSettings['cadence'];
   /** The event's live period, when the summary can offer `3 Mute this period`. */
   notificationPeriod?: { id: string; name: string };
   /** The write the shared duration screen resolves: a mute's scope, or a block's channel. */
@@ -766,7 +760,6 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'notifications.duration': 'notifications.item',
   'notifications.muted': 'notifications',
   'notifications.settings': 'notifications',
-  'notifications.cadence': 'notifications.settings',
   'notifications.muted_items': 'notifications.settings',
   'notifications.mute': 'notifications.muted_items',
   'notifications.blocked': 'notifications.settings',
@@ -1392,12 +1385,6 @@ function notificationPageSize(session: UssdSessionInfo): number {
   return Math.max(1, session.pageSize?.notifications ?? 3);
 }
 
-function cadenceLabel(cadence: MemberNotificationSettings['cadence'] | undefined): string {
-  if (cadence === 'essential') return t('notifications.cadence_essential');
-  if (cadence === 'minimal') return t('notifications.cadence_minimal');
-  return t('notifications.cadence_all');
-}
-
 function channelLabel(channel: 'email' | 'whatsapp' | 'sms' | null | undefined): string {
   if (channel === 'email') return t('notifications.channel_email');
   if (channel === 'whatsapp') return t('notifications.channel_whatsapp');
@@ -1611,32 +1598,16 @@ function renderedNotificationMuted(context: UssdContext, session: UssdSessionInf
 }
 
 function renderedNotificationSettings(context: UssdContext, session: UssdSessionInfo): Rendered {
-  const cadence = context.cadence ?? context.settingsView?.cadence ?? 'all';
   const head = [...noticeLines(context), t('notifications.settings')];
   const entries: Array<[string, string]> = [
-    ['1', `${t('notifications.cadence')}: ${cadenceLabel(cadence)}`],
-    ['2', t('notifications.muted_items')],
-    ['3', t('notifications.blocked')],
+    ['1', t('notifications.muted_items')],
+    ['2', t('notifications.blocked')],
   ];
   return fittedScreen('notifications.settings', context, session, {
     head,
     actions: entries.map(([key, label]) => `${key} ${label}`),
     data: [],
     options: entries.map(([key, label]) => ({ key, label })),
-  });
-}
-
-function renderedNotificationCadence(context: UssdContext, session: UssdSessionInfo): Rendered {
-  const entries: Array<[string, GlossaryKey]> = [
-    ['1', 'notifications.cadence_all'],
-    ['2', 'notifications.cadence_essential'],
-    ['3', 'notifications.cadence_minimal'],
-  ];
-  return fittedScreen('notifications.cadence', context, session, {
-    head: [...noticeLines(context), t('notifications.cadence')],
-    actions: entries.map(([key, label]) => `${key} ${t(label)}`),
-    data: [],
-    options: entries.map(([key, label]) => ({ key, label: t(label) })),
   });
 }
 
@@ -2356,8 +2327,6 @@ export function render(
       return renderedNotificationMuted(context, session);
     case 'notifications.settings':
       return renderedNotificationSettings(context, session);
-    case 'notifications.cadence':
-      return renderedNotificationCadence(context, session);
     case 'notifications.muted_items':
       return renderedNotificationMutedItems(context, session);
     case 'notifications.mute':
@@ -2655,7 +2624,7 @@ async function openNotifications(
   };
 }
 
-/** The settings screen, with its cadence line and its two live lists. */
+/** The settings screen: the two live lists it opens. */
 async function openNotificationSettings(
   context: UssdContext,
   services: UssdServices,
@@ -2667,7 +2636,6 @@ async function openNotificationSettings(
     context: {
       ...context,
       settingsView: view,
-      cadence: view.cadence,
       mutes: view.mutes,
       blocks: view.blocks,
       notificationPage: 0,
@@ -4096,13 +4064,6 @@ export async function advance(
   if (state === 'notifications.settings') {
     if (value === '1') {
       return {
-        state: 'notifications.cadence',
-        context: { ...context, notice: undefined },
-        done: false,
-      };
-    }
-    if (value === '2') {
-      return {
         state: 'notifications.muted_items',
         context: {
           ...context,
@@ -4113,7 +4074,7 @@ export async function advance(
         done: false,
       };
     }
-    if (value === '3') {
+    if (value === '2') {
       return {
         state: 'notifications.blocked',
         context: {
@@ -4126,33 +4087,6 @@ export async function advance(
       };
     }
     return invalid(state, context, 'error.invalid_choice');
-  }
-
-  if (state === 'notifications.cadence') {
-    const cadences: Record<string, MemberNotificationSettings['cadence']> = {
-      '1': 'all',
-      '2': 'essential',
-      '3': 'minimal',
-    };
-    const cadence = cadences[value];
-    if (!cadence) return invalid(state, context, 'error.invalid_choice');
-    try {
-      const view = await services.notificationSetCadence(session.member!.memberNo, cadence);
-      return {
-        state: 'notifications.settings',
-        context: {
-          ...context,
-          settingsView: view,
-          cadence: view.cadence,
-          mutes: view.mutes,
-          blocks: view.blocks,
-          notice: undefined,
-        },
-        done: false,
-      };
-    } catch (error) {
-      return notificationRefuse(context, 'notifications.settings', notificationRefusal(error));
-    }
   }
 
   if (state === 'notifications.muted_items') {
@@ -4192,7 +4126,6 @@ export async function advance(
         context: {
           ...context,
           settingsView: view,
-          cadence: view.cadence,
           mutes: view.mutes,
           blocks: view.blocks,
           notificationPage: 0,
@@ -4275,7 +4208,6 @@ export async function advance(
         context: {
           ...context,
           settingsView: view,
-          cadence: view.cadence,
           mutes: view.mutes,
           blocks: view.blocks,
           notificationPage: 0,

@@ -19,7 +19,6 @@ import type { NotificationPreferenceRepository } from '../repos/notification-pre
 import { eventPeriodId } from '../repos/notification-recipients.js';
 import { periodById } from '../domain/periods.js';
 import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
-import type { MemberNotificationSettings } from '../schemas/notifications.js';
 import {
   isEligible,
   type EligibilityMember,
@@ -836,10 +835,6 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
 
     async notificationMarkRead(memberNo, messageId) {
       return deps.preferences.markRead(memberNo, messageId);
-    },
-
-    async notificationSetCadence(memberNo, cadence: MemberNotificationSettings['cadence']) {
-      return deps.preferences.setCadence(memberNo, { cadence }, 'ussd', `member:${memberNo}`);
     },
 
     async notificationCreateMute(memberNo, input) {
