@@ -248,13 +248,13 @@
     },
     {
       "path": "documents/mock-claims/ussd.json",
-      "sha256": "d4d7c9b9e7875df1b84b8a3e10e6c1cea9a8495b5d24badb17a701e2fe88e643",
+      "sha256": "224b2ae6957bd9f2da43a1de3fd1f94691328da91fd8137b1685ea5a1c714189",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, outside the 12:00-18:00 window)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the ussd-notification-code round re-cuts 57 (numbered blocks) and adds the cadence (60), muted-item (61) and blocked-item (62) states at target; UN-20-INBOX and UN-N11-EMPTY are re-quoted to the amended three-row inbox; UN-N11-BLOCKED keeps its quote now that N-11 re-wraps; the N-11 prose row gains the three new entries; AC-31 moves from deferred (its backlog row is deleted) to e2e-only pointing at tests/unit/ussd-glossary.test.ts. why: unit 6 builds the USSD notification screens and the drawings now have a build; the owner named the round's verbs and Q14 authorised the catalogue pass. rejected: claiming AC-31 (the schema's claimed row must name a mock entry and AC-31 is a property test) and leaving the block row unnumbered.",
+      "reason": "changes: the ussd-cadence-retire round removes the cadence state, the UN-N11-CADENCE entry and its id in the N-11 prose row (the global cadence control left the handset), re-quotes UN-20-SETTINGS and UN-20-SETTINGS-NALO to the amended AC-20 (the settings screen lists the live mutes and channel blocks), and updates the 55 and 55b image hashes for the re-cuts without the cadence row. why: the owner found the register-wide kind filter has no event context and pushes members into mutes and blocks; the drawings and the catalogue now match the handset. rejected: keeping the cadence state as archived evidence (the mock-build skill retires a surface that no longer exists; history.json keeps the reason) and signing anything (the owner restores signed).",
       "verdict": "ACCEPT",
-      "attestation": "reviewer-pro 0813 read the exact catalogue edit, the spec and the schema and returned ACCEPT: every N-11 and AC-20 quote occurs verbatim, the three new target states and image/spec prose entries validate, AC-31 resolves to ussd-glossary.test.ts:313. It could not hash files in its read-only seat; the parent verified 57 4ff897d9…, 60 5660527f…, 61 b8b8e33c… and 62 21308df4… with Get-FileHash. tests/meta/mock-claims.test.ts and tests/meta/protected-doc-review.test.ts are the tripwires.",
+      "attestation": "reviewer-pro 0813 read the exact catalogue edit, the amended AC-20 and N-11, the schema and the mock history, and returned ACCEPT: both re-quotes occur verbatim in AC-20, the cadence state, entry and prose-row id are the only removal sites, the prose-coverage and reverse AC-inventory checks hold, and no coverage becomes signed. The parent verified 55 61e73773…, 55b d91a65c2… and the archived 60 5660527f… with Get-FileHash.",
       "at": "2026-12-10"
     },
     {

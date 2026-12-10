@@ -2,12 +2,12 @@
 
 |                        |                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                              |
+| Status                 | CLOSED                                                                                            |
 | Tier                   | 2                                                                                                 |
 | Mode                   | `attended`                                                                                        |
 | Base                   | `5a1bf0b`                                                                                         |
-| Review rounds          | 0                                                                                                 |
-| Gate runs in parent    | 0                                                                                                 |
+| Review rounds          | 4                                                                                                 |
+| Gate runs in parent    | 3                                                                                                 |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-6, N-10, N-11) and `...-ussd.md` |
 | Workers                | `single`                                                                                          |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (state removal, glossary, tests, mock re-cut)`      |
@@ -117,12 +117,14 @@ context and pushes members into mutes and blocks.
 
 ## Verification
 
-| Gate        | Command                                     | Result  |
-| ----------- | ------------------------------------------- | ------- |
-| verify:fast | `npm run verify:fast`                       | pending |
-| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pending |
+| Gate        | Command                                     | Result |
+| ----------- | ------------------------------------------- | ------ |
+| verify:fast | `npm run verify:fast`                       | pass   |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pass   |
 
-gate-run 2026-12-10T11:39:51.973Z profile=precommit steps=4/4 lines=4 bytes=535
+gate-run 2026-12-10T11:56:58.075Z profile=full steps=7/7 lines=7 bytes=967
+
+Smoke on the same build: `smoke: PASS`. The `MemberNotificationSettings` payload still carries `cadence` (the contract is unchanged) and nothing on the handset renders it; the settings screen shows the short glossary forms (`Muted`/`Blocked`) at both budgets.
 
 ## Git writes
 
@@ -152,8 +154,21 @@ gate-run 2026-12-10T11:39:51.973Z profile=precommit steps=4/4 lines=4 bytes=535
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                          | Met | Evidence                                                                                                | Verdict  |
+| -------------------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------- | -------- |
+| 1. Settings lists two entries; no cadence row, picker, state or handler                            | yes | `machine.ts` renderer/advance; `ussd-notifications.test.ts` two-entry walk                              | ACCEPTED |
+| 2. `setCadence`, the `PUT` route, the table/contract/engine unchanged; no USSD caller              | yes | `notification-preferences.ts` `setCadence`; the `PUT` in `openapi.ts`; `services.ts` has no such method | ACCEPTED |
+| 3. No cadence glossary key; every state renders within budget                                      | yes | `glossary.ts`; the budget/glossary property tests                                                       | ACCEPTED |
+| 4. Tests: two-entry walk, no picker, cadence assertions gone                                       | yes | `ussd-notifications.test.ts`; `ussd-context.ts` fixtures                                                | ACCEPTED |
+| 5. `60` retired; `55`/`55b` re-cut; claims re-quoted against AC-20; AC-31 untouched; hash recorded | yes | the catalogue and the protected record (`224b2ae6…`)                                                    | ACCEPTED |
+| 6. The backlog row exists; unit 7 records the shrunken scope when it opens                         | yes | `backlog.md` "Which alerts for this event"                                                              | ACCEPTED |
+| 7. No migration, schema or `ui/src` change                                                         | yes | the diff touches `src/ussd`, tests, the catalogue and the docs                                          | ACCEPTED |
+| 8. `npm run verify` (pooled) passes and the PR checks are green                                    | yes | `gate-run 2026-12-10T11:56:58.075Z`; smoke on the same build                                            | ACCEPTED |
+| ---------                                                                                          | --- | --------                                                                                                | -------  |
+
+**Protected-text review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT.** The catalogue edit was read against the amended AC-20, N-11 and the schema: both re-quotes occur verbatim, the three removal sites are the only ones needed, the prose-coverage and reverse AC-inventory checks hold, and no coverage becomes `signed`. The protected-writer seat wrote it and replaced the record entry (`sha256 224b2ae6…`, one entry per file).
+
+**Code review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): Standards ACCEPT, Spec ACCEPT.** No P1, no P2; all seven testable criteria evidenced. Two nits recorded above: the round doc's Q1 loose restatement of the settings labels (the handset shows the short forms at both budgets) and the carried-but-unrendered `cadence` field.
 
 ## Review
 

@@ -396,9 +396,10 @@ describe('the mute', () => {
     await frame(session.sessionId, phone, '5', 2, ip);
     const settings = await frame(session.sessionId, phone, '8', 3, ip);
     expect(settings.state).toBe('notifications.settings');
-    expect(settings.text).toContain('1 Alerts: All');
+    expect(settings.text).toContain('1 Muted');
+    expect(settings.text).toContain('2 Blocked');
 
-    const mutes = await frame(session.sessionId, phone, '2', 4, ip);
+    const mutes = await frame(session.sessionId, phone, '1', 4, ip);
     expect(mutes.state).toBe('notifications.muted_items');
     expect(mutes.text).toContain('Communion Week');
     const key = rowKey(mutes.text, 'Communion Week');
@@ -454,7 +455,7 @@ describe('the mute', () => {
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
-    const mutes = await frame(session.sessionId, phone, '2', 4, ip);
+    const mutes = await frame(session.sessionId, phone, '1', 4, ip);
     const detail = await frame(session.sessionId, phone, rowKey(mutes.text, 'Youth Night'), 5, ip);
     expect(detail.state).toBe('notifications.mute');
 
@@ -470,49 +471,18 @@ describe('the mute', () => {
   });
 });
 
-describe('the settings, cadence and a block', () => {
-  it('writes the cadence and shows the stored value on return', async () => {
+describe('the settings and a block', () => {
+  it('lists the two settings entries and no cadence picker', async () => {
     const phone = PHONE.blockB;
     const ip = '10.9.4.1';
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     const settings = await frame(session.sessionId, phone, '8', 3, ip);
     expect(settings.state).toBe('notifications.settings');
-    expect(settings.text).toContain('1 Alerts: All');
-    expect(settings.text).toContain('2 Muted');
-    expect(settings.text).toContain('3 Blocked');
-
-    const picker = await frame(session.sessionId, phone, '1', 4, ip);
-    expect(picker.state).toBe('notifications.cadence');
-    expect(picker.text).toContain('1 All');
-    expect(picker.text).toContain('2 Essential');
-    expect(picker.text).toContain('3 Start & last');
-
-    const chosen = await frame(session.sessionId, phone, '2', 5, ip);
-    expect(chosen.state).toBe('notifications.settings');
-    expect(chosen.text).toContain('1 Alerts: Essential');
-
-    const id = await memberId('M-USD-BLOCK');
-    const [setting] = await harness.db.query<Record<string, string>>(
-      `select cadence, updated_source, updated_by from member_notification_settings where member_id = $1`,
-      [id],
-    );
-    expect(setting).toEqual({
-      cadence: 'essential',
-      updated_source: 'ussd',
-      updated_by: 'member:M-USD-BLOCK',
-    });
-    const [audit] = await harness.db.query<Record<string, string | null>>(
-      `select field, from_value, to_value, actor from notification_preference_events
-        where member_id = $1 and field = 'cadence'`,
-      [id],
-    );
-    expect(audit).toEqual({
-      field: 'cadence',
-      from_value: 'all',
-      to_value: 'essential',
-      actor: 'member:M-USD-BLOCK',
-    });
+    expect(settings.text).toContain('1 Muted');
+    expect(settings.text).toContain('2 Blocked');
+    expect(settings.text).not.toContain('Cadence');
+    expect(settings.options.map((option) => option.key)).toEqual(['1', '2', '9', '00']);
   });
 
   it('blocks a channel, writes the system notice and sends it once', async () => {
@@ -523,7 +493,7 @@ describe('the settings, cadence and a block', () => {
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
 
-    const blocked = await frame(session.sessionId, phone, '3', 4, ip);
+    const blocked = await frame(session.sessionId, phone, '2', 4, ip);
     expect(blocked.state).toBe('notifications.blocked');
     expect(blocked.text).toContain('1 Add block');
     expect(blocked.text).toContain('None');
@@ -587,7 +557,7 @@ describe('the settings, cadence and a block', () => {
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
-    const blocked = await frame(session.sessionId, phone, '3', 4, ip);
+    const blocked = await frame(session.sessionId, phone, '2', 4, ip);
     expect(blocked.text).toContain('SMS');
     const key = rowKey(blocked.text, 'SMS');
     expect(key).toBe('2');
