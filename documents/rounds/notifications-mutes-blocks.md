@@ -315,7 +315,7 @@ and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `docume
 9. The `Unmute`/`Unblock` row action is present on every row **of the member detail** and opens the lift dialog (asserted in the DOM and e2e tests); the landing row carries no lift.
 10. `npm run verify` (pooled lane), `smoke`, `ui` and `ui-e2e` pass, and CI's `verify`/`ui`/`ui-e2e` are green.
 11. Create: `New mute or block` opens **one** dialog (picker inline, no nested dialog); a mute/block created with the pair appears in that member's detail with its audit row, a block also writes the system message and sends one notice, a mute sends nothing, and a replacement is named before submit (AC-107).
-12. Narrowing: kinds/occurrence exist only inside the event branch after an event is chosen (period/block show neither; the API refuses kinds/occurrence without an event scope); a kinds mute skips only its kinds, an occurrence mute only that date, and neither suppresses a `change` notice; USSD lifts narrowed mutes with a compact suffix and creates none.
+12. Narrowing: kinds exist only inside the event branch after an event is chosen (period/block show none; the API refuses kinds without an event scope); a kinds mute skips only its kinds and never suppresses a `change` notice; USSD lifts narrowed mutes with a compact suffix and creates none. Occurrence scoping is removed (owner, 2026-12-10: occurrence and duration clash and add complexity — see Deviations).
 
 ## Verification
 
@@ -351,13 +351,13 @@ cadence-retire commit brief of 2026-12-10 (one retry after the budget correction
 
 ## Mock sign-off
 
-| Surface                    | Mock                                                      | Capture                                                    | sha256                 | Signer | Date | Verdict                                     |
-| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ---------------------- | ------ | ---- | ------------------------------------------- |
-| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v10 grouped) | `ui/e2e/baseline/notifications-mutes-blocks.png`           | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43d-member-detail.png` (new)       | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (event narrowed) | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png`                 | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v16) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| Surface                    | Mock                                                      | Capture                                                    | sha256                                                             | Signer | Date       | Verdict                                     |
+| -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ------------------------------------------- |
+| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v10 grouped) | `ui/e2e/baseline/notifications-mutes-blocks.png`           | `ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0` | owner  | 2026-12-10 | `signed`                                    |
+| notifications-mutes-blocks | `mockups/notifications/43d-member-detail.png`             | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | `e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f` | owner  | 2026-12-10 | `signed`                                    |
+| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (event narrowed) | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | recorded after the cut                                             | -      | -          | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png` (v3)            | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | `444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f` | owner  | 2026-12-10 | `signed`                                    |
+| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v17) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | `71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb` | owner  | 2026-12-10 | `signed`                                    |
 
 Mock coverage: claimed 34 · e2e-only 2 · deferred 0 · prose 3 (recomputed when the catalogue edit lands: the AC-107 inventory row is added)
 
@@ -461,8 +461,12 @@ re-approved the grouping amendment on 2026-12-10 (all yes to Grill round 4); the
 - **The drawer is not in this round** (Q1): FR-51/AC-55 belong to the Deliveries round, which is still a placeholder.
 - **Create lives on 43** (Grill round 3, owner override): one dialog with the member picker inline; FR-44 gains the
   lookup sentence and FR-50 extends the pair to officer creates. The member-record notifications section stays deferred.
-- **Narrowing is event-anchored only** (owner, Grill round 3): kinds and occurrence accompany a selected event and are
-  never standalone — the cadence pushback applied. Channel blocks coexist with mutes (one live row per channel).
+- **Narrowing is event-anchored only** (owner, Grill round 3): kinds accompany a selected event and are never
+  standalone — the cadence pushback applied. Channel blocks coexist with mutes (one live row per channel).
+- **Occurrence removed from 43b and from scope** (owner, 2026-12-10): occurrence and duration clash (two time
+  semantics in one choice: a point date vs a 30/90/365 row life) and occurrence added complexity (picker, eligibility,
+  engine argument, stale-date rows) disproportionate to its case; kinds narrowing carries the cadence-pushback case.
+  Occurrence-scoped mutes are deferred to the backlog ("Which alerts for this event" row updated).
 - **The first re-cut (43 v6 / 33 v13) was rejected** on the owner's re-look: 43 did not follow the landing-grid pattern
   and the USSD-code method verified nothing. Both are re-cut (v7/v14) under Grill round 2 before signature.
 - **`DialogShell` is created now** (Q10a, owner-directed): the shell pattern already had ≥4 call sites, so
