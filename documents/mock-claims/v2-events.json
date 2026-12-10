@@ -513,17 +513,17 @@
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "841710773767ed3a12c63ffbb666ae06da6476a73b68a2910d73678a1a20ddf3",
+        "sha256": "ccb1b241266e75c02fd86eb17e06d57d11666d4e0245d329d946c5dfe2cbf1cf",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "841710773767ed3a12c63ffbb666ae06da6476a73b68a2910d73678a1a20ddf3"
+        "at": "2026-12-10",
+        "sha256": "ccb1b241266e75c02fd86eb17e06d57d11666d4e0245d329d946c5dfe2cbf1cf"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the exclusion bar (`22 excluded by reason …`) is **removed**, because a template preview cannot know a plan's exclusions and the count is the plan page's (U4); the header counts, the twelve per-slot block lines and the global segment range are unchanged. Signed by the owner 2026-12-10."
     },
     "31-notification-change-notice": {
       "mock": {
@@ -688,32 +688,32 @@
     "45-template-create": {
       "mock": {
         "path": "mockups/notifications/45-template-create.png",
-        "sha256": "80167d23cd67949356f6d5222589126f1c9f7b590d3c189dbb8a414e2dc0acf4",
+        "sha256": "c22e3c8df075ad02faa28bb96179dc33f2a6fbf77d4e292968af808b84d1a8ae",
         "source": "mockups/notifications/45-template-create.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "80167d23cd67949356f6d5222589126f1c9f7b590d3c189dbb8a414e2dc0acf4"
+        "at": "2026-12-10",
+        "sha256": "c22e3c8df075ad02faa28bb96179dc33f2a6fbf77d4e292968af808b84d1a8ae"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the tab strip reads **Variables 16**, the spec's sixteen body names; nothing else moved. Signed by the owner 2026-12-10."
     },
     "46-template-slot-dialog-sms": {
       "mock": {
         "path": "mockups/notifications/46-template-slot-dialog-sms.png",
-        "sha256": "753241cc06170d366dd18f73fa8ed6e5d71f2926c4d950da81620184062bb24a",
+        "sha256": "74834b0b7e28d8fd20d165fac5ec9dd97235dbc62f0b24c452f810c37b3c916a",
         "source": "mockups/notifications/46-template-slot-dialog-sms.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "753241cc06170d366dd18f73fa8ed6e5d71f2926c4d950da81620184062bb24a"
+        "at": "2026-12-10",
+        "sha256": "74834b0b7e28d8fd20d165fac5ec9dd97235dbc62f0b24c452f810c37b3c916a"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the SMS tab inside Content, where Own message shows the copied 140-character body with its 1 segment against the limit of 3; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the SMS tab inside Content, where Own message shows the copied 140-character body with its 1 segment against the limit of 3; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the invented **\"limit is 3 segments\"** is removed (template save enforces no segment cap; only the change-notice path hardcodes 3) and the counter reads `140 characters · 1 segment`; the editor tab behind reads **Variables 16**. Signed by the owner 2026-12-10."
     },
     "47-template-slot-dialog-email": {
       "mock": {
@@ -959,6 +959,36 @@
         "sha256": "02bcb35b0f316169ad7b3912c71e49a6dbd0934675cac6e28963ccc0aa555fc6"
       },
       "note": "New 2026-12-07 in round notifications-mocks-final (Grill 3, Q4a/Q5; FR-97, AC-106): the Plans landing - Plans sits after Deliveries in the six-item sub-nav, one row per active event left-joined to its plan (seven rows: four in force, two not revised, one cancelled), the All 7 / In force 4 / Not revised 2 / Cancelled 1 chips holding Search event in the page-level filter bar, the panel meta 7 of 7 in view · 4 sending, and the row-1 kebab drawn open with icon-bearing Open plan and Open event; no New plan verb. Re-cut v3 2026-12-07 (Grill 6, Q1a/Q2/Q4/Q5/Q7/Q9): the head subtitle becomes the purpose caption while the counts stay in the chips and the panel meta; the Plan cell reads revised <date> on the four in-force rows and cancelled <date> on the cancelled row (the spec-required claim keeps FR-97's in-force/cancelled wording; these are drawing labels); the Template cell names the frozen template and its template revision (template r8/r3/r2/r5/r1, em dash on the two not-revised rows); Next send reads relatively to 7 Dec 2026 (13 Dec · in 6 days, 10 Dec · in 3 days, 20 Dec · in 13 days); one footnote under the panel carries the lifetime rule. The caption and footnote are a mock-only claim (Grill 6 Q13): FR-97 names the columns, chips and meta, not a subtitle. Re-cut v5 2026-12-07 (owner: the sub-line is the template's own description): each row holding a frozen template gains a small grey description line beneath its name and revision (the five fictional descriptions drawn), the two not-revised rows keep the em dash and no sub-line, row heights unchanged; the caption and footnote are unchanged. Signed by the owner 2026-12-07."
+    },
+    "39b-slot-wizard": {
+      "mock": {
+        "path": "mockups/notifications/39b-slot-wizard.png",
+        "sha256": "34a1fe986db662e55261626d755f8c0277effdcdaa318ffbc41e2a1b9d163df7",
+        "source": "mockups/notifications/39b-slot-wizard.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-10",
+        "sha256": "34a1fe986db662e55261626d755f8c0277effdcdaa318ffbc41e2a1b9d163df7"
+      },
+      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the slot wizard's **Message** step, opened from Add a slot - a fixed Reminder kind, the anchor as once or every occurrence, the **five FR-70 presets** with the instant each resolves, and the offset repeated in words beneath the fields; Message current in the left rail, Previous disabled, Next enabled. Signed by the owner 2026-12-10."
+    },
+    "39d-variables": {
+      "mock": {
+        "path": "mockups/notifications/39d-variables.png",
+        "sha256": "0a3c376591d6f538931ea3517aaeabd7ce7b8b7949416f3e6bd8281465da7049",
+        "source": "mockups/notifications/39d-variables.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-10",
+        "sha256": "0a3c376591d6f538931ea3517aaeabd7ce7b8b7949416f3e6bd8281465da7049"
+      },
+      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10."
     }
   },
   "inventory": [

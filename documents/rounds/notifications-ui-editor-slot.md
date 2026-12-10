@@ -438,13 +438,17 @@ default, which is the cost grill round 3's Q3 and Q9 named for splitting the con
 
 ## Mock sign-off
 
-| Surface                                                 | Mock                                                    | Capture                                             | sha256                                  | Signer | Date | Verdict |
-| ------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- | ------ | ---- | ------- |
-| Template editor - the slot dialog's SMS pane            | `mockups/notifications/46-template-slot-dialog-sms.png` | `ui/e2e/baseline/notifications-slot-dialog-sms.png` | to re-cut                               | owner  | -    | signed  |
-| Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | to re-cut (the reference reads sixteen) | owner  | -    | signed  |
-| Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | -                                                   | to re-cut (no exclusion bar)            | owner  | -    | signed  |
+| Surface                                                 | Mock                                                    | Capture                                             | sha256              | Signer | Date       | Verdict |
+| ------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
+| Template editor - the slot wizard                       | `mockups/notifications/39b-slot-wizard.png`             | `ui/e2e/baseline/notifications-slot-wizard.png`     | `34a1fe986db662e5…` | owner  | 2026-12-10 | signed  |
+| Template editor - the Variables reference               | `mockups/notifications/39d-variables.png`               | `ui/e2e/baseline/notifications-variables.png`       | `0a3c376591d6f538…` | owner  | 2026-12-10 | signed  |
+| Template editor - the slot dialog's SMS pane            | `mockups/notifications/46-template-slot-dialog-sms.png` | `ui/e2e/baseline/notifications-slot-dialog-sms.png` | `74834b0b7e28d8fd…` | owner  | 2026-12-10 | signed  |
+| Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | `c22e3c8df075ad02…` | owner  | 2026-12-10 | signed  |
+| Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | `-`                                                 | `ccb1b241266e75c0…` | owner  | 2026-12-10 | signed  |
 
-Mock coverage: claimed 3 · e2e-only 0 · deferred 2 (`39b-slot-wizard` and `39d-variables` are new states, cut and catalogued in Stage 5) · prose 0.
+Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2's surface) · prose 0.
+
+**The interim stale pairs.** The shared `variablesTab()` now renders sixteen names in every editor state, while `39`, `40`, `42`, `47` and `48` still carry their 2026-12-07 images, which read fourteen. They are **not** re-cut here: leg 4.3 moves the tab strip for every editor state anyway, and one sweep at the end of 4.3 re-cuts them together with one sign-off group and one catalogue diff. The build gains the capture tool's state selector before that sweep, so a source can never again run ahead of its image.
 
 ## Mock parity
 
