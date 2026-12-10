@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "source": "AGENTS.md section 16 (the third-party-package rule), grill round 2 questions 2 and 4",
+  "baseline": {
+    "description": "SPDX ids treated as attribution-only: usable in shipped code with an attribution notice and nothing else. An exact-string match against a lockfile `license` field only - a compound expression is never matched here, it is an exception with its election recorded.",
+    "ids": [
+      "MIT",
+      "Apache-2.0",
+      "ISC",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "0BSD",
+      "Unlicense",
+      "BlueOak-1.0.0",
+      "CC0-1.0",
+      "Zlib",
+      "MIT-0"
+    ],
+    "notes": {
+      "CC0-1.0": "Not an exact `license` value anywhere in the current lockfile. It is listed because it is a public-domain-equivalent attribution-only term and it appears as one alternative of the `node_modules/type-fest` dual, where MIT is the elected alternative. Listing it keeps a future CC0-1.0-only package out of the exception list.",
+      "Zlib": "Not an exact `license` value anywhere in the current lockfile. It is listed because it is an attribution-only term and it appears as one conjunct of the `node_modules/pako` expression. Listing it keeps a future Zlib-only package out of the exception list.",
+      "MIT-0": "Not present in the current lockfile at all. It is listed because it is the MIT terms without the attribution clause - permissive and attribution-only - so a future MIT-0 package classifies as baseline rather than as an exception."
+    }
+  },
+  "conditional": {
+    "MPL-2.0": {
+      "quote": "MPL-2.0 is conditional (see the allowlist file): dev-only and unmodified allowed, shipped and unmodified only with a generated third-party notices file, modified files denied.",
+      "tiers": [
+        {
+          "condition": "dev-only and unmodified",
+          "disposition": "allowed"
+        },
+        {
+          "condition": "shipped and unmodified",
+          "disposition": "allowed only with a generated third-party notices file"
+        },
+        {
+          "condition": "modified",
+          "disposition": "denied"
+        }
+      ],
+      "currentTree": "All 14 MPL-2.0 entries in the 2026-12-10 lockfile are dev-only (`@axe-core/playwright`, `axe-core` and the twelve `lightningcss` packages), so they sit in the dev-only tier. The lockfile cannot show whether a file was modified; the unmodified half of the tier is asserted at the introduction gate and recorded in the round doc, not derivable from this file."
+    }
+  },
+  "deniedAlways": {
+    "description": "Never allowed, whatever the package does or which lane it would sit in. AGENTS.md section 16: AGPL, SSPL, BUSL and undeclared licences are denied always. An absent `license` field is denied by default and is recorded as an exception below.",
+    "ids": ["AGPL-1.0-only", "AGPL-3.0-only", "AGPL-3.0-or-later", "SSPL-1.0", "BUSL-1.1"]
+  },
+  "exceptions": {
+    "description": "Every lockfile entry the classifier cannot call baseline or MPL-2.0 by exact match. Each is grandfathered by the 2026-12-10 licence snapshot; the disposition says what a new introduction of the same package would owe. Nothing is omitted: the meta test proves this list covers every entry that is neither baseline nor conditional.",
+    "entries": [
+      {
+        "path": "node_modules/@member-registrations/ui",
+        "version": null,
+        "licence": null,
+        "disposition": "First-party workspace link - the `ui` workspace is linked into the root `node_modules` by npm. Not a third-party package, so no licence decision applies to it. Grandfathered by the 2026-12-10 snapshot and listed only so the derivation covers every lockfile entry. A new introduction under this path would owe nothing, because our own workspace is not a third-party package."
+      },
+      {
+        "path": "node_modules/buffers",
+        "version": "0.1.1",
+        "licence": null,
+        "disposition": "No licence declared - the lockfile `license` field is absent, which AGENTS.md section 16 prints as no licence declared and denied. It is a transitive of `binary` -> `unzipper` -> `exceljs`, and `exceljs` is a shipped runtime dependency, so this is the one absent-licence entry that reaches the shipped tree. Grandfathered by the 2026-12-10 snapshot. A new introduction of this package would owe: the licence identified from the package's own LICENSE file (or an upstream release that sets the SPDX field), the owner's approval naming the package, and an attribution entry in the third-party notices file - and if the terms cannot be shown to be permissive, the introduction is denied."
+      },
+      {
+        "path": "node_modules/caniuse-lite",
+        "version": "1.0.30001820",
+        "licence": "CC-BY-4.0",
+        "disposition": "A data licence for the browser-support data set, not a software licence; it is not in the baseline set and it is not in the allowlist's SPDX-only terms. Dev-only (via `browserslist`), so it never ships. Grandfathered by the 2026-12-10 snapshot. A new introduction would owe: prose licence weighing at the grill, the owner's approval naming the package, and an attribution entry for the data set in the third-party notices file."
+      },
+      {
+        "path": "node_modules/chainsaw",
+        "version": "0.1.0",
+        "licence": "MIT/X11",
+        "disposition": "Not an SPDX id: `MIT/X11` is the pre-SPDX name for the MIT terms with the X11 notice. Attribution-only in substance, but a compound string is never silently matched against the baseline, so it is an exception rather than a baseline entry. Shipped (transitive of `binary` -> `unzipper` -> `exceljs`). Grandfathered by the 2026-12-10 snapshot. A new introduction would owe: the owner's approval naming the package and the attribution in the third-party notices file."
+      },
+      {
+        "path": "node_modules/jszip",
+        "version": "3.10.2",
+        "licence": "(MIT OR GPL-3.0-or-later)",
+        "disposition": "Dual licence. MIT is elected - the first baseline alternative of the top-level OR - so GPL-3.0-or-later is not elected and its copyleft terms do not attach. Shipped (transitive of `exceljs`). Grandfathered by the 2026-12-10 snapshot. A new introduction would owe: the election recorded with the evidence for it, the owner's approval naming the package, and the MIT attribution in the third-party notices file."
+      },
+      {
+        "path": "node_modules/pako",
+        "version": "1.0.11",
+        "licence": "(MIT AND Zlib)",
+        "disposition": "Conjunction, not a choice: the MIT obligations and the Zlib obligations both apply, so no election is possible. Both terms are attribution-only in substance, but a compound expression is never matched against the baseline, so it is an exception. Shipped (transitive of `jszip` -> `exceljs`). Grandfathered by the 2026-12-10 snapshot. A new introduction would owe: the owner's approval naming the package and both attributions in the third-party notices file."
+      },
+      {
+        "path": "node_modules/type-fest",
+        "version": "5.10.0",
+        "licence": "(MIT OR CC0-1.0)",
+        "disposition": "Dual licence. MIT is elected - the first baseline alternative of the top-level OR - so CC0-1.0 is not elected. Shipped (transitive of `serialize-error` -> `pg-boss`). Grandfathered by the 2026-12-10 snapshot. A new introduction would owe: the election recorded with the evidence for it, the owner's approval naming the package, and the MIT attribution in the third-party notices file."
+      },
+      {
+        "path": "ui",
+        "version": "0.1.0",
+        "licence": null,
+        "disposition": "First-party workspace entry - this repository's own `ui` package, recorded in the lockfile's `packages` map. Not a third-party package, so no licence decision applies to it. Grandfathered by the 2026-12-10 snapshot and listed only so the derivation covers every lockfile entry. A new introduction under this path would owe nothing, because our own workspace is not a third-party package."
+      }
+    ]
+  }
+}

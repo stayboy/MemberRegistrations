@@ -303,6 +303,59 @@ reintroduce them silently.
   exception is an error-boundary fallback: it must not depend on the component tree that just failed.
 - **One component library.** Fluent UI v9 is the only one. Never add a second, and never wrap a Fluent
   primitive merely to restyle it (§15).
+- **Introducing a third-party package is a gated decision.** A new direct dependency — runtime or
+  dev, in the root or `ui/` workspace, including promoting a transitive dependency to direct; a
+  git, path or `file:` dependency, an npm `overrides` entry or patch file, a server-side runtime
+  import of a package the manifests do not list, and third-party code arriving without a manifest
+  entry (a vendored copy of a library in the tree, a CDN script or stylesheet) count as the same
+  introduction. Each lands only when all of these are recorded in the round doc: **(1) the features
+  requested**, each with the purpose it serves, listed as the job to be done, not as a product name,
+  and each tagged **critical** or not before any score — a critical tag traces to a spec/AC id or
+  names the defect that leaves an AC unmet, and a round holds no more critical tags than it names AC
+  ids; **(2) a score per feature for every candidate** — the proposed package, each credible
+  alternative, and the no-new-dependency option
+  costed in engineer-days with a task list — with weights and critical tags fixed before scores are
+  given, fit scored 0-3 per feature, the proposed package's weighted total strictly greater than
+  every alternative's and its score on no critical feature below any alternative's (a tie on a
+  critical feature is recorded with the evidence both satisfy the AC and does not block; a deficit
+  does), a tie or lower total blocking the introduction, and a feature that does not fit its purpose
+  scoring 0 for every candidate; **(3) a grill round (or the owner's direct answer, §2) on generated
+  licence evidence** — lockfile SPDX first, cross-checked against the installed package, dual
+  licences elected and recorded, an absent licence field printed as no licence declared and denied,
+  the candidate's subtree enumerated with licence and dev flags, classified against
+  `documents/agents/licence-allowlist.json`, with provenance and the duties actually asked of us —
+  always returning a verdict line, with prose licence weighing required on exception
+  (non-allowlisted, dual, absent, commercial edition or feature wall, or a suite whose members
+  differ) and the match of each feature to its purpose weighed beside it; **(4) the owner's explicit
+  approval naming the package**, its major-version line, workspace(s) and, for a suite, the set
+  boundary as one introduction: approval of the feature is not approval of the package, a minor bump
+  that adds an extension, peer or optional dependency or moves `engines` is recorded for the
+  reviewer, a different package, new major line, licence change, removed-then-re-added package, or a
+  new package name with a non-allowlisted licence entering the lockfile needs the owner's word again
+  (a patch or minor bump inside an approved line otherwise does not), and transitive dependencies
+  ride along only while the subtree scan stays clean; **(5)** where the route is a manifest, the
+  lockfile lands in the same commit as the manifest.
+  **Lanes scale the evidence, never the gates:** Lane A — shipped or
+  server-executed, full evidence. Lane B — build/test-only, proved confined by three recorded lines
+  (no import edge from shipped source, no name or distinctive string in any built artefact, no
+  install script in its lockfile entry), a one-line purpose and a three-column matrix (proposed, one
+  credible peer or the status quo, build in-house); an edge appearing, an artefact hit, promotion to
+  `dependencies`, an install script appearing, licence drift, or a runtime resolution reclassifies
+  it to Lane A under a new approval. **MPL-2.0 is conditional** (see the allowlist file): dev-only
+  and unmodified allowed, shipped and unmodified only with a generated third-party notices file,
+  modified files denied; AGPL, SSPL, BUSL and undeclared licences are denied always. A server-side
+  call to a third-party service is named in the grill as the data-processor question it is (§6).
+  Copied snippets carry a light record (source and SPDX id, or unknown reviewed and accepted) and
+  are not mechanically checkable; a whole vendored file, or any file with a licence header, is an
+  introduction. Meeting these gates does not waive the one-component-library bar above
+  (`documents/agents/component-first.md` defines its subject): a UI package must clear both. Packages
+  on the licence snapshot taken when this rule's machinery lands are grandfathered — a package not on
+  that snapshot is never grandfathered — and at each lockfile-moving gate the parent records new
+  package names and changed licence fields from the lockfile diff, with a licence audit at each
+  milestone. Every introduction carries a one-line exit note (who owns the stored format, how many
+  import sites, whether a fork is viable). An introduction is never Tier 0 alone: Tier 1 at Lane B,
+  Tier 2 when it ships runtime code or carries a licence outside the
+  `licence-allowlist.json` baseline.
 - **React correctness is `react.dev`'s Rules of React** (`https://react.dev/reference/rules`). The
   Rules of Hooks are enforced mechanically by `eslint-plugin-react-hooks`, already configured in the UI
   workspace, and Strict Mode is enabled; purity and immutability are review obligations. When a rule and

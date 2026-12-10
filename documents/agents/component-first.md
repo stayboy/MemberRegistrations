@@ -101,6 +101,18 @@ alternative (plain JSX, a local helper, or a class) with the reason.
   to restyle them.
 - **Tokens, not literals.** `makeStyles` + `tokens` from `@fluentui/react-components`; no third-party UI
   library and no raw colours.
+- **The one-library bar's subject is the control set.** A package is subject to the bar iff, for any
+  control AGENTS.md section 16 lists (`Button`, `Input`, `Table`, `Dialog`,
+  `Dropdown`/`Combobox`, `Checkbox`/`Switch`/`Radio`, `Tooltip`, `Badge`, `Spinner`,
+  `MessageBar`, `Card`, `Divider`, `Text`), it supplies any of: **structure** — renders the
+  control's DOM; **behaviour** — owns that control's focus, keyboard or ARIA state (hooks,
+  controllers and state machines included, even when they render nothing); **presentation** —
+  CSS, classes or tokens intended to be applied to that control. Worked examples: a table
+  component for `Table` — caught (structure + behaviour); React Aria hooks for a Fluent control —
+  caught (behaviour); a headless date-picker core with a Fluent skin — caught (behaviour +
+  presentation); `papaparse`, `@tanstack/react-query`, `date-fns` — not controls, judged by
+  AGENTS.md section 16's package gates alone. A headless package is never exempt from those gates
+  because it renders nothing.
 - **One box language.** Cards, dialogs, page frames and toolbars reuse `PageFrame` and the Fluent
   primitives; a new box shape is a component decision (§2), not a CSS decision.
 - **Test ids** for interaction seams (`data-testid`) only where ticket 19's Playwright gate needs them.

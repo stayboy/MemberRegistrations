@@ -45,7 +45,9 @@
     "smoke:local": "node scripts/smoke-local.mjs",
     "ui:test:dom": "npm --prefix ui run test:dom",
     "drill:backup": "node scripts/drill/backup.mjs",
-    "round:preflight": "node scripts/round/git-preflight.mjs"
+    "round:preflight": "node scripts/round/git-preflight.mjs",
+    "licences:record": "node scripts/licences.mjs record",
+    "licences:check": "node scripts/licences.mjs check"
   },
   "dependencies": {
     "@vercel/functions": "^3.10.6",
