@@ -55,7 +55,13 @@ export function memberNotificationsRouter(dependencies: {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
     const id = preferenceIdSchema.parse(req.params.id);
     const input = notificationPreferenceRevokeInputSchema.parse(req.body);
-    const result = await dependencies.preferences.liftMute(memberNo, id, input, actorOf(req));
+    const result = await dependencies.preferences.liftMute(
+      memberNo,
+      id,
+      'admin',
+      actorOf(req),
+      input,
+    );
     res.setHeader('Cache-Control', 'no-store');
     res.json(result);
   });
@@ -65,7 +71,13 @@ export function memberNotificationsRouter(dependencies: {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
     const id = preferenceIdSchema.parse(req.params.id);
     const input = notificationPreferenceRevokeInputSchema.parse(req.body);
-    const result = await dependencies.preferences.liftBlock(memberNo, id, input, actorOf(req));
+    const result = await dependencies.preferences.liftBlock(
+      memberNo,
+      id,
+      'admin',
+      actorOf(req),
+      input,
+    );
     res.setHeader('Cache-Control', 'no-store');
     res.json(result);
   });

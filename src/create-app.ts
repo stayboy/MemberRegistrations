@@ -226,6 +226,18 @@ export function createApp(options: AppOptions): Express {
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
         })
       : createDbFlierStore(options.db));
+  // Built before the notification repositories: the preference write's block
+  // notice and the failure digest both deliver through this one port.
+  const senders =
+    options.senders ??
+    createSenders({
+      NODE_ENV: process.env.NODE_ENV,
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      MAGIC_LINK_FROM: process.env.MAGIC_LINK_FROM,
+      WHATSAPP_SEND_URL: process.env.WHATSAPP_SEND_URL,
+      SMS_SEND_URL: process.env.SMS_SEND_URL,
+      MESSAGE_SEND_TOKEN: process.env.MESSAGE_SEND_TOKEN,
+    });
   const notificationPlans = new NotificationPlanRepository(options.db, flierStore, triggerMinutes);
   const notificationTemplates = new NotificationTemplateRepository(options.db, flierStore);
   const notificationInstances = new NotificationInstanceRepository(options.db, {
@@ -240,14 +252,14 @@ export function createApp(options: AppOptions): Express {
   const notificationChange = new NotificationChangeRepository(options.db, {
     queue: options.notificationQueue,
   });
-  const notificationPreferences = new NotificationPreferenceRepository(options.db);
+  const notificationPreferences = new NotificationPreferenceRepository(options.db, {
+    senders,
+    logger,
+  });
   // The digest rides the deployment's officer email port: the same `senders`
-  // option the verification delivery wires, whose email adapter is the Resend
-  // one in production and a capturing double in tests.
-  const notificationDigest = new NotificationDigestRepository(
-    options.db,
-    options.senders?.email ?? null,
-  );
+  // the preference write's notice uses, whose email adapter is the Resend one
+  // in production and a capturing double in tests.
+  const notificationDigest = new NotificationDigestRepository(options.db, senders.email);
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
   const auth = new AuthService(new AuthRepository(options.db), authConfig);
@@ -290,16 +302,6 @@ export function createApp(options: AppOptions): Express {
     countryCode,
   );
   const clocking = new ClockingRepository(options.db);
-  const senders =
-    options.senders ??
-    createSenders({
-      NODE_ENV: process.env.NODE_ENV,
-      RESEND_API_KEY: process.env.RESEND_API_KEY,
-      MAGIC_LINK_FROM: process.env.MAGIC_LINK_FROM,
-      WHATSAPP_SEND_URL: process.env.WHATSAPP_SEND_URL,
-      SMS_SEND_URL: process.env.SMS_SEND_URL,
-      MESSAGE_SEND_TOKEN: process.env.MESSAGE_SEND_TOKEN,
-    });
   const verification = new VerificationService(
     new VerificationRepository(options.db, countryCode),
     {
