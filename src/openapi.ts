@@ -1043,6 +1043,8 @@ const notificationTemplateContentExample = {
         subject: '{{eventName}} - {{eventDate}}',
         body: { type: 'doc', content: [] },
         bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.',
+        /** Read-only: the server derived the alternative and recorded how (FR-61). */
+        bodyTextGenerated: true,
       },
       sms: { bodyText: notificationTemplateAnnounceSms },
       ussd: { bodyText: notificationTemplateAnnounceSms },
@@ -1166,6 +1168,15 @@ const notificationTemplateInForceListExample = {
 const notificationTemplatePreviewExample = {
   revision: 3,
   sampleEventId: createdEventParentExample.id,
+  sampleEventTimezone: 'Africa/Lagos',
+  slots: [
+    {
+      slotId: 'slot_announce',
+      /** The `revision` anchor resolves at the act of revising: the pair is null (FR-78). */
+      resolvedAt: null,
+      occurrenceCount: null,
+    },
+  ],
   blocks: [
     {
       slotId: 'slot_announce',
@@ -5657,7 +5668,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Create a template and its draft revision 1',
           description:
-            'Creates the record and revision 1 as a **draft**, carrying the whole write including the preset slots the client copied; there is no server-side defaulting, and an absent schedule is an empty draft. A draft is listed but never offered for a revision and never frozen until **Publish** flips it to ready. Refusals: `409 template_name_in_use` because the name is unique across the library, `422 template_name_too_long` over 120 characters, `422 template_description_empty` and `422 template_description_too_long` over 60, and the structural save-time codes `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid` for an override on the first slot of its kind or on a `slotId` the schedule does not carry, `422 inbox_without_sms` for a `ussd` body with no `sms` body on the same kind, and `422 unknown_target` naming `tag`, because the tag entity does not exist yet. A body outside the contract is `422 validation_error`.',
+            'Creates the record and revision 1 as a **draft**, carrying the whole write including the preset slots the client copied; there is no server-side defaulting, and an absent schedule is an empty draft. A draft is listed but never offered for a revision and never frozen until **Publish** flips it to ready. Refusals: `409 template_name_in_use` because the name is unique across the library, `422 template_name_too_long` over 120 characters, `422 template_description_empty` and `422 template_description_too_long` over 60, and the structural save-time codes `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid` for an override on the first slot of its kind or on a `slotId` the schedule does not carry, `422 inbox_without_sms` for a `ussd` body with no `sms` body on the same kind, and `422 unknown_target` naming `tag`, because the tag entity does not exist yet. A body outside the contract is `422 validation_error`. A `bodyTextGenerated` an email payload echoes is accepted and ignored, because the server derives it (FR-61).',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -5687,7 +5698,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read a template, its head and every revision',
           description:
-            'The record, its head revision, its newest **ready** revision and every revision newest first; `revisionCount` is the head number, so the head is `revisions[0]`. A draft sits beside the ready revision that still serves, and the detail carries the head draft’s `If-Match` token as its `ETag`. A missing id is a 404. The response carries `Cache-Control: no-store`.',
+            'The record, its head revision, its newest **ready** revision and every revision newest first; `revisionCount` is the head number, so the head is `revisions[0]`. A draft sits beside the ready revision that still serves, and the detail carries the head draft’s `If-Match` token as its `ETag`. Every email payload carries `bodyTextGenerated`: `true` when the server generated the plain-text alternative, `false` when the officer edited it, and a row stored before the flag existed reads `false` (FR-61). A missing id is a 404. The response carries `Cache-Control: no-store`.',
           responses: {
             200: {
               description: 'The record, its head and ready revisions, and its history.',
@@ -5710,7 +5721,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         put: {
           summary: 'Save the next draft revision',
           description:
-            'Writes `revision + 1` as a **draft** beside the ready revision, or overwrites the existing draft in place at the same number: a template holds at most one draft, and the ready revision keeps serving until the draft is published. Every save carries the head revision’s `If-Match` token, which names the stored draft’s content - the canonical `{ scope, schedule, content }` - so an absent token is `422 if_match_required` and a stale one is `409 template_revision_stale`. The same structural save-time codes as create apply (`422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target`), plus `409 template_name_in_use` when the name moves onto another row. A save never sends and never moves a plan.',
+            'Writes `revision + 1` as a **draft** beside the ready revision, or overwrites the existing draft in place at the same number: a template holds at most one draft, and the ready revision keeps serving until the draft is published. Every save carries the head revision’s `If-Match` token, which names the stored draft’s content - the canonical `{ scope, schedule, content }` - so an absent token is `422 if_match_required` and a stale one is `409 template_revision_stale`. The same structural save-time codes as create apply (`422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target`), plus `409 template_name_in_use` when the name moves onto another row. A `bodyTextGenerated` an email payload echoes is accepted and ignored - the server derives it and a save drops it before the revision is stored - so a client can never assert `true` over an edited body (FR-61). A save never sends and never moves a plan.',
           parameters: [actorHeader, ifMatchHeader],
           requestBody: {
             required: true,
@@ -5858,7 +5869,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Preview every slot and content channel',
           description:
-            'Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. `sampleEventId` defaults to the first matching event; one the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.',
+            'Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. The read carries the sample event’s `sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt`, the slot’s first instant against the sample event as UTC ISO-8601 with a past instant included, and `occurrenceCount`, the number of its live instants; both are null together for the `revision` anchor, and an occurrence anchor with no live occurrence reads `resolvedAt: null` and `occurrenceCount: 0`. A slot whose effective payload carries SMS and no stored `ussd` renders the **derived inbox block** from that SMS body, so a block exists per slot per content channel. `sampleEventId` defaults to the first matching event, and a request that names none while the scope selects no event answers `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts; a named event the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.',
           parameters: [
             {
               name: 'sampleEventId',
@@ -5869,7 +5880,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           ],
           responses: {
             200: {
-              description: 'The blocks, the per-channel counts and the SMS segment range.',
+              description:
+                'The timezone, the per-slot resolutions, the blocks, the per-channel counts and the SMS segment range.',
               content: {
                 'application/json': {
                   schema: ref('NotificationTemplatePreview'),

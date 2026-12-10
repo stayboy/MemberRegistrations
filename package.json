@@ -41,6 +41,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check . && npm --prefix ui run format:check",
+    "openapi:snapshot": "tsx scripts/openapi-snapshot.mjs",
     "smoke:local": "node scripts/smoke-local.mjs",
     "ui:test:dom": "npm --prefix ui run test:dom",
     "drill:backup": "node scripts/drill/backup.mjs",

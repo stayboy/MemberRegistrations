@@ -779,6 +779,328 @@ describe('GET /v1/notification-templates/{id}/preview', () => {
   });
 });
 
+/**
+ * FR-78's wire additions and FR-61's read flag: the sample event's timezone, the
+ * per-slot resolutions in schedule order, the derived inbox block, the three
+ * preview branches, and a legacy email payload reading `bodyTextGenerated: false`.
+ */
+describe('the preview read’s wire additions (FR-78, FR-61)', () => {
+  const MISSING_EVENT_ID = '00000000-0000-4000-8000-000000000000';
+  let lagosEventId: string;
+  let noOccurrenceEventId: string;
+  let resolvedTemplateId: string;
+  let noOccurrenceTemplateId: string;
+  let emptyScopeTemplateId: string;
+  let legacyEmailTemplateId: string;
+  let flaggedEmailTemplateId: string;
+
+  const SMS_ONLY = { bodyText: '{{firstName}}, a notice: {{eventName}} on {{eventDate}}.' };
+  const STORED_INBOX = { bodyText: '{{firstName}}, the stored inbox copy for {{eventName}}.' };
+
+  async function previewOf(id: string, sampleEventId?: string) {
+    const path = sampleEventId
+      ? `/v1/notification-templates/${id}/preview?sampleEventId=${sampleEventId}`
+      : `/v1/notification-templates/${id}/preview`;
+    return request(app).get(path).set(readHeaders);
+  }
+
+  beforeAll(async () => {
+    lagosEventId = (
+      await seedEvent(harness.db, {
+        name: 'Lagos Vigil',
+        timezone: 'Africa/Lagos',
+        startDate: '2027-01-05',
+        endDate: '2027-01-05',
+        startTime: '10:00',
+        endTime: '12:00',
+        sessions: [{ date: '2027-01-05' }],
+      })
+    ).eventId;
+    noOccurrenceEventId = (
+      await seedEvent(harness.db, {
+        name: 'No Occurrence Yet',
+        timezone: 'Africa/Lagos',
+        startDate: '2027-01-06',
+        endDate: '2027-01-06',
+        startTime: '10:00',
+        sessions: [],
+      })
+    ).eventId;
+
+    // A slot with SMS and no stored `ussd` gains a derived inbox block; a slot
+    // with a stored `ussd` keeps exactly that one.
+    const createdResolved = await createTemplate({
+      name: 'Resolved slots probe',
+      description: 'The per-slot resolutions',
+      scope: scope([{ type: 'event', id: lagosEventId }]),
+      schedule: [
+        { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+        { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -60 },
+      ],
+      content: {
+        kinds: { announce: { sms: SMS_ONLY }, reminder: { sms: SMS_ONLY, ussd: STORED_INBOX } },
+      },
+    });
+    resolvedTemplateId = createdResolved.body.id;
+
+    // Branch (iii): an event-anchored slot still resolves and counts 1 while the
+    // occurrence-anchored slot has no live occurrence.
+    noOccurrenceTemplateId = (
+      await createTemplate({
+        name: 'No occurrence probe',
+        description: 'The empty occurrence branch',
+        scope: scope([{ type: 'event', id: noOccurrenceEventId }]),
+        schedule: [
+          { kind: 'announce', anchor: 'event_start', offsetMinutes: 0 },
+          { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+        ],
+        content: {
+          kinds: { announce: { sms: SMS_ONLY }, starts: { sms: SMS_ONLY, ussd: STORED_INBOX } },
+        },
+      })
+    ).body.id;
+
+    // Branch (i): the scope selects no event at all.
+    emptyScopeTemplateId = (
+      await createTemplate({
+        name: 'Empty scope probe',
+        description: 'The no-sample branch',
+        scope: scope([{ type: 'event', id: MISSING_EVENT_ID }]),
+      })
+    ).body.id;
+
+    const emailPayload = {
+      subject: '{{eventName}}',
+      body: { type: 'doc', content: [] },
+      bodyText: '{{firstName}}, see you at {{eventName}}.',
+    };
+    legacyEmailTemplateId = (
+      await createTemplate({
+        name: 'Legacy email probe',
+        description: 'A row stored without the flag',
+        scope: scope([{ type: 'event', id: lagosEventId }]),
+        content: { kinds: { announce: { email: emailPayload } } },
+      })
+    ).body.id;
+    flaggedEmailTemplateId = (
+      await createTemplate({
+        name: 'Generated email probe',
+        description: 'A row stored with the flag',
+        scope: scope([{ type: 'event', id: lagosEventId }]),
+        content: { kinds: { announce: { email: emailPayload } } },
+      })
+    ).body.id;
+
+    // The write path never stores the flag (that is leg 3.1's), so it is written
+    // here directly: a stored row that carries it must read it back.
+    const [row] = await harness.db.query<{ content: unknown }>(
+      `select content from notification_template_revisions
+        where template_id = $1 and revision = 1`,
+      [flaggedEmailTemplateId],
+    );
+    const content = row!.content as {
+      kinds: { announce: { email: Record<string, unknown> } };
+    };
+    await harness.db.query(
+      `update notification_template_revisions
+          set content = $1::jsonb
+        where template_id = $2 and revision = 1`,
+      [
+        JSON.stringify({
+          ...content,
+          kinds: {
+            ...content.kinds,
+            announce: {
+              ...content.kinds.announce,
+              email: { ...content.kinds.announce.email, bodyTextGenerated: true },
+            },
+          },
+        }),
+        flaggedEmailTemplateId,
+      ],
+    );
+  });
+
+  it('carries the sample event’s timezone', async () => {
+    const response = await previewOf(resolvedTemplateId);
+    expect(response.status).toBe(200);
+    expect(response.body.sampleEventTimezone).toBe('Africa/Lagos');
+  });
+
+  it('resolves one slot entry per schedule slot, in schedule order', async () => {
+    const response = await previewOf(resolvedTemplateId);
+    expect(response.body.slots).toEqual([
+      // `revision` resolves at the act of revising, so the pair is null together.
+      { slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null },
+      // 10:00 in Lagos is 09:00Z; the slot's -60 minutes lands one hour earlier.
+      {
+        slotId: 'slot_reminder',
+        resolvedAt: '2027-01-05T08:00:00.000Z',
+        occurrenceCount: 1,
+      },
+    ]);
+  });
+
+  it('derives the inbox block from SMS when the slot stores no ussd', async () => {
+    const response = await previewOf(resolvedTemplateId);
+    const announce = response.body.blocks.filter(
+      (block: { kind: string }) => block.kind === 'announce',
+    );
+    expect(announce.map((block: { channel: string }) => block.channel)).toEqual(['sms', 'ussd']);
+
+    // The fan-out writes the inbox row from the slot's SMS body through
+    // `renderUssd` (`renderBody` in notification-deliveries), so the derived
+    // block's body is the body the member receives.
+    const smsBody = announce[0].body;
+    expect(smsBody).toContain('Sample recipient, a notice: Lagos Vigil on 2027-01-05.');
+    expect(announce[1].body).toBe(smsBody);
+    expect(announce[1].screens).toEqual([smsBody]);
+  });
+
+  it('keeps one inbox block when the slot stores a ussd body', async () => {
+    const response = await previewOf(resolvedTemplateId);
+    const inbox = response.body.blocks.filter(
+      (block: { kind: string; channel: string }) =>
+        block.kind === 'reminder' && block.channel === 'ussd',
+    );
+    expect(inbox).toHaveLength(1);
+    // The stored copy wins; the SMS body is not previewed as a second inbox block.
+    expect(inbox[0].body).toContain('the stored inbox copy for Lagos Vigil');
+  });
+
+  it('answers 200 with nothing to show when the request names no sample and none matches', async () => {
+    const response = await previewOf(emptyScopeTemplateId);
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      revision: 1,
+      sampleEventId: null,
+      sampleEventTimezone: null,
+      slots: [],
+      blocks: [],
+      counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
+      smsSegmentRange: { min: 0, max: 0 },
+    });
+  });
+
+  it('still answers 422 naming a sample event the scope does not select', async () => {
+    const response = await previewOf(emptyScopeTemplateId, lagosEventId);
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('validation_error');
+  });
+
+  it('answers 200 when a named event’s occurrence-anchored slots have no live occurrence', async () => {
+    const response = await previewOf(noOccurrenceTemplateId, noOccurrenceEventId);
+    expect(response.status).toBe(200);
+    expect(response.body.sampleEventId).toBe(noOccurrenceEventId);
+    const bySlot = new Map(
+      response.body.slots.map((slot: { slotId: string }) => [slot.slotId, slot]),
+    );
+    // An event-anchored slot needs no occurrence to exist: it resolves and counts 1.
+    const eventAnchored = bySlot.get('slot_announce') as {
+      resolvedAt: string | null;
+      occurrenceCount: number | null;
+    };
+    expect(eventAnchored.resolvedAt).toMatch(/^\d{4}-\d{2}-\d{2}T09:00:00\.000Z$/);
+    expect(eventAnchored.occurrenceCount).toBe(1);
+    expect(bySlot.get('slot_starts')).toEqual({
+      slotId: 'slot_starts',
+      resolvedAt: null,
+      occurrenceCount: 0,
+    });
+  });
+
+  it('normalises a stored row without bodyTextGenerated to false and keeps a stored true', async () => {
+    const legacy = await readTemplate(legacyEmailTemplateId);
+    expect(legacy.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(false);
+
+    const flagged = await readTemplate(flaggedEmailTemplateId);
+    expect(flagged.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(true);
+  });
+
+  it('keeps the If-Match token when only the derived read flag moves', async () => {
+    const before = await readTemplate(legacyEmailTemplateId);
+    expect(before.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(false);
+
+    const [row] = await harness.db.query<{
+      content: { kinds: { announce: { email: Record<string, unknown> } } };
+    }>(
+      `select content from notification_template_revisions
+        where template_id = $1 and revision = 1`,
+      [legacyEmailTemplateId],
+    );
+    await harness.db.query(
+      `update notification_template_revisions
+          set content = $1::jsonb
+        where template_id = $2 and revision = 1`,
+      [
+        JSON.stringify({
+          ...row!.content,
+          kinds: {
+            ...row!.content.kinds,
+            announce: {
+              ...row!.content.kinds.announce,
+              email: { ...row!.content.kinds.announce.email, bodyTextGenerated: true },
+            },
+          },
+        }),
+        legacyEmailTemplateId,
+      ],
+    );
+
+    const after = await readTemplate(legacyEmailTemplateId);
+    expect(after.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(true);
+    // The token names the stored content, so the derived read flag must not move it.
+    expect(after.headers.etag).toBe(before.headers.etag);
+  });
+
+  it('accepts an echoed bodyTextGenerated on a save and stores it nowhere', async () => {
+    const before = await readTemplate(legacyEmailTemplateId);
+    const head = before.body.headRevision;
+    // Exactly what a client does: the content it just read, echoed back.
+    const echoed = {
+      ...head.content,
+      kinds: {
+        ...head.content.kinds,
+        announce: {
+          ...head.content.kinds.announce,
+          email: { ...head.content.kinds.announce.email, bodyTextGenerated: true },
+        },
+      },
+    };
+
+    const saved = await saveTemplate(
+      legacyEmailTemplateId,
+      {
+        scope: head.scope,
+        // The write schedule is the stored one without its server-assigned id.
+        schedule: head.schedule.map(
+          (slot: { kind: string; anchor: string; offsetMinutes: number }) => ({
+            kind: slot.kind,
+            anchor: slot.anchor,
+            offsetMinutes: slot.offsetMinutes,
+          }),
+        ),
+        content: echoed,
+      },
+      before.headers.etag,
+    );
+    expect(saved.status).toBe(200);
+    expect(saved.body.headRevision.revision).toBe(head.revision);
+    // The echo is dropped at the store, so the JSONB carries no such key...
+    const [stored] = await harness.db.query<{ echoed: boolean }>(
+      `select jsonb_exists(content->'kinds'->'announce'->'email', 'bodyTextGenerated') as echoed
+         from notification_template_revisions
+        where template_id = $1 and revision = $2`,
+      [legacyEmailTemplateId, head.revision],
+    );
+    expect(stored!.echoed).toBe(false);
+    // ... and the read derives `false`, not the `true` the client asserted.
+    expect(saved.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(false);
+    // Nothing but the echo moved, so the token is the same.
+    expect(saved.headers.etag).toBe(before.headers.etag);
+  });
+});
+
 describe('the flier verbs', () => {
   let templateId: string;
 

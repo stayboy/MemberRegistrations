@@ -17510,6 +17510,9 @@
               "bodyText": {
                 "type": "string",
                 "minLength": 1
+              },
+              "bodyTextGenerated": {
+                "type": "boolean"
               }
             },
             "required": ["subject", "body", "bodyText"],
@@ -17593,6 +17596,9 @@
                     "bodyText": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "bodyTextGenerated": {
+                      "type": "boolean"
                     }
                   },
                   "required": ["subject", "body", "bodyText"],
@@ -17673,6 +17679,9 @@
                     "bodyText": {
                       "type": "string",
                       "minLength": 1
+                    },
+                    "bodyTextGenerated": {
+                      "type": "boolean"
                     }
                   },
                   "required": ["subject", "body", "bodyText"],
@@ -17901,9 +17910,13 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                       "additionalProperties": false
                     },
                     "whatsapp": {
@@ -17981,9 +17994,13 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "default": false,
+                          "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                       "additionalProperties": false
                     },
                     "whatsapp": {
@@ -18238,9 +18255,13 @@
                             "bodyText": {
                               "type": "string",
                               "minLength": 1
+                            },
+                            "bodyTextGenerated": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
-                          "required": ["subject", "body", "bodyText"],
+                          "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                           "additionalProperties": false
                         },
                         "whatsapp": {
@@ -18318,9 +18339,13 @@
                             "bodyText": {
                               "type": "string",
                               "minLength": 1
+                            },
+                            "bodyTextGenerated": {
+                              "default": false,
+                              "type": "boolean"
                             }
                           },
-                          "required": ["subject", "body", "bodyText"],
+                          "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                           "additionalProperties": false
                         },
                         "whatsapp": {
@@ -18542,9 +18567,13 @@
                                 "bodyText": {
                                   "type": "string",
                                   "minLength": 1
+                                },
+                                "bodyTextGenerated": {
+                                  "default": false,
+                                  "type": "boolean"
                                 }
                               },
-                              "required": ["subject", "body", "bodyText"],
+                              "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                               "additionalProperties": false
                             },
                             "whatsapp": {
@@ -18622,9 +18651,13 @@
                                 "bodyText": {
                                   "type": "string",
                                   "minLength": 1
+                                },
+                                "bodyTextGenerated": {
+                                  "default": false,
+                                  "type": "boolean"
                                 }
                               },
-                              "required": ["subject", "body", "bodyText"],
+                              "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                               "additionalProperties": false
                             },
                             "whatsapp": {
@@ -18851,9 +18884,13 @@
                               "bodyText": {
                                 "type": "string",
                                 "minLength": 1
+                              },
+                              "bodyTextGenerated": {
+                                "default": false,
+                                "type": "boolean"
                               }
                             },
-                            "required": ["subject", "body", "bodyText"],
+                            "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                             "additionalProperties": false
                           },
                           "whatsapp": {
@@ -18931,9 +18968,13 @@
                               "bodyText": {
                                 "type": "string",
                                 "minLength": 1
+                              },
+                              "bodyTextGenerated": {
+                                "default": false,
+                                "type": "boolean"
                               }
                             },
-                            "required": ["subject", "body", "bodyText"],
+                            "required": ["subject", "body", "bodyText", "bodyTextGenerated"],
                             "additionalProperties": false
                           },
                           "whatsapp": {
@@ -19435,6 +19476,9 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "type": "boolean"
                         }
                       },
                       "required": ["subject", "body", "bodyText"],
@@ -19515,6 +19559,9 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "type": "boolean"
                         }
                       },
                       "required": ["subject", "body", "bodyText"],
@@ -19701,6 +19748,9 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "type": "boolean"
                         }
                       },
                       "required": ["subject", "body", "bodyText"],
@@ -19781,6 +19831,9 @@
                         "bodyText": {
                           "type": "string",
                           "minLength": 1
+                        },
+                        "bodyTextGenerated": {
+                          "type": "boolean"
                         }
                       },
                       "required": ["subject", "body", "bodyText"],
@@ -20040,6 +20093,46 @@
           "sampleEventId": {
             "type": ["string", "null"]
           },
+          "sampleEventTimezone": {
+            "type": ["string", "null"]
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slotId": {
+                  "type": "string"
+                },
+                "resolvedAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "occurrenceCount": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": ["slotId", "resolvedAt", "occurrenceCount"],
+              "additionalProperties": false
+            }
+          },
           "blocks": {
             "type": "array",
             "items": {
@@ -20151,7 +20244,15 @@
             "additionalProperties": false
           }
         },
-        "required": ["revision", "sampleEventId", "blocks", "counts", "smsSegmentRange"],
+        "required": [
+          "revision",
+          "sampleEventId",
+          "sampleEventTimezone",
+          "slots",
+          "blocks",
+          "counts",
+          "smsSegmentRange"
+        ],
         "additionalProperties": false
       }
     }
@@ -34145,7 +34246,7 @@
       },
       "post": {
         "summary": "Create a template and its draft revision 1",
-        "description": "Creates the record and revision 1 as a **draft**, carrying the whole write including the preset slots the client copied; there is no server-side defaulting, and an absent schedule is an empty draft. A draft is listed but never offered for a revision and never frozen until **Publish** flips it to ready. Refusals: `409 template_name_in_use` because the name is unique across the library, `422 template_name_too_long` over 120 characters, `422 template_description_empty` and `422 template_description_too_long` over 60, and the structural save-time codes `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid` for an override on the first slot of its kind or on a `slotId` the schedule does not carry, `422 inbox_without_sms` for a `ussd` body with no `sms` body on the same kind, and `422 unknown_target` naming `tag`, because the tag entity does not exist yet. A body outside the contract is `422 validation_error`.",
+        "description": "Creates the record and revision 1 as a **draft**, carrying the whole write including the preset slots the client copied; there is no server-side defaulting, and an absent schedule is an empty draft. A draft is listed but never offered for a revision and never frozen until **Publish** flips it to ready. Refusals: `409 template_name_in_use` because the name is unique across the library, `422 template_name_too_long` over 120 characters, `422 template_description_empty` and `422 template_description_too_long` over 60, and the structural save-time codes `422 body_not_allowed`, `422 unknown_variable`, `422 template_empty` for an empty body the officer touched, `422 slot_override_invalid` for an override on the first slot of its kind or on a `slotId` the schedule does not carry, `422 inbox_without_sms` for a `ussd` body with no `sms` body on the same kind, and `422 unknown_target` naming `tag`, because the tag entity does not exist yet. A body outside the contract is `422 validation_error`. A `bodyTextGenerated` an email payload echoes is accepted and ignored, because the server derives it (FR-61).",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -34253,7 +34354,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34355,7 +34457,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34458,7 +34561,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34560,7 +34664,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34662,7 +34767,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34752,7 +34858,7 @@
       ],
       "get": {
         "summary": "Read a template, its head and every revision",
-        "description": "The record, its head revision, its newest **ready** revision and every revision newest first; `revisionCount` is the head number, so the head is `revisions[0]`. A draft sits beside the ready revision that still serves, and the detail carries the head draft’s `If-Match` token as its `ETag`. A missing id is a 404. The response carries `Cache-Control: no-store`.",
+        "description": "The record, its head revision, its newest **ready** revision and every revision newest first; `revisionCount` is the head number, so the head is `revisions[0]`. A draft sits beside the ready revision that still serves, and the detail carries the head draft’s `If-Match` token as its `ETag`. Every email payload carries `bodyTextGenerated`: `true` when the server generated the plain-text alternative, `false` when the officer edited it, and a row stored before the flag existed reads `false` (FR-61). A missing id is a 404. The response carries `Cache-Control: no-store`.",
         "responses": {
           "200": {
             "description": "The record, its head and ready revisions, and its history.",
@@ -34840,7 +34946,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -34942,7 +35049,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35045,7 +35153,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35147,7 +35256,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35249,7 +35359,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35317,7 +35428,7 @@
       },
       "put": {
         "summary": "Save the next draft revision",
-        "description": "Writes `revision + 1` as a **draft** beside the ready revision, or overwrites the existing draft in place at the same number: a template holds at most one draft, and the ready revision keeps serving until the draft is published. Every save carries the head revision’s `If-Match` token, which names the stored draft’s content - the canonical `{ scope, schedule, content }` - so an absent token is `422 if_match_required` and a stale one is `409 template_revision_stale`. The same structural save-time codes as create apply (`422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target`), plus `409 template_name_in_use` when the name moves onto another row. A save never sends and never moves a plan.",
+        "description": "Writes `revision + 1` as a **draft** beside the ready revision, or overwrites the existing draft in place at the same number: a template holds at most one draft, and the ready revision keeps serving until the draft is published. Every save carries the head revision’s `If-Match` token, which names the stored draft’s content - the canonical `{ scope, schedule, content }` - so an absent token is `422 if_match_required` and a stale one is `409 template_revision_stale`. The same structural save-time codes as create apply (`422 body_not_allowed`, `422 unknown_variable`, `422 template_empty`, `422 slot_override_invalid`, `422 inbox_without_sms`, `422 unknown_target`), plus `409 template_name_in_use` when the name moves onto another row. A `bodyTextGenerated` an email payload echoes is accepted and ignored - the server derives it and a save drops it before the revision is stored - so a client can never assert `true` over an edited body (FR-61). A save never sends and never moves a plan.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -35433,7 +35544,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35535,7 +35647,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35638,7 +35751,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35740,7 +35854,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -35842,7 +35957,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36040,7 +36156,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36142,7 +36259,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36245,7 +36363,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36347,7 +36466,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36449,7 +36569,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36637,7 +36758,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36739,7 +36861,8 @@
                                   "type": "doc",
                                   "content": []
                                 },
-                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                "bodyTextGenerated": true
                               },
                               "sms": {
                                 "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36842,7 +36965,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -36944,7 +37068,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -37046,7 +37171,8 @@
                                     "type": "doc",
                                     "content": []
                                   },
-                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
+                                  "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.",
+                                  "bodyTextGenerated": true
                                 },
                                 "sms": {
                                   "bodyText": "{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}."
@@ -37266,7 +37392,7 @@
       ],
       "get": {
         "summary": "Preview every slot and content channel",
-        "description": "Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. `sampleEventId` defaults to the first matching event; one the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.",
+        "description": "Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. The read carries the sample event’s `sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt`, the slot’s first instant against the sample event as UTC ISO-8601 with a past instant included, and `occurrenceCount`, the number of its live instants; both are null together for the `revision` anchor, and an occurrence anchor with no live occurrence reads `resolvedAt: null` and `occurrenceCount: 0`. A slot whose effective payload carries SMS and no stored `ussd` renders the **derived inbox block** from that SMS body, so a block exists per slot per content channel. `sampleEventId` defaults to the first matching event, and a request that names none while the scope selects no event answers `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts; a named event the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.",
         "parameters": [
           {
             "name": "sampleEventId",
@@ -37279,7 +37405,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The blocks, the per-channel counts and the SMS segment range.",
+            "description": "The timezone, the per-slot resolutions, the blocks, the per-channel counts and the SMS segment range.",
             "content": {
               "application/json": {
                 "schema": {
@@ -37291,6 +37417,14 @@
                     "value": {
                       "revision": 3,
                       "sampleEventId": "6a9d4c1e-2b7f-4c8a-9d0e-1f2a3b4c5d6e",
+                      "sampleEventTimezone": "Africa/Lagos",
+                      "slots": [
+                        {
+                          "slotId": "slot_announce",
+                          "resolvedAt": null,
+                          "occurrenceCount": null
+                        }
+                      ],
                       "blocks": [
                         {
                           "slotId": "slot_announce",
