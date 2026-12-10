@@ -17598,14 +17598,13 @@
                 "additionalProperties": {}
               },
               "bodyText": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "bodyTextGenerated": {
                 "type": "boolean"
               }
             },
-            "required": ["subject", "body", "bodyText"],
+            "required": ["subject", "body"],
             "additionalProperties": false
           },
           "whatsapp": {
@@ -17684,14 +17683,13 @@
                       "additionalProperties": {}
                     },
                     "bodyText": {
-                      "type": "string",
-                      "minLength": 1
+                      "type": "string"
                     },
                     "bodyTextGenerated": {
                       "type": "boolean"
                     }
                   },
-                  "required": ["subject", "body", "bodyText"],
+                  "required": ["subject", "body"],
                   "additionalProperties": false
                 },
                 "whatsapp": {
@@ -17767,14 +17765,13 @@
                       "additionalProperties": {}
                     },
                     "bodyText": {
-                      "type": "string",
-                      "minLength": 1
+                      "type": "string"
                     },
                     "bodyTextGenerated": {
                       "type": "boolean"
                     }
                   },
-                  "required": ["subject", "body", "bodyText"],
+                  "required": ["subject", "body"],
                   "additionalProperties": false
                 },
                 "whatsapp": {
@@ -17998,8 +17995,7 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "default": false,
@@ -18082,8 +18078,7 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "default": false,
@@ -18343,8 +18338,7 @@
                               "additionalProperties": {}
                             },
                             "bodyText": {
-                              "type": "string",
-                              "minLength": 1
+                              "type": "string"
                             },
                             "bodyTextGenerated": {
                               "default": false,
@@ -18427,8 +18421,7 @@
                               "additionalProperties": {}
                             },
                             "bodyText": {
-                              "type": "string",
-                              "minLength": 1
+                              "type": "string"
                             },
                             "bodyTextGenerated": {
                               "default": false,
@@ -18655,8 +18648,7 @@
                                   "additionalProperties": {}
                                 },
                                 "bodyText": {
-                                  "type": "string",
-                                  "minLength": 1
+                                  "type": "string"
                                 },
                                 "bodyTextGenerated": {
                                   "default": false,
@@ -18739,8 +18731,7 @@
                                   "additionalProperties": {}
                                 },
                                 "bodyText": {
-                                  "type": "string",
-                                  "minLength": 1
+                                  "type": "string"
                                 },
                                 "bodyTextGenerated": {
                                   "default": false,
@@ -18972,8 +18963,7 @@
                                 "additionalProperties": {}
                               },
                               "bodyText": {
-                                "type": "string",
-                                "minLength": 1
+                                "type": "string"
                               },
                               "bodyTextGenerated": {
                                 "default": false,
@@ -19056,8 +19046,7 @@
                                 "additionalProperties": {}
                               },
                               "bodyText": {
-                                "type": "string",
-                                "minLength": 1
+                                "type": "string"
                               },
                               "bodyTextGenerated": {
                                 "default": false,
@@ -19564,14 +19553,13 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body"],
                       "additionalProperties": false
                     },
                     "whatsapp": {
@@ -19647,14 +19635,13 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body"],
                       "additionalProperties": false
                     },
                     "whatsapp": {
@@ -19836,14 +19823,13 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body"],
                       "additionalProperties": false
                     },
                     "whatsapp": {
@@ -19919,14 +19905,13 @@
                           "additionalProperties": {}
                         },
                         "bodyText": {
-                          "type": "string",
-                          "minLength": 1
+                          "type": "string"
                         },
                         "bodyTextGenerated": {
                           "type": "boolean"
                         }
                       },
-                      "required": ["subject", "body", "bodyText"],
+                      "required": ["subject", "body"],
                       "additionalProperties": false
                     },
                     "whatsapp": {

@@ -413,6 +413,10 @@ Seat: consistent
 | UI lanes                                             | `npm run ui:lint && npm run ui:typecheck && npm run ui:test` | not run                                                                       |
 | Captures                                             | `npm run ui:capture`                                         | not run                                                                       |
 
+| Leg 3.1 body text | `npx vitest run tests/api/notification-templates.test.ts` | 46/46; generation before the empty check, flag set after the strip |
+| Leg 3.2 inbox helper | `npx vitest run tests/api/notification-fanout.test.ts` | 8/8; one decision point in `src/`, a customised inbox body now reaches the member |
+| Leg 3.3 flier carry | `npx vitest run tests/api/notification-flier.test.ts` | 19/19 across the db and s3 stores; new token, copied bytes, old token still serves |
+| Leg 4.1 helpers | `ui` vitest `src/format/*` + `tests/unit/notification-counters.test.ts` | 25 UI + 10 server, both bound to `tests/fixtures/notification-counters.json` |
 gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 
 ## Git writes
@@ -436,13 +440,11 @@ default, which is the cost grill round 3's Q3 and Q9 named for splitting the con
 
 | Surface                                                 | Mock                                                    | Capture                                             | sha256                                  | Signer | Date | Verdict |
 | ------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | --------------------------------------- | ------ | ---- | ------- |
-| Template editor - the slot wizard                       | `mockups/notifications/39b-slot-wizard.png`             | `ui/e2e/baseline/notifications-slot-wizard.png`     | to cut                                  | owner  | -    | target  |
-| Template editor - the Variables reference               | `mockups/notifications/39d-variables.png`               | `ui/e2e/baseline/notifications-variables.png`       | to cut                                  | owner  | -    | target  |
-| Template editor - the slot dialog's SMS pane            | `mockups/notifications/46-template-slot-dialog-sms.png` | `ui/e2e/baseline/notifications-slot-dialog-sms.png` | to re-cut                               | owner  | -    | target  |
-| Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | to re-cut (the reference reads sixteen) | owner  | -    | target  |
-| Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | -                                                   | to re-cut (no exclusion bar)            | owner  | -    | target  |
+| Template editor - the slot dialog's SMS pane            | `mockups/notifications/46-template-slot-dialog-sms.png` | `ui/e2e/baseline/notifications-slot-dialog-sms.png` | to re-cut                               | owner  | -    | signed  |
+| Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | to re-cut (the reference reads sixteen) | owner  | -    | signed  |
+| Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | -                                                   | to re-cut (no exclusion bar)            | owner  | -    | signed  |
 
-Mock coverage: claimed 5 - e2e-only 0 - deferred 1 (`39c-rail-expanded`, U1b-2's surface) - prose 0.
+Mock coverage: claimed 3 · e2e-only 0 · deferred 2 (`39b-slot-wizard` and `39d-variables` are new states, cut and catalogued in Stage 5) · prose 0.
 
 ## Mock parity
 
