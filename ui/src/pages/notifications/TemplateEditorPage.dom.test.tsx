@@ -107,6 +107,8 @@ vi.mock('../../api/notification-templates', async (importOriginal) => {
     previewNotificationTemplate: vi.fn(async () => ({
       revision: 3,
       sampleEventId: null,
+      sampleEventTimezone: null,
+      slots: [],
       blocks: [],
       counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
       smsSegmentRange: { min: 0, max: 0 },

@@ -40,6 +40,7 @@ import type { PageAction } from '../../components/PageActions';
 import { scopeSideLabel, scopeTargetLabel, scopeTargetTypeLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import { ScopeTargetDialog } from './ScopeTargetDialog';
+import { SchedulePanel } from './SchedulePanel';
 import { TemplatePreviewDialog } from './TemplatePreviewDialog';
 import { useTemplateStyles } from './templates-styles';
 
@@ -580,28 +581,28 @@ export function TemplateEditorPage() {
               </section>
             )}
 
-            <section className={styles.section} aria-label="Schedule and slots">
-              <Text className={styles.sectionTitle}>Schedule and slots</Text>
-              <div className={styles.note}>
-                <Text className={styles.noteTitle}>Arrives with the next slice</Text>
-                <Text size={200}>
-                  The slots, their offsets in words, each row&apos;s resolved instant against a real
-                  event, and the slot editor open with the next slice (U1b). This region is a note
-                  until then, not a control.
-                </Text>
-              </div>
-            </section>
-
-            <section className={styles.section} aria-label="Content by kind and channel">
-              <Text className={styles.sectionTitle}>Content by kind and channel</Text>
-              <div className={styles.note}>
-                <Text className={styles.noteTitle}>Arrives with the next slice</Text>
-                <Text size={200}>
-                  Each kind&apos;s Email, SMS, WhatsApp and inbox bodies, the inherited body beside
-                  an override, and the Variables tab open with the next slice (U1b).
-                </Text>
-              </div>
-            </section>
+            {isNew ? (
+              <section className={styles.section} aria-label="Schedule and content">
+                <Text className={styles.sectionTitle}>Schedule &amp; content</Text>
+                <div className={styles.note}>
+                  <Text className={styles.noteTitle}>Save the draft first</Text>
+                  <Text size={200}>
+                    Slots are stored with the template, so there is nothing to add before its first
+                    save. Saving opens the record here, where its slots, their offsets and their
+                    content live (FR-76).
+                  </Text>
+                </div>
+              </section>
+            ) : detail ? (
+              <SchedulePanel
+                templateId={detail.id}
+                detail={detail}
+                etag={etag ?? ''}
+                draft={{ name: form.name, description: form.description, scope: form.scope }}
+                events={matchingQuery.data?.items ?? []}
+                onSaved={() => detailQuery.refetch()}
+              />
+            ) : null}
           </>
         ) : null}
       </div>

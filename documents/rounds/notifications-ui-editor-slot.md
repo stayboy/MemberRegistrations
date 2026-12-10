@@ -299,13 +299,13 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                          | Verdict  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ----------------------------------------------------------------- | -------- |
-| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates   | ACCEPTED |
-| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2 | -        |
-| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | not yet | the UI legs                                                       | -        |
-| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                     | -        |
-| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                           | -        |
+| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                       | Verdict  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------ | -------- |
+| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                | ACCEPTED |
+| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2              | -        |
+| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | partly  | leg 4.2: `SchedulePanel` + `AddSlotDialog`, 7 DOM tests; the panes are leg 4.3 | -        |
+| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                                  | -        |
+| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                        | -        |
 
 ## Review
 
@@ -417,6 +417,7 @@ Seat: consistent
 | Leg 3.2 inbox helper | `npx vitest run tests/api/notification-fanout.test.ts` | 8/8; one decision point in `src/`, a customised inbox body now reaches the member |
 | Leg 3.3 flier carry | `npx vitest run tests/api/notification-flier.test.ts` | 19/19 across the db and s3 stores; new token, copied bytes, old token still serves |
 | Leg 4.1 helpers | `ui` vitest `src/format/*` + `tests/unit/notification-counters.test.ts` | 25 UI + 10 server, both bound to `tests/fixtures/notification-counters.json` |
+| Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens |
 gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 
 ## Git writes
@@ -432,9 +433,15 @@ gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 | 13    | `parent` | merge  | `-`     | on the owner's separate word, after `verify`, `ui` and `ui-e2e` are green                                                                                                                        |
 | 14    | `parent` | branch | `-`     | the UI legs from the merged `main`, in a fresh worktree                                                                                                                                          |
 | 15    | `parent` | commit | `-`     | the UI legs as they land                                                                                                                                                                         |
+| 16    | `parent` | merge  | `-`     | PR #308, the mock sign-off (`71426e9`), squash-merged on the owner's **"merge both"** after `verify`, `ui` and `ui-e2e` were green                                                               |
+| 17    | `parent` | commit | `-`     | leg 4.2, the schedule panel, on the owner's **"merge both"**                                                                                                                                     |
+| 18    | `parent` | push   | `-`     | the same; the git seat cannot act in a worktree (§9, F4 backlogged)                                                                                                                              |
+| 19    | `parent` | pr     | `-`     | the same                                                                                                                                                                                         |
+| 20    | `parent` | merge  | `-`     | on the owner's **"merge both"**, after `verify`, `ui` and `ui-e2e` are green                                                                                                                     |
 
-`git-seat-budget: 15`: 1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch for the UI legs. Over the 12
-default, which is the cost grill round 3's Q3 and Q9 named for splitting the contract into its own PR.
+`git-seat-budget: 15` for the original contract chain (1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch
+for the UI legs). Rows 16-20 are separate chains under the owner's **"merge both"** - the mock sign-off merge and
+this leg's commit/push/pr/merge - counted per chain, not added to that 15.
 
 ## Mock sign-off
 
@@ -496,3 +503,8 @@ Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2
   code - runs on `reviewer-pro`'s outside-window first candidate, `ollama-cloud/deepseek-v4-pro:0813`, which is
   section 10a's outside-window pin. The worker leg's model is `worker-flash`'s outside-window first candidate, so the
   fallback that did the work is also the ranked seat for the hour it ran in.
+- **Leg 4.2 modelled Add as the wizard's Message step.** The brief's second item said a bare append at `event_start`
+  +0, while its fourth item and its named test required a preset to set both fields with the offset fields mirroring
+  it - a bare append has no fields. The worker read `AddSlotDialog` as the Message step `39b` draws: it defaults to
+  `event_start` +0 (kind `reminder`), and **Add slot** performs the append-and-`PUT`. Leg 4.3 keeps this component
+  rather than writing a second one, and opens the wizard's Content step onto a row that already carries its server id.

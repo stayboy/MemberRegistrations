@@ -152,9 +152,25 @@ export interface NotificationTemplatePreviewBlock {
   readonly headerMediaUrl: string | null;
 }
 
+/**
+ * One slot's resolution against the preview's sample event (FR-78). `resolvedAt`
+ * is its first instant as UTC ISO-8601, a past instant included; the pair is
+ * null together for the `revision` anchor, and `resolvedAt` alone is null for an
+ * occurrence anchor with no live occurrence (`occurrenceCount` 0).
+ */
+export interface NotificationTemplatePreviewSlot {
+  readonly slotId: string;
+  readonly resolvedAt: string | null;
+  readonly occurrenceCount: number | null;
+}
+
 export interface NotificationTemplatePreview {
   readonly revision: number;
   readonly sampleEventId: string | null;
+  /** The sample event's series timezone; null when nothing matches the scope. */
+  readonly sampleEventTimezone: string | null;
+  /** One entry per schedule slot, in schedule order. */
+  readonly slots: readonly NotificationTemplatePreviewSlot[];
   readonly blocks: readonly NotificationTemplatePreviewBlock[];
   readonly counts: Readonly<{
     audience: number;

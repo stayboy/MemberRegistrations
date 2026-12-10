@@ -2509,6 +2509,8 @@ const NOTIFICATION_TEMPLATE_EVENTS = {
 const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
   revision: 3,
   sampleEventId: 'event-1',
+  sampleEventTimezone: 'Africa/Lagos',
+  slots: [{ slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null }],
   blocks: [
     {
       slotId: 'slot_announce',
