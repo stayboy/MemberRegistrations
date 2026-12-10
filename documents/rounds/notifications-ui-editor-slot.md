@@ -417,17 +417,17 @@ gate-run 2026-12-10T07:46:39.251Z profile=fast steps=4/4 lines=4 bytes=761
 
 ## Git writes
 
-| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                               |
-| ----- | --------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `parent`              | branch | `-`                            | cut `feat/notifications-ui-editor-slot` from `main` (`275ba43`) in its own worktree - "all yes"                                                                      |
-| 2-8   | `parent`              | commit | `-`                            | the round doc, the amendment, the three review records, the re-cuts, the protected catalogue entry and its 10a record                                                |
-| 9     | `parent`              | merge  | `-`                            | `main` into the branch (`1670b7f`): the git seat's allow-list has no `git merge` and its permission patterns cannot express `git -C`, so it cannot act in a worktree |
-| 10    | `parent`              | commit | `-`                            | this doc's README re-shape and the approval record                                                                                                                   |
-| 11    | `git-executor rung 2` | commit | `ollama-cloud/mimo-v2.6-flash` | the Stage 2 contract, dispatched with the worktree as its cwd                                                                                                        |
-| 12    | `git-executor rung 2` | push   | `ollama-cloud/mimo-v2.6-flash` | on the owner's word                                                                                                                                                  |
-| 13    | `git-executor rung 2` | pr     | `ollama-cloud/mimo-v2.6-flash` | on the owner's word                                                                                                                                                  |
-| 14    | `git-executor rung 2` | merge  | `ollama-cloud/mimo-v2.6-flash` | after `verify`, `ui`, `ui-e2e`                                                                                                                                       |
-| 15    | `parent`              | branch | `-`                            | the UI legs from the merged `main` - a worktree branch is the parent's                                                                                               |
+| Brief | Actor    | Verb   | Variant | Reason                                                                                                                                                                                           |
+| ----- | -------- | ------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1     | `parent` | branch | `-`     | cut `feat/notifications-ui-editor-slot` from `main` (`275ba43`) in its own worktree - "all yes"                                                                                                  |
+| 2-8   | `parent` | commit | `-`     | the round doc, the amendment, the three review records, the re-cuts, the protected catalogue entry and its 10a record                                                                            |
+| 9     | `parent` | merge  | `-`     | `main` into the branch (`1670b7f`): the git seat's allow-list has no `git merge` and its permission patterns cannot express `git -C`, so it cannot act in a worktree                             |
+| 10    | `parent` | commit | `-`     | this doc's README re-shape and the approval record                                                                                                                                               |
+| 11    | `parent` | push   | `-`     | the git seat's permission patterns cannot express `git -C` and its cwd is another checkout on a different branch, so the parent runs worktree git with the reason recorded (AGENTS.md section 9) |
+| 12    | `parent` | pr     | `-`     | the same; `gh` has no worktree-aware seat                                                                                                                                                        |
+| 13    | `parent` | merge  | `-`     | on the owner's separate word, after `verify`, `ui` and `ui-e2e` are green                                                                                                                        |
+| 14    | `parent` | branch | `-`     | the UI legs from the merged `main`, in a fresh worktree                                                                                                                                          |
+| 15    | `parent` | commit | `-`     | the UI legs as they land                                                                                                                                                                         |
 
 `git-seat-budget: 15`: 1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch for the UI legs. Over the 12
 default, which is the cost grill round 3's Q3 and Q9 named for splitting the contract into its own PR.
