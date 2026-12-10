@@ -82,6 +82,11 @@
 > replaces `open_event`; the head carries the pending count. It is behavioural and changes no wire route. The USSD
 > spec's glossary, menu and Vocabulary are amended in the same round (`documents/rounds/ussd-notifications-spec.md`).
 > No approval authorises a commit.
+>
+> **The Mutes & blocks amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the owner on
+> 2026-12-10).** N-12 names the live list's five facts, the client filter, the absence of any cadence control, the row
+> verbs and the lift's authorisation pair. It is behavioural and changes no route, schema or migration. See
+> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
 
@@ -95,7 +100,8 @@ amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:08
 **APPROVED 2026-12-09 for the two 2026-12-03 amendments** - a cancelled occurrence stops that date (FR-96, EC-2) and
 the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
 `0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
-ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
+ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)
@@ -967,8 +973,14 @@ per budget reasons").
   plan** verb - Revise on the plan page makes a plan - and no destructive verb: Cancel, Re-freeze and the change
   notice stay on the plan page, which stays an **Events** route whose breadcrumb is its event and which carries no
   **back to Plans** link.
-- **Mutes & blocks** is the live list with its lift: the named mutes and channel blocks, their end date and how each
-  was set, and the authorisation a lift records (FR-44, FR-50).
+- **Mutes & blocks** is the live list with its lift: each live mute and channel block, with the member (name and
+  member number, linking to the member record), the kind (`Muted` for an event or period mute, `Blocked` for a
+  channel block), the scope the mute covers or the channel the block stops, the end date and how it was set (`USSD`
+  or `Admin`), with an `Unmute`/`Unblock` row for every entry. Rows render in the API's order (mutes then blocks,
+  oldest-first) with no client sort. A client filter narrows by member (name or number) and by class (All; Mutes:
+  event and period mutes; Blocks: channel blocks) with counts over the unfiltered live rows; there is **no
+  cadence control** — no member surface sets it (N-6, N-10). The lift asks for the authorisation method with none
+  preselected and the reference that the audit records, and is refused until both are given (FR-44, FR-50).
 - **Defaults links to the Admin surface FR-31 already gives the church defaults.** There is **one editor and no
   second one**: the Notifications section links to it and never edits a default itself.
 - **The failure digest can be sent on demand** from Deliveries, composed by the same code the daily job uses, refused
@@ -1183,7 +1195,7 @@ reader.
 | `POST`                 | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`          | Revoke a block                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-summary?from&to`                           | Overall and per-channel sent, skipped, failed and queued in one payload, plus the derived `retryableFailed` count                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `GET`                  | `/v1/notification-deliveries?channel&kind&status&q&cursor`   | Cross-event deliveries, member joined, masked, cursor-paged; `status=retryable` is the derived `Retryable failures` option                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member name and number, kind, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `POST`                 | `/v1/notification-digest`                                    | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `GET`                  | `/v1/notification-messages`                                  | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `GET`                  | `/v1/notification-defaults`                                  | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -3143,6 +3155,13 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-10 (the Mutes & blocks page).** N-12's Mutes & blocks bullet now names the five facts on each row (the
+  member, the kind, the scope or channel, the end date and how it was set, as `USSD` or `Admin`), the client filter
+  by member and class, the absence of any cadence control, and the lift's authorisation pair. This is a **behavioural
+  amendment** — the filter and the row verbs have no AC — so it is subject to the §2 spec review and the owner's
+  re-approval, which this spec's Status records when it lands; it touches no route, schema or migration, and FR-44/FR-50
+  and AC-54 are unchanged. See `documents/rounds/notifications-mutes-blocks.md`.
 
 - **2026-12-10 (the USSD cadence control retires).** The handset's alert settings carry mutes and channel blocks only;
   the global cadence picker is gone because it changes every event's kind filter at once, which pushed members into
