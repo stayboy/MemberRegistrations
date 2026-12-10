@@ -198,7 +198,7 @@ whose inbox row is that record whenever one is written (FR-7).
   When a channel has no body for the kind, its delivery is `skipped/no_template` (FR-9).
 - **Preferences expire.** A mute and a channel block both carry a duration — 30 days, 90 days or a year — so a member
   who silences SMS while roaming is not silenced for ever.
-- The member reads the inbox in **USSD**, manages cadence and mutes there, asks the office to block a channel, and
+- The member reads the inbox in **USSD**, manages mutes there, asks the office to block a channel, and
   the same inbox is a member-scoped API for a future app.
 - **Fliers are attached images**, held in an S3-compatible store (MinIO locally, R2 or any S3 target later), and
   attached to email, **shown as the image itself in WhatsApp**, absent from SMS and USSD by nature.
@@ -271,8 +271,9 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   duration**. The inbox message still exists.
 - **Channel block** — an officer-recorded switch that stops one channel's deliveries for a member, **for a stated
   duration**, set at the member's request.
-- **Cadence** — `all`, `essential` or `minimal`.
-- **Alert settings** — the member's cadence and mutes. Deliberately **not** called a "subscription": in this register
+- **Cadence** - `all`, `essential` or `minimal`. The engine's vocabulary (N-6); **no V2 member surface sets it** — the
+  handset carries no global alert setting, and the value stays `all` unless a direct API caller writes it.
+- **Alert settings** - the member's mutes and channel blocks. Deliberately **not** called a "subscription": in this register
   `subscription` is a welfare product (USSD spec, "Subscriptions and claims").
 - **Standard schedule** — the church's standard schedule, a **preset** in `notification_defaults.slots` that the
   template editor copies into a schedule at create. It is a value, not a record, has no revision, no name and no
@@ -335,11 +336,12 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
     messaging me without muting each event in it.
 27. As a member, I want a muted event to still appear in my Notifications area, so that I can catch up when I choose
     to.
-28. As a member, I want to choose "essential only" when an officer schedules a daily run-up, so that a chatty plan
-    does not blast me.
-29. As a member, I want to choose "start and last" or "essential" instead of everything, so that a weekly service
-    does not message me five times.
-30. As a member, I want every notification in my inbox whatever my cadence, so that I can catch up on the ones I
+28. ~~As a member, I want to choose "essential only" when an officer schedules a daily run-up, so that a chatty plan
+    does not blast me.~~ **Retired (2026-12-10)**: the global cadence has no member surface; the contextual mute
+    (25, 26, 31) answers a chatty plan, the inbox keeps what it skips, and a per-event kind control is backlogged.
+29. ~~As a member, I want to choose "start and last" or "essential" instead of everything, so that a weekly service
+    does not message me five times.~~ **Retired (2026-12-10)** with 28; the same contextual mute and inbox answer it.
+30. As a member, I want every notification in my inbox whatever I muted, so that I can catch up on the ones I
     skipped.
 31. As a member, I want my mute on a recurring event to last the duration I chose, so that I do not have to mute it
     again next week.
@@ -562,7 +564,8 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
 
 ### N-6. Cadence
 
-Three values, all evaluated **per occurrence**:
+Three values, all evaluated **per occurrence**. They are the engine's vocabulary; **no V2 member surface sets them**
+(the handset's alert settings carry mutes and channel blocks only):
 
 | Cadence     | Delivers                                 | Skips                               |
 | ----------- | ---------------------------------------- | ----------------------------------- |
@@ -838,8 +841,9 @@ per budget reasons").
 ### N-10. Member preferences, mutes, blocks and the inbox
 
 - **Settings.** `member_notification_settings` holds one row per member: `cadence` (`all | essential | minimal`).
-  Default `all`. A read with no row returns the default and creates nothing; a first write creates the row. Channel
-  state is **not** here — it is the block table.
+  Default `all`. A read with no row returns the default and creates nothing; a first write creates the row. **No V2
+  member surface sets it**: the handset carries no global alert setting, the drawer shows mutes and blocks only, and
+  the value stays `all` unless a direct API caller writes it. Channel state is **not** here — it is the block table.
 - **Mutes carry a duration.** `notification_mutes` holds `scope_type` `event | period`, `scope_id` (**text** — period
   ids are constants such as `communion-week`; `events.period_id` is `text`), `scope_name` snapshot, `duration_days`
   ∈ {30, 90, 365}, `expires_at`, `created_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`.
@@ -907,9 +911,9 @@ per budget reasons").
   the event date or venue.
 - **Muting.** Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year), confirms with
   `notifications.muted_until`, and returns to the inbox.
-- **Settings.** `8 Alert settings`: `1` Cadence (All / Essential / Start & last, a picker whose choice returns to the settings screen showing the stored value), `2` Muted items, `3` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
+- **Settings.** `8 Alert settings`: `1` Muted items, `2` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
 - **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
-- **Blocking a channel.** From `3 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
+- **Blocking a channel.** From `2 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
   channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
   channel and the end date (`notifications.block_confirm`) and says "Inbox messages still arrive"
   (`notifications.inbox_still`). Opening a live block offers `Unblock`. The block writes the system inbox message
@@ -1457,8 +1461,8 @@ re-opened.
   paginates the body and sets it read, offer `4 Mark read` without opening, and offer the settings screen. A system
   message MUST carry no event actions. The block flow MUST offer email, WhatsApp and SMS and the shared duration,
   and MUST NOT offer USSD. The glossary MUST carry the notification keys.
-- **FR-26 (settings).** A member MUST be able to set the cadence and mute an event or a period. Every mute MUST state a
-  duration of 30, 90 or 365 days.
+- **FR-26 (settings).** A member MUST be able to mute an event or a period. Every mute MUST state a duration of 30, 90
+  or 365 days.
 - **FR-27 (mute scope).** A mute MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT
   suppress the inbox message.
 - **FR-28 (channel block).** A channel block MUST be settable by the member in USSD **or** by an officer, MUST carry
@@ -1543,7 +1547,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   notification history without leaving the page: an **Inbox** tab of that member's messages - pending first, then read,
   each with the **rendered body**, because an event notification is a broadcast and not private (owner, 2026-11-27) -
   and a **Deliveries** tab grouped by event, each group carrying its channel rows and a **Retry the retryable failures** action.
-  The drawer MUST show the member's cadence and live mutes and blocks. It MUST NOT set `read_at`: only the member's
+  The drawer MUST show the member's live mutes and blocks. It MUST NOT set `read_at`: only the member's
   own read marks a message read. Destinations stay masked.
 - **FR-52 (replay).** Replay MUST create a **new** delivery row that points at the original through `replay_of`, MUST
   leave the original untouched, and MUST be offered **one delivery at a time** - never for a list or a group - because a
@@ -2056,7 +2060,7 @@ revision is in force, **Then** the composer refuses `409 plan_not_in_force`. (FR
 
 ### AC-19: **Given** the same upload with `s3` configured and with `db` configured, **When** the flier is fetched, **Then** both paths serve the same bytes and the same headers. (FR-22)
 
-### AC-20: **Given** an identified member in USSD, **When** they open Notifications, **Then** the menu entry sits before My Profile, the latest three are listed pending-first (two at Nalo's 120) with `0 More` and the pending count, an item opens as a summary whose `1 Open` paginates the body and marks it read, `4 Mark read` clears a pending item without opening it, and the settings screen changes the cadence that the next send honours. (FR-23, FR-24, FR-25, FR-26)
+### AC-20: **Given** an identified member in USSD, **When** they open Notifications, **Then** the menu entry sits before My Profile, the latest three are listed pending-first (two at Nalo's 120) with `0 More` and the pending count, an item opens as a summary whose `1 Open` paginates the body and marks it read, `4 Mark read` clears a pending item without opening it, and the settings screen lists the live mutes and channel blocks. (FR-23, FR-24, FR-25, FR-26)
 
 ### AC-21: **Given** a member has three pending messages, **When** they mark two read without opening them, **Then** those two move to Earlier, one stays pending, nothing is deleted, and the pending count reads one. (FR-23, FR-24)
 
@@ -2125,7 +2129,7 @@ and `sending` - while skipped is not counted as a failure; **And** the derived `
 
 ### AC-54: **Given** a live mute or channel block, **When** the Mutes & blocks sub-page lists it, **Then** it shows the member, the kind, the scope or channel, the end date and how it was set; **When** an officer lifts it, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
-### AC-55: **Given** a delivery row, **When** an officer opens the member cell, **Then** the drawer lists that member's messages pending-first with their rendered bodies and their deliveries grouped by event, shows the cadence and live mutes and blocks, and opening a message sets no `read_at`. (FR-51)
+### AC-55: **Given** a delivery row, **When** an officer opens the member cell, **Then** the drawer lists that member's messages pending-first with their rendered bodies and their deliveries grouped by event, shows the live mutes and blocks, and opening a message sets no `read_at`. (FR-51)
 
 ### AC-56: **Given** a `sent` delivery whose occurrence is still ahead, **When** an officer replays it, **Then** a new delivery row exists with `replay_of` set, the original is unchanged, and the actor and original id are recorded in `notification_delivery_events`; **Given** each of a cancelled instance, a cancelled or archived event, an anonymised message, no live contact, a live mute or block, a cadence filter, a past occurrence, or a `change` notice, **Then** the replay answers `409 replay_not_valid` naming that check and no row is created; **Given** a guardian-routed delivery whose guardian route is still live, **Then** the replay is allowed and targets the guardian's contact; **Given** the original has already been replayed once, **Then** a second replay is refused. (FR-52)
 
@@ -2880,45 +2884,45 @@ These are recorded in the words of the day. The 2026-12-02 vocabulary amendment 
 "publish" here and in the round records that follow: read "publish" and "published plan" as "revise" and "a revision in
 force". The event's own publication and an offering's terms keep their words.
 
-| #   | Decision                                                                                                                                                                    | Where        |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1   | Publication is a separate plan; activation never sends                                                                                                                      | N-1          |
-| 2   | One plan per event; a second announcement is a revision                                                                                                                     | N-1, N-3     |
-| 3   | Not opt-in. Members opt out for a stated duration — 30 days, 90 days or a year — and the inbox is still written                                                             | N-6, N-10    |
-| 4   | A plan may be dense (daily run-up, every 3 days); the member opts out of that frequency with `essential`                                                                    | N-6          |
-| 5   | Period mutes use a text scope id; the mute covers the definition for its duration                                                                                           | N-10         |
-| 6   | A channel block may be set by the member in USSD or by an officer, is confirmed by a notice, and expires after 30/90/365 days                                               | N-10         |
-| 7   | Reachability, not age, picks the destination; a member who cannot authenticate has no inbox row                                                                             | N-4          |
-| 8   | A **change notice** ships in v1 for cancellation and venue changes; it is its own record, not a slot kind                                                                   | N-2, N-14    |
-| 9   | Instances key on `occurrence_id`; slots are revision-keyed; a schedule rewrite reconciles them                                                                              | N-3, N-14    |
-| 10  | Email, SMS and WhatsApp all ship; WhatsApp is an approved template plus values                                                                                              | N-7          |
-| 11  | Fliers are attached images in a swappable S3 store (MinIO locally, R2 hosted), served outside `/v1`, attached in email and **shown as the WhatsApp template header**        | N-7, N-9     |
-| 12  | Only aggregate mute counts on the event; the named list stays on the member record                                                                                          | N-12         |
-| 13  | Purge deletes settings, mutes, blocks and inbox rows and nulls the member id on preference events                                                                           | N-10         |
-| 14  | pg-boss, local-first, with the backend following the driver so the vendor stays swappable                                                                                   | N-8          |
-| 15  | A member moves a notification from pending to read (LinkedIn-style); nothing is deleted, and advanced search covers every message                                           | N-10, N-12   |
-| 16  | A compiled failed-send digest is emailed to an officer address held in settings                                                                                             | N-13         |
-| 17  | Notifications sits immediately before My Profile in the USSD menu                                                                                                           | N-11         |
-| 18  | Cadence has three values — `all`, `essential`, `minimal` — evaluated per occurrence                                                                                         | N-6          |
-| 19  | A period mute covers every event whose `period_id` is that period, now and later, for the stated duration                                                                   | N-10         |
-| 20  | A mute expires silently; the end date is shown wherever the mute is listed                                                                                                  | N-10         |
-| 21  | pg-boss's DDL is vendored as a tracked migration, run with `migrate: false`, with `pg-boss doctor` as the drift check                                                       | N-8          |
-| 22  | `s3` (MinIO) in Compose by default, `db` when `FLIER_STORE` is unset                                                                                                        | N-9          |
-| 23  | One failed-send digest a day at a fixed hour, only on a day with a failure, to one address in settings                                                                      | N-13         |
-| 24  | Pending/read replaces removal; `read-all` clears the pending list                                                                                                           | N-10         |
-| 25  | The edit lock anchors to the event's own publication (`active`), not the plan: activation takes it out of edit and makes it notification-ready and member-visible           | N-1, FR-39   |
-| 26  | The lock covers the record, schedule, audience and venue; plan authoring and single-occurrence cancellation stay available                                                  | N-1          |
-| 27  | `Return to draft` releases the lock; it refuses while a plan is published, because an active event may have no plan at all                                                  | N-1, FR-39   |
-| 28  | Archiving and cancelling stay available; a locked banner names the publish time and revision                                                                                | N-12         |
-| 29  | The release is audited, records the actor, and leaves the cancelled instances as history                                                                                    | FR-37, FR-39 |
-| 30  | The officer toggles among three send-time modes — `always`, `window` (08:00-20:00), `daily` (14:00) — choosing precision against the hosting budget                         | N-8, FR-40   |
-| 31  | `starts` and `change` bypass a `window`; `daily` batches every kind; hours are wall-clock in `church_timezone`, with multi-zone tenancy deferred to V2                      | N-8, FR-40   |
-| 32  | The hosted trigger is a 15-minute cron (~$1/month of database against ~$19 at one minute); the local worker polls continuously because Compose Postgres has no hourly meter | N-8, FR-42   |
-| 33  | The cadence is deploy-time and shown read-only; the mode governs delivery times at once, the bill on the next deploy                                                        | N-8, FR-41   |
-| 34  | A `starts` slot is refused `409 cadence_too_coarse` when the deployed cadence is coarser than 15 minutes                                                                    | FR-42        |
-| 35  | `daily` with a `starts` slot is allowed behind a typed acknowledgement naming the resolved instant, **recorded on the revision**                                            | FR-46, N-14  |
-| 36  | The pg-boss dashboard is local Compose only, behind basic auth, never in production; requeues go through the audited API                                                    | FR-43        |
-| 37  | The local stack does not mirror the hosted cadence; lateness is tested with a frozen clock                                                                                  | AC-37        |
+| #   | Decision                                                                                                                                                                                                | Where        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1   | Publication is a separate plan; activation never sends                                                                                                                                                  | N-1          |
+| 2   | One plan per event; a second announcement is a revision                                                                                                                                                 | N-1, N-3     |
+| 3   | Not opt-in. Members opt out for a stated duration — 30 days, 90 days or a year — and the inbox is still written                                                                                         | N-6, N-10    |
+| 4   | A plan may be dense (daily run-up, every 3 days); the member opts out of that frequency with `essential` (**historical**: superseded by the 2026-12-10 retirement — no member surface sets the cadence) | N-6          |
+| 5   | Period mutes use a text scope id; the mute covers the definition for its duration                                                                                                                       | N-10         |
+| 6   | A channel block may be set by the member in USSD or by an officer, is confirmed by a notice, and expires after 30/90/365 days                                                                           | N-10         |
+| 7   | Reachability, not age, picks the destination; a member who cannot authenticate has no inbox row                                                                                                         | N-4          |
+| 8   | A **change notice** ships in v1 for cancellation and venue changes; it is its own record, not a slot kind                                                                                               | N-2, N-14    |
+| 9   | Instances key on `occurrence_id`; slots are revision-keyed; a schedule rewrite reconciles them                                                                                                          | N-3, N-14    |
+| 10  | Email, SMS and WhatsApp all ship; WhatsApp is an approved template plus values                                                                                                                          | N-7          |
+| 11  | Fliers are attached images in a swappable S3 store (MinIO locally, R2 hosted), served outside `/v1`, attached in email and **shown as the WhatsApp template header**                                    | N-7, N-9     |
+| 12  | Only aggregate mute counts on the event; the named list stays on the member record                                                                                                                      | N-12         |
+| 13  | Purge deletes settings, mutes, blocks and inbox rows and nulls the member id on preference events                                                                                                       | N-10         |
+| 14  | pg-boss, local-first, with the backend following the driver so the vendor stays swappable                                                                                                               | N-8          |
+| 15  | A member moves a notification from pending to read (LinkedIn-style); nothing is deleted, and advanced search covers every message                                                                       | N-10, N-12   |
+| 16  | A compiled failed-send digest is emailed to an officer address held in settings                                                                                                                         | N-13         |
+| 17  | Notifications sits immediately before My Profile in the USSD menu                                                                                                                                       | N-11         |
+| 18  | Cadence has three values — `all`, `essential`, `minimal` — evaluated per occurrence                                                                                                                     | N-6          |
+| 19  | A period mute covers every event whose `period_id` is that period, now and later, for the stated duration                                                                                               | N-10         |
+| 20  | A mute expires silently; the end date is shown wherever the mute is listed                                                                                                                              | N-10         |
+| 21  | pg-boss's DDL is vendored as a tracked migration, run with `migrate: false`, with `pg-boss doctor` as the drift check                                                                                   | N-8          |
+| 22  | `s3` (MinIO) in Compose by default, `db` when `FLIER_STORE` is unset                                                                                                                                    | N-9          |
+| 23  | One failed-send digest a day at a fixed hour, only on a day with a failure, to one address in settings                                                                                                  | N-13         |
+| 24  | Pending/read replaces removal; `read-all` clears the pending list                                                                                                                                       | N-10         |
+| 25  | The edit lock anchors to the event's own publication (`active`), not the plan: activation takes it out of edit and makes it notification-ready and member-visible                                       | N-1, FR-39   |
+| 26  | The lock covers the record, schedule, audience and venue; plan authoring and single-occurrence cancellation stay available                                                                              | N-1          |
+| 27  | `Return to draft` releases the lock; it refuses while a plan is published, because an active event may have no plan at all                                                                              | N-1, FR-39   |
+| 28  | Archiving and cancelling stay available; a locked banner names the publish time and revision                                                                                                            | N-12         |
+| 29  | The release is audited, records the actor, and leaves the cancelled instances as history                                                                                                                | FR-37, FR-39 |
+| 30  | The officer toggles among three send-time modes — `always`, `window` (08:00-20:00), `daily` (14:00) — choosing precision against the hosting budget                                                     | N-8, FR-40   |
+| 31  | `starts` and `change` bypass a `window`; `daily` batches every kind; hours are wall-clock in `church_timezone`, with multi-zone tenancy deferred to V2                                                  | N-8, FR-40   |
+| 32  | The hosted trigger is a 15-minute cron (~$1/month of database against ~$19 at one minute); the local worker polls continuously because Compose Postgres has no hourly meter                             | N-8, FR-42   |
+| 33  | The cadence is deploy-time and shown read-only; the mode governs delivery times at once, the bill on the next deploy                                                                                    | N-8, FR-41   |
+| 34  | A `starts` slot is refused `409 cadence_too_coarse` when the deployed cadence is coarser than 15 minutes                                                                                                | FR-42        |
+| 35  | `daily` with a `starts` slot is allowed behind a typed acknowledgement naming the resolved instant, **recorded on the revision**                                                                        | FR-46, N-14  |
+| 36  | The pg-boss dashboard is local Compose only, behind basic auth, never in production; requeues go through the audited API                                                                                | FR-43        |
+| 37  | The local stack does not mirror the hosted cadence; lateness is tested with a frozen clock                                                                                                              | AC-37        |
 
 ### Send suppressions (2026-12-02, answered)
 
@@ -3140,9 +3144,16 @@ migration and API rounds and are exempt, because none of them alters a screen.
 
 ## Change log
 
+- **2026-12-10 (the USSD cadence control retires).** The handset's alert settings carry mutes and channel blocks only;
+  the global cadence picker is gone because it changes every event's kind filter at once, which pushed members into
+  mutes and blocks instead of answering the event that annoyed them. `cadence` stays the engine's vocabulary (N-6) and
+  the stored field stays server-side with no V2 member surface; N-10's Settings bullet, the Vocabulary's "Cadence" and
+  "Alert settings", N-11's settings sentence, FR-26, FR-51, AC-20 and AC-55 say so. Stories 28 and 29 retire; 30 drops
+  "whatever my cadence". A per-event kind control is a backlog row. See `documents/rounds/ussd-cadence-retire.md`.
+
 - **2026-12-10 (the USSD notification screens).** N-11 now says: the inbox renders **three** rows at the 182 budget
   and **two** at 120 with a compact date; the pending count is omitted at zero; `4 Mark read` shows only while a
-  message is pending and USSD has **no read-all**; a back re-reads the inbox's first page; the cadence picker, the
+  message is pending and USSD has **no read-all**; a back re-reads the inbox's first page; the cadence picker (removed later the same day; see the entry above), the
   muted row's `Unmute`, blocks numbered from `2` with `Unblock`, and the refusal copy (`notifications.gone`,
   `notifications.not_live`, `error.try_again`); and a member's own USSD lift records no authorisation pair. See
   `documents/rounds/ussd-notification-code.md`.
