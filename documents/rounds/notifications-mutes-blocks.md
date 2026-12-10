@@ -240,20 +240,20 @@ states and baselines, against the re-cut drawings.
 - `ui/src/components/DialogShell.tsx` (Q10a): the presentational shell; `ReasonDialog` and `ConfirmDialog` migrated onto it with their props and behaviour preserved.
 - `ui/src/pages/notifications/MutesBlocksPage.tsx` + `MutesBlocksMemberPage.tsx` (the detail route) + `LiftPreferenceDialog.tsx` + `AddPreferenceDialog.tsx` (page-local,
   built on the shell): the table, the filter bar, the four states, the two notes, the lift, and the create dialog — one
-  dialog with `MemberPicker` inline (no second dialog), kind/event/channel fields (kinds + occurrence controls only in
+  dialog with `MemberPicker` inline (no second dialog), kind/event/channel fields (kinds control only in
   the event branch), duration, block-only reason (Textarea), pair; Reference is a Textarea in both dialogs, at most one
   MessageBar banner per dialog.
-- The narrowing engine: `src/repos/notification-preferences.ts` (kinds/occurrence_date on create + audit encoding),
+- The narrowing engine: `src/repos/notification-preferences.ts` (kinds on create + audit encoding),
   `src/repos/notification-recipients.ts` (`preferenceStates` carries the narrowing), `src/domain/notifications/skip.ts`
-  (change exemption), the migration (`kinds text[]`, `occurrence_date`, nullable-by-check duration untouched — duration
-  stays required; occurrence rows expire at end of date) in `src/db/migrations.ts` + `src/db/schema.ts` drift.
+  (change exemption), the migration (`kinds text[]`, nullable-by-check duration untouched — duration stays required) in
+  `src/db/migrations.ts` + `src/db/schema.ts` drift. Occurrence scoping is removed (see Deviations).
 - `ui/src/api/notification-preferences.ts` (extended): the two create calls with the pair fields.
 - `ui/src/components/NotificationFilterBar.tsx` + `useNotificationListStyles` (extracted at this second call site;
   presentation only — each caller owns its query; no table min-width in the shared styles) and the templates landing
   switched to them, its editor styles and 1040px table floor staying page-local; `templates-styles.ts`' comment updated.
 - `ui/src/app/router.tsx`: the lazy page replaces the placeholder; its test's “four placeholders” name corrected.
 - Tests: API module (lift bodies), format, the page DOM, e2e, axe, responsive, the captures and the baselines.
-- The mocks: re-cut `43` (v10 grouped) + `43d` (member detail) + `43b`/`43c` (creates), `33` v16 stands; catalogue to `target` then `signed`, history (git-ignored); the owner signs before code.
+- The mocks: re-cut `43` (v10 grouped) + `43d` (member detail) + `43b`/`43c` (creates), `33` stands (v17 backdrop recapture signed 2026-12-10; dialog unchanged from v16); catalogue to `target` then `signed`, history (git-ignored); the owner signs before code.
 - `documents/specs/ui-patterns.md`: the P-1 instance row and the categorical badge pair recorded (documenting the built
   pattern; no behaviour change).
 
@@ -302,14 +302,14 @@ and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `docume
 6. The P-2 extraction is recorded in `templates-styles.ts` (its “second call site is Deliveries” comment superseded).
 7. `43` is re-cut as **v10 grouped** (verb, 10 members a page, identity label, Status badges with counts, Covers,
    Next to end, name order) with a new `43d` member-detail state and two create-dialog states `43b` (event branch,
-   narrowed) and `43c` (block); `33` v16 stands — the v6/v8/v9/v13/v14 cuts are superseded (no `Set by`;
+   narrowed) and `43c` (block); `33` stands at v17 (v16 dialog over the v10 backdrop) — the v6/v8/v9/v13/v14/v16 cuts are superseded (no `Set by`;
    `Member`/`Officer`; a `Badge` in the Status column; sentence description; footnote bolds; scope-named dialog
    title (`Unmute Communion Week?` / `Unblock SMS?`) with the member name and number emphasized beneath it;
    horizontal radios for In person/By phone only; no `authorised_via` hint; split warning; textareas; live dates;
    member-name order) and **signed by the owner before the first code commit** — the catalogue records `signed`
    with the new hashes, and that state is a merge precondition; five captures at 1440 wide mirror them; axe and
    responsive pass.
-8. No database schema change beyond the named migration (kinds/occurrence columns); the additive `gender`/`age` fields and the create pair are the wire additions, regenerated
+8. No database schema change beyond the named migration (kinds column); the additive `gender`/`age` fields and the create pair are the wire additions, regenerated
    into `openapi.json`; the drawer, Deliveries, Reasons, Plans and the plan page are untouched
    (the drawer deferral is a backlog row).
 9. The `Unmute`/`Unblock` row action is present on every row **of the member detail** and opens the lift dialog (asserted in the DOM and e2e tests); the landing row carries no lift.
