@@ -88,6 +88,16 @@ UI branch) sums its chains, and one `sync` after a merge is its own brief.
 arithmetic, so the policy wins if they ever differ. An `Actor` of `parent` carries the reason the
 seat could not run that verb, and a variant switch carries its `fallbackReason`.
 
+## Introduction
+
+| Package@major | Licence (SPDX) | Approval |
+| ------------- | -------------- | -------- |
+
+One row per new package introduced by the change (a suite is one row naming the set boundary, e.g.
+`@tiptap/*` + `prosemirror-*`). Required by `check-round` when a manifest diff adds a direct
+dependency name, per AGENTS.md section 16; the heading must contain "Introduction" and each new
+package name must appear in the section.
+
 ## Mock sign-off
 
 | Surface | Mock | Capture | sha256 | Signer | Date | Verdict |
