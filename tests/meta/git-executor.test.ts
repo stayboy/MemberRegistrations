@@ -10,18 +10,56 @@ const SEAT_FILES = [
   '.opencode/agents/git-executor-fallback.md',
 ];
 const CANARY_FILES = [...SEAT_FILES, 'documents/rounds/git-beam-seat.md'];
+const SEATS_FILE = 'documents/agents/seats.json';
 
 /** A bearer/password/secret/token assignment, not the words themselves. */
 const SECRET_SHAPE = /\b(bearer|password|secret|token)\b\s*[:=]\s*["']?[A-Za-z0-9_-]{16,}/i;
+
+type Seats = { classes: Record<string, { anyWindow?: readonly string[] }> };
+
+const seats = JSON.parse(readFileSync(join(repoRoot, SEATS_FILE), 'utf8')) as Seats;
+/** The class's unclocked ranking; the file name is the rung label, so entry `n` belongs in rung `n + 1`. */
+const GIT_RUNGS = seats.classes['git-executor'].anyWindow ?? [];
 
 function read(path: string): string {
   return readFileSync(join(repoRoot, path), 'utf8');
 }
 
+/** The frontmatter `model:` value, or `null` when the frontmatter carries none. */
+function frontmatterModel(text: string): string | null {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
+  return /^model:[ \t]*(\S+)[ \t]*$/m.exec(frontmatter)?.[1] ?? null;
+}
+
 describe('git executor seat', () => {
-  it('pins rung 1 to opencode/deepseek-v4.1-flash-free and rung 2 to ollama-cloud/mimo-v2.6-flash', () => {
-    expect(read(SEAT_FILES[0])).toContain('model: opencode/deepseek-v4.1-flash-free');
-    expect(read(SEAT_FILES[1])).toContain('model: ollama-cloud/mimo-v2.6-flash');
+  it("pins each rung to its place in seats.json's ranking", () => {
+    // This guard used to assert the inversion by literal - rung 1 pinned the free rung that seats.json had
+    // demoted to last - so it ratified the drift and two green CI runs never saw it. The owner's ranking is
+    // the source of truth, and this test reads it rather than restating it (round `git-seat-merge-chain`).
+    expect(GIT_RUNGS.length, `${SEATS_FILE} ranks no git-executor rung`).toBeGreaterThan(1);
+    for (const [index, file] of SEAT_FILES.entries()) {
+      expect(frontmatterModel(read(file)), `${file} must pin seats.json's rung ${index + 1}`).toBe(
+        GIT_RUNGS[index],
+      );
+    }
+  });
+
+  it('permits the merge wait in both rungs, because the seat observes the rollup itself', () => {
+    for (const file of SEAT_FILES) {
+      expect(read(file), `${file} cannot run gh pr checks`).toContain("resource: 'gh pr checks *'");
+    }
+  });
+
+  it('names the rung in the trailer, never a model a file cannot observe', () => {
+    const trailers = ['Model-Seat: git-executor rung 1', 'Model-Seat: git-executor rung 2'];
+    for (const [index, file] of SEAT_FILES.entries()) {
+      const text = read(file);
+      expect(text, `${file} must append its rung's trailer`).toContain(trailers[index]);
+      expect(text, `${file} still names the retired beam-free model`).not.toContain('beam-free');
+      expect(text, `${file} puts a model id in the trailer`).not.toMatch(
+        /Model-Seat: git-executor \(/,
+      );
+    }
   });
 
   it('forbids the destructive commands and hook bypasses', () => {

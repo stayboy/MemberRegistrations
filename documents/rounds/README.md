@@ -80,10 +80,13 @@ The section ends with the gate-run signature line, pasted verbatim:
 | ----- | --------------------- | ------ | ------------------- | ------ |
 | 1     | `git-executor rung 2` | branch | `<class candidate>` | -      |
 
-One row per brief. The row count **is** the round's git spend; the default cap is 12 briefs and the
-arithmetic is `1 branch + N commits + 1 push + 1 pr + 1 merge` (see
-`documents/agents/orchestrator-policy.md`). An `Actor` of `parent` carries the reason the seat could
-not run that verb, and a variant switch carries its `fallbackReason`.
+One row per brief. The row count **is** the round's git spend, and the default cap is 12 briefs; the
+arithmetic is **per chain**: `1 branch + 1 merge` when a `merge` covers the whole chain, or one
+brief per verb when the owner asks for those verbs separately. A split round (a contract PR then a
+UI branch) sums its chains, and one `sync` after a merge is its own brief.
+`documents/agents/orchestrator-policy.md` states the default and this section restates its
+arithmetic, so the policy wins if they ever differ. An `Actor` of `parent` carries the reason the
+seat could not run that verb, and a variant switch carries its `fallbackReason`.
 
 ## Mock sign-off
 

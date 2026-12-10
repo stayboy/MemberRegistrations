@@ -90,25 +90,30 @@ test instead of shipping.
 `tests/meta/git-executor.test.ts`, `tests/meta/seat-rule-agreement.test.ts`, `documents/rounds/README.md`,
 `documents/rounds/git-seat-merge-chain.md`, `documents/backlog.md`.
 
-### Acceptance
+## Acceptance
 
-1. One `checks:` form exists and the chain case is expressible: `checks: chain`.
-2. Rung 1's frontmatter model is `seats.json`'s first `git-executor` rung and rung 2's is the rung behind it.
-3. The trailer names the rung, not a model.
-4. Both rungs permit `gh pr checks *`, and the wait has a three-way return.
-5. **The seat executes a verb itself**, in this worktree, with the fixed files active - the proof is a dispatch, and a
-   denial of the added pattern is visible as `FALLBACK`, never a merge.
-6. The guard fails if a seat file's model leaves `seats.json`'s first rung, or a rung loses `gh pr checks *`.
-7. `verify:fast` passes; `documents/rounds/README.md`'s edit carries its section 10a record.
+| #   | Criterion                                                                                                 | Met    | Evidence                                                                                                                                                                                                                                            | Verdict  |
+| --- | --------------------------------------------------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | One `checks:` form exists and the chain case is expressible                                               | yes    | both rungs: `checks: chain` or `checks: <n>`; "already green" deleted                                                                                                                                                                               | ACCEPTED |
+| 2   | Rung 1's model is `seats.json`'s first `git-executor` rung and rung 2's the rung behind it                | yes    | `mimo-v2.6-flash` / `openrouter/deepseek/deepseek-v4.1-flash-1017`, asserted against `seats.json`                                                                                                                                                   | ACCEPTED |
+| 3   | The trailer names the rung, not a model                                                                   | yes    | `Model-Seat: git-executor rung 1` / `rung 2`; `beam-free` gone                                                                                                                                                                                      | ACCEPTED |
+| 4   | Both rungs permit `gh pr checks *`, and the wait returns three ways                                       | yes    | the permission at line 49 in each, byte-identical blocks; `PENDING`/`BLOCKED` in both returns                                                                                                                                                       | ACCEPTED |
+| 5   | **The seat executes a verb itself**, in this worktree, with the fixed files active                        | **no** | the chain brief was refused at the shell: both commands `shell-permission-denied`, retried once, `FALLBACK: refusal response`; nothing staged, committed or merged. The body loads from this worktree (the shape probe), the **permissions do not** | -        |
+| 6   | The guard fails if a seat file's model leaves `seats.json`'s first rung, or a rung loses `gh pr checks *` | yes    | `git-executor.test.ts` bound to `seats.json`; `seat-rule-agreement.test.ts` byte-equality; both proved red by mutation                                                                                                                              | ACCEPTED |
+| 7   | `verify:fast` passes; the README edit carries its section 10a record                                      | partly | `tests/meta` 230/230 and the serial suite green; the parallel harness is flaky (below); §10a ACCEPT recorded                                                                                                                                        | -        |
 
 ## Verification
 
-| Gate        | Command                                              | Result |
-| ----------- | ---------------------------------------------------- | ------ |
-| Fast gate   | `npm run verify:fast`                                | pass   |
-| Seat guards | `npx vitest run tests/meta`                          |        |
-| Section 10a | reviewer pass on the README edit                     |        |
-| Seat proof  | a dispatch of `git-executor` rung 1 in this worktree |        |
+| Gate              | Command                                              | Result                                                                                                                                                    |
+| ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fast gate         | `npm run verify:fast`                                | pass                                                                                                                                                      |
+| Seat guards       | `npx vitest run tests/meta`                          |                                                                                                                                                           |
+| Seat guards       | `npx vitest run tests/meta`                          | 230/230, plus the same suite serial: 135 files, 1615 passed                                                                                               |
+| Guard sensitivity | mutation of rung 2                                   | removing `gh pr checks *` fails both new tests; the old literal test was green on the inverted files                                                      |
+| Section 10a       | `0813` review of the README bytes                    | ACCEPT, `sha256 0768936...`, two P3s                                                                                                                      |
+| Parallel harness  | `npm run verify:fast` x3                             | red on environment faults (worker crashes, `ENOBUFS`, a 15 s `pgboss-schema` timeout); every named file passes alone; the serial whole-suite run is green |
+| Section 10a       | reviewer pass on the README edit                     |                                                                                                                                                           |
+| Seat proof        | a dispatch of `git-executor` rung 1 in this worktree |                                                                                                                                                           |
 
 gate-run 2026-12-10T08:45:16.664Z profile=fast steps=4/4 lines=4 bytes=953
 
@@ -123,7 +128,7 @@ gate-run 2026-12-10T08:45:16.664Z profile=fast steps=4/4 lines=4 bytes=953
 | 5     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | on the owner's word                                                                                    |
 | 6     | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | on the owner's word, `checks: <n>` after the three are green                                           |
 
-`git-seat-budget: 6` - one chain would be 1, but this round dispatches the verbs of its own proof separately, which is
+`git-seat-budget: 3` - one branch, one proof commit dispatched to the seat itself (acceptance 5), and one chain for the push, PR and merge. The corrected arithmetic is per chain (`documents/rounds/README.md`, amended this round): the chain is one brief, not four.
 the point of the round.
 
 ## Mock sign-off
@@ -136,6 +141,26 @@ n/a - no mock.
 
 ## Deviations
 
+- **Acceptance 5 failed, and that is the round's most useful result.** Briefed with the owner's `merge`, the seat
+  refused at the shell: `git add` and `git commit` both `shell-permission-denied`, retried once each with the identical
+  command, then `FALLBACK: refusal response`. `git status`/`rev-parse` showed HEAD and the tree untouched, so nothing was
+  staged, committed, pushed or merged. The shape probe had already proved the **body** loads from this worktree; this
+  proves the **permission block does not** - the harness resolves allow-lists somewhere other than the session's
+  `.opencode/agents/`. So the seat remains unusable inside a round worktree however its file is written, and the parent
+  runs the verbs with the reason recorded. Fixing that is a harness/config question, not a seat-file one, and it is
+  backlogged with this evidence.
+- **What the fixes still buy.** The model inversion (rung 1 on the exhausted free pass), the missing `gh pr checks *`,
+  the unstated `checks:` chain form, the retired `beam-free` trailer and the guard that ratified all of it are corrected
+  in the files, and the guards now fail if they regress. The README arithmetic is corrected and section 10a-reviewed.
+  What they cannot do is make the seat run where the harness will not load its permissions.
+- **The shape probe proves the file, not the permission.** Dispatched with a deliberately incomplete `merge` brief, the
+  seat refused in this worktree's own words ("a merge brief's `checks:` is neither `chain` nor a PR number") and quoted
+  `Model-Seat: git-executor rung 1`, so the harness reads the round's `.opencode/agents/` - which is what F4 doubted.
+  It could not confirm the `gh pr checks *` permission: a subagent receives the body of its file, not the frontmatter,
+  so a "no" there is the absence of evidence, not evidence of absence. The proof is the first real wait, and it fails
+  safe - a denial returns `FALLBACK` and no merge is attempted.
+- **The probe was free.** It ran no command: the brief granted no verb and the seat answered from its instructions, so it
+  cost no `git-seat-budget` and left the tree untouched.
 - **The round is Tier 1, not Tier 0.** The files are process config, but they govern every future git write, and the
   guard change is code.
 - **F4 is backlogged.** The policy sentence that makes a worktree round's seat runnable needs a protected edit, and
