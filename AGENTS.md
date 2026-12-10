@@ -303,6 +303,31 @@ reintroduce them silently.
   exception is an error-boundary fallback: it must not depend on the component tree that just failed.
 - **One component library.** Fluent UI v9 is the only one. Never add a second, and never wrap a Fluent
   primitive merely to restyle it (§15).
+- **Introducing a third-party package is a gated decision.** A new direct dependency — runtime or
+  dev, in the root or `ui/` workspace, including promoting a transitive dependency to direct — and
+  third-party code arriving without a manifest entry (a vendored copy in the tree, a CDN script or
+  stylesheet) count as the same introduction: each lands only when all of these are recorded in the
+  round doc (or, at Tier 0, the commit body): **(1) the features requested**, each with the purpose
+  it serves, listed as the job to be done, not as a product name; **(2) a score per feature for
+  every candidate** — the proposed package, each credible alternative, and the no-new-dependency
+  option (the existing stack, or building the small piece in-house), with the weights stated before
+  the scores are given — and the proposed package must score **more than every alternative across
+  the requested features**: a tie or a lower score means no introduction, however convenient the
+  install; **(3) a grill round (or the owner's direct answer, §2) weighing the licence and the
+  commercial terms** before adoption is proposed — the exact licence (SPDX id), any copyleft or
+  commercial-use limit, attribution duties, patent terms, and any paid edition or feature wall around
+  the requested features, plus maintenance, vendor and bundle-size downside, and the match of each
+  requested feature to the purpose it serves: a feature that does not fit that purpose scores nothing
+  under (2), however completely the package implements it; **(4) the owner's explicit approval
+  naming the package** and its major-version line: approval of the feature is not approval of the
+  package, and a different package, a new major line, or a licence change in an adopted version needs
+  the owner's word again (a patch or minor bump inside an approved line does not); **(5)** the
+  lockfile lands in the same commit as the manifest. Meeting these gates does not waive the
+  one-component-library bar above (or `documents/agents/component-first.md`'s bar on third-party UI
+  libraries): a UI package must clear both. Transitive dependencies of an approved package ride along
+  under its approval. Packages already in the tree when this rule lands are grandfathered, but a
+  licence fact discovered later is recorded in the round doc that next touches the surface, not
+  carried silently.
 - **React correctness is `react.dev`'s Rules of React** (`https://react.dev/reference/rules`). The
   Rules of Hooks are enforced mechanically by `eslint-plugin-react-hooks`, already configured in the UI
   workspace, and Strict Mode is enabled; purity and immutability are review obligations. When a rule and
