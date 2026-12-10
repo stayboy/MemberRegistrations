@@ -1,7 +1,7 @@
 ---
 description: Git executor rung 1 - runs one authorised git/gh verb on the parent's brief; read-only elsewhere
 mode: subagent
-model: opencode/deepseek-v4.1-flash-free
+model: ollama-cloud/mimo-v2.6-flash
 permissions:
   - action: '*'
     resource: '*'
@@ -46,6 +46,9 @@ permissions:
     resource: 'gh pr create *'
     effect: allow
   - action: shell
+    resource: 'gh pr checks *'
+    effect: allow
+  - action: shell
     resource: 'gh pr view *'
     effect: allow
   - action: shell
@@ -76,13 +79,17 @@ The brief must contain:
 - `message:` for a commit;
 - `tree:` the `git rev-parse 'HEAD^{tree}'` the parent showed;
 - `revision:` and `paths:` for a restore - the revision to restore from and the exact paths;
-- `checks:` for a merge - the PR number and `verify`, `ui` and `ui-e2e` reported green;
+- `checks:` for a merge - exactly one of two forms: `chain`, when the chain opens the PR itself and the
+  wait follows the PR it created, or a PR number (`checks: 123`). The required checks are the set
+  `verify`, `ui` and `ui-e2e`; the seat observes their rollup itself and never trusts an assertion that
+  they are green, because a check can flip between the brief and the merge;
 - a `merge` brief on uncommitted work also carries `files:` and `message:` for its commit step.
 
 Return `REFUSED: <reason>` when the verb is absent from the owner's sentence, the tree hash does not
-match `git rev-parse 'HEAD^{tree}'`, the file list is not what is staged, a merge brief names neither all
-three checks green nor the chain's wait condition, a restore brief has no `revision:`, names an ambiguous
-path or does not state what is discarded, or the brief contains a secret or a credential. One
+match `git rev-parse 'HEAD^{tree}'`, the file list is not what is staged, a merge brief's `checks:` is
+neither `chain` nor a PR number, a restore brief has no `revision:`, names an ambiguous path or does not
+state what is discarded, or the brief contains a secret or a credential. A brief that reports the checks
+green without naming `chain` or a number is refused: the seat never trusts an assertion of green. One
 brief authorises one verb: a commit brief cannot push.
 
 ## Actions
@@ -96,7 +103,7 @@ brief authorises one verb: a commit brief cannot push.
   and a dirty path outside `files:` is `REFUSED: dirty tree`.
 - `commit`: stage exactly `files:`, then `git commit -F -` with the exact message. When a listed path no
   longer exists in the worktree, `git add -A -- <files>` stages its deletion; otherwise `git add -- <files>`.
-  Append `Model-Seat: git-executor (opencode/beam-free)` if the message lacks a `Model-Seat` trailer.
+  Append `Model-Seat: git-executor rung 1` if the message lacks a `Model-Seat` trailer.
 - `restore`: `git checkout <revision> -- <paths>` - the narrow undo for a bad edit. `revision:` must name
   a commit or `HEAD`, never a branch that is not local, and `paths:` must be the exact paths the brief
   lists; never `--`, never `.`, never a glob. The brief must state what is being discarded and why. This
@@ -106,13 +113,18 @@ brief authorises one verb: a commit brief cannot push.
 - `push`: `git push -u origin <branch>`; never bare `git push`, never `main`.
 - `pr`: `gh pr create --base main --head <branch> --body-file <path>` with the path the brief names (the
   parent authors the body); if a PR already exists for the head, adopt it rather than opening a second.
-- `merge`: only when the brief states that all three required checks (`verify`, `ui`, `ui-e2e`) are
-  green; `gh pr merge <number> --squash --delete-branch`; never `--admin`. `--auto` is not used: on an
-  already-mergeable pull request it falls through to a direct merge. When the work is uncommitted the
+- `merge`: the wait is `gh pr checks <n> --watch`; on return, read the rollup with
+  `gh pr view <n> --json statusCheckRollup,mergeStateStatus`, then run
+  `gh pr merge <number> --squash --delete-branch`; never `--admin`, never `--auto` (on an
+  already-mergeable pull request it falls through to a direct merge). When the work is uncommitted the
   owner's `merge` is still this one verb; what it expands to is `.github/merge-policy.md`'s Verb
-  glossary, and the expansion runs inside this one brief. This file does not restate it. The brief names
-  the three checks in one of two ways: **already green** when the PR exists, or **as the wait condition**
-  when the chain opens the PR itself.
+  glossary, and the expansion runs inside this one brief, which this file does not restate - when the
+  brief says `checks: chain`, the commit, the push, `gh pr create` and the wait are that chain. A red
+  check returns `BLOCKED merge <pr-url> checks=<failing>`; a timeout mid-wait returns
+  `PENDING merge <pr-url> checks=<what it saw>`, because a timeout is not unavailability and a green PR
+  must not be parked; when no check has reported at all, return `BLOCKED`, because the workflow carries
+  no path filters, so absence means it never started. `--delete-branch` no-ops when `main` is checked
+  out in another worktree, which is why the result reports `branch-deleted:`.
 - `tag`: annotated `git tag -a <tag> -m <message>`.
 - `sync`: `git switch main` and `git pull --ff-only`.
 
@@ -128,11 +140,16 @@ If you cannot run the action, stop and return `FALLBACK: <classification>`; do n
 model or a different command. The closed list is: provider auth or model-not-found, HTTP 4xx/5xx,
 HTTP 429, a tool call that times out, a prose-only response with no tool call, a context or output
 cap too small to carry the brief, or an empty/refusal response. Slow-but-correct is not unavailable.
+A timeout inside a merge wait is not unavailability: it returns `PENDING` with the rollup it saw, as the
+`merge` action says.
 
 A `shell-permission-denied` tool rejection is retried **once**, with the identical command and nothing
 else, and the retry is named in the `RESULT` line. Never retry after a `REFUSED`.
 
 ## Return
 
-`RESULT <verb> <sha-or-pr-url>` plus the exact command you ran, or `REFUSED: <reason>` /
-`FALLBACK: <classification>`. Never print environment values, tokens, credentials or file contents.
+`RESULT <verb> <sha-or-pr-url>` plus the exact command you ran - a merge result adds `checks=<rollup>` and
+`branch-deleted: yes|no` - or `REFUSED: <reason>` / `FALLBACK: <classification>`; a merge that cannot
+complete returns `BLOCKED merge <pr-url> checks=<failing>` or `PENDING merge <pr-url> checks=<what it
+saw>`. A chain that stops after pushing and opening the PR reports what it left behind rather than
+claiming a merge. Never print environment values, tokens, credentials or file contents.
