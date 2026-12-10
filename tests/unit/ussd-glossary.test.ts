@@ -9,6 +9,14 @@ import {
   type UssdServices,
   type UssdSessionInfo,
 } from '../../src/ussd/machine.js';
+import {
+  emptyInboxContext,
+  emptyMutedContext,
+  notificationBlocks,
+  notificationMessages,
+  notificationsContext,
+  sessionFor,
+} from '../helpers/ussd-context.js';
 
 const services = {} as UssdServices;
 
@@ -241,8 +249,21 @@ function contextFor(state: (typeof STATES)[number]): UssdContext {
     ],
     welfareServicesPage: 0,
     welfareSubscription: { id: 's-00000000-0000-0000-0000-000000000000', paidBy: 'member' },
+    ...notificationsContext(),
   };
 
+  if (state === 'notifications.block' || state === 'notifications.block_done') {
+    base.selectedPreference = notificationBlocks()[1];
+  }
+  if (state === 'notifications.duration') {
+    base.durationScope = { kind: 'block', channel: 'sms' };
+  }
+  if (state === 'notifications') {
+    const widest = ['Convention Opening Night', 'Convention Closing Night'];
+    base.notifications = notificationMessages().map((message, index) =>
+      index < widest.length ? { ...message, eventName: widest[index]! } : message,
+    );
+  }
   if (state === 'offerings.pledge_date' || state === 'offerings.pledge_confirm') {
     base.flow = 'pledge';
   }
@@ -379,6 +400,25 @@ describe('USSD display glossary', () => {
     expect(GLOSSARY['welfare.no_services'].full).toBe('No services');
   });
 
+  it('renders the notification empty states on their short forms at both budgets', () => {
+    const cases: Array<[(typeof STATES)[number], UssdContext, GlossaryKey, string]> = [
+      ['notifications', emptyInboxContext(), 'notifications.empty', '8 Settings'],
+      ['notifications.muted_items', emptyMutedContext(), 'notifications.no_mutes', '9 Back'],
+    ];
+    for (const budget of [182, 120]) {
+      for (const [state, context, key, line] of cases) {
+        const rendered = render(state, context, sessionFor(budget), services);
+        expect(rendered.text.length, `${state} at ${budget}: ${rendered.text}`).toBeLessThanOrEqual(
+          budget,
+        );
+        // The player's short form, never the full copy.
+        expect(rendered.text).toContain(t(key));
+        expect(rendered.text).not.toContain(GLOSSARY[key].full);
+        expect(rendered.text).toContain(line);
+      }
+    }
+  });
+
   it('renders inherited services with the relationship and identity inside the budget', () => {
     const context = contextFor('welfare.services');
     context.welfareServices = [
@@ -427,12 +467,13 @@ describe('USSD display glossary', () => {
 
   it('shows the fixed footer keys where a parent or a page exists', () => {
     const main = render('main', contextFor('main'), memberSession, services);
-    expect(main.options.map((option) => option.key)).toEqual(['1', '2', '3', '4', '5', '6']);
+    expect(main.options.map((option) => option.key)).toEqual(['1', '2', '3', '4', '5', '6', '7']);
     expect(main.text).toContain('2 Activities');
     expect(main.text).toContain('3 Attendance');
     expect(main.text).toContain('4 Welfare');
-    expect(main.text).toContain('5 Profile');
-    expect(main.text).toContain('6 Exit');
+    expect(main.text).toContain('5 Notifications');
+    expect(main.text).toContain('6 Profile');
+    expect(main.text).toContain('7 Exit');
     expect(main.text).not.toContain('00 Main');
 
     const anonymous = render('main', contextFor('main'), anonymousSession, services);
@@ -518,7 +559,10 @@ describe('USSD display glossary', () => {
       tracksMembers: true,
     }));
     context.activitiesMore = false;
-    const narrow: UssdSessionInfo = { ...memberSession, pageSize: { events: 2, offerings: 5 } };
+    const narrow: UssdSessionInfo = {
+      ...memberSession,
+      pageSize: { events: 2, offerings: 5, notifications: 2 },
+    };
 
     const rendered = render('activities', context, narrow, services);
     expect(rendered.text).toContain('1 Paged Event 1');

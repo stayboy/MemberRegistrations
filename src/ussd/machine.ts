@@ -1,8 +1,20 @@
 import { randomBytes } from 'node:crypto';
-import { SEPARATOR } from '../domain/gsm7.js';
-import { DeliveryUnavailableError, RateLimitedError } from '../errors/domain-errors.js';
+import { SEPARATOR, toGsm7 } from '../domain/gsm7.js';
+import {
+  ConflictError,
+  DeliveryUnavailableError,
+  NotFoundError,
+  RateLimitedError,
+  ValidationError,
+} from '../errors/domain-errors.js';
+import type {
+  MemberNotificationSettings,
+  NotificationInboxList,
+  NotificationInboxMessage,
+  NotificationPreferenceRow,
+} from '../schemas/notifications.js';
 import { full, t, type GlossaryKey } from './glossary.js';
-import { money, parseAmount, parseUssdDate, shortDate, truncate } from './format.js';
+import { compactDate, money, parseAmount, parseUssdDate, shortDate, truncate } from './format.js';
 
 /** Every state the shipped menu tree can occupy, in registry order. */
 export const STATES = [
@@ -46,6 +58,19 @@ export const STATES = [
   'attendance.delegate',
   'attendance.delegate_reason',
   'attendance.done',
+  'notifications',
+  'notifications.item',
+  'notifications.body',
+  'notifications.duration',
+  'notifications.muted',
+  'notifications.settings',
+  'notifications.cadence',
+  'notifications.muted_items',
+  'notifications.mute',
+  'notifications.blocked',
+  'notifications.block_channel',
+  'notifications.block_done',
+  'notifications.block',
   'profile',
   'verify.sent',
   'register.code',
@@ -240,8 +265,8 @@ export interface UssdSessionInfo {
     confirmed: boolean;
   } | null;
   anonymous: boolean;
-  /** The channel's declared paged-list sizes; the reference is 3 events and 5 offerings. */
-  pageSize?: { events: number; offerings: number };
+  /** The channel's declared paged-list sizes; the reference is 3 events, 5 offerings and 3 notifications. */
+  pageSize?: { events: number; offerings: number; notifications: number };
   /**
    * The provider's per-message cap for this frame. It travels beside `pageSize`
    * on the session info the adapter rebuilds on every call; it is never stored
@@ -351,6 +376,32 @@ export interface UssdServices {
     phoneHash: string;
   }): Promise<UssdWelfareSubscription>;
   welfareServices(memberNo: string): Promise<UssdWelfareService[]>;
+  /** N-11: one inbox page, pending first, with the member's pending total. */
+  notificationInbox(
+    memberNo: string,
+    cursor: string | undefined,
+    limit: number,
+  ): Promise<NotificationInboxList>;
+  /** N-11: the cadence and the live mutes and blocks the settings screens show. */
+  notificationSettings(memberNo: string): Promise<MemberNotificationSettings>;
+  /** N-11: the event's period, when it carries one the summary can mute. */
+  notificationPeriod(eventId: string | null): Promise<{ id: string; name: string } | null>;
+  /** N-11: `1 Open` marks read on the keypress, never inside a render. */
+  notificationMarkRead(memberNo: string, messageId: string): Promise<NotificationInboxMessage>;
+  notificationSetCadence(
+    memberNo: string,
+    cadence: MemberNotificationSettings['cadence'],
+  ): Promise<MemberNotificationSettings>;
+  notificationCreateMute(
+    memberNo: string,
+    input: { scopeType: 'event' | 'period'; scopeId: string; durationDays: 30 | 90 | 365 },
+  ): Promise<NotificationPreferenceRow>;
+  notificationCreateBlock(
+    memberNo: string,
+    input: { channel: 'email' | 'whatsapp' | 'sms'; durationDays: 30 | 90 | 365 },
+  ): Promise<NotificationPreferenceRow>;
+  notificationLiftMute(memberNo: string, id: string): Promise<NotificationPreferenceRow>;
+  notificationLiftBlock(memberNo: string, id: string): Promise<NotificationPreferenceRow>;
 }
 
 /** Everything a screen needs that survives the frame; the raw phone never does. */
@@ -424,6 +475,30 @@ export interface UssdContext {
   welfareServices?: UssdWelfareService[];
   welfareServicesPage?: number;
   welfareSubscription?: UssdWelfareSubscription;
+  // -- N-11: the notification screens ---------------------------------------
+  /** The inbox page the screen renders, pending first. */
+  notifications?: NotificationInboxMessage[];
+  /** The next page's cursor; absent when the rendered page is the last. */
+  notificationCursor?: string;
+  /** The inbox page index (0-based) and the muted/blocks list page it doubles for. */
+  notificationPage?: number;
+  /** The whole inbox's pending total, on every page (N-10). */
+  pendingCount?: number;
+  selectedMessage?: NotificationInboxMessage;
+  /** The rendered body's page index. */
+  bodyPage?: number;
+  settingsView?: MemberNotificationSettings;
+  mutes?: NotificationPreferenceRow[];
+  blocks?: NotificationPreferenceRow[];
+  cadence?: MemberNotificationSettings['cadence'];
+  /** The event's live period, when the summary can offer `3 Mute this period`. */
+  notificationPeriod?: { id: string; name: string };
+  /** The write the shared duration screen resolves: a mute's scope, or a block's channel. */
+  durationScope?:
+    | { kind: 'mute'; scopeType: 'event' | 'period'; scopeId: string; name: string }
+    | { kind: 'block'; channel: 'email' | 'whatsapp' | 'sms' };
+  /** The mute or block a detail screen shows, and the row a confirmation names. */
+  selectedPreference?: NotificationPreferenceRow;
 }
 
 export interface UssdOption {
@@ -685,6 +760,19 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'attendance.delegate': 'attendance.clocking',
   'attendance.delegate_reason': 'attendance.delegate',
   'attendance.done': 'main',
+  notifications: 'main',
+  'notifications.item': 'notifications',
+  'notifications.body': 'notifications.item',
+  'notifications.duration': 'notifications.item',
+  'notifications.muted': 'notifications',
+  'notifications.settings': 'notifications',
+  'notifications.cadence': 'notifications.settings',
+  'notifications.muted_items': 'notifications.settings',
+  'notifications.mute': 'notifications.muted_items',
+  'notifications.blocked': 'notifications.settings',
+  'notifications.block_channel': 'notifications.blocked',
+  'notifications.block_done': 'notifications.blocked',
+  'notifications.block': 'notifications.blocked',
   profile: 'main',
   'verify.sent': 'profile',
   'register.code': 'main',
@@ -697,6 +785,7 @@ const PARENTS: Record<UssdState, UssdState | null> = {
 export function parentOf(state: UssdState, context: UssdContext = {}): UssdState | null {
   if (state === 'error') return context.returnState ?? 'main';
   if (state === 'activities.event' && context.activitiesBack) return context.activitiesBack;
+  if (state === 'notifications.duration') return context.returnState ?? 'notifications.item';
   if ((state === 'attendance.event' || state === 'attendance.code') && context.attendanceBack) {
     return context.attendanceBack;
   }
@@ -1296,6 +1385,377 @@ function renderedWelfareServices(context: UssdContext, session: UssdSessionInfo)
   });
 }
 
+// -- N-11: the notification screens ------------------------------------------
+
+/** The channel declares the inbox rows; the reference is three, Nalo two. */
+function notificationPageSize(session: UssdSessionInfo): number {
+  return Math.max(1, session.pageSize?.notifications ?? 3);
+}
+
+function cadenceLabel(cadence: MemberNotificationSettings['cadence'] | undefined): string {
+  if (cadence === 'essential') return t('notifications.cadence_essential');
+  if (cadence === 'minimal') return t('notifications.cadence_minimal');
+  return t('notifications.cadence_all');
+}
+
+function channelLabel(channel: 'email' | 'whatsapp' | 'sms' | null | undefined): string {
+  if (channel === 'email') return t('notifications.channel_email');
+  if (channel === 'whatsapp') return t('notifications.channel_whatsapp');
+  return t('notifications.channel_sms');
+}
+
+/** The instant the drawer dates a message by: its due instant, else its creation. */
+function messageDate(message: NotificationInboxMessage): string {
+  return compactDate(message.sentAt ?? message.createdAt);
+}
+
+function messageTitle(message: NotificationInboxMessage): string {
+  return truncate('event', message.eventName ?? message.title);
+}
+
+/**
+ * The inbox row's event-name width is the frame's, not a constant (Q3): 24 at
+ * the 182 reference, where three rows fit, and 18 at Nalo's 120, where two rows
+ * plus the footer otherwise overflow. It reads the same per-message cap the
+ * machine lays every screen out to, so a frame that declares 150 narrows too.
+ */
+function messageRowWidth(session: UssdSessionInfo): number {
+  return screenBudget(session) >= 182 ? 24 : 18;
+}
+
+/** `truncate` with a caller-chosen width, for the one dynamic width that is not fixed. */
+function truncateTo(value: string, width: number): string {
+  const text = toGsm7(value);
+  if (text.length <= width) return text;
+  return `${text.slice(0, Math.max(0, width - 3))}...`;
+}
+
+function messageRowName(message: NotificationInboxMessage, session: UssdSessionInfo): string {
+  return truncateTo(message.eventName ?? message.title, messageRowWidth(session));
+}
+
+/**
+ * Pack one message body into screens that reserve the head and the navigation
+ * footer and fill the remainder word-safely (N-11). Every page but the last
+ * carries `0 More`; nothing is truncated. A single word wider than the whole
+ * remainder is carried to its own page rather than cut - the guard, not this
+ * function, reports a screen whose protected sections cannot fit.
+ */
+export function packBody(
+  head: readonly string[],
+  body: string,
+  nav: readonly string[],
+  budget: number,
+): string[][] {
+  const more = `0 ${t('nav.more')}`;
+  const text = toGsm7(body).trim();
+  if (text === '') return [['']];
+  const pages: string[][] = [];
+  let rest = text;
+  for (;;) {
+    if ([...head, ...rest.split('\n'), ...nav].join('\n').length <= budget) {
+      pages.push(rest.split('\n'));
+      return pages;
+    }
+    // A page that is not the last also carries `0 More`, whose line and the
+    // newlines around the content are part of the budget.
+    const room = budget - [...head, more, ...nav].join('\n').length - 2;
+    if (room < 1) {
+      // The protected sections alone exceed the budget: one page, for the guard.
+      pages.push(rest.split('\n'));
+      return pages;
+    }
+    const cut = Math.min(room, rest.length);
+    const space = Math.max(rest.lastIndexOf(' ', cut), rest.lastIndexOf('\n', cut));
+    let at: number;
+    if (space > 0) {
+      at = space;
+    } else {
+      // No break before the cut: carry the whole next word (or everything left)
+      // to this page rather than cutting it. A page that then overflows is the
+      // design defect the guard reports.
+      const nextSpace = rest.indexOf(' ', cut);
+      const nextNewline = rest.indexOf('\n', cut);
+      const next = [nextSpace, nextNewline].filter((index) => index >= 0);
+      at = next.length > 0 ? Math.min(...next) : rest.length;
+    }
+    const chunk = rest.slice(0, at).trimEnd();
+    rest = rest.slice(at).trimStart();
+    pages.push(chunk.split('\n'));
+    if (rest === '') return pages;
+  }
+}
+
+function renderedNotifications(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const all = (context.notifications ?? []).slice(0, notificationPageSize(session));
+  const pending = context.pendingCount ?? 0;
+  const heading =
+    pending > 0
+      ? `${t('menu.notifications')}${SEPARATOR}${t('notifications.pending').replace('{n}', String(pending))}`
+      : t('menu.notifications');
+  const head = [...noticeLines(context), heading];
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  if (all.length === 0) {
+    head.push(t('notifications.empty'));
+  } else {
+    all.forEach((message, index) => {
+      const key = String(index + 1);
+      const name = messageRowName(message, session);
+      actions.push(`${key} ${name}${SEPARATOR}${messageDate(message)}`);
+      options.push({ key, label: name });
+    });
+  }
+  if (context.notificationCursor) {
+    actions.push(`0 ${t('nav.more')}`);
+    options.push({ key: '0', label: t('nav.more') });
+  }
+  actions.push(`8 ${t('notifications.settings')}`);
+  options.push({ key: '8', label: t('notifications.settings') });
+  return fittedScreen('notifications', context, session, { head, actions, data: [], options });
+}
+
+function renderedNotificationItem(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const message = context.selectedMessage;
+  const head = [...noticeLines(context)];
+  if (message) {
+    head.push(messageTitle(message));
+    // A system message's summary carries no event date, matching its body (N-11).
+    if (message.kind !== 'system') head.push(messageDate(message));
+  }
+  const actions: string[] = [`1 ${t('notifications.open')}`];
+  const options: UssdOption[] = [{ key: '1', label: t('notifications.open') }];
+  // A system message has no event and no period, so it never offers a mute
+  // (N-11); `3` appears only when the event carries a live period.
+  if (message?.kind === 'event') {
+    actions.push(`2 ${t('notifications.mute_event')}`);
+    options.push({ key: '2', label: t('notifications.mute_event') });
+    if (context.notificationPeriod) {
+      actions.push(`3 ${t('notifications.mute_period')}`);
+      options.push({ key: '3', label: t('notifications.mute_period') });
+    }
+  }
+  // `4 Mark read` shows only while the message is pending (FR-24).
+  if (message && message.readAt === null) {
+    actions.push(`4 ${t('notifications.mark_read')}`);
+    options.push({ key: '4', label: t('notifications.mark_read') });
+  }
+  return fittedScreen('notifications.item', context, session, { head, actions, data: [], options });
+}
+
+function bodyHead(context: UssdContext): string[] {
+  const message = context.selectedMessage;
+  const head = [...noticeLines(context)];
+  if (message) head.push(messageTitle(message));
+  // A system message's body has no event date (N-11).
+  if (message && message.kind !== 'system') head.push(messageDate(message));
+  return head;
+}
+
+function bodyPages(context: UssdContext, session: UssdSessionInfo): string[][] {
+  const nav = navLines('notifications.body', context, false);
+  return packBody(
+    bodyHead(context),
+    context.selectedMessage?.bodyText ?? '',
+    nav.lines,
+    screenBudget(session),
+  );
+}
+
+function renderedNotificationBody(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const head = bodyHead(context);
+  const pages = bodyPages(context, session);
+  const page = Math.min(context.bodyPage ?? 0, pages.length - 1);
+  const more = page < pages.length - 1;
+  const nav = navLines('notifications.body', context, false);
+  const lines = [
+    ...head,
+    ...(pages[page] ?? []),
+    ...(more ? [`0 ${t('nav.more')}`] : []),
+    ...nav.lines,
+  ];
+  const options: UssdOption[] = [
+    ...(more ? [{ key: '0', label: t('nav.more') }] : []),
+    ...nav.options,
+  ];
+  return screen('notifications.body', context, lines, options);
+}
+
+function renderedNotificationDuration(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const head = [...noticeLines(context), t('notifications.duration')];
+  const entries: Array<[string, GlossaryKey]> = [
+    ['1', 'notifications.duration_30'],
+    ['2', 'notifications.duration_90'],
+    ['3', 'notifications.duration_365'],
+  ];
+  const actions = entries.map(([key, label]) => `${key} ${t(label)}`);
+  const options = entries.map(([key, label]) => ({ key, label: t(label) }));
+  return fittedScreen('notifications.duration', context, session, {
+    head,
+    actions,
+    data: [],
+    options,
+  });
+}
+
+function renderedNotificationMuted(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedPreference;
+  const head = [...noticeLines(context)];
+  if (row) {
+    head.push(
+      `${t('notifications.muted_until')} ${compactDate(row.expiresAt)}`,
+      truncate('event', row.scope ?? ''),
+    );
+  }
+  return fittedScreen('notifications.muted', context, session, { head, actions: [], data: [] });
+}
+
+function renderedNotificationSettings(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const cadence = context.cadence ?? context.settingsView?.cadence ?? 'all';
+  const head = [...noticeLines(context), t('notifications.settings')];
+  const entries: Array<[string, string]> = [
+    ['1', `${t('notifications.cadence')}: ${cadenceLabel(cadence)}`],
+    ['2', t('notifications.muted_items')],
+    ['3', t('notifications.blocked')],
+  ];
+  return fittedScreen('notifications.settings', context, session, {
+    head,
+    actions: entries.map(([key, label]) => `${key} ${label}`),
+    data: [],
+    options: entries.map(([key, label]) => ({ key, label })),
+  });
+}
+
+function renderedNotificationCadence(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const entries: Array<[string, GlossaryKey]> = [
+    ['1', 'notifications.cadence_all'],
+    ['2', 'notifications.cadence_essential'],
+    ['3', 'notifications.cadence_minimal'],
+  ];
+  return fittedScreen('notifications.cadence', context, session, {
+    head: [...noticeLines(context), t('notifications.cadence')],
+    actions: entries.map(([key, label]) => `${key} ${t(label)}`),
+    data: [],
+    options: entries.map(([key, label]) => ({ key, label: t(label) })),
+  });
+}
+
+function renderedNotificationMutedItems(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const all = context.mutes ?? [];
+  const size = notificationPageSize(session);
+  const page = context.notificationPage ?? 0;
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [...noticeLines(context), t('notifications.muted_items')];
+  const data: string[] = all.length === 0 ? [t('notifications.no_mutes')] : [];
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  visible.forEach((row, index) => {
+    const key = String(index + 1);
+    const label = truncate('event', row.scope ?? '');
+    actions.push(`${key} ${label}${SEPARATOR}${compactDate(row.expiresAt)}`);
+    options.push({ key, label });
+  });
+  return fittedScreen('notifications.muted_items', context, session, {
+    head,
+    actions,
+    data,
+    options,
+    more,
+  });
+}
+
+function renderedNotificationMute(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedPreference;
+  const head = [...noticeLines(context)];
+  if (row) {
+    head.push(
+      `${t('notifications.muted_until')} ${compactDate(row.expiresAt)}`,
+      truncate('event', row.scope ?? ''),
+    );
+  }
+  return fittedScreen('notifications.mute', context, session, {
+    head,
+    actions: [`1 ${t('notifications.unmute')}`],
+    data: [],
+    options: [{ key: '1', label: t('notifications.unmute') }],
+  });
+}
+
+function renderedNotificationBlocked(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const all = context.blocks ?? [];
+  const size = notificationPageSize(session);
+  const page = context.notificationPage ?? 0;
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [...noticeLines(context), t('notifications.blocked')];
+  const data: string[] = all.length === 0 ? [t('notifications.no_blocks')] : [];
+  const actions: string[] = [`1 ${t('notifications.add_block')}`];
+  const options: UssdOption[] = [{ key: '1', label: t('notifications.add_block') }];
+  // The blocks number from 2, so every row is selectable under `1 Add a block`.
+  visible.forEach((row, index) => {
+    const key = String(index + 2);
+    const label = channelLabel(row.channel);
+    actions.push(`${key} ${label}${SEPARATOR}${t('welfare.until')} ${compactDate(row.expiresAt)}`);
+    options.push({ key, label });
+  });
+  return fittedScreen('notifications.blocked', context, session, {
+    head,
+    actions,
+    data,
+    options,
+    more,
+  });
+}
+
+function renderedNotificationBlockChannel(
+  context: UssdContext,
+  session: UssdSessionInfo,
+): Rendered {
+  const entries: Array<[string, GlossaryKey]> = [
+    ['1', 'notifications.channel_email'],
+    ['2', 'notifications.channel_whatsapp'],
+    ['3', 'notifications.channel_sms'],
+  ];
+  return fittedScreen('notifications.block_channel', context, session, {
+    head: [...noticeLines(context), t('notifications.block')],
+    actions: entries.map(([key, label]) => `${key} ${t(label)}`),
+    data: [],
+    options: entries.map(([key, label]) => ({ key, label: t(label) })),
+  });
+}
+
+function renderedNotificationBlockDone(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedPreference;
+  const head = [...noticeLines(context)];
+  if (row) {
+    head.push(
+      channelLabel(row.channel),
+      `${t('notifications.block_confirm')} ${shortDate(row.expiresAt.slice(0, 10))}`,
+      t('notifications.inbox_still'),
+    );
+  }
+  return fittedScreen('notifications.block_done', context, session, {
+    head,
+    actions: [],
+    data: [],
+  });
+}
+
+function renderedNotificationBlock(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedPreference;
+  const head = [...noticeLines(context)];
+  if (row) {
+    head.push(channelLabel(row.channel), `${t('welfare.until')} ${compactDate(row.expiresAt)}`);
+  }
+  return fittedScreen('notifications.block', context, session, {
+    head,
+    actions: [`1 ${t('notifications.unblock')}`],
+    data: [],
+    options: [{ key: '1', label: t('notifications.unblock') }],
+  });
+}
+
 function renderedError(context: UssdContext, session: UssdSessionInfo): Rendered {
   const done = context.terminal ?? false;
   const head = [t(context.messageKey ?? 'error.try_again')];
@@ -1728,8 +2188,9 @@ export function render(
             { key: '2', label: t('menu.activities') },
             { key: '3', label: t('menu.attendance') },
             { key: '4', label: t('menu.welfare') },
-            { key: '5', label: t('menu.profile') },
-            { key: '6', label: t('menu.exit') },
+            { key: '5', label: t('menu.notifications') },
+            { key: '6', label: t('menu.profile') },
+            { key: '7', label: t('menu.exit') },
           ];
       const actions = entries.map((entry) => `${entry.key} ${entry.label}`);
       return fittedScreen('main', context, session, { head, actions, data: [], options: entries });
@@ -1883,6 +2344,32 @@ export function render(
       );
     case 'attendance.done':
       return renderedAttendanceDone(context);
+    case 'notifications':
+      return renderedNotifications(context, session);
+    case 'notifications.item':
+      return renderedNotificationItem(context, session);
+    case 'notifications.body':
+      return renderedNotificationBody(context, session);
+    case 'notifications.duration':
+      return renderedNotificationDuration(context, session);
+    case 'notifications.muted':
+      return renderedNotificationMuted(context, session);
+    case 'notifications.settings':
+      return renderedNotificationSettings(context, session);
+    case 'notifications.cadence':
+      return renderedNotificationCadence(context, session);
+    case 'notifications.muted_items':
+      return renderedNotificationMutedItems(context, session);
+    case 'notifications.mute':
+      return renderedNotificationMute(context, session);
+    case 'notifications.blocked':
+      return renderedNotificationBlocked(context, session);
+    case 'notifications.block_channel':
+      return renderedNotificationBlockChannel(context, session);
+    case 'notifications.block_done':
+      return renderedNotificationBlockDone(context, session);
+    case 'notifications.block':
+      return renderedNotificationBlock(context, session);
     case 'profile':
       return renderedProfile(context, session);
     case 'verify.sent':
@@ -2109,6 +2596,87 @@ function errorKey(error: unknown): GlossaryKey {
   }
 }
 
+// -- N-11: the notification flows -------------------------------------------
+
+/**
+ * A refused preference write's notice (N-11, Q10): a selection that no longer
+ * exists is gone, a lift of an ended row is not live, and a validation refusal
+ * is the settled retry. Anything else is a real failure and is rethrown, never
+ * disguised as a retryable refusal.
+ */
+function notificationRefusal(error: unknown): GlossaryKey {
+  if (error instanceof NotFoundError) return 'notifications.gone';
+  if (error instanceof ConflictError) {
+    if ((error as { code?: string }).code === 'preference_not_live') {
+      return 'notifications.not_live';
+    }
+    throw error;
+  }
+  if (error instanceof ValidationError) return 'error.try_again';
+  throw error;
+}
+
+/** Return to the list a refused write came from, with the notice on its first line. */
+function notificationRefuse(
+  context: UssdContext,
+  state: UssdState,
+  key: GlossaryKey,
+): AdvanceResult {
+  return { state, context: { ...context, notice: key }, done: false };
+}
+
+/** One inbox page, pending first, with the member's pending total. */
+async function openNotifications(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+  page = 0,
+  cursor?: string,
+): Promise<AdvanceResult> {
+  const inbox = await services.notificationInbox(
+    session.member!.memberNo,
+    cursor,
+    notificationPageSize(session),
+  );
+  return {
+    state: 'notifications',
+    context: {
+      ...baseContext(context),
+      notifications: inbox.items,
+      notificationPage: page,
+      notificationCursor: inbox.nextCursor,
+      pendingCount: inbox.pendingCount,
+      selectedMessage: undefined,
+      notificationPeriod: undefined,
+      bodyPage: undefined,
+      notice: undefined,
+    },
+    done: false,
+  };
+}
+
+/** The settings screen, with its cadence line and its two live lists. */
+async function openNotificationSettings(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+): Promise<AdvanceResult> {
+  const view = await services.notificationSettings(session.member!.memberNo);
+  return {
+    state: 'notifications.settings',
+    context: {
+      ...context,
+      settingsView: view,
+      cadence: view.cadence,
+      mutes: view.mutes,
+      blocks: view.blocks,
+      notificationPage: 0,
+      notice: undefined,
+    },
+    done: false,
+  };
+}
+
 /**
  * One accepted frame. Global navigation wins first; the state handler then
  * consumes the input. Any write happens only on an explicit accept.
@@ -2134,6 +2702,19 @@ export async function advance(
         done: true,
         text: t('menu.exit'),
       };
+    }
+    // N-11: a back from a summary, a body, a mute confirmation or a block
+    // confirmation re-reads the inbox's first page, so the pending count, the
+    // order and a block's system notice are honest. `notifications.block_done`'s
+    // parent is `notifications.blocked`, but Q6 makes its `9 Back` re-read the
+    // inbox so the block's system notice appears as a row.
+    if (
+      state === 'notifications.item' ||
+      state === 'notifications.body' ||
+      state === 'notifications.muted' ||
+      state === 'notifications.block_done'
+    ) {
+      return openNotifications(context, services, session, 0);
     }
     return {
       state: parent,
@@ -2162,6 +2743,8 @@ export async function advance(
       state.startsWith('attendance.') ||
       state.startsWith('pledges.') ||
       state.startsWith('welfare.') ||
+      state === 'notifications' ||
+      state.startsWith('notifications.') ||
       state === 'payments.summary')
   ) {
     return {
@@ -2180,7 +2763,7 @@ export async function advance(
   }
 
   if (state === 'main') {
-    if ((session.anonymous && value === '5') || (!session.anonymous && value === '6')) {
+    if ((session.anonymous && value === '5') || (!session.anonymous && value === '7')) {
       return {
         state: 'main',
         context: baseContext(context),
@@ -2234,7 +2817,8 @@ export async function advance(
     if (value === '2') return openActivities(context, services, session, todayIso());
     if (value === '3') return openAttendance(context, services, session);
     if (value === '4') return openWelfare(context, services, session);
-    if (value === '5') return openProfile(context, services, session);
+    if (value === '5') return openNotifications(context, services, session);
+    if (value === '6') return openProfile(context, services, session);
     return invalid(state, context, 'error.invalid_choice');
   }
 
@@ -3346,6 +3930,363 @@ export async function advance(
       };
     }
     return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications') {
+    const all = context.notifications ?? [];
+    if (value === '0') {
+      if (!context.notificationCursor) return invalid(state, context, 'error.invalid_choice');
+      return openNotifications(
+        context,
+        services,
+        session,
+        (context.notificationPage ?? 0) + 1,
+        context.notificationCursor,
+      );
+    }
+    if (value === '8') return openNotificationSettings(context, services, session);
+    const index = parseIndex(value, all.length);
+    const message = index === null ? undefined : all[index - 1];
+    if (!message) return invalid(state, context, 'error.invalid_choice');
+    // The summary's `3` is offered only when the event carries a live period.
+    const period = await services.notificationPeriod(message.eventId);
+    return {
+      state: 'notifications.item',
+      context: {
+        ...context,
+        selectedMessage: message,
+        notificationPeriod: period ?? undefined,
+        bodyPage: undefined,
+        notice: undefined,
+      },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.item') {
+    const message = context.selectedMessage;
+    if (!message) return invalid(state, context, 'error.invalid_choice');
+    if (value === '1') {
+      // `1 Open` marks read on the keypress, never inside a render (N-11).
+      try {
+        const opened =
+          message.readAt === null
+            ? await services.notificationMarkRead(session.member!.memberNo, message.id)
+            : message;
+        return {
+          state: 'notifications.body',
+          context: { ...context, selectedMessage: opened, bodyPage: 0, notice: undefined },
+          done: false,
+        };
+      } catch (error) {
+        return notificationRefuse(context, 'notifications', notificationRefusal(error));
+      }
+    }
+    if (value === '2') {
+      if (message.kind !== 'event' || !message.eventId) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return {
+        state: 'notifications.duration',
+        context: {
+          ...context,
+          returnState: 'notifications.item',
+          durationScope: {
+            kind: 'mute',
+            scopeType: 'event',
+            scopeId: message.eventId,
+            name: message.eventName ?? message.title,
+          },
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    if (value === '3') {
+      const period = context.notificationPeriod;
+      if (message.kind !== 'event' || !period) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return {
+        state: 'notifications.duration',
+        context: {
+          ...context,
+          returnState: 'notifications.item',
+          durationScope: {
+            kind: 'mute',
+            scopeType: 'period',
+            scopeId: period.id,
+            name: period.name,
+          },
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    if (value === '4') {
+      if (message.readAt !== null) return invalid(state, context, 'error.invalid_choice');
+      try {
+        await services.notificationMarkRead(session.member!.memberNo, message.id);
+        // A read item returns to a refreshed inbox: the pending list stays the focus.
+        return openNotifications(context, services, session, 0);
+      } catch (error) {
+        return notificationRefuse(context, 'notifications', notificationRefusal(error));
+      }
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.body') {
+    if (value !== '0') return invalid(state, context, 'error.invalid_choice');
+    const page = context.bodyPage ?? 0;
+    if (page + 1 >= bodyPages(context, session).length) {
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    return {
+      state,
+      context: { ...context, bodyPage: page + 1, notice: undefined },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.duration') {
+    const durations: Record<string, 30 | 90 | 365> = { '1': 30, '2': 90, '3': 365 };
+    const durationDays = durations[value];
+    const scope = context.durationScope;
+    if (!durationDays || !scope) return invalid(state, context, 'error.invalid_choice');
+    const memberNo = session.member!.memberNo;
+    try {
+      if (scope.kind === 'mute') {
+        const row = await services.notificationCreateMute(memberNo, {
+          scopeType: scope.scopeType,
+          scopeId: scope.scopeId,
+          durationDays,
+        });
+        return {
+          state: 'notifications.muted',
+          context: { ...context, selectedPreference: row, notice: undefined },
+          done: false,
+        };
+      }
+      // `createBlock` writes the system inbox message and makes the one
+      // best-effort send; the screen never sends a second notice (N-10).
+      const row = await services.notificationCreateBlock(memberNo, {
+        channel: scope.channel,
+        durationDays,
+      });
+      return {
+        state: 'notifications.block_done',
+        context: { ...context, selectedPreference: row, notice: undefined },
+        done: false,
+      };
+    } catch (error) {
+      return notificationRefuse(
+        context,
+        scope.kind === 'mute' ? 'notifications' : 'notifications.blocked',
+        notificationRefusal(error),
+      );
+    }
+  }
+
+  if (state === 'notifications.muted') {
+    // The confirmation accepts no digits; `9` re-reads the inbox and `00` returns.
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.settings') {
+    if (value === '1') {
+      return {
+        state: 'notifications.cadence',
+        context: { ...context, notice: undefined },
+        done: false,
+      };
+    }
+    if (value === '2') {
+      return {
+        state: 'notifications.muted_items',
+        context: {
+          ...context,
+          mutes: context.settingsView?.mutes ?? context.mutes ?? [],
+          notificationPage: 0,
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    if (value === '3') {
+      return {
+        state: 'notifications.blocked',
+        context: {
+          ...context,
+          blocks: context.settingsView?.blocks ?? context.blocks ?? [],
+          notificationPage: 0,
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.cadence') {
+    const cadences: Record<string, MemberNotificationSettings['cadence']> = {
+      '1': 'all',
+      '2': 'essential',
+      '3': 'minimal',
+    };
+    const cadence = cadences[value];
+    if (!cadence) return invalid(state, context, 'error.invalid_choice');
+    try {
+      const view = await services.notificationSetCadence(session.member!.memberNo, cadence);
+      return {
+        state: 'notifications.settings',
+        context: {
+          ...context,
+          settingsView: view,
+          cadence: view.cadence,
+          mutes: view.mutes,
+          blocks: view.blocks,
+          notice: undefined,
+        },
+        done: false,
+      };
+    } catch (error) {
+      return notificationRefuse(context, 'notifications.settings', notificationRefusal(error));
+    }
+  }
+
+  if (state === 'notifications.muted_items') {
+    const all = context.mutes ?? [];
+    const size = notificationPageSize(session);
+    const page = context.notificationPage ?? 0;
+    const visible = all.slice(page * size, (page + 1) * size);
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state,
+        context: { ...context, notificationPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    const index = parseIndex(value, visible.length);
+    const row = index === null ? undefined : visible[index - 1];
+    if (!row) return invalid(state, context, 'error.invalid_choice');
+    return {
+      state: 'notifications.mute',
+      context: { ...context, selectedPreference: row, notice: undefined },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.mute') {
+    const row = context.selectedPreference;
+    if (value !== '1' || !row || row.kind === 'channel_block') {
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    try {
+      // A member's own lift records no authorisation pair (N-11).
+      await services.notificationLiftMute(session.member!.memberNo, row.id);
+      const view = await services.notificationSettings(session.member!.memberNo);
+      return {
+        state: 'notifications.muted_items',
+        context: {
+          ...context,
+          settingsView: view,
+          cadence: view.cadence,
+          mutes: view.mutes,
+          blocks: view.blocks,
+          notificationPage: 0,
+          selectedPreference: undefined,
+          notice: undefined,
+        },
+        done: false,
+      };
+    } catch (error) {
+      return notificationRefuse(context, 'notifications.muted_items', notificationRefusal(error));
+    }
+  }
+
+  if (state === 'notifications.blocked') {
+    const all = context.blocks ?? [];
+    const size = notificationPageSize(session);
+    const page = context.notificationPage ?? 0;
+    const visible = all.slice(page * size, (page + 1) * size);
+    if (value === '1') {
+      return {
+        state: 'notifications.block_channel',
+        context: { ...context, notice: undefined },
+        done: false,
+      };
+    }
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state,
+        context: { ...context, notificationPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    // The blocks are numbered from 2, under `1 Add a block`.
+    const index = /^\d+$/.test(value) ? Number(value) : 0;
+    const row = index >= 2 && index <= visible.length + 1 ? visible[index - 2] : undefined;
+    if (!row) return invalid(state, context, 'error.invalid_choice');
+    return {
+      state: 'notifications.block',
+      context: { ...context, selectedPreference: row, notice: undefined },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.block_channel') {
+    const channels: Record<string, 'email' | 'whatsapp' | 'sms'> = {
+      '1': 'email',
+      '2': 'whatsapp',
+      '3': 'sms',
+    };
+    const channel = channels[value];
+    if (!channel) return invalid(state, context, 'error.invalid_choice');
+    return {
+      state: 'notifications.duration',
+      context: {
+        ...context,
+        returnState: 'notifications.block_channel',
+        durationScope: { kind: 'block', channel },
+        notice: undefined,
+      },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.block_done') {
+    // The confirmation accepts no digits; `9` re-reads the inbox and `00` returns.
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.block') {
+    const row = context.selectedPreference;
+    if (value !== '1' || !row || row.kind !== 'channel_block') {
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    try {
+      await services.notificationLiftBlock(session.member!.memberNo, row.id);
+      const view = await services.notificationSettings(session.member!.memberNo);
+      return {
+        state: 'notifications.blocked',
+        context: {
+          ...context,
+          settingsView: view,
+          cadence: view.cadence,
+          mutes: view.mutes,
+          blocks: view.blocks,
+          notificationPage: 0,
+          selectedPreference: undefined,
+          notice: undefined,
+        },
+        done: false,
+      };
+    } catch (error) {
+      return notificationRefuse(context, 'notifications.blocked', notificationRefusal(error));
+    }
   }
 
   if (state === 'profile') {

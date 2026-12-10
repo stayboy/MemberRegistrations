@@ -77,7 +77,7 @@ async function openProfile(
 ): Promise<{ sessionId: string; text: string }> {
   const started = await signed(harness.app, { phone, input: '', seq: 1 }, ip);
   expect(started.status).toBe(200);
-  const profile = await frame(started.body.sessionId, phone, '5', 2, ip);
+  const profile = await frame(started.body.sessionId, phone, '6', 2, ip);
   expect(profile.status).toBe(200);
   expect(profile.body.state).toBe('profile');
   return { sessionId: started.body.sessionId, text: profile.body.text as string };

@@ -158,7 +158,7 @@
     "blocked-channels": {
       "mock": {
         "path": "mockups/ussd/57-blocked-channels.png",
-        "sha256": "2c6e704960f8625b173dfc036a710e0dca10d73af299e1849919c1f5c7a05d0e",
+        "sha256": "4ff897d9ecfc25e3a81afbb7d95757e8965dd1c2ccf2170a167a25891ef97abf",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
@@ -177,6 +177,33 @@
       "mock": {
         "path": "mockups/ussd/59-block-confirm.png",
         "sha256": "5deba551158debc04009cea37f2223b591b205613ed9504fa9be5a8619015952",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "cadence": {
+      "mock": {
+        "path": "mockups/ussd/60-cadence.png",
+        "sha256": "5660527f4bde50883851df83b268d7c22d9e0268bd1a5018f14b40ca3be7a27c",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "muted-item": {
+      "mock": {
+        "path": "mockups/ussd/61-muted-item.png",
+        "sha256": "b8b8e33c253da0882d4c7494a7d9c7f94e384ca030e375ee0f6e6976cf849b85",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target"
+    },
+    "blocked-item": {
+      "mock": {
+        "path": "mockups/ussd/62-blocked-item.png",
+        "sha256": "21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
@@ -213,8 +240,8 @@
         {
           "file": "documents/specs/member-registrations-event-notifications.md",
           "id": "AC-31",
-          "disposition": "deferred",
-          "backlog": "Event notifications: AC-31 renders no USSD notification frame"
+          "disposition": "e2e-only",
+          "test": "tests/unit/ussd-glossary.test.ts::renders every registered state inside the 182-character budget"
         },
         {
           "file": "documents/specs/member-registrations-event-notifications.md",
@@ -229,7 +256,10 @@
             "UN-N11-MUTES",
             "UN-N11-BLOCKED",
             "UN-N11-BLOCK-CHANNEL",
-            "UN-N11-BLOCK-CONFIRM"
+            "UN-N11-BLOCK-CONFIRM",
+            "UN-N11-CADENCE",
+            "UN-N11-MUTED-ITEM",
+            "UN-N11-BLOCKED-ITEM"
           ]
         }
       ]
@@ -308,7 +338,7 @@
       "id": "UN-20-INBOX",
       "story": "UN",
       "state": "inbox",
-      "claim": "The inbox lists the latest five pending-first, with `0 More` and the pending count `4 new`.",
+      "claim": "The inbox lists the latest three (two at Nalo's 120) pending-first, with `0 More` and the pending count `4 new`.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -316,7 +346,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-20",
-        "quote": "the latest five are listed pending-first with `0 More` and the pending count"
+        "quote": "the latest three are listed pending-first (two at Nalo's 120) with `0 More` and the pending count"
       },
       "ac": ["AC-20"],
       "control": "spec"
@@ -435,7 +465,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "N-11. USSD surfaces",
-        "quote": "The latest five messages"
+        "quote": "The latest **three** messages"
       },
       "control": "spec"
     },
@@ -548,6 +578,54 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "N-11. USSD surfaces",
         "quote": "the end date (`notifications.block_confirm`) and says \"Inbox messages still arrive\""
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-CADENCE",
+      "story": "UN",
+      "state": "cadence",
+      "claim": "Cadence offers All, Essential and Start & last.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "Cadence (All / Essential / Start & last"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-MUTED-ITEM",
+      "story": "UN",
+      "state": "muted-item",
+      "claim": "A muted row opens a detail offering `1 Unmute`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "opening one offers `Unmute`"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "UN-N11-BLOCKED-ITEM",
+      "story": "UN",
+      "state": "blocked-item",
+      "claim": "A live block opens a detail offering `1 Unblock`.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "N-11. USSD surfaces",
+        "quote": "Opening a live block offers `Unblock`"
       },
       "control": "spec"
     }

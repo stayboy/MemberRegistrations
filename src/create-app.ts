@@ -328,6 +328,7 @@ export function createApp(options: AppOptions): Express {
     subscriptions,
     phoneCipher,
     verification,
+    preferences: notificationPreferences,
   });
 
   app.disable('x-powered-by');

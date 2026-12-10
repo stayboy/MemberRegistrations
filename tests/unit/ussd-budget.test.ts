@@ -6,9 +6,15 @@ import type { UssdAdapter, UssdAdapterRequest } from '../../src/ussd/adapters.js
 import { STATES, render, type UssdContext, type UssdServices } from '../../src/ussd/machine.js';
 import { type UssdFrame } from '../../src/ussd/pipeline.js';
 import { money, parseAmount } from '../../src/ussd/format.js';
-import { t } from '../../src/ussd/glossary.js';
+import { t, type GlossaryKey } from '../../src/ussd/glossary.js';
 import { executeUssdAdapter } from '../../src/routes/ussd.js';
-import { contextFor, member, sessionFor } from '../helpers/ussd-context.js';
+import {
+  contextFor,
+  emptyInboxContext,
+  emptyMutedContext,
+  member,
+  sessionFor,
+} from '../helpers/ussd-context.js';
 
 /**
  * The budget guard: every state the menu tree can reach is rendered at both
@@ -71,6 +77,31 @@ describe('USSD screen budget (182 and 120)', () => {
     expect(wide.text).toContain('Shepherd Grace Okafor (Female, 40y)');
     expect(narrow.text.length).toBeLessThanOrEqual(120);
   });
+});
+
+describe('the notification empty states', () => {
+  const cases: Array<[string, () => UssdContext, GlossaryKey, string[]]> = [
+    ['notifications', emptyInboxContext, 'notifications.empty', ['8 Settings', '9 Back']],
+    ['notifications.muted_items', emptyMutedContext, 'notifications.no_mutes', ['9 Back']],
+  ];
+
+  for (const budget of [182, 120]) {
+    it(`fits the empty inbox and the empty muted list at ${budget}`, () => {
+      for (const [state, context, key, lines] of cases) {
+        const rendered = render(
+          state as (typeof STATES)[number],
+          context(),
+          sessionFor(budget),
+          services,
+        );
+        expect(rendered.state, state).toBe(state);
+        expect(rendered.text.length, `${state}: ${rendered.text}`).toBeLessThanOrEqual(budget);
+        expect(isGsm7(rendered.text), `${state}: not basic GSM-7`).toBe(true);
+        expect(rendered.text, state).toContain(t(key));
+        for (const line of lines) expect(rendered.text, `${state}: ${line}`).toContain(line);
+      }
+    });
+  }
 });
 
 /**
@@ -237,7 +268,10 @@ describe('the adapter budget and page size reach the machine', () => {
         return { text: render.text };
       },
       maxMsgChars,
-      pageSize: maxMsgChars >= 182 ? { events: 3, offerings: 5 } : { events: 2, offerings: 3 },
+      pageSize:
+        maxMsgChars >= 182
+          ? { events: 3, offerings: 5, notifications: 3 }
+          : { events: 2, offerings: 3, notifications: 2 },
     };
   }
 

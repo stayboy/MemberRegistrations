@@ -1,4 +1,9 @@
 import { STATES, type UssdContext, type UssdSessionInfo } from '../../src/ussd/machine.js';
+import type {
+  MemberNotificationSettings,
+  NotificationInboxMessage,
+  NotificationPreferenceRow,
+} from '../../src/schemas/notifications.js';
 
 /**
  * The USSD harness's shared fixtures: one context per state, shaped so the screen renders the data
@@ -6,6 +11,187 @@ import { STATES, type UssdContext, type UssdSessionInfo } from '../../src/ussd/m
  * and `scripts/mock/dump-ussd.ts` both import these, so a frame the test measures is the frame the
  * dump prints.
  */
+
+/**
+ * The notification fixtures' inbox: pending first, then a read system notice, so a screen that
+ * renders it exercises the pending head, the row date and the read state (N-11).
+ */
+export function notificationMessages(): NotificationInboxMessage[] {
+  const message = (
+    id: string,
+    kind: 'event' | 'system',
+    title: string,
+    bodyText: string,
+    eventId: string | null,
+    eventName: string | null,
+    sentAt: string | null,
+    createdAt: string,
+    readAt: string | null,
+  ): NotificationInboxMessage => ({
+    id,
+    kind,
+    title,
+    bodyText,
+    eventId,
+    eventName,
+    instanceId: kind === 'event' ? `i-${id}` : null,
+    slotKind: kind === 'event' ? 'announce' : null,
+    sentAt,
+    createdAt,
+    readAt,
+  });
+  return [
+    message(
+      'n1',
+      'event',
+      'Communion Service',
+      'Join us for communion this Sunday. Bring your offering and invite a friend to the evening service.',
+      'e1',
+      'Communion Service',
+      '2026-11-09T09:00:00.000Z',
+      '2026-11-09T07:00:00.000Z',
+      null,
+    ),
+    message(
+      'n2',
+      'event',
+      'Youth Night',
+      'Youth night begins at six in the main hall. Bring a friend.',
+      'e2',
+      'Youth Night',
+      '2026-11-09T17:00:00.000Z',
+      '2026-11-09T15:00:00.000Z',
+      null,
+    ),
+    message(
+      'n3',
+      'system',
+      'SMS blocked',
+      'Your SMS notifications are blocked until 9 Dec 2026. Inbox messages still arrive.',
+      null,
+      null,
+      null,
+      '2026-11-09T12:00:00.000Z',
+      '2026-11-10T08:00:00.000Z',
+    ),
+    message(
+      'n4',
+      'event',
+      'Welfare plan',
+      'Your welfare plan is active. Claim forms are at the office.',
+      'e3',
+      'Welfare plan',
+      '2026-11-05T09:00:00.000Z',
+      '2026-11-05T07:00:00.000Z',
+      null,
+    ),
+  ];
+}
+
+/** A live event mute and a live period mute, newest first. */
+export function notificationMutes(): NotificationPreferenceRow[] {
+  return [
+    {
+      id: 'mu-1',
+      kind: 'event_mute',
+      memberNo: 'M-1001',
+      displayName: 'Ama Mensah',
+      scopeId: 'e1',
+      scope: 'Communion Service',
+      channel: null,
+      expiresAt: '2026-12-09T00:00:00.000Z',
+      source: 'ussd',
+    },
+    {
+      id: 'mu-2',
+      kind: 'period_mute',
+      memberNo: 'M-1001',
+      displayName: 'Ama Mensah',
+      scopeId: 'communion-week',
+      scope: 'Communion week',
+      channel: null,
+      expiresAt: '2027-02-07T00:00:00.000Z',
+      source: 'admin',
+    },
+  ];
+}
+
+/** Two live channel blocks. */
+export function notificationBlocks(): NotificationPreferenceRow[] {
+  return [
+    {
+      id: 'bl-1',
+      kind: 'channel_block',
+      memberNo: 'M-1001',
+      displayName: 'Ama Mensah',
+      scopeId: null,
+      scope: null,
+      channel: 'email',
+      expiresAt: '2026-12-09T00:00:00.000Z',
+      source: 'ussd',
+    },
+    {
+      id: 'bl-2',
+      kind: 'channel_block',
+      memberNo: 'M-1001',
+      displayName: 'Ama Mensah',
+      scopeId: null,
+      scope: null,
+      channel: 'sms',
+      expiresAt: '2027-02-07T00:00:00.000Z',
+      source: 'ussd',
+    },
+  ];
+}
+
+/** The settings payload the settings screen reads. */
+export function notificationSettingsView(): MemberNotificationSettings {
+  return {
+    memberNo: 'M-1001',
+    displayName: 'Ama Mensah',
+    cadence: 'essential',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    mutes: notificationMutes(),
+    blocks: notificationBlocks(),
+  };
+}
+
+/** Every N-11 context field, shaped so each notification state renders its own data. */
+export function notificationsContext(): Partial<UssdContext> {
+  const messages = notificationMessages();
+  const mutes = notificationMutes();
+  const blocks = notificationBlocks();
+  return {
+    notifications: messages,
+    notificationCursor: 'cursor-page-2',
+    notificationPage: 0,
+    pendingCount: 3,
+    selectedMessage: messages[0],
+    bodyPage: 0,
+    settingsView: notificationSettingsView(),
+    mutes,
+    blocks,
+    cadence: 'essential',
+    notificationPeriod: { id: 'communion-week', name: 'Communion week' },
+    durationScope: { kind: 'mute', scopeType: 'event', scopeId: 'e1', name: 'Communion Service' },
+    selectedPreference: mutes[0],
+  };
+}
+
+/** The inbox with no messages: `notifications.empty` and `8 Settings` at both budgets. */
+export function emptyInboxContext(): UssdContext {
+  return {
+    ...contextFor('notifications'),
+    notifications: [],
+    notificationCursor: undefined,
+    pendingCount: 0,
+  };
+}
+
+/** The muted list with no live mutes: `notifications.no_mutes` at both budgets. */
+export function emptyMutedContext(): UssdContext {
+  return { ...contextFor('notifications.muted_items'), mutes: [], notificationPage: 0 };
+}
 
 export function offerings(): NonNullable<UssdContext['offerings']> {
   return [
@@ -208,8 +394,23 @@ export function contextFor(state: (typeof STATES)[number]): UssdContext {
     ],
     welfareServicesPage: 0,
     welfareSubscription: { id: 's-00000000-0000-0000-0000-000000000000', paidBy: 'member' },
+    ...notificationsContext(),
   };
 
+  if (state === 'notifications.block' || state === 'notifications.block_done') {
+    base.selectedPreference = notificationBlocks()[1];
+  }
+  if (state === 'notifications.duration') {
+    base.durationScope = { kind: 'block', channel: 'sms' };
+  }
+  if (state === 'notifications') {
+    // The guard renders the inbox with maximum-width names, so the 120 frame
+    // proves the budget-narrowed row width rather than avoiding it (Q3).
+    const widest = ['Convention Opening Night', 'Convention Closing Night'];
+    base.notifications = notificationMessages().map((message, index) =>
+      index < widest.length ? { ...message, eventName: widest[index]! } : message,
+    );
+  }
   if (state === 'offerings.pledge_date' || state === 'offerings.pledge_confirm') {
     base.flow = 'pledge';
   }
@@ -250,6 +451,9 @@ export function sessionFor(budget: number): UssdSessionInfo {
     member: member(),
     anonymous: false,
     budget,
-    pageSize: budget >= 182 ? { events: 3, offerings: 5 } : { events: 2, offerings: 3 },
+    pageSize:
+      budget >= 182
+        ? { events: 3, offerings: 5, notifications: 3 }
+        : { events: 2, offerings: 3, notifications: 2 },
   };
 }

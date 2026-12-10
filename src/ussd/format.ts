@@ -52,6 +52,24 @@ export function shortDate(iso: string): string {
   return `${day} ${MONTHS[month - 1] ?? match[2]} ${year}`;
 }
 
+/** The UTC calendar date of an instant, or of an ISO date already. */
+function utcDateOf(value: Date | string): Date | null {
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
+ * `9 Nov` when the date is in `now`'s UTC year, `9 Nov 2025` otherwise (N-11;
+ * AGENTS §4 keeps every backend date a UTC calendar date). The compact form is
+ * what fits a notification row and its pending head inside 182 characters.
+ */
+export function compactDate(value: Date | string, now = new Date()): string {
+  const date = utcDateOf(value);
+  if (!date) return typeof value === 'string' ? value : '';
+  const day = `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+  return date.getUTCFullYear() === now.getUTCFullYear() ? day : `${day} ${date.getUTCFullYear()}`;
+}
+
 const MAX_AMOUNT_MINOR = 100_000_000; // 1,000,000.00
 
 /**
