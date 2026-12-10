@@ -2,12 +2,12 @@
 
 |                        |                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                   |
+| Status                 | CLOSED                                                                                 |
 | Tier                   | 2                                                                                      |
 | Mode                   | `attended`                                                                             |
 | Base                   | `9aec6f4`                                                                              |
-| Review rounds          | 0                                                                                      |
-| Gate runs in parent    | 0                                                                                      |
+| Review rounds          | 3                                                                                      |
+| Gate runs in parent    | 3                                                                                      |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-10, AC-48)            |
 | Workers                | `single`                                                                               |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (routes, schemas, OpenAPI, route tests)` |
@@ -146,13 +146,21 @@ regenerated. The routes pass arguments to unit 4's repository; they add no SQL a
 
 ## Verification
 
-| Gate        | Command                                     | Result  |
-| ----------- | ------------------------------------------- | ------- |
-| verify:fast | `npm run verify:fast`                       | pending |
-| smoke       | `npm run smoke`                             | pending |
-| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pending |
+| Gate        | Command                                     | Result                                                     |
+| ----------- | ------------------------------------------- | ---------------------------------------------------------- |
+| verify:fast | `npm run verify:fast`                       | pass                                                       |
+| smoke       | `npm run smoke`                             | pass; one earlier run hit the 10s health window under load |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`) | pass, third attempt (see below)                            |
 
-gate-run 2026-12-10T08:27:45.027Z profile=fast steps=4/4 lines=4 bytes=717
+The first two full runs failed on infrastructure, not on the change: a PGlite migration file timed out at 15s with a
+vitest worker crash (`exit code 2147483651`), then 9 pooled-`pg` suites timed out at their 60s hooks with another
+worker crash. The file named in the first failure (`tests/db/event-audiences-migration.test.ts`) passes **3/3 in
+5.9s** in isolation; the scratch container had 9 connections and no leftover databases, and after a container restart
+the third run passed. Two automatic re-runs were used; a third failure would have parked the round.
+
+gate-run 2026-12-10T09:02:24.893Z profile=full steps=7/7 lines=7 bytes=967
+
+Smoke on the same build: `smoke: PASS`.
 
 ## Git writes
 
@@ -175,8 +183,16 @@ n/a — no mock.
 
 ## Acceptance
 
-| Criterion | Met | Evidence | Verdict |
-| --------- | --- | -------- | ------- |
+| Criterion                                                                                | Met | Evidence                                                                                          | Verdict  |
+| ---------------------------------------------------------------------------------------- | --- | ------------------------------------------------------------------------------------------------- | -------- |
+| 1. The five routes, statuses, `'admin'` + actor, `no-store`                              | yes | `member-notifications.ts:87-154`; `notification-member-writes.test.ts:82-419`                     | ACCEPTED |
+| 2. Sole-issue → named code; scope errors from the repository; else generic               | yes | `parseWithCodes` (`:32-45`); `event_not_found`/`period_not_found` from `scopeName`; refusal tests | ACCEPTED |
+| 3. `pendingCount` is the whole inbox on every page, including past the end               | yes | the count query in `inboxFor`; reads test pages 1, 2 and past-end; the `pg` case                  | ACCEPTED |
+| 4. `?limit=` 1–100, default 50, `nextCursor` reflects it                                 | yes | `inboxLimitSchema`; `inboxFor`; limit-bound tests                                                 | ACCEPTED |
+| 5. `openapi.json` equals the builder; five operations, examples, `pendingCount`; `2.2.0` | yes | `openapi-snapshot.test.ts`; the regenerated file (+555/−3)                                        | ACCEPTED |
+| 6. Route tests assert rows, audit, the system message, one send, `no-store`, refusals    | yes | `notification-member-writes.test.ts` (11 tests)                                                   | ACCEPTED |
+| 7. No migration, no USSD screen, no portal UI                                            | yes | the diff touches schemas, repo, routes, OpenAPI and tests only                                    | ACCEPTED |
+| 8. `npm run verify` (pooled lane) and `npm run smoke` pass                               | yes | `gate-run` below; smoke on the rerun                                                              | ACCEPTED |
 
 ## Review
 
@@ -200,6 +216,13 @@ the sole-issue mapping had to name `scopeType → invalid_scope_type` (now spell
 **Spec confirmation (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): ACCEPT.** No remaining P1 or P2.
 
 **The owner re-approved the amended spec on 2026-12-10**; the worker dispatch follows.
+
+**Code review (2026-12-10, `ollama-cloud/deepseek-v4-pro:0813`): Standards ACCEPT, Spec ACCEPT.** No P1 and no P2 on
+the code; every criterion maps to code and a test. One P2 outside the diff: an older backlog row still claimed the
+write flow was blocked, and its stale sentence now names the real remaining work (unit 6's USSD screens, unit 7's
+portal screen). One nit applied: a wrong-typed value (`cadence: 123`, `reason: null`) answers the generic
+`validation_error` instead of the field's named code, because in Zod 4 an enum failure carries `invalid_value` for
+both cases, so the helper compares the submitted primitive with the field's expected type.
 
 ## Deviations
 

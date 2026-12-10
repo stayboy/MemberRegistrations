@@ -565,6 +565,11 @@ export const notificationInboxMessageSchema = z.object({
 export const notificationInboxListSchema = z.object({
   items: z.array(notificationInboxMessageSchema),
   nextCursor: z.string().optional(),
+  /**
+   * The whole inbox's pending total, on every page: the count is the member's
+   * unread messages, not the pending rows in this window (N-10).
+   */
+  pendingCount: z.number().int().nonnegative(),
 });
 
 /**
@@ -633,6 +638,56 @@ export const notificationPreferenceRevokeResultSchema = notificationPreferenceRo
   revokedAt: z.string(),
   revokedBy: z.string(),
 });
+
+/**
+ * The cadence write (N-10, FR-26): one of the three stored values. A value
+ * outside the set is refused `422 invalid_cadence` at the member write route.
+ */
+export const notificationCadenceWriteSchema = z
+  .object({
+    cadence: z.enum(['all', 'essential', 'minimal']),
+  })
+  .strict();
+
+export type NotificationCadenceWrite = z.infer<typeof notificationCadenceWriteSchema>;
+
+/**
+ * A mute write (N-10, FR-27): an event or a named period, for one of the three
+ * durations. An unknown event or period is `422 event_not_found` /
+ * `422 period_not_found` from the repository; an out-of-set `scopeType` or
+ * `durationDays` is the same route's `invalid_scope_type` / `invalid_duration`.
+ */
+export const notificationMuteCreateSchema = z
+  .object({
+    scopeType: z.enum(['event', 'period']),
+    scopeId: z.string().min(1),
+    durationDays: z.union([z.literal(30), z.literal(90), z.literal(365)]),
+  })
+  .strict();
+
+export type NotificationMuteCreate = z.infer<typeof notificationMuteCreateSchema>;
+
+/**
+ * A channel-block write (N-10, FR-28). The reason is the member's own words,
+ * trimmed and capped at 200 characters (`422 reason_too_long`); the write's
+ * confirmation notice and its one best-effort send belong to the repository.
+ */
+export const notificationChannelBlockCreateSchema = z
+  .object({
+    channel: z.enum(['email', 'whatsapp', 'sms']),
+    durationDays: z.union([z.literal(30), z.literal(90), z.literal(365)]),
+    reason: z.string().trim().max(200).optional(),
+  })
+  .strict();
+
+export type NotificationChannelBlockCreate = z.infer<typeof notificationChannelBlockCreateSchema>;
+
+/** `POST .../notifications/read-all`: the number of messages this call marked (N-10). */
+export const notificationReadAllResultSchema = z.object({
+  marked: z.number().int().nonnegative(),
+});
+
+export type NotificationReadAllResult = z.infer<typeof notificationReadAllResultSchema>;
 
 /**
  * `POST /v1/notification-digest`: the daily failure digest, sent once on demand

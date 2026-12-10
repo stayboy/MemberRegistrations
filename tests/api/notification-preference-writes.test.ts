@@ -15,6 +15,7 @@ import {
   NotificationPreferenceRepository,
   type NotificationPreferenceRepositoryOptions,
 } from '../../src/repos/notification-preferences.js';
+import { encodeCursor } from '../../src/repos/cursors.js';
 import type { Db } from '../../src/db/sql.js';
 
 /**
@@ -695,6 +696,39 @@ describe.skipIf(!testDatabaseUrl)('the notification preference writes (pooled pg
         NOW,
       ),
     ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('reports the whole inbox’s pending total on every page and honours limit', async () => {
+    const member = await seedMember(db, 'PG-INBOX-1', 'Naa');
+    for (let index = 1; index <= 3; index += 1) {
+      await seedSystemMessage(db, member.id, `Notice ${index}`);
+    }
+
+    const first = await repo.inboxFor(member.memberNo, undefined, 1);
+    expect(first.pendingCount).toBe(3);
+    expect(first.items).toHaveLength(1);
+    expect(first.nextCursor).toBeTruthy();
+
+    const second = await repo.inboxFor(member.memberNo, first.nextCursor, 1);
+    expect(second.pendingCount).toBe(3);
+    expect(second.items).toHaveLength(1);
+    expect(second.items[0]!.id).not.toBe(first.items[0]!.id);
+
+    const third = await repo.inboxFor(member.memberNo, second.nextCursor, 1);
+    expect(third.pendingCount).toBe(3);
+    expect(third.items).toHaveLength(1);
+
+    // The cursor over the last real page's row points past the end: no items,
+    // but the member's pending total is still the whole inbox's (N-10).
+    const last = third.items[0]!;
+    const past = encodeCursor({
+      r: last.readAt !== null,
+      c: last.createdAt,
+      i: last.id,
+    });
+    const empty = await repo.inboxFor(member.memberNo, past, 1);
+    expect(empty.items).toEqual([]);
+    expect(empty.pendingCount).toBe(3);
   });
 
   it('sends nothing when every channel is blocked, but writes the system message', async () => {
