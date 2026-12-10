@@ -7,7 +7,7 @@
 | Mode                   | `attended` (the owner dictated the criteria directly, 2026-12-10)                                                                                                  |
 | Base                   | `dca39bd`                                                                                                                                                          |
 | Review rounds          | 2                                                                                                                                                                  |
-| Gate runs in parent    | 0                                                                                                                                                                  |
+| Gate runs in parent    | 1                                                                                                                                                                  |
 | Spec                   | `AGENTS.md` section 16 (process work)                                                                                                                              |
 | Workers                | `single`                                                                                                                                                           |
 | Implementer            | parent opencode/muse-ember-1.1-free (round doc, record, integration); worker ollama-cloud/deepseek-v4.1-flash:1017 (protected text, via the protected-writer seat) |
@@ -15,10 +15,12 @@
 
 ## Seats
 
-| Seat             | Picked (local) | Window | Class              | Candidate probed                                 | Basis                                                                                                                                                                                                                                           |
-| ---------------- | -------------- | ------ | ------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| protected-writer | `2026-12-10`   | in     | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017`          | the class's one rung, unclocked — a `protected-writer` dispatch, not a `worker-flash` dispatch, so section 17's window ranking (cline-pass first inside) does not govern it; every write to protected text goes through this seat (section 10a) |
-| reviewer-pro     | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | 12:00-18:00 local Thursday: section 10a's window pin                                                                                                                                                                                            |
+| Seat             | Picked (local) | Window | Class              | Candidate probed                                            | Basis                                                                                                                                                                                                                                           |
+| ---------------- | -------------- | ------ | ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| protected-writer | `2026-12-10`   | in     | `protected-writer` | `ollama-cloud/deepseek-v4.1-flash:1017`                     | the class's one rung, unclocked — a `protected-writer` dispatch, not a `worker-flash` dispatch, so section 17's window ranking (cline-pass first inside) does not govern it; every write to protected text goes through this seat (section 10a) |
+| reviewer-pro     | `2026-12-10`   | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017`            | 12:00-18:00 local Thursday: section 10a's window pin                                                                                                                                                                                            |
+| worker           | `2026-12-10`   | in     | `worker-flash`     | `ollama-cloud/minimax-m3.1-flash` — answered                | inside-window first candidate under the permanent ranking (PR #311); licence snapshot machinery                                                                                                                                                 |
+| grill-flash      | `2026-12-10`   | in     | `grill-flash`      | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered | window seat; optimisation rounds 1-2, `grill-me` read and quoted, `grilling` invoked                                                                                                                                                            |
 
 ## Grill
 
@@ -60,6 +62,43 @@ never weighed in that round's grill (verified 2026-12-10: the installed `@tiptap
 `prosemirror-*` packages are all MIT, so the outcome is benign, but the record was silent). The rule
 exists so the next introduction is weighed before, not after.
 
+### Grill round 2 (optimisation, owner-directed)
+
+The owner sent the rule back through `grill-me` twice: round 1 optimised the committed text (12
+questions; licence fast-track, critical-feature scoring, dev-lane proportionality among them), and the
+owner answered the parent's six binary calls with "grill-me for a better recommendation" each time.
+Round 2 (window seat, compliance proved) produced better recommendations than the binaries, and the
+owner adopted all six on 2026-12-10:
+
+1. **Evidence-scaled lanes** — all five gates in both lanes; Lane B (build/test-only,
+   confinement-proved by edge/artefact/lifecycle lines, three-column matrix) scales evidence only.
+2. **Generated licence evidence inside the grill** — lockfile SPDX first, duals elected, absent =
+   default deny, subtree enumerated, allowlist classification; grill always verdicts, prose weighing
+   on exception.
+3. **Critical no-deficit + strict aggregate** — critical tags AC-traced and capped, ties on critical
+   recorded and non-blocking, deficits block.
+4. **MPL-2.0 two-tier conditional allowlist** — dev/unmodified allowed; shipped only with generated
+   notices; modified denied; AGPL/SSPL/BUSL/undeclared always denied.
+5. **Substitution test** for the one-library bar's subject (structure/behaviour/presentation),
+   defined in `component-first.md` with worked examples.
+6. **Sequencing** — rule-text amendments now; licence snapshot/drift machinery and the
+   `check-round` tooth before the next introduction (a deferred tooth permanently grandfathers
+   whatever lands in the gap); confinement checker with Lane B; MPL notice generator last.
+
+Round 2 also corrected round 1's counts (38 dev of 56 direct; 14 MPL entries, all dev; one
+no-licence transitive) — recorded here because the MPL tiers are calibrated to the live tree.
+
+Grill seat: grill-flash cline-pass/cline-pass/deepseek-v4.1-flash-1017 (in) - skill: grilling;
+`grill-me` read and quoted, probe answered inside the window
+
+Per-question costs as the seat gave them: Lane B's confinement checker ~half a day (the collapsed
+matrix saves the bake-off, not the peer research); the licence-evidence generator ~a day (the grill
+saves the licence read, never the judgement); the critical tag one column and ~10 minutes (a
+mid-round retag costs a review round-trip); the MPL notices generator ~3 hours plus one test (and
+the notice must actually publish); the substitution definition one protected amendment; the
+`check-round` tooth ~50-80 lines before the next introduction, because deferral permanently
+grandfathers whatever lands in the gap.
+
 ## Plan
 
 1. Insert the third-party-package rule into `AGENTS.md` section 16, immediately after the
@@ -86,13 +125,13 @@ Acceptance criteria:
 
 ## Verification
 
-| Gate                           | Command                                                                             | Result                                                               |
-| ------------------------------ | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Protected text (section 10a)   | `reviewer-pro` on the exact diff                                                    | pass 1 REWORK (fit-for-purpose absent); amended; confirmation ACCEPT |
-| Protected record + seat guards | `npm run verify:fast` (includes `tests/meta`)                                       | pass 4/4                                                             |
-| Round doc shape                | `node scripts/check-round.mjs --files documents/rounds/third-party-package-rule.md` | pass (run parent-side before commit)                                 |
+| Gate                           | Command                                                                             | Result                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Protected text (section 10a)   | `reviewer-pro` on the exact diff                                                    | pass 1 REWORK; amended ACCEPT; grill-optimised texts pass 3 REWORK (Tier 0 contradiction), pass 4 ACCEPT both files, allowlist condition discharged |
+| Protected record + seat guards | `npm run verify:fast` (includes `tests/meta`)                                       | pass 4/4                                                                                                                                            |
+| Round doc shape                | `node scripts/check-round.mjs --files documents/rounds/third-party-package-rule.md` | pass (run parent-side before commit)                                                                                                                |
 
-gate-run 2026-12-10T15:07:40.560Z profile=fast steps=4/4 lines=4 bytes=950
+gate-run 2026-12-10T16:05:18.439Z profile=fast steps=4/4 lines=4 bytes=950
 
 ## Review
 
@@ -104,6 +143,18 @@ in one pass (purpose recorded in (1), fit match closing (3), vendored/CDN scope,
 weights before scores, workspace wording, one-library cross-reference) and the doc corrected;
 confirmation pass **ACCEPT** at `sha256 8b83fda4…`. The record entry carries the reviewer's reason,
 attestation and the window `fallbackReason` verbatim.
+
+Grill optimisation passes (owner-directed): after two `grill-me` rounds the owner adopted all six
+optimisations, and both protected texts were amended through the protected-writer again. Pass 3:
+`component-first.md` **ACCEPT** (`6f9bf25a…`, substitution definition); `AGENTS.md` **REWORK** — a
+Tier 0 Lane B parenthetical contradicting the bullet's own tier floor (P2), and the referenced
+`licence-allowlist.json` not yet landed (P2). Pass 4: parenthetical deleted, item (5) qualified,
+baseline artefact named; **ACCEPT** at `17812f19…`, conditional on the allowlist + drift guard landing
+in the same commit. The machinery worker then landed `scripts/licences.mjs`,
+`documents/agents/licence-allowlist.json` (729 entries classified, 22 non-baseline enumerated),
+`licence-snapshot.json` and `tests/meta/licences.test.ts` (18 tests); the reviewer re-ran
+`licences check` itself (exit 0) and discharged the condition. Both record entries carry their
+reasons, attestations and window `fallbackReason`s verbatim.
 
 ## Git writes
 
@@ -125,11 +176,11 @@ n/a — no mock.
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                        | Met | Evidence                                                        | Verdict  |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- | --- | --------------------------------------------------------------- | -------- |
-| 1   | The gates (features with their purpose, per-feature score, licence-and-fit grill, named approval, lockfile) are in the rule text | yes | `AGENTS.md` section 16                                          | ACCEPTED |
-| 2   | Grandfathering and the licence-fact record are stated                                                                            | yes | `AGENTS.md` section 16                                          | ACCEPTED |
-| 3   | Section 10a review accepts the exact bytes; record re-pinned in one commit                                                       | yes | confirmation ACCEPT at `8b83fda4…`; record entry in this commit | ACCEPTED |
+| #   | Criterion                                                                                                                        | Met | Evidence                                                                                                                                           | Verdict  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | The gates (features with their purpose, per-feature score, licence-and-fit grill, named approval, lockfile) are in the rule text | yes | `AGENTS.md` section 16                                                                                                                             | ACCEPTED |
+| 2   | Grandfathering and the licence-fact record are stated                                                                            | yes | `AGENTS.md` section 16                                                                                                                             | ACCEPTED |
+| 3   | Section 10a review accepts the exact bytes; record re-pinned in one commit                                                       | yes | `AGENTS.md` ACCEPT at `17812f19…` (allowlist condition discharged), `component-first.md` ACCEPT at `6f9bf25a…`; both record entries in this commit | ACCEPTED |
 
 ## Deviations
 
@@ -152,3 +203,13 @@ n/a — no mock.
   on where the rule lives and whether existing packages break. Corrected above: question 4 is recorded
   as the parent's recommendation under the owner's direction to create the rule, which is the
   implementation detail the direction necessarily left to the parent.
+- **Sequenced machinery is deferred, not descoped.** Per grill round 2 Q6's adopted sequencing, this
+  commit lands the rule texts, the licence snapshot/drift guard and this doc; the `check-round`
+  new-name tooth, the Lane B confinement checker and the shipped-MPL notices generator follow before
+  the next introduction merges (TipTap, in U1b-1 leg 4.3 — its round doc will carry its Introduction
+  block at integration). Recorded in `documents/backlog.md` in this commit so the deferral cannot
+  evaporate; grandfathering's ratchet is bounded by the landing snapshot either way.
+- **Carried for the owner (reviewer P3, final pass):** §17's unattended auto-accept does not name
+  dependencies among its never-auto-accept gates, which sits uneasily with point (4)'s named explicit
+  approval. Left for the owner's call when a round next touches the bullet; not silently resolved
+  here.
