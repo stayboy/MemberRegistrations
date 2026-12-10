@@ -1,17 +1,17 @@
 # Round — notifications-mutes-blocks
 
-|                        |                                                                                                                                                                     |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                                |
-| Tier                   | 2                                                                                                                                                                   |
-| Mode                   | `attended`                                                                                                                                                          |
-| Base                   | `dca39bd`                                                                                                                                                           |
-| Review rounds          | 2                                                                                                                                                                   |
-| Gate runs in parent    | 0                                                                                                                                                                   |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-5, N-10, N-11, N-12, FR-27, FR-28, FR-44, FR-50, AC-54, AC-107)                                    |
-| Workers                | `single`                                                                                                                                                            |
-| Implementer            | `worker ollama-cloud/minimax-m3.1-flash (the page, DialogShell + lift/create dialogs, ReasonDialog/ConfirmDialog migration, the API module + create routes, tests)` |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                   |
+|                        |                                                                                                                                                                                                                 |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN                                                                                                                                                                                                            |
+| Tier                   | 2                                                                                                                                                                                                               |
+| Mode                   | `attended`                                                                                                                                                                                                      |
+| Base                   | `dca39bd`                                                                                                                                                                                                       |
+| Review rounds          | 2                                                                                                                                                                                                               |
+| Gate runs in parent    | 0                                                                                                                                                                                                               |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-5, N-10, N-11, N-12, FR-27, FR-28, FR-44, FR-50, AC-54, AC-107)                                                                                |
+| Workers                | `single`                                                                                                                                                                                                        |
+| Implementer            | `worker ollama-cloud/minimax-m3.1-flash (the page + member detail, DialogShell + lift/create dialogs, ReasonDialog/ConfirmDialog migration, the API module + create routes, narrowing engine/migration, tests)` |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                                                               |
 
 ## Seats
 
@@ -46,7 +46,8 @@ The owner answered **yes to all** on 2026-12-10. On Q10 they asked whether a dia
 4. **The Ends column is a date.** Add a tested `formatInstantDate` (the date half) beside `formatInstantTime` in `ui/src/format/datetime.ts`, expose it through `DateTimeProvider`'s `useDateTimeFormat()` (the page never imports the format module directly), showing the calendar date in the officer's zone. _Recommendation: yes._ Cost: one shared formatter; the exact instant stays
    in the audit. **Settled: yes.**
 
-5. **The member cell links to the member record.** `Link` to `#/members/:memberNo`. _Recommendation: yes._ Cost: the
+5. **The member cell links to the member record.** `Link` to `#/members/:memberNo` (**superseded by Grill round 4**:
+   the identity links to the member's detail page; Open member record is a row-menu item). _Recommendation: yes._ Cost: the
    record has no notification surface yet. **Settled: yes.**
 
 6. **Client-side filter.** One unfiltered read (the `live=true` parameter is accepted and ignored — `list()` already returns live rows only); chips All/Mutes/Blocks with counts from the same rows; search filters `displayName` and `memberNo`; no paging (**superseded by the owner amendments: client-side 10/page**); the placeholder reads “Search member or number”. _Recommendation: yes._
@@ -94,7 +95,7 @@ reference, inline error, the 409 branch) stays in `LiftPreferenceDialog`. **Sett
     2026, set in USSD” (**superseded by Grill round 2 Q6/Q7**: the source reads `Member`/`Officer`); the audit sentence keeps actor, method, reference and time. _Recommendation: yes._
     **Settled: yes.**
 
-13. **Reuse.** `ui/src/api/notification-preferences.ts` (list `live=true`, the two lifts taking `(memberNo, id, body)`; not the settings read) and
+13. **Reuse.** `ui/src/api/notification-preferences.ts` (list `live=true`, the two lifts taking `(memberNo, id, body)`; the settings read for the detail) and
     `ui/src/format/notification-preferences.ts`; extract the P-2 filter bar and list styles (`NotificationFilterBar` +
     `useNotificationListStyles`) at this second call site and switch the templates landing to them; the lift dialog stays
     page-local and is built on the shell (Q10a); the table stays page-local; the placeholder route becomes a lazy page.
@@ -105,11 +106,11 @@ reference, inline error, the 409 branch) stays in `LiftPreferenceDialog`. **Sett
     Deliveries is unbuilt and Mutes is the actual second call site; its comment is updated in the same change.
     _Recommendation: yes._ Cost: a refactor of a shipped page, controlled by its captures. **Settled: yes.**
 
-14. **Re-cut `43` (v9 with the verb) + `43b`/`43c` (the create dialog states) and `33` (v14) first; no new page states, two new dialog states (`43b`/`43c`); the signature gates the code.** Re-cut, archive the old PNGs, catalogue to `target` in the working tree, the owner signs all four against `C:\Users\skwar\source\repos\MemberRegistrations\mockups\notifications\`. The single protected review then covers the exact final `signed` bytes (coverage, hashes, signed block and notes) that brief 3 commits with its record entry — the `target` state is working-tree-only while the owner compares and is never committed.
+14. **Re-cut `43` (v10 grouped with the verb) + `43d` (member detail) + `43b`/`43c` (the create dialog states) and `33` (v16) first; no page state beyond `43d`; the signature gates the code.** Re-cut, archive the old PNGs, catalogue to `target` in the working tree, the owner signs all five against `C:\Users\skwar\source\repos\MemberRegistrations\mockups\notifications\`. The single protected review then covers the exact final `signed` bytes (coverage, hashes, signed block and notes) that brief 3 commits with its record entry — the `target` state is working-tree-only while the owner compares and is never committed.
     _Recommendation: yes._ Cost: a mock-builder dispatch and a protected pass before any code; if the signature does not come, the round parks before the worker starts.
     **Settled: yes.**
 
-15. **Baselines and ticket 19.** Four committed captures — `notifications-mutes-blocks.png` (the page, mirroring 43 v9's first page: 10 rows + pager), `notifications-mutes-blocks-add-mute.png` (43b), `notifications-mutes-blocks-add-block.png` (43c) and `notifications-mutes-blocks-unmute.png` (33) — axe light/dark plus the dialog,
+15. **Baselines and ticket 19.** Five committed captures — `notifications-mutes-blocks.png` (43 v10 first page: 10 members + pager), `notifications-mutes-blocks-detail.png` (43d), `notifications-mutes-blocks-add-mute.png` (43b), `notifications-mutes-blocks-add-block.png` (43c) and `notifications-mutes-blocks-unmute.png` (33 v16) — axe light/dark plus the dialog,
     responsive at 360/768/1440, and a `## Parity` row per image. _Recommendation: yes._ **Settled: yes.**
 
 16. **The N-12 amendment is behavioural.** Name the five facts, `USSD`/`Admin` (**superseded by Grill round 2 Q6**:
@@ -197,6 +198,27 @@ Grill seat: `grill-flash` `ollama-cloud/deepseek-v4.1-flash:1017` (in) – skill
 7. Dialog polish: Reference/Reason are `Textarea`s (Reason ≤200 with counter and server refusal; Reference `maxLength` 300 UI-only until the server cap backlog), at most one `MessageBar` per dialog by intent, replacement warning replaces the standing bar.
 8. Gates: **the owner names the migration and the wire contract for `notifications-mutes-blocks`** (kinds + occurrence_date columns; create/list wire fields); smoke required; no per-kind channel blocks, no period kinds, no USSD narrowing creation.
 
+## Grill round 4 — grouped landing (owner: all yes)
+
+The owner asked to explore keeping one row per member with a summary on the landing and detail from there.
+Seat verified: the flat list is one row per preference (`list()` mutes-then-blocks); `settingsFor(memberNo)` already
+returns the member's mutes/blocks (no new read if derived from the loaded list; the settings read exists for the
+detail route); FR-44 already requires the named list on the member record one member at a time; the drawer does not
+exist yet. Settled (all yes, 2026-12-10):
+
+1. One row per member (grouped client-side); per-preference facts move to the detail.
+2. Detail is a route page `#/notifications/mutes-blocks/:memberNo` (settings read; back link carries q/chip/page).
+3. Lift moves to the detail row; landing row is navigational (supersedes round 2 Q3 inline action).
+4. Summary cells: identity label · Status badges with counts · Covers (first two, then +N) · Next to end.
+5. Chips/meta/paging count members (10 members/page; Mutes+Blocks may exceed All, stated in meta).
+6. Member order by name then memberNo, client-derived (supersedes round 2 Q5 API order for this grid).
+7. Lift from detail with refetches; last-row 409 leaves the detail empty state, no pop-back.
+8. Create stays the landing verb; success lands on that member's detail; detail has fixed-member create (prefilled).
+9. This detail is the canonical member-preferences surface; member record/drawer link here later.
+10. Mocks cut fresh: 43 v10 grouped + new 43d detail + 43b/43c creates + 33 v16; v9 never signed, superseded.
+11. Amend now: N-12 rewritten, FR-44 detail sentence, AC-54 amended, AC-107 lands in the detail; §2 review +
+    re-approval before signature/code; fifth capture + parity rows.
+
 ## Plan
 
 **Goal.** The Notifications section's Mutes & blocks page (`/notifications/mutes-blocks`): the live mutes and channel
@@ -216,7 +238,7 @@ states and baselines, against the re-cut drawings.
 - `ui/src/format/datetime.ts`: `formatInstantDate`, exposed through `ui/src/shell/DateTimeProvider.tsx` as `formatInstantDate` on `useDateTimeFormat()`.
 - `ui/src/format/write-errors.ts`: the `preference_not_live` title.
 - `ui/src/components/DialogShell.tsx` (Q10a): the presentational shell; `ReasonDialog` and `ConfirmDialog` migrated onto it with their props and behaviour preserved.
-- `ui/src/pages/notifications/MutesBlocksPage.tsx` + `LiftPreferenceDialog.tsx` + `AddPreferenceDialog.tsx` (page-local,
+- `ui/src/pages/notifications/MutesBlocksPage.tsx` + `MutesBlocksMemberPage.tsx` (the detail route) + `LiftPreferenceDialog.tsx` + `AddPreferenceDialog.tsx` (page-local,
   built on the shell): the table, the filter bar, the four states, the two notes, the lift, and the create dialog — one
   dialog with `MemberPicker` inline (no second dialog), kind/event/channel fields (kinds + occurrence controls only in
   the event branch), duration, block-only reason (Textarea), pair; Reference is a Textarea in both dialogs, at most one
@@ -231,7 +253,7 @@ states and baselines, against the re-cut drawings.
   switched to them, its editor styles and 1040px table floor staying page-local; `templates-styles.ts`' comment updated.
 - `ui/src/app/router.tsx`: the lazy page replaces the placeholder; its test's “four placeholders” name corrected.
 - Tests: API module (lift bodies), format, the page DOM, e2e, axe, responsive, the captures and the baselines.
-- The mocks: re-cut `43` (v9) + `43b`/`43c`, `33` v14 stands; catalogue to `target` then `signed`, history (git-ignored); the owner signs before code.
+- The mocks: re-cut `43` (v10 grouped) + `43d` (member detail) + `43b`/`43c` (creates), `33` v16 stands; catalogue to `target` then `signed`, history (git-ignored); the owner signs before code.
 - `documents/specs/ui-patterns.md`: the P-1 instance row and the categorical badge pair recorded (documenting the built
   pattern; no behaviour change).
 
@@ -242,11 +264,11 @@ states and baselines, against the re-cut drawings.
 `ui/src/format/datetime.ts`, `ui/src/shell/DateTimeProvider.tsx`, `ui/src/format/write-errors.ts` (+ its test),
 `ui/src/components/DialogShell.tsx`, `ui/src/components/ReasonDialog.tsx`, `ui/src/components/ConfirmDialog.tsx`,
 `ui/src/components/NotificationFilterBar.tsx`, `ui/src/components/notification-list-styles.ts` (new),
-`ui/src/pages/notifications/MutesBlocksPage.tsx`, `ui/src/pages/notifications/LiftPreferenceDialog.tsx`,
+`ui/src/pages/notifications/MutesBlocksPage.tsx`, `ui/src/pages/notifications/MutesBlocksMemberPage.tsx`, `ui/src/pages/notifications/LiftPreferenceDialog.tsx`,
 `ui/src/pages/notifications/AddPreferenceDialog.tsx`,
 `ui/src/pages/notifications/templates-styles.ts`, `ui/src/pages/notifications/TemplatesListPage.tsx` (+ its DOM test),
 `ui/src/app/router.tsx` (+ `router.dom.test.tsx`), the Mutes & blocks DOM test, the e2e spec/fixtures/axe/responsive/
-capture-spec files, `ui/e2e/baseline/notifications-mutes-blocks.png`, `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`,
+capture-spec files, `ui/e2e/baseline/notifications-mutes-blocks.png`, `ui/e2e/baseline/notifications-mutes-blocks-detail.png`, `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`,
 `ui/e2e/baseline/notifications-mutes-blocks-add-block.png`, `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`
 and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `documents/agents/protected-doc-reviews.json`,
 `documents/backlog.md`, `documents/specs/member-registrations-event-notifications.md`,
@@ -255,21 +277,22 @@ and `ui/e2e/baseline/README.md`, `documents/mock-claims/v2-events.json`, `docume
 
 **Acceptance criteria.**
 
-1. The page lists every live mute and block in the API's order with the five facts — the member cell is the shared
-   identity label (gender and age, number beneath), the **Status** column is a `Badge`, the source renders in the
-   **How set** column as `Member` or `Officer`, no `Set by` column, a sentence description, and every row carries
-   its inline `Unmute`/`Unblock` action; the member name and number link to `#/members/:memberNo`.
-   `NotificationPreferenceRow` gains additive `gender` and `age` (UTC years, null without a date of birth).
-2. The filter narrows by chip (with counts) and by member name or number and the grid paginates those filtered rows
-   client-side at 10 a page (Previous/Next, in-view meta, filter change returns to page 1); the empty and
+1. The landing lists **one row per member** in name order: identity label (gender/age, number beneath), **Status**
+   badges with counts, **Covers**, **Next to end**, and a trailing menu (Open member record / New mute or block for
+   this member) — no inline lift on the landing. `NotificationPreferenceRow` gains additive `gender` and `age`
+   (UTC years, null without a date of birth).
+2. The filter narrows by chip (member counts over the unfiltered rows; Mutes + Blocks may exceed All, stated in the
+   meta) and by member name or number, and the grid paginates those filtered member rows client-side at 10 members
+   a page (Previous/Next, in-view meta, filter change returns to page 1); the empty and
    filtered-empty states keep the bar; loading and read-error-with-Retry states render; there is no cadence control anywhere.
 3. The lift dialog (built on `DialogShell`, titled for the scope/channel being lifted with the member details
    emphasized directly beneath the title, primary `Unmute`/`Unblock`) offers **In person**
    and **By phone** only (no preselected method, no `USSD code`), asks for the reference, disables Confirm until both are present, and
    disables both buttons while pending; directly beneath the title, the member's name and number are semibold and the
    rest of the context line (scope/channel, end date, `Member`/`Officer`) is normal weight.
-4. On success the row is removed via a refetch and a page `MessageBar` names the member and what was lifted; on `409
-preference_not_live` the dialog closes, refetches and shows its title with the API detail; on any other failure the
+4. On success the detail refetches with a page `MessageBar` naming the member and what was lifted (the landing
+   refetches on return); on `409 preference_not_live` the dialog closes, the detail refetches (its empty state if that
+   was the last row) and shows its title with the API detail; on any other failure the
    dialog stays open with the typed reference and an inline error.
 5. `DialogShell` exists and `LiftPreferenceDialog`, `ReasonDialog` and `ConfirmDialog` all render through it, with
    ReasonDialog's draft/clear-on-close and ConfirmDialog's busy-blocks-close behaviour preserved and their existing
@@ -277,20 +300,21 @@ preference_not_live` the dialog closes, refetches and shows its title with the A
    `useNotificationListStyles`), each caller owning its query, and the templates landing's capture is re-run
    byte-identical (no visual change).
 6. The P-2 extraction is recorded in `templates-styles.ts` (its “second call site is Deliveries” comment superseded).
-7. `43` is re-cut as v9 (verb, paginated at 10 a page, identity label, Status column) with two new dialog states
-   `43b` (mute) and `43c` (block); `33` v14 stands and is re-signed — the
-   v6/v13 re-cut is rejected (no `Set by`; `Member`/`Officer`; a `Badge` in the Status column; sentence description; inline row actions; footnote bolds; scope-named dialog title (`Unmute Communion Week?` /
-   `Unblock SMS?`) with the member name and number emphasized beneath it; horizontal radios for
-   In person/By phone only; no `authorised_via` hint; split warning; live dates; the API order) and **signed by the
-   owner before the first code commit** — the catalogue records `signed`
-   with the new hashes, and that state is a merge precondition; four captures at 1440×1229 mirror them; axe and
+7. `43` is re-cut as **v10 grouped** (verb, 10 members a page, identity label, Status badges with counts, Covers,
+   Next to end, name order) with a new `43d` member-detail state and two create-dialog states `43b` (event branch,
+   narrowed) and `43c` (block); `33` v16 stands — the v6/v8/v9/v13/v14 cuts are superseded (no `Set by`;
+   `Member`/`Officer`; a `Badge` in the Status column; sentence description; footnote bolds; scope-named dialog
+   title (`Unmute Communion Week?` / `Unblock SMS?`) with the member name and number emphasized beneath it;
+   horizontal radios for In person/By phone only; no `authorised_via` hint; split warning; textareas; live dates;
+   member-name order) and **signed by the owner before the first code commit** — the catalogue records `signed`
+   with the new hashes, and that state is a merge precondition; five captures at 1440 wide mirror them; axe and
    responsive pass.
 8. No database schema change beyond the named migration (kinds/occurrence columns); the additive `gender`/`age` fields and the create pair are the wire additions, regenerated
-   into `openapi.json`); the drawer, Deliveries, Reasons, Plans and the plan page are untouched
+   into `openapi.json`; the drawer, Deliveries, Reasons, Plans and the plan page are untouched
    (the drawer deferral is a backlog row).
-9. The `Unmute`/`Unblock` row action is present on every row and opens the lift dialog (asserted in the DOM and e2e tests).
+9. The `Unmute`/`Unblock` row action is present on every row **of the member detail** and opens the lift dialog (asserted in the DOM and e2e tests); the landing row carries no lift.
 10. `npm run verify` (pooled lane), `smoke`, `ui` and `ui-e2e` pass, and CI's `verify`/`ui`/`ui-e2e` are green.
-11. Create: `New mute or block` opens **one** dialog (picker inline, no nested dialog); a mute/block created with the pair appears in the list with its audit row, a block also writes the system message and sends one notice, a mute sends nothing, and a replacement is named before submit (AC-107).
+11. Create: `New mute or block` opens **one** dialog (picker inline, no nested dialog); a mute/block created with the pair appears in that member's detail with its audit row, a block also writes the system message and sends one notice, a mute sends nothing, and a replacement is named before submit (AC-107).
 12. Narrowing: kinds/occurrence exist only inside the event branch after an event is chosen (period/block show neither; the API refuses kinds/occurrence without an event scope); a kinds mute skips only its kinds, an occurrence mute only that date, and neither suppresses a `change` notice; USSD lifts narrowed mutes with a compact suffix and creates none.
 
 ## Verification
@@ -329,10 +353,11 @@ cadence-retire commit brief of 2026-12-10 (one retry after the budget correction
 
 | Surface                    | Mock                                                      | Capture                                                    | sha256                 | Signer | Date | Verdict                                     |
 | -------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- | ---------------------- | ------ | ---- | ------------------------------------------- |
-| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v9, re-cut)  | `ui/e2e/baseline/notifications-mutes-blocks.png`           | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (new)            | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png` (new)           | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
-| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v14) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43-mutes-blocks.png` (v10 grouped) | `ui/e2e/baseline/notifications-mutes-blocks.png`           | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43d-member-detail.png` (new)       | `ui/e2e/baseline/notifications-mutes-blocks-detail.png`    | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43b-add-mute.png` (event narrowed) | `ui/e2e/baseline/notifications-mutes-blocks-add-mute.png`  | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/43c-add-block.png`                 | `ui/e2e/baseline/notifications-mutes-blocks-add-block.png` | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
+| notifications-mutes-blocks | `mockups/notifications/33-notifications-unmute.png` (v16) | `ui/e2e/baseline/notifications-mutes-blocks-unmute.png`    | recorded after the cut | -      | -    | `target` until brief 3 flips it to `signed` |
 
 Mock coverage: claimed 34 · e2e-only 2 · deferred 0 · prose 3 (recomputed when the catalogue edit lands: the AC-107 inventory row is added)
 
@@ -421,6 +446,15 @@ and pair on the block path, and the OS-17 presentation-only basis.
 ACCEPT.** Remaining round-doc bookkeeping (Q14/Q16/Q17 supersession markers, four captures, coverage-line note) applied.
 The owner re-approved the combined amendment on 2026-12-10 (all yes to Grill round 3, naming the migration and wire
 contract for this round); the banner/Status record it as APPROVED.
+
+**Spec review (grouping) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): REWORK.** Criterion 9's
+every-row lift, criterion 7/Q14/Q15/plan-mocks stale v9/v14 text, FR-44's per-preference landing wording, the detail's
+fixed-member create and settings-head fallback, AC-54/AC-107 asserts, the trailing menu, the channel-blocks route-row
+refusals, and the changelog's scope claim. All applied.
+
+**Spec confirmation (grouping) (2026-12-10, `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): ACCEPT.** Remaining
+round-doc bookkeeping (round-1 Q5 supersession marker, Q14 five-signature count, Implementer scope) applied. The owner
+re-approved the grouping amendment on 2026-12-10 (all yes to Grill round 4); the banner/Status record it as APPROVED.
 
 ## Deviations
 
