@@ -69,7 +69,8 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
 
 - **Leg 1 (contract):** `pageGrid`/`pageForMember` microsecond-exact cursor + `decodeCursor` value checks;
   list read gains `from`/`to`, derived `queued`/`retryable`, the occurrence-cancelled exclusion (grid only),
-  and `kind` on the row; schema/OpenAPI regen; API tests. Committed before UI code (`parallel-ui-api.md`).
+  `kind` and its message's `readAt` on the row; `authorisedVia` joined from the create event onto the preference
+  and settings rows; schema/OpenAPI regen; API tests. Committed before UI code (`parallel-ui-api.md`).
 - **Leg 2 (grid):** `DeliveriesPage` (counts + rail from the summary read, extended `NotificationFilterBar`,
   cursor-stack pager, retryable-only selection, one-verb rows, presets + digest head verbs), router placeholder
   replaced; shared `RetryDeliveriesDialog` on `DialogShell`.
@@ -98,8 +99,8 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
    by that page — opens `MemberNotificationDrawer` without leaving the page; the member overview's notifications
    panel (page-local feature component, derived from the three existing reads) lists what is upcoming and what is
    muted or blocked (next pending by event · kind · channel opening Deliveries; most recent sent/failed by
-   event · channel · kind · status · date; each mute by scope with narrowed
-   kinds + end date and each block by channel + end date linking to the detail; FR-51's empty/failure sentences);
+   event · channel · kind · status · date, sent rows marked Read/Unread; each mute by scope with narrowed
+   kinds + end date and each block by channel + end date, each ending with its authorisation indicator, linking to the detail; FR-51's empty/failure sentences);
    its Inbox tab is
    pending-first with rendered
    bodies and sets no `read_at`; its Deliveries tab groups by event with a working group retry; the preferences
@@ -207,6 +208,10 @@ catalogue files land in one commit (brief 4) to offset the member-page and panel
   event · kind · channel; mutes named by scope with narrowed kinds and ends; blocks by channel and end. Derived
   from the three existing reads (pending deliveries first page + settings); the v16 two-line cut is superseded
   unsigned pending its re-cut.
+- **Panel indicators (owner, 2026-12-11):** each mute/block line ends with its authorisation indicator (`via In
+person` / `via By phone` from the create event's pair — Leg 1 joins `authorisedVia` onto the preference/settings
+  rows, since it lives on the event today — else `Officer` / `Self-service`); sent rows in Recently sent are
+  marked `Read` / `Unread` from the message's `readAt` (Leg 1 adds it to the delivery row).
 - **Known build risk (panel grill, verified):** the signed `34` Inbox draws per-message channels the inbox read
   does not serve (`inboxFor` items carry no channels) — Leg 3 follows the wire (title/kind/date/state) and records
   the channel line as a mock correction at parity, unless Leg 1 finds a join worth its cost.
