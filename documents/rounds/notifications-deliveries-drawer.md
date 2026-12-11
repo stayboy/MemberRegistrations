@@ -75,8 +75,10 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
   replaced; shared `RetryDeliveriesDialog` on `DialogShell`.
 - **Leg 3 (drawer):** `DrawerShell` base + `MemberNotificationDrawer` feature on it (shared components; Inbox/
   Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
-  the grid's member cell **and** from the member record page's **Notifications** verb (the component's second call
-  site — owner, 2026-12-11); captures for `27`, the two `34` states, `35`/`36` flows; P-1 instance row for the
+  the grid's member cell **and** from the member record page's Actions-menu **Notifications** item (the feature
+  component's second call site), with the member overview gaining a notifications panel (live mutes/blocks summary
+  linking to the detail + pending/latest-delivery standing opening the drawer; owner, 2026-12-11 — no head verb);
+  captures for `27`, the two `34` states, `35`/`36` flows; P-1 instance row for the
   row verb; backlog closes.
 
 ## Acceptance criteria (draft — settled at plan review)
@@ -88,8 +90,9 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
 3. The status select offers the derived Queued and Retryable failures options, served server-side.
 4. Selection exists only over retryable rows; the shared retry dialog names counts/channels and batches, and a
    terminal failure is never included.
-5. Opening a member cell — or the member record page's **Notifications** verb, with the member fixed by that
-   page — opens `MemberNotificationDrawer` without leaving the page; its Inbox tab is pending-first with rendered
+5. Opening a member cell — or the member record page's Actions-menu **Notifications** item, with the member fixed
+   by that page — opens `MemberNotificationDrawer` without leaving the page; the member overview's notifications
+   panel summarises live mutes/blocks (linking to the detail) and notification standing; its Inbox tab is pending-first with rendered
    bodies and sets no `read_at`; its Deliveries tab groups by event with a working group retry; the preferences
    summary links to the canonical detail.
 6. Both delivery reads page by the microsecond-exact cursor: a same-millisecond row is never skipped, and a
@@ -104,7 +107,7 @@ grid exclusion, row `kind`), `src/routes/notification-deliveries.ts`, `src/route
 `openapi.json`, `tests/api/notification-deliveries.test.ts` (or the repo's current deliveries suite),
 `ui/src/components/DrawerShell.tsx`, `ui/src/components/MemberNotificationDrawer.tsx`, `ui/src/components/RetryDeliveriesDialog.tsx`,
 `ui/src/components/NotificationFilterBar.tsx` (extended), `ui/src/pages/notifications/DeliveriesPage.tsx`,
-`ui/src/app/router.tsx` (+ test), `ui/src/pages/MemberDetailPage.tsx` (Notifications verb — second drawer call site), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
+`ui/src/app/router.tsx` (+ test), `ui/src/pages/MemberDetailPage.tsx` (Actions-menu Notifications item + overview notifications panel — second drawer call site), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
 captures `ui/e2e/baseline/notifications-deliveries.png`, `…-member-inbox.png`, `…-member-deliveries.png`,
 `…-replay.png`, `…-retry-all.png`, `documents/specs/ui-patterns.md` (P-1 instance row for the row verb),
 `documents/backlog.md` (rows 185/187/198/200), this round doc.
@@ -127,14 +130,14 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 
 ## Mock sign-off
 
-| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                           |
-| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ----------------------------------------------------------------- |
-| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
-| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                       |
-| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                               |
-| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
-| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
-| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | re-cut pending                                                     | -      | -          | `target` — re-cut with the Notifications verb (owner, 2026-12-11) |
+| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                                                                          |
+| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
+| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                                                                      |
+| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                                                                              |
+| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
+| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
+| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | re-cut pending                                                     | -      | -          | `target` — re-cut: overview notifications panel; Notifications in Actions menu, no head verb (owner, 2026-12-11) |
 
 ## Review
 
@@ -177,3 +180,7 @@ contract leg are separate briefs).
   base is recorded in `ui-patterns.md` after the build, as P-3 was — noting the difference P-3's extraction was
   wired into four existing dialogs, while `DrawerShell` starts with one consumer (the owner's direction, not a
   retrofit).
+- **Member-page entry refined (owner, 2026-12-11):** no head verb — **Notifications** lives in the Actions menu
+  (the menu stays closed in the `19` drawing, per the set's kebab precedent; the item is code-reviewed), and the
+  member overview gains a panel summarising live mutes/blocks + notification standing. The v14 head-verb cut was
+  unsigned and is superseded by the panel re-cut.
