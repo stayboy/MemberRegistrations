@@ -484,17 +484,17 @@
     "27-notifications-deliveries": {
       "mock": {
         "path": "mockups/notifications/27-notifications-deliveries.png",
-        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e",
+        "sha256": "56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c",
         "source": "mockups/notifications/27-notifications-deliveries.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e"
+        "at": "2026-12-11",
+        "sha256": "56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 5, Q7): the channel chips, the status select - its list drawn open on the derived Retryable failures (12) - and the date range leave the panel with the search to form one page bar below the four digest tiles (search, chips, status, range; no visible labels), while the range chips, Message search and Send failure report stay in the head; the sixth Plans item is in the sub-nav and the drawn sums still hold - tiles 2,134, cards 459/1,335/340 with their four stats, the panel meta over 8 rows. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 5, Q7): the channel chips, the status select - its list drawn open on the derived Retryable failures (12) - and the date range leave the panel with the search to form one page bar below the four digest tiles (search, chips, status, range; no visible labels), while the range chips, Message search and Send failure report stay in the head; the sixth Plans item is in the sub-nav and the drawn sums still hold - tiles 2,134, cards 459/1,335/340 with their four stats, the panel meta over 8 rows. Re-cut 2026-12-11 (owner-signed): the panel-head verb now reads Retry the retryable failures (12), matching the built UI and N-12; everything else unchanged. Signed by the owner 2026-12-11."
     },
     "28-notification-plan-page": {
       "mock": {
@@ -604,17 +604,17 @@
     "36-notifications-retry-all": {
       "mock": {
         "path": "mockups/notifications/36-notifications-retry-all.png",
-        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96",
+        "sha256": "502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd",
         "source": "mockups/notifications/36-notifications-retry-all.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96"
+        "at": "2026-12-11",
+        "sha256": "502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the filtered Failed set of sixteen, the twelve retryable checks, the meta, Retry selected (12) and the confirmation naming 12 of 16 are otherwise unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the filtered Failed set of sixteen, the twelve retryable checks, the meta, Retry the retryable failures (12) and the confirmation naming 12 of 16 are otherwise unchanged. Re-cut 2026-12-11 (owner-signed): page verb and footnote renamed to Retry the retryable failures (12); dialog copy unchanged (already the built strings). Signed by the owner 2026-12-11."
     },
     "38-notification-templates": {
       "mock": {
@@ -1996,7 +1996,7 @@
       "id": "NTF-DEL-RETRYALL",
       "story": "NTF-DELIVERIES",
       "state": "36-notifications-retry-all",
-      "claim": "The view is the filtered Failed set of sixteen - twelve retryable rows checked and four terminal rows with no checkbox and no retry - the header select-all covers the retryable rows only, the action reads Retry selected (12), and the confirmation names twelve of the sixteen across the four events and by channel, with the request carrying those twelve ids and never a filter.",
+      "claim": "The view is the filtered Failed set of sixteen - twelve retryable rows checked and four terminal rows with no checkbox and no retry - the header select-all covers the retryable rows only, the action reads Retry the retryable failures (12), and the confirmation names twelve of the sixteen across the four events and by channel, with the request carrying those twelve ids and never a filter.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2074,7 +2074,7 @@
       "id": "NTF-DEL-MEMBER-LINK",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The member cell is a link that opens that member's notification drawer (N-12; not an AC of its own).",
+      "claim": "The member cell is a button that opens that member's notification drawer (N-12; not an AC of its own).",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

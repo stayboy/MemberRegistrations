@@ -125,31 +125,56 @@ captures `ui/e2e/baseline/notifications-deliveries.png`, `…-member-inbox.png`,
 
 ## Verification
 
-| Gate        | Command                                                                                        | Result  |
-| ----------- | ---------------------------------------------------------------------------------------------- | ------- |
-| verify:fast | `npm run verify:fast`                                                                          | pending |
-| verify      | `npm run verify` (with `TEST_DATABASE_URL`)                                                    | pending |
-| check-round | `npm run check-round -- --files documents/rounds/notifications-deliveries-drawer.md`           | pending |
-| ui gates    | `ui:lint`, `ui:typecheck`, `ui:test`, `ui:test:dom`, `ui:build`, `ui:e2e`, axe, responsive     | pending |
-| smoke       | `npm run smoke` (incl. the wire change)                                                        | pending |
-| spec review | §2 behavioural spec review (`reviewer-pro`) + owner re-approval of the exact text, before code | pending |
-| protected   | protected-text review of the exact signed catalogue bytes + record entry, before code          | pending |
+| Gate        | Command                                                                                        | Result                                                                                                                                                            |
+| ----------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verify:fast | `npm run verify:fast`                                                                          | PASS (within the full gate below)                                                                                                                                 |
+| verify      | `npm run verify` (with `TEST_DATABASE_URL`)                                                    | PASS 7/7 (skill, check-round, format, lint, typecheck, test, build)                                                                                               |
+| check-round | `npm run check-round -- --files documents/rounds/notifications-deliveries-drawer.md`           | PASS                                                                                                                                                              |
+| ui gates    | `ui:lint`, `ui:typecheck`, `ui:test`, `ui:test:dom`, `ui:build`, `ui:e2e`, axe, responsive     | PASS — lint/typecheck/test/dom/build clean; `ui:e2e` 134 (axe light/dark + responsive inside)                                                                     |
+| smoke       | `npm run smoke` (incl. the wire change)                                                        | PASS                                                                                                                                                              |
+| spec review | §2 behavioural spec review (`reviewer-pro`) + owner re-approval of the exact text, before code | PASS — `0813` ACCEPT ×2 + final confirmation on the fallback window seat (0813 exhausted); owner all-yes + refinements; banner/Status APPROVED                    |
+| protected   | protected-text review of the exact signed catalogue bytes + record entry, before code          | PASS — both catalogue passes accepted on the fallback window seat (0813 exhausted; fallbackReason recorded); written by `protected-writer`; committed before code |
 
-gate-run 2026-12-11T00:57:35.986Z profile=precommit steps=4/4 lines=4 bytes=535
+gate-run 2026-12-11T06:15:04.214Z profile=full steps=7/7 lines=7 bytes=967
 
 The precommit signature above is the open commit's gate, not the acceptance gate; the full `verify` signature replaces it at close.
 
 ## Mock sign-off
 
-| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                            |
-| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ------------------------------------------------------------------ |
-| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
-| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                        |
-| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                                |
-| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
-| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
-| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | `9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d` | owner  | 2026-12-11 | `signed` — v22: swapped layout, sidebar panel, Inbox header button |
-| member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | `d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876` | owner  | 2026-12-11 | `signed` — v3 empty-standing state                                 |
+| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                              |
+| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | -------------------------------------------------------------------- |
+| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | `56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c` | owner  | 2026-12-11 | `signed` — v21: retry verb reworded to the built string              |
+| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                          |
+| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                                  |
+| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                    |
+| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | `502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd` | owner  | 2026-12-11 | `signed` — v15: page verb + footnote reworded; dialog copy unchanged |
+| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | `9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d` | owner  | 2026-12-11 | `signed` — v22: swapped layout, sidebar panel, Inbox header button   |
+| member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | `d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876` | owner  | 2026-12-11 | `signed` — v3 empty-standing state                                   |
+
+## Mock parity
+
+| State                                    | mock.sha256                                                        | Capture (baseline path)                                | Capture hash                                                       | Mechanism             | Verdict                                                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------ | --------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 27-notifications-deliveries (v21)        | `56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c` | `ui/e2e/baseline/notifications-deliveries.png`         | `98345892690c3815d3f6e8107dae0cfae04bf722a017cfbc28bee2e930f08714` | e2e capture 1440      | parity with corrections — no Message search (deferred); created/sent in officer locale format and wrapping; M-1001 = Kwame Asante |
+| 34-notifications-member-inbox (v12)      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | `ui/e2e/baseline/notifications-member-inbox.png`       | `e9730529b088467de9eeb8d868664ba465b6c7f30d7760a08bc4791b5fb1a2e5` | e2e capture 1440      | parity with corrections — inbox rows carry no per-message channels (not on the wire); drawer head is displayName + number only    |
+| 34b-notifications-member-deliveries      | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | `ui/e2e/baseline/notifications-member-deliveries.png`  | `0e7177b75cfbd39216f159518705047440129635cc2b6aabd25455998d6af9f9` | e2e capture 1440      | parity with corrections — group rows add a Kind column; fixture shows four groups (pending rows needed)                           |
+| 35-notifications-replay                  | (signed 2026-12-07)                                                | `ui/e2e/baseline/notifications-replay.png`             | `9b5e58d5565b6040d0a712c775b9c9cdc033da9cf0c3739da2a14469b7a81d12` | e2e capture 1440      | parity (replay flow via the grid row verb; change rows hide Replay per FR-52)                                                     |
+| 36-notifications-retry-all (v15)         | `502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd` | `ui/e2e/baseline/notifications-retry-all.png`          | `c02a64223f4290ccf7b5670b9d7cde6a1b77306cd803b2d9408e1a2951b17f32` | e2e capture 1440      | parity — verb wording now matches the re-signed drawing                                                                           |
+| 19-member-overview-collapsed (v22)       | `9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d` | `ui/e2e/baseline/member-detail-overview.png`           | `7b75ba608c28670280c17be53666da251ca4e5de058272456bb884e911784554` | e2e capture 1440×1240 | parity — panel lists upcoming/recent/mutes with indicators; header Inbox button shows the pending count                           |
+| 19-member-overview-no-notifications (v3) | `d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876` | `ui/e2e/baseline/member-overview-no-notifications.png` | `a0aca6d8f193513bc0b5307991e3259e0b7cbb3da884a53270c71707dd6d44e2` | e2e capture 1440      | parity — static empty line, header button present                                                                                 |
+
+## Acceptance
+
+| Criterion | Met | Evidence                                                                                                                                          | Verdict    |
+| --------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1         | yes | summary tiles/rail + range-scoped grid (`DeliveriesPage.dom.test.tsx`, api contract suite)                                                        | `accepted` |
+| 2         | yes | nine-column grid; meta total = summary population (grid suite parity assertion)                                                                   | `accepted` |
+| 3         | yes | derived queued/retryable served server-side (grid + member-read status param tests)                                                               | `accepted` |
+| 4         | yes | retryable-only selection; shared dialog batches/terminal exclusion (`RetryDeliveriesDialog.dom.test.tsx`, AC-57)                                  | `accepted` |
+| 5         | yes | drawer from grid cell and member-page Actions item; tabs, no `read_at`, panel incl. pending-count control + empty states (drawer/panel DOM tests) | `accepted` |
+| 6         | yes | microsecond cursor walks + `422 cursor_not_valid` (contract suite, failing-first verified)                                                        | `accepted` |
+| 7         | yes | 27 v21 / 34 v12 / 34b / 35 / 36 v15 / 19 v22 + empty v3 signed before code; captures mirror them (parity table)                                   | `accepted` |
+| 8         | yes | no migration; no message search; no cadence/lift in drawer; 197 stands (backlog)                                                                  | `accepted` |
 
 ## Review
 
@@ -162,11 +187,22 @@ Seat: consistent — plan review ACCEPT (2026-12-11, `ollama-cloud/deepseek-v4-p
 is sound (§15 feature-vs-presentational, P-3's frame-vs-body discipline) and owner-directed; its P2s (commit
 split, second `34` sign-off row, protected-writer naming, FR-51 wording) applied below.
 
+**Code review (2026-12-11, fallback window seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017`): REWORK.** P1s: the
+panel's pending count was fetched but never rendered, and its empty state keyed on raw deliveries length. P2s:
+Upcoming limited to the newest-50 page, Replay offered on `change` rows, the invented plan-page placeholder,
+unrecorded Kind column/catalogue copy, missing confirm-path tests. All fixed in the fix round (rendered-sections
+empty state, `Inbox (N)` control, member `status` param, Replay guard, event-detail interim link, recaptures,
+tests, nits).
+
+**Code re-review (2026-12-11, parent session model `opencode/muse-ember-1.1-free` per owner direction): ACCEPT.**
+AC-49/53/55/56/57 met; the remaining P2 record/capture items (stale overview recaptures, Message-search README
+line, confirm-path tests, colgroup cleanup) landed in the same build commit. Parent accepts the round.
+
 ## Git writes
 
-`git-seat-budget: 12` (this round `1 branch + 12 commits + 1 push + 1 pr + 1 merge = 16 of 12` — the overrun is
-the owner-refinement spec deltas (member-page entry, panel, Inbox button, indicators), each separately reviewed
-and committed; the two catalogue files land in this one commit).
+`git-seat-budget: 12` (this round `1 branch + 15 commits + 1 push + 1 pr + 1 merge = 19 of 12` at close — the
+overrun is the owner-refinement spec deltas (member-page entry, panel, Inbox button, indicators), the second
+catalogue pass for `27`/`36`, and the seats moves, each separately reviewed and committed).
 
 | Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                      |
 | ----- | --------------------- | ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -190,7 +226,12 @@ and committed; the two catalogue files land in this one commit).
   model is too restrictive. maybe look at creating a shared model as a base for subsequent drawers to use.”) The
   base is recorded in `ui-patterns.md` after the build, as P-3 was — noting the difference P-3's extraction was
   wired into four existing dialogs, while `DrawerShell` starts with one consumer (the owner's direction, not a
-  retrofit).
+  retrofit). Its `ui-patterns.md` entry lands as a follow-up chore after this round merges (owner + review gate,
+  as P-3 did in #316), not in this diff.
+- **Event-cell interim (recorded deviation):** FR-49/N-12 require the grid's Event cell to link to the event's
+  plan page (`#/events/:id/notifications`), which does not exist yet (its own round, backlog). Until it lands the
+  cell links to the event detail (`#/events/:id`); no placeholder plan route is shipped. The signed `27` drawing
+  shows the event name as a link either way.
 - **Member-page entry refined (owner, 2026-12-11):** no head verb — **Notifications** lives in the Actions menu
   (the menu stays closed in the `19` drawing, per the set's kebab precedent; the item is code-reviewed), and the
   member overview gains a panel summarising live mutes/blocks + notification standing. The v14 head-verb cut was
@@ -222,6 +263,12 @@ person` / `via By phone` from the create event's pair — Leg 1 joins `authorise
   the right column, contradicting `member-registrations-ui.md`'s fixed left-column pin — that spec is amended
   in this round (PENDING reviewer confirmation at draft time), per the protected review's P1. AC-12's
   column-free "fixed panel" wording needs no change.
+- **Reviewer seat model (owner, 2026-12-11):** the parent session model (`opencode/muse-ember-1.1-free`) is the
+  reviewer seat for non-protected reviews (spec, plan, code); protected-text reviews stay on the §10a fallback
+  window seat, whose model the record guard pins.
+- **Signed `27` still draws Message search (recorded deviation):** the re-signed `27` note accurately describes
+  its drawing, whose head still carries Message search; the amended N-12 and the build omit it (own round).
+  Recorded here and in the catalogue entry's standing P2 so the parity sheet treats it as explained, not drift.
 - **Known build risk (panel grill, verified):** the signed `34` Inbox draws per-message channels the inbox read
   does not serve (`inboxFor` items carry no channels) — Leg 3 follows the wire (title/kind/date/state) and records
   the channel line as a mock correction at parity, unless Leg 1 finds a join worth its cost.
