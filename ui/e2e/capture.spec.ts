@@ -513,12 +513,64 @@ test('notification templates', async ({ page }) => {
 });
 
 test('notification template editor', async ({ page }) => {
-  // U1a's editor: the record and Applies to live; the schedule and content
-  // regions are the honest note the drawing's U1b panes become.
-  await openScreen(page, '/notifications/templates/new', { width: 1440, height: 1123 });
+  // U1b-1's editor on a stored revision: the record and Applies to, then the
+  // Schedule & content panel with its Slots/Variables tabs and the wizard
+  // triggers (the row's Edit verb and one line per channel).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1286 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Slots' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /^Variables / })).toBeVisible();
+  await capture(page, 'notifications-template-editor');
+});
+
+test('notification slot wizard', async ({ page }) => {
+  // The wizard's Message step: Add a slot opens its kind, anchor, offset and
+  // preset fields on a fresh `reminder` at the event's start (FR-70, AC-96).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1327 });
+  await page.getByRole('button', { name: 'Add a slot' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a slot' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Kind')).toBeVisible();
+  await expect(dialog.getByLabel('Anchor')).toBeVisible();
+  await capture(page, 'notifications-slot-wizard');
+});
+
+test('notification variables', async ({ page }) => {
+  // The reference tab: sixteen body names filtered by the kinds this revision
+  // carries, each with how it resolves and its scope - not a control (N-7). The
+  // viewport is taller than drawing 39d's because the build is one column, so
+  // the whole reference has to fit rather than clip.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1680 });
+  await page.getByRole('tab', { name: /^Variables / }).click();
+  await expect(
+    page.getByText('body names, filtered by the kinds this revision carries', { exact: false }),
+  ).toBeVisible();
+  await capture(page, 'notifications-variables');
+});
+
+test('notification slot dialog sms', async ({ page }) => {
+  // The wizard's Content step on the reminder row's SMS line: the editable body
+  // and its live counter, with the rail on Message -> Content (FR-57, AC-64).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1327 });
+  const row = page.getByRole('row').filter({ hasText: 'Reminder' });
+  await row.getByRole('button', { name: /^SMS: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'SMS', selected: true })).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Body' })).toHaveValue(
+    '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.',
+  );
+  await capture(page, 'notifications-slot-dialog-sms');
+});
+
+test('notification create', async ({ page }) => {
+  // The new-template page: the record and Applies to live, and the honest note
+  // where the schedule and content land after the first save (FR-76).
+  await openScreen(page, '/notifications/templates/new', { width: 1440, height: 1131 });
   await expect(page.getByRole('heading', { level: 1, name: 'New template' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Name' })).toBeVisible();
-  await capture(page, 'notifications-template-editor');
+  await expect(page.getByText('Save the draft first')).toBeVisible();
+  await capture(page, 'notifications-create');
 });
 
 // --- Mutes & blocks ---------------------------------------------------------

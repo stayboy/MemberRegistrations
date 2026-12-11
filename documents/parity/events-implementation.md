@@ -3,8 +3,9 @@
 **2026-12-01, corrected 2026-12-09.** `signed` means the owner approved the drawing and it is ready to implement. This ledger
 answers the other question, per in-scope state: is the surface **built**, **tested** and **working**?
 
-Scope: the twenty-four `v2-events` states whose drawing source is a page in this set. The thirty-two notification
-states drawn in `mockups/notifications/` are out of scope (their UI round has not run) and
+Scope: the twenty-four `v2-events` states whose drawing source is a page in this set. The notification
+states drawn in `mockups/notifications/` are out of scope here: their parity is recorded in
+their own round docs until a notifications ledger exists (see `documents/backlog.md`), and
 `23`/`24-periods-list`/`25`/`26` are drawings with no build, registered against backlog line 24.
 
 **Gating** means the test runs in CI - DOM in the `ui` job, e2e in `ui-e2e`. `npm run verify` runs
