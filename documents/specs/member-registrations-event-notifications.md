@@ -1978,14 +1978,15 @@ true` (N-3).
   and a **Write this channel myself** deviation is a legitimate difference the officer approved. The dialog MUST show **one channel at a
   time** in a switchable panel - SMS, Inbox, Email, WhatsApp - each with its own status line (segments, screens,
   subject, template and parameters), and the confirmation MUST still name every channel's count. The
-  panel is a **numbered channel pager**: one channel per page, the page numbered in the channel order,
-  each page carrying the channel's state marker (`ready` rendered, `off` suppressed, `own` taken over)
-  and, beneath its fields, the **actual render for this date** - the composer holds the event, and the
-  reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel** in the channel
-  order, the last one reading **Next: Review and send**; the dialog foot keeps the only step verbs, and
-  the three-step rail stays authoritative - the pager is pagination inside the step, not a second
-  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a numbered
-  channel pager under Content). From a reason, the
+  panel is a **named channel pager**: one channel per page, the pages named by channel in the channel order
+  (SMS, Inbox, Email, WhatsApp), each page carrying the channel's state marker (`ready` rendered, `off`
+  suppressed, `own` taken over) and, beneath its fields, the **actual render for this date** - the composer
+  holds the event, and the reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel**
+  in the channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step
+  verbs, and the three-step rail stays authoritative - the pager is pagination inside the step, not a second
+  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a channel pager
+  under Content; numbering reversed 2026-12-11 - pages are named by channel, not numbered, the owner finding
+  numerals unhelpful for telling which channel a page is). From a reason, the
   server MUST resolve the
   template's placeholders from **this event's** values and render each channel with FR-16's synthetic sample recipient,
   labelled "Sample recipient". The sample and the send MUST use **one resolver**: the occurrence for the date, its
@@ -3491,6 +3492,12 @@ migration and API rounds and are exempt, because none of them alters a screen.
   one-line clip is unchanged. Mock `38` re-cuts in this round with the clamp and each record's own description (its
   drawn strings disagreed with `39` and `45` for the same records), voiding its 2026-12-07 signature for
   re-signing.
+
+- **2026-12-11 (channel pager numbering reversed).** The numbered channel pager settled 2026-12-07 is
+  reversed on the owner's direction: the pages are named by channel, not numbered - a numeral does not
+  tell the officer which channel a page is (FR-83). The pager itself, its state markers, the per-date
+  render and the Next-channel walk are unchanged, and the 2026-12-05 no-sub-steppers decision remains
+  reversed, so the rail and the foot still keep the only step verbs.
 
 - **2026-12-05 (the reason editor becomes a dialog; the Content panel iterates).** Three settled
   decisions from the mock-fidelity grill (round `notifications-mocks-about`, Q1-Q9, owner "all as

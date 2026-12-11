@@ -934,17 +934,17 @@
     "56-notification-change-notice-content": {
       "mock": {
         "path": "mockups/notifications/56-notification-change-notice-content.png",
-        "sha256": "5de0063b9543ede7e0d16e0b400882abeb9411f49fa3e5b3ee6e29ae5068bde5",
+        "sha256": "c97f455c8339be65aa45da9f3475afcec02b25e3ccdbaa424aae47245ff31b10",
         "source": "mockups/notifications/56-notification-change-notice-content.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "5de0063b9543ede7e0d16e0b400882abeb9411f49fa3e5b3ee6e29ae5068bde5"
+        "at": "2026-12-11",
+        "sha256": "c97f455c8339be65aa45da9f3475afcec02b25e3ccdbaa424aae47245ff31b10"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the Content step is a numbered channel pager - page 1 of 4, SMS, marked off · suppressed - with the actual render for Sun 13 Dec 2026 beneath its fields and the pane's Next channel: Inbox; the three-step rail and the dialog foot keep the only step verbs. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the Content step is a numbered channel pager - page 1 of 4, SMS, marked off · suppressed - with the actual render for Sun 13 Dec 2026 beneath its fields and the pane's Next channel: Inbox; the three-step rail and the dialog foot keep the only step verbs. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (SMS selected, off suppressed) and the page numbering is removed; markers, render, Next-channel walk, rail and foot unchanged. Signed by the owner 2026-12-11."
     },
     "57-notification-change-notice-send": {
       "mock": {
@@ -964,17 +964,17 @@
     "58-notification-change-notice-whatsapp": {
       "mock": {
         "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
-        "sha256": "bd4b74e486792ec0c8a2e6f69fadf8154e55448b6df2e5342d45b61e9347ac5b",
+        "sha256": "861283f3510a24d366cf2c96b30983d1f61230b3a5fbc6c9443549af2344bb03",
         "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "bd4b74e486792ec0c8a2e6f69fadf8154e55448b6df2e5342d45b61e9347ac5b"
+        "at": "2026-12-11",
+        "sha256": "861283f3510a24d366cf2c96b30983d1f61230b3a5fbc6c9443549af2344bb03"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the channel pager lands on page 4 of 4, WhatsApp, marked ready - the approved template and its ordered parameters, the actual render for Sun 13 Dec 2026 beneath them, and Next: Review and send in the pane. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the channel pager lands on page 4 of 4, WhatsApp, marked ready - the approved template and its ordered parameters, the actual render for Sun 13 Dec 2026 beneath them, and Next: Review and send in the pane. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (WhatsApp selected, ready) and the page numbering is removed; markers, template and parameters, render, Next walk, rail and foot unchanged. Signed by the owner 2026-12-11."
     },
     "59-notification-change-notice-why-before-cancel": {
       "mock": {
@@ -3526,14 +3526,14 @@
       "id": "NTF-COMPOSER-CHANNELS",
       "story": "NTF-PLAN",
       "state": "56-notification-change-notice-content",
-      "claim": "The Content step is a numbered channel pager as drawn on 56 and 58: one channel per page, the pages numbered in channel order with each page's state marker (ready, off or own), the actual render for the date beneath the fields, and the pane's Next channel walking to Next: Review and send; the pager is pagination inside the step, the dialog foot keeps the only step verbs, and the three-step rail stays authoritative.",
+      "claim": "The Content step is a named channel pager as drawn on 56 and 58: one channel per page, the pages named by channel in channel order with each page's state marker (ready, off or own), the actual render for the date beneath the fields, and the pane's Next channel walking to Next: Review and send; the pager is pagination inside the step, the dialog foot keeps the only step verbs, and the three-step rail stays authoritative.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "The\n  panel is a **numbered channel pager**: one channel per page, the page numbered in the channel order,\n  each page carrying the channel's state marker (`ready` rendered, `off` suppressed, `own` taken over)\n  and, beneath its fields, the **actual render for this date** - the composer holds the event, and the\n  reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel** in the channel\n  order, the last one reading **Next: Review and send**; the dialog foot keeps the only step verbs, and\n  the three-step rail stays authoritative - the pager is pagination inside the step, not a second\n  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a numbered\n  channel pager under Content)."
+        "quote": "panel is a **named channel pager**: one channel per page, the pages named by channel in the channel order\n  (SMS, Inbox, Email, WhatsApp), each page carrying the channel's state marker (`ready` rendered, `off`\n  suppressed, `own` taken over) and, beneath its fields, the **actual render for this date** - the composer\n  holds the event, and the reason editor's fixed labelled sample is AC-105's. The pane offers **Next channel**\n  in the channel order, the last one reading **Next: Review and send**; the dialog foot keeps the only step\n  verbs, and the three-step rail stays authoritative - the pager is pagination inside the step, not a second\n  stepper (owner, 2026-12-05, Q5 - no sub-steppers under Content; reversed 2026-12-07, Q2 - a channel pager\n  under Content; numbering reversed 2026-12-11 - pages are named by channel, not numbered, the owner finding\n  numerals unhelpful for telling which channel a page is)"
       },
       "assert": "image",
       "control": "spec"
