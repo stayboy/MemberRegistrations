@@ -1,8 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
+import type { EventItem } from '../../api/events';
 import type {
   NotificationTemplateDetail,
   NotificationTemplateRevision,
@@ -159,6 +160,57 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
   };
 });
 
+// The dialog starts on Event (as the mock draws it), so opening it reads the
+// event list; the period catalogue is read only when Period is chosen.
+vi.mock('../../api/events', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/events')>();
+  return {
+    ...actual,
+    listEvents: vi.fn(async () => [SCOPE_EVENT]),
+    listEventPeriods: vi.fn(async () => []),
+  };
+});
+
+// The dialog's other two candidate sources; the page never reads them itself.
+vi.mock('../../api/audiences', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/audiences')>();
+  return { ...actual, listAudiences: vi.fn(async () => []) };
+});
+
+function eventItem(id: string, name: string, startDate: string): EventItem {
+  return {
+    id,
+    eventNo: null,
+    name,
+    seriesId: null,
+    startDate,
+    timezone: 'Africa/Accra',
+    status: 'active',
+    sessions: [],
+    ministry: null,
+    endDate: startDate,
+    startTime: '10:00',
+    endTime: '11:30',
+    venueType: 'auditorium',
+    venueName: 'Main Hall',
+    description: null,
+    source: 'manual',
+    tracksMembers: true,
+    presbyterOnly: false,
+    offerings: [],
+    stats: {
+      attachedEvents: 0,
+      pledgedMinor: 0,
+      paidMinor: 0,
+      pendingMinor: 0,
+      honorRate: 0,
+      contributionCount: 0,
+    },
+  };
+}
+
+const SCOPE_EVENT = eventItem('evt-carols', 'Carols by Candlelight', '2026-12-24');
+
 function renderEditor(id: string | null): void {
   renderWithProviders(
     <MemoryRouter
@@ -294,18 +346,47 @@ describe('TemplateEditorPage', () => {
     await waitFor(() => expect(state.publishCalls).toBe(1));
   });
 
-  it('offers the tag target disabled, naming its separate round', async () => {
+  it('opens the two-pane picker on Event, with Tag present, disabled and explained', async () => {
     const user = userEvent.setup();
     renderEditor('template-1');
 
     await screen.findByRole('textbox', { name: 'Name' });
     await user.click(screen.getByRole('button', { name: 'Add include' }));
 
-    await user.click(await screen.findByRole('combobox', { name: 'Target type' }));
-    const tag = await screen.findByRole('option', { name: /Tag/ });
+    const dialog = await screen.findByRole('dialog', { name: 'Add an include target' });
+    expect(within(dialog).getByRole('option', { name: 'Event' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(dialog).getByText('Choose an event')).toBeVisible();
 
+    const tag = within(dialog).getByRole('option', { name: /^Tag/ });
     expect(tag).toHaveAttribute('aria-disabled', 'true');
-    expect(tag).toHaveTextContent('separate round');
+    expect(tag).toHaveTextContent('Not available yet - the tag catalogue lands in its own round');
+
+    // A disabled row is not a pick: Event stays the type, and nothing is added.
+    await user.click(tag);
+    expect(within(dialog).getByRole('option', { name: 'Event' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(dialog).getByRole('button', { name: 'Add to include' })).toBeDisabled();
+  });
+
+  it('adds an event include through the dialog, and the page lists the row', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await screen.findByRole('textbox', { name: 'Name' });
+    await user.click(screen.getByRole('button', { name: 'Add include' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Add an include target' });
+    await user.click(await within(dialog).findByRole('option', { name: /Carols by Candlelight/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add to include' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Add an include target' })).toBeNull();
+    const row = screen.getByText('Event: Carols by Candlelight').closest('li');
+    expect(row).toHaveTextContent('include');
   });
 
   it('creates a new template as an empty draft, with no Publish and no menu', async () => {
