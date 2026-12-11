@@ -115,7 +115,7 @@
 > population; selection over retryable rows only; one visible row verb) and the member drawer on a shared
 > `DrawerShell` base carrying `MemberNotificationDrawer` (two tabs, state-only overlay, preferences summary
 > linking to the member's Mutes & blocks detail; the member record page opens the same drawer from its Actions
-> menu and carries a mutes/blocks + notifications summary panel on its overview). One microsecond-exact cursor fix on both delivery reads. It is behavioural with an
+> menu and carries a mutes/blocks + notifications listing panel on its overview). One microsecond-exact cursor fix on both delivery reads. It is behavioural with an
 > additive wire change (named below) and no migration. See `documents/rounds/notifications-deliveries-drawer.md`.
 > No approval authorises a commit.
 
@@ -1010,7 +1010,7 @@ per budget reasons").
   the stack; a malformed cursor answers `422 cursor_not_valid`), and its meta reads **N of T in view · R
   retryable · K terminal** with T the summary's range total. The member cell names the member and number and
   opens that member's **notification drawer** (FR-51); the member record page opens the same drawer from its
-  Actions menu and carries a mutes/blocks + notifications summary panel on its overview (FR-51). Failed rows carry one audited retry each; selection
+  Actions menu and carries a mutes/blocks + notifications listing panel on its overview (FR-51). Failed rows carry one audited retry each; selection
   (with select-all) exists only over retryable rows in the Failed / Retryable failures filters, and the view
   carries **Retry the retryable failures** (FR-53) opening the shared retry dialog. A sent delivery offers
   **Replay** one at a time (FR-52); a retryable failed one offers **Retry**; a skipped one offers an action
@@ -1656,15 +1656,13 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   the row that opened it, or from the member fixed by the member record page. The same drawer MUST also open from the member record page (`#/members/:memberNo`)
   through the **Notifications** item of its **Actions** menu, with the member fixed by that page — the feature
   component's second call site (the `DrawerShell` base itself still has one consumer; owner-directed, see the
-  round's Deviations). The member overview page MUST also carry a notifications panel summarising the member's
-  live mutes and blocks (both counts and the earliest end, linking to the member's Mutes & blocks detail) and
-  notification standing: the pending inbox count (opening the drawer at Inbox) and the latest delivery — the
-  newest by creation, occurrence-cancelled rows included — described by its channel, kind and status with the
-  date its status implies — `sentAt` for a sent row, `createdAt` otherwise — for example
-  `latest: Email · Announce · sent 26 Nov 2026`, opening the drawer at
-  Deliveries); with nothing pending it reads `No pending messages`, with no deliveries `no deliveries yet`, with
-  neither `No notifications yet` (static), and on a read failure `Notifications unavailable` (static, no retry
-  control). The panel adds no cadence line and no lift control. It carries two tabs: an
+  round's Deviations). The member overview page MUST also carry a sidebar-style notifications panel listing what
+  is upcoming and what is muted or blocked, with a little detail: the next pending deliveries named by event,
+  kind and channel (opening the drawer at Deliveries; the pending count opens it at Inbox); each live mute by its
+  scope with any narrowed kinds and its end date, and each channel block by channel and end date (both linking to
+  the member's Mutes & blocks detail); with nothing pending, muted or blocked and no deliveries it reads
+  `No notifications yet` (static), and on a read failure `Notifications unavailable` (static, no retry control).
+  The panel adds no cadence line and no lift control. It carries two tabs: an
   **Inbox** tab of that member's messages — pending first, then read, each with the **rendered body**,
   because an event notification is a broadcast and not private (owner, 2026-11-27) — paged at 50 with
   **Load more** and the read's `pendingCount`; and a **Deliveries** tab grouped by event (groups ordered by
@@ -2258,7 +2256,7 @@ and `sending` - while skipped is not counted as a failure; **And** the derived `
 
 ### AC-54: **Given** a member with live mutes or channel blocks, **When** the Mutes & blocks sub-page lists them, **Then** one row per member shows the identity label, the Status counts, what is covered and the next end date, ordered by member name, paginated at 10 members a page with member counts (Mutes + Blocks may exceed All) and no lift on the landing row; **When** the officer opens that member, **Then** their detail lists each preference with its status, scope or channel, end date and how it was set; **When** an officer lifts one, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
-### AC-55: **Given** a delivery row, **When** the officer opens the member cell (or uses the member record page's Actions-menu **Notifications** item), **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`; **And** the member overview page carries a notifications panel summarising live mutes and blocks (linking to the detail) and notification standing (pending count opening the drawer at Inbox, and the latest delivery by channel · kind · status opening it at Deliveries, with the four empty/failure sentences of FR-51). (FR-51)
+### AC-55: **Given** a delivery row, **When** the officer opens the member cell (or uses the member record page's Actions-menu **Notifications** item), **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`; **And** the member overview page carries a sidebar-style notifications panel listing the next pending deliveries by event · kind · channel and each live mute by scope with narrowed kinds and end date and each channel block by channel and end date (linking to the detail and opening the drawer as FR-51 states, with its empty/failure sentences). (FR-51)
 
 ### AC-56: **Given** a `sent` delivery whose occurrence is still ahead, **When** an officer replays it, **Then** a new delivery row exists with `replay_of` set, the original is unchanged, and the actor and original id are recorded in `notification_delivery_events`; **Given** each of a cancelled instance, a cancelled or archived event, an anonymised message, no live contact, a live mute or block, a cadence filter, a past occurrence, or a `change` notice, **Then** the replay answers `409 replay_not_valid` naming that check and no row is created; **Given** a guardian-routed delivery whose guardian route is still live, **Then** the replay is allowed and targets the guardian's contact; **Given** the original has already been replayed once, **Then** a second replay is refused. (FR-52)
 
@@ -3291,7 +3289,7 @@ migration and API rounds and are exempt, because none of them alters a screen.
   selection exists over retryable rows only with one visible row verb, and the drawer is the shared
   `MemberNotificationDrawer` (two tabs, state-only overlay, preferences summary linking to the canonical detail;
   the member record page is the drawer's second entry point (Actions-menu Notifications item plus an overview
-  summary panel), owner, 2026-12-11);
+  listing panel), owner, 2026-12-11);
   no cadence line, no in-drawer lift). FR-49 drops the message search to its own round. This is a **behavioural
   amendment with an additive wire change** (grid `from`/`to`, derived statuses, row `kind`; the named hard gate
   for round `notifications-deliveries-drawer`), subject to the §2 spec review and the owner's re-approval recorded

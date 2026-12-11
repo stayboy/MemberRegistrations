@@ -77,9 +77,10 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
   Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
   the grid's member cell **and** from the member record page's Actions-menu **Notifications** item (the feature
   component's second call site), with the member overview gaining a page-local `MemberNotificationsPanel` feature
-  component (live mutes/blocks summary linking to the detail + standing: pending count opening Inbox, latest
-  delivery by channel · kind · status opening Deliveries, derived from the three existing reads — no new wire;
-  owner panel grill, 2026-12-11 — no head verb); captures for `27`, the two `34` states, `35`/`36` flows and the
+  component (sidebar-style listing: next pending notifications by event · kind · channel; each mute by scope with
+  narrowed kinds + end date; each block by channel + end date — derived from the three existing reads, no new
+  wire; owner sidebar refinement, 2026-12-11, superseding the count-only panel grill in part — no head verb);
+  captures for `27`, the two `34` states, `35`/`36` flows and the
   two `19` panel states; P-1 instance row for the
   row verb; backlog closes.
 
@@ -94,10 +95,10 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
    terminal failure is never included.
 5. Opening a member cell — or the member record page's Actions-menu **Notifications** item, with the member fixed
    by that page — opens `MemberNotificationDrawer` without leaving the page; the member overview's notifications
-   panel (page-local feature component, derived from the three existing reads) summarises live mutes/blocks (both
-   counts + earliest end, linking to the detail) and notification standing (pending count only, opening Inbox;
-   latest delivery = newest by creation incl. occurrence-cancelled, described by channel · kind · status with the
-   date its status implies, opening Deliveries; the four empty/failure sentences of FR-51); its Inbox tab is
+   panel (page-local feature component, derived from the three existing reads) lists what is upcoming and what is
+   muted or blocked (next pending by event · kind · channel opening Deliveries; each mute by scope with narrowed
+   kinds + end date and each block by channel + end date linking to the detail; FR-51's empty/failure sentences);
+   its Inbox tab is
    pending-first with rendered
    bodies and sets no `read_at`; its Deliveries tab groups by event with a working group retry; the preferences
    summary links to the canonical detail.
@@ -192,12 +193,18 @@ catalogue files land in one commit (brief 4) to offset the member-page and panel
 - **Panel content grill (owner all-yes, 2026-12-11):** pending = count only; latest delivery = newest by creation
   incl. occurrence-cancelled, wording `latest: Email · Announce · sent 26 Nov 2026` (status word always, date verb
   by status); failed reads plain in the error colour; preferences line = both counts + earliest end; empty/error
-  = FR-51's four sentences; pending link opens Inbox, latest link opens Deliveries (`initialTab`, still
-  state-only); two lines, no foot; derived from the three existing reads (no new wire); panel = page-local feature
+  = FR-51's sentences (superseded in part by the sidebar bullet below); pending link opens Inbox, latest link opens Deliveries (`initialTab`, still
+  state-only); two lines, no foot (superseded by the sidebar bullet below); derived from the three existing reads (no new wire); panel = page-local feature
   component `MemberNotificationsPanel`; delivery-kind labels incl. **Change notice** + inline `queued`.
 - **Fixture (panel grill Q10):** the panel/drawer captures use a new M-1001 fixture (settings, inbox, deliveries)
   — not Adaeze's borrowed facts; M-1001 is Kwame Asante on the member page (the notifications family's M-0742
   Kwame facts do not transfer).
+- **Panel goes sidebar-style (owner, 2026-12-11, superseding the panel grill's count-only settlements in part):**
+  not convinced by the two-line summary, the owner directed a sidebar-style panel listing upcoming notifications
+  and muted/blocked channels, events and kinds "with a little detail that makes sense" — next pending named by
+  event · kind · channel; mutes named by scope with narrowed kinds and ends; blocks by channel and end. Derived
+  from the three existing reads (pending deliveries first page + settings); the v16 two-line cut is superseded
+  unsigned pending its re-cut.
 - **Known build risk (panel grill, verified):** the signed `34` Inbox draws per-message channels the inbox read
   does not serve (`inboxFor` items carry no channels) — Leg 3 follows the wire (title/kind/date/state) and records
   the channel line as a mock correction at parity, unless Leg 1 finds a join worth its cost.
