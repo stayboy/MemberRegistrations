@@ -1,7 +1,7 @@
 ---
 description: Git executor rung 1 - runs one authorised git/gh verb on the parent's brief; read-only elsewhere
 mode: subagent
-model: ollama-cloud/mimo-v2.6-flash
+model: cline-pass/cline-pass/deepseek-v4.1-flash-1017
 permissions:
   - action: '*'
     resource: '*'
