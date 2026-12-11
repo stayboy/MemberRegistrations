@@ -18,6 +18,7 @@ import {
 import { AddRegular, DeleteRegular, EditRegular } from '@fluentui/react-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { problemCode } from '../../api/errors';
 import {
   previewNotificationTemplate,
   saveNotificationTemplate,
@@ -219,6 +220,11 @@ interface ScheduleChange {
   readonly content: NotificationTemplateContent;
 }
 
+/** A stale or missing `If-Match` is answered by a re-read, never by a blind retry. */
+function isStaleCode(code: string | null | undefined): boolean {
+  return code === 'template_revision_stale' || code === 'if_match_required';
+}
+
 /** What the wizard is open on: the slot, the step and where it was opened from. */
 interface WizardOpen {
   readonly target: SlotWizardTarget;
@@ -407,6 +413,20 @@ export function SchedulePanel({
     },
   });
 
+  /**
+   * The stale answer's one verb: re-read the detail so the next PUT carries the
+   * server's current token, and dismiss the banner only once the read landed.
+   * The rows themselves are always the server's read, so nothing local is lost.
+   */
+  async function reloadAfterStale(): Promise<void> {
+    try {
+      await onSaved();
+      setFailure(null);
+    } catch {
+      // The re-read failed too; the banner and the rows remain as they were.
+    }
+  }
+
   const sampleEventId = previewQuery.data?.sampleEventId;
   const sampleEventName = sampleEventId
     ? (events.find((event) => event.id === sampleEventId)?.name ?? null)
@@ -456,7 +476,14 @@ export function SchedulePanel({
         ? { kind: entry.kind, anchor: request.anchor, offsetMinutes: request.offsetMinutes }
         : entry,
     );
-    await write.mutateAsync({ schedule: nextSchedule, content: request.content });
+    try {
+      await write.mutateAsync({ schedule: nextSchedule, content: request.content });
+    } catch (error) {
+      // The wizard shows the stale failure itself and offers the close-and-reload
+      // path; the panel must not leave a second copy of it behind the modal.
+      if (isStaleCode(problemCode(error))) setFailure(null);
+      throw error;
+    }
   }
 
   function openWizard(
@@ -516,9 +543,19 @@ export function SchedulePanel({
           </MessageBarBody>
           <MessageBarActions
             containerAction={
-              <Button size="small" appearance="transparent" onClick={() => setFailure(null)}>
-                Dismiss
-              </Button>
+              isStaleCode(failure.code) ? (
+                <Button
+                  size="small"
+                  appearance="transparent"
+                  onClick={() => void reloadAfterStale()}
+                >
+                  Reload
+                </Button>
+              ) : (
+                <Button size="small" appearance="transparent" onClick={() => setFailure(null)}>
+                  Dismiss
+                </Button>
+              )
             }
           />
         </MessageBar>
@@ -635,6 +672,7 @@ export function SchedulePanel({
           openedFrom={wizard.openedFrom}
           initialStep={wizard.step}
           onSave={saveSlot}
+          onReload={onSaved}
           onClose={() => setWizard(null)}
         />
       ) : null}

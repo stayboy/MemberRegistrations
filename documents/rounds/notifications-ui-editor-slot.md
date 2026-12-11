@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN - **building**: contract + server legs + helpers (4.1), schedule panel (4.2) and wizard (4.3) landed; 4.4 and Stage 5 remain                                                                                                                |
+| Status                 | OPEN - **building**: contract, server legs, helpers (4.1), schedule panel (4.2), wizard (4.3) and create/refusals (4.4) landed; Stage 5 remains                                                                                                  |
 | Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                                                                               |
 | Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                                                                                      |
 | Base                   | `275ba43`                                                                                                                                                                                                                                        |
@@ -299,13 +299,13 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                                                                                         | Verdict  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                                                                                  | ACCEPTED |
-| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2                                                                                | -        |
-| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | yes     | leg 4.2 panel; leg 4.3 wizard/panes, `email-editor.dom.test.tsx` (schema subset, heading 2-3, link https/mailto, literal vars, image round-trip) | ACCEPTED |
-| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | partly  | Stage 1.5 records the non-run                                                                                                                    | -        |
-| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                                                                                          | -        |
+| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                                                                                                                     | Verdict  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                                                                                                              | ACCEPTED |
+| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2                                                                                                            | -        |
+| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | yes     | leg 4.2 panel; leg 4.3 wizard/panes, `email-editor.dom.test.tsx` (schema subset, heading 2-3, link https/mailto, literal vars, image round-trip)                             | ACCEPTED |
+| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | yes     | leg 4.4: create POSTs the defaults slots copied in (`TemplateEditorPage.dom.test.tsx`); Stage 1.5 records the non-run; leg 4.1 fixture pair; leg 4.3 Variables tab (sixteen) | ACCEPTED |
+| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                                                                                                                      | -        |
 
 ## Review
 
@@ -419,7 +419,8 @@ Seat: consistent
 | Leg 4.1 helpers | `ui` vitest `src/format/*` + `tests/unit/notification-counters.test.ts` | 25 UI + 10 server, both bound to `tests/fixtures/notification-counters.json` |
 | Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens; the `notifications.spec.ts` placeholder assertion now reads the new-template page's "Save the draft first" note |
 | Leg 4.3 wizard | `ui` DOM targeted (4 files) + `ui` vitest + `npm run verify:fast` + e2e notifications spec | targeted DOM 38/38, UI unit 628, `verify:fast` 4/4, e2e notifications 3/3 local; wizard (Message -> Content, Preview disabled for U1b-2), TipTap configured to the closed set with literal-{{name}} chips and stored-image round-trip, SMS/WhatsApp/Inbox panes, Variables tab (16, kind-filtered), one PUT on Save through the panel seam |
-gate-run 2026-12-10T18:37:05.462Z profile=fast steps=4/4 lines=4 bytes=760
+| Leg 4.4 create + refusals | `ui` DOM targeted (3 files) + unit (defaults/write-errors) + `npm run verify:fast` + e2e notifications | targeted DOM 36/36, unit spot 10/10, UI unit 648, DOM 379, meta 274, `verify:fast` 4/4 (parent re-run); create copies the defaults preset slots in its POST (defaults-read failure aborts with no POST), all eight save refusals titled via `writeFailure` (code carried), stale writes get Reload (panel) / Close-and-reload (wizard) paths, `If-Match` audit: both PUT sites thread the detailread etag, empty token lands in the stale path |
+gate-run 2026-12-11T01:36:40.021Z profile=fast steps=4/4 lines=4 bytes=962
 
 ## Package introduction — TipTap (AGENTS.md section 16)
 
@@ -459,10 +460,12 @@ was regenerated in this commit.
 | 20    | `parent` | merge  | `-`     | on the owner's **"merge both"**, after `verify`, `ui` and `ui-e2e` are green                                                                                                                     |
 | 21    | `parent` | branch | `-`     | cut `feat/notifications-editor-wizard` from `main` (`dca39bd`) in its own worktree - owner "ready"                                                                                               |
 | 22    | `parent` | commit | `-`     | leg 4.3 (wizard, TipTap, panes, Variables tab) + `main` merge (`3b3766b`) + licence snapshot regeneration + this record, parent-integrated after two worker stalls (see Deviations)              |
+| 23    | `parent` | branch | `-`     | cut `feat/notifications-editor-create` from `main` (`1ff487a`) in its own worktree - owner "go" (leg 4.4)                                                                                        |
+| 24    | `parent` | commit | `-`     | leg 4.4 (create preset, refusal titles, stale paths) and this record, parent-integrated; worker gates re-run parent-side before commit                                                           |
 
 `git-seat-budget: 15` for the original contract chain (1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch
-for the UI legs). Rows 16-20 are separate chains under the owner's **"merge both"** - the mock sign-off merge and
-this leg's commit/push/pr/merge - counted per chain, not added to that 15.
+for the UI legs). Rows 16-24 are the subsequent per-leg chains (mock sign-off, 4.2, wizard/tooth
+integration, 4.4), each counted per chain, not added to that 15.
 
 ## Mock sign-off
 
@@ -554,3 +557,11 @@ Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2
   merging the tooth failed one test (`event-parent-migration` abort case, at PGlite setup) in the
   parallel suite; the isolated re-run passed (1 passed, 8 skipped). Two attempts used; CI's
   `verify` is the witness for the merged result rather than a third local attempt.
+- **Leg 4.4 stale paths and create-failure semantics.** A stale/missing-token write now has a reload
+  path on every surface: the page banner (pre-existing), the panel's Reload action (refetch via its
+  `onSaved`), and the wizard's Close-and-reload (new `onReload` prop wired to the same refetch; the
+  panel clears its own banner copy when the wizard's stale rejection rethrows, so only one stale
+  surface shows). A failed defaults read aborts template creation with **no POST** rather than
+  silently creating an empty draft — the preset is the point of the first save, and the officer can
+  retry the read. `body_not_allowed` has no server throw site found (OpenAPI-documented only); its
+  title is mapped defensively from that documented meaning.

@@ -34,6 +34,7 @@ import {
   type NotificationTemplateDetail,
   type NotificationTemplateScope,
 } from '../../api/notification-templates';
+import { getNotificationDefaults } from '../../api/notification-defaults';
 import { useSession } from '../../auth/SessionProvider';
 import { PageFrame } from '../../components/PageFrame';
 import type { PageAction } from '../../components/PageActions';
@@ -77,6 +78,22 @@ function eventStatusText(status: 'draft' | 'active' | 'archived'): string {
 }
 
 /**
+ * The create's preset is a read of the church defaults, so its failure is named
+ * apart from the save: the officer never gets a POST they did not ask for, and
+ * the banner says the defaults could not be read rather than blaming the draft.
+ */
+class DefaultsReadError extends Error {
+  constructor(cause: unknown) {
+    super(
+      cause instanceof Error && cause.message.trim()
+        ? cause.message
+        : 'The church defaults could not be read.',
+    );
+    this.name = 'DefaultsReadError';
+  }
+}
+
+/**
  * Notifications → Templates → the record editor (FR-76, FR-87, FR-89). One
  * editor serves `/notifications/templates/new` and `/:id`; **U1a** builds the
  * record and its **Applies to** plus the save/publish/archive verbs, and the
@@ -92,6 +109,10 @@ function eventStatusText(status: 'draft' | 'active' | 'archived'): string {
  * and `content`, so the untouched schedule and content are echoed back rather
  * than dropped. A stale token shows a banner whose one action is **Reload**,
  * which re-reads and discards the typed edits; a save never overwrites silently.
+ *
+ * A new record copies the church defaults' preset schedule into revision 1, so
+ * the officer edits a real schedule in place rather than an empty draft. The
+ * defaults read happens **before** the POST: if it fails, nothing is created.
  */
 export function TemplateEditorPage() {
   const styles = useTemplateStyles();
@@ -195,11 +216,24 @@ export function TemplateEditorPage() {
   const save = useMutation({
     mutationFn: async (): Promise<NotificationTemplateDetail> => {
       if (isNew) {
+        // The create copies the church's preset schedule (FR-70): read the
+        // defaults first, so a failed read aborts before any POST and the
+        // officer lands the existing record page with its slots in place.
+        let defaults: Awaited<ReturnType<typeof getNotificationDefaults>>;
+        try {
+          defaults = await getNotificationDefaults(baseUrl, token);
+        } catch (error) {
+          throw new DefaultsReadError(error);
+        }
         return createNotificationTemplate(baseUrl, token, {
           name,
           description,
           scope: form.scope,
-          schedule: [],
+          schedule: defaults.slots.map(({ kind, anchor, offsetMinutes }) => ({
+            kind,
+            anchor,
+            offsetMinutes,
+          })),
           content: { kinds: {} },
         });
       }
@@ -235,6 +269,11 @@ export function TemplateEditorPage() {
       await detailQuery.refetch();
     },
     onError: (error) => {
+      if (isNew && error instanceof DefaultsReadError) {
+        setStale(null);
+        setFailure(writeFailure(error, 'The church defaults could not be read'));
+        return;
+      }
       const code = problemCode(error);
       if (code === 'template_revision_stale' || code === 'if_match_required') {
         setFailure(null);

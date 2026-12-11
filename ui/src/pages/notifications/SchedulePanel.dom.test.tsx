@@ -181,6 +181,7 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
         announce: 'service_announce_v1',
         reminder: 'service_reminder_v1',
       },
+      slots: [],
     })),
   };
 });
@@ -440,6 +441,33 @@ describe('SchedulePanel', () => {
     expect(bodyRows()).toHaveLength(3);
     expect(state.onSaved).toBe(0);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('offers Reload on a stale PUT and re-reads the server rows', async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await screen.findByText('resolves at the revise instant');
+
+    state.saveError = new ApiError(409, 'The draft moved past the token in If-Match', {
+      code: 'template_revision_stale',
+      detail: 'The draft moved past the token in If-Match',
+    });
+    // The re-read answers with the same head, so the rows stay the server's read.
+    state.saved = detail(SCHEDULE);
+
+    await user.click(screen.getByRole('button', { name: 'Add a slot' }));
+    await user.click(screen.getByRole('button', { name: 'Add slot' }));
+
+    // A stale answer is never a Dismiss: the only way forward is a fresh read.
+    expect(await screen.findByText('The draft moved since you opened it')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Dismiss' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Reload' }));
+
+    await waitFor(() => expect(state.onSaved).toBe(1));
+    await waitFor(() =>
+      expect(screen.queryByText('The draft moved since you opened it')).toBeNull(),
+    );
+    expect(bodyRows()).toHaveLength(3);
   });
 
   it('opens the wizard on the channel a line names', async () => {

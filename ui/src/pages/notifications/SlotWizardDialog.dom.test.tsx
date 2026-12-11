@@ -55,6 +55,7 @@ const CONTENT: NotificationTemplateContent = {
 const DEFAULTS = {
   churchName: 'Grace Chapel',
   whatsappTemplates: { announce: 'service_announce_v1', reminder: 'service_reminder_v1' },
+  slots: [],
 };
 
 type SaveSpy = ReturnType<typeof vi.fn<(request: SlotSaveRequest) => Promise<void>>>;
@@ -65,6 +66,8 @@ function renderWizard(
     readonly channel?: SlotWizardChannel | null;
     readonly step?: SlotWizardStep;
     readonly onSave?: (request: SlotSaveRequest) => Promise<void>;
+    readonly onReload?: () => Promise<unknown>;
+    readonly onClose?: () => void;
   } = {},
 ): SaveSpy {
   const onSave = vi.fn(async () => undefined) as unknown as SaveSpy;
@@ -82,7 +85,8 @@ function renderWizard(
       openedFrom="opened from the Email line"
       initialStep={options.step ?? 'message'}
       onSave={options.onSave ?? onSave}
-      onClose={() => undefined}
+      onReload={options.onReload ?? (async () => undefined)}
+      onClose={options.onClose ?? (() => undefined)}
     />,
   );
   return onSave;
@@ -287,5 +291,50 @@ describe('the slot wizard', () => {
 
     expect(await screen.findByText('The inbox needs an SMS body beside it')).toBeVisible();
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it('offers the close-and-reload path when the save is stale', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn(async () => {
+      throw new ApiError(409, 'The draft moved past the token in If-Match', {
+        code: 'template_revision_stale',
+        detail: 'The draft moved past the token in If-Match',
+      });
+    });
+    const onReload = vi.fn(async () => undefined);
+    const onClose = vi.fn();
+    renderWizard({ channel: 'sms', step: 'content', onSave, onReload, onClose });
+
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    // The wizard names the stale refusal in its mapped words, not the server's
+    // detail alone, and the only way forward is to re-read the record.
+    expect(await screen.findByText('The draft moved since you opened it')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Close and reload' }));
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onReload).toHaveBeenCalledTimes(1));
+  });
+
+  it('keeps the wizard open with the edits on a non-stale refusal', async () => {
+    const user = userEvent.setup();
+    const onSave = vi.fn(async () => {
+      throw new ApiError(422, 'unknown_variable: {{nope}}', {
+        code: 'unknown_variable',
+        detail: 'unknown_variable: {{nope}}',
+      });
+    });
+    const onReload = vi.fn(async () => undefined);
+    renderWizard({ channel: 'sms', step: 'content', onSave, onReload });
+
+    const body = screen.getByRole('textbox', { name: 'Body' });
+    await user.clear(body);
+    await user.type(body, 'A new reminder.');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('A body uses a variable the message cannot fill')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Close and reload' })).toBeNull();
+    expect(screen.getByRole('textbox', { name: 'Body' })).toHaveValue('A new reminder.');
+    expect(onReload).not.toHaveBeenCalled();
   });
 });

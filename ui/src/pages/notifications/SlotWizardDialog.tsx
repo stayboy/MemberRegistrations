@@ -7,6 +7,7 @@ import {
   DialogSurface,
   DialogTitle,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
   Radio,
@@ -102,6 +103,8 @@ export interface SlotWizardDialogProps {
   readonly initialStep: SlotWizardStep;
   /** The write the panel owns; it rejects with the API's error. */
   readonly onSave: (request: SlotSaveRequest) => Promise<void>;
+  /** Re-read the detail after a stale save, so the next write carries a fresh token. */
+  readonly onReload: () => Promise<unknown>;
   readonly onClose: () => void;
 }
 
@@ -114,6 +117,11 @@ const CHANNEL_LABELS: Readonly<Record<SlotWizardChannel, string>> = {
 
 const CHANNEL_ORDER: readonly SlotWizardChannel[] = ['email', 'sms', 'whatsapp', 'ussd'];
 
+/** A stale or missing `If-Match` is answered by a re-read, never by a blind retry. */
+function isStaleFailure(failure: WriteFailure): boolean {
+  return failure.code === 'template_revision_stale' || failure.code === 'if_match_required';
+}
+
 export function SlotWizardDialog({
   open,
   target,
@@ -124,6 +132,7 @@ export function SlotWizardDialog({
   openedFrom,
   initialStep,
   onSave,
+  onReload,
   onClose,
 }: SlotWizardDialogProps) {
   const styles = useTemplateStyles();
@@ -167,6 +176,16 @@ export function SlotWizardDialog({
     setPresetId(preset.id);
     setDraft((current) => ({ ...current, anchor: preset.anchor }));
     setOffsetText(String(preset.offsetMinutes));
+  }
+
+  /**
+   * A stale save leaves the wizard's token behind the server's: keeping the
+   * officer in the form would let a second Save repeat the same refusal, so the
+   * one action closes the wizard and re-reads the record the panel owns.
+   */
+  async function closeAndReload(): Promise<void> {
+    onClose();
+    await onReload();
   }
 
   async function save(): Promise<void> {
@@ -285,6 +304,19 @@ export function SlotWizardDialog({
                       <MessageBarTitle>{failure.title}</MessageBarTitle>
                       {failure.message}
                     </MessageBarBody>
+                    {isStaleFailure(failure) ? (
+                      <MessageBarActions
+                        containerAction={
+                          <Button
+                            size="small"
+                            appearance="transparent"
+                            onClick={() => void closeAndReload()}
+                          >
+                            Close and reload
+                          </Button>
+                        }
+                      />
+                    ) : null}
                   </MessageBar>
                 ) : null}
 
