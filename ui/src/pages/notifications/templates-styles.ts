@@ -203,6 +203,106 @@ export const useTemplateStyles = makeStyles({
     gap: tokens.spacingVerticalM,
     minWidth: '360px',
   },
+  // The Applies-to dialog: the v15 two-pane design (FR-89, AC-95). The type
+  // list sits on the left in shaded chrome, the chosen type's values on the
+  // right, and the drawn copy frames both.
+  scopeDialogSurface: {
+    maxWidth: '660px',
+    width: '100%',
+  },
+  scopeDialogContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+  },
+  scopeIntro: {
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+  },
+  scopePanes: {
+    display: 'flex',
+    alignItems: 'stretch',
+    height: '250px',
+    overflow: 'hidden',
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusLarge,
+  },
+  scopeTypePane: {
+    display: 'flex',
+    flexDirection: 'column',
+    width: '172px',
+    flexShrink: 0,
+    backgroundColor: tokens.colorNeutralBackground2,
+    borderInlineEndWidth: '1px',
+    borderInlineEndStyle: 'solid',
+    borderInlineEndColor: tokens.colorNeutralStroke2,
+  },
+  scopeValuePane: {
+    display: 'flex',
+    flexDirection: 'column',
+    flexGrow: 1,
+    minWidth: 0,
+  },
+  scopePaneList: {
+    flexGrow: 1,
+    minHeight: 0,
+    padding: tokens.spacingVerticalXS,
+  },
+  scopeValueHeading: {
+    paddingBlock: tokens.spacingVerticalSNudge,
+    paddingInline: tokens.spacingHorizontalS,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+  },
+  scopeEmpty: {
+    padding: tokens.spacingVerticalS,
+    color: tokens.colorNeutralForeground3,
+  },
+  scopeTypeRow: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    flexGrow: 1,
+    minWidth: 0,
+    whiteSpace: 'normal',
+  },
+  scopeValueLabel: {
+    flexGrow: 1,
+    minWidth: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  scopeValueCheck: {
+    order: 1,
+  },
+  // The drawing tints the chosen value row in the brand's pale fill; Fluent's
+  // own selected fill is neutral, so the value list only borrows the tint.
+  scopeValueOption: {
+    '&[aria-selected="true"]': {
+      backgroundColor: tokens.colorBrandBackground2,
+    },
+    '&[aria-selected="true"]:hover': {
+      backgroundColor: tokens.colorBrandBackground2Hover,
+    },
+  },
+  scopeOptionNote: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
+  },
+  scopeOptionMeta: {
+    order: 2,
+    flexShrink: 0,
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+  },
+  scopeTagNote: {
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+  },
   // The slot wizard: a rail beside the pane it opens.
   wizardSurface: {
     maxWidth: '960px',
