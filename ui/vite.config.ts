@@ -78,6 +78,13 @@ export default defineConfig(({ mode }) => {
                 name: 'import-parsers',
                 test: /node_modules[\\/](?:papaparse|read-excel-file|fflate|saxen|unzipper-esm|worker-f)[\\/]/,
               },
+              // The email editor's engine: TipTap and ProseMirror travel
+              // together, because the editor's extensions are ProseMirror
+              // plugins and splitting them would load one without the other.
+              {
+                name: 'tiptap',
+                test: /node_modules[\\/](?:@tiptap|prosemirror-)[\\/]/,
+              },
               { name: 'vendor', test: /node_modules[\\/]/ },
             ],
           },
