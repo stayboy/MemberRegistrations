@@ -113,4 +113,17 @@ describe('seat models', () => {
     expect(isUnlisted('git-executor', 'opencode/beam-free')).toBe(true);
     expect(isUnlisted('worker-flash', 'opencode/beam-free')).toBe(true);
   });
+
+  it('ranks no model twice in one bucket', () => {
+    // The invariant behind the 2026-12-11 provider move's collapse (owner grill,
+    // all yes): a duplicate id in one bucket is a half-restored list, not a rung.
+    for (const [className, buckets] of Object.entries(seats.classes)) {
+      for (const [bucket, list] of Object.entries(buckets)) {
+        expect(
+          new Set(list).size,
+          `${className}.${bucket} ranks a model twice: ${list.join(', ')}`,
+        ).toBe(list.length);
+      }
+    }
+  });
 });
