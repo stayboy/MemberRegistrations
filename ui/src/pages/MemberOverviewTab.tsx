@@ -1,4 +1,5 @@
 import { Button, Text, Tooltip } from '@fluentui/react-components';
+import type { ReactNode } from 'react';
 import type { UseMutationResult } from '@tanstack/react-query';
 import type {
   MemberDetail,
@@ -30,6 +31,8 @@ export interface MemberOverviewTabProps {
   readonly removeRelationshipMutation: UseMutationResult<void, unknown, string>;
   readonly onInvalidate: () => void;
   readonly onViewSubscriptions: () => void;
+  /** The page-local notifications panel, hosted second in the left column. */
+  readonly notificationsPanel?: ReactNode;
 }
 
 /**
@@ -49,6 +52,7 @@ export function MemberOverviewTab({
   removeRelationshipMutation,
   onInvalidate,
   onViewSubscriptions,
+  notificationsPanel,
 }: MemberOverviewTabProps) {
   const styles = useMemberDetailStyles();
   const { formatDate } = useDateTimeFormat();
@@ -191,15 +195,17 @@ export function MemberOverviewTab({
             ) : null}
           </section>
 
+          {notificationsPanel}
+        </div>
+
+        <div className={styles.overviewColumn}>
           <MemberRelationshipsSection
             member={member}
             addMutation={addRelationshipMutation}
             removeMutation={removeRelationshipMutation}
             onInvalidate={onInvalidate}
           />
-        </div>
 
-        <div className={styles.overviewColumn}>
           <MemberMinistriesSection
             member={member}
             ministries={ministries}

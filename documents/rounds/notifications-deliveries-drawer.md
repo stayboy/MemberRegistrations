@@ -6,7 +6,7 @@
 | Tier                   | 2                                                                                                                          |
 | Mode                   | `attended`                                                                                                                 |
 | Base                   | `ff53a26`                                                                                                                  |
-| Review rounds          | 1                                                                                                                          |
+| Review rounds          | 3                                                                                                                          |
 | Gate runs in parent    | 0                                                                                                                          |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-12, FR-49, FR-51, AC-49, AC-53, AC-55)                    |
 | Workers                | `single`                                                                                                                   |
@@ -20,10 +20,10 @@ the drawer are built (`pageForMember`, `inboxFor`, `settingsFor`) but no screen 
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                                          | Basis                                                                                          |
-| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| grill-flash  | `2026-12-11`   | out    | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 1 | outside-window first rung after the #317 seats move; skill `grill-me` loaded by the seat first |
-| worker-flash | `2026-12-11`   | out    | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched (Leg 1)     | outside-window first rung after the #317 seats move                                            |
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                                                     | Basis                                                                                          |
+| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| grill-flash  | `2026-12-11`   | out    | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 1            | outside-window first rung after the #317 seats move; skill `grill-me` loaded by the seat first |
+| worker-flash | `2026-12-11`   | out    | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched (Legs 1–3 + fix round) | outside-window first rung after the #317 seats move                                            |
 
 Worker, reviewer and git-executor picks are recorded at dispatch (header Implementer row, Review, Git writes).
 
@@ -150,6 +150,9 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 | notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | `502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd` | owner  | 2026-12-11 | `signed` — v15: page verb + footnote reworded; dialog copy unchanged |
 | member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | `9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d` | owner  | 2026-12-11 | `signed` — v22: swapped layout, sidebar panel, Inbox header button   |
 | member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | `d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876` | owner  | 2026-12-11 | `signed` — v3 empty-standing state                                   |
+
+Mock coverage: claimed 36 · e2e-only 2 · deferred 0 · prose 3 (v2-events)
+Mock coverage: claimed 9 · e2e-only 6 · deferred 1 · prose 2 (v2-shell)
 
 ## Mock parity
 

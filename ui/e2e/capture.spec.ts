@@ -20,12 +20,14 @@ interface ScreenOptions {
   readonly accent?: AccentId;
   readonly scheme?: Scheme;
   readonly collapsed?: boolean;
+  /** The pinned clock; a screen whose drawing dates a range passes its own day. */
+  readonly now?: string;
 }
 
 async function openScreen(page: Page, route: `/${string}`, options: ScreenOptions): Promise<void> {
   // Pin the browser clock before navigation: the series next-occurrence, the
   // add-member default joined date and the events/date windows all read "today".
-  await page.clock.setFixedTime(new Date('2026-01-05T12:00:00.000Z'));
+  await page.clock.setFixedTime(new Date(options.now ?? '2026-01-05T12:00:00.000Z'));
   await page.setViewportSize({ width: options.width, height: options.height });
   await seedTheme(page, options.accent ?? 'fluent', options.scheme ?? 'light');
   if (options.collapsed) {
@@ -165,7 +167,7 @@ test('member detail', async ({ page }) => {
 });
 
 test('member detail overview', async ({ page }) => {
-  await openScreen(page, '/members/M-1001', { width: 1440, height: 900 });
+  await openScreen(page, '/members/M-1001', { width: 1440, height: 1240 });
   await expect(
     page.getByRole('heading', { level: 1, name: 'Kwame Asante (Male, 41y)' }),
   ).toBeVisible();
@@ -173,13 +175,13 @@ test('member detail overview', async ({ page }) => {
 });
 
 test('member detail overview empty', async ({ page }) => {
-  await openScreen(page, '/members/M-1002', { width: 1440, height: 900 });
+  await openScreen(page, '/members/M-1002', { width: 1440, height: 990 });
   await expect(page.getByRole('heading', { level: 1, name: 'Ama Mensah' })).toBeVisible();
   await capture(page, 'member-detail-overview-empty');
 });
 
 test('member detail overview narrow', async ({ page }) => {
-  await openScreen(page, '/members/M-1001', { width: 860, height: 900 });
+  await openScreen(page, '/members/M-1001', { width: 860, height: 1695 });
   await expect(
     page.getByRole('heading', { level: 1, name: 'Kwame Asante (Male, 41y)' }),
   ).toBeVisible();
@@ -579,4 +581,96 @@ test('notifications unmute', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'Unmute Communion Week?' });
   await expect(dialog).toBeVisible();
   await capture(page, 'notifications-mutes-blocks-unmute');
+});
+
+// --- Deliveries and the member drawer ---------------------------------------
+
+const DELIVERIES_DAY = '2026-11-26T12:00:00.000Z';
+
+test('notifications deliveries', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Deliveries' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Deliveries' })).toBeVisible();
+  await expect(page.getByText('12 retryable · 4 terminal', { exact: true })).toBeVisible();
+  await capture(page, 'notifications-deliveries');
+});
+
+test('notifications member inbox', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await page
+    .getByRole('table', { name: 'Deliveries' })
+    .getByRole('button', { name: /Kwame Asante/ })
+    .click();
+  const drawer = page.getByRole('dialog', { name: /Member notifications for Kwame Asante/ });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('tab', { name: 'Inbox' })).toHaveAttribute('aria-selected', 'true');
+  await capture(page, 'notifications-member-inbox');
+});
+
+test('notifications member deliveries', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await page
+    .getByRole('table', { name: 'Deliveries' })
+    .getByRole('button', { name: /Kwame Asante/ })
+    .click();
+  const drawer = page.getByRole('dialog', { name: /Member notifications for Kwame Asante/ });
+  await drawer.getByRole('tab', { name: 'Deliveries' }).click();
+  await expect(drawer.getByRole('table', { name: 'Deliveries for Sunday Service' })).toBeVisible();
+  await capture(page, 'notifications-member-deliveries');
+});
+
+test('notifications replay', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await page
+    .getByRole('table', { name: 'Deliveries' })
+    .getByRole('button', { name: 'Replay' })
+    .first()
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Replay this notification?' })).toBeVisible();
+  await capture(page, 'notifications-replay');
+});
+
+test('notifications retry all', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await page.getByRole('combobox', { name: 'Filter by status' }).click();
+  await page.getByRole('option', { name: 'Failed' }).click();
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  const table = page.getByRole('table', { name: 'Deliveries' });
+  await expect(table).toBeVisible();
+  await expect(table.getByRole('checkbox')).toHaveCount(13);
+  const selectAll = table.getByRole('checkbox').first();
+  await selectAll.click();
+  await expect(selectAll).toBeChecked();
+  await page.getByRole('button', { name: 'Retry the retryable failures (12)' }).click();
+  await expect(page.getByRole('dialog', { name: 'Retry 12 selected deliveries?' })).toBeVisible();
+  await capture(page, 'notifications-retry-all');
+});
+
+test('member overview no notifications', async ({ page }) => {
+  await openScreen(page, '/members/M-1002', { width: 1440, height: 1145, now: DELIVERIES_DAY });
+  await expect(page.getByRole('heading', { level: 1, name: 'Ama Mensah' })).toBeVisible();
+  const panel = page.getByTestId('member-notifications-panel');
+  await expect(panel.getByText('No notifications yet')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Inbox' })).toBeVisible();
+  await capture(page, 'member-overview-no-notifications');
 });

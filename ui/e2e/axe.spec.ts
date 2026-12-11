@@ -73,6 +73,11 @@ const SCREENS = [
     label: 'mutes and blocks',
     heading: 'Mutes & blocks',
   },
+  {
+    route: '/notifications/deliveries',
+    label: 'deliveries',
+    heading: 'Deliveries',
+  },
 ] as const;
 
 /**
@@ -139,6 +144,41 @@ test.describe('the Mutes & blocks dialogs', () => {
 
       await expectSeededTheme(page, 'fluent', scheme);
       await audit(page, `mutes and blocks lift dialog (${scheme})`);
+    });
+  }
+});
+
+/**
+ * The member notification drawer and its group retry are their own screens: the
+ * tabs, the rendered bodies and the shared retry dialog are opened states, not
+ * the Deliveries landing's. The panel's own card is audited with the member
+ * record page it lives on.
+ */
+test.describe('the member notification drawer', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page);
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the drawer passes WCAG 2.2 AA in ${scheme} mode`, async ({ page }) => {
+      await seedTheme(page, 'fluent', scheme);
+      await open(page, '/notifications/deliveries');
+      await expect(page.getByRole('table', { name: 'Deliveries' })).toBeVisible();
+
+      await page
+        .getByRole('table', { name: 'Deliveries' })
+        .getByRole('button', { name: /Kwame Asante/ })
+        .click();
+      const drawer = page.getByRole('dialog', { name: /Member notifications for Kwame Asante/ });
+      await expect(drawer).toBeVisible();
+      await expectSeededTheme(page, 'fluent', scheme);
+      await audit(page, `member drawer inbox (${scheme})`);
+
+      await drawer.getByRole('tab', { name: 'Deliveries' }).click();
+      await expect(
+        drawer.getByRole('table', { name: 'Deliveries for Sunday Service' }),
+      ).toBeVisible();
+      await audit(page, `member drawer deliveries (${scheme})`);
     });
   }
 });

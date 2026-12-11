@@ -32088,13 +32088,22 @@
       ],
       "get": {
         "summary": "That member’s deliveries, event named for grouping",
-        "description": "That member’s deliveries, newest first, cursor-paged by the same microsecond-exact cursor as the cross-event grid, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry the retryable failures** sends the explicit ids it saw. A row carries the instance `kind` and, when it was sent, its message’s `readAt` (null until the member reads it). Unlike the grid, this read keeps the member’s full history, including rows whose occurrence was cancelled, and applies no range. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
+        "description": "That member’s deliveries, newest first, cursor-paged by the same microsecond-exact cursor as the cross-event grid, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry the retryable failures** sends the explicit ids it saw. A row carries the instance `kind` and, when it was sent, its message’s `readAt` (null until the member reads it). `status` accepts the five stored statuses or the derived `queued` (`pending` or `sending`) and `retryable` (`failed` with `transport_unavailable`) options, scoped to this member; without it the read keeps the member’s full history. Unlike the grid, this read includes rows whose occurrence was cancelled, and applies no range. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "cursor",
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "A stored status, or the derived `queued` (`pending` or `sending`) or `retryable` (`failed` with `transport_unavailable`).",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "sending", "sent", "failed", "skipped", "queued", "retryable"]
             }
           }
         ],

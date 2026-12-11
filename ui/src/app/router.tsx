@@ -113,6 +113,11 @@ const MutesBlocksMemberPage = lazy(() =>
     ({ MutesBlocksMemberPage: page }) => ({ default: page }),
   ),
 );
+const DeliveriesPage = lazy(() =>
+  import('../pages/notifications/DeliveriesPage').then(({ DeliveriesPage: page }) => ({
+    default: page,
+  })),
+);
 
 function placeholder(sectionId: SectionId, path: string, title?: string, description?: string) {
   const section = SECTIONS.find((candidate) => candidate.id === sectionId) ?? SECTIONS[0];
@@ -212,7 +217,7 @@ export const router = createHashRouter([
           { path: 'notifications/templates/:id', element: <TemplateEditorPage /> },
           {
             path: 'notifications/deliveries',
-            element: placeholder('notifications', '/notifications/deliveries'),
+            element: <DeliveriesPage />,
           },
           {
             path: 'notifications/plans',

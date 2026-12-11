@@ -1,25 +1,41 @@
-import { SearchBox, ToggleButton } from '@fluentui/react-components';
+import { Dropdown, Option, SearchBox, ToggleButton } from '@fluentui/react-components';
 import { SearchRegular } from '@fluentui/react-icons';
+import type { ReactNode } from 'react';
 import { useNotificationListStyles } from './notification-list-styles';
 
 /**
  * The P-2 filter bar, shared by the Notifications grids (round
- * `notifications-mutes-blocks`, Q13).
+ * `notifications-mutes-blocks`, Q13; extended for Deliveries, round
+ * `notifications-deliveries-drawer`).
  *
- * It is **presentation only**: the bar draws the search box and the chips and
- * reports what the officer chose. Each caller owns its own query - the
- * templates landing sends `q` server-side, debounced, and filters its chips
- * client-side; the Mutes & blocks landing sends one unfiltered read and
- * filters its search and its chips client-side (N-12, OS-17).
+ * It is **presentation only**: the bar draws the search box, the chips and the
+ * optional status select and date-range slot and reports what the officer
+ * chose. Each caller owns its own query - the templates landing sends `q`
+ * server-side, debounced, and filters its chips client-side; the Mutes &
+ * blocks landing sends one unfiltered read and filters its search and its
+ * chips client-side (N-12, OS-17); Deliveries sends the whole bar server-side.
  *
  * Call sites: `TemplatesListPage` (the first) and `MutesBlocksPage` (the
- * second, which is where the extraction trigger fired).
+ * second, which is where the extraction trigger fired). Deliveries (`27`) is
+ * the third and the only one that passes the two new slots; their omission
+ * leaves the first two call sites' markup unchanged.
  */
 export interface NotificationFilterOption {
   readonly id: string;
   readonly label: string;
   /** The count the chip carries; a member count over the unfiltered rows. */
   readonly count: number;
+}
+
+/** The status select's closed set: an id and the label its option reads. */
+export interface NotificationStatusFilter {
+  readonly value: string;
+  readonly options: readonly { readonly id: string; readonly label: string }[];
+  readonly onChange: (id: string) => void;
+  /** The select's accessible name; the control displays its own value. */
+  readonly ariaLabel: string;
+  /** The value's display text when it is not one of the options. */
+  readonly valueLabel?: string;
 }
 
 export interface NotificationFilterBarProps {
@@ -39,6 +55,10 @@ export interface NotificationFilterBarProps {
    * muted grey does not contrast on the brand fill.
    */
   readonly selectedCountClassName?: string;
+  /** P-2's optional status select, after the chips (Deliveries only). */
+  readonly statusFilter?: NotificationStatusFilter;
+  /** P-2's optional date-range inputs, after the status select (Deliveries only). */
+  readonly dateRange?: ReactNode;
 }
 
 export function NotificationFilterBar({
@@ -51,8 +71,11 @@ export function NotificationFilterBar({
   onFilterChange,
   filterGroupLabel,
   selectedCountClassName,
+  statusFilter,
+  dateRange,
 }: NotificationFilterBarProps) {
   const styles = useNotificationListStyles();
+  const selectedStatus = statusFilter?.options.find((option) => option.id === statusFilter.value);
 
   return (
     <div className={styles.bar}>
@@ -86,6 +109,24 @@ export function NotificationFilterBar({
           </ToggleButton>
         ))}
       </div>
+      {statusFilter ? (
+        <Dropdown
+          className={styles.filterControl}
+          aria-label={statusFilter.ariaLabel}
+          value={selectedStatus?.label ?? statusFilter.valueLabel ?? statusFilter.value}
+          selectedOptions={[statusFilter.value]}
+          onOptionSelect={(_, data) => {
+            if (data.optionValue) statusFilter.onChange(data.optionValue);
+          }}
+        >
+          {statusFilter.options.map((option) => (
+            <Option key={option.id} value={option.id}>
+              {option.label}
+            </Option>
+          ))}
+        </Dropdown>
+      ) : null}
+      {dateRange ? <div className={styles.rangeSlot}>{dateRange}</div> : null}
     </div>
   );
 }

@@ -2790,6 +2790,607 @@ const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
 };
 
 // ---------------------------------------------------------------------------
+// Deliveries and the member notification drawer (FR-49, FR-51)
+// ---------------------------------------------------------------------------
+
+/**
+ * One delivery row as the grid and the drawer read it. The fixture's M-1001 is
+ * Kwame Asante - the register's own pairing - not the signed `27` drawing's
+ * borrowed name; the drawer, the panel and the member record therefore tell one
+ * story.
+ */
+interface DeliveryFixtureRow {
+  readonly id: string;
+  readonly instanceId: string;
+  readonly memberId: string;
+  readonly memberNo: string;
+  readonly displayName: string;
+  readonly eventId: string;
+  readonly eventName: string;
+  readonly kind: 'announce' | 'reminder' | 'starts' | 'last' | 'change';
+  readonly channel: 'email' | 'sms' | 'whatsapp';
+  readonly routedVia: 'own' | 'guardian';
+  readonly contactId: string | null;
+  readonly destinationMasked: string;
+  readonly status: 'pending' | 'sending' | 'sent' | 'failed' | 'skipped';
+  readonly skipReason:
+    | 'channel_blocked'
+    | 'event_muted'
+    | 'period_muted'
+    | 'cadence_filtered'
+    | 'no_template'
+    | 'no_contact'
+    | 'event_suppressed'
+    | 'occurrence_cancelled'
+    | null;
+  readonly attempts: number;
+  readonly lastErrorCode:
+    'channel_unconfigured' | 'transport_unavailable' | 'provider_rejected' | null;
+  readonly sentAt: string | null;
+  readonly createdAt: string;
+  readonly readAt: string | null;
+}
+
+const GRID_DELIVERIES: readonly DeliveryFixtureRow[] = [
+  {
+    id: 'del-1',
+    instanceId: 'inst-1',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: 'contact-1001-email',
+    destinationMasked: 'k•••@example.org',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-26T14:02:00.000Z',
+    createdAt: '2026-11-26T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-2',
+    instanceId: 'inst-2',
+    memberId: 'member-1008',
+    memberNo: 'M-1008',
+    displayName: 'Kofi Appiah',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'starts',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-1008-phone',
+    destinationMasked: '+234•••••0142',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-26T14:02:00.000Z',
+    createdAt: '2026-11-26T14:00:00.000Z',
+    readAt: '2026-11-26T14:05:00.000Z',
+  },
+  {
+    id: 'del-3',
+    instanceId: 'inst-3',
+    memberId: 'member-1006',
+    memberNo: 'M-1006',
+    displayName: 'Yaw Darko',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'last',
+    channel: 'whatsapp',
+    routedVia: 'own',
+    contactId: 'contact-1006-phone',
+    destinationMasked: '+234•••••0203',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-26T14:01:00.000Z',
+    createdAt: '2026-11-26T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-4',
+    instanceId: 'inst-4',
+    memberId: 'member-0431',
+    memberNo: 'M-0431',
+    displayName: 'Adaeze Okonkwo',
+    eventId: 'event-carols',
+    eventName: 'Carols by Candlelight',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-0431-phone',
+    destinationMasked: '+234•••••0188',
+    status: 'failed',
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-25T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-5',
+    instanceId: 'inst-5',
+    memberId: 'member-0577',
+    memberNo: 'M-0577',
+    displayName: 'Emeka Balogun',
+    eventId: 'event-carols',
+    eventName: 'Carols by Candlelight',
+    kind: 'announce',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: 'contact-0577-email',
+    destinationMasked: 'b•••@example.org',
+    status: 'failed',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: 'provider_rejected',
+    sentAt: null,
+    createdAt: '2026-11-25T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-6',
+    instanceId: 'inst-6',
+    memberId: 'member-0602',
+    memberNo: 'M-0602',
+    displayName: 'Halima Yusuf',
+    eventId: 'event-youth',
+    eventName: 'Youth Night',
+    kind: 'announce',
+    channel: 'whatsapp',
+    routedVia: 'own',
+    contactId: 'contact-0602-phone',
+    destinationMasked: '+234•••••0311',
+    status: 'pending',
+    skipReason: null,
+    attempts: 0,
+    lastErrorCode: null,
+    sentAt: null,
+    createdAt: '2026-11-26T13:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-7',
+    instanceId: 'inst-7',
+    memberId: 'member-0718',
+    memberNo: 'M-0718',
+    displayName: 'Ngozi Adeyemi',
+    eventId: 'event-youth',
+    eventName: 'Youth Night',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-0718-phone',
+    destinationMasked: '+234•••••0417',
+    status: 'skipped',
+    skipReason: 'event_muted',
+    attempts: 0,
+    lastErrorCode: null,
+    sentAt: null,
+    createdAt: '2026-11-26T12:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-8',
+    instanceId: 'inst-8',
+    memberId: 'member-0803',
+    memberNo: 'M-0803',
+    displayName: 'Tunde Fashola',
+    eventId: 'event-men',
+    eventName: 'Men’s Fellowship',
+    kind: 'announce',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: 'contact-0803-email',
+    destinationMasked: 'c•••@example.org',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-24T14:03:00.000Z',
+    createdAt: '2026-11-24T14:00:00.000Z',
+    readAt: '2026-11-24T15:00:00.000Z',
+  },
+];
+
+/** M-1001's whole history: two drawn groups, plus the pending rows the panel lists. */
+const MEMBER_DELIVERY_FIXTURES: readonly DeliveryFixtureRow[] = [
+  ...GRID_DELIVERIES.filter((row) => row.memberNo === 'M-1001'),
+  {
+    id: 'del-1001-2',
+    instanceId: 'inst-1001-2',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-1001-phone',
+    destinationMasked: '+234•••••0101',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-24T09:01:00.000Z',
+    createdAt: '2026-11-24T09:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-1001-3',
+    instanceId: 'inst-1001-3',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'reminder',
+    channel: 'whatsapp',
+    routedVia: 'own',
+    contactId: 'contact-1001-phone',
+    destinationMasked: '+234•••••0101',
+    status: 'skipped',
+    skipReason: 'channel_blocked',
+    attempts: 0,
+    lastErrorCode: null,
+    sentAt: null,
+    createdAt: '2026-11-26T09:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-1001-4',
+    instanceId: 'inst-1001-4',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-carols',
+    eventName: 'Carols by Candlelight',
+    kind: 'reminder',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: 'contact-1001-email',
+    destinationMasked: 'k•••@example.org',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-25T14:01:00.000Z',
+    createdAt: '2026-11-25T14:00:00.000Z',
+    readAt: '2026-11-25T16:00:00.000Z',
+  },
+  {
+    id: 'del-1001-5',
+    instanceId: 'inst-1001-5',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-carols',
+    eventName: 'Carols by Candlelight',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-1001-phone',
+    destinationMasked: '+234•••••0101',
+    status: 'failed',
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-25T14:30:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-1001-6',
+    instanceId: 'inst-1001-6',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-youth',
+    eventName: 'Youth Night',
+    kind: 'announce',
+    channel: 'whatsapp',
+    routedVia: 'own',
+    contactId: 'contact-1001-phone',
+    destinationMasked: '+234•••••0101',
+    status: 'pending',
+    skipReason: null,
+    attempts: 0,
+    lastErrorCode: null,
+    sentAt: null,
+    createdAt: '2026-11-20T09:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'del-1001-7',
+    instanceId: 'inst-1001-7',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-communion',
+    eventName: 'Communion Week',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: 'contact-1001-phone',
+    destinationMasked: '+234•••••0101',
+    status: 'pending',
+    skipReason: null,
+    attempts: 0,
+    lastErrorCode: null,
+    sentAt: null,
+    createdAt: '2026-11-19T09:00:00.000Z',
+    readAt: null,
+  },
+];
+
+interface InboxFixtureMessage {
+  readonly id: string;
+  readonly kind: 'event' | 'system';
+  readonly title: string;
+  readonly bodyText: string;
+  readonly eventId: string | null;
+  readonly eventName: string | null;
+  readonly instanceId: string | null;
+  readonly slotKind: 'announce' | 'reminder' | 'starts' | 'last' | 'change' | null;
+  readonly sentAt: string | null;
+  readonly createdAt: string;
+  readonly readAt: string | null;
+}
+
+const MEMBER_INBOX_FIXTURES: Readonly<Record<string, readonly InboxFixtureMessage[]>> = {
+  'M-1001': [
+    {
+      id: 'msg-1',
+      kind: 'event',
+      title: 'Sunday Service · reminder',
+      bodyText: 'This Sunday we meet at 09:00 in the Main Hall. Doors open at 08:30.',
+      eventId: 'event-1',
+      eventName: 'Sunday Service',
+      instanceId: 'inst-1001-2',
+      slotKind: 'reminder',
+      sentAt: '2026-11-26T09:00:00.000Z',
+      createdAt: '2026-11-26T09:00:00.000Z',
+      readAt: null,
+    },
+    {
+      id: 'msg-2',
+      kind: 'event',
+      title: 'Carols by Candlelight · reminder',
+      bodyText:
+        'Join us for Carols by Candlelight on Sunday 21 December at 6:00 pm in the Main Hall. A flier is in your email.',
+      eventId: 'event-carols',
+      eventName: 'Carols by Candlelight',
+      instanceId: 'inst-1001-4',
+      slotKind: 'reminder',
+      sentAt: '2026-11-25T14:00:00.000Z',
+      createdAt: '2026-11-25T14:00:00.000Z',
+      readAt: null,
+    },
+    {
+      id: 'msg-3',
+      kind: 'event',
+      title: 'Communion Week · announce',
+      bodyText:
+        'Communion Week begins on Sunday 23 November. The week’s services are listed in your inbox.',
+      eventId: 'event-communion',
+      eventName: 'Communion Week',
+      instanceId: 'inst-1001-7',
+      slotKind: 'announce',
+      sentAt: '2026-11-19T09:00:00.000Z',
+      createdAt: '2026-11-19T09:00:00.000Z',
+      readAt: '2026-11-19T10:00:00.000Z',
+    },
+  ],
+};
+
+/** M-1001's live rows: two mutes, one block, the panel's via indicators. */
+const MEMBER_NOTIFICATION_SETTINGS_FIXTURES: Readonly<Record<string, unknown>> = {
+  'M-1001': {
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    cadence: 'all',
+    updatedAt: null,
+    mutes: [
+      {
+        id: 'mute-1001-1',
+        kind: 'event_mute',
+        memberNo: 'M-1001',
+        displayName: 'Kwame Asante',
+        gender: 'male',
+        age: 41,
+        scopeId: 'event-1',
+        scope: 'Sunday Service',
+        channel: null,
+        kinds: ['announce'],
+        expiresAt: '2026-12-19T00:00:00.000Z',
+        source: 'admin',
+        authorisedVia: 'in_person',
+      },
+      {
+        id: 'mute-1001-2',
+        kind: 'period_mute',
+        memberNo: 'M-1001',
+        displayName: 'Kwame Asante',
+        gender: 'male',
+        age: 41,
+        scopeId: 'communion-week',
+        scope: 'Communion Week',
+        channel: null,
+        kinds: null,
+        expiresAt: '2026-12-12T00:00:00.000Z',
+        source: 'admin',
+        authorisedVia: null,
+      },
+    ],
+    blocks: [
+      {
+        id: 'block-1001-1',
+        kind: 'channel_block',
+        memberNo: 'M-1001',
+        displayName: 'Kwame Asante',
+        gender: 'male',
+        age: 41,
+        scopeId: null,
+        scope: null,
+        channel: 'whatsapp',
+        kinds: null,
+        expiresAt: '2027-01-18T00:00:00.000Z',
+        source: 'admin',
+        authorisedVia: 'phone',
+      },
+    ],
+  },
+  'M-1002': {
+    memberNo: 'M-1002',
+    displayName: 'Ama Mensah',
+    cadence: 'all',
+    updatedAt: null,
+    mutes: [],
+    blocks: [],
+  },
+};
+
+/** The Failed filter's drawn view: 12 retryable and 4 terminal (drawing 36). */
+const FAILED_DELIVERY_FIXTURES: readonly DeliveryFixtureRow[] = [
+  ...Array.from({ length: 12 }, (_unused, index) => ({
+    id: `failed-${index + 1}`,
+    instanceId: `failed-inst-${index + 1}`,
+    memberId: `member-failed-${index + 1}`,
+    memberNo: `M-${1100 + index}`,
+    displayName: [
+      'Ama Serwaa',
+      'Bola Adebayo',
+      'Chidinma Eze',
+      'Chukwuemeka Obi',
+      'Fatima Bello',
+      'Grace Mensah',
+      'Ibrahim Sule',
+      'Joy Mensah',
+      'Kofi Asante',
+      'Naomi Tetteh',
+      'Kwame Asante',
+      'Adaeze Okonkwo',
+    ][index]!,
+    eventId: index < 6 ? 'event-1' : index < 9 ? 'event-carols' : 'event-youth',
+    eventName: index < 6 ? 'Sunday Service' : index < 9 ? 'Carols by Candlelight' : 'Youth Night',
+    kind: index % 2 === 0 ? ('reminder' as const) : ('announce' as const),
+    channel:
+      index % 3 === 0
+        ? ('sms' as const)
+        : index % 3 === 1
+          ? ('email' as const)
+          : ('whatsapp' as const),
+    routedVia: 'own' as const,
+    contactId: `contact-failed-${index + 1}`,
+    destinationMasked:
+      index % 3 === 1 ? `f${index}•••@example.org` : `+234•••••0${String(100 + index)}`,
+    status: 'failed' as const,
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable' as const,
+    sentAt: null,
+    createdAt: `2026-11-26T${String(10 + (index % 4)).padStart(2, '0')}:00:00.000Z`,
+    readAt: null,
+  })),
+  ...Array.from({ length: 4 }, (_unused, index) => ({
+    id: `terminal-${index + 1}`,
+    instanceId: `terminal-inst-${index + 1}`,
+    memberId: `member-terminal-${index + 1}`,
+    memberNo: `M-${1200 + index}`,
+    displayName: ['Emeka Balogun', 'Halima Yusuf', 'Tunde Fashola', 'Ngozi Adeyemi'][index]!,
+    eventId: 'event-carols',
+    eventName: 'Carols by Candlelight',
+    kind: 'announce' as const,
+    channel: index % 2 === 0 ? ('email' as const) : ('sms' as const),
+    routedVia: 'own' as const,
+    contactId: `contact-terminal-${index + 1}`,
+    destinationMasked: index % 2 === 0 ? `t${index}•••@example.org` : `+234•••••1${100 + index}`,
+    status: 'failed' as const,
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: index < 3 ? ('provider_rejected' as const) : ('channel_unconfigured' as const),
+    sentAt: null,
+    createdAt: `2026-11-25T1${index}:00:00.000Z`,
+    readAt: null,
+  })),
+];
+
+function deliveryRowPayload(row: DeliveryFixtureRow): Record<string, unknown> {
+  return { ...row };
+}
+
+function normalizedDeliveryFilters(search: URLSearchParams): {
+  channel?: string;
+  status?: string;
+  q?: string;
+} {
+  return {
+    channel: search.get('channel') ?? undefined,
+    status: search.get('status') ?? undefined,
+    q: search.get('q') ?? undefined,
+  };
+}
+
+function matchingDeliveryRows(
+  rows: readonly DeliveryFixtureRow[],
+  search: URLSearchParams,
+): DeliveryFixtureRow[] {
+  const filter = normalizedDeliveryFilters(search);
+  return rows.filter((row) => {
+    if (filter.channel && row.channel !== filter.channel) return false;
+    if (filter.status === 'queued' && row.status !== 'pending' && row.status !== 'sending') {
+      return false;
+    }
+    if (
+      filter.status === 'retryable' &&
+      !(row.status === 'failed' && row.lastErrorCode === 'transport_unavailable')
+    ) {
+      return false;
+    }
+    if (
+      filter.status &&
+      filter.status !== 'queued' &&
+      filter.status !== 'retryable' &&
+      row.status !== filter.status
+    ) {
+      return false;
+    }
+    if (filter.q) {
+      const needle = filter.q.toLowerCase();
+      if (
+        !row.eventName.toLowerCase().includes(needle) &&
+        !row.memberNo.toLowerCase().includes(needle)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+const NOTIFICATION_SUMMARY_FIXTURE = {
+  from: '2026-11-20',
+  to: '2026-11-26',
+  overall: { sent: 1904, skipped: 175, failed: 16, queued: 39 },
+  retryableFailed: 12,
+  channels: [
+    { channel: 'email', sent: 412, skipped: 38, failed: 3, queued: 6 },
+    { channel: 'whatsapp', sent: 288, skipped: 41, failed: 2, queued: 9 },
+    { channel: 'sms', sent: 1204, skipped: 96, failed: 11, queued: 24 },
+  ],
+};
+
+// ---------------------------------------------------------------------------
 // The stubbed gateway
 // ---------------------------------------------------------------------------
 
@@ -3370,6 +3971,8 @@ function buildRoutes(
       method: 'GET',
       pattern: /^\/gateway\/v1\/members\/([^/]+)\/notification-settings$/,
       handle: (_call, [memberNo]) => {
+        const fixture = MEMBER_NOTIFICATION_SETTINGS_FIXTURES[memberNo!];
+        if (fixture) return reply(fixture);
         const rows = preferenceRows().filter((row) => row.memberNo === memberNo);
         const first = rows[0];
         if (!first) return problem(404, `Member ${memberNo} was not found`);
@@ -3380,6 +3983,132 @@ function buildRoutes(
           updatedAt: null,
           mutes: rows.filter((row) => row.kind !== 'channel_block'),
           blocks: rows.filter((row) => row.kind === 'channel_block'),
+        });
+      },
+    },
+    // --- Deliveries (FR-49, FR-51, FR-52, FR-53) ----------------------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-summary$/,
+      handle: () => reply(NOTIFICATION_SUMMARY_FIXTURE),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-deliveries$/,
+      handle: (call) => {
+        const status = call.search.get('status');
+        const source =
+          status === 'failed' || status === 'retryable'
+            ? FAILED_DELIVERY_FIXTURES
+            : GRID_DELIVERIES;
+        return reply({
+          items: matchingDeliveryRows(source, call.search).map(deliveryRowPayload),
+        });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-deliveries\/retry$/,
+      handle: (call) => {
+        const body = asRecord(call.body);
+        const ids = Array.isArray(body.ids) ? (body.ids as string[]) : [];
+        const results = ids.map((id) => {
+          const row = [
+            ...GRID_DELIVERIES,
+            ...MEMBER_DELIVERY_FIXTURES,
+            ...FAILED_DELIVERY_FIXTURES,
+          ].find((candidate) => candidate.id === id);
+          if (!row) return { id, outcome: 'refused', reason: 'not_found' };
+          if (row.status !== 'failed') {
+            return { id, outcome: 'refused', reason: 'delivery_not_failed' };
+          }
+          if (row.lastErrorCode !== 'transport_unavailable') {
+            return { id, outcome: 'refused', reason: 'delivery_not_retryable' };
+          }
+          return { id, outcome: 'retried', reason: null };
+        });
+        const retried = results.filter((result) => result.outcome === 'retried').length;
+        return reply({ retried, refused: results.length - retried, results });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-deliveries\/([^/]+)\/retry$/,
+      handle: (_call, [id]) => {
+        const row = [...GRID_DELIVERIES, ...MEMBER_DELIVERY_FIXTURES].find(
+          (candidate) => candidate.id === id,
+        );
+        if (!row || row.status !== 'failed' || row.lastErrorCode !== 'transport_unavailable') {
+          return codedProblem(409, 'delivery_not_retryable', 'The delivery cannot be retried');
+        }
+        return reply({ ...deliveryRowPayload(row), status: 'pending', attempts: row.attempts + 1 });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-deliveries\/([^/]+)\/replay$/,
+      handle: (_call, [id]) => {
+        const row = [...GRID_DELIVERIES, ...MEMBER_DELIVERY_FIXTURES].find(
+          (candidate) => candidate.id === id,
+        );
+        if (!row || row.status !== 'sent') {
+          return codedProblem(409, 'replay_not_valid', 'The delivery cannot be replayed');
+        }
+        return reply(
+          {
+            ...deliveryRowPayload(row),
+            id: `${row.id}-replay`,
+            replayOf: row.id,
+            status: 'pending',
+            sentAt: null,
+            createdAt: '2026-11-26T15:00:00.000Z',
+          },
+          201,
+        );
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-digest$/,
+      handle: () =>
+        reply({
+          recipient: 'o•••@example.test',
+          failureCount: 16,
+          sentAt: '2026-11-26T15:00:00.000Z',
+        }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/members\/([^/]+)\/notifications$/,
+      handle: (call, [memberNo]) => {
+        const messages = MEMBER_INBOX_FIXTURES[memberNo!] ?? [];
+        const limit = Number(call.search.get('limit') ?? '50');
+        const cursor = call.search.get('cursor');
+        const page = cursor ? [] : messages.slice(0, limit);
+        return reply({
+          items: page,
+          pendingCount: messages.filter((message) => message.readAt === null).length,
+          ...(limit >= 50 && !cursor && messages.length > 0
+            ? { nextCursor: 'member-inbox-more' }
+            : {}),
+        });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/members\/([^/]+)\/notification-deliveries$/,
+      handle: (call, [memberNo]) => {
+        const rows = MEMBER_DELIVERY_FIXTURES.filter((row) => row.memberNo === memberNo).sort(
+          (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt),
+        );
+        const source = call.search.get('status') ? matchingDeliveryRows(rows, call.search) : rows;
+        const cursor = call.search.get('cursor');
+        const start = cursor?.startsWith('member-page-') ? Number(cursor.slice(12)) : 0;
+        const page = cursor ? [] : source.slice(start, start + 50);
+        const next = !cursor && source.length > 0 ? `member-page-${start + 50}` : undefined;
+        return reply({
+          items: page.map(deliveryRowPayload),
+          ...(next ? { nextCursor: next } : {}),
         });
       },
     },

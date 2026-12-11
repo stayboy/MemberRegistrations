@@ -550,6 +550,38 @@ describe('MemberDetailPage overview (FR-29, AC-12)', () => {
   });
 });
 
+describe('MemberDetailPage notifications entry (FR-51, AC-55)', () => {
+  it('opens one drawer from the Actions-menu Notifications item', async () => {
+    const user = userEvent.setup();
+    renderDetail();
+
+    await screen.findByRole('heading', { level: 1, name: /Kwame Asante/ });
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Notifications' }));
+
+    const drawer = await screen.findByRole('dialog', { name: /Member notifications for/ });
+    expect(within(drawer).getByRole('tab', { name: 'Inbox' })).toBeVisible();
+    expect(within(drawer).getByText('M-1001')).toBeVisible();
+  });
+
+  it('places Notifications second in the left column and Relationships first on the right', async () => {
+    renderDetail();
+
+    const identity = await screen.findByRole('heading', { level: 2, name: 'Identity' });
+    const notifications = screen.getByRole('heading', { level: 2, name: 'Notifications' });
+    const relationships = screen.getByRole('heading', { level: 2, name: /^Relationships/ });
+    const ministries = screen.getByRole('heading', { level: 2, name: /^Ministries/ });
+    const welfare = screen.getByRole('heading', { level: 2, name: 'Welfare & Services' });
+
+    const order = [identity, notifications, relationships, ministries, welfare];
+    for (let index = 0; index < order.length - 1; index += 1) {
+      expect(
+        order[index]!.compareDocumentPosition(order[index + 1]!) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    }
+  });
+});
+
 describe('MemberDetailPage action row (MR-1..MR-4, AC-MR1..AC-MR3)', () => {
   it('keeps Edit visible and puts the page actions before the destructive group', async () => {
     const user = userEvent.setup();
@@ -566,6 +598,7 @@ describe('MemberDetailPage action row (MR-1..MR-4, AC-MR1..AC-MR3)', () => {
     const items = screen.getAllByRole('menuitem').map((item) => item.textContent);
     expect(items).toEqual([
       'View contacts',
+      'Notifications',
       'Assign shepherd',
       'Add ministry',
       'Add relationship',

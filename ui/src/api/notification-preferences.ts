@@ -44,6 +44,38 @@ export interface NotificationPreferenceRow {
   readonly kinds: readonly NotificationMuteKind[] | null;
   readonly expiresAt: string;
   readonly source: 'ussd' | 'admin';
+  /**
+   * How the member authorised an officer's create, from the create event's
+   * recorded pair (FR-50, FR-51). Null for a member-set row and for a legacy
+   * officer row without one.
+   */
+  readonly authorisedVia?: NotificationAuthorisationVia | null;
+}
+
+/**
+ * One message in a member's inbox (FR-51, AC-55). `bodyText` is the rendered
+ * body the member received; reading the list sets no `read_at`.
+ */
+export interface NotificationInboxMessage {
+  readonly id: string;
+  /** `event` is a slot's broadcast; `system` is a notice with no event. */
+  readonly kind: 'event' | 'system';
+  readonly title: string;
+  readonly bodyText: string;
+  readonly eventId: string | null;
+  readonly eventName: string | null;
+  readonly instanceId: string | null;
+  readonly slotKind: 'announce' | 'reminder' | 'starts' | 'last' | 'change' | null;
+  readonly sentAt: string | null;
+  readonly createdAt: string;
+  readonly readAt: string | null;
+}
+
+/** Pending first, then read; cursor-paged with the whole inbox's `pendingCount`. */
+export interface NotificationInboxList {
+  readonly items: readonly NotificationInboxMessage[];
+  readonly nextCursor?: string;
+  readonly pendingCount: number;
 }
 
 export interface NotificationPreferenceList {
@@ -122,6 +154,34 @@ export async function listNotificationPreferences(
   );
   if (!result) throw new ApiError(500, 'The preferences response was empty.');
   return { items: [...(result.items ?? [])] };
+}
+
+/**
+ * `GET /v1/members/{memberNo}/notifications`: the drawer's Inbox tab. The read
+ * never marks a message read: only the member's own read does (FR-51).
+ */
+export async function listMemberInbox(
+  baseUrl: string,
+  sessionToken: string,
+  memberNo: string,
+  options: { readonly cursor?: string; readonly limit?: number } = {},
+  signal?: AbortSignal,
+): Promise<NotificationInboxList> {
+  const params = new URLSearchParams();
+  if (options.cursor) params.set('cursor', options.cursor);
+  if (options.limit !== undefined) params.set('limit', String(options.limit));
+  const query = params.toString();
+  const result = await gatewayRequest<NotificationInboxList>(
+    baseUrl,
+    `${memberPath(memberNo)}/notifications${query ? `?${query}` : ''}`,
+    { sessionToken, signal },
+  );
+  if (!result) throw new ApiError(500, 'The inbox response was empty.');
+  return {
+    items: [...(result.items ?? [])],
+    pendingCount: result.pendingCount,
+    ...(result.nextCursor ? { nextCursor: result.nextCursor } : {}),
+  };
 }
 
 /**

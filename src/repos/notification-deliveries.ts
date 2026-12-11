@@ -1616,6 +1616,7 @@ export class NotificationDeliveryRepository {
   async pageForMember(
     memberNo: string,
     cursor: string | undefined,
+    status?: NotificationDeliveryStatusFilter,
   ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
     // The member is the 404: an unknown memberNo is not an empty page.
     const [member] = await this.db.query<{ id: string }>(
@@ -1623,7 +1624,7 @@ export class NotificationDeliveryRepository {
       [memberNo],
     );
     if (!member) throw new NotFoundError(`Member ${memberNo} was not found`);
-    return pageGrid(this.db, { cursor }, { memberNo });
+    return pageGrid(this.db, { cursor, status }, { memberNo });
   }
 
   /**
