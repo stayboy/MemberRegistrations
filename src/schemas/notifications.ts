@@ -455,6 +455,30 @@ export const notificationChangeReasonListSchema = z
   .object({ reasons: z.array(notificationChangeReasonSchema) })
   .strict();
 
+/** The five statuses a delivery row stores (N-14). */
+export const NOTIFICATION_DELIVERY_STATUSES = [
+  'pending',
+  'sending',
+  'sent',
+  'failed',
+  'skipped',
+] as const;
+export type NotificationDeliveryStatus = (typeof NOTIFICATION_DELIVERY_STATUSES)[number];
+
+/**
+ * The status select's values (FR-49, N-12): the five stored statuses plus two
+ * **derived** filters the list read maps rather than stores - `queued`
+ * (`pending` ∪ `sending`) and `retryable` (`failed` with `transport_unavailable`,
+ * the rows a retry can fix). A derived value is never a row's own status.
+ */
+export const NOTIFICATION_DELIVERY_STATUS_FILTERS = [
+  ...NOTIFICATION_DELIVERY_STATUSES,
+  'queued',
+  'retryable',
+] as const;
+export type NotificationDeliveryStatusFilter =
+  (typeof NOTIFICATION_DELIVERY_STATUS_FILTERS)[number];
+
 export const notificationDeliverySchema = z.object({
   id: z.string(),
   instanceId: z.string(),
@@ -464,7 +488,7 @@ export const notificationDeliverySchema = z.object({
   routedVia: z.enum(['own', 'guardian']),
   contactId: z.string().nullable(),
   destinationMasked: z.string().nullable(),
-  status: z.enum(['pending', 'sending', 'sent', 'failed', 'skipped']),
+  status: z.enum(NOTIFICATION_DELIVERY_STATUSES),
   /**
    * Every reason a delivery never reached the provider, as the row stores it:
    * the five live-preference skips and the two `0035` additions - a live
@@ -544,6 +568,17 @@ export const notificationDeliveryRowSchema = notificationDeliverySchema.extend({
    * stable key rather than the display name (FR-51).
    */
   eventId: z.string(),
+  /**
+   * The instance's kind: the slot the delivery came from (`announce`,
+   * `reminder`, `starts`, `last`) or a `change` notice (FR-49, AC-53).
+   */
+  kind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']),
+  /**
+   * The member's read instant on the message this delivery's send recorded
+   * (FR-51, AC-55): null until the member reads it, and null for a non-sent row
+   * or a guardian-routed row that has no message of its own.
+   */
+  readAt: z.string().nullable(),
 });
 
 export const notificationDeliveryListSchema = z.object({
@@ -624,6 +659,13 @@ export const notificationPreferenceRowSchema = z.object({
   expiresAt: z.string(),
   /** How it was set, which the officer needs before lifting it. */
   source: z.enum(['ussd', 'admin']),
+  /**
+   * How the member authorised an officer's create, read from the pair its
+   * `notification_preference_events` create row recorded (FR-50, FR-51). Null
+   * for a member-set row (`source: 'ussd'`) and for a legacy officer row with
+   * no recorded pair; a lift's pair never overwrites it.
+   */
+  authorisedVia: z.enum(NOTIFICATION_AUTHORISATION_VIAS).nullable(),
 });
 
 export const notificationPreferenceListSchema = z.object({

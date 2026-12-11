@@ -105,6 +105,7 @@ export function notificationMutes(): NotificationPreferenceRow[] {
       kinds: ['reminder'],
       expiresAt: '2026-12-09T00:00:00.000Z',
       source: 'ussd',
+      authorisedVia: null,
     },
     {
       id: 'mu-2',
@@ -119,6 +120,7 @@ export function notificationMutes(): NotificationPreferenceRow[] {
       kinds: null,
       expiresAt: '2027-02-07T00:00:00.000Z',
       source: 'admin',
+      authorisedVia: null,
     },
   ];
 }
@@ -139,6 +141,7 @@ export function notificationBlocks(): NotificationPreferenceRow[] {
       kinds: null,
       expiresAt: '2026-12-09T00:00:00.000Z',
       source: 'ussd',
+      authorisedVia: null,
     },
     {
       id: 'bl-2',
@@ -153,6 +156,7 @@ export function notificationBlocks(): NotificationPreferenceRow[] {
       kinds: null,
       expiresAt: '2027-02-07T00:00:00.000Z',
       source: 'ussd',
+      authorisedVia: null,
     },
   ];
 }

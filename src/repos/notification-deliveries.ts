@@ -38,6 +38,7 @@ import type {
   NotificationBulkRetryRow,
   NotificationDelivery,
   NotificationDeliveryRow,
+  NotificationDeliveryStatusFilter,
   NotificationReplayResult,
   NotificationSummary,
 } from '../schemas/notifications.js';
@@ -50,7 +51,7 @@ import {
   resolveRecipients,
 } from './notification-recipients.js';
 import { channelSuppressed, suppressionForInstance } from './event-notification-suppressions.js';
-import { encodeCursor, decodeCursor } from './cursors.js';
+import { encodeCursor, decodeCursor, cursorTimestampSchema } from './cursors.js';
 import { displayName } from './notification-plans.js';
 
 /**
@@ -1103,8 +1104,13 @@ interface GridRow extends Row {
   last_error_code: NotificationDelivery['lastErrorCode'];
   sent_at: Date | string | null;
   created_at: Date | string;
+  /** Microsecond-exact `created_at`, for the cursor; `created_at` truncates to ms. */
+  created_at_exact: string;
   event_id: string;
   event_name: string;
+  kind: SkipKind;
+  /** The member's read mark on the delivery's own message; null without one. */
+  message_read_at: Date | string | null;
 }
 
 /** The six-way join every cross-event listing reads through once. */
@@ -1112,12 +1118,16 @@ const GRID_SQL = `
   select d.id, d.instance_id, d.member_id, m.member_no, m.first_name, m.last_name,
          m.other_names, d.message_id, d.channel, d.routed_via, d.contact_id,
          d.destination_masked, d.status, d.skip_reason, d.attempts, d.last_error_code,
-         d.sent_at, d.created_at, e.id as event_id, e.name as event_name
+         d.sent_at, d.created_at, e.id as event_id, e.name as event_name, i.kind,
+         msg.read_at as message_read_at,
+         to_char(d.created_at at time zone 'UTC',
+                 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_at_exact
     from notification_deliveries d
     join notification_slot_instances i on i.id = d.instance_id
     join notification_plans p on p.id = i.plan_id
     join events e on e.id = p.event_id
-    join members m on m.id = d.member_id`;
+    join members m on m.id = d.member_id
+    left join notification_messages msg on msg.id = d.message_id`;
 
 function toGridRow(row: GridRow): NotificationDeliveryRow {
   // The row schema's skipReason enum now carries every stored value, including
@@ -1131,13 +1141,21 @@ function toGridRow(row: GridRow): NotificationDeliveryRow {
     displayName: displayName(row.first_name, row.last_name, row.other_names),
     eventName: row.event_name,
     eventId: row.event_id,
+    kind: row.kind,
+    // A sent row carries its message's read mark; a pending, failed or skipped
+    // row has no send whose message the member could have read (FR-51).
+    readAt: row.status === 'sent' && row.message_read_at !== null ? iso(row.message_read_at) : null,
   };
 }
 
 interface GridFilter {
   channel?: DeliveryChannel;
-  status?: NotificationDelivery['status'];
+  status?: NotificationDeliveryStatusFilter;
   q?: string;
+  /** The range's first UTC date, inclusive; absent means unbounded. */
+  from?: string;
+  /** The range's last UTC date, inclusive; absent means unbounded. */
+  to?: string;
   cursor?: string;
 }
 
@@ -1158,8 +1176,17 @@ async function pageGrid(
     where.push(`d.channel = $${params.length}`);
   }
   if (filter.status !== undefined) {
-    params.push(filter.status);
-    where.push(`d.status = $${params.length}`);
+    // The two derived options are mapped here, never stored: `queued` is the
+    // two in-flight statuses and `retryable` is the dead-lettered failure a
+    // retry can fix (FR-45, FR-49). A stored status keeps its exact match.
+    if (filter.status === 'queued') {
+      where.push(`d.status in ('pending', 'sending')`);
+    } else if (filter.status === 'retryable') {
+      where.push(`d.status = 'failed' and d.last_error_code = 'transport_unavailable'`);
+    } else {
+      params.push(filter.status);
+      where.push(`d.status = $${params.length}`);
+    }
   }
   if (filter.q !== undefined && filter.q.trim() !== '') {
     params.push(`%${filter.q.trim()}%`);
@@ -1168,9 +1195,25 @@ async function pageGrid(
     // never filters this itself.
     where.push(`(e.name ilike ${p} or m.member_no ilike ${p})`);
   }
+  // The chosen range scopes the list exactly as it scopes the counts (FR-49,
+  // AC-49): UTC calendar dates, either bound optional.
+  if (filter.from !== undefined) {
+    params.push(filter.from);
+    where.push(`(d.created_at at time zone 'UTC')::date >= $${params.length}::date`);
+  }
+  if (filter.to !== undefined) {
+    params.push(filter.to);
+    where.push(`(d.created_at at time zone 'UTC')::date <= $${params.length}::date`);
+  }
+  // The grid applies the counts' own exclusion so its meta total is the
+  // summary's population (N-12, FR-49); the drawer keeps the full history,
+  // including a date its occurrence cancelled (FR-51).
+  if (fixed.memberNo === undefined) {
+    where.push(`i.cancellation_code is distinct from 'occurrence_cancelled'`);
+  }
 
   const cursor = decodeCursor(filter.cursor, {
-    c: z.string().datetime(),
+    c: cursorTimestampSchema,
     i: z.string().uuid(),
   });
   if (cursor) {
@@ -1191,13 +1234,17 @@ async function pageGrid(
 
   const page = rows.slice(0, GRID_PAGE_SIZE);
   const items = page.map(toGridRow);
+  const last = page[page.length - 1];
   return {
     items,
-    ...(rows.length > GRID_PAGE_SIZE && page.length > 0
+    ...(rows.length > GRID_PAGE_SIZE && last
       ? {
           nextCursor: encodeCursor({
-            c: iso(page[page.length - 1]!.created_at),
-            i: page[page.length - 1]!.id,
+            // The exact microsecond value, never the JS Date's milliseconds: a
+            // truncated cursor skips a row created later in the same
+            // millisecond (FR-49, FR-51).
+            c: last.created_at_exact,
+            i: last.id,
           }),
         }
       : {}),
@@ -1556,8 +1603,10 @@ export class NotificationDeliveryRepository {
   /** The cross-event grid (FR-49, AC-53): newest first, cursor-paged, filtered. */
   page(query: {
     channel?: DeliveryChannel;
-    status?: NotificationDelivery['status'];
+    status?: NotificationDeliveryStatusFilter;
     q?: string;
+    from?: string;
+    to?: string;
     cursor?: string;
   }): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
     return pageGrid(this.db, query);

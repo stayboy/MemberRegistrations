@@ -20,9 +20,10 @@ the drawer are built (`pageForMember`, `inboxFor`, `settingsFor`) but no screen 
 
 ## Seats
 
-| Seat        | Picked (local) | Window | Class         | Candidate probed                                                          | Basis                                                                                          |
-| ----------- | -------------- | ------ | ------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| grill-flash | `2026-12-11`   | out    | `grill-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 1 | outside-window first rung after the #317 seats move; skill `grill-me` loaded by the seat first |
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                                          | Basis                                                                                          |
+| ------------ | -------------- | ------ | -------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| grill-flash  | `2026-12-11`   | out    | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 1 | outside-window first rung after the #317 seats move; skill `grill-me` loaded by the seat first |
+| worker-flash | `2026-12-11`   | out    | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — dispatched (Leg 1)     | outside-window first rung after the #317 seats move                                            |
 
 Worker, reviewer and git-executor picks are recorded at dispatch (header Implementer row, Review, Git writes).
 

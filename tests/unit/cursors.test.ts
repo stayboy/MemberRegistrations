@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { decodeCursor, encodeCursor } from '../../src/repos/cursors.js';
+import { cursorTimestampSchema, decodeCursor, encodeCursor } from '../../src/repos/cursors.js';
 import { ValidationError } from '../../src/errors/domain-errors.js';
 
 /**
@@ -9,8 +9,8 @@ import { ValidationError } from '../../src/errors/domain-errors.js';
  * refused exactly like a mangled one - never an empty page and never a driver
  * error (FR-49's grid, FR-51's drawer).
  */
-const gridKeys = { c: z.string().datetime(), i: z.string().uuid() };
-const inboxKeys = { r: z.boolean(), c: z.string().datetime(), i: z.string().uuid() };
+const gridKeys = { c: cursorTimestampSchema, i: z.string().uuid() };
+const inboxKeys = { r: z.boolean(), c: cursorTimestampSchema, i: z.string().uuid() };
 const uuid = 'a7f4e2c1-0b3d-4e5f-8a9b-1c2d3e4f5a6b';
 
 describe('decodeCursor', () => {
@@ -58,6 +58,31 @@ describe('decodeCursor', () => {
       'utf8',
     ).toString('base64url');
     expect(() => decodeCursor(cursor, gridKeys)).toThrow(ValidationError);
+  });
+
+  it('accepts the microsecond-exact timestamp the delivery reads emit', () => {
+    const cursor = encodeCursor({ c: '2026-12-07T10:00:00.123456Z', i: uuid });
+    expect(decodeCursor(cursor, gridKeys)).toEqual({
+      c: '2026-12-07T10:00:00.123456Z',
+      i: uuid,
+    });
+  });
+
+  it('refuses a timestamp PostgreSQL cannot bind, though its shape is right', () => {
+    // Year 0000 passes a calendar-shaped check but `::timestamptz` refuses it,
+    // so a right-shaped cursor must be a `422`, never a 500 (FR-49, FR-51).
+    const cursor = Buffer.from(
+      JSON.stringify({ c: '0000-01-01T00:00:00.000Z', i: uuid }),
+      'utf8',
+    ).toString('base64url');
+    let thrown: unknown;
+    try {
+      decodeCursor(cursor, gridKeys);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(ValidationError);
+    expect((thrown as ValidationError).code).toBe('cursor_not_valid');
   });
 
   it('refuses the same hand-made cursor with the route’s advertised code', () => {
