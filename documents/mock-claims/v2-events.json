@@ -618,47 +618,47 @@
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "84bc2a7854f56d53ef360316a880af24a9bde1f43adc83b071cb6db8d61ee710",
+        "sha256": "021314a90e1d861009a48de6f94a321bce266927ee8eb4dc6484aa2ddceabf51",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "84bc2a7854f56d53ef360316a880af24a9bde1f43adc83b071cb6db8d61ee710"
+        "at": "2026-12-11",
+        "sha256": "021314a90e1d861009a48de6f94a321bce266927ee8eb4dc6484aa2ddceabf51"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the tab strip reads Variables 16, rows are numbered with an Actions column (Edit, and Remove disabled except on each kind’s last row), and the footnote is the built panel’s sentence; the email lines themselves are unchanged. Signed by the owner 2026-12-11."
     },
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "cb2c08bb2e79dc79b1ad5408011903485c090cf48acdaca7df38d0f605be9d3e",
+        "sha256": "836cae33a000472e6b16c0ec73cbc10572102b2c7b2fdf09a93c250de7116c76",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "cb2c08bb2e79dc79b1ad5408011903485c090cf48acdaca7df38d0f605be9d3e"
+        "at": "2026-12-11",
+        "sha256": "836cae33a000472e6b16c0ec73cbc10572102b2c7b2fdf09a93c250de7116c76"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the header-media section is removed (flier editing is U1b-2), the parameter rows lose their drag grips, and the Content foot reads Cancel, Previous enabled, Save; the editor behind reads Variables 16 with the Actions column. Signed by the owner 2026-12-11."
     },
     "42-applies-to-dialog": {
       "mock": {
         "path": "mockups/notifications/42-applies-to-dialog.png",
-        "sha256": "bfbb9171cd5adc8b51fe89e66cd0579079e2fe1bcf7b063718b80fde1eaf992e",
+        "sha256": "d0fe2370cc38e66162deb8015c156f2c279354ff1f0b594a404e2c67b169e748",
         "source": "mockups/notifications/42-applies-to-dialog.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "bfbb9171cd5adc8b51fe89e66cd0579079e2fe1bcf7b063718b80fde1eaf992e"
+        "at": "2026-12-11",
+        "sha256": "d0fe2370cc38e66162deb8015c156f2c279354ff1f0b594a404e2c67b169e748"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - over the re-cut editor, which carries the Slots/Variables tab strip and the collapsed Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) disclosures. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - over the re-cut editor, which carries the Slots/Variables tab strip and the collapsed Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the dialog now draws the built two-pane design the owner directed (round applies-to-dialog-redesign, shipped #320) - type list left with Tag disabled and noted, values right with the pick checked - over the current editor (Variables 16, Actions column); an interim dropdown-shaped cut the same day was superseded. Signed by the owner 2026-12-11."
     },
     "43-mutes-blocks": {
       "mock": {
@@ -763,32 +763,32 @@
     "47-template-slot-dialog-email": {
       "mock": {
         "path": "mockups/notifications/47-template-slot-dialog-email.png",
-        "sha256": "1615d51b5549d520dcf2e38fd979fb78cdcbbbc17483a0b6a9afd928dffd398b",
+        "sha256": "ca3a01d5b92802d066b20f922b29b4559f1114f47f366333907f8ed0d8655cef",
         "source": "mockups/notifications/47-template-slot-dialog-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "1615d51b5549d520dcf2e38fd979fb78cdcbbbc17483a0b6a9afd928dffd398b"
+        "at": "2026-12-11",
+        "sha256": "ca3a01d5b92802d066b20f922b29b4559f1114f47f366333907f8ed0d8655cef"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Email tab inside Content, where Own message shows the copied rich body, its generated plain-text alternative and the generated flag; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Email tab inside Content, where Own message shows the copied rich body, its generated plain-text alternative and the generated flag; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): variables draw as editor chips over literal text, the body title is H3, the note covers typed variables and refused pictures, the plain-text alternative carries Edit the alternative and Regenerate, and the foot reads Save. Signed by the owner 2026-12-11."
     },
     "48-template-slot-dialog-inbox": {
       "mock": {
         "path": "mockups/notifications/48-template-slot-dialog-inbox.png",
-        "sha256": "f61e8745850765a0df682dc81fead225db75189129149a706ca96ed5f9631e22",
+        "sha256": "130f3bb32e7bfb607b6c6f0c4489b9c7500d5d9421d2204dec259488595eece7",
         "source": "mockups/notifications/48-template-slot-dialog-inbox.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "f61e8745850765a0df682dc81fead225db75189129149a706ca96ed5f9631e22"
+        "at": "2026-12-11",
+        "sha256": "130f3bb32e7bfb607b6c6f0c4489b9c7500d5d9421d2204dec259488595eece7"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Inbox tab inside Content, where Inherits SMS shows the slot's SMS body as the read-only source counted 2 of 4 USSD screens; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Inbox tab inside Content, where Inherits SMS shows the slot's SMS body as the read-only source counted 2 of 4 USSD screens; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the source field and hint are the built ones, the counter is the screen-count sentence, the Customise affordance is drawn disabled while inheriting, and the foot reads Save. Signed by the owner 2026-12-11."
     },
     "49-suppression-dialog": {
       "mock": {
@@ -2607,7 +2607,7 @@
       "id": "NTF-SLOT-COUNTER",
       "story": "NTF-TEMPLATES",
       "state": "46-template-slot-dialog-sms",
-      "claim": "The SMS body carries its character count and segment count against the church’s limit of three segments - 140 characters and 1 segment - while the inbox dialog counts USSD screens instead.",
+      "claim": "The SMS body carries its character count and segment count with no segment cap - 140 characters and 1 segment - while the inbox dialog counts USSD screens instead.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

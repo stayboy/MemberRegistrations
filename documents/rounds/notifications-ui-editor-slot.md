@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN - **building**: contract, server legs, helpers (4.1), schedule panel (4.2), wizard (4.3) and create/refusals (4.4) landed; Stage 5 remains                                                                                                  |
+| Status                 | OPEN - **building**: legs 1-4.4 and Stage 5 captures landed; round closes at merge                                                                                                                                                               |
 | Tier                   | 2 - Reviewed (wire contract + server behaviour + a new dependency)                                                                                                                                                                               |
 | Mode                   | `attended` (the re-run grill; the owner answered "all yes")                                                                                                                                                                                      |
 | Base                   | `275ba43`                                                                                                                                                                                                                                        |
@@ -251,15 +251,21 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ### Stage 5 - the mocks, the captures and the parity rows
 
-- **Five re-cuts, one sitting** (grill round 3, Q5): `39b-slot-wizard` (new), `39d-variables` (new),
-  `46-template-slot-dialog-sms` (no segment cap), `45-template-create` (the reference reads sixteen, not fourteen) and
-  `29-notification-preview` (no exclusion bar). **`39c-rail-expanded` is deferred to U1b-2**, whose surface the rail is,
-  and **`40-template-editor-whatsapp` is unchanged** - it shows neither the Variables tab nor a preset list. Each
-  request names the absolute folder `mockups/notifications/` and the state's hash.
+| - | - | `39b-slot-wizard` | - | - | capture 2026-12-11 | compared — Message step matches; drifts: drawn rail connectors vs built plain step buttons, backdrop matrix predates the Actions column |
+| - | - | `45-template-create` | - | - | capture 2026-12-11 | compared — create surface matches (Variables 16 strip); no drift found against the built page |
+| - | - | `29-notification-preview` | - | - | DOM read 2026-12-11 | compared — exclusion bar absent as signed; surface is the plan preview dialog (U1b-2 wizard Preview step remains) |
+| - | - | `39-template-editor-email` | - | - | capture 2026-12-11 | compared — Variables 16, Actions column and footnote match; drifts: drawn right rail (built page has none), resolves suffix, tab count chip |
+| - | - | `40-template-editor-whatsapp` | - | - | capture + read 2026-12-11 | compared — pane matches incl. Save foot; drift: rail connectors as 39b |
+| - | - | `42-applies-to-dialog` | - | - | read 2026-12-11 | compared — two-pane dialog matches the built redesign; typographic residuals only (Fluent metrics vs drawn) |
+| - | - | `47-template-slot-dialog-email` | - | - | read 2026-12-11 | compared — chips, alternative/Regenerate and Save foot match; drift: rail connectors as 39b |
+| - | - | `48-template-slot-dialog-inbox` | - | - | DOM read 2026-12-11 | compared — source field, screen sentence and Customise match; drift: rail connectors as 39b |
+and **`40-template-editor-whatsapp` is unchanged** - it shows neither the Variables tab nor a preset list. Each
+request names the absolute folder `mockups/notifications/` and the state's hash.
+
 - **The capture spec**: new entries for the slot wizard, the rail and the Variables reference, and re-captured
   baselines for the template editor and the create screen (`ui/e2e/capture.spec.ts`, `ui/e2e/baseline/`); every
   `## Mock sign-off` row and `## Parity` row names its baseline and hash.
-- **`NTF-SLOT-COUNTER`**'s protected claim says "against the church's limit of three segments"; the cap is not
+  | `NTF-SLOT-COUNTER` | spec-required | `46-template-slot-dialog-sms` | - | - | capture + DOM read 2026-12-11 | compared — cap-free counter matches; drift: drawing foot reads Next, built foot reads Save (next sweep) |
   enforced, so the catalogue text is corrected **through the protected-writer seat**, re-hashed, and the mock re-cut.
 - **The parity rows**: one per built state in `documents/parity/events-implementation.md`, with its test name.
 
@@ -299,13 +305,13 @@ documents only; stages 2-4 are the build; stage 5 is evidence.
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                                                                                              | Met     | Evidence                                                                                                                                                                     | Verdict  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes     | three `0813` passes; the gate and the hash in `## Plan`'s Gates                                                                                                              | ACCEPTED |
-| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly  | leg 2: 42/42, the read and the contract; the send path is leg 3.2                                                                                                            | -        |
-| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | yes     | leg 4.2 panel; leg 4.3 wizard/panes, `email-editor.dom.test.tsx` (schema subset, heading 2-3, link https/mailto, literal vars, image round-trip)                             | ACCEPTED |
-| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | yes     | leg 4.4: create POSTs the defaults slots copied in (`TemplateEditorPage.dom.test.tsx`); Stage 1.5 records the non-run; leg 4.1 fixture pair; leg 4.3 Variables tab (sixteen) | ACCEPTED |
-| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | not yet | Stage 5                                                                                                                                                                      | -        |
+| #   | Criterion                                                                                                                                                                                              | Met    | Evidence                                                                                                                                                                                                      | Verdict  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | The amendment is reviewed ACCEPT and the owner's gate sentence and approval are recorded before any wire code                                                                                          | yes    | three `0813` passes; the gate and the hash in `## Plan`'s Gates                                                                                                                                               | ACCEPTED |
+| 2   | The preview read carries the four properties and the derived block through the three branches; the send path honours a customised inbox                                                                | partly | leg 2: 42/42, the read and the contract; the send path is leg 3.2                                                                                                                                             | -        |
+| 3   | The schedule panel removes only on a kind's last row, the client mirrors no id, a renumbering save is refused `422`; the panes match the closed set; TipTap cannot produce a node the renderer rejects | yes    | leg 4.2 panel; leg 4.3 wizard/panes, `email-editor.dom.test.tsx` (schema subset, heading 2-3, link https/mailto, literal vars, image round-trip)                                                              | ACCEPTED |
+| 4   | The create route carries the preset's slots; the census's **non-run** is recorded; the counters are limit-free and match through the fixture pair; the reference matches the server's names            | yes    | leg 4.4: create POSTs the defaults slots copied in (`TemplateEditorPage.dom.test.tsx`); Stage 1.5 records the non-run; leg 4.1 fixture pair; leg 4.3 Variables tab (sixteen)                                  | ACCEPTED |
+| 5   | `verify`, `smoke` and the UI lanes pass; the five re-cuts are signed and their captures recorded                                                                                                       | partly | `verify:fast` 4/4 parent-run (gate line above), UI lanes + e2e green in CI; smoke not run (Stage 5 changes no server/wire behaviour); five re-cuts signed 2026-12-11, captures recorded in `## Mock sign-off` | -        |
 
 ## Review
 
@@ -420,7 +426,8 @@ Seat: consistent
 | Leg 4.2 schedule panel | `ui` vitest + DOM, `tests/meta`, `npm run verify:fast` | 622 UI tests, 337 DOM (7 new), 230 meta; `verify:fast` 4/4; rows in schedule order with the offset in words and resolved instants, remove only on a kind's last row, add/remove through the whole-revision `PUT` with `If-Match` before any content pane opens; the `notifications.spec.ts` placeholder assertion now reads the new-template page's "Save the draft first" note |
 | Leg 4.3 wizard | `ui` DOM targeted (4 files) + `ui` vitest + `npm run verify:fast` + e2e notifications spec | targeted DOM 38/38, UI unit 628, `verify:fast` 4/4, e2e notifications 3/3 local; wizard (Message -> Content, Preview disabled for U1b-2), TipTap configured to the closed set with literal-{{name}} chips and stored-image round-trip, SMS/WhatsApp/Inbox panes, Variables tab (16, kind-filtered), one PUT on Save through the panel seam |
 | Leg 4.4 create + refusals | `ui` DOM targeted (3 files) + unit (defaults/write-errors) + `npm run verify:fast` + e2e notifications | targeted DOM 36/36, unit spot 10/10, UI unit 648, DOM 379, meta 274, `verify:fast` 4/4 (parent re-run); create copies the defaults preset slots in its POST (defaults-read failure aborts with no POST), all eight save refusals titled via `writeFailure` (code carried), stale writes get Reload (panel) / Close-and-reload (wizard) paths, `If-Match` audit: both PUT sites thread the detailread etag, empty token lands in the stale path |
-gate-run 2026-12-11T01:36:40.021Z profile=fast steps=4/4 lines=4 bytes=962
+| Stage 5 sweep + captures | build selector proof (one-prefix build: 1 HTML changed, 75 untouched); capture run (5 entries); catalogue `mock-claims` 77/77 + section 10a ACCEPT; parent `verify:fast` at close | five re-cuts signed 2026-12-11 (39 `021314a9…`, 40 `836cae33…`, 42 `d0fe2370…`, 47 `ca3a01d5…`, 48 `130f3bb3…`, parent `Get-FileHash`); baselines `notifications-template-editor` (regenerated), `notifications-slot-wizard`, `notifications-variables`, `notifications-slot-dialog-sms`, `notifications-create` captured from the built app; `NTF-SLOT-COUNTER` claim corrected (no segment cap) |
+gate-run 2026-12-11T03:35:05.572Z profile=fast steps=4/4 lines=4 bytes=748
 
 ## Package introduction — TipTap (AGENTS.md section 16)
 
@@ -462,10 +469,9 @@ was regenerated in this commit.
 | 22    | `parent` | commit | `-`     | leg 4.3 (wizard, TipTap, panes, Variables tab) + `main` merge (`3b3766b`) + licence snapshot regeneration + this record, parent-integrated after two worker stalls (see Deviations)              |
 | 23    | `parent` | branch | `-`     | cut `feat/notifications-editor-create` from `main` (`1ff487a`) in its own worktree - owner "go" (leg 4.4)                                                                                        |
 | 24    | `parent` | commit | `-`     | leg 4.4 (create preset, refusal titles, stale paths) and this record, parent-integrated; worker gates re-run parent-side before commit                                                           |
+| 25    | `parent` | commit | `-`     | Stage 5 close-out: catalogue signatures + section 10a record, capture entries/baselines, parity rows and this record, in one commit                                                              |
 
-`git-seat-budget: 15` for the original contract chain (1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch
-for the UI legs). Rows 16-24 are the subsequent per-leg chains (mock sign-off, 4.2, wizard/tooth
-integration, 4.4), each counted per chain, not added to that 15.
+`git-seat-budget: 15` for the original contract chain (1 branch + 9 commits + 1 merge + 1 push + 1 pr + 1 branch for the UI legs). Rows 16-25 are the subsequent per-leg/per-stage chains (mock sign-off, 4.2, wizard/tooth integration, 4.4, Stage 5), each counted per chain, not added to that 15.
 
 ## Mock sign-off
 
@@ -477,19 +483,24 @@ integration, 4.4), each counted per chain, not added to that 15.
 | Templates - create                                      | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | `c22e3c8df075ad02…` | owner  | 2026-12-10 | signed  |
 | Plan - the notification preview (drawn-only correction) | `mockups/notifications/29-notification-preview.png`     | `-`                                                 | `ccb1b241266e75c0…` | owner  | 2026-12-10 | signed  |
 
-Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2's surface) · prose 0.
+| Template editor - the editor page (Stage 5 re-cut) | `mockups/notifications/39-template-editor-email.png` | `ui/e2e/baseline/notifications-template-editor.png` | `021314a90e1d8610…` | owner | 2026-12-11 | signed |
+| Template editor - the slot dialog's WhatsApp pane (Stage 5 re-cut) | `mockups/notifications/40-template-editor-whatsapp.png` | - | `836cae33a000472e…` | owner | 2026-12-11 | signed |
+| Template editor - the applies-to dialog (Stage 5 final cut) | `mockups/notifications/42-applies-to-dialog.png` | - | `d0fe2370cc38e661…` | owner | 2026-12-11 | signed |
+| Template editor - the slot dialog's Email pane (Stage 5 re-cut) | `mockups/notifications/47-template-slot-dialog-email.png` | - | `ca3a01d5b92802d0…` | owner | 2026-12-11 | signed |
+| Template editor - the slot dialog's Inbox pane (Stage 5 re-cut) | `mockups/notifications/48-template-slot-dialog-inbox.png` | - | `130f3bb32e7bfb60…` | owner | 2026-12-11 | signed |
+Mock coverage: claimed 10 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2's surface) · prose 0.
 
 **The interim stale pairs.** The shared `variablesTab()` now renders sixteen names in every editor state, while `39`, `40`, `42`, `47` and `48` still carry their 2026-12-07 images, which read fourteen. They are **not** re-cut here: leg 4.3 moves the tab strip for every editor state anyway, and one sweep at the end of 4.3 re-cuts them together with one sign-off group and one catalogue diff. The build gains the capture tool's state selector before that sweep, so a source can never again run ahead of its image.
 
 ## Mock parity
 
-| Claim              | Type          | State                         | Answer (max prob) | Threshold | Confirmed by | Disposition                                                               |
-| ------------------ | ------------- | ----------------------------- | ----------------- | --------- | ------------ | ------------------------------------------------------------------------- |
-| `NTF-SLOT-COUNTER` | spec-required | `46-template-slot-dialog-sms` | -                 | -         | -            | never compared - re-cut in Stage 5 and compared against its capture there |
-| -                  | -             | `39b-slot-wizard`             | -                 | -         | -            | never compared - a new state; its capture lands in Stage 5                |
-| -                  | -             | `39d-variables`               | -                 | -         | -            | never compared - a new state; its capture lands in Stage 5                |
-| -                  | -             | `45-template-create`          | -                 | -         | -            | never compared - re-cut in Stage 5                                        |
-| -                  | -             | `29-notification-preview`     | -                 | -         | -            | never compared - a drawn-only correction; the surface is U1b-2's          |
+| Claim              | Type          | State                         | Answer (max prob) | Threshold | Confirmed by       | Disposition                                                                                 |
+| ------------------ | ------------- | ----------------------------- | ----------------- | --------- | ------------------ | ------------------------------------------------------------------------------------------- |
+| `NTF-SLOT-COUNTER` | spec-required | `46-template-slot-dialog-sms` | -                 | -         | -                  | never compared - re-cut in Stage 5 and compared against its capture there                   |
+| -                  | -             | `39b-slot-wizard`             | -                 | -         | -                  | never compared - a new state; its capture lands in Stage 5                                  |
+| -                  | -             | `39d-variables`               | -                 | -         | capture 2026-12-11 | compared — sixteen names/captions match; drift: backdrop matrix predates the Actions column |
+| -                  | -             | `45-template-create`          | -                 | -         | -                  | never compared - re-cut in Stage 5                                                          |
+| -                  | -             | `29-notification-preview`     | -                 | -         | -                  | never compared - a drawn-only correction; the surface is U1b-2's                            |
 
 ## Deviations
 
@@ -565,3 +576,9 @@ Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39c-rail-expanded`, U1b-2
   silently creating an empty draft — the preset is the point of the first save, and the officer can
   retry the read. `body_not_allowed` has no server throw site found (OpenAPI-documented only); its
   title is mapped defensively from that documented meaning.
+- **Stage 5 parity lives in this doc, not the events ledger.** The plan put parity rows in
+  `documents/parity/events-implementation.md`, but its guard scopes rows to `mockups/v2-events/`
+  sources only — notification states there would fail "none for anything else". Parity for this
+  round's states is therefore recorded in `## Mock parity` above (compared 2026-12-11, drifts
+  named), the events ledger's stale scope sentence is corrected, and a notifications parity
+  ledger is backlogged in `documents/backlog.md`.
