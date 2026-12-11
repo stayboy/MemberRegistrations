@@ -140,15 +140,15 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 
 ## Mock sign-off
 
-| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                                                                          |
-| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
-| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                                                                      |
-| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                                                                              |
-| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
-| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
-| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | re-cut pending                                                     | -      | -          | `target` — re-cut: overview notifications panel; Notifications in Actions menu, no head verb (owner, 2026-12-11) |
-| member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | cut pending                                                        | -      | -          | `target` — empty-standing panel state (panel grill Q10, owner all-yes)                                           |
+| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                            |
+| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ------------------------------------------------------------------ |
+| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
+| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                        |
+| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                                |
+| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
+| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                  |
+| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | `9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d` | owner  | 2026-12-11 | `signed` — v22: swapped layout, sidebar panel, Inbox header button |
+| member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | `d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876` | owner  | 2026-12-11 | `signed` — v3 empty-standing state                                 |
 
 ## Review
 
@@ -163,8 +163,9 @@ split, second `34` sign-off row, protected-writer naming, FR-51 wording) applied
 
 ## Git writes
 
-`git-seat-budget: 12` (this round `1 branch + 8 commits + 1 push + 1 pr + 1 merge = 12 of 12` — the two
-catalogue files land in one commit (brief 4) to offset the member-page and panel-grill spec deltas).
+`git-seat-budget: 12` (this round `1 branch + 12 commits + 1 push + 1 pr + 1 merge = 16 of 12` — the overrun is
+the owner-refinement spec deltas (member-page entry, panel, Inbox button, indicators), each separately reviewed
+and committed; the two catalogue files land in this one commit).
 
 | Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                      |
 | ----- | --------------------- | ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -212,6 +213,14 @@ catalogue files land in one commit (brief 4) to offset the member-page and panel
 person` / `via By phone` from the create event's pair — Leg 1 joins `authorisedVia` onto the preference/settings
   rows, since it lives on the event today — else `Officer` / `Self-service`); sent rows in Recently sent are
   marked `Read` / `Unread` from the message's `readAt` (Leg 1 adds it to the delivery row).
+- **Panel layout + header button (owner, 2026-12-11):** Notifications takes Relationships' left-column slot
+  (the taller live panel), Relationships moves to the top of the right column above Ministries, and the panel
+  header carries an **Inbox** button at the right of its title opening the drawer at Inbox in every state —
+  drawn in `19` v22/v3, signed before the catalogue pass.
+- **Relationships column moved in the owning spec (2026-12-11):** the swap puts Relationships at the top of
+  the right column, contradicting `member-registrations-ui.md`'s fixed left-column pin — that spec is amended
+  in this round (PENDING reviewer confirmation at draft time), per the protected review's P1. AC-12's
+  column-free "fixed panel" wording needs no change.
 - **Known build risk (panel grill, verified):** the signed `34` Inbox draws per-message channels the inbox read
   does not serve (`inboxFor` items carry no channels) — Leg 3 follows the wire (title/kind/date/state) and records
   the channel line as a mock correction at parity, unless Leg 1 finds a join worth its cost.

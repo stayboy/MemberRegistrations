@@ -307,16 +307,32 @@
     "19-member-overview-collapsed": {
       "mock": {
         "path": "mockups/v2-shell/19-member-overview-collapsed.png",
-        "sha256": "ab2e955476169920757f483cc736580e1fae56c4d3b2c1256bd32f26df5487ae",
+        "sha256": "9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d",
         "source": "mockups/v2-shell/19-member-overview-collapsed.html"
       },
       "baseline": "ui/e2e/baseline/member-detail-overview.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-11-18",
-        "sha256": "ab2e955476169920757f483cc736580e1fae56c4d3b2c1256bd32f26df5487ae"
-      }
+        "at": "2026-12-11",
+        "sha256": "9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d"
+      },
+      "note": "re-cut 2026-12-11 in round notifications-deliveries-drawer (owner-signed): the Notifications panel takes the left-column slot (sidebar listing: upcoming, recently sent with failures named and sent rows marked Read/Unread, mutes & blocks with authorisation indicators; themed subhead bars; header Inbox button opening the drawer), Relationships moves to the top of the right column above Ministries, and there is no head verb (Notifications lives in the Actions menu). Signed by the owner 2026-12-11."
+    },
+    "19-member-overview-no-notifications": {
+      "mock": {
+        "path": "mockups/v2-shell/19-member-overview-no-notifications.png",
+        "sha256": "d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876",
+        "source": "mockups/v2-shell/19-member-overview-no-notifications.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-11",
+        "sha256": "d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876"
+      },
+      "note": "new 2026-12-11 in round notifications-deliveries-drawer (owner-signed): the same overview with the notifications panel in its empty standing ('No notifications yet', static; the header Inbox button stays present). Signed by the owner 2026-12-11."
     },
     "19-member-overview-subscriptions": {
       "mock": {
