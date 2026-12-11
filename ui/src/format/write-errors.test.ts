@@ -11,19 +11,22 @@ describe('writeFailure', () => {
   it('titles each event write code by its code, whatever the message says', () => {
     expect(
       writeFailure(new ApiError(409, 'Anything at all', { code: 'event_draft' }), 'Fallback'),
-    ).toEqual({ title: 'The event is still a draft', message: 'Anything at all' });
+    ).toMatchObject({ title: 'The event is still a draft', message: 'Anything at all' });
     expect(
       writeFailure(new ApiError(409, 'Anything at all', { code: 'recurrence' }), 'Fallback'),
-    ).toEqual({ title: 'This event has no recurrence to change', message: 'Anything at all' });
+    ).toMatchObject({
+      title: 'This event has no recurrence to change',
+      message: 'Anything at all',
+    });
     expect(
       writeFailure(new ApiError(409, 'Anything at all', { code: 'status' }), 'Fallback'),
-    ).toEqual({ title: 'The API refused this status change', message: 'Anything at all' });
+    ).toMatchObject({ title: 'The API refused this status change', message: 'Anything at all' });
     expect(
       writeFailure(
         new ApiError(409, 'The event has history', { code: 'recurrence_locked' }),
         'Fallback',
       ),
-    ).toEqual({ title: 'The schedule cannot change', message: 'The event has history' });
+    ).toMatchObject({ title: 'The schedule cannot change', message: 'The event has history' });
   });
 
   it('titles the Active offerings list’s two refusals by their codes', () => {
@@ -32,13 +35,16 @@ describe('writeFailure', () => {
         new ApiError(409, 'The event has ended', { code: 'event_not_active' }),
         'The offering was not attached',
       ),
-    ).toEqual({ title: 'The event does not accept offerings', message: 'The event has ended' });
+    ).toMatchObject({
+      title: 'The event does not accept offerings',
+      message: 'The event has ended',
+    });
     expect(
       writeFailure(
         new ApiError(409, 'Already attached', { code: 'offering_already_attached' }),
         'The offering was not attached',
       ),
-    ).toEqual({ title: 'This offering is already attached', message: 'Already attached' });
+    ).toMatchObject({ title: 'This offering is already attached', message: 'Already attached' });
   });
 
   it('titles the Mutes & blocks lift’s own refusals by their codes', () => {
@@ -47,7 +53,7 @@ describe('writeFailure', () => {
         new ApiError(409, 'The mute has already been lifted', { code: 'preference_not_live' }),
         'The preference was not lifted',
       ),
-    ).toEqual({
+    ).toMatchObject({
       title: 'That preference has already ended',
       message: 'The mute has already been lifted',
     });
@@ -56,7 +62,7 @@ describe('writeFailure', () => {
         new ApiError(422, 'kinds narrow an event mute only', { code: 'invalid_mute_narrowing' }),
         'The preference was not saved',
       ),
-    ).toEqual({
+    ).toMatchObject({
       title: 'Only an event mute can name which alerts',
       message: 'kinds narrow an event mute only',
     });
@@ -65,9 +71,44 @@ describe('writeFailure', () => {
         new ApiError(422, 'kinds must name at least one kind', { code: 'invalid_kinds' }),
         'The preference was not saved',
       ),
-    ).toEqual({
+    ).toMatchObject({
       title: 'Choose at least one alert to mute',
       message: 'kinds must name at least one kind',
+    });
+  });
+
+  it('titles the notification template save’s eight refusal codes', () => {
+    const saveCodes: readonly [string, string][] = [
+      ['body_not_allowed', 'This message cannot carry a change notice'],
+      ['unknown_variable', 'A body uses a variable the message cannot fill'],
+      ['template_empty', 'A message body is empty'],
+      ['slot_override_invalid', 'A slot override does not match its slot'],
+      ['inbox_without_sms', 'The inbox body needs an SMS body beside it'],
+      ['unknown_target', 'That Applies-to target cannot be used yet'],
+      ['template_revision_stale', 'The draft moved since you opened it'],
+      ['if_match_required', 'This template needs a fresh read before saving'],
+    ];
+    for (const [code, title] of saveCodes) {
+      expect(writeFailure(new ApiError(422, 'server detail', { code }), 'Fallback')).toEqual({
+        title,
+        message: 'server detail',
+        code,
+      });
+    }
+  });
+
+  it('titles publish’s incompleteness refusals', () => {
+    expect(writeFailure(new ApiError(422, 'no body', { code: 'no_content' }), 'Fallback')).toEqual({
+      title: 'This template has no message to send',
+      message: 'no body',
+      code: 'no_content',
+    });
+    expect(
+      writeFailure(new ApiError(422, 'no slots', { code: 'template_schedule_empty' }), 'Fallback'),
+    ).toEqual({
+      title: 'Add at least one slot before publishing',
+      message: 'no slots',
+      code: 'template_schedule_empty',
     });
   });
 
@@ -77,7 +118,7 @@ describe('writeFailure', () => {
     ).toEqual({ title: 'The date was not cancelled', message: 'The date is invalid' });
     expect(
       writeFailure(new ApiError(409, 'Conflict', { code: 'not_a_known_code' }), 'Fallback'),
-    ).toEqual({ title: 'Fallback', message: 'Conflict' });
+    ).toMatchObject({ title: 'Fallback', message: 'Conflict', code: 'not_a_known_code' });
   });
 
   it('falls back to a connection sentence when the error carries no message', () => {

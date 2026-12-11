@@ -72,9 +72,17 @@ const state = vi.hoisted(() => ({
   readGate: null as Promise<void> | null,
   saveCalls: [] as unknown[][],
   createCalls: [] as unknown[][],
+  defaultsSlots: [] as { kind: string; anchor: string; offsetMinutes: number }[],
+  defaultsError: null as unknown,
   publishCalls: 0,
   saveError: null as unknown,
 }));
+
+/** The church's preset schedule the create copies into its revision 1. */
+const DEFAULT_SLOTS: readonly { kind: string; anchor: string; offsetMinutes: number }[] = [
+  { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+  { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -60 },
+];
 
 vi.mock('../../api/notification-templates', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-templates')>();
@@ -130,6 +138,27 @@ vi.mock('../../api/gateway', async (importOriginal) => {
   };
 });
 
+// The create reads the church defaults first: its preset schedule is revision
+// 1's schedule, and a failed read must abort before any POST.
+vi.mock('../../api/notification-defaults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
+  return {
+    ...actual,
+    getNotificationDefaults: vi.fn(async () => {
+      if (state.defaultsError) {
+        const failure = state.defaultsError;
+        state.defaultsError = null;
+        throw failure;
+      }
+      return {
+        churchName: 'Grace Chapel',
+        whatsappTemplates: {},
+        slots: state.defaultsSlots,
+      };
+    }),
+  };
+});
+
 function renderEditor(id: string | null): void {
   renderWithProviders(
     <MemoryRouter
@@ -155,6 +184,8 @@ describe('TemplateEditorPage', () => {
     state.readGate = null;
     state.saveCalls = [];
     state.createCalls = [];
+    state.defaultsSlots = DEFAULT_SLOTS.map((slot) => ({ ...slot }));
+    state.defaultsError = null;
     state.publishCalls = 0;
     state.saveError = null;
   });
@@ -305,7 +336,26 @@ describe('TemplateEditorPage', () => {
     const [, , body] = state.createCalls[0] as [string, string, Record<string, unknown>];
     expect(body.name).toBe('Harvest notice');
     expect(body.description).toBe('Harvest run-up');
-    expect(body.schedule).toEqual([]);
+    // The create copies the preset: the defaults' slots, without a server id.
+    expect(body.schedule).toEqual(DEFAULT_SLOTS);
     expect(body.content).toEqual({ kinds: {} });
+  });
+
+  it('aborts the create when the defaults read fails, and names that read', async () => {
+    const user = userEvent.setup();
+    renderEditor(null);
+
+    await screen.findByRole('heading', { level: 1, name: 'New template' });
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Harvest notice');
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Harvest run-up');
+
+    state.defaultsError = new Error('The defaults service is unreachable.');
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    expect(await screen.findByText('The church defaults could not be read')).toBeVisible();
+    expect(screen.getByText('The defaults service is unreachable.')).toBeVisible();
+    // Aborted before the POST: no template is created without its preset.
+    expect(state.createCalls).toHaveLength(0);
   });
 });
