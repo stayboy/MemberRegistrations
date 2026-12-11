@@ -10,6 +10,9 @@ import {
   ToolbarButton,
   ToolbarDivider,
   ToolbarToggleButton,
+  makeStyles,
+  shorthands,
+  tokens,
 } from '@fluentui/react-components';
 import {
   ArrowRedoRegular,
@@ -26,9 +29,94 @@ import {
 } from '@fluentui/react-icons';
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
-import type { EmailBody } from '../../format/notification-payloads';
+import type { EmailBody } from '../format/notification-payloads';
 import { emailEditorExtensions, emailEditorProps, isAllowedNotificationLink } from './email-editor';
-import { useTemplateStyles } from './templates-styles';
+
+/**
+ * The email pane's own styles, carried with the shared component.
+ *
+ * These values are copied verbatim from the templates editor's page-local
+ * `templates-styles.ts` (the pane and editor block). A shared component must not
+ * import a page's style hook, so the copies live here; the page styles keep
+ * their own for the remaining panes. If the two ever drift, this copy is the one
+ * future email surfaces use.
+ */
+const useEmailContentPaneStyles = makeStyles({
+  // A pane's fields.
+  paneFields: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    minWidth: 0,
+  },
+  paneLabel: {
+    fontWeight: tokens.fontWeightSemibold,
+    fontSize: tokens.fontSizeBase300,
+  },
+  paneActions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  // The email editor's surface: a toolbar over a bordered writing area.
+  editorBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+  },
+  editorToolbar: {
+    flexWrap: 'wrap',
+    rowGap: tokens.spacingVerticalXXS,
+  },
+  editorSurface: {
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  editorContent: {
+    padding: tokens.spacingVerticalM,
+    minHeight: '160px',
+    maxHeight: '320px',
+    overflowY: 'auto',
+    '& p': {
+      margin: '0 0 8px',
+    },
+    '& h2': {
+      fontSize: tokens.fontSizeBase500,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& h3': {
+      fontSize: tokens.fontSizeBase400,
+      fontWeight: tokens.fontWeightSemibold,
+    },
+    '& ul, & ol': {
+      paddingInlineStart: tokens.spacingHorizontalL,
+    },
+    '& a': {
+      color: tokens.colorBrandForeground1,
+    },
+  },
+  // The chip drawn over a typed `{{name}}`: presentational only, the stored
+  // document keeps the literal text.
+  variableChip: {
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorBrandForeground2,
+    borderRadius: tokens.borderRadiusSmall,
+    paddingInline: '2px',
+    fontFamily: tokens.fontFamilyMonospace,
+  },
+  linkPopover: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    padding: tokens.spacingVerticalL,
+    minWidth: '280px',
+  },
+  muted: {
+    color: tokens.colorNeutralForeground3,
+  },
+});
 
 /**
  * The **Email** pane of the slot wizard's Content step (FR-61, FR-68, N-7).
@@ -92,7 +180,7 @@ function FormatToggle({
 }
 
 export function EmailContentPane({ body, readOnly, onChange }: EmailContentPaneProps) {
-  const styles = useTemplateStyles();
+  const styles = useEmailContentPaneStyles();
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
   const [linkError, setLinkError] = useState<string | null>(null);

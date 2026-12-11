@@ -155,7 +155,12 @@ describe('the slot wizard', () => {
       step: 'content',
     });
 
-    const alternative = screen.getByRole('textbox', { name: 'Plain-text alternative' });
+    // The Email pane is a lazy chunk, so its first render is async.
+    const alternative = await screen.findByRole(
+      'textbox',
+      { name: 'Plain-text alternative' },
+      { timeout: 5000 },
+    );
     expect(alternative).toHaveAttribute('readonly');
 
     await user.click(screen.getByRole('button', { name: 'Save' }));
