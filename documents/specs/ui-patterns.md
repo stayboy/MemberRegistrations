@@ -187,3 +187,66 @@ drawn landings gain an atom when that pass runs. The reference family — four l
 that verified them (`mockups/v2-shell/01-shell-expanded-light`, `mockups/v2-shell/08-shepherding-roster`,
 `mockups/v2-shell/22-members-list-photos`, `mockups/v2-events/24-periods-list`) — is a local, git-ignored drawing:
 **the instance table above, not the images, is the checkable record**.
+
+---
+
+## P-3 — Dialog shell
+
+**Status:** **current** — approved by the owner and reviewed by `0813` on 2026-12-11 (ACCEPT, seat consistent). **Provenance:** round `notifications-mutes-blocks` Q10a (the owner:
+“pay for `DialogShell` now”) — extracted and wired into four dialogs 2026-12-10, merged in #314; recorded here at the
+owner’s direction on 2026-12-11 after verification found no pointer to it in this file or in `AGENTS.md` /
+`component-first.md`.
+
+**Rule.** Every dialog starts from the shared **`DialogShell`** (`ui/src/components/DialogShell.tsx`): a new dialog
+composes the shell, never `Dialog`/`DialogSurface`/`DialogBody`/`DialogTitle`/`DialogActions` itself. The shell owns
+the frame only — open state, title, content region, actions row, close behaviour — and the caller owns the body, the
+footer wording and its pending state.
+
+**Variants.**
+
+- **`form`** — the dialog collects input and owns its draft: `ReasonDialog` (clears its draft on close),
+  `LiftPreferenceDialog` and `AddPreferenceDialog` (the notifications-mutes-blocks round).
+- **`confirm`** — the dialog asks one decision and holds no draft: `ConfirmDialog`, whose close is blocked while its
+  action is busy (`closeBlocked`).
+
+**Fluent composition.** `DialogShell` composes Fluent’s `Dialog`, `DialogSurface`, `DialogBody`, `DialogTitle`,
+`DialogContent` and `DialogActions` — it is not a rewrite of them, so focus management, the Escape key and the ARIA
+wiring stay Fluent’s (AGENTS §16). The surface carries `aria-label={title}` as its accessible name — the explicit label
+overrides Fluent’s `aria-labelledby`, so the announced name is the title string and the visible `DialogTitle` heading
+carries the same text; an attempt to close reaches `onCancel` unless `closeBlocked` refuses it; `pending`
+disables both action buttons, and `confirmDisabled` disables the confirm alone for a form’s own readiness rule. The
+caller composes its body from Fluent primitives through their own props and tokens — none is wrapped to be restyled
+(`component-first.md`), and a grouped control uses `Label` with `aria-labelledby` where a `Field` would hand its
+control id to every descendant.
+
+**Component.** `DialogShell` in `ui/src/components/` — the required base, not an optional convenience. Its props are
+the variant surface: `title`, `open`, `children` and `onCancel` always; `confirmLabel`/`onConfirm` for a confirm
+footer, `cancelLabel` (default `Cancel`) for its wording, `pending`/`pendingLabel`/`confirmDisabled`/`closeBlocked`
+for in-flight rules, `contentClassName` for a caller’s own body layout, and `actionsContent` for extra actions-row
+content (no current caller — it exists for a caller that needs a third action).
+
+**Anti-patterns.**
+
+- composing `DialogSurface` (or its siblings) directly in a dialog — the shape this pattern replaces; the 26 files
+  named under Known gap are its surviving instances;
+- re-implementing shell behaviour per dialog (close-blocking, pending disables, title wiring) instead of composing
+  the shell’s props;
+- wrapping a Fluent dialog primitive merely to restyle it (`component-first.md`, AGENTS §16).
+
+**Instances.**
+
+| surface                                         | FR / AC                            | claim                                                                                        |
+| ----------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------- |
+| lift dialog (`33`)                              | FR-44, FR-50, AC-54                | `NTF-MUT-AUTH` — `LiftPreferenceDialog` on the shell, with its own draft                     |
+| create dialog (`43b`/`43c`)                     | FR-27, FR-28, FR-44, FR-50, AC-107 | `NTF-MUT-CREATE`, `NTF-MUT-BLOCK` — `AddPreferenceDialog` on the shell                       |
+| reason prompt (Codes, Registrations, Offerings) | FR-42g, FR-34                      | `ReasonDialog` on the shell; the draft and its clear-on-close stay the caller’s; no atom yet |
+| destructive confirmation (shared)               | FR-54                              | `ConfirmDialog` on the shell; the close stays blocked while it is busy; no atom yet          |
+
+**Known gap.** 26 files still compose `DialogSurface` directly (`AssignShepherdDialog`, `AudienceDialog`,
+`ContactsDialog`, `HeadcountDialog`, `MemberPhotoDialog`, `SchedulePreview`, `SessionImportPanel`, `TermsDialog`,
+the USSD dialogs in `pages/ussd/`, `AddSlotDialog`, `ScopeTargetDialog`, `TemplatePreviewDialog`, and the
+single-purpose dialogs under `pages/`). They predate this entry and are named here as debt, in P-1’s manner: a round
+that touches one of them for behaviour migrates it onto `DialogShell` in the same change, and a new dialog must not
+add to the list — that last clause is a reviewer obligation until a meta test can prove it. A dialog that genuinely
+cannot compose the shell records why in its round doc, at the same bar AGENTS §16 sets for replacing a Fluent
+component.
