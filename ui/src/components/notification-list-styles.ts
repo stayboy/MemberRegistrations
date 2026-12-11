@@ -55,6 +55,18 @@ export const useNotificationListStyles = makeStyles({
     marginInlineStart: tokens.spacingHorizontalXS,
     color: 'inherit',
   },
+  filterControl: {
+    minWidth: '190px',
+    maxWidth: '240px',
+  },
+  rangeSlot: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    minWidth: 0,
+    maxWidth: '100%',
+  },
   panel: {
     display: 'flex',
     flexDirection: 'column',

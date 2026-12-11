@@ -20,6 +20,8 @@ let harness: TestApp;
 let app: TestApp['app'];
 let conventionId: string;
 let serviceId: string;
+/** The dead-lettered convention SMS row the retryable filter must include. */
+let failedDeliveryId: string;
 
 const senders: NotificationSenders = {
   email: new FakeNotificationSender('email'),
@@ -123,6 +125,7 @@ beforeAll(async () => {
       where id = $1`,
     [failed!.id],
   );
+  failedDeliveryId = failed!.id;
 });
 
 afterAll(async () => {
@@ -152,6 +155,10 @@ describe('GET /v1/notification-deliveries', () => {
         displayName: expect.stringContaining('Grid'),
         eventName: expect.any(String),
         eventId: expect.any(String),
+        // AC-53 names the kind beside the member, event, channel and status.
+        kind: expect.stringMatching(/^(announce|reminder|starts|last|change)$/),
+        // A delivery that was not sent has no member read to report (FR-51).
+        readAt: null,
       });
       // Destinations stay masked: no raw contact value ever rides the grid.
       if (item.destinationMasked !== null && item.channel === 'sms') {
@@ -246,6 +253,114 @@ describe('GET /v1/notification-deliveries', () => {
   it('refuses an unknown query value', async () => {
     const response = await request(app)
       .get('/v1/notification-deliveries?channel=fax')
+      .set(readHeaders);
+    expect(response.status).toBe(422);
+  });
+
+  it('serves the derived queued and retryable options, never a terminal failure as retryable', async () => {
+    const [queuedRow] = await harness.db.query<{ id: string }>(
+      `select id from notification_deliveries where status = 'sent' order by id limit 1`,
+    );
+    await harness.db.query(`update notification_deliveries set status = 'sending' where id = $1`, [
+      queuedRow!.id,
+    ]);
+    const [terminalRow] = await harness.db.query<{ id: string }>(
+      `select id from notification_deliveries
+        where status = 'sent' and id <> $1 order by id limit 1`,
+      [queuedRow!.id],
+    );
+    await harness.db.query(
+      `update notification_deliveries
+          set status = 'failed', last_error_code = 'provider_rejected'
+        where id = $1`,
+      [terminalRow!.id],
+    );
+
+    try {
+      const queued = await request(app)
+        .get('/v1/notification-deliveries?status=queued')
+        .set(readHeaders);
+      expect(queued.status).toBe(200);
+      expect(queued.body.items.length).toBeGreaterThan(0);
+      expect(
+        queued.body.items.every((item: { status: string }) =>
+          ['pending', 'sending'].includes(item.status),
+        ),
+      ).toBe(true);
+      expect(queued.body.items.map((item: { id: string }) => item.id)).toContain(queuedRow!.id);
+
+      const retryable = await request(app)
+        .get('/v1/notification-deliveries?status=retryable')
+        .set(readHeaders);
+      expect(retryable.status).toBe(200);
+      expect(retryable.body.items.length).toBeGreaterThan(0);
+      expect(
+        retryable.body.items.every(
+          (item: { status: string; lastErrorCode: string | null }) =>
+            item.status === 'failed' && item.lastErrorCode === 'transport_unavailable',
+        ),
+      ).toBe(true);
+      const retryableIds = retryable.body.items.map((item: { id: string }) => item.id);
+      expect(retryableIds).not.toContain(terminalRow!.id);
+      expect(retryableIds).toContain(failedDeliveryId);
+
+      // The terminal failure is still a stored `failed` row, so `failed` names it.
+      const failedOnly = await request(app)
+        .get('/v1/notification-deliveries?status=failed')
+        .set(readHeaders);
+      expect(failedOnly.status).toBe(200);
+      expect(failedOnly.body.items.map((item: { id: string }) => item.id)).toContain(
+        terminalRow!.id,
+      );
+    } finally {
+      await harness.db.query(`update notification_deliveries set status = 'sent' where id = $1`, [
+        queuedRow!.id,
+      ]);
+      await harness.db.query(
+        `update notification_deliveries
+            set status = 'sent', last_error_code = null
+          where id = $1`,
+        [terminalRow!.id],
+      );
+    }
+  });
+
+  it('scopes the list to the summary’s range', async () => {
+    const summary = await request(app).get('/v1/notification-summary').set(readHeaders);
+    const { from, to } = summary.body as { from: string; to: string };
+    const overall = summary.body.overall as Record<string, number>;
+    const total = overall.sent + overall.skipped + overall.failed + overall.queued;
+
+    const seen: Array<{ status: string; createdAt: string }> = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 10; page += 1) {
+      const href = `/v1/notification-deliveries?from=${from}&to=${to}${
+        cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''
+      }`;
+      const response = await request(app).get(href).set(readHeaders);
+      expect(response.status).toBe(200);
+      seen.push(...(response.body.items as Array<{ status: string; createdAt: string }>));
+      cursor = response.body.nextCursor;
+      if (!cursor) break;
+    }
+    expect(seen).toHaveLength(total);
+    // Every row sits on a UTC date inside the range.
+    for (const row of seen) {
+      const day = row.createdAt.slice(0, 10);
+      expect(day >= from && day <= to).toBe(true);
+    }
+
+    // A closed range with nothing in it answers an empty page, not an error.
+    const empty = await request(app)
+      .get('/v1/notification-deliveries?from=2020-01-01&to=2020-01-02')
+      .set(readHeaders);
+    expect(empty.status).toBe(200);
+    expect(empty.body.items).toEqual([]);
+  });
+
+  it('refuses a malformed range', async () => {
+    const response = await request(app)
+      .get('/v1/notification-deliveries?from=not-a-date')
       .set(readHeaders);
     expect(response.status).toBe(422);
   });
@@ -354,6 +469,24 @@ describe('GET /v1/notification-summary', () => {
     // `queued` covers pending+sending and a skipped row is never a failure.
     expect(counted.skipped).toBeGreaterThan(0);
 
+    // The list's meta total over the same range is that same population: the
+    // occurrence-cancelled row is in neither, so the two agree exactly (FR-49,
+    // AC-49; the drawer keeps the row - N-12, FR-51).
+    const listed: Array<{ id: string }> = [];
+    let listCursor: string | undefined;
+    for (let page = 0; page < 10; page += 1) {
+      const href = `/v1/notification-deliveries?from=${response.body.from}&to=${
+        response.body.to
+      }${listCursor ? `&cursor=${encodeURIComponent(listCursor)}` : ''}`;
+      const listPage = await request(app).get(href).set(readHeaders);
+      expect(listPage.status).toBe(200);
+      listed.push(...(listPage.body.items as Array<{ id: string }>));
+      listCursor = listPage.body.nextCursor;
+      if (!listCursor) break;
+    }
+    expect(listed).toHaveLength(counted.sent + counted.skipped + counted.failed + counted.queued);
+    expect(listed.find((item) => item.id === cancelledRowId)).toBeUndefined();
+
     // `retryableFailed` is a sub-count of `failed`: the failed rows whose
     // failure is `transport_unavailable` (FR-45), never a fifth partition.
     const retryable = rows.filter(
@@ -378,15 +511,38 @@ describe('GET /v1/notification-summary', () => {
     expect(sum('failed')).toBe(overall.failed);
     expect(sum('queued')).toBe(overall.queued);
 
-    // The exclusion is the summary's alone: the same delivery is still listed
-    // as a skipped row in the grid (FR-49's counts, not the grid, exclude it).
+    // The grid applies the counts' own exclusion (N-12, FR-49): the row is in
+    // neither the summary nor the list, so the list's total is the summary's
+    // population. The drawer keeps the member's full history (FR-51).
     const grid = await request(app)
       .get('/v1/notification-deliveries?status=skipped&q=Rained')
       .set(readHeaders);
     expect(grid.status).toBe(200);
     const items = grid.body.items as Array<Record<string, unknown>>;
-    const listed = items.find((item) => item.id === cancelledRowId);
-    expect(listed).toMatchObject({ status: 'skipped' });
+    expect(items.find((item) => item.id === cancelledRowId)).toBeUndefined();
+
+    const [owner] = await harness.db.query<{ member_no: string }>(
+      `select m.member_no from notification_deliveries d
+         join members m on m.id = d.member_id
+        where d.id = $1`,
+      [cancelledRowId],
+    );
+    const drawerRows: Array<Record<string, unknown>> = [];
+    let drawerCursor: string | undefined;
+    for (let page = 0; page < 10; page += 1) {
+      const href = `/v1/members/${owner!.member_no}/notification-deliveries${
+        drawerCursor ? `?cursor=${encodeURIComponent(drawerCursor)}` : ''
+      }`;
+      const drawer = await request(app).get(href).set(readHeaders);
+      expect(drawer.status).toBe(200);
+      drawerRows.push(...(drawer.body.items as Array<Record<string, unknown>>));
+      drawerCursor = drawer.body.nextCursor;
+      if (!drawerCursor) break;
+    }
+    expect(drawerRows.find((item) => item.id === cancelledRowId)).toMatchObject({
+      status: 'skipped',
+      skipReason: 'occurrence_cancelled',
+    });
   });
 
   it('defaults to the last seven days and honours an explicit range', async () => {

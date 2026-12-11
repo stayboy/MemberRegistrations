@@ -351,6 +351,62 @@ describe('GET /v1/members/{memberNo}/notification-deliveries', () => {
     });
   });
 
+  it('filters the member history by a stored or derived status, scoped to that member', async () => {
+    const rows = await request(app)
+      .get(`/v1/members/${memberNo}/notification-deliveries`)
+      .set(readHeaders);
+    expect(rows.status).toBe(200);
+    const [target] = rows.body.items as Array<{ id: string }>;
+    expect(target).toBeDefined();
+
+    await harness.db.query(
+      `update notification_deliveries d
+          set status = 'sent', sent_at = coalesce(d.sent_at, now())
+        where d.member_id = (select id from members where member_no = $1)`,
+      [memberNo],
+    );
+    await harness.db.query(
+      `update notification_deliveries
+          set status = 'failed', last_error_code = 'transport_unavailable',
+              attempts = 1, sent_at = null
+        where id = $1`,
+      [target!.id],
+    );
+
+    const retryable = await request(app)
+      .get(`/v1/members/${memberNo}/notification-deliveries?status=retryable`)
+      .set(readHeaders);
+    expect(retryable.status).toBe(200);
+    expect(retryable.body.items.map((item: { id: string }) => item.id)).toEqual([target!.id]);
+
+    await harness.db.query(
+      `update notification_deliveries
+          set status = 'pending', last_error_code = null
+        where id = $1`,
+      [target!.id],
+    );
+    const queued = await request(app)
+      .get(`/v1/members/${memberNo}/notification-deliveries?status=queued`)
+      .set(readHeaders);
+    expect(queued.status).toBe(200);
+    expect(queued.body.items.map((item: { id: string }) => item.id)).toEqual([target!.id]);
+
+    // Without the param the read is unchanged: the full member history.
+    const history = await request(app)
+      .get(`/v1/members/${memberNo}/notification-deliveries`)
+      .set(readHeaders);
+    expect(history.status).toBe(200);
+    expect(history.body.items.length).toBeGreaterThan(1);
+    expect(
+      (history.body.items as Array<{ id: string }>).some((item) => item.id === target!.id),
+    ).toBe(true);
+
+    const invalid = await request(app)
+      .get(`/v1/members/${memberNo}/notification-deliveries?status=bogus`)
+      .set(readHeaders);
+    expect(invalid.status).toBe(422);
+  });
+
   it('404s an unknown member', async () => {
     const response = await request(app)
       .get('/v1/members/M-NOBODY/notification-deliveries')

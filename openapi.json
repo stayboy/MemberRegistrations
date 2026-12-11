@@ -16571,6 +16571,13 @@
           },
           "eventId": {
             "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["announce", "reminder", "starts", "last", "change"]
+          },
+          "readAt": {
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -16590,7 +16597,9 @@
           "createdAt",
           "displayName",
           "eventName",
-          "eventId"
+          "eventId",
+          "kind",
+          "readAt"
         ],
         "additionalProperties": false
       },
@@ -16682,6 +16691,13 @@
                 },
                 "eventId": {
                   "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["announce", "reminder", "starts", "last", "change"]
+                },
+                "readAt": {
+                  "type": ["string", "null"]
                 }
               },
               "required": [
@@ -16701,7 +16717,9 @@
                 "createdAt",
                 "displayName",
                 "eventName",
-                "eventId"
+                "eventId",
+                "kind",
+                "readAt"
               ],
               "additionalProperties": false
             }
@@ -16941,6 +16959,17 @@
           "source": {
             "type": "string",
             "enum": ["ussd", "admin"]
+          },
+          "authorisedVia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["in_person", "phone"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -16955,7 +16984,8 @@
           "channel",
           "kinds",
           "expiresAt",
-          "source"
+          "source",
+          "authorisedVia"
         ],
         "additionalProperties": false
       },
@@ -17040,6 +17070,17 @@
                 "source": {
                   "type": "string",
                   "enum": ["ussd", "admin"]
+                },
+                "authorisedVia": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["in_person", "phone"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -17054,7 +17095,8 @@
                 "channel",
                 "kinds",
                 "expiresAt",
-                "source"
+                "source",
+                "authorisedVia"
               ],
               "additionalProperties": false
             }
@@ -17157,6 +17199,17 @@
                 "source": {
                   "type": "string",
                   "enum": ["ussd", "admin"]
+                },
+                "authorisedVia": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["in_person", "phone"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -17171,7 +17224,8 @@
                 "channel",
                 "kinds",
                 "expiresAt",
-                "source"
+                "source",
+                "authorisedVia"
               ],
               "additionalProperties": false
             }
@@ -17254,6 +17308,17 @@
                 "source": {
                   "type": "string",
                   "enum": ["ussd", "admin"]
+                },
+                "authorisedVia": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["in_person", "phone"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               },
               "required": [
@@ -17268,7 +17333,8 @@
                 "channel",
                 "kinds",
                 "expiresAt",
-                "source"
+                "source",
+                "authorisedVia"
               ],
               "additionalProperties": false
             }
@@ -17464,6 +17530,17 @@
             "type": "string",
             "enum": ["ussd", "admin"]
           },
+          "authorisedVia": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["in_person", "phone"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "revokedAt": {
             "type": "string"
           },
@@ -17484,6 +17561,7 @@
           "kinds",
           "expiresAt",
           "source",
+          "authorisedVia",
           "revokedAt",
           "revokedBy"
         ],
@@ -32010,13 +32088,22 @@
       ],
       "get": {
         "summary": "That member’s deliveries, event named for grouping",
-        "description": "That member’s deliveries, newest first, cursor-paged, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry all failed** sends the explicit ids it saw. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
+        "description": "That member’s deliveries, newest first, cursor-paged by the same microsecond-exact cursor as the cross-event grid, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry the retryable failures** sends the explicit ids it saw. A row carries the instance `kind` and, when it was sent, its message’s `readAt` (null until the member reads it). `status` accepts the five stored statuses or the derived `queued` (`pending` or `sending`) and `retryable` (`failed` with `transport_unavailable`) options, scoped to this member; without it the read keeps the member’s full history. Unlike the grid, this read includes rows whose occurrence was cancelled, and applies no range. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "cursor",
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "A stored status, or the derived `queued` (`pending` or `sending`) or `retryable` (`failed` with `transport_unavailable`).",
+            "schema": {
+              "type": "string",
+              "enum": ["pending", "sending", "sent", "failed", "skipped", "queued", "retryable"]
             }
           }
         ],
@@ -32050,7 +32137,9 @@
                           "createdAt": "2026-12-06T08:00:00.000Z",
                           "displayName": "Ada Mensah",
                           "eventName": "The Convention",
-                          "eventId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e"
+                          "eventId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                          "kind": "announce",
+                          "readAt": null
                         }
                       ],
                       "nextCursor": "M-1042:2026-12-06T08:00:00.000Z:3c4d5e6f-7081-4b9c-8d2e-3f4a5b6c7d8e"
@@ -32107,7 +32196,7 @@
       ],
       "get": {
         "summary": "A member’s cadence and live mutes and blocks",
-        "description": "The member’s cadence (`all`, `essential` or `minimal`; `all` when they never set one) and their **live** mutes and channel blocks, in the same row shape the page’s live list uses so a lift names the row’s id. The drawer shows this beside the inbox; the read writes nothing. A member with no settings row still answers, with the default cadence and empty lists; a member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
+        "description": "The member’s cadence (`all`, `essential` or `minimal`; `all` when they never set one) and their **live** mutes and channel blocks, in the same row shape the page’s live list uses so a lift names the row’s id and the panel can read the create’s `authorisedVia`. The drawer shows this beside the inbox; the read writes nothing. A member with no settings row still answers, with the default cadence and empty lists; a member that does not exist is a 404. The response carries `Cache-Control: no-store`.",
         "responses": {
           "200": {
             "description": "The cadence and that member’s live preference rows.",
@@ -32137,7 +32226,8 @@
                           "channel": null,
                           "kinds": ["reminder"],
                           "expiresAt": "2026-12-20T09:00:00.000Z",
-                          "source": "ussd"
+                          "source": "ussd",
+                          "authorisedVia": null
                         }
                       ],
                       "blocks": []
@@ -32229,7 +32319,8 @@
                           "channel": null,
                           "kinds": ["reminder"],
                           "expiresAt": "2026-12-20T09:00:00.000Z",
-                          "source": "ussd"
+                          "source": "ussd",
+                          "authorisedVia": null
                         }
                       ],
                       "blocks": []
@@ -32342,7 +32433,8 @@
                       "channel": null,
                       "kinds": null,
                       "expiresAt": "2027-03-10T09:00:00.000Z",
-                      "source": "admin"
+                      "source": "admin",
+                      "authorisedVia": "in_person"
                     }
                   }
                 }
@@ -32452,7 +32544,8 @@
                       "channel": "sms",
                       "kinds": null,
                       "expiresAt": "2027-01-09T09:00:00.000Z",
-                      "source": "admin"
+                      "source": "admin",
+                      "authorisedVia": "phone"
                     }
                   }
                 }
@@ -32568,6 +32661,7 @@
                       "kinds": ["reminder"],
                       "expiresAt": "2026-12-20T09:00:00.000Z",
                       "source": "ussd",
+                      "authorisedVia": null,
                       "revokedAt": "2026-11-27T10:20:00.000Z",
                       "revokedBy": "test-admin"
                     }
@@ -32695,6 +32789,7 @@
                       "kinds": ["reminder"],
                       "expiresAt": "2026-12-20T09:00:00.000Z",
                       "source": "ussd",
+                      "authorisedVia": null,
                       "revokedAt": "2026-11-27T10:20:00.000Z",
                       "revokedBy": "test-admin"
                     }
@@ -34504,7 +34599,7 @@
     "/v1/notification-deliveries": {
       "get": {
         "summary": "Cross-event deliveries, member and event joined",
-        "description": "Every delivery across events, newest first, with the member named by **name and member number** beside the event, the channel, the status and the **masked** destination, so a failed row is traced to the person without exposing a contact value. `q` is a server-side join over the event name and the member number, never a client-side filter. Cursor-paged and `Cache-Control: no-store`.",
+        "description": "Every delivery across events, newest first, with the member named by **name and member number** beside the event, the instance `kind`, the channel, the status, `attempts` and the **masked** destination, so a failed row is traced to the person without exposing a contact value. A sent row also carries `readAt`, its message’s read mark (null until the member reads it); every other row carries null. `q` is a server-side join over the event name and the member number, never a client-side filter. `from`–`to` scopes the list exactly as it scopes the summary’s counts, so the list’s total is the summary’s population, and the list applies the counts’ own occurrence-cancelled exclusion. `status` accepts the five stored statuses plus the two **derived** options: `queued` (`pending` or `sending`) and `retryable` (`failed` with `transport_unavailable`, the rows a retry can fix). Cursor-paged by a microsecond-exact cursor; a malformed one answers `422 cursor_not_valid`, never a 500. `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "channel",
@@ -34518,10 +34613,10 @@
           {
             "name": "status",
             "in": "query",
-            "description": "Only that status’s rows.",
+            "description": "A stored status, or the derived `queued` (`pending` ∪ `sending`) or `retryable` (`failed` with `transport_unavailable`).",
             "schema": {
               "type": "string",
-              "enum": ["pending", "sending", "sent", "failed", "skipped"]
+              "enum": ["pending", "sending", "sent", "failed", "skipped", "queued", "retryable"]
             }
           },
           {
@@ -34530,6 +34625,24 @@
             "description": "Matches the event name or the member number, joined server-side rather than filtered in the client.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "The range’s first UTC date, inclusive, as the summary reads it.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "The range’s last UTC date, inclusive, as the summary reads it.",
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           },
           {
@@ -34570,7 +34683,9 @@
                           "createdAt": "2026-12-06T08:00:00.000Z",
                           "displayName": "Ada Mensah",
                           "eventName": "The Convention",
-                          "eventId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e"
+                          "eventId": "0f7d8a3c-2b5e-4f6a-9c1d-3e5a7b9c1d2e",
+                          "kind": "announce",
+                          "readAt": null
                         }
                       ],
                       "nextCursor": "M-1042:2026-12-06T08:00:00.000Z:3c4d5e6f-7081-4b9c-8d2e-3f4a5b6c7d8e"
@@ -34606,7 +34721,7 @@
     "/v1/notification-preferences": {
       "get": {
         "summary": "Live mutes and channel blocks, named",
-        "description": "FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. Each row also carries the member’s `gender` and `age` (completed UTC years, null without a date of birth) for the shared identity label, and a mute carries its narrowing: the `kinds` it covers, or null for a whole-event mute, a period mute and a channel block. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.",
+        "description": "FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. Each row also carries the member’s `gender` and `age` (completed UTC years, null without a date of birth) for the shared identity label, the `authorisedVia` pair its create event recorded (`in_person` or `phone`; null for a member-set row and for a legacy officer row without one), and a mute carries its narrowing: the `kinds` it covers, or null for a whole-event mute, a period mute and a channel block. A lift’s pair never overwrites the create’s. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.",
         "parameters": [
           {
             "name": "live",
@@ -34642,7 +34757,8 @@
                           "channel": null,
                           "kinds": ["reminder"],
                           "expiresAt": "2026-12-20T09:00:00.000Z",
-                          "source": "ussd"
+                          "source": "ussd",
+                          "authorisedVia": null
                         },
                         {
                           "id": "9ca295b6-d7e8-4f5c-8d8e-9f0112233445",
@@ -34656,7 +34772,8 @@
                           "channel": "sms",
                           "kinds": null,
                           "expiresAt": "2027-02-24T13:00:00.000Z",
-                          "source": "admin"
+                          "source": "admin",
+                          "authorisedVia": "in_person"
                         }
                       ]
                     }

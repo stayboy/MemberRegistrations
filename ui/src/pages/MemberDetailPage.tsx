@@ -68,6 +68,10 @@ import { AssignShepherdDialog } from '../components/AssignShepherdDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ContactsDialog } from '../components/ContactsDialog';
 import { MemberAvatar } from '../components/MemberAvatar';
+import {
+  MemberNotificationDrawer,
+  type MemberNotificationTab,
+} from '../components/MemberNotificationDrawer';
 import { PageFrame } from '../components/PageFrame';
 import type { PageAction } from '../components/PageActions';
 import { memberInitials, memberLabel, memberLabelFromName, memberName } from '../format/member';
@@ -78,6 +82,7 @@ import { MemberAttendanceTab } from './MemberAttendanceTab';
 import { errorMessage, verificationErrorMessage } from './member-detail-errors';
 import { useMemberDetailStyles } from './member-detail-styles';
 import { MemberOverviewTab } from './MemberOverviewTab';
+import { MemberNotificationsPanel } from './MemberNotificationsPanel';
 import { MemberShepherdingTab } from './MemberShepherdingTab';
 import { MemberSubscriptionsTab } from './MemberSubscriptionsTab';
 
@@ -129,6 +134,9 @@ export function MemberDetailPage() {
 
   const [activeTab, setActiveTab] = useState<MemberTab>('overview');
   const [contactsOpen, setContactsOpen] = useState(false);
+  const [notificationDrawerTab, setNotificationDrawerTab] = useState<MemberNotificationTab | null>(
+    null,
+  );
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [purgeOpen, setPurgeOpen] = useState(false);
   const [purgeConfirm, setPurgeConfirm] = useState('');
@@ -515,6 +523,15 @@ export function MemberDetailPage() {
       },
     },
     {
+      id: 'notifications',
+      kind: 'verb',
+      label: 'Notifications',
+      icon: <MailRegular />,
+      onSelect: () => {
+        setNotificationDrawerTab('inbox');
+      },
+    },
+    {
       id: 'assign-shepherd',
       kind: 'verb',
       label: 'Assign shepherd',
@@ -685,6 +702,13 @@ export function MemberDetailPage() {
               removeRelationshipMutation={removeRelationshipMutation}
               onInvalidate={invalidate}
               onViewSubscriptions={() => setActiveTab('subscriptions')}
+              notificationsPanel={
+                <MemberNotificationsPanel
+                  memberNo={member.memberNo}
+                  displayName={memberName(member)}
+                  onOpen={setNotificationDrawerTab}
+                />
+              }
             />
           ) : null}
           {activeTab === 'attendance' ? <MemberAttendanceTab member={member} /> : null}
@@ -728,6 +752,15 @@ export function MemberDetailPage() {
       </div>
 
       <ContactsDialog member={member} open={contactsOpen} onOpenChange={setContactsOpen} editable />
+
+      <MemberNotificationDrawer
+        key={`${member.memberNo}-${notificationDrawerTab ?? 'closed'}`}
+        open={notificationDrawerTab !== null}
+        memberNo={member.memberNo}
+        displayName={memberName(member)}
+        initialTab={notificationDrawerTab ?? 'inbox'}
+        onClose={() => setNotificationDrawerTab(null)}
+      />
 
       {assignOpen ? (
         <AssignShepherdDialog

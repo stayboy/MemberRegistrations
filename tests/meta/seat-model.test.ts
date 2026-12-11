@@ -102,8 +102,9 @@ describe('seat models', () => {
   it('ranks the probed working candidate first for the git executor, and the free rung last', () => {
     // Owner 2026-12-09: the free rung failed twice on two rounds, so the probed mimo rung leads and the
     // free rung stays last rather than being dropped (an exhausted monthly pass is not a dead model).
+    // Superseded 2026-12-11 (owner; ollama credits exhausted): rung 1 is the cline-pass deepseek rung.
     const anyWindow = seats.classes['git-executor'].anyWindow ?? [];
-    expect(anyWindow[0]).toBe('ollama-cloud/mimo-v2.6-flash');
+    expect(anyWindow[0]).toBe('cline-pass/cline-pass/deepseek-v4.1-flash-1017');
     expect(anyWindow.at(-1)).toBe('opencode/deepseek-v4.1-flash-free');
   });
 

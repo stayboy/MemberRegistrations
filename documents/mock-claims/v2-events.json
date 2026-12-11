@@ -96,7 +96,8 @@
         "names the member and their number",
         "the officer retries the selected rows",
         "the officer picks a channel tab",
-        "the app shell renders the"
+        "the app shell renders the",
+        "the officer opens the member cell"
       ]
     },
     {
@@ -483,17 +484,17 @@
     "27-notifications-deliveries": {
       "mock": {
         "path": "mockups/notifications/27-notifications-deliveries.png",
-        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e",
+        "sha256": "56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c",
         "source": "mockups/notifications/27-notifications-deliveries.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "09dca24abdc42eb2695f8dc07620b7d2600d0ac674f0bd3f5652cd84b984561e"
+        "at": "2026-12-11",
+        "sha256": "56e7c2fa1c37fd70cdb914aa6abec8c621b542a8d9d84fa40c622792fb6aa54c"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 5, Q7): the channel chips, the status select - its list drawn open on the derived Retryable failures (12) - and the date range leave the panel with the search to form one page bar below the four digest tiles (search, chips, status, range; no visible labels), while the range chips, Message search and Send failure report stay in the head; the sixth Plans item is in the sub-nav and the drawn sums still hold - tiles 2,134, cards 459/1,335/340 with their four stats, the panel meta over 8 rows. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 5, Q7): the channel chips, the status select - its list drawn open on the derived Retryable failures (12) - and the date range leave the panel with the search to form one page bar below the four digest tiles (search, chips, status, range; no visible labels), while the range chips, Message search and Send failure report stay in the head; the sixth Plans item is in the sub-nav and the drawn sums still hold - tiles 2,134, cards 459/1,335/340 with their four stats, the panel meta over 8 rows. Re-cut 2026-12-11 (owner-signed): the panel-head verb now reads Retry the retryable failures (12), matching the built UI and N-12; everything else unchanged. Signed by the owner 2026-12-11."
     },
     "28-notification-plan-page": {
       "mock": {
@@ -558,17 +559,32 @@
     "34-notifications-member-inbox": {
       "mock": {
         "path": "mockups/notifications/34-notifications-member-inbox.png",
-        "sha256": "12e80fa57dce5334a40d23e3b97f02ec3bb2099b60f52dde9a0449a27eb40b77",
+        "sha256": "fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a",
         "source": "mockups/notifications/34-notifications-member-inbox.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "12e80fa57dce5334a40d23e3b97f02ec3bb2099b60f52dde9a0449a27eb40b77"
+        "at": "2026-12-11",
+        "sha256": "fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the member drawer is unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-11 in round notifications-deliveries-drawer (Grill Q5, owner-signed): the drawer is two tabs per FR-51 - this state is the Inbox tab (pending-first rendered bodies, Load more) over the signed 27 grid; the merged single list, cadence line and in-place lifts of v11 are removed as mock corrections (the spec wins). Signed by the owner 2026-12-11."
+    },
+    "34b-notifications-member-deliveries": {
+      "mock": {
+        "path": "mockups/notifications/34b-notifications-member-deliveries.png",
+        "sha256": "715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780",
+        "source": "mockups/notifications/34b-notifications-member-deliveries.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-11",
+        "sha256": "715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780"
+      },
+      "note": "new 2026-12-11 in round notifications-deliveries-drawer (Grill Q5, owner-signed): the drawer's Deliveries tab - deliveries grouped by event with channel rows and a per-group retry action (drawn disabled at 0 retryable), Load more; no per-row selection, cadence line or lift. Signed by the owner 2026-12-11."
     },
     "35-notifications-replay": {
       "mock": {
@@ -588,17 +604,17 @@
     "36-notifications-retry-all": {
       "mock": {
         "path": "mockups/notifications/36-notifications-retry-all.png",
-        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96",
+        "sha256": "502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd",
         "source": "mockups/notifications/36-notifications-retry-all.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "4ecaea65a22b7c6c10de66efbbb878452e1a7aaa9fe4a341a832a7bdd6efca96"
+        "at": "2026-12-11",
+        "sha256": "502c2f1c0de4bd598dd697739f50037fa855645a072bbcd2ca4ebd482a301ecd"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the filtered Failed set of sixteen, the twelve retryable checks, the meta, Retry selected (12) and the confirmation naming 12 of 16 are otherwise unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the filtered Failed set of sixteen, the twelve retryable checks, the meta, Retry the retryable failures (12) and the confirmation naming 12 of 16 are otherwise unchanged. Re-cut 2026-12-11 (owner-signed): page verb and footnote renamed to Retry the retryable failures (12); dialog copy unchanged (already the built strings). Signed by the owner 2026-12-11."
     },
     "38-notification-templates": {
       "mock": {
@@ -1256,6 +1272,12 @@
           "id": "AC-71",
           "disposition": "claimed",
           "entry": "NTF-DEL-SHELL"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-55",
+          "disposition": "claimed",
+          "entry": "NTF-DEL-DRAWER"
         }
       ]
     },
@@ -1889,7 +1911,7 @@
       "id": "NTF-DEL-ROW",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "Every row names the member with their number beside the event, the channel, the status and a masked destination.",
+      "claim": "Every row names the member with their number beside the event, kind, channel, status, attempts and a masked destination.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -1898,7 +1920,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-53",
-        "quote": "it names the member and their number beside the event, channel, status and a masked destination"
+        "quote": "it names the member and their number beside the event, **kind**, channel, status, **attempts** and a masked destination"
       },
       "control": "spec"
     },
@@ -1974,7 +1996,7 @@
       "id": "NTF-DEL-RETRYALL",
       "story": "NTF-DELIVERIES",
       "state": "36-notifications-retry-all",
-      "claim": "The view is the filtered Failed set of sixteen - twelve retryable rows checked and four terminal rows with no checkbox and no retry - the header select-all covers the retryable rows only, the action reads Retry selected (12), and the confirmation names twelve of the sixteen across the four events and by channel, with the request carrying those twelve ids and never a filter.",
+      "claim": "The view is the filtered Failed set of sixteen - twelve retryable rows checked and four terminal rows with no checkbox and no retry - the header select-all covers the retryable rows only, the action reads Retry the retryable failures (12), and the confirmation names twelve of the sixteen across the four events and by channel, with the request carrying those twelve ids and never a filter.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2026,7 +2048,24 @@
       "id": "NTF-DEL-DRAWER",
       "story": "NTF-DELIVERIES",
       "state": "34-notifications-member-inbox",
-      "claim": "The member cell opens a drawer holding that member’s messages with their rendered bodies and the deliveries grouped beneath each, with retry, replay and the lift on a skipped row.",
+      "claim": "The member cell opens a drawer whose Inbox tab lists that member's messages with their rendered bodies, pending first, and whose Deliveries tab groups deliveries by event with a per-group retry action; no lift opens from the drawer.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "assert": "image",
+      "anchorKind": "ac",
+      "ac": ["AC-55"],
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-55",
+        "quote": "lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-DRAWER-DELIV",
+      "story": "NTF-DELIVERIES",
+      "state": "34b-notifications-member-deliveries",
+      "claim": "The drawer's Deliveries tab groups the member's deliveries by event, each group carrying its channel rows and a retry action naming its retryable count.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -2035,7 +2074,7 @@
       "id": "NTF-DEL-MEMBER-LINK",
       "story": "NTF-DELIVERIES",
       "state": "27-notifications-deliveries",
-      "claim": "The member cell is a link that opens that member's notification drawer (N-12; not an AC of its own).",
+      "claim": "The member cell is a button that opens that member's notification drawer (N-12; not an AC of its own).",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

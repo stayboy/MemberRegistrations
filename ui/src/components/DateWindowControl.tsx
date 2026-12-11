@@ -18,6 +18,19 @@ const useStyles = makeStyles({
     alignSelf: 'center',
     paddingTop: tokens.spacingVerticalL,
   },
+  barGroup: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalXS,
+    minWidth: 0,
+    maxWidth: '100%',
+  },
+  barInput: {
+    flex: '1 1 130px',
+    minWidth: '120px',
+    width: 'auto',
+  },
 });
 
 /**
@@ -33,15 +46,55 @@ export function DateWindowControl({
   onChange,
   label = 'Date window',
   hint = 'UTC dates.',
+  variant = 'labelled',
+  fromAriaLabel = 'From date',
+  toAriaLabel = 'To date',
 }: {
   value: DateWindow;
   onChange: (next: DateWindow) => void;
   /** The group's accessible name; the two inputs are always From and To. */
   label?: string;
   hint?: string;
+  /**
+   * `bar` drops the visible From/To labels and the hint for P-2's filter bar,
+   * giving each input its own accessible name instead. The labelled variant
+   * is unchanged for every existing caller.
+   */
+  variant?: 'labelled' | 'bar';
+  fromAriaLabel?: string;
+  toAriaLabel?: string;
 }) {
   const styles = useStyles();
   const reversed = value.from > value.to;
+
+  if (variant === 'bar') {
+    return (
+      <div className={styles.barGroup} role="group" aria-label={label}>
+        <Input
+          className={styles.barInput}
+          type="date"
+          value={value.from}
+          max={value.to}
+          aria-label={fromAriaLabel}
+          aria-invalid={reversed}
+          onChange={(_, data) => {
+            if (data.value) onChange({ ...value, from: data.value });
+          }}
+        />
+        <Input
+          className={styles.barInput}
+          type="date"
+          value={value.to}
+          min={value.from}
+          aria-label={toAriaLabel}
+          aria-invalid={reversed}
+          onChange={(_, data) => {
+            if (data.value) onChange({ ...value, to: data.value });
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.toolbar} role="group" aria-label={label}>

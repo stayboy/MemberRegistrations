@@ -17,6 +17,11 @@ const SCREENS = [
     heading: 'Adaeze Okonkwo (Female, 34y)',
     ready: 'table',
   },
+  {
+    route: '/notifications/deliveries',
+    heading: 'Deliveries',
+    ready: 'table',
+  },
 ] as const;
 
 const WIDTHS = [360, 768, 1440] as const;
@@ -188,6 +193,37 @@ test('the overview cards wrap to two rows below the desktop breakpoint and stay 
     wideTops,
     `the cards drew ${wideTops.length} rows at 1440 px: ${JSON.stringify(wide)}`,
   ).toHaveLength(1);
+});
+
+test('the member notification drawer fits and does not overflow at 360, 768 and 1440 px', async ({
+  page,
+}) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, '/notifications/deliveries');
+    await page
+      .getByRole('table', { name: 'Deliveries' })
+      .getByRole('button', { name: /Kwame Asante/ })
+      .click();
+    await expect(
+      page.getByRole('dialog', { name: /Member notifications for Kwame Asante/ }),
+    ).toBeVisible();
+
+    const metrics = await page.evaluate(() => {
+      const drawer = document.querySelector<HTMLElement>(
+        '[role="dialog"][aria-label^="Member notifications"]',
+      );
+      return {
+        documentScrollWidth: document.documentElement.scrollWidth,
+        viewportWidth: window.innerWidth,
+        drawerWidth: drawer?.getBoundingClientRect().width ?? 0,
+      };
+    });
+    expect(metrics.drawerWidth).toBeGreaterThan(0);
+    expect(metrics.drawerWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    expect(metrics.documentScrollWidth).toBeLessThanOrEqual(metrics.viewportWidth + 1);
+    await page.getByRole('button', { name: 'Close' }).click();
+  }
 });
 
 test('the mobile navigation is usable at 360 px', async ({ page }) => {

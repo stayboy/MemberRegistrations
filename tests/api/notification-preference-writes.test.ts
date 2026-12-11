@@ -541,6 +541,111 @@ describe('the notification preference writes (PGlite)', () => {
     });
   });
 
+  describe('the create’s authorisation pair on live rows', () => {
+    it('reads the pair an officer’s create recorded, on the page list and the settings read', async () => {
+      const member = await seedMember(db, 'M-WRITE-AUTH-1', 'Ama');
+      const mute = await repo.createMute(
+        member.memberNo,
+        {
+          scopeType: 'event',
+          scopeId: eventId,
+          durationDays: 30,
+          authorisedVia: 'in_person',
+          reference: 'Asked at the desk',
+        },
+        'admin',
+        'officer',
+        NOW,
+      );
+      const block = await repo.createBlock(
+        member.memberNo,
+        {
+          channel: 'sms',
+          durationDays: 30,
+          authorisedVia: 'phone',
+          reference: 'Called the member',
+        },
+        'admin',
+        'officer',
+        NOW,
+      );
+
+      const list = await repo.list(NOW);
+      expect(list.find((row) => row.id === mute.id)?.authorisedVia).toBe('in_person');
+      expect(list.find((row) => row.id === block.id)?.authorisedVia).toBe('phone');
+
+      const settings = await repo.settingsFor(member.memberNo, NOW);
+      expect(settings.mutes.find((row) => row.id === mute.id)?.authorisedVia).toBe('in_person');
+      expect(settings.blocks.find((row) => row.id === block.id)?.authorisedVia).toBe('phone');
+    });
+
+    it('reads null for a member-set row and for a legacy row with no pair', async () => {
+      const member = await seedMember(db, 'M-WRITE-AUTH-2', 'Bisi');
+      const memberMute = await repo.createMute(
+        member.memberNo,
+        { scopeType: 'event', scopeId: eventId, durationDays: 30 },
+        'ussd',
+        `member:${member.memberNo}`,
+        NOW,
+      );
+
+      // A row shaped the way the register stored one before the pair was ever
+      // written: no create event, so no pair to read.
+      const [legacy] = await db.query<{ id: string }>(
+        `insert into notification_mutes
+           (member_id, scope_type, scope_id, scope_name, duration_days, expires_at,
+            created_by, source, created_at)
+         values ($1, 'period', 'home-cells', 'Home Cells', 90, $2, 'officer', 'admin', $3)
+         returning id`,
+        [member.id, new Date(NOW.getTime() + 90 * DAY_MS), NOW],
+      );
+
+      const list = await repo.list(NOW);
+      expect(list.find((row) => row.id === memberMute.id)?.authorisedVia).toBeNull();
+      expect(list.find((row) => row.id === legacy!.id)?.authorisedVia).toBeNull();
+    });
+
+    it('keeps a lift’s pair from overwriting the create’s', async () => {
+      const member = await seedMember(db, 'M-WRITE-AUTH-3', 'Esi');
+      const first = await repo.createMute(
+        member.memberNo,
+        {
+          scopeType: 'event',
+          scopeId: eventId,
+          durationDays: 30,
+          authorisedVia: 'phone',
+          reference: 'Called',
+        },
+        'admin',
+        'officer',
+        NOW,
+      );
+      // The lift records a pair of its own, on a later event.
+      await repo.liftMute(
+        member.memberNo,
+        first.id,
+        'admin',
+        'officer',
+        { authorisedVia: 'in_person', reference: 'Asked at the lift' },
+        LATER,
+      );
+      // A member sets the same scope again: the live row has no pair, and
+      // neither the lift’s nor the first create’s pair may leak onto it.
+      const second = await repo.createMute(
+        member.memberNo,
+        { scopeType: 'event', scopeId: eventId, durationDays: 90 },
+        'ussd',
+        `member:${member.memberNo}`,
+        new Date(LATER.getTime() + 60_000),
+      );
+
+      const settings = await repo.settingsFor(member.memberNo, new Date(LATER.getTime() + 60_000));
+      expect(settings.mutes).toHaveLength(1);
+      expect(settings.mutes[0]!.id).toBe(second.id);
+      expect(settings.mutes[0]!.authorisedVia).toBeNull();
+    });
+  });
+
   describe('the widened lifts', () => {
     it('writes a null pair for a USSD lift', async () => {
       const member = await seedMember(db, 'M-WRITE-LIFT-1', 'Akua');
@@ -680,6 +785,26 @@ describe.skipIf(!testDatabaseUrl)('the notification preference writes (pooled pg
       [member.id],
     );
     expect(live!.n).toBe(1);
+
+    // The create's authorisation pair rides the live row, joined from the
+    // create event (FR-50, FR-51) - the same join on the real driver.
+    const officerMute = await repo.createMute(
+      member.memberNo,
+      {
+        scopeType: 'period',
+        scopeId: 'home-cells',
+        durationDays: 30,
+        authorisedVia: 'phone',
+        reference: 'Called the member',
+      },
+      'admin',
+      'officer',
+      LATER,
+    );
+    const settingsAfter = await repo.settingsFor(member.memberNo, LATER);
+    expect(settingsAfter.mutes.find((row) => row.id === officerMute.id)?.authorisedVia).toBe(
+      'phone',
+    );
 
     const before = senders.emails.length;
     const block = await repo.createBlock(

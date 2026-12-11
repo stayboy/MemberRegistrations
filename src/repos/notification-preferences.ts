@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { displayName } from './notification-plans.js';
-import { encodeCursor, decodeCursor } from './cursors.js';
+import { encodeCursor, decodeCursor, cursorTimestampSchema } from './cursors.js';
 import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
 import { periodById } from '../domain/periods.js';
 import {
@@ -193,6 +193,7 @@ interface MuteRow extends Row {
   kinds: NotificationMuteKind[] | null;
   expires_at: Date | string;
   source: 'ussd' | 'admin';
+  authorised_via: 'in_person' | 'phone' | 'ussd_code' | null;
 }
 
 interface BlockRow extends Row {
@@ -206,6 +207,7 @@ interface BlockRow extends Row {
   channel: 'email' | 'sms' | 'whatsapp';
   expires_at: Date | string;
   source: 'ussd' | 'admin';
+  authorised_via: 'in_person' | 'phone' | 'ussd_code' | null;
 }
 
 interface ContactRow extends Row {
@@ -228,6 +230,18 @@ function ageOf(dob: Date | string | null): number | null {
   return ageInYears(iso);
 }
 
+/**
+ * The officer's authorisation pair on a live row, as the wire carries it. The
+ * create schemas admit `in_person` and `phone` only; a hand-written
+ * `ussd_code` is a member's own handset action and reads as no officer pair,
+ * which the row's `source` already states.
+ */
+function createAuthorisedVia(
+  value: 'in_person' | 'phone' | 'ussd_code' | null,
+): 'in_person' | 'phone' | null {
+  return value === 'in_person' || value === 'phone' ? value : null;
+}
+
 function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
   if ('scope_type' in row) {
     const mute = row as MuteRow;
@@ -244,6 +258,7 @@ function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
       kinds: mute.kinds && mute.kinds.length > 0 ? [...mute.kinds] : null,
       expiresAt: iso(mute.expires_at),
       source: mute.source,
+      authorisedVia: createAuthorisedVia(mute.authorised_via),
     };
   }
   return {
@@ -259,15 +274,46 @@ function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
     kinds: null,
     expiresAt: iso(row.expires_at),
     source: row.source,
+    authorisedVia: createAuthorisedVia(row.authorised_via),
   };
 }
 
+/**
+ * The create event's authorisation pair, joined beside a live row (FR-50,
+ * FR-51). The pair is written when the row is created - never updated - so the
+ * latest `*_create` event at or before the row's `created_at` is the one that
+ * made it; a lift's pair is a later, different event and never overwrites it.
+ * A member-set row and a legacy officer row with no pair both read null.
+ */
+const MUTE_AUTHORISED_VIA = `(
+  select pe.authorised_via
+    from notification_preference_events pe
+   where pe.member_id = mu.member_id
+     and pe.field = 'mute_create'
+     and pe.to_value = mu.scope_type || ':' || mu.scope_id
+     and pe.at <= mu.created_at
+   order by pe.at desc, pe.id desc
+   limit 1
+) as authorised_via`;
+const BLOCK_AUTHORISED_VIA = `(
+  select pe.authorised_via
+    from notification_preference_events pe
+   where pe.member_id = b.member_id
+     and pe.field = 'block_create'
+     and pe.to_value = b.channel
+     and pe.at <= b.created_at
+   order by pe.at desc, pe.id desc
+   limit 1
+) as authorised_via`;
+
 const MUTE_COLUMNS = `mu.id, mu.member_id, m.member_no, m.first_name, m.last_name, m.other_names,
                       m.gender, m.dob,
-                      mu.scope_type, mu.scope_id, mu.scope_name, mu.kinds, mu.expires_at, mu.source`;
+                      mu.scope_type, mu.scope_id, mu.scope_name, mu.kinds, mu.expires_at, mu.source,
+                      ${MUTE_AUTHORISED_VIA}`;
 const BLOCK_COLUMNS = `b.id, b.member_id, m.member_no, m.first_name, m.last_name, m.other_names,
                        m.gender, m.dob,
-                       b.channel, b.expires_at, b.source`;
+                       b.channel, b.expires_at, b.source,
+                       ${BLOCK_AUTHORISED_VIA}`;
 
 export class NotificationPreferenceRepository {
   private readonly senders: Senders;
@@ -815,7 +861,7 @@ export class NotificationPreferenceRepository {
 
     const decoded = decodeCursor(cursor, {
       r: z.boolean(),
-      c: z.string().datetime(),
+      c: cursorTimestampSchema,
       i: z.string().uuid(),
     });
     if (decoded) {

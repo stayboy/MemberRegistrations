@@ -875,6 +875,10 @@ const notificationDeliveryRowExample = {
   displayName: 'Ada Mensah',
   eventName: 'The Convention',
   eventId: notificationPlanExample.eventId,
+  // The instance's kind, beside AC-53's facts, and the member's read mark on
+  // the message a sent row recorded (null until they read it).
+  kind: 'announce',
+  readAt: null,
 };
 
 const notificationDeliveryListExample = {
@@ -897,6 +901,7 @@ const notificationPreferenceListExample = {
       kinds: ['reminder'],
       expiresAt: '2026-12-20T09:00:00.000Z',
       source: 'ussd',
+      authorisedVia: null,
     },
     {
       id: '9ca295b6-d7e8-4f5c-8d8e-9f0112233445',
@@ -911,6 +916,7 @@ const notificationPreferenceListExample = {
       kinds: null,
       expiresAt: '2027-02-24T13:00:00.000Z',
       source: 'admin',
+      authorisedVia: 'in_person',
     },
   ],
 };
@@ -1032,6 +1038,7 @@ const notificationMuteRowExample = {
   kinds: null,
   expiresAt: '2027-03-10T09:00:00.000Z',
   source: 'admin',
+  authorisedVia: 'in_person',
 };
 
 /** The row a block create returns, beside the system notice its send recorded. */
@@ -1048,6 +1055,7 @@ const notificationBlockRowExample = {
   kinds: null,
   expiresAt: '2027-01-09T09:00:00.000Z',
   source: 'admin',
+  authorisedVia: 'phone',
 };
 
 const notificationDigestResultExample = {
@@ -4881,8 +4889,20 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'That member’s deliveries, event named for grouping',
           description:
-            'That member’s deliveries, newest first, cursor-paged, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry all failed** sends the explicit ids it saw. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
-          parameters: [{ name: 'cursor', in: 'query', schema: { type: 'string' } }],
+            'That member’s deliveries, newest first, cursor-paged by the same microsecond-exact cursor as the cross-event grid, each with its **masked** destination so no contact value is exposed. Every row names its event through `eventId` and `eventName`, so the drawer groups them per event by a stable id rather than a display name, and a group’s **Retry the retryable failures** sends the explicit ids it saw. A row carries the instance `kind` and, when it was sent, its message’s `readAt` (null until the member reads it). `status` accepts the five stored statuses or the derived `queued` (`pending` or `sending`) and `retryable` (`failed` with `transport_unavailable`) options, scoped to this member; without it the read keeps the member’s full history. Unlike the grid, this read includes rows whose occurrence was cancelled, and applies no range. A member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
+          parameters: [
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+            {
+              name: 'status',
+              in: 'query',
+              description:
+                'A stored status, or the derived `queued` (`pending` or `sending`) or `retryable` (`failed` with `transport_unavailable`).',
+              schema: {
+                type: 'string',
+                enum: ['pending', 'sending', 'sent', 'failed', 'skipped', 'queued', 'retryable'],
+              },
+            },
+          ],
           responses: {
             200: {
               description: 'A page of that member’s deliveries with the event named.',
@@ -4910,7 +4930,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'A member’s cadence and live mutes and blocks',
           description:
-            'The member’s cadence (`all`, `essential` or `minimal`; `all` when they never set one) and their **live** mutes and channel blocks, in the same row shape the page’s live list uses so a lift names the row’s id. The drawer shows this beside the inbox; the read writes nothing. A member with no settings row still answers, with the default cadence and empty lists; a member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
+            'The member’s cadence (`all`, `essential` or `minimal`; `all` when they never set one) and their **live** mutes and channel blocks, in the same row shape the page’s live list uses so a lift names the row’s id and the panel can read the create’s `authorisedVia`. The drawer shows this beside the inbox; the read writes nothing. A member with no settings row still answers, with the default cadence and empty lists; a member that does not exist is a 404. The response carries `Cache-Control: no-store`.',
           responses: {
             200: {
               description: 'The cadence and that member’s live preference rows.',
@@ -5726,7 +5746,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Cross-event deliveries, member and event joined',
           description:
-            'Every delivery across events, newest first, with the member named by **name and member number** beside the event, the channel, the status and the **masked** destination, so a failed row is traced to the person without exposing a contact value. `q` is a server-side join over the event name and the member number, never a client-side filter. Cursor-paged and `Cache-Control: no-store`.',
+            'Every delivery across events, newest first, with the member named by **name and member number** beside the event, the instance `kind`, the channel, the status, `attempts` and the **masked** destination, so a failed row is traced to the person without exposing a contact value. A sent row also carries `readAt`, its message’s read mark (null until the member reads it); every other row carries null. `q` is a server-side join over the event name and the member number, never a client-side filter. `from`–`to` scopes the list exactly as it scopes the summary’s counts, so the list’s total is the summary’s population, and the list applies the counts’ own occurrence-cancelled exclusion. `status` accepts the five stored statuses plus the two **derived** options: `queued` (`pending` or `sending`) and `retryable` (`failed` with `transport_unavailable`, the rows a retry can fix). Cursor-paged by a microsecond-exact cursor; a malformed one answers `422 cursor_not_valid`, never a 500. `Cache-Control: no-store`.',
           parameters: [
             {
               name: 'channel',
@@ -5737,10 +5757,11 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             {
               name: 'status',
               in: 'query',
-              description: 'Only that status’s rows.',
+              description:
+                'A stored status, or the derived `queued` (`pending` ∪ `sending`) or `retryable` (`failed` with `transport_unavailable`).',
               schema: {
                 type: 'string',
-                enum: ['pending', 'sending', 'sent', 'failed', 'skipped'],
+                enum: ['pending', 'sending', 'sent', 'failed', 'skipped', 'queued', 'retryable'],
               },
             },
             {
@@ -5749,6 +5770,18 @@ export function buildOpenApiDocument(): Record<string, unknown> {
               description:
                 'Matches the event name or the member number, joined server-side rather than filtered in the client.',
               schema: { type: 'string' },
+            },
+            {
+              name: 'from',
+              in: 'query',
+              description: 'The range’s first UTC date, inclusive, as the summary reads it.',
+              schema: { type: 'string', format: 'date' },
+            },
+            {
+              name: 'to',
+              in: 'query',
+              description: 'The range’s last UTC date, inclusive, as the summary reads it.',
+              schema: { type: 'string', format: 'date' },
             },
             { name: 'cursor', in: 'query', schema: { type: 'string' } },
           ],
@@ -5777,7 +5810,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Live mutes and channel blocks, named',
           description:
-            'FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. Each row also carries the member’s `gender` and `age` (completed UTC years, null without a date of birth) for the shared identity label, and a mute carries its narrowing: the `kinds` it covers, or null for a whole-event mute, a period mute and a channel block. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.',
+            'FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. Each row also carries the member’s `gender` and `age` (completed UTC years, null without a date of birth) for the shared identity label, the `authorisedVia` pair its create event recorded (`in_person` or `phone`; null for a member-set row and for a legacy officer row without one), and a mute carries its narrowing: the `kinds` it covers, or null for a whole-event mute, a period mute and a channel block. A lift’s pair never overwrites the create’s. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.',
           parameters: [
             {
               name: 'live',

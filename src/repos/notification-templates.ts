@@ -72,7 +72,7 @@ import {
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { flierStorageKey, type FlierLocator, type FlierStore } from '../storage/flier-store.js';
-import { decodeCursor, encodeCursor } from './cursors.js';
+import { decodeCursor, encodeCursor, cursorTimestampSchema } from './cursors.js';
 
 const CHANNEL_ORDER = ['email', 'whatsapp', 'sms', 'ussd'] as const;
 const KIND_ORDER = ['announce', 'reminder', 'starts', 'last'] as const;
@@ -1004,7 +1004,7 @@ export class NotificationTemplateRepository {
   async inForce(id: string, cursor?: string): Promise<NotificationTemplateInForceList> {
     await this.requireRecord(this.db, id);
     const keyset = decodeCursor(cursor, {
-      at: z.string().datetime(),
+      at: cursorTimestampSchema,
       id: z.string().uuid(),
     });
     const rows = await this.db.query<{

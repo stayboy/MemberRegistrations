@@ -2,17 +2,18 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { actorOf } from '../actor.js';
 import { ValidationError } from '../errors/domain-errors.js';
-import type { DeliveryChannel } from '../domain/notifications/recipients.js';
+import { dateStringSchema } from '../schemas/common.js';
 import {
+  NOTIFICATION_DELIVERY_STATUS_FILTERS,
   NOTIFICATION_MAX_BULK_RETRY,
   notificationBulkRetryInputSchema,
-  type NotificationDelivery,
+  type NotificationDeliveryStatusFilter,
 } from '../schemas/notifications.js';
 import type { NotificationDeliveryRepository } from '../repos/notification-deliveries.js';
 
 const deliveryIdSchema = z.string().uuid();
 const channelSchema = z.enum(['email', 'sms', 'whatsapp']);
-const statusSchema = z.enum(['pending', 'sending', 'sent', 'failed', 'skipped']);
+const statusSchema = z.enum(NOTIFICATION_DELIVERY_STATUS_FILTERS);
 
 /** A query value the client may send as absent or empty as well as present. */
 function optional(value: unknown): string | undefined {
@@ -31,19 +32,29 @@ export function notificationDeliveriesRouter(repo: NotificationDeliveryRepositor
   const router = Router();
 
   // The cross-event grid (FR-49, AC-53): masked destinations, the member named,
-  // the event+member search joined server-side. A personal-data read.
+  // the event+member search joined server-side. The chosen range scopes the
+  // list exactly as it scopes the counts, so its meta total is that population.
+  // A personal-data read.
   router.get('/', async (req, res) => {
-    const query = {
-      channel: optional(req.query.channel) as DeliveryChannel | undefined,
-      status: optional(req.query.status) as NotificationDelivery['status'] | undefined,
-      q: optional(req.query.q),
-      cursor: optional(req.query.cursor),
-    };
     // The closed sets are validated after the optional extraction, so an absent
     // value is not an invalid one.
-    const channel = query.channel === undefined ? undefined : channelSchema.parse(query.channel);
-    const status = query.status === undefined ? undefined : statusSchema.parse(query.status);
-    const page = await repo.page({ ...query, channel, status });
+    const channelRaw = optional(req.query.channel);
+    const statusRaw = optional(req.query.status);
+    const fromRaw = optional(req.query.from);
+    const toRaw = optional(req.query.to);
+    const channel = channelRaw === undefined ? undefined : channelSchema.parse(channelRaw);
+    const status: NotificationDeliveryStatusFilter | undefined =
+      statusRaw === undefined ? undefined : statusSchema.parse(statusRaw);
+    const from = fromRaw === undefined ? undefined : dateStringSchema.parse(fromRaw);
+    const to = toRaw === undefined ? undefined : dateStringSchema.parse(toRaw);
+    const page = await repo.page({
+      channel,
+      status,
+      q: optional(req.query.q),
+      from,
+      to,
+      cursor: optional(req.query.cursor),
+    });
     res.setHeader('Cache-Control', 'no-store');
     res.json(page);
   });

@@ -4,6 +4,7 @@ import { actorOf } from '../actor.js';
 import { ValidationError } from '../errors/domain-errors.js';
 import { memberNoParamSchema } from '../schemas/common.js';
 import {
+  NOTIFICATION_DELIVERY_STATUS_FILTERS,
   notificationCadenceWriteSchema,
   notificationChannelBlockCreateSchema,
   notificationMuteCreateSchema,
@@ -13,6 +14,9 @@ import type { NotificationDeliveryRepository } from '../repos/notification-deliv
 import type { NotificationPreferenceRepository } from '../repos/notification-preferences.js';
 
 const preferenceIdSchema = z.string().uuid();
+
+/** The member history's status filter: the grid's five stored plus two derived. */
+const deliveryStatusSchema = z.enum(NOTIFICATION_DELIVERY_STATUS_FILTERS);
 
 /** The inbox read's `?limit=`: the contract's 1-100 window, 50 when absent. */
 const inboxLimitSchema = z.coerce.number().int().min(1).max(100).optional();
@@ -120,9 +124,18 @@ export function memberNotificationsRouter(dependencies: {
   });
 
   // The drawer's Deliveries tab (FR-51), grouped by event through eventId.
+  // `status` accepts the same five stored statuses and the two derived
+  // `queued`/`retryable` options as the grid, scoped to this member; without it
+  // the tab keeps the member's full history.
   router.get('/:memberNo/notification-deliveries', async (req, res) => {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
-    const page = await dependencies.deliveries.pageForMember(memberNo, optional(req.query.cursor));
+    const statusRaw = optional(req.query.status);
+    const status = statusRaw === undefined ? undefined : deliveryStatusSchema.parse(statusRaw);
+    const page = await dependencies.deliveries.pageForMember(
+      memberNo,
+      optional(req.query.cursor),
+      status,
+    );
     res.setHeader('Cache-Control', 'no-store');
     res.json(page);
   });
