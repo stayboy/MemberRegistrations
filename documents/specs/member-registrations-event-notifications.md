@@ -114,7 +114,8 @@
 > grid alike; derived `queued`/`retryable` status options; a cursor-stack pager whose meta total is the summary's
 > population; selection over retryable rows only; one visible row verb) and the member drawer on a shared
 > `DrawerShell` base carrying `MemberNotificationDrawer` (two tabs, state-only overlay, preferences summary
-> linking to the member's Mutes & blocks detail). One microsecond-exact cursor fix on both delivery reads. It is behavioural with an
+> linking to the member's Mutes & blocks detail; the member record page's **Notifications** verb opens the same
+> drawer). One microsecond-exact cursor fix on both delivery reads. It is behavioural with an
 > additive wire change (named below) and no migration. See `documents/rounds/notifications-deliveries-drawer.md`.
 > No approval authorises a commit.
 
@@ -1008,7 +1009,8 @@ per budget reasons").
   keeps the full history), pages by a cursor stack at 50 rows (Previous/Next; a filter or range change resets
   the stack; a malformed cursor answers `422 cursor_not_valid`), and its meta reads **N of T in view · R
   retryable · K terminal** with T the summary's range total. The member cell names the member and number and
-  opens that member's **notification drawer** (FR-51). Failed rows carry one audited retry each; selection
+  opens that member's **notification drawer** (FR-51); the member record page's **Notifications** verb opens the
+  same drawer (FR-51). Failed rows carry one audited retry each; selection
   (with select-all) exists only over retryable rows in the Failed / Retryable failures filters, and the view
   carries **Retry the retryable failures** (FR-53) opening the shared retry dialog. A sent delivery offers
   **Replay** one at a time (FR-52); a retryable failed one offers **Retry**; a skipped one offers an action
@@ -1651,7 +1653,9 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   re-rendering the history, and it fetches for its member). The base is a Fluent `OverlayDrawer` (end, ~700 px),
   state-only (no route or URL; closing returns to the grid with its filters, page and scroll intact) and provides
   the head slot, which `MemberNotificationDrawer` heads with the member's `displayName` and member number from
-  the row that opened it. It carries two tabs: an
+  the row that opened it, or from the member fixed by the member record page. The same drawer MUST also open from the member record page (`#/members/:memberNo`)
+  through its **Notifications** verb, with the member fixed by that page — the feature component's second call
+  site (the `DrawerShell` base itself still has one consumer; owner-directed, see the round's Deviations). It carries two tabs: an
   **Inbox** tab of that member's messages — pending first, then read, each with the **rendered body**,
   because an event notification is a broadcast and not private (owner, 2026-11-27) — paged at 50 with
   **Load more** and the read's `pendingCount`; and a **Deliveries** tab grouped by event (groups ordered by
@@ -2245,7 +2249,7 @@ and `sending` - while skipped is not counted as a failure; **And** the derived `
 
 ### AC-54: **Given** a member with live mutes or channel blocks, **When** the Mutes & blocks sub-page lists them, **Then** one row per member shows the identity label, the Status counts, what is covered and the next end date, ordered by member name, paginated at 10 members a page with member counts (Mutes + Blocks may exceed All) and no lift on the landing row; **When** the officer opens that member, **Then** their detail lists each preference with its status, scope or channel, end date and how it was set; **When** an officer lifts one, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
-### AC-55: **Given** a delivery row, **When** the officer opens the member cell, **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`. (FR-51)
+### AC-55: **Given** a delivery row, **When** the officer opens the member cell (or uses the member record page's **Notifications** verb), **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`. (FR-51)
 
 ### AC-56: **Given** a `sent` delivery whose occurrence is still ahead, **When** an officer replays it, **Then** a new delivery row exists with `replay_of` set, the original is unchanged, and the actor and original id are recorded in `notification_delivery_events`; **Given** each of a cancelled instance, a cancelled or archived event, an anonymised message, no live contact, a live mute or block, a cadence filter, a past occurrence, or a `change` notice, **Then** the replay answers `409 replay_not_valid` naming that check and no row is created; **Given** a guardian-routed delivery whose guardian route is still live, **Then** the replay is allowed and targets the guardian's contact; **Given** the original has already been replayed once, **Then** a second replay is refused. (FR-52)
 
@@ -3277,6 +3281,7 @@ migration and API rounds and are exempt, because none of them alters a screen.
   AC-53) over the same range as the counts, the status select gains the derived `queued`/`retryable` options,
   selection exists over retryable rows only with one visible row verb, and the drawer is the shared
   `MemberNotificationDrawer` (two tabs, state-only overlay, preferences summary linking to the canonical detail;
+  the member record page's Notifications verb is the drawer's second entry point, owner, 2026-12-11);
   no cadence line, no in-drawer lift). FR-49 drops the message search to its own round. This is a **behavioural
   amendment with an additive wire change** (grid `from`/`to`, derived statuses, row `kind`; the named hard gate
   for round `notifications-deliveries-drawer`), subject to the §2 spec review and the owner's re-approval recorded

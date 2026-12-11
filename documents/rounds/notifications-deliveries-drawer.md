@@ -74,8 +74,10 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
   cursor-stack pager, retryable-only selection, one-verb rows, presets + digest head verbs), router placeholder
   replaced; shared `RetryDeliveriesDialog` on `DialogShell`.
 - **Leg 3 (drawer):** `DrawerShell` base + `MemberNotificationDrawer` feature on it (shared components; Inbox/
-  Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link); captures for
-  `27`, the two `34` states, `35`/`36` flows; P-1 instance row for the row verb; backlog closes.
+  Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
+  the grid's member cell **and** from the member record page's **Notifications** verb (the component's second call
+  site — owner, 2026-12-11); captures for `27`, the two `34` states, `35`/`36` flows; P-1 instance row for the
+  row verb; backlog closes.
 
 ## Acceptance criteria (draft — settled at plan review)
 
@@ -86,9 +88,10 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
 3. The status select offers the derived Queued and Retryable failures options, served server-side.
 4. Selection exists only over retryable rows; the shared retry dialog names counts/channels and batches, and a
    terminal failure is never included.
-5. Opening a member cell opens `MemberNotificationDrawer` without leaving the page; its Inbox tab is
-   pending-first with rendered bodies and sets no `read_at`; its Deliveries tab groups by event with a working
-   group retry; the preferences summary links to the canonical detail.
+5. Opening a member cell — or the member record page's **Notifications** verb, with the member fixed by that
+   page — opens `MemberNotificationDrawer` without leaving the page; its Inbox tab is pending-first with rendered
+   bodies and sets no `read_at`; its Deliveries tab groups by event with a working group retry; the preferences
+   summary links to the canonical detail.
 6. Both delivery reads page by the microsecond-exact cursor: a same-millisecond row is never skipped, and a
    malformed cursor answers `422 cursor_not_valid`.
 7. `27` stands, `34` re-cut (two states) and signed before code; `35`/`36` stand; captures mirror the signed set.
@@ -101,7 +104,7 @@ grid exclusion, row `kind`), `src/routes/notification-deliveries.ts`, `src/route
 `openapi.json`, `tests/api/notification-deliveries.test.ts` (or the repo's current deliveries suite),
 `ui/src/components/DrawerShell.tsx`, `ui/src/components/MemberNotificationDrawer.tsx`, `ui/src/components/RetryDeliveriesDialog.tsx`,
 `ui/src/components/NotificationFilterBar.tsx` (extended), `ui/src/pages/notifications/DeliveriesPage.tsx`,
-`ui/src/app/router.tsx` (+ test), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
+`ui/src/app/router.tsx` (+ test), `ui/src/pages/MemberDetailPage.tsx` (Notifications verb — second drawer call site), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
 captures `ui/e2e/baseline/notifications-deliveries.png`, `…-member-inbox.png`, `…-member-deliveries.png`,
 `…-replay.png`, `…-retry-all.png`, `documents/specs/ui-patterns.md` (P-1 instance row for the row verb),
 `documents/backlog.md` (rows 185/187/198/200), this round doc.
@@ -124,13 +127,14 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 
 ## Mock sign-off
 
-| Surface                         | Mock                                                            | Capture                                               | sha256              | Signer | Date       | Verdict                                        |
-| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------- | ------ | ---------- | ---------------------------------------------- |
-| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07) | owner  | 2026-12-07 | `signed` — stands                              |
-| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | re-cut pending      | -      | -          | `target` — re-cut into two tab states (Q5/Q17) |
-| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | re-cut pending      | -      | -          | `target` — the Deliveries tab state (Q5/Q17)   |
-| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07) | owner  | 2026-12-07 | `signed` — stands                              |
-| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07) | owner  | 2026-12-07 | `signed` — stands                              |
+| Surface                         | Mock                                                            | Capture                                               | sha256                                                             | Signer | Date       | Verdict                                                           |
+| ------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ | ------ | ---------- | ----------------------------------------------------------------- |
+| notifications-deliveries        | `mockups/notifications/27-notifications-deliveries.png`         | `ui/e2e/baseline/notifications-deliveries.png`        | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
+| notifications-member-inbox      | `mockups/notifications/34-notifications-member-inbox.png`       | `ui/e2e/baseline/notifications-member-inbox.png`      | `fc0211bfd4e8e790ec61dc0cb73c13b4fae2eb59588021f888baae902d6cd54a` | owner  | 2026-12-11 | `signed` — v12 two-tab re-cut (Inbox state)                       |
+| notifications-member-deliveries | `mockups/notifications/34b-notifications-member-deliveries.png` | `ui/e2e/baseline/notifications-member-deliveries.png` | `715e6868980085822efbc439c62fd7b4aa9675c1082c9f37d7acb26621d93780` | owner  | 2026-12-11 | `signed` — new Deliveries-tab state                               |
+| notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
+| notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                 |
+| member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | re-cut pending                                                     | -      | -          | `target` — re-cut with the Notifications verb (owner, 2026-12-11) |
 
 ## Review
 
@@ -145,8 +149,9 @@ split, second `34` sign-off row, protected-writer naming, FR-51 wording) applied
 
 ## Git writes
 
-`git-seat-budget: 12` (this round `1 branch + 5 commits + 1 push + 1 pr + 1 merge = 9 of 12` at plan time; the
-contract leg and the catalogue commit are separate briefs).
+`git-seat-budget: 12` (this round `1 branch + 7 commits + 1 push + 1 pr + 1 merge = 11 of 12` at plan time — the
+seventh commit is the member-page delta (spec + this doc) after signature; the two catalogue commits and the
+contract leg are separate briefs).
 
 | Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                     |
 | ----- | --------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -154,11 +159,12 @@ contract leg and the catalogue commit are separate briefs).
 | 2     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | this round doc (complete skeleton) — the branch rule's first commit, before anything else; rung 1 first, `fallbackReason` recorded on any switch                                                                           |
 | 3     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the approved spec amendment on its own (one commit alone, so its review and approval record stays separately revertible)                                                                                                   |
 | 4     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the `34` re-cut catalogue edit (two tab states, `signed`) + its review record — written by `protected-writer` (`cline-pass/cline-pass/deepseek-v4.1-flash-1017`), reviewed `reviewer-pro`, after signature and before code |
-| 5     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Leg 1: the contract (cursor, wire, OpenAPI, API tests) — lands before any UI code                                                                                                                                          |
-| 6     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Legs 2–3: grid, drawer, captures, backlog closes, this doc's close                                                                                                                                                         |
-| 7     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream                                                                                                                                                                                                   |
-| 8     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main`                                                                                                                                                                                                      |
-| 9     | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks, catalogue still `signed`, then pull `main`                                                                                                                                            |
+| 5     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the member-record (`19`) re-cut catalogue edit (`v2-shell.json`, `signed`) + its review record — written by `protected-writer`, reviewed `reviewer-pro`, after signature and before code                                   |
+| 6     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Leg 1: the contract (cursor, wire, OpenAPI, API tests) — lands before any UI code                                                                                                                                          |
+| 7     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Legs 2–3: grid, drawer, captures, backlog closes, this doc's close                                                                                                                                                         |
+| 8     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream                                                                                                                                                                                                   |
+| 9     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main`                                                                                                                                                                                                      |
+| 10    | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks, catalogue still `signed`, then pull `main`                                                                                                                                            |
 
 ## Deviations
 
