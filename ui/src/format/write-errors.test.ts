@@ -41,6 +41,36 @@ describe('writeFailure', () => {
     ).toEqual({ title: 'This offering is already attached', message: 'Already attached' });
   });
 
+  it('titles the Mutes & blocks lift’s own refusals by their codes', () => {
+    expect(
+      writeFailure(
+        new ApiError(409, 'The mute has already been lifted', { code: 'preference_not_live' }),
+        'The preference was not lifted',
+      ),
+    ).toEqual({
+      title: 'That preference has already ended',
+      message: 'The mute has already been lifted',
+    });
+    expect(
+      writeFailure(
+        new ApiError(422, 'kinds narrow an event mute only', { code: 'invalid_mute_narrowing' }),
+        'The preference was not saved',
+      ),
+    ).toEqual({
+      title: 'Only an event mute can name which alerts',
+      message: 'kinds narrow an event mute only',
+    });
+    expect(
+      writeFailure(
+        new ApiError(422, 'kinds must name at least one kind', { code: 'invalid_kinds' }),
+        'The preference was not saved',
+      ),
+    ).toEqual({
+      title: 'Choose at least one alert to mute',
+      message: 'kinds must name at least one kind',
+    });
+  });
+
   it('keeps the surface title for an uncoded or unrecognised failure', () => {
     expect(
       writeFailure(new ApiError(422, 'The date is invalid'), 'The date was not cancelled'),

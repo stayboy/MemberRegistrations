@@ -68,6 +68,11 @@ const SCREENS = [
     label: 'notification templates',
     heading: 'Notification templates',
   },
+  {
+    route: '/notifications/mutes-blocks',
+    label: 'mutes and blocks',
+    heading: 'Mutes & blocks',
+  },
 ] as const;
 
 /**
@@ -89,6 +94,51 @@ test.describe('the template editor', () => {
       await expect(page.getByRole('button', { name: 'Add except' })).toBeVisible();
       await expectSeededTheme(page, 'fluent', scheme);
       await audit(page, `new template (${scheme})`);
+    });
+  }
+});
+
+/**
+ * The Mutes & blocks dialogs are their own screens (the create dialog's member
+ * picker and its grouped controls, the lift dialog's radios and its reference),
+ * so they are audited where they are opened rather than on the landing.
+ */
+test.describe('the Mutes & blocks dialogs', () => {
+  test.beforeEach(async ({ page }) => {
+    await seedSession(page);
+  });
+
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the create dialog passes WCAG 2.2 AA in ${scheme} mode`, async ({ page }) => {
+      await seedTheme(page, 'fluent', scheme);
+      await open(page, '/notifications/mutes-blocks');
+      await expect(page.getByRole('heading', { level: 1, name: 'Mutes & blocks' })).toBeVisible();
+
+      await page.getByRole('button', { name: 'New mute or block' }).click();
+      const dialog = page.getByRole('dialog', { name: 'New mute or block' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('combobox', { name: 'Member' })).toBeVisible();
+      await expect(dialog.getByRole('checkbox', { name: 'Reminders' })).toBeVisible();
+
+      await expectSeededTheme(page, 'fluent', scheme);
+      await audit(page, `mutes and blocks create dialog (${scheme})`);
+    });
+
+    test(`the lift dialog passes WCAG 2.2 AA in ${scheme} mode`, async ({ page }) => {
+      await seedTheme(page, 'fluent', scheme);
+      await open(page, '/notifications/mutes-blocks/M-0431');
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Adaeze Okonkwo (Female, 34y)' }),
+      ).toBeVisible();
+
+      await page.getByRole('button', { name: 'Unmute' }).first().click();
+      const dialog = page.getByRole('dialog', { name: 'Unmute Communion Week?' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole('radio', { name: 'In person' })).toBeVisible();
+      await expect(dialog.getByRole('textbox', { name: 'Reference' })).toBeVisible();
+
+      await expectSeededTheme(page, 'fluent', scheme);
+      await audit(page, `mutes and blocks lift dialog (${scheme})`);
     });
   }
 });

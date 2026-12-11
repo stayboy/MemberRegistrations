@@ -3,6 +3,7 @@ import {
   formatCalendarDate,
   formatDateRange,
   formatInstant,
+  formatInstantDate,
   formatInstantTime,
   formatInstantTitle,
   formatWallClockTime,
@@ -26,6 +27,8 @@ export interface DateTimeFormatters {
   formatInstant(value: string | null | undefined): string;
   /** The time half of an instant, for "expires at 14:32" (FR-25b's sent dialog). */
   formatInstantTime(value: string | null | undefined): string;
+  /** The date half of an instant, for a column that names only the day. */
+  formatInstantDate(value: string | null | undefined): string;
   formatTime(value: string | null | undefined): string;
   formatRange(from: string | null | undefined, to: string | null | undefined): string;
   formatInstantTitle(value: string | null | undefined): string | undefined;
@@ -92,6 +95,7 @@ export function useDateTimeFormat(): DateTimeFormatters {
       formatDate: (value) => formatCalendarDate(value, preference),
       formatInstant: (value) => formatInstant(value, preference),
       formatInstantTime: (value) => formatInstantTime(value, preference),
+      formatInstantDate: (value) => formatInstantDate(value, preference),
       formatTime: (value) => formatWallClockTime(value, preference),
       formatRange: (from, to) => formatDateRange(from, to, preference),
       formatInstantTitle: (value) => formatInstantTitle(value),

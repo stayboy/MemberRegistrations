@@ -7,6 +7,16 @@ const SCREENS = [
   { route: '/members/M-1001', heading: 'Kwame Asante (Male, 41y)', ready: 'detail' },
   { route: '/events/event-1', heading: 'Sunday Service', ready: 'table' },
   { route: '/events/series-1?kind=series', heading: 'Sunday Service', ready: 'table' },
+  {
+    route: '/notifications/mutes-blocks',
+    heading: 'Mutes & blocks',
+    ready: 'table',
+  },
+  {
+    route: '/notifications/mutes-blocks/M-0431',
+    heading: 'Adaeze Okonkwo (Female, 34y)',
+    ready: 'table',
+  },
 ] as const;
 
 const WIDTHS = [360, 768, 1440] as const;

@@ -1,117 +1,36 @@
 import { makeStyles, shorthands, tokens } from '@fluentui/react-components';
 
 /**
- * The templates landing and its editor. Both are page-local (`AGENTS.md` §15):
- * the P-2 bar's second call site is Deliveries (U2), so nothing here is
- * extracted until that round needs it.
+ * The templates landing's own table floor, the editor's shared chrome and the
+ * editor's own styles. All are page-local (`AGENTS.md` §15).
+ *
+ * The landing's bar, panel and list styles were **extracted** in the round
+ * `notifications-mutes-blocks` (Q13): the P-2 filter bar's second call site is
+ * the Mutes & blocks landing, not Deliveries (U2), because Deliveries is
+ * unbuilt and Mutes is the real second call site. The shared styles live in
+ * `ui/src/components/notification-list-styles.ts`, and this file keeps what is
+ * genuinely page-local: the templates table's 1040px floor, the three chrome
+ * rules the editor's own pages read, and the editor's styles.
  */
 export const useTemplateStyles = makeStyles({
-  page: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalL,
-  },
-  // P-2: one bar between the page head and the panel it filters.
-  bar: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
-  },
-  search: {
-    flexGrow: 1,
-    minWidth: '260px',
-    maxWidth: '420px',
-  },
-  chips: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
-  },
-  chipCount: {
-    marginInlineStart: tokens.spacingHorizontalXS,
-    color: tokens.colorNeutralForeground3,
-  },
-  panel: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalM,
-    padding: tokens.spacingHorizontalL,
-    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
-    borderRadius: tokens.borderRadiusLarge,
-    backgroundColor: tokens.colorNeutralBackground1,
-  },
-  panelHead: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: tokens.spacingHorizontalM,
-  },
-  panelTitle: {
-    fontSize: tokens.fontSizeBase400,
-    fontWeight: tokens.fontWeightSemibold,
-    color: tokens.colorNeutralForeground1,
-  },
-  muted: {
-    color: tokens.colorNeutralForeground3,
-  },
-  tableWrap: {
-    overflowX: 'auto',
-  },
+  // The templates table's own floor: it fits the content column at 1440 px, so
+  // a wider one would clip the row menu off the right edge. The shared list
+  // styles carry no floor, because that floor belongs to this table.
   table: {
-    // Fits the content column at 1440 px: the panel's inner width there is
-    // ~1100 px, so a wider floor would clip the row menu off the right edge.
     minWidth: '1040px',
   },
-  identity: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-    minWidth: '190px',
-    maxWidth: '320px',
-  },
-  name: {
-    color: tokens.colorBrandForeground1,
-    fontWeight: tokens.fontWeightSemibold,
-    textDecoration: 'none',
-    ':hover': { textDecoration: 'underline' },
-    ':focus-visible': {
-      outline: `2px solid ${tokens.colorStrokeFocus2}`,
-      outlineOffset: '2px',
-    },
-  },
-  // FR-77: the description sits beneath the name in one cell and clips to two
-  // lines; the editor's field is where the whole text is read.
-  description: {
-    display: '-webkit-box',
-    overflow: 'hidden',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-  },
-  footnote: {
+  // The editor's chrome: the muted annotation, the loading state and the
+  // scroll wrapper the editor's own pages read.
+  muted: {
     color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase200,
-  },
-  empty: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: tokens.spacingVerticalS,
-    minHeight: '220px',
-    padding: tokens.spacingHorizontalXXL,
-    textAlign: 'center',
-  },
-  emptyTitle: {
-    fontSize: tokens.fontSizeBase400,
-    fontWeight: tokens.fontWeightSemibold,
   },
   state: {
     display: 'flex',
     justifyContent: 'center',
     padding: tokens.spacingVerticalXXL,
+  },
+  tableWrap: {
+    overflowX: 'auto',
   },
   // The editor: details and Applies to, with the U1b regions as honest notes.
   form: {

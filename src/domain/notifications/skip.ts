@@ -49,16 +49,35 @@ export function cadenceAllows(
 
 export interface SkipInput {
   channelBlocked: boolean;
+  /** The whole event is muted: a mute with no narrowing (N-10). */
   eventMuted: boolean;
+  /**
+   * The kinds a **narrowed** event mute covers (N-10, FR-27). Empty or absent
+   * is a whole-event mute, which `eventMuted` already carries. The narrowing
+   * applies to its kinds only, so a `change` notice is never suppressed by it.
+   */
+  eventMutedKinds?: readonly SkipKind[] | null;
   periodMuted: boolean;
   cadenceAllowed: boolean;
   hasDestination: boolean;
+  /** The delivery's own kind; a narrowed mute applies only to its kinds. */
+  kind?: SkipKind;
 }
 
 /** The first applicable reason, in FR-9's order; null means deliver. */
 export function evaluateSkip(input: SkipInput): SkipReason | null {
   if (input.channelBlocked) return 'channel_blocked';
   if (input.eventMuted) return 'event_muted';
+  // A narrowed mute skips its own kinds only, and never a change notice: a
+  // cancellation is not a preference (N-10, FR-27).
+  if (
+    input.kind !== undefined &&
+    input.kind !== 'change' &&
+    input.eventMutedKinds &&
+    input.eventMutedKinds.includes(input.kind)
+  ) {
+    return 'event_muted';
+  }
   if (input.periodMuted) return 'period_muted';
   if (!input.cadenceAllowed) return 'cadence_filtered';
   if (!input.hasDestination) return 'no_contact';

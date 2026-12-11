@@ -103,6 +103,16 @@ const TemplateEditorPage = lazy(() =>
     default: page,
   })),
 );
+const MutesBlocksPage = lazy(() =>
+  import('../pages/notifications/MutesBlocksPage').then(({ MutesBlocksPage: page }) => ({
+    default: page,
+  })),
+);
+const MutesBlocksMemberPage = lazy(() =>
+  import('../pages/notifications/MutesBlocksMemberPage').then(
+    ({ MutesBlocksMemberPage: page }) => ({ default: page }),
+  ),
+);
 
 function placeholder(sectionId: SectionId, path: string, title?: string, description?: string) {
   const section = SECTIONS.find((candidate) => candidate.id === sectionId) ?? SECTIONS[0];
@@ -210,7 +220,11 @@ export const router = createHashRouter([
           },
           {
             path: 'notifications/mutes-blocks',
-            element: placeholder('notifications', '/notifications/mutes-blocks'),
+            element: <MutesBlocksPage />,
+          },
+          {
+            path: 'notifications/mutes-blocks/:memberNo',
+            element: <MutesBlocksMemberPage />,
           },
           {
             path: 'notifications/reasons',

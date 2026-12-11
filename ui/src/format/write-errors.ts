@@ -28,6 +28,10 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   unknown_target: 'That Applies-to target cannot be used yet',
   slot_override_invalid: 'A slot override does not match its slot',
   inbox_without_sms: 'The inbox body needs an SMS body beside it',
+  // The Mutes & blocks lift's own refusals (FR-50; AC-54).
+  preference_not_live: 'That preference has already ended',
+  invalid_mute_narrowing: 'Only an event mute can name which alerts',
+  invalid_kinds: 'Choose at least one alert to mute',
 };
 
 export interface WriteFailure {

@@ -778,9 +778,11 @@ export async function deliverNotification(
   const skip = evaluateSkip({
     channelBlocked: state.blocked.has(current.channel),
     eventMuted: state.eventMuted,
+    eventMutedKinds: [...state.eventMutedKinds],
     periodMuted: state.periodMuted,
     cadenceAllowed: allowed,
     hasDestination: destination !== null,
+    kind: instance.kind,
   });
 
   if (skip) {
@@ -1422,6 +1424,8 @@ export async function replayDelivery(
   const states = await preferenceStates(db, [original.member_id], original.event_id, periodId, now);
   const state = states.get(original.member_id)!;
   if (state.eventMuted) checks.push('event_muted');
+  // A narrowed mute blocks the replay only for the kinds it covers (N-10).
+  else if (state.eventMutedKinds.has(original.kind)) checks.push('event_muted');
   if (state.periodMuted) checks.push('period_muted');
   if (state.blocked.has(original.channel)) checks.push('channel_blocked');
   const occurrence = await cadenceContext(db, original, original.instance_id);

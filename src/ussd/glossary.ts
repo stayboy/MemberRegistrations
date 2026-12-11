@@ -210,6 +210,13 @@ export const GLOSSARY = {
   'notifications.no_blocks': { full: 'No channel blocked', short: 'None' },
   'notifications.gone': { full: 'Item is gone', short: 'Gone' },
   'notifications.not_live': { full: 'Already ended', short: 'Ended' },
+  // N-10/FR-27: the narrowing a muted item names beside its scope. The
+  // handset never creates a narrowed mute - it lifts one - so these labels
+  // only ever read.
+  'notifications.narrow_announce': { full: 'Announcements', short: 'announcements' },
+  'notifications.narrow_reminder': { full: 'Reminders', short: 'reminders' },
+  'notifications.narrow_starts': { full: 'Starts', short: 'starts' },
+  'notifications.narrow_last': { full: 'Last call', short: 'last call' },
 } as const satisfies Record<string, { full: string; short: string }>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

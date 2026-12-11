@@ -4,6 +4,7 @@ import {
   formatCalendarDate,
   formatDateRange,
   formatInstant,
+  formatInstantDate,
   formatInstantTitle,
   formatWallClockTime,
   isDateTimePreference,
@@ -86,6 +87,37 @@ describe('formatInstant', () => {
     expect(formatInstant('not-a-date', LOCALE_H24)).toBe('');
     expect(formatInstant('2026-11-04', LOCALE_H24)).toBe('');
     expect(formatInstant('2026-02-30T10:00:00Z', LOCALE_H24)).toBe('');
+  });
+});
+
+describe('formatInstantDate', () => {
+  it('names the day of an instant in the reader’s zone, without the hour', () => {
+    const value = '2026-11-04T23:30:00Z';
+    const options = { locale: 'en-GB', timeZone: 'UTC' };
+    expect(formatInstantDate(value, LOCALE_H24, options)).toBe('4 Nov 2026');
+    expect(
+      formatInstantDate(value, LOCALE_H24, { locale: 'en-GB', timeZone: 'Africa/Lagos' }),
+    ).toBe('5 Nov 2026');
+    expect(
+      formatInstantDate(value, LOCALE_H24, { locale: 'en-GB', timeZone: 'America/New_York' }),
+    ).toBe('4 Nov 2026');
+  });
+
+  it('honours the date style and the ISO style', () => {
+    const value = '2026-11-04T23:30:00Z';
+    const options = { locale: 'en-GB', timeZone: 'UTC' };
+    expect(formatInstantDate(value, DMY_H24, options)).toBe('4 November 2026');
+    expect(formatInstantDate(value, { dateStyle: 'iso', timeCycle: 'h24' }, options)).toBe(
+      '2026-11-04',
+    );
+  });
+
+  it('returns an empty string for missing or invalid instants', () => {
+    expect(formatInstantDate(null, LOCALE_H24)).toBe('');
+    expect(formatInstantDate(undefined, LOCALE_H24)).toBe('');
+    expect(formatInstantDate('', LOCALE_H24)).toBe('');
+    expect(formatInstantDate('not-a-date', LOCALE_H24)).toBe('');
+    expect(formatInstantDate('2026-11-04', LOCALE_H24)).toBe('');
   });
 });
 

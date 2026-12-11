@@ -5,7 +5,6 @@ import {
   MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
-  SearchBox,
   Spinner,
   Table,
   TableBody,
@@ -14,14 +13,8 @@ import {
   TableHeaderCell,
   TableRow,
   Text,
-  ToggleButton,
 } from '@fluentui/react-components';
-import {
-  AddRegular,
-  ArchiveRegular,
-  ArrowClockwiseRegular,
-  SearchRegular,
-} from '@fluentui/react-icons';
+import { AddRegular, ArchiveRegular, ArrowClockwiseRegular } from '@fluentui/react-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type ComponentProps } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -32,8 +25,10 @@ import {
   type NotificationTemplateListRow,
 } from '../../api/notification-templates';
 import { useSession } from '../../auth/SessionProvider';
+import { NotificationFilterBar } from '../../components/NotificationFilterBar';
 import { PageFrame } from '../../components/PageFrame';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
+import { useNotificationListStyles } from '../../components/notification-list-styles';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import {
   archivedRowStateText,
@@ -87,6 +82,7 @@ function editorHref(row: NotificationTemplateListRow): string {
  */
 export function TemplatesListPage() {
   const styles = useTemplateStyles();
+  const listStyles = useNotificationListStyles();
   const navigate = useNavigate();
   const { baseUrl, session, signOut } = useSession();
   const { formatInstant } = useDateTimeFormat();
@@ -165,32 +161,22 @@ export function TemplatesListPage() {
         },
       ]}
     >
-      <div className={styles.page}>
+      <div className={listStyles.page}>
         {/* P-2: search first, then the landing's own filters, between the head and the panel. */}
-        <div className={styles.bar}>
-          <SearchBox
-            className={styles.search}
-            value={searchText}
-            placeholder="Search name or description"
-            aria-label="Search templates by name or description"
-            contentBefore={<SearchRegular />}
-            onChange={(_, data) => setSearchText(data.value)}
-          />
-          <div className={styles.chips} role="group" aria-label="Filter by state">
-            {TEMPLATE_STATE_FILTERS.map((filter) => (
-              <ToggleButton
-                key={filter}
-                size="small"
-                checked={chip === filter}
-                appearance={chip === filter ? 'primary' : 'outline'}
-                onClick={() => setChip(filter)}
-              >
-                {templateStateFilterLabel(filter)}
-                <span className={styles.chipCount}>{counts[filter]}</span>
-              </ToggleButton>
-            ))}
-          </div>
-        </div>
+        <NotificationFilterBar
+          searchValue={searchText}
+          onSearchChange={setSearchText}
+          searchPlaceholder="Search name or description"
+          searchAriaLabel="Search templates by name or description"
+          filters={TEMPLATE_STATE_FILTERS.map((filter) => ({
+            id: filter,
+            label: templateStateFilterLabel(filter),
+            count: counts[filter],
+          }))}
+          activeFilter={chip}
+          onFilterChange={(id) => setChip(id as TemplateStateFilter)}
+          filterGroupLabel="Filter by state"
+        />
 
         {listQuery.isError ? (
           <MessageBar intent="error">
@@ -234,16 +220,16 @@ export function TemplatesListPage() {
           </MessageBar>
         ) : null}
 
-        <section className={styles.panel} aria-label="Notification templates">
-          <div className={styles.panelHead}>
-            <Text className={styles.panelTitle}>Templates</Text>
-            <Text size={200} className={styles.muted}>
+        <section className={listStyles.panel} aria-label="Notification templates">
+          <div className={listStyles.panelHead}>
+            <Text className={listStyles.panelTitle}>Templates</Text>
+            <Text size={200} className={listStyles.muted}>
               {templatesPanelMeta(visible, total)}
             </Text>
           </div>
 
           {listQuery.isPending ? (
-            <div className={styles.state}>
+            <div className={listStyles.state}>
               <Spinner label="Loading templates…" />
             </div>
           ) : visible.length === 0 ? (
@@ -251,16 +237,16 @@ export function TemplatesListPage() {
             // genuinely-empty library's, and the two never draw together (the
             // EventsListPage precedent).
             listQuery.isError ? null : (
-              <div className={styles.empty}>
-                <Text className={styles.emptyTitle}>{emptyTitle()}</Text>
-                <Text size={200} className={styles.muted}>
+              <div className={listStyles.empty}>
+                <Text className={listStyles.emptyTitle}>{emptyTitle()}</Text>
+                <Text size={200} className={listStyles.muted}>
                   {emptyBody()}
                 </Text>
               </div>
             )
           ) : (
             <>
-              <div className={styles.tableWrap}>
+              <div className={listStyles.tableWrap}>
                 <Table className={styles.table} size="small" aria-label="Notification templates">
                   <TableHeader>
                     <TableRow>
@@ -274,7 +260,7 @@ export function TemplatesListPage() {
                       <TableHeaderCell>State</TableHeaderCell>
                       <TableHeaderCell>Last edit</TableHeaderCell>
                       <TableHeaderCell>
-                        <span className={styles.muted}>Actions</span>
+                        <span className={listStyles.muted}>Actions</span>
                       </TableHeaderCell>
                     </TableRow>
                   </TableHeader>
@@ -282,11 +268,11 @@ export function TemplatesListPage() {
                     {visible.map((row) => (
                       <TableRow key={row.id}>
                         <TableCell>
-                          <div className={styles.identity}>
-                            <Link className={styles.name} to={editorHref(row)}>
+                          <div className={listStyles.identity}>
+                            <Link className={listStyles.name} to={editorHref(row)}>
                               {row.name}
                             </Link>
-                            <Text size={200} className={styles.description}>
+                            <Text size={200} className={listStyles.description}>
                               {row.description}
                             </Text>
                           </div>
@@ -298,7 +284,7 @@ export function TemplatesListPage() {
                         <TableCell>
                           {row.inForceCount}
                           {row.inForceOlderRevisionCount > 0 ? (
-                            <Text size={200} className={styles.muted}>
+                            <Text size={200} className={listStyles.muted}>
                               {` (${row.inForceOlderRevisionCount} older)`}
                             </Text>
                           ) : null}
@@ -320,7 +306,7 @@ export function TemplatesListPage() {
                         <TableCell>{row.headRevision}</TableCell>
                         <TableCell>
                           {row.state === 'archived' ? (
-                            <Text size={200} className={styles.muted}>
+                            <Text size={200} className={listStyles.muted}>
                               {archivedRowStateText(row)}
                             </Text>
                           ) : (
@@ -353,7 +339,7 @@ export function TemplatesListPage() {
                 </Table>
               </div>
 
-              <Text size={200} className={styles.footnote}>
+              <Text size={200} className={listStyles.footnote}>
                 Matching events would apply today; events in force have a revision frozen from this
                 template and still send.
               </Text>

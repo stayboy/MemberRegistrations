@@ -15,9 +15,11 @@ import type {
   MemberNotificationSettings,
   NotificationInboxMessage,
   NotificationInboxList,
+  NotificationMuteKind,
   NotificationPreferenceRevokeResult,
   NotificationPreferenceRow,
 } from '../schemas/notifications.js';
+import { ageInYears } from '../domain/age.js';
 
 /**
  * The live preference surface (FR-44, FR-50; FR-51's drawer reads). This is
@@ -47,6 +49,16 @@ export interface CreateMuteInput {
   /** The event id, or a named period id such as `communion-week` (N-10). */
   scopeId: string;
   durationDays: 30 | 90 | 365;
+  /**
+   * The narrowing (N-10, FR-27): the kinds this event mute covers. Undefined
+   * is a whole-event mute; an event scope with all four kinds is stored as no
+   * narrowing too. A period scope refuses kinds outright.
+   */
+  kinds?: readonly NotificationMuteKind[] | null;
+  /** The officer's record of how the member authorised it (FR-50). */
+  authorisedVia?: string | null;
+  /** The member's own words; blank or absent is stored null. */
+  reference?: string | null;
 }
 
 export interface CreateBlockInput {
@@ -54,6 +66,10 @@ export interface CreateBlockInput {
   durationDays: 30 | 90 | 365;
   /** Trimmed, ≤200 characters; absent or blank is stored null. */
   reason?: string;
+  /** The officer's record of how the member authorised it (FR-50). */
+  authorisedVia?: string | null;
+  /** The member's own words; blank or absent is stored null. */
+  reference?: string | null;
 }
 
 /** The lift's authorisation pair; USSD passes none and both stay null. */
@@ -75,6 +91,9 @@ const DAY_MS = 86_400_000;
 
 /** The best-unblocked-channel order (Q6): a local constant, not `DELIVERY_CHANNELS`. */
 const NOTICE_CHANNEL_ORDER: readonly DeliveryChannel[] = ['email', 'whatsapp', 'sms'];
+
+/** The canonical order a narrowing is stored in (N-10, FR-27). */
+const MUTE_KIND_ORDER: readonly NotificationMuteKind[] = ['announce', 'reminder', 'starts', 'last'];
 
 const CHANNEL_LABEL: Record<DeliveryChannel, string> = {
   email: 'Email',
@@ -166,9 +185,12 @@ interface MuteRow extends Row {
   first_name: string | null;
   last_name: string | null;
   other_names: string | null;
+  gender: 'male' | 'female' | 'other' | 'undisclosed';
+  dob: Date | string | null;
   scope_type: 'event' | 'period';
   scope_id: string;
   scope_name: string;
+  kinds: NotificationMuteKind[] | null;
   expires_at: Date | string;
   source: 'ussd' | 'admin';
 }
@@ -179,6 +201,8 @@ interface BlockRow extends Row {
   first_name: string | null;
   last_name: string | null;
   other_names: string | null;
+  gender: 'male' | 'female' | 'other' | 'undisclosed';
+  dob: Date | string | null;
   channel: 'email' | 'sms' | 'whatsapp';
   expires_at: Date | string;
   source: 'ussd' | 'admin';
@@ -197,6 +221,13 @@ function iso(value: Date | string): string {
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
 }
 
+/** The member's completed years in UTC, or null without a date of birth. */
+function ageOf(dob: Date | string | null): number | null {
+  if (dob === null || dob === undefined) return null;
+  const iso = dob instanceof Date ? dob.toISOString().slice(0, 10) : String(dob);
+  return ageInYears(iso);
+}
+
 function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
   if ('scope_type' in row) {
     const mute = row as MuteRow;
@@ -205,9 +236,12 @@ function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
       kind: mute.scope_type === 'event' ? 'event_mute' : 'period_mute',
       memberNo: mute.member_no,
       displayName: displayName(mute.first_name, mute.last_name, mute.other_names),
+      gender: mute.gender,
+      age: ageOf(mute.dob),
       scopeId: mute.scope_id,
       scope: mute.scope_name,
       channel: null,
+      kinds: mute.kinds && mute.kinds.length > 0 ? [...mute.kinds] : null,
       expiresAt: iso(mute.expires_at),
       source: mute.source,
     };
@@ -217,17 +251,22 @@ function toPreferenceRow(row: MuteRow | BlockRow): NotificationPreferenceRow {
     kind: 'channel_block',
     memberNo: row.member_no,
     displayName: displayName(row.first_name, row.last_name, row.other_names),
+    gender: row.gender,
+    age: ageOf(row.dob),
     scopeId: null,
     scope: null,
     channel: row.channel,
+    kinds: null,
     expiresAt: iso(row.expires_at),
     source: row.source,
   };
 }
 
 const MUTE_COLUMNS = `mu.id, mu.member_id, m.member_no, m.first_name, m.last_name, m.other_names,
-                      mu.scope_type, mu.scope_id, mu.scope_name, mu.expires_at, mu.source`;
+                      m.gender, m.dob,
+                      mu.scope_type, mu.scope_id, mu.scope_name, mu.kinds, mu.expires_at, mu.source`;
 const BLOCK_COLUMNS = `b.id, b.member_id, m.member_no, m.first_name, m.last_name, m.other_names,
+                       m.gender, m.dob,
                        b.channel, b.expires_at, b.source`;
 
 export class NotificationPreferenceRepository {
@@ -351,7 +390,13 @@ export class NotificationPreferenceRepository {
    * Mute an event or a period (N-10, FR-27). The scope name is snapshotted
    * here; a live row for the same scope is revoked first in the same
    * transaction, so a supersession never answers 409. The audit names the
-   * scope, not the row id.
+   * scope, not the row id, and carries the officer's authorisation pair.
+   *
+   * The narrowing (N-10, FR-27) is a refinement of a selected event only: a
+   * period mute covers every kind of every event in the period, so kinds on a
+   * period are `422 invalid_mute_narrowing` and an empty list is `422
+   * invalid_kinds`. All four kinds is the whole event, and it is stored as no
+   * narrowing.
    */
   async createMute(
     memberNo: string,
@@ -366,6 +411,7 @@ export class NotificationPreferenceRepository {
     }
     assertDuration(input.durationDays);
 
+    const kinds = this.narrowing(input);
     const scopeName = await this.scopeName(input.scopeType, input.scopeId);
     const expiresAt = new Date(now.getTime() + input.durationDays * DAY_MS);
 
@@ -379,8 +425,8 @@ export class NotificationPreferenceRepository {
       const [inserted] = await tx.query<{ id: string }>(
         `insert into notification_mutes
            (member_id, scope_type, scope_id, scope_name, duration_days, expires_at, created_by,
-            source, created_at)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            source, created_at, kinds)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          returning id`,
         [
           member.id,
@@ -392,13 +438,22 @@ export class NotificationPreferenceRepository {
           actor,
           source,
           now,
+          kinds,
         ],
       );
       await tx.query(
         `insert into notification_preference_events
-           (member_id, field, from_value, to_value, source, actor, at)
-         values ($1, 'mute_create', null, $2, $3, $4, $5)`,
-        [member.id, `${input.scopeType}:${input.scopeId}`, source, actor, now],
+           (member_id, field, from_value, to_value, source, actor, authorised_via, reference, at)
+         values ($1, 'mute_create', null, $2, $3, $4, $5, $6, $7)`,
+        [
+          member.id,
+          `${input.scopeType}:${input.scopeId}`,
+          source,
+          actor,
+          input.authorisedVia ?? null,
+          input.reference ?? null,
+          now,
+        ],
       );
       const [created] = await tx.query<MuteRow>(
         `select ${MUTE_COLUMNS}
@@ -411,6 +466,29 @@ export class NotificationPreferenceRepository {
     });
 
     return toPreferenceRow(row);
+  }
+
+  /**
+   * The narrowing a create stores (N-10, FR-27): null for a whole-event mute,
+   * the canonical subset for a narrowed one. A period scope refuses kinds
+   * outright, an empty list names no kind, and all four kinds is the whole
+   * event - so it stores no narrowing either.
+   */
+  private narrowing(input: CreateMuteInput): NotificationMuteKind[] | null {
+    const kinds = input.kinds;
+    if (kinds === undefined || kinds === null) return null;
+    if (input.scopeType !== 'event') {
+      throw new ValidationError(
+        'kinds narrow an event mute only, and this mute covers a period',
+        'invalid_mute_narrowing',
+      );
+    }
+    if (kinds.length === 0) {
+      throw new ValidationError('kinds must name at least one kind', 'invalid_kinds');
+    }
+    const canonical = MUTE_KIND_ORDER.filter((kind) => kinds.includes(kind));
+    if (canonical.length === MUTE_KIND_ORDER.length) return null;
+    return canonical;
   }
 
   /**
@@ -456,9 +534,17 @@ export class NotificationPreferenceRepository {
       );
       await tx.query(
         `insert into notification_preference_events
-           (member_id, field, from_value, to_value, source, actor, at)
-         values ($1, 'block_create', null, $2, $3, $4, $5)`,
-        [member.id, input.channel, source, actor, now],
+           (member_id, field, from_value, to_value, source, actor, authorised_via, reference, at)
+         values ($1, 'block_create', null, $2, $3, $4, $5, $6, $7)`,
+        [
+          member.id,
+          input.channel,
+          source,
+          actor,
+          input.authorisedVia ?? null,
+          input.reference ?? null,
+          now,
+        ],
       );
       // The system message is the notice's durable record: no instance, no
       // event, so N-14's shape check and the no-delivery-row rule both hold.

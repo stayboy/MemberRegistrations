@@ -88,7 +88,7 @@ export function notificationMessages(): NotificationInboxMessage[] {
   ];
 }
 
-/** A live event mute and a live period mute, newest first. */
+/** A live narrowed event mute and a live period mute, newest first. */
 export function notificationMutes(): NotificationPreferenceRow[] {
   return [
     {
@@ -96,9 +96,13 @@ export function notificationMutes(): NotificationPreferenceRow[] {
       kind: 'event_mute',
       memberNo: 'M-1001',
       displayName: 'Ama Mensah',
+      gender: 'female',
+      age: 32,
       scopeId: 'e1',
       scope: 'Communion Service',
       channel: null,
+      // The narrowing (N-10, FR-27): the handset reads it beside the scope.
+      kinds: ['reminder'],
       expiresAt: '2026-12-09T00:00:00.000Z',
       source: 'ussd',
     },
@@ -107,9 +111,12 @@ export function notificationMutes(): NotificationPreferenceRow[] {
       kind: 'period_mute',
       memberNo: 'M-1001',
       displayName: 'Ama Mensah',
+      gender: 'female',
+      age: 32,
       scopeId: 'communion-week',
       scope: 'Communion week',
       channel: null,
+      kinds: null,
       expiresAt: '2027-02-07T00:00:00.000Z',
       source: 'admin',
     },
@@ -124,9 +131,12 @@ export function notificationBlocks(): NotificationPreferenceRow[] {
       kind: 'channel_block',
       memberNo: 'M-1001',
       displayName: 'Ama Mensah',
+      gender: 'female',
+      age: 32,
       scopeId: null,
       scope: null,
       channel: 'email',
+      kinds: null,
       expiresAt: '2026-12-09T00:00:00.000Z',
       source: 'ussd',
     },
@@ -135,9 +145,12 @@ export function notificationBlocks(): NotificationPreferenceRow[] {
       kind: 'channel_block',
       memberNo: 'M-1001',
       displayName: 'Ama Mensah',
+      gender: 'female',
+      age: 32,
       scopeId: null,
       scope: null,
       channel: 'sms',
+      kinds: null,
       expiresAt: '2027-02-07T00:00:00.000Z',
       source: 'ussd',
     },

@@ -889,9 +889,12 @@ const notificationPreferenceListExample = {
       kind: 'event_mute',
       memberNo: 'M-1042',
       displayName: 'Ada Mensah',
+      gender: 'female',
+      age: 34,
       scopeId: notificationPlanExample.eventId,
       scope: 'The Convention',
       channel: null,
+      kinds: ['reminder'],
       expiresAt: '2026-12-20T09:00:00.000Z',
       source: 'ussd',
     },
@@ -900,9 +903,12 @@ const notificationPreferenceListExample = {
       kind: 'channel_block',
       memberNo: 'M-2001',
       displayName: 'Kofi Boateng',
+      gender: 'male',
+      age: 41,
       scopeId: null,
       scope: null,
       channel: 'sms',
+      kinds: null,
       expiresAt: '2027-02-24T13:00:00.000Z',
       source: 'admin',
     },
@@ -1000,12 +1006,16 @@ const notificationMuteCreateExample = {
   scopeType: 'event',
   scopeId: notificationPlanExample.eventId,
   durationDays: 90,
+  authorisedVia: 'in_person',
+  reference: 'Asked at the desk after the service',
 };
 
 const notificationChannelBlockCreateExample = {
   channel: 'sms',
   durationDays: 30,
   reason: 'Asked by phone',
+  authorisedVia: 'phone',
+  reference: 'Called the member on 12 Dec',
 };
 
 /** The row a mute create returns; the scope name is the snapshot the repository took. */
@@ -1014,9 +1024,12 @@ const notificationMuteRowExample = {
   kind: 'event_mute',
   memberNo: 'M-1042',
   displayName: 'Ada Mensah',
+  gender: 'female',
+  age: 34,
   scopeId: notificationPlanExample.eventId,
   scope: 'Carols by Candlelight',
   channel: null,
+  kinds: null,
   expiresAt: '2027-03-10T09:00:00.000Z',
   source: 'admin',
 };
@@ -1027,9 +1040,12 @@ const notificationBlockRowExample = {
   kind: 'channel_block',
   memberNo: 'M-1042',
   displayName: 'Ada Mensah',
+  gender: 'female',
+  age: 34,
   scopeId: null,
   scope: null,
   channel: 'sms',
+  kinds: null,
   expiresAt: '2027-01-09T09:00:00.000Z',
   source: 'admin',
 };
@@ -4960,7 +4976,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Mute an event or a period for 30, 90 or 365 days',
           description:
-            'Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409. A period mute covers every event in that period, now and later. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
+            'Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409 - a narrowed mute and a whole-event mute replace each other the same way. A period mute covers every event in that period, now and later. An **event** mute may carry `kinds`: a non-empty subset of `announce`, `reminder`, `starts` and `last` that narrows the mute to those kinds; all four is the whole event and is stored as no narrowing, an empty list is `422 invalid_kinds`, and kinds without an event scope (a period mute) are `422 invalid_mute_narrowing`. A narrowed mute never suppresses a `change` notice. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`; an officer’s create also carries the member’s authorisation pair, `authorisedVia` (`in_person` or `phone`) and a non-empty `reference`, which travel together - one without the other is the generic `422 validation_error` - and a member’s own USSD create sends neither. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -5005,7 +5021,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Block a delivery channel for 30, 90 or 365 days',
           description:
-            'Blocks one delivery channel for `durationDays` and answers the created row. The live block on the same channel is **revoked first**, so a repeat create answers 201 with a new row. Creating a block writes a **system inbox message** and sends the confirmation notice once on the best channel that is not blocked (email, then WhatsApp, then SMS, then none); the send is attempted after the write commits, and a failed send never fails the block. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`. An out-of-set `channel` or `durationDays` is `422 invalid_channel` or `422 invalid_duration`, and a `reason` over 200 characters is `422 reason_too_long`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
+            'Blocks one delivery channel for `durationDays` and answers the created row. The live block on the same channel is **revoked first**, so a repeat create answers 201 with a new row. A block is whole-channel: it carries no kinds and no narrowing. Creating a block writes a **system inbox message** and sends the confirmation notice once on the best channel that is not blocked (email, then WhatsApp, then SMS, then none); the send is attempted after the write commits, and a failed send never fails the block. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`; an officer’s create also carries the member’s authorisation pair, `authorisedVia` (`in_person` or `phone`) and a non-empty `reference`, which travel together - one without the other is the generic `422 validation_error` - and a member’s own USSD create sends neither. An out-of-set `channel` or `durationDays` is `422 invalid_channel` or `422 invalid_duration`, and a `reason` over 200 characters is `422 reason_too_long`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -5761,7 +5777,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Live mutes and channel blocks, named',
           description:
-            'FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.',
+            'FR-44’s one named exception: the Notifications page lists the live mutes and channel blocks with the member’s name and number, the kind, the scope or channel, the end date and how it was set (`ussd` or `admin`), because lifting one early means finding the person who asked. Each row also carries the member’s `gender` and `age` (completed UTC years, null without a date of birth) for the shared identity label, and a mute carries its narrowing: the `kinds` it covers, or null for a whole-event mute, a period mute and a channel block. A row is live while it is neither revoked nor expired, and every row names its end date. No event surface lists members who declined, and this list is not reachable from one. `Cache-Control: no-store`.',
           parameters: [
             {
               name: 'live',

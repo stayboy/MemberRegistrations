@@ -108,7 +108,7 @@
           "section": "Acceptance Criteria"
         }
       ],
-      "acsMatch": ["the Mutes & blocks sub-page lists it"]
+      "acsMatch": ["the Mutes & blocks sub-page lists them", "The officer creates a preference"]
     },
     {
       "id": "event-notifications",
@@ -543,17 +543,17 @@
     "33-notifications-unmute": {
       "mock": {
         "path": "mockups/notifications/33-notifications-unmute.png",
-        "sha256": "f3d73378da1e0cc044ec98312815739a5d29202da3340df7e5b8a981df457530",
+        "sha256": "71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb",
         "source": "mockups/notifications/33-notifications-unmute.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "f3d73378da1e0cc044ec98312815739a5d29202da3340df7e5b8a981df457530"
+        "at": "2026-12-10",
+        "sha256": "71da4217de41240fced86021cdd9534fe1072c53a0ba8d019a92baa5c8bff7eb"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final for the sixth Plans sub-nav item and the set-wide search icon; the unmute dialog is unchanged. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-10 in round notifications-mutes-blocks, v17: the backdrop follows 43 to v10 (the grouped landing); the unmute dialog is unchanged from v16 (Reference textarea, info banner, In person/By phone). Signed by the owner 2026-12-10."
     },
     "34-notifications-member-inbox": {
       "mock": {
@@ -663,17 +663,62 @@
     "43-mutes-blocks": {
       "mock": {
         "path": "mockups/notifications/43-mutes-blocks.png",
-        "sha256": "21bd85842b3e079bdd17daf7095190821e0ede02cba30ec665267c936039b577",
+        "sha256": "ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0",
         "source": "mockups/notifications/43-mutes-blocks.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "21bd85842b3e079bdd17daf7095190821e0ede02cba30ec665267c936039b577"
+        "at": "2026-12-10",
+        "sha256": "ab424e9147f605de009f00ad4daca7030b947e9d8ea42f4a94ccae66ea0cbad0"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q10; Grill 4): the chips All 16 / Mutes 12 / Blocks 4 and Search member no. move into the page-level filter bar below the page head, the search carrying the magnifier inside the field first, and the panel head keeps its title and meta; all sixteen live records are drawn - twelve mutes and four blocks - so the chips, the page meta and 16 of 16 in view describe the rows, and each row keeps its one inline Unmute or Unblock. Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-10 in round notifications-mutes-blocks (Grill round 4, all yes): the landing groups by member - one row per member over thirteen members (All 13 / Mutes 12 / Blocks 5), the identity label linking to that member's own page, Status counting what each carries (Muted 2 / Blocked 1), Covers naming the first two scopes or channels with a muted +N, Next to end and a trailing kebab with no inline lift, paginated at 10 members a page (10 of 13 in view) under the New mute or block verb. Signed by the owner 2026-12-10."
+    },
+    "43b-add-mute": {
+      "mock": {
+        "path": "mockups/notifications/43b-add-mute.png",
+        "sha256": "05573b404de89c6562f05f0a760b76442f40b61f59a00318de4b3df65791d0ad",
+        "source": "mockups/notifications/43b-add-mute.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-10",
+        "sha256": "05573b404de89c6562f05f0a760b76442f40b61f59a00318de4b3df65791d0ad"
+      },
+      "note": "re-cut 2026-12-10 in round notifications-mutes-blocks, v4 (owner): the create dialog's event branch narrowed by kinds only - Mute an event chosen, Event on Silent Service, Which alerts with Reminders alone checked, all in one bordered panel; Duration (30/90/365, none chosen) as a full-width row beneath it, then the authorisation pair (Authorised via, none chosen) and a Reference textarea. The occurrence control is removed: an occurrence and a duration are two time semantics in one choice and they clash, and occurrence added a date picker, its eligibility rules and engine work disproportionate to its case. Signed by the owner 2026-12-10."
+    },
+    "43c-add-block": {
+      "mock": {
+        "path": "mockups/notifications/43c-add-block.png",
+        "sha256": "444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f",
+        "source": "mockups/notifications/43c-add-block.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-10",
+        "sha256": "444be5c65cc42a2be0ad0141bef2facd51694a267917665a71606eb488c3112f"
+      },
+      "note": "re-cut 2026-12-10 in round notifications-mutes-blocks, v3: the create dialog's block branch in one bordered panel - Block a channel chosen, Channel and Duration side by side, Reason textarea with its hint and 0/200 counter - under the warning banner, with the authorisation pair and a Reference textarea beneath. Signed by the owner 2026-12-10."
+    },
+    "43d-member-detail": {
+      "mock": {
+        "path": "mockups/notifications/43d-member-detail.png",
+        "sha256": "e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f",
+        "source": "mockups/notifications/43d-member-detail.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-10",
+        "sha256": "e9d899f126a9ade32e676e80bb362fccd471b33bde5ead0eb8ed3fff7626840f"
+      },
+      "note": "new 2026-12-10 in round notifications-mutes-blocks (Grill round 4): Adaeze Okonkwo's own page - back link, identity label head, her two mutes and one block as their own rows with inline Unmute/Unblock, and New mute or block with the member fixed. Signed by the owner 2026-12-10."
     },
     "44-plan-not-revised": {
       "mock": {
@@ -1222,6 +1267,12 @@
           "id": "AC-54",
           "disposition": "claimed",
           "entry": "NTF-MUT-ROW"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-107",
+          "disposition": "claimed",
+          "entry": "NTF-MUT-CREATE"
         }
       ]
     },
@@ -1402,7 +1453,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-54",
-        "quote": "it shows the member, the kind, the scope or channel, the end date and how it was set"
+        "quote": "their detail lists each preference with its status, scope or channel, end date and how it was set"
       }
     },
     {
@@ -2002,7 +2053,7 @@
       "id": "NTF-MUT-ROW",
       "story": "NTF-MUTES",
       "state": "43-mutes-blocks",
-      "claim": "Each live mute or block names the member, its kind, its scope or channel, its end date and how it was set.",
+      "claim": "One row per member shows the identity label, the Status counts, what is covered and the next end date, ordered by member name.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2011,7 +2062,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-54",
-        "quote": "it shows the member, the kind, the scope or channel, the end date and how it was set"
+        "quote": "one row per member shows the identity label, the Status counts, what is covered and the next end date"
       },
       "control": "spec"
     },
@@ -2052,11 +2103,62 @@
     {
       "id": "NTF-MUT-LIFT",
       "story": "NTF-MUTES",
-      "state": "43-mutes-blocks",
-      "claim": "Each row carries its own lift - Unmute or Unblock - and the page states that a mute or block ends by itself on its date.",
+      "state": "43d-member-detail",
+      "claim": "Each of the member's preference rows carries its own lift - Unmute or Unblock - with its status, scope or channel, end date and how it was set, and the page states that a mute or block ends by itself on its date.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
+    },
+    {
+      "id": "NTF-MUT-CREATE",
+      "story": "NTF-MUTES",
+      "state": "43b-add-mute",
+      "claim": "The create dialog mutes one event narrowed to Reminders alone - Event on Silent Service, Which alerts with Reminders checked - with the authorisation pair and a Reference textarea.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-107"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-107",
+        "quote": "mute only reminders for one event"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-BLOCK",
+      "story": "NTF-MUTES",
+      "state": "43c-add-block",
+      "claim": "The create dialog blocks a channel with a Reason, the authorisation pair and a Reference textarea, under a warning that SMS stops everywhere.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-107"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-107",
+        "quote": "block SMS for 30 days with a reason"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-MUT-DETAIL-CREATE",
+      "story": "NTF-MUTES",
+      "state": "43d-member-detail",
+      "claim": "The detail carries its own New mute or block verb with the member fixed - the identity label head names the member and no picker is shown.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-107"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-107",
+        "quote": "member and offers no picker"
+      },
+      "control": "spec"
     },
     {
       "id": "NTF-TPL-ROWS",
