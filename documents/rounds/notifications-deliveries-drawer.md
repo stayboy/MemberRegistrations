@@ -78,7 +78,7 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
   Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
   the grid's member cell **and** from the member record page's Actions-menu **Notifications** item (the feature
   component's second call site), with the member overview gaining a page-local `MemberNotificationsPanel` feature
-  component (sidebar-style listing: next pending deliveries by event · kind · channel; most recent sent/failed
+  component (sidebar-style listing under an **Inbox** header button opening the drawer at Inbox: next pending deliveries by event · kind · channel; most recent sent/failed
   deliveries by event · channel · kind · status · date; each mute by scope with
   narrowed kinds + end date; each block by channel + end date — derived from the three existing reads, no new
   wire; owner sidebar refinement, 2026-12-11, superseding the count-only panel grill in part — no head verb);
