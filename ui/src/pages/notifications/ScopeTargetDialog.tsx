@@ -1,14 +1,12 @@
 import {
   Button,
-  Combobox,
   Dialog,
   DialogActions,
   DialogBody,
   DialogContent,
   DialogSurface,
   DialogTitle,
-  Dropdown,
-  Field,
+  Listbox,
   Option,
   Text,
 } from '@fluentui/react-components';
@@ -27,6 +25,7 @@ import {
   VENUE_TYPE_TARGETS,
   WEEKDAY_TARGETS,
 } from '../../format/notifications';
+import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { useTemplateStyles } from './templates-styles';
 
 /** The event picker's window: the library read has no "all events" shape, so a
@@ -43,17 +42,33 @@ function eventWindow(): { from: string; to: string } {
   };
 }
 
+/** The Tag row's subtext, drawn under the label in the type pane. */
+const TAG_ROW_NOTE = 'Not available yet - the tag catalogue lands in its own round';
+
+/** The value pane's heading per type, the same words the old field labels used. */
+const VALUE_PANE_HEADINGS: Readonly<Record<NotificationScopeTargetType, string>> = {
+  event: 'Choose an event',
+  period: 'Choose a period',
+  audience: 'Choose an audience',
+  venueType: 'Choose a venue type',
+  weekday: 'Choose a weekday',
+  tag: 'Choose a tag',
+};
+
 interface Choice {
   readonly id: string;
   readonly label: string;
+  /** A trailing fact drawn at the row's right edge; only events carry one today. */
+  readonly meta?: string;
 }
 
 /**
  * FR-89's target picker: the **type first**, then its value, because the six
- * types do not share one list - and nothing starts chosen, so the dialog never
- * implies a default. `tag` is refused at save until its entity exists
- * (`422 unknown_target`), so the option is present and disabled rather than
- * silently missing.
+ * types do not share one list. It is the v15 two-pane design - the type list on
+ * the left, that type's values on the right - so a value shows as soon as the
+ * dialog opens (`event` starts chosen). `tag` is refused at save until its
+ * entity exists (`422 unknown_target`), so its row is present, explained and
+ * disabled rather than silently missing (FR-89, AC-95).
  */
 export function ScopeTargetDialog({
   side,
@@ -69,12 +84,12 @@ export function ScopeTargetDialog({
   onAdd(target: NotificationScopeTarget): void;
 }) {
   const styles = useTemplateStyles();
+  const { formatDate } = useDateTimeFormat();
   const { baseUrl, session } = useSession();
   const token = session?.token ?? '';
 
-  // No type starts chosen: the picker reads each type's values only once the
-  // officer has named it.
-  const [type, setType] = useState<NotificationScopeTargetType | null>(null);
+  // Event starts chosen, as drawn: the right pane is never an empty promise.
+  const [type, setType] = useState<NotificationScopeTargetType>('event');
   const [picked, setPicked] = useState<Choice | null>(null);
 
   // Each type's values are read only while that type is the one chosen.
@@ -109,11 +124,12 @@ export function ScopeTargetDialog({
     if (type === 'event') {
       return (events.data ?? []).map((event) => ({
         id: event.id,
-        label: `${event.eventNo ? `${event.eventNo} · ` : ''}${event.name}`,
+        label: event.name,
+        meta: formatDate(event.startDate),
       }));
     }
     return [];
-  }, [type, audiences.data, periods.data, events.data]);
+  }, [type, audiences.data, periods.data, events.data, formatDate]);
 
   const isLoading =
     (type === 'audience' && audiences.isPending) ||
@@ -123,27 +139,45 @@ export function ScopeTargetDialog({
   const alreadyThere =
     picked !== null && existing.some((target) => target.type === type && target.id === picked.id);
 
+  const exceptSide = side === 'exclude';
+  const sideWord = exceptSide ? 'Except' : 'Include';
+  const otherVerb = exceptSide ? 'Add include' : 'Add except';
+  const otherSide = exceptSide ? 'Include' : 'Except';
+
+  const heading = VALUE_PANE_HEADINGS[type];
+
   function add(): void {
-    if (type === null || !picked || alreadyThere) return;
+    if (!picked || alreadyThere || type === 'tag') return;
     onAdd({ type, id: picked.id, label: picked.label });
     onClose();
   }
 
   return (
     <Dialog open={open} onOpenChange={(_, data) => (data.open ? undefined : onClose())}>
-      <DialogSurface>
+      <DialogSurface className={styles.scopeDialogSurface}>
         <DialogBody>
-          <DialogTitle>{side === 'include' ? 'Add a target' : 'Except a target'}</DialogTitle>
-          <DialogContent>
-            <div className={styles.dialogFields}>
-              <Field
-                label="Type"
-                hint="The type first: the six target types do not share one list."
-              >
-                <Dropdown
+          <DialogTitle>{exceptSide ? 'Add an except target' : 'Add an include target'}</DialogTitle>
+          <DialogContent className={styles.scopeDialogContent}>
+            <Text className={styles.scopeIntro}>
+              A target is one row of <strong>Applies to</strong>, picked here and listed on the
+              page. Choose the <strong>type</strong> first and then its value - the six types do not
+              share one list - and the row lands in <strong>{sideWord}</strong>.{' '}
+              <strong>{otherVerb}</strong> opens this same dialog for <strong>{otherSide}</strong>
+              {exceptSide
+                ? ' (FR-88, FR-89).'
+                : ', which removes what an include would have selected (FR-88, FR-89).'}
+            </Text>
+
+            <div className={styles.scopePanes}>
+              <div className={styles.scopeTypePane}>
+                {/* Two listboxes mount together, so neither grabs the dialog's
+                    opening focus; Tab reaches each and Fluent's arrow keys take
+                    it from there. */}
+                <Listbox
                   aria-label="Target type"
-                  value={type === null ? '' : scopeTargetTypeLabel(type)}
-                  selectedOptions={type === null ? [] : [type]}
+                  className={styles.scopePaneList}
+                  selectedOptions={[type]}
+                  disableAutoFocus
                   onOptionSelect={(_, data) => {
                     if (!data.optionValue) return;
                     setType(data.optionValue as NotificationScopeTargetType);
@@ -154,75 +188,80 @@ export function ScopeTargetDialog({
                     <Option
                       key={candidate}
                       value={candidate}
-                      disabled={candidate === 'tag'}
                       text={scopeTargetTypeLabel(candidate)}
+                      disabled={candidate === 'tag'}
+                      // The drawing marks the chosen type with the row's fill
+                      // alone (the check belongs to the value beside it), so the
+                      // slot keeps its space and draws nothing.
+                      checkIcon={{ children: <span aria-hidden="true" /> }}
                     >
-                      {candidate === 'tag'
-                        ? 'Tag — arrives with a separate round'
-                        : scopeTargetTypeLabel(candidate)}
+                      <span className={styles.scopeTypeRow}>
+                        <span>{scopeTargetTypeLabel(candidate)}</span>
+                        {candidate === 'tag' ? (
+                          <span className={styles.scopeOptionNote}>{TAG_ROW_NOTE}</span>
+                        ) : null}
+                      </span>
                     </Option>
                   ))}
-                </Dropdown>
-              </Field>
+                </Listbox>
+              </div>
 
-              {type === null ? null : type === 'tag' ? (
-                <Text size={200} className={styles.muted}>
-                  A tag target cannot be authored yet: the tag entity arrives with its own round, so
-                  save refuses it until then.
-                </Text>
-              ) : type === 'event' ? (
-                <Field label="Event" hint="The events within 180 days of today.">
-                  <Combobox
-                    aria-label="Event"
-                    freeform={false}
-                    placeholder={isLoading ? 'Loading events…' : 'Choose an event'}
-                    selectedOptions={picked ? [picked.id] : []}
-                    value={picked?.label ?? ''}
-                    onOptionSelect={(_, data) => {
-                      if (!data.optionValue) return;
-                      setPicked({
-                        id: data.optionValue,
-                        label: data.optionText ?? data.optionValue,
-                      });
-                    }}
-                  >
-                    {choices.map((choice) => (
-                      <Option key={choice.id} value={choice.id} text={choice.label}>
-                        {choice.label}
-                      </Option>
-                    ))}
-                  </Combobox>
-                </Field>
-              ) : (
-                <Field label={scopeTargetTypeLabel(type)}>
-                  <Dropdown
-                    aria-label={scopeTargetTypeLabel(type)}
-                    value={picked?.label ?? (isLoading ? 'Loading…' : 'Choose a value')}
-                    selectedOptions={picked ? [picked.id] : []}
-                    onOptionSelect={(_, data) => {
-                      if (!data.optionValue) return;
-                      const choice = choices.find((entry) => entry.id === data.optionValue);
-                      setPicked({
-                        id: data.optionValue,
-                        label: data.optionText ?? choice?.label ?? data.optionValue,
-                      });
-                    }}
-                  >
-                    {choices.map((choice) => (
-                      <Option key={choice.id} value={choice.id} text={choice.label}>
-                        {choice.label}
-                      </Option>
-                    ))}
-                  </Dropdown>
-                </Field>
-              )}
-
-              {alreadyThere ? (
-                <Text size={200} className={styles.muted}>
-                  That target is already on this side of Applies to.
-                </Text>
-              ) : null}
+              <div className={styles.scopeValuePane}>
+                <Text className={styles.scopeValueHeading}>{heading}</Text>
+                <Listbox
+                  key={type}
+                  aria-label={heading}
+                  className={styles.scopePaneList}
+                  selectedOptions={picked ? [picked.id] : []}
+                  disableAutoFocus
+                  onOptionSelect={(_, data) => {
+                    if (!data.optionValue) return;
+                    const choice = choices.find((entry) => entry.id === data.optionValue);
+                    setPicked({
+                      id: data.optionValue,
+                      label: data.optionText ?? choice?.label ?? data.optionValue,
+                      meta: choice?.meta,
+                    });
+                  }}
+                >
+                  {choices.map((choice) => (
+                    <Option
+                      key={choice.id}
+                      value={choice.id}
+                      text={choice.label}
+                      className={styles.scopeValueOption}
+                      // The drawing puts Fluent's check between the label and the
+                      // row's trailing date; `order` moves the slot there without
+                      // replacing the icon or touching the listbox's selection.
+                      checkIcon={{ className: styles.scopeValueCheck }}
+                    >
+                      <span className={styles.scopeValueLabel}>{choice.label}</span>
+                      {choice.meta ? (
+                        <span className={styles.scopeOptionMeta}>{choice.meta}</span>
+                      ) : null}
+                    </Option>
+                  ))}
+                </Listbox>
+                {choices.length === 0 ? (
+                  <Text size={200} className={styles.scopeEmpty}>
+                    {isLoading ? 'Loading…' : 'Nothing to choose here yet.'}
+                  </Text>
+                ) : null}
+              </div>
             </div>
+
+            {alreadyThere ? (
+              <Text size={200} className={styles.muted}>
+                That target is already on this side of Applies to.
+              </Text>
+            ) : null}
+
+            <Text className={styles.scopeTagNote}>
+              <strong>Tag cannot be authored yet:</strong> a tag target needs the tag catalogue,
+              which is its own round with its own migration gate; until it lands the other five
+              types work (FR-89, AC-95). The row is removed from the page, not here - the list keeps
+              its ×.
+            </Text>
           </DialogContent>
           <DialogActions>
             <Button appearance="secondary" onClick={onClose}>
@@ -233,7 +272,7 @@ export function ScopeTargetDialog({
               disabled={!picked || alreadyThere || type === 'tag'}
               onClick={add}
             >
-              {side === 'include' ? 'Add include' : 'Add except'}
+              {exceptSide ? 'Add to except' : 'Add to include'}
             </Button>
           </DialogActions>
         </DialogBody>

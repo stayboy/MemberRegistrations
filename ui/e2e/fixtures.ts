@@ -2789,6 +2789,38 @@ const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
   smsSegmentRange: { min: 1, max: 2 },
 };
 
+/**
+ * The church defaults the editor's wizard reads (FR-62, FR-70), in the API's
+ * own read shape: the four standard preset slots (`DEFAULT_SLOT_TEMPLATE`,
+ * `src/repos/notification-plans.ts`) and the two approved WhatsApp template
+ * names the signed drawings show, so the wizard's WhatsApp pane offers a real
+ * allowlist.
+ */
+const NOTIFICATION_DEFAULTS = {
+  slots: [
+    { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+    { kind: 'reminder', anchor: 'event_start', offsetMinutes: -1440 },
+    { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+    { kind: 'last', anchor: 'occurrence_end', offsetMinutes: -1440 },
+  ],
+  churchName: 'Grace Chapel',
+  emailSignature: '',
+  emailReplyTo: null,
+  smsConfirmThreshold: 250,
+  whatsappTemplates: { announce: 'service_announce_v1', reminder: 'service_reminder_v1' },
+  sendMode: 'window',
+  sendFrom: '08:00',
+  sendTo: '20:00',
+  sendHour: '14:00',
+  churchTimezone: 'Africa/Lagos',
+  digestHour: '09:00',
+  failureDigestTo: null,
+  failureDigestEnabled: true,
+  trigger: { kind: 'continuous' },
+  updatedAt: null,
+  updatedBy: null,
+} as const;
+
 // ---------------------------------------------------------------------------
 // Deliveries and the member notification drawer (FR-49, FR-51)
 // ---------------------------------------------------------------------------
@@ -3810,6 +3842,11 @@ function buildRoutes(
 
   return [
     // --- Notifications (FR-49, FR-77, FR-87) --------------------------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-defaults$/,
+      handle: () => reply(NOTIFICATION_DEFAULTS),
+    },
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/notification-templates$/,

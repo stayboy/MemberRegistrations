@@ -28,6 +28,11 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   unknown_target: 'That Applies-to target cannot be used yet',
   slot_override_invalid: 'A slot override does not match its slot',
   inbox_without_sms: 'The inbox body needs an SMS body beside it',
+  unknown_variable: 'A body uses a variable the message cannot fill',
+  body_not_allowed: 'This message cannot carry a change notice',
+  // Publish refuses an incomplete revision with its own two codes (FR-71).
+  no_content: 'This template has no message to send',
+  template_schedule_empty: 'Add at least one slot before publishing',
   // The Mutes & blocks lift's own refusals (FR-50; AC-54).
   preference_not_live: 'That preference has already ended',
   invalid_mute_narrowing: 'Only an event mute can name which alerts',
@@ -39,6 +44,8 @@ export interface WriteFailure {
   readonly title: string;
   /** The API's detail, or a connection sentence when the body carried none. */
   readonly message: string;
+  /** The problem+json code, when the API named one; absent for a transport failure. */
+  readonly code?: string;
 }
 
 /** `fallbackTitle` names what the operator was doing when no code is recognised. */
@@ -50,5 +57,7 @@ export function writeFailure(error: unknown, fallbackTitle: string): WriteFailur
   const code = problemCode(error);
   const title = (code ? CODE_TITLES[code] : undefined) ?? fallbackTitle;
 
-  return { title, message };
+  // Absent rather than `undefined` when there is no code, so an exact-equality
+  // assertion on a transport failure still matches the two-field shape.
+  return code ? { title, message, code } : { title, message };
 }

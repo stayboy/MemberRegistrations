@@ -52,17 +52,21 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `member-detail-verified.png`               | Verified record header and badge, three proofs                         | 1440 × 900  | `v2-shell/23-member-verification-badge.png`                            |
 | `acceptance.png`                           | Public acceptance page, the entry form                                 | 1440 × 900  | `v2-shell/24-member-acceptance.png`                                    |
 | `notifications-templates.png`              | Notifications → Templates, the P-2 bar over the P-1 grid               | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)                                |
-| `notifications-template-editor.png`        | New template, the record and Applies to; the U1b regions as notes      | 1440 × 1123 | `notifications/` 45 (signed 2026-12-07), partial                       |
+| `notifications-template-editor.png`        | Template editor for the fixture: record, Applies to, slots             | 1440 × 1286 | `notifications/` 39 (signed 2026-12-10)                                |
+| `notifications-slot-wizard.png`            | The slot wizard's Message step, opened from Add a slot                 | 1440 × 1327 | `notifications/` 39b (signed 2026-12-10)                               |
+| `notifications-variables.png`              | The Variables reference tab, sixteen names filtered by kind            | 1440 × 1680 | `notifications/` 39d (signed 2026-12-10)                               |
+| `notifications-slot-dialog-sms.png`        | The wizard's Content step on a reminder's SMS line                     | 1440 × 1327 | `notifications/` 46 (signed 2026-12-10)                                |
+| `notifications-create.png`                 | New template: record, Applies to and the save-first note               | 1440 × 1131 | `notifications/` 45 (signed 2026-12-10)                                |
 | `notifications-mutes-blocks.png`           | Notifications → Mutes & blocks, one row per member and the pager       | 1440 × 960  | `notifications/` 43 (signed 2026-12-10)                                |
 | `notifications-mutes-blocks-detail.png`    | One member's live preferences and the lift verb on every row           | 1440 × 960  | `notifications/` 43d (signed 2026-12-10)                               |
 | `notifications-mutes-blocks-add-mute.png`  | The create dialog's event branch, with the narrowing                   | 1440 × 960  | `notifications/` 43b (signed 2026-12-10)                               |
 | `notifications-mutes-blocks-add-block.png` | The create dialog's block branch, with the reason                      | 1440 × 960  | `notifications/` 43c (signed 2026-12-10)                               |
 | `notifications-mutes-blocks-unmute.png`    | The lift dialog, the pair and the reference                            | 1440 × 960  | `notifications/` 33 (signed 2026-12-10)                                |
-| `notifications-deliveries.png`             | Notifications → Deliveries, the counts, rail, bar and nine-column grid | 1440 × 960  | `notifications/` 27 (signed 2026-12-07)                                |
+| `notifications-deliveries.png`             | Notifications → Deliveries, the counts, rail, bar and nine-column grid | 1440 × 960  | `notifications/` 27 v21 (signed 2026-12-11)                            |
 | `notifications-member-inbox.png`           | The member drawer's Inbox tab over the Deliveries grid                 | 1440 × 960  | `notifications/` 34 (signed 2026-12-11)                                |
 | `notifications-member-deliveries.png`      | The member drawer's Deliveries tab, grouped by event                   | 1440 × 960  | `notifications/` 34b (signed 2026-12-11)                               |
 | `notifications-replay.png`                 | The replay confirmation over the grid                                  | 1440 × 960  | `notifications/` 35 (signed 2026-12-07)                                |
-| `notifications-retry-all.png`              | The shared retry dialog naming 12 retryable of 16 failures             | 1440 × 960  | `notifications/` 36 (signed 2026-12-07)                                |
+| `notifications-retry-all.png`              | The shared retry dialog naming 12 retryable of 16 failures             | 1440 × 960  | `notifications/` 36 v15 (signed 2026-12-11)                            |
 | `member-overview-no-notifications.png`     | Member overview, the notifications panel's empty state                 | 1440 × 1145 | `v2-shell/19-member-overview-no-notifications.png` (signed 2026-12-11) |
 
 `member-add` uses the step-flow entry's 1123 px, and `series-detail` its 1000 px because the event detail under the
@@ -70,11 +74,15 @@ legacy series path is taller than the fold, rather than a
 rounded 900 px, because the form's first step and the series screen are taller than the fold. `imports-batches` has no local
 mock; its viewport follows the other 900 px screens.
 
-`notifications-template-editor` is a **partial** against drawing 45 (`notifications/` 45-template-create, signed
-2026-12-07): the capture is the create page, and U1a builds its record and its Applies to, while where 45 draws the
-schedule and content, the Variables tab and the rail, the capture shows the "Arrives with the next slice" notes instead -
-those regions are U1b's, with the re-cuts it signs (`39b` schedule, `39c` rail, `39d` variables), so the full drawing is
-not implied by this row.
+The five notification-editor captures were added by the `notifications-ui-editor-slot` round. They mirror the signed
+drawings `notifications/` 39 (the stored editor), 39b (the slot wizard's Message step), 39d (the Variables reference),
+46 (the wizard's SMS pane) and 45 (the create page). `notifications-template-editor` is the fixture's `template-1` — its
+record, Applies to, matching events and Schedule & content — where the create page keeps its own row. Three differences
+are the build's, not the capture's: the build is a single column where the drawings put Matching events, Revisions and
+In force on a right rail; the wizard's Message step is the Add-a-slot dialog (the Content step is the wizard proper), so
+`39b`'s rail is not drawn there; and the fixture resolves an instant for the announce slot only, so the reminder rows
+read `the instant is not resolved yet`. `notifications-variables` uses a taller viewport than `39d` because the
+single-column reference runs past the drawing's 1494 px and must not clip.
 
 `member-detail-verified` and `acceptance` were added by the member-verification round (MR-34, MR-51):
 the first shows the record header with the badge naming the newest of three proofs on `M-1010`, the

@@ -7,6 +7,7 @@ import {
   DialogSurface,
   DialogTitle,
   MessageBar,
+  MessageBarActions,
   MessageBarBody,
   MessageBarTitle,
   Radio,
@@ -16,7 +17,7 @@ import {
   Text,
 } from '@fluentui/react-components';
 import { CheckmarkRegular } from '@fluentui/react-icons';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type {
   NotificationSlotAnchor,
   NotificationSlotKind,
@@ -37,10 +38,22 @@ import { notificationSlotPreset } from '../../format/notification-presets';
 import { findInboxWithoutSms } from '../../format/notification-payloads';
 import { slotKindLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
-import { EmailContentPane } from './EmailContentPane';
+import { PageSpinner } from '../../components/PageSpinner';
 import { SlotMessageFields } from './SlotMessageFields';
 import { InboxContentPane, SmsContentPane, WhatsappContentPane } from './SlotContentPanes';
 import { useTemplateStyles } from './templates-styles';
+
+/**
+ * The email pane pulls the TipTap editor with it, so it is loaded as its own
+ * chunk: the wizard's other channels and the rest of the notifications pages
+ * never pay for it. The module has a named export, so the dynamic import maps
+ * it onto `React.lazy`'s `default` contract.
+ */
+const EmailContentPane = lazy(() =>
+  import('../../components/EmailContentPane').then((module) => ({
+    default: module.EmailContentPane,
+  })),
+);
 
 /**
  * The **slot wizard**: the three-step editor a row opens (FR-70, FR-76, AC-96).
@@ -90,6 +103,8 @@ export interface SlotWizardDialogProps {
   readonly initialStep: SlotWizardStep;
   /** The write the panel owns; it rejects with the API's error. */
   readonly onSave: (request: SlotSaveRequest) => Promise<void>;
+  /** Re-read the detail after a stale save, so the next write carries a fresh token. */
+  readonly onReload: () => Promise<unknown>;
   readonly onClose: () => void;
 }
 
@@ -102,6 +117,11 @@ const CHANNEL_LABELS: Readonly<Record<SlotWizardChannel, string>> = {
 
 const CHANNEL_ORDER: readonly SlotWizardChannel[] = ['email', 'sms', 'whatsapp', 'ussd'];
 
+/** A stale or missing `If-Match` is answered by a re-read, never by a blind retry. */
+function isStaleFailure(failure: WriteFailure): boolean {
+  return failure.code === 'template_revision_stale' || failure.code === 'if_match_required';
+}
+
 export function SlotWizardDialog({
   open,
   target,
@@ -112,6 +132,7 @@ export function SlotWizardDialog({
   openedFrom,
   initialStep,
   onSave,
+  onReload,
   onClose,
 }: SlotWizardDialogProps) {
   const styles = useTemplateStyles();
@@ -155,6 +176,16 @@ export function SlotWizardDialog({
     setPresetId(preset.id);
     setDraft((current) => ({ ...current, anchor: preset.anchor }));
     setOffsetText(String(preset.offsetMinutes));
+  }
+
+  /**
+   * A stale save leaves the wizard's token behind the server's: keeping the
+   * officer in the form would let a second Save repeat the same refusal, so the
+   * one action closes the wizard and re-reads the record the panel owns.
+   */
+  async function closeAndReload(): Promise<void> {
+    onClose();
+    await onReload();
   }
 
   async function save(): Promise<void> {
@@ -273,6 +304,19 @@ export function SlotWizardDialog({
                       <MessageBarTitle>{failure.title}</MessageBarTitle>
                       {failure.message}
                     </MessageBarBody>
+                    {isStaleFailure(failure) ? (
+                      <MessageBarActions
+                        containerAction={
+                          <Button
+                            size="small"
+                            appearance="transparent"
+                            onClick={() => void closeAndReload()}
+                          >
+                            Close and reload
+                          </Button>
+                        }
+                      />
+                    ) : null}
                   </MessageBar>
                 ) : null}
 
@@ -346,16 +390,18 @@ export function SlotWizardDialog({
                     </TabList>
 
                     {channel === 'email' ? (
-                      <EmailContentPane
-                        body={draft.bodies.email}
-                        readOnly={!draft.owns}
-                        onChange={(body) =>
-                          setDraft((current) => ({
-                            ...current,
-                            bodies: { ...current.bodies, email: body },
-                          }))
-                        }
-                      />
+                      <Suspense fallback={<PageSpinner label="Loading the email editor" />}>
+                        <EmailContentPane
+                          body={draft.bodies.email}
+                          readOnly={!draft.owns}
+                          onChange={(body) =>
+                            setDraft((current) => ({
+                              ...current,
+                              bodies: { ...current.bodies, email: body },
+                            }))
+                          }
+                        />
+                      </Suspense>
                     ) : null}
                     {channel === 'sms' ? (
                       <SmsContentPane

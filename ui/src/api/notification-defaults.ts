@@ -1,10 +1,16 @@
 import { gatewayRequest } from './gateway';
+import type {
+  NotificationSlotAnchor,
+  NotificationSlotKind,
+  NotificationTemplateScheduleSlotInput,
+} from './notification-templates';
 
 /**
- * The church defaults the WhatsApp pane needs (FR-62). The server keeps
- * `notification_defaults.whatsapp_templates` as the **allowlist** of approved
- * template names and the **pre-fill** for a kind: the record is keyed by slot
- * kind and each value is one approved template name.
+ * The church defaults the WhatsApp pane needs (FR-62) and the create writes as
+ * its preset. The server keeps `notification_defaults.whatsapp_templates` as the
+ * **allowlist** of approved template names and the **pre-fill** for a kind: the
+ * record is keyed by slot kind and each value is one approved template name.
+ * Its `slots` are the preset schedule a new template copies (FR-70).
  *
  * The template editor reads it through the session gateway like every other
  * browser read (`/gateway/v1/*` is rewritten to `/v1/*` by the gateway, which
@@ -14,7 +20,18 @@ export interface NotificationDefaults {
   readonly churchName: string;
   /** Slot kind -> the approved template name for that kind. */
   readonly whatsappTemplates: Readonly<Record<string, string>>;
+  /** The preset schedule a new template copies, in the record's order. */
+  readonly slots: readonly NotificationTemplateScheduleSlotInput[];
 }
+
+const SLOT_KINDS: readonly NotificationSlotKind[] = ['announce', 'reminder', 'starts', 'last'];
+const SLOT_ANCHORS: readonly NotificationSlotAnchor[] = [
+  'revision',
+  'event_start',
+  'event_end',
+  'occurrence_start',
+  'occurrence_end',
+];
 
 export const NOTIFICATION_DEFAULTS_PATH = '/gateway/v1/notification-defaults';
 
@@ -34,6 +51,33 @@ function asTemplateMap(value: unknown): Record<string, string> {
 }
 
 /**
+ * The preset schedule, parsed defensively: an entry is kept only when its kind
+ * and anchor are known and its offset is a whole number, and each kept entry is
+ * copied - never aliased - so no later state can mutate the parsed read.
+ */
+function asSlots(value: unknown): NotificationTemplateScheduleSlotInput[] {
+  if (!Array.isArray(value)) return [];
+  const slots: NotificationTemplateScheduleSlotInput[] = [];
+  for (const entry of value) {
+    const record = asRecord(entry);
+    const kind = record.kind;
+    const anchor = record.anchor;
+    const offsetMinutes = record.offsetMinutes;
+    if (typeof kind !== 'string' || !SLOT_KINDS.includes(kind as NotificationSlotKind)) continue;
+    if (typeof anchor !== 'string' || !SLOT_ANCHORS.includes(anchor as NotificationSlotAnchor)) {
+      continue;
+    }
+    if (typeof offsetMinutes !== 'number' || !Number.isInteger(offsetMinutes)) continue;
+    slots.push({
+      kind: kind as NotificationSlotKind,
+      anchor: anchor as NotificationSlotAnchor,
+      offsetMinutes,
+    });
+  }
+  return slots;
+}
+
+/**
  * `GET /v1/notification-defaults`: the defaults the WhatsApp pane draws from.
  * The read is a plain `no-store` GET - it never writes anything.
  */
@@ -50,6 +94,7 @@ export async function getNotificationDefaults(
   return {
     churchName: typeof record.churchName === 'string' ? record.churchName : '',
     whatsappTemplates: asTemplateMap(record.whatsappTemplates),
+    slots: asSlots(record.slots),
   };
 }
 

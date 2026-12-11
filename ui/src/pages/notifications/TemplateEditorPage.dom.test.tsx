@@ -1,8 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
+import type { EventItem } from '../../api/events';
 import type {
   NotificationTemplateDetail,
   NotificationTemplateRevision,
@@ -72,9 +73,17 @@ const state = vi.hoisted(() => ({
   readGate: null as Promise<void> | null,
   saveCalls: [] as unknown[][],
   createCalls: [] as unknown[][],
+  defaultsSlots: [] as { kind: string; anchor: string; offsetMinutes: number }[],
+  defaultsError: null as unknown,
   publishCalls: 0,
   saveError: null as unknown,
 }));
+
+/** The church's preset schedule the create copies into its revision 1. */
+const DEFAULT_SLOTS: readonly { kind: string; anchor: string; offsetMinutes: number }[] = [
+  { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+  { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -60 },
+];
 
 vi.mock('../../api/notification-templates', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-templates')>();
@@ -130,6 +139,78 @@ vi.mock('../../api/gateway', async (importOriginal) => {
   };
 });
 
+// The create reads the church defaults first: its preset schedule is revision
+// 1's schedule, and a failed read must abort before any POST.
+vi.mock('../../api/notification-defaults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
+  return {
+    ...actual,
+    getNotificationDefaults: vi.fn(async () => {
+      if (state.defaultsError) {
+        const failure = state.defaultsError;
+        state.defaultsError = null;
+        throw failure;
+      }
+      return {
+        churchName: 'Grace Chapel',
+        whatsappTemplates: {},
+        slots: state.defaultsSlots,
+      };
+    }),
+  };
+});
+
+// The dialog starts on Event (as the mock draws it), so opening it reads the
+// event list; the period catalogue is read only when Period is chosen.
+vi.mock('../../api/events', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/events')>();
+  return {
+    ...actual,
+    listEvents: vi.fn(async () => [SCOPE_EVENT]),
+    listEventPeriods: vi.fn(async () => []),
+  };
+});
+
+// The dialog's other two candidate sources; the page never reads them itself.
+vi.mock('../../api/audiences', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/audiences')>();
+  return { ...actual, listAudiences: vi.fn(async () => []) };
+});
+
+function eventItem(id: string, name: string, startDate: string): EventItem {
+  return {
+    id,
+    eventNo: null,
+    name,
+    seriesId: null,
+    startDate,
+    timezone: 'Africa/Accra',
+    status: 'active',
+    sessions: [],
+    ministry: null,
+    endDate: startDate,
+    startTime: '10:00',
+    endTime: '11:30',
+    venueType: 'auditorium',
+    venueName: 'Main Hall',
+    description: null,
+    source: 'manual',
+    tracksMembers: true,
+    presbyterOnly: false,
+    offerings: [],
+    stats: {
+      attachedEvents: 0,
+      pledgedMinor: 0,
+      paidMinor: 0,
+      pendingMinor: 0,
+      honorRate: 0,
+      contributionCount: 0,
+    },
+  };
+}
+
+const SCOPE_EVENT = eventItem('evt-carols', 'Carols by Candlelight', '2026-12-24');
+
 function renderEditor(id: string | null): void {
   renderWithProviders(
     <MemoryRouter
@@ -155,6 +236,8 @@ describe('TemplateEditorPage', () => {
     state.readGate = null;
     state.saveCalls = [];
     state.createCalls = [];
+    state.defaultsSlots = DEFAULT_SLOTS.map((slot) => ({ ...slot }));
+    state.defaultsError = null;
     state.publishCalls = 0;
     state.saveError = null;
   });
@@ -263,18 +346,47 @@ describe('TemplateEditorPage', () => {
     await waitFor(() => expect(state.publishCalls).toBe(1));
   });
 
-  it('offers the tag target disabled, naming its separate round', async () => {
+  it('opens the two-pane picker on Event, with Tag present, disabled and explained', async () => {
     const user = userEvent.setup();
     renderEditor('template-1');
 
     await screen.findByRole('textbox', { name: 'Name' });
     await user.click(screen.getByRole('button', { name: 'Add include' }));
 
-    await user.click(await screen.findByRole('combobox', { name: 'Target type' }));
-    const tag = await screen.findByRole('option', { name: /Tag/ });
+    const dialog = await screen.findByRole('dialog', { name: 'Add an include target' });
+    expect(within(dialog).getByRole('option', { name: 'Event' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(dialog).getByText('Choose an event')).toBeVisible();
 
+    const tag = within(dialog).getByRole('option', { name: /^Tag/ });
     expect(tag).toHaveAttribute('aria-disabled', 'true');
-    expect(tag).toHaveTextContent('separate round');
+    expect(tag).toHaveTextContent('Not available yet - the tag catalogue lands in its own round');
+
+    // A disabled row is not a pick: Event stays the type, and nothing is added.
+    await user.click(tag);
+    expect(within(dialog).getByRole('option', { name: 'Event' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(within(dialog).getByRole('button', { name: 'Add to include' })).toBeDisabled();
+  });
+
+  it('adds an event include through the dialog, and the page lists the row', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await screen.findByRole('textbox', { name: 'Name' });
+    await user.click(screen.getByRole('button', { name: 'Add include' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Add an include target' });
+    await user.click(await within(dialog).findByRole('option', { name: /Carols by Candlelight/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Add to include' }));
+
+    expect(screen.queryByRole('dialog', { name: 'Add an include target' })).toBeNull();
+    const row = screen.getByText('Event: Carols by Candlelight').closest('li');
+    expect(row).toHaveTextContent('include');
   });
 
   it('creates a new template as an empty draft, with no Publish and no menu', async () => {
@@ -305,7 +417,26 @@ describe('TemplateEditorPage', () => {
     const [, , body] = state.createCalls[0] as [string, string, Record<string, unknown>];
     expect(body.name).toBe('Harvest notice');
     expect(body.description).toBe('Harvest run-up');
-    expect(body.schedule).toEqual([]);
+    // The create copies the preset: the defaults' slots, without a server id.
+    expect(body.schedule).toEqual(DEFAULT_SLOTS);
     expect(body.content).toEqual({ kinds: {} });
+  });
+
+  it('aborts the create when the defaults read fails, and names that read', async () => {
+    const user = userEvent.setup();
+    renderEditor(null);
+
+    await screen.findByRole('heading', { level: 1, name: 'New template' });
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Harvest notice');
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Harvest run-up');
+
+    state.defaultsError = new Error('The defaults service is unreachable.');
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+
+    expect(await screen.findByText('The church defaults could not be read')).toBeVisible();
+    expect(screen.getByText('The defaults service is unreachable.')).toBeVisible();
+    // Aborted before the POST: no template is created without its preset.
+    expect(state.createCalls).toHaveLength(0);
   });
 });
