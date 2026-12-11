@@ -16,7 +16,7 @@ import {
   Text,
 } from '@fluentui/react-components';
 import { CheckmarkRegular } from '@fluentui/react-icons';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import type {
   NotificationSlotAnchor,
   NotificationSlotKind,
@@ -37,10 +37,22 @@ import { notificationSlotPreset } from '../../format/notification-presets';
 import { findInboxWithoutSms } from '../../format/notification-payloads';
 import { slotKindLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
-import { EmailContentPane } from './EmailContentPane';
+import { PageSpinner } from '../../components/PageSpinner';
 import { SlotMessageFields } from './SlotMessageFields';
 import { InboxContentPane, SmsContentPane, WhatsappContentPane } from './SlotContentPanes';
 import { useTemplateStyles } from './templates-styles';
+
+/**
+ * The email pane pulls the TipTap editor with it, so it is loaded as its own
+ * chunk: the wizard's other channels and the rest of the notifications pages
+ * never pay for it. The module has a named export, so the dynamic import maps
+ * it onto `React.lazy`'s `default` contract.
+ */
+const EmailContentPane = lazy(() =>
+  import('../../components/EmailContentPane').then((module) => ({
+    default: module.EmailContentPane,
+  })),
+);
 
 /**
  * The **slot wizard**: the three-step editor a row opens (FR-70, FR-76, AC-96).
@@ -346,16 +358,18 @@ export function SlotWizardDialog({
                     </TabList>
 
                     {channel === 'email' ? (
-                      <EmailContentPane
-                        body={draft.bodies.email}
-                        readOnly={!draft.owns}
-                        onChange={(body) =>
-                          setDraft((current) => ({
-                            ...current,
-                            bodies: { ...current.bodies, email: body },
-                          }))
-                        }
-                      />
+                      <Suspense fallback={<PageSpinner label="Loading the email editor" />}>
+                        <EmailContentPane
+                          body={draft.bodies.email}
+                          readOnly={!draft.owns}
+                          onChange={(body) =>
+                            setDraft((current) => ({
+                              ...current,
+                              bodies: { ...current.bodies, email: body },
+                            }))
+                          }
+                        />
+                      </Suspense>
                     ) : null}
                     {channel === 'sms' ? (
                       <SmsContentPane
