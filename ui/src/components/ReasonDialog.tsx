@@ -1,20 +1,14 @@
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogBody,
-  DialogContent,
-  DialogSurface,
-  DialogTitle,
-  Field,
-  Textarea,
-} from '@fluentui/react-components';
+import { Field, Textarea } from '@fluentui/react-components';
 import { useState } from 'react';
+import { DialogShell } from './DialogShell';
 
 /**
  * The shared reason prompt for Codes (void) and Registrations (reject). It owns
  * the draft text and the "required" check; the caller owns the request and the
  * pending state, so a failed request keeps the dialog and the typed reason.
+ *
+ * The frame is the shared `DialogShell` (Q10a), so the draft, the clear-on-close
+ * and the disabled-while-pending rules are the ones this dialog has always had.
  */
 export function ReasonDialog({
   open,
@@ -61,53 +55,38 @@ export function ReasonDialog({
   }
 
   return (
-    <Dialog
+    <DialogShell
       open={open}
-      onOpenChange={(_, data) => {
-        if (!data.open) close();
+      title={title}
+      pending={pending}
+      pendingLabel="Saving…"
+      confirmLabel={confirmLabel}
+      confirmDisabled={missing}
+      onCancel={close}
+      onConfirm={() => {
+        if (missing) {
+          setTouched(true);
+          return;
+        }
+        onConfirm(reason.trim());
       }}
     >
-      <DialogSurface>
-        <DialogBody>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogContent>
-            <Field
-              label={label}
-              hint={hint}
-              validationState={touched && missing ? 'error' : 'none'}
-              validationMessage={touched && missing ? 'A reason is required.' : undefined}
-            >
-              <Textarea
-                value={reason}
-                maxLength={500}
-                resize="vertical"
-                onChange={(_, data) => {
-                  setReason(data.value);
-                  setTouched(true);
-                }}
-              />
-            </Field>
-          </DialogContent>
-          <DialogActions>
-            <Button appearance="secondary" onClick={close} disabled={pending}>
-              Cancel
-            </Button>
-            <Button
-              appearance="primary"
-              disabled={pending || missing}
-              onClick={() => {
-                if (missing) {
-                  setTouched(true);
-                  return;
-                }
-                onConfirm(reason.trim());
-              }}
-            >
-              {pending ? 'Saving…' : confirmLabel}
-            </Button>
-          </DialogActions>
-        </DialogBody>
-      </DialogSurface>
-    </Dialog>
+      <Field
+        label={label}
+        hint={hint}
+        validationState={touched && missing ? 'error' : 'none'}
+        validationMessage={touched && missing ? 'A reason is required.' : undefined}
+      >
+        <Textarea
+          value={reason}
+          maxLength={500}
+          resize="vertical"
+          onChange={(_, data) => {
+            setReason(data.value);
+            setTouched(true);
+          }}
+        />
+      </Field>
+    </DialogShell>
   );
 }

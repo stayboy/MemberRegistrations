@@ -36,7 +36,7 @@ describe('the Notifications routes', () => {
   const tree = router.routes as unknown as readonly RouteNode[];
   const paths = routePaths(tree);
 
-  it('registers the redirect, the landing, the editor pair and the four placeholders', () => {
+  it('registers the redirect, the landing, the editor pair and the three placeholders', () => {
     expect(paths).toEqual(
       expect.arrayContaining([
         'notifications',
@@ -46,6 +46,7 @@ describe('the Notifications routes', () => {
         'notifications/deliveries',
         'notifications/plans',
         'notifications/mutes-blocks',
+        'notifications/mutes-blocks/:memberNo',
         'notifications/reasons',
       ]),
     );

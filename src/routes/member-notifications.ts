@@ -152,7 +152,11 @@ export function memberNotificationsRouter(dependencies: {
 
   // Mute an event or a period (N-10, FR-27); audited. The scope's own name and
   // its existence are the repository's, so an unknown scope is event_not_found
-  // or period_not_found.
+  // or period_not_found, and the narrowing's own refusals are the repository's
+  // too: kinds without an event scope are `422 invalid_mute_narrowing` and an
+  // empty list is `422 invalid_kinds` (the scope is what decides them).
+  // The authorisation pair travels together - one without the other is the
+  // generic `422 validation_error`, never a named refusal.
   router.post('/:memberNo/notification-mutes', async (req, res) => {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
     const input = parseWithCodes(notificationMuteCreateSchema, req.body, MUTE_CODES);
@@ -162,7 +166,8 @@ export function memberNotificationsRouter(dependencies: {
   });
 
   // Block a channel (N-10, FR-28): the repository writes the system notice and
-  // sends it once after the commit; audited.
+  // sends it once after the commit; audited, with the same authorisation pair
+  // an officer's mute carries.
   router.post('/:memberNo/channel-blocks', async (req, res) => {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
     const input = parseWithCodes(notificationChannelBlockCreateSchema, req.body, BLOCK_CODES);

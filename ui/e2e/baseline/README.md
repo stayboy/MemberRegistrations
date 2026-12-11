@@ -12,47 +12,52 @@ stubbed gateway from `ui/e2e/fixtures.ts`, `deviceScaleFactor: 1`, the locale pi
 timezone to `UTC`, reduced motion, animations disabled and the caret hidden. It is a separate
 Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never writes images.
 
-| File                                | Screen                                                                 | Viewport    | Mock reference                                   |
-| ----------------------------------- | ---------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
-| `shell-light.png`                   | Shell, expanded sidebar, fluent light                                  | 1440 × 900  | `v2-shell/01-shell-expanded-light.png`           |
-| `shell-dark.png`                    | Shell, expanded sidebar, fluent dark                                   | 1440 × 900  | `v2-shell/03-shell-expanded-dark.png`            |
-| `shell-collapsed.png`               | Shell, collapsed icon rail, light                                      | 1440 × 900  | `v2-shell/02-shell-collapsed-light.png`          |
-| `shell-mobile.png`                  | Shell, 390 px sections menu, collapsed rail                            | 390 × 844   | `v2-shell/06-mobile.png`                         |
-| `shell-meadow.png`                  | Shell, Meadow accent, light                                            | 1440 × 900  | `v2-shell/05-meadow-accent.png`                  |
-| `members-list.png`                  | Members list, compact rows                                             | 1440 × 900  | `v2-shell/10-members-refined.png`                |
-| `member-detail.png`                 | Member detail, Welfare & Services tab                                  | 1440 × 900  | `v2-shell/12-subscriptions.png`                  |
-| `member-add.png`                    | Add member, step 1 of the step flow                                    | 1440 × 1123 | `v2-shell/21-add-person-contact.png`             |
-| `events-list.png`                   | Events list, venue and attendance columns                              | 1440 × 900  | `v2-events/01-events-list.png`                   |
-| `events-new.png`                    | New event form, identity, audience, per-date rows                      | 1440 × 1123 | `v2-events/10-event-create.png`                  |
-| `events-new-daily.png`              | The same form, the daily rule at interval 1                            | 1440 × 1148 | `v2-events/10-event-create-daily.png`            |
-| `events-new-monthly.png`            | The same form, monthly on the first Saturday                           | 1440 × 1215 | `v2-events/10-event-create-monthly.png`          |
-| `events-new-no-match.png`           | The same form, Everyone ∩ Visitors, the empty intersection             | 1440 × 1237 | `v2-events/10-event-create-no-match.png`         |
-| `events-new-period.png`             | The same form, named period, one cycle                                 | 1440 × 1176 | `v2-events/10-event-create-period.png`           |
-| `events-new-period-monthly.png`     | The same form, period recurrence, monthly on Sunday                    | 1440 × 1242 | `v2-events/21-event-create-period-recurring.png` |
-| `events-new-period-four-days.png`   | The same form, four days chosen, the resolved dates listed             | 1440 × 1259 | `v2-events/24-event-create-period-four-days.png` |
-| `event-edit.png`                    | The same form in edit mode, read-only fields                           | 1440 × 1123 | `v2-events/16-event-edit.png`                    |
-| `event-detail.png`                  | Event detail, sessions table                                           | 1440 × 900  | `v2-events/02-event-detail.png`                  |
-| `event-detail-period.png`           | Event detail of a period event, the line inside the identity card      | 1440 x 900  | `v2-events/22-event-detail-period.png`           |
-| `event-headcount-dialog.png`        | Event detail, the headcount capture dialog                             | 1440 x 900  | `v2-events/06-record-headcount-dialog.png`       |
-| `event-import-panel.png`            | Event detail, the attendance import panel                              | 1440 x 900  | `v2-events/07-import-attendance-panel.png`       |
-| `event-attendance-dialog.png`       | Attendance dialog for the first session                                | 1440 × 900  | `v2-events/06-attendance-rows.png`               |
-| `series-new.png`                    | Orphaned: the series form retired — no capture case.                   | 1440 × 900  | `v2-events/11-series-create.png`                 |
-| `series-detail.png`                 | The **event** detail under the legacy series path (`/events/series-1`) | 1440 x 1000 | none (the series drawing was pruned)             |
-| `shepherding-officers.png`          | Shepherding officers, coverage and officer table                       | 1440 × 900  | `v2-shell/07-shepherding-officers.png`           |
-| `shepherding-roster.png`            | Shepherding roster for the fixture officer                             | 1440 × 900  | `v2-shell/08-shepherding-roster.png`             |
-| `shepherding-report.png`            | Church report and status distribution                                  | 1440 × 900  | `v2-shell/09-shepherding-report.png`             |
-| `contacts-dialog.png`               | Contacts dialog for the first fixture member                           | 1440 × 900  | `v2-shell/16-contacts.png`                       |
-| `contacts-editable.png`             | Editable contacts dialog on the member record                          | 1440 × 900  | `v2-shell/18-contacts-editable.png`              |
-| `imports-members.png`               | Member database import, format and drop zone                           | 1440 × 1150 | `v2-imports/01-members-import.png`               |
-| `imports-batches.png`               | Batch lookup, empty tab history                                        | 1440 × 900  | none (no mock)                                   |
-| `settings.png`                      | Settings, appearance / date-time / session                             | 1440 × 1150 | `v2-settings/01-date-time-settings.png`          |
-| `member-detail-overview.png`        | Member overview, four cards and fixed panels                           | 1440 × 900  | `v2-shell/19-member-overview-collapsed.png`      |
-| `member-detail-overview-empty.png`  | Member overview with no history or subscriptions                       | 1440 × 900  | `v2-shell/19-member-overview-empty.png`          |
-| `member-detail-overview-narrow.png` | Member overview in one column                                          | 860 × 900   | `v2-shell/19-member-overview-narrow.png`         |
-| `member-detail-verified.png`        | Verified record header and badge, three proofs                         | 1440 × 900  | `v2-shell/23-member-verification-badge.png`      |
-| `acceptance.png`                    | Public acceptance page, the entry form                                 | 1440 × 900  | `v2-shell/24-member-acceptance.png`              |
-| `notifications-templates.png`       | Notifications → Templates, the P-2 bar over the P-1 grid               | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)          |
-| `notifications-template-editor.png` | New template, the record and Applies to; the U1b regions as notes      | 1440 × 1123 | `notifications/` 45 (signed 2026-12-07), partial |
+| File                                       | Screen                                                                 | Viewport    | Mock reference                                   |
+| ------------------------------------------ | ---------------------------------------------------------------------- | ----------- | ------------------------------------------------ |
+| `shell-light.png`                          | Shell, expanded sidebar, fluent light                                  | 1440 × 900  | `v2-shell/01-shell-expanded-light.png`           |
+| `shell-dark.png`                           | Shell, expanded sidebar, fluent dark                                   | 1440 × 900  | `v2-shell/03-shell-expanded-dark.png`            |
+| `shell-collapsed.png`                      | Shell, collapsed icon rail, light                                      | 1440 × 900  | `v2-shell/02-shell-collapsed-light.png`          |
+| `shell-mobile.png`                         | Shell, 390 px sections menu, collapsed rail                            | 390 × 844   | `v2-shell/06-mobile.png`                         |
+| `shell-meadow.png`                         | Shell, Meadow accent, light                                            | 1440 × 900  | `v2-shell/05-meadow-accent.png`                  |
+| `members-list.png`                         | Members list, compact rows                                             | 1440 × 900  | `v2-shell/10-members-refined.png`                |
+| `member-detail.png`                        | Member detail, Welfare & Services tab                                  | 1440 × 900  | `v2-shell/12-subscriptions.png`                  |
+| `member-add.png`                           | Add member, step 1 of the step flow                                    | 1440 × 1123 | `v2-shell/21-add-person-contact.png`             |
+| `events-list.png`                          | Events list, venue and attendance columns                              | 1440 × 900  | `v2-events/01-events-list.png`                   |
+| `events-new.png`                           | New event form, identity, audience, per-date rows                      | 1440 × 1123 | `v2-events/10-event-create.png`                  |
+| `events-new-daily.png`                     | The same form, the daily rule at interval 1                            | 1440 × 1148 | `v2-events/10-event-create-daily.png`            |
+| `events-new-monthly.png`                   | The same form, monthly on the first Saturday                           | 1440 × 1215 | `v2-events/10-event-create-monthly.png`          |
+| `events-new-no-match.png`                  | The same form, Everyone ∩ Visitors, the empty intersection             | 1440 × 1237 | `v2-events/10-event-create-no-match.png`         |
+| `events-new-period.png`                    | The same form, named period, one cycle                                 | 1440 × 1176 | `v2-events/10-event-create-period.png`           |
+| `events-new-period-monthly.png`            | The same form, period recurrence, monthly on Sunday                    | 1440 × 1242 | `v2-events/21-event-create-period-recurring.png` |
+| `events-new-period-four-days.png`          | The same form, four days chosen, the resolved dates listed             | 1440 × 1259 | `v2-events/24-event-create-period-four-days.png` |
+| `event-edit.png`                           | The same form in edit mode, read-only fields                           | 1440 × 1123 | `v2-events/16-event-edit.png`                    |
+| `event-detail.png`                         | Event detail, sessions table                                           | 1440 × 900  | `v2-events/02-event-detail.png`                  |
+| `event-detail-period.png`                  | Event detail of a period event, the line inside the identity card      | 1440 x 900  | `v2-events/22-event-detail-period.png`           |
+| `event-headcount-dialog.png`               | Event detail, the headcount capture dialog                             | 1440 x 900  | `v2-events/06-record-headcount-dialog.png`       |
+| `event-import-panel.png`                   | Event detail, the attendance import panel                              | 1440 x 900  | `v2-events/07-import-attendance-panel.png`       |
+| `event-attendance-dialog.png`              | Attendance dialog for the first session                                | 1440 × 900  | `v2-events/06-attendance-rows.png`               |
+| `series-new.png`                           | Orphaned: the series form retired — no capture case.                   | 1440 × 900  | `v2-events/11-series-create.png`                 |
+| `series-detail.png`                        | The **event** detail under the legacy series path (`/events/series-1`) | 1440 x 1000 | none (the series drawing was pruned)             |
+| `shepherding-officers.png`                 | Shepherding officers, coverage and officer table                       | 1440 × 900  | `v2-shell/07-shepherding-officers.png`           |
+| `shepherding-roster.png`                   | Shepherding roster for the fixture officer                             | 1440 × 900  | `v2-shell/08-shepherding-roster.png`             |
+| `shepherding-report.png`                   | Church report and status distribution                                  | 1440 × 900  | `v2-shell/09-shepherding-report.png`             |
+| `contacts-dialog.png`                      | Contacts dialog for the first fixture member                           | 1440 × 900  | `v2-shell/16-contacts.png`                       |
+| `contacts-editable.png`                    | Editable contacts dialog on the member record                          | 1440 × 900  | `v2-shell/18-contacts-editable.png`              |
+| `imports-members.png`                      | Member database import, format and drop zone                           | 1440 × 1150 | `v2-imports/01-members-import.png`               |
+| `imports-batches.png`                      | Batch lookup, empty tab history                                        | 1440 × 900  | none (no mock)                                   |
+| `settings.png`                             | Settings, appearance / date-time / session                             | 1440 × 1150 | `v2-settings/01-date-time-settings.png`          |
+| `member-detail-overview.png`               | Member overview, four cards and fixed panels                           | 1440 × 900  | `v2-shell/19-member-overview-collapsed.png`      |
+| `member-detail-overview-empty.png`         | Member overview with no history or subscriptions                       | 1440 × 900  | `v2-shell/19-member-overview-empty.png`          |
+| `member-detail-overview-narrow.png`        | Member overview in one column                                          | 860 × 900   | `v2-shell/19-member-overview-narrow.png`         |
+| `member-detail-verified.png`               | Verified record header and badge, three proofs                         | 1440 × 900  | `v2-shell/23-member-verification-badge.png`      |
+| `acceptance.png`                           | Public acceptance page, the entry form                                 | 1440 × 900  | `v2-shell/24-member-acceptance.png`              |
+| `notifications-templates.png`              | Notifications → Templates, the P-2 bar over the P-1 grid               | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)          |
+| `notifications-template-editor.png`        | New template, the record and Applies to; the U1b regions as notes      | 1440 × 1123 | `notifications/` 45 (signed 2026-12-07), partial |
+| `notifications-mutes-blocks.png`           | Notifications → Mutes & blocks, one row per member and the pager       | 1440 × 960  | `notifications/` 43 (signed 2026-12-10)          |
+| `notifications-mutes-blocks-detail.png`    | One member's live preferences and the lift verb on every row           | 1440 × 960  | `notifications/` 43d (signed 2026-12-10)         |
+| `notifications-mutes-blocks-add-mute.png`  | The create dialog's event branch, with the narrowing                   | 1440 × 960  | `notifications/` 43b (signed 2026-12-10)         |
+| `notifications-mutes-blocks-add-block.png` | The create dialog's block branch, with the reason                      | 1440 × 960  | `notifications/` 43c (signed 2026-12-10)         |
+| `notifications-mutes-blocks-unmute.png`    | The lift dialog, the pair and the reference                            | 1440 × 960  | `notifications/` 33 (signed 2026-12-10)          |
 
 `member-add` uses the step-flow entry's 1123 px, and `series-detail` its 1000 px because the event detail under the
 legacy series path is taller than the fold, rather than a
@@ -68,6 +73,15 @@ not implied by this row.
 `member-detail-verified` and `acceptance` were added by the member-verification round (MR-34, MR-51):
 the first shows the record header with the badge naming the newest of three proofs on `M-1010`, the
 second the public page reached at `v.html#t=<token>` (production serves the same document at `/v`).
+
+The five Mutes & blocks captures were added by the `notifications-mutes-blocks` round. They mirror
+the signed drawings `notifications/` 43 (the grouped landing), 43d (the member's detail), 43b (the
+create dialog's event branch), 43c (its block branch) and 33 (the lift dialog) at 1440 × 960, the
+drawings' own viewport. Two differences are the app's, not the capture's: the shell puts the page's
+verbs on the breadcrumb row above the title, and the date column follows the officer's own date
+preference, so it reads `Dec 12, 2026` under the capture's `en-US` locale where the drawing writes
+`12 Dec 2026`. The drawings draw the lift dialog over the landing; the app lifts on the member's
+detail, so `notifications-mutes-blocks-unmute` carries the detail behind the dialog.
 
 The 2026-11-18 capture moved **every** screen, because the `API connected` pill was removed from the
 page-title row on all of them (FR-10, owner 2026-11-18). `members-list` and `member-detail` also carry

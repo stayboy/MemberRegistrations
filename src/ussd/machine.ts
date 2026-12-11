@@ -1391,6 +1391,31 @@ function channelLabel(channel: 'email' | 'whatsapp' | 'sms' | null | undefined):
   return t('notifications.channel_sms');
 }
 
+/**
+ * The join between a mute's scope and its narrowing (N-11). The scope segment
+ * reads `<scope> - reminders`, so the narrowing is set apart from the scope by
+ * the frame's own separator: the spec's middle dot is not a basic GSM-7
+ * character, and the handset's budget test refuses a screen that carries one.
+ */
+const NARROWING_SEPARATOR = SEPARATOR;
+
+/**
+ * The narrowing a muted item names (N-10, N-11): the kinds a narrowed event
+ * mute covers, in the canonical order. An empty narrowing is a whole-event
+ * mute and names nothing.
+ */
+function muteNarrowingLabel(kinds: readonly string[] | null | undefined): string {
+  if (!kinds || kinds.length === 0) return '';
+  const labels: string[] = [];
+  for (const kind of kinds) {
+    if (kind === 'announce') labels.push(t('notifications.narrow_announce'));
+    else if (kind === 'reminder') labels.push(t('notifications.narrow_reminder'));
+    else if (kind === 'starts') labels.push(t('notifications.narrow_starts'));
+    else if (kind === 'last') labels.push(t('notifications.narrow_last'));
+  }
+  return labels.join(', ');
+}
+
 /** The instant the drawer dates a message by: its due instant, else its creation. */
 function messageDate(message: NotificationInboxMessage): string {
   return compactDate(message.sentAt ?? message.createdAt);
@@ -1623,7 +1648,12 @@ function renderedNotificationMutedItems(context: UssdContext, session: UssdSessi
   const options: UssdOption[] = [];
   visible.forEach((row, index) => {
     const key = String(index + 1);
-    const label = truncate('event', row.scope ?? '');
+    // A narrowed mute names its narrowing beside the scope (N-11): the scope
+    // segment reads `<scope> - reminders`, and the end date follows as it does
+    // for every other mute.
+    const scope = truncate('event', row.scope ?? '');
+    const narrowing = muteNarrowingLabel(row.kinds);
+    const label = narrowing ? `${scope}${NARROWING_SEPARATOR}${narrowing}` : scope;
     actions.push(`${key} ${label}${SEPARATOR}${compactDate(row.expiresAt)}`);
     options.push({ key, label });
   });
@@ -1640,9 +1670,13 @@ function renderedNotificationMute(context: UssdContext, session: UssdSessionInfo
   const row = context.selectedPreference;
   const head = [...noticeLines(context)];
   if (row) {
+    // The narrowing rides with the scope here too, so the member reads which
+    // kinds the lift would restore (N-11).
+    const scope = truncate('event', row.scope ?? '');
+    const narrowing = muteNarrowingLabel(row.kinds);
     head.push(
       `${t('notifications.muted_until')} ${compactDate(row.expiresAt)}`,
-      truncate('event', row.scope ?? ''),
+      narrowing ? `${scope}${NARROWING_SEPARATOR}${narrowing}` : scope,
     );
   }
   return fittedScreen('notifications.mute', context, session, {

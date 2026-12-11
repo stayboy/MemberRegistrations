@@ -82,6 +82,32 @@
 > replaces `open_event`; the head carries the pending count. It is behavioural and changes no wire route. The USSD
 > spec's glossary, menu and Vocabulary are amended in the same round (`documents/rounds/ussd-notifications-spec.md`).
 > No approval authorises a commit.
+>
+> **The Mutes & blocks dialog amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the
+> owner on 2026-12-10).** The How-it-was-set cell reads `Member` or `Officer` (the wire `source` values are unchanged),
+> and the officer lift dialog offers `In person` and `By phone` only — a USSD-originated lift is the member's own
+> handset action and leaves no live row. It is behavioural and changes no route, schema or migration. See
+> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
+>
+> **The Mutes & blocks amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the owner on
+> 2026-12-10).** N-12 names the live list's five facts, the client filter, the absence of any cadence control, the row
+> verbs and the lift's authorisation pair. It is behavioural and changes no route, schema or migration. See
+> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
+>
+> **The Mutes & blocks pagination/identity/create/narrowing amendment is applied and APPROVED 2026-12-10 (reviewed
+> ACCEPT and re-approved by the owner on 2026-12-10).** The grid paginates client-side at 10 rows a page over the
+> filtered rows (Previous/Next; the wire stays one live read with no `nextCursor`/`totalCount`/offset parameter), the
+> member cell uses the shared identity label (gender and age added to the preference row), the column is headed
+> **Status**, and the page verb **New mute or block** opens one dialog (member picker, kind/event/channel with kinds
+> narrowing inside the event branch only, duration, block-only reason, authorisation pair for
+> officer creates). It is behavioural with one named migration (the kinds column) and additive wire fields.
+> See `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
+
+> **The Mutes & blocks grouping amendment is applied and APPROVED 2026-12-10 (reviewed ACCEPT and re-approved by the
+> owner on 2026-12-10).** The landing lists one row per member (identity label, Status badges with counts, Covers, Next to
+> end; name order; 10 members a page) and each member's detail page (`#/notifications/mutes-blocks/:memberNo`) lists
+> their preferences with the lift. It is behavioural and changes no API route, schema or migration. See
+> `documents/rounds/notifications-mutes-blocks.md`. No approval authorises a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
 
@@ -95,7 +121,12 @@ amendment (reviewed ACCEPT by `reviewer-pro` on `ollama-cloud/deepseek-v4-pro:08
 **APPROVED 2026-12-09 for the two 2026-12-03 amendments** - a cancelled occurrence stops that date (FR-96, EC-2) and
 the notice is authored per date, reversing the change kind (FR-19, FR-83; FR-95 withdrawn) - **landed as
 `0035_change_notice_and_cancellation`** (with the suppressions' `0036_event_notification_suppressions`); reviewed
-ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
+ACCEPT by the reviewer seat on 2026-12-09 and re-approved by the owner on 2026-12-09 ("agreed with all 2"). **The Mutes & blocks dialog amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The Mutes & blocks pagination/identity/create/narrowing amendment is applied and APPROVED 2026-12-10** (reviewed
+ACCEPT by `reviewer-pro` on `cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner
+the same day). **The Mutes & blocks grouping amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The Mutes & blocks amendment is applied and APPROVED 2026-12-10** (reviewed ACCEPT by `reviewer-pro` on
+`cline-pass/cline-pass/deepseek-v4.1-flash-1017` on 2026-12-10 and re-approved by the owner the same day). **The USSD-surfaces amendment is applied 2026-12-09 and PENDING the reviewer seat and the owner's re-approval.** **The second amendment** (the ten recommendations the owner
 accepted on 2026-12-02) ran three
 review passes: `be399b34...` returned **REWORK** on the seven clauses that still spoke the retired "kind carries no
 `ussd` body" model and on the missing slot dimension in `content`; the repaired text at `dbc26ab9...` (293,466 bytes)
@@ -554,7 +585,8 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   SMS after thirty days, or re-muting an event, revokes the previous row before inserting the new one. Nothing is
   updated in place and nothing is deleted (AGENTS §5), so the history reads as a sequence of periods.
 - **Skip precedence is fixed and tested**: `channel_blocked` → `event_muted` → `period_muted` → `cadence_filtered` →
-  `no_template` → `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried.
+  `no_template` → `no_contact`. The first applicable reason is the one recorded; a skipped delivery is never retried. A narrowed event mute (kinds, N-10) records `event_muted` and applies only to its kinds; it never suppresses a
+  `change` delivery.
   `no_template` sits after cadence because a channel the cadence already filtered never needs a body, and before
   `no_contact` because a recipient who has a contact but no body for the kind is a different fact from one with no
   destination at all.
@@ -846,13 +878,17 @@ per budget reasons").
   the value stays `all` unless a direct API caller writes it. Channel state is **not** here — it is the block table.
 - **Mutes carry a duration.** `notification_mutes` holds `scope_type` `event | period`, `scope_id` (**text** — period
   ids are constants such as `communion-week`; `events.period_id` is `text`), `scope_name` snapshot, `duration_days`
-  ∈ {30, 90, 365}, `expires_at`, `created_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`.
+  ∈ {30, 90, 365}, `expires_at`, `created_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`, plus the narrowing column `kinds text[]` (null = every muteable kind).
   A period mute names the period and covers **every event whose `period_id` is that period, now and later** (owner,
   2026-11-25). An event with no `period_id` can only be muted by event. There is **no permanent mute**: every mute
-  states its length, and it ends silently at `expires_at` with the end date shown wherever it is listed.
+  states its length, and it ends silently at `expires_at` with the end date shown wherever it is listed. An **event** mute may be **narrowed** to a non-empty
+  subset of `announce | reminder | starts | last`; kinds are a refinement of a selected event only — never standalone,
+  never on a period mute — and a narrowed mute never suppresses a `change` notice. One live row per
+  (member, scope_type, scope_id): a narrowed mute and a whole-event mute on the same event replace each other. A narrowed mute still suppresses deliveries only; the inbox message is still written.
 - **A mute suppresses deliveries only.** The inbox message is still written.
 - **Channel blocks are self-service or officer-set.** `member_channel_blocks` holds `channel`, `duration_days`
-  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by`. A member sets one
+  ∈ {30, 90, 365}, `expires_at`, `created_by`, `source` (`ussd | admin`), `revoked_at`/`revoked_by` — no kinds
+  narrowing (a block is whole-channel). One live row per (member, channel); blocks coexist with mutes. A member sets one
   in USSD, or an officer sets one at their request; both paths write the same row, the same audit entry and the same
   confirmation. Re-blocking a channel revokes the live row first (N-5).
 - **Adding a block sends a confirmation notice.** On creation — from either path — the member receives a **system
@@ -912,7 +948,10 @@ per budget reasons").
 - **Muting.** Muting asks the shared duration (`1` 30 days, `2` 90 days, `3` a year), confirms with
   `notifications.muted_until`, and returns to the inbox.
 - **Settings.** `8 Alert settings`: `1` Muted items, `2` Blocked channels (each with its end date, `1` to add a block, and the blocks numbered from `2` so every row is selectable), `9` Back.
-- **Muted items.** Current mutes, newest first, each with its end date; opening one offers `Unmute`.
+- **Muted items.** Current mutes, newest first, each with its end date and, for a narrowed mute, its narrowing
+  (`<scope> - reminders` — the handset separator is `-`, the frame separator, because `·` is not basic GSM 03.38);
+  opening one offers `Unmute`. The handset lifts narrowed mutes but
+  never creates them: its mute verbs stay whole-event.
 - **Blocking a channel.** From `2 Blocked channels`, `1` lists **email, WhatsApp and SMS** (never USSD, which is the
   channel being read); the chosen channel takes the **same duration screen** as a mute; the confirmation names the
   channel and the end date (`notifications.block_confirm`) and says "Inbox messages still arrive"
@@ -967,8 +1006,33 @@ per budget reasons").
   plan** verb - Revise on the plan page makes a plan - and no destructive verb: Cancel, Re-freeze and the change
   notice stay on the plan page, which stays an **Events** route whose breadcrumb is its event and which carries no
   **back to Plans** link.
-- **Mutes & blocks** is the live list with its lift: the named mutes and channel blocks, their end date and how each
-  was set, and the authorisation a lift records (FR-44, FR-50).
+- **Mutes & blocks** is the live list with its lift, **one row per member**: the member shown by the shared
+  identity label (name with gender and age, member number beneath, linking to that member's detail page below),
+  the **Status** with counts (`Muted 2`, `Blocked 1`), **Covers** (the scopes/channels, first two then `+N`) and
+  **Next to end** (the earliest end date). Rows order by member name, then member number. Each landing row's trailing
+  menu holds **Open member record** and **New mute or block for this member**; no lift sits on the landing. A client
+  filter narrows
+  by member (name or number) and by class (All; Mutes: members with a mute; Blocks: members with a block) with
+  member counts over the unfiltered live rows — Mutes + Blocks may exceed All — and the grid paginates those
+  member rows client-side at 10 a page (Previous/Next over those rows; a filter change returns to the first page) —
+  the wire stays one live read with no `nextCursor`, `totalCount` or offset parameter, so the pager is presentation
+  only (OS-17). The panel meta counts the current page's members over the filtered members (e.g. `10 of 13 in
+view`); there is **no
+  cadence control** — no member surface sets it (N-6, N-10). Opening a member (`#/notifications/mutes-blocks/:memberNo`)
+  lists that member's live preferences — status, scope or channel, end date, how it was set — each with its
+  `Unmute`/`Unblock`, under the identity label as its head — from the settings read, falling back to `displayName`
+  when no live row supplies gender/age — and a back link carrying the landing's search, chip and page (a direct load
+  with no router state returns to the landing); lifting the last live row leaves its empty state, not a pop back. The
+  detail carries its own **New mute or block** with the member fixed (no picker), and a create from the landing lands
+  on that member's detail. The head carries one verb, **New mute or block**, opening
+  one dialog — the member picker first (typed search, 10 results, nothing listed before typing), then Mute an event,
+  Mute a period or Block a channel with its value (events within ±180 days of today and not archived, periods, or Email/WhatsApp/SMS),
+  the shared duration, a block-only reason and the authorisation pair; in the event branch only, **Which alerts**
+  checkboxes (all checked = the whole event and sends no `kinds`; none checked refused inline); changing what
+  clears a narrowing already set; no second dialog opens from it. The lift dialog offers `In person` and `By phone` with
+  none preselected, asks for the reference that the audit records, and is refused until method and reference are both
+  given; a USSD-originated lift is the member's own handset action and leaves no live row for an officer to lift
+  (FR-44, FR-50).
 - **Defaults links to the Admin surface FR-31 already gives the church defaults.** There is **one editor and no
   second one**: the Notifications section links to it and never edits a default itself.
 - **The failure digest can be sent on demand** from Deliveries, composed by the same code the daily job uses, refused
@@ -1177,13 +1241,13 @@ reader.
 | `POST`                 | `/v1/members/{memberNo}/notifications/read-all`              | Mark every pending message read; `404 not_found` for an unknown member; a known member with none pending returns `{ marked: 0 }`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `GET`                  | `/v1/members/{memberNo}/notification-settings`               | Cadence, live mutes, live blocks                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `PUT`                  | `/v1/members/{memberNo}/notification-settings`               | Set the cadence; audited; `422 invalid_cadence`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `POST`                 | `/v1/members/{memberNo}/notification-mutes`                  | Mute an event or a period for 30/90/365 days; audited; `422 invalid_scope_type`, `422 invalid_duration`, `422 event_not_found`, `422 period_not_found`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `POST`                 | `/v1/members/{memberNo}/notification-mutes`                  | Mute an event or a period for 30/90/365 days, optionally narrowed to kinds of the selected event; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_mute_narrowing`, `422 invalid_kinds`; `422 invalid_scope_type`, `422 invalid_duration`, `422 event_not_found`, `422 period_not_found`                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `POST`                 | `/v1/members/{memberNo}/notification-mutes/{id}/revoke`      | Revoke a mute                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                      | Block a channel for 30/90/365 days; sends the notice; audited; `422 invalid_channel`, `422 invalid_duration`, `422 reason_too_long`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `POST`                 | `/v1/members/{memberNo}/channel-blocks`                      | Block a channel for 30/90/365 days; sends the notice; audited; officer creates carry `authorisedVia` (`in_person`/`phone`) and `reference` together (a half pair answers `422 validation_error`); `422 invalid_channel`, `422 invalid_duration`, `422 reason_too_long`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `POST`                 | `/v1/members/{memberNo}/channel-blocks/{id}/revoke`          | Revoke a block                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `GET`                  | `/v1/notification-summary?from&to`                           | Overall and per-channel sent, skipped, failed and queued in one payload, plus the derived `retryableFailed` count                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `GET`                  | `/v1/notification-deliveries?channel&kind&status&q&cursor`   | Cross-event deliveries, member joined, masked, cursor-paged; `status=retryable` is the derived `Retryable failures` option                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `GET`                  | `/v1/notification-preferences?live=true`                     | Live mutes and channel blocks with member name and number, gender and age (UTC years, null when the date of birth is absent or unusable), kind, kinds, scope or channel, end date and source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `POST`                 | `/v1/notification-digest`                                    | The failure report on demand, composed by the daily job's code; audited                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `GET`                  | `/v1/notification-messages`                                  | Admin advanced search over the full history                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `GET`                  | `/v1/notification-defaults`                                  | Church defaults, including the standard schedule `slots` preset, the WhatsApp allowlist and the trigger cadence (read-only)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -1463,8 +1527,11 @@ re-opened.
   and MUST NOT offer USSD. The glossary MUST carry the notification keys.
 - **FR-26 (settings).** A member MUST be able to mute an event or a period. Every mute MUST state a duration of 30, 90
   or 365 days.
-- **FR-27 (mute scope).** A mute MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT
-  suppress the inbox message.
+- **FR-27 (mute scope).** A mute MUST be settable by the member in USSD **or** by an officer at the member's request,
+  MUST be `event` or `period`, with a text scope id and a name snapshot, and MUST NOT suppress the inbox message. An `event` mute MAY carry a non-empty `kinds` subset of
+  `announce | reminder | starts | last` (kinds accompany a selected event and are never standalone); a `period` mute
+  MUST carry no kinds, and kinds without an event scope MUST be refused (`422 invalid_mute_narrowing`); an empty
+  kinds list MUST be refused (`422 invalid_kinds`).
 - **FR-28 (channel block).** A channel block MUST be settable by the member in USSD **or** by an officer, MUST carry
   a duration of 30, 90 or 365 days, MUST **attempt** a best-effort confirmation send on creation from either path,
   with the system inbox message as its durable record (N-10), and MUST NOT suppress the inbox message or a
@@ -1526,15 +1593,25 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
 
 - **FR-44 (aggregate only).** The **event** surface MUST show mute and block **counts**, never a list of the members who
   set them. The named list MUST exist on the member record, one member at a time, and - as one exception - on the
-  **Mutes & blocks** page of the Notifications section, which lists live mutes and channel blocks with name, member
-  number, scope or channel, end date and how it was set, because lifting one early means finding the person who asked
+  **Mutes & blocks** page of the Notifications section, whose landing lists one summary row per member and whose detail
+  page lists that one member's live mutes and channel blocks with the member's
+  shared identity label (name, gender, age, member number), scope or channel, end date and how it was set, and may
+  look a member up by typed search (10 results, nothing listed before typing; the lookup returns only the identity
+  label — name, gender, age, member number — never a contact value, and names no preference) to set a preference on
+  them, and no other surface gains it; the Mutes & blocks detail page (one member at a time) is the canonical list a
+  lift acts on, which the member record and the drawer link to rather than re-render — because lifting one early means finding the person who asked
   (owner, 2026-11-27). That page's list MUST NOT be reachable from an event, and no other surface may name who
   declined.
 - **FR-50 (lifting a mute or block).** Lifting a live mute or block before its end date MUST require the member's
   authorisation, and the request MUST record **how** it was given - in person, by phone, or by USSD code - with the
-  actor, the reference and the time, in `notification_preference_events`. That table MUST carry `authorised_via`
+  actor, the reference and the time, in `notification_preference_events`. The officer dialog in V2 offers `In person`
+  and `By phone` only, with none preselected: a USSD-originated lift is the member's own handset action, which records
+  no pair and leaves no live row, so `ussd_code` remains a wire value for direct callers and stored history but no V2
+  officer surface offers it. That table MUST carry `authorised_via`
   (`in_person | phone | ussd_code`) and `reference`, both nullable so the other preference writes are unaffected; a lift
-  MUST set both. A lift of a row that is already revoked or has expired MUST answer `409 preference_not_live`: there
+  MUST set both. An officer-created preference (`source = admin`) MUST likewise carry `authorisedVia` (`in_person | phone` — the create pair's allowed set is these two; `ussd_code`
+  stays legal on the lift wire)
+  and a non-empty `reference`; the member's USSD creates carry neither. A lift of a row that is already revoked or has expired MUST answer `409 preference_not_live`: there
   is nothing to lift, and a second lift is not a second authorisation. The row is revoked, never deleted, and the
   member's next matching instance reaches them again. An unconfigured channel is unaffected: this lifts a preference,
   it does not wire a provider.
@@ -2127,7 +2204,7 @@ and `sending` - while skipped is not counted as a failure; **And** the derived `
 
 ### AC-53: **Given** the deliveries grid, **When** it lists a row, **Then** it names the member and their number beside the event, channel, status and a masked destination, and carries **created** and **sent** as two instants (`sent` an em dash until it is sent), so a failed row can be traced to the person without exposing a contact value. (FR-49)
 
-### AC-54: **Given** a live mute or channel block, **When** the Mutes & blocks sub-page lists it, **Then** it shows the member, the kind, the scope or channel, the end date and how it was set; **When** an officer lifts it, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
+### AC-54: **Given** a member with live mutes or channel blocks, **When** the Mutes & blocks sub-page lists them, **Then** one row per member shows the identity label, the Status counts, what is covered and the next end date, ordered by member name, paginated at 10 members a page with member counts (Mutes + Blocks may exceed All) and no lift on the landing row; **When** the officer opens that member, **Then** their detail lists each preference with its status, scope or channel, end date and how it was set; **When** an officer lifts one, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
 ### AC-55: **Given** a delivery row, **When** an officer opens the member cell, **Then** the drawer lists that member's messages pending-first with their rendered bodies and their deliveries grouped by event, shows the live mutes and blocks, and opening a message sets no `read_at`. (FR-51)
 
@@ -2461,6 +2538,19 @@ officer picks **Not revised**, **Then** one row is listed and the meta reads "1 
 row's menu opens, **Then** it carries **Open plan** and **Open event** and no destructive verb, and the page carries
 no **New plan** verb; **Given** an event archived while its plan is in force, **Then** its row leaves the list and
 its history stays on the event. (FR-49, FR-97)
+
+### AC-107: The officer creates a preference (FR-27, FR-28, FR-44, FR-50)
+
+**Given** an officer on Mutes & blocks, **When** they choose **New mute or block**, pick a member by typed search (nothing
+listed before typing), choose Mute a period, its period, 90 days and the authorisation pair, **Then** the live mute
+appears in that member's detail (a landing create lands the officer there) with its end date, the audit names `admin`, the pair and the actor, and no message is sent; **When** they instead
+block SMS for 30 days with a reason, **Then** the block appears, the audit names the pair, the system inbox message is written naming the reason,
+and one best-effort notice is sent on the best unblocked channel; **When** the member already has a live row for that
+scope or channel (from the page's loaded live rows), **Then** the dialog names the replacement before submit and saving
+revokes the old row; **When** they instead mute only reminders for one event, **Then**
+only reminders skip as `event_muted`, a `change` notice still sends, and no kind narrowing exists without the
+selected event; all four kinds checked stores null and none checked is refused; a create from the detail fixes the
+member and offers no picker.
 
 ## Edge Cases
 
@@ -3143,6 +3233,54 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-10 (clarifying: the handset narrowing separator).** N-11's narrowed-mute suffix is `<scope> - reminders`:
+  the separator is `-`, the frame separator, because `·` is not in the basic GSM 03.38 table (`src/domain/gsm7.ts`,
+  verified against `GSM_BASIC`/`GSM_EXTENSION`). The same edit removes N-11's `<scope> · 14 Dec` occurrence example,
+  missed by the occurrence-removal amendment. Clarifying only; no behaviour beyond the glyph. See
+  `documents/rounds/notifications-mutes-blocks.md` (Deviations).
+
+- **2026-12-10 (the Mutes & blocks grouping).** The landing lists one row per member (identity label, Status badges
+  with counts, Covers, Next to end; name order; member counts and 10 members a page) and each member's detail page
+  lists their preferences with the lift; AC-54 is amended to match and AC-107 lands a create in that member's detail.
+  This is a **behavioural amendment**, subject to the §2 spec review and the owner's re-approval recorded in this
+  spec's Status; it touches no route, schema or migration. See `documents/rounds/notifications-mutes-blocks.md`.
+
+- **2026-12-10 (the Mutes & blocks pagination, identity and create).** The grid paginates client-side at 10 rows a
+  page over the filtered rows (Previous/Next; panel meta counts the page over the filtered rows) on the one live read —
+  no `nextCursor`, `totalCount` or offset parameter is added, so the pager is presentation only (OS-17); the member cell
+  uses the shared identity label (gender and age added as additive fields on the preference row, age in UTC years null
+  without a usable date of birth); the column is headed **Status**; and the page verb **New mute or block** opens one
+  dialog (member picker by typed search, kind/event/channel, shared duration, block-only reason, authorisation pair for
+  officer creates). FR-27 gains its officer clause, FR-44 the lookup sentence, and FR-50 extends the pair to officer
+  creates; AC-107 asserts the create. This is a **behavioural amendment with one named migration (the kinds/occurrence
+  columns) and additive wire fields**, subject to the §2 spec review and the owner's re-approval recorded in this spec's
+  Status; smoke runs with it. See `documents/rounds/notifications-mutes-blocks.md`.
+
+- **2026-12-10 (the Mutes & blocks pagination, identity and Status)** _(superseded by the entry above, which adds the create surface and corrects the scope claim)_. The grid paginates client-side at 10 rows a
+  page over the filtered rows (Previous/Next; panel meta counts the page over the filtered rows) on the one live read —
+  no `nextCursor`, `totalCount` or offset parameter is added, so the pager is presentation only (OS-17); the member cell
+  uses the shared identity label (gender and age, added as additive `gender`/`age` fields on the preference row, age in
+  UTC years null without a usable date of birth); and the column is headed **Status**. This is a **behavioural
+  amendment with one additive wire field pair and no migration**, subject to the §2 spec review and the owner's
+  re-approval recorded in this spec's Status; smoke runs with it. (Scope superseded by the entry above.) See
+  `documents/rounds/notifications-mutes-blocks.md`.
+
+- **2026-12-10 (the Mutes & blocks dialog).** The How-it-was-set cell reads `Member`/`Officer` (the wire `source`
+  values `ussd`/`admin` are unchanged; “Admin” implied the Admin section, which sets nothing here), and the officer
+  lift dialog offers `In person` and `By phone` only, with none preselected — a USSD-originated lift is the member's
+  own handset action and leaves no live row, so no officer surface offers `USSD code` (the enum and DB check stay for
+  direct API callers and stored history). This is a **behavioural amendment** to N-12 and FR-50, subject to the §2
+  spec review and the owner's re-approval recorded in this spec's Status; it touches no route, schema or migration.
+  See `documents/rounds/notifications-mutes-blocks.md`.
+
+- **2026-12-10 (the Mutes & blocks page).** N-12's Mutes & blocks bullet now names the five facts on each row (the
+  member, the kind, the scope or channel, the end date and how it was set, as `USSD` or `Admin` — the label later
+  reads `Member`/`Officer`; see the entry above), the client filter
+  by member and class, the absence of any cadence control, and the lift's authorisation pair. This is a **behavioural
+  amendment** — the filter and the row verbs have no AC — so it is subject to the §2 spec review and the owner's
+  re-approval, which this spec's Status records when it lands; it touches no route, schema or migration, and FR-44/FR-50
+  and AC-54 are unchanged. See `documents/rounds/notifications-mutes-blocks.md`.
 
 - **2026-12-10 (the USSD cadence control retires).** The handset's alert settings carry mutes and channel blocks only;
   the global cadence picker is gone because it changes every event's kind filter at once, which pushed members into

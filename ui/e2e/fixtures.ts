@@ -2506,6 +2506,256 @@ const NOTIFICATION_TEMPLATE_EVENTS = {
   total: 2,
 };
 
+/**
+ * The live mutes and blocks the Mutes & blocks pages read (N-12, FR-44). The
+ * set is the signed drawing's own thirteen members: twelve carry a mute and
+ * five carry a channel block, so the chips read `All 13`, `Mutes 12` and
+ * `Blocks 5` - Mutes and Blocks add up past All, as the page says.
+ */
+interface PreferenceRow {
+  readonly id: string;
+  readonly kind: 'event_mute' | 'period_mute' | 'channel_block';
+  readonly memberNo: string;
+  readonly displayName: string;
+  readonly gender: 'male' | 'female' | 'other' | 'undisclosed';
+  readonly age: number | null;
+  readonly scopeId: string | null;
+  readonly scope: string | null;
+  readonly channel: 'email' | 'sms' | 'whatsapp' | null;
+  readonly kinds: readonly ('announce' | 'reminder' | 'starts' | 'last')[] | null;
+  readonly expiresAt: string;
+  readonly source: 'ussd' | 'admin';
+}
+
+interface PreferenceMember {
+  readonly memberNo: string;
+  readonly displayName: string;
+  readonly gender: 'male' | 'female';
+  readonly age: number;
+}
+
+const PREFERENCE_MEMBERS: readonly PreferenceMember[] = [
+  { memberNo: 'M-0431', displayName: 'Adaeze Okonkwo', gender: 'female', age: 34 },
+  { memberNo: 'M-1103', displayName: 'Ama Serwaa', gender: 'female', age: 31 },
+  { memberNo: 'M-0614', displayName: 'Bola Adebayo', gender: 'female', age: 29 },
+  { memberNo: 'M-0522', displayName: 'Chidinma Eze', gender: 'female', age: 36 },
+  { memberNo: 'M-0905', displayName: 'Chukwuemeka Obi', gender: 'male', age: 33 },
+  { memberNo: 'M-0577', displayName: 'Emeka Balogun', gender: 'male', age: 41 },
+  { memberNo: 'M-0688', displayName: 'Fatima Bello', gender: 'female', age: 52 },
+  { memberNo: 'M-0677', displayName: 'Grace Mensah', gender: 'female', age: 27 },
+  { memberNo: 'M-0602', displayName: 'Halima Yusuf', gender: 'female', age: 41 },
+  { memberNo: 'M-0651', displayName: 'Ibrahim Sule', gender: 'male', age: 38 },
+  { memberNo: 'M-0455', displayName: 'Joy Mensah', gender: 'female', age: 44 },
+  { memberNo: 'M-1022', displayName: 'Kofi Asante', gender: 'male', age: 29 },
+  { memberNo: 'M-0477', displayName: 'Naomi Tetteh', gender: 'female', age: 36 },
+];
+
+const PREFERENCE_SEED: readonly {
+  readonly memberNo: string;
+  readonly scope: string | null;
+  readonly scopeId: string | null;
+  readonly channel: 'email' | 'sms' | 'whatsapp' | null;
+  readonly kind: PreferenceRow['kind'];
+  readonly expiresAt: string;
+}[] = [
+  {
+    memberNo: 'M-0431',
+    scope: 'Communion Week',
+    scopeId: 'communion-week',
+    channel: null,
+    kind: 'period_mute',
+    expiresAt: '2026-12-12T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0431',
+    scope: 'Sunday Service',
+    scopeId: 'event-1',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-19T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0431',
+    scope: null,
+    scopeId: null,
+    channel: 'whatsapp',
+    kind: 'channel_block',
+    expiresAt: '2027-01-18T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-1103',
+    scope: "Men's Fellowship",
+    scopeId: 'gospel-week',
+    channel: null,
+    kind: 'period_mute',
+    expiresAt: '2026-12-09T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0614',
+    scope: 'Youth Night',
+    scopeId: 'event-youth',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-11T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0522',
+    scope: 'Harvest Thanksgiving',
+    scopeId: 'event-harvest',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-16T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0905',
+    scope: null,
+    scopeId: null,
+    channel: 'sms',
+    kind: 'channel_block',
+    expiresAt: '2027-04-03T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0577',
+    scope: 'Carols by Candlelight',
+    scopeId: 'event-carols',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-20T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0577',
+    scope: null,
+    scopeId: null,
+    channel: 'sms',
+    kind: 'channel_block',
+    expiresAt: '2026-12-20T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0688',
+    scope: 'Advent Retreat',
+    scopeId: 'event-advent',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-12T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0677',
+    scope: 'Sunday Service',
+    scopeId: 'event-1',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-12T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0602',
+    scope: 'Carols by Candlelight',
+    scopeId: 'event-carols',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-28T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0651',
+    scope: 'Communion Week',
+    scopeId: 'communion-week',
+    channel: null,
+    kind: 'period_mute',
+    expiresAt: '2026-12-22T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0455',
+    scope: 'Midweek Service',
+    scopeId: 'event-midweek',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2026-12-29T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0455',
+    scope: null,
+    scopeId: null,
+    channel: 'email',
+    kind: 'channel_block',
+    expiresAt: '2027-01-29T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-1022',
+    scope: 'Choir Practice',
+    scopeId: 'event-choir',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2027-01-05T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-1022',
+    scope: null,
+    scopeId: null,
+    channel: 'whatsapp',
+    kind: 'channel_block',
+    expiresAt: '2027-01-05T00:00:00.000Z',
+  },
+  {
+    memberNo: 'M-0477',
+    scope: 'Thanksgiving Service',
+    scopeId: 'event-thanks',
+    channel: null,
+    kind: 'event_mute',
+    expiresAt: '2027-01-12T00:00:00.000Z',
+  },
+];
+
+/** The rows a created preference adds to the live list. */
+const createdPreferences: PreferenceRow[] = [];
+/** The rows a lift revoked; a second lift of one of them is the `409`. */
+const revokedPreferences: PreferenceRow[] = [];
+const liftedPreferences = new Set<string>();
+let preferenceSeq = 1;
+
+/** The member's own name and identity, for a row a create makes. */
+function memberNameFor(memberNo: string): string {
+  const member = MEMBERS.find((candidate) => candidate.memberNo === memberNo);
+  if (member) return `${member.firstName} ${member.lastName}`;
+  return (
+    PREFERENCE_MEMBERS.find((candidate) => candidate.memberNo === memberNo)?.displayName ?? memberNo
+  );
+}
+
+/** The member's own gender and age, for a row a create makes. */
+function memberIdentityFor(memberNo: string): {
+  gender: PreferenceRow['gender'];
+  age: number | null;
+} {
+  const member = MEMBERS.find((candidate) => candidate.memberNo === memberNo);
+  if (member) return { gender: member.gender, age: member.age };
+  const seeded = PREFERENCE_MEMBERS.find((candidate) => candidate.memberNo === memberNo);
+  return { gender: seeded?.gender ?? 'undisclosed', age: seeded?.age ?? null };
+}
+
+/** The live list: the seeded rows, minus the revoked ones, plus the created. */
+function preferenceRows(): PreferenceRow[] {
+  const revoked = new Set(revokedPreferences.map((row) => row.id));
+  return [
+    ...PREFERENCE_SEED.map((seed, index) => {
+      const member = PREFERENCE_MEMBERS.find((candidate) => candidate.memberNo === seed.memberNo)!;
+      return {
+        id: `pref-${index + 1}`,
+        kind: seed.kind,
+        memberNo: member.memberNo,
+        displayName: member.displayName,
+        gender: member.gender,
+        age: member.age,
+        scopeId: seed.scopeId,
+        scope: seed.scope,
+        channel: seed.channel,
+        kinds: null,
+        expiresAt: seed.expiresAt,
+        source: 'ussd',
+      } satisfies PreferenceRow;
+    }),
+    ...createdPreferences,
+  ].filter((row) => !revoked.has(row.id));
+}
+
 const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
   revision: 3,
   sampleEventId: 'event-1',
@@ -3108,6 +3358,106 @@ function buildRoutes(
         const current = currentTemplate(id!);
         if (!current) return problem(404, `Template ${id} was not found`);
         return reply(current, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    // --- Mutes & blocks (N-12, FR-44, FR-50) --------------------------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-preferences$/,
+      handle: () => reply({ items: preferenceRows() }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/members\/([^/]+)\/notification-settings$/,
+      handle: (_call, [memberNo]) => {
+        const rows = preferenceRows().filter((row) => row.memberNo === memberNo);
+        const first = rows[0];
+        if (!first) return problem(404, `Member ${memberNo} was not found`);
+        return reply({
+          memberNo: first.memberNo,
+          displayName: first.displayName,
+          cadence: 'all',
+          updatedAt: null,
+          mutes: rows.filter((row) => row.kind !== 'channel_block'),
+          blocks: rows.filter((row) => row.kind === 'channel_block'),
+        });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/members\/([^/]+)\/notification-mutes$/,
+      handle: (call, [memberNo]) => {
+        const body = asRecord(call.body);
+        const kinds = Array.isArray(body.kinds) ? (body.kinds as string[]) : null;
+        if (body.scopeType === 'period' && kinds) {
+          return codedProblem(
+            422,
+            'invalid_mute_narrowing',
+            'kinds narrow an event mute only, and this mute covers a period',
+          );
+        }
+        if (kinds && kinds.length === 0) {
+          return codedProblem(422, 'invalid_kinds', 'kinds must name at least one kind');
+        }
+        const created: PreferenceRow = {
+          id: `pref-created-${preferenceSeq++}`,
+          kind: body.scopeType === 'period' ? 'period_mute' : 'event_mute',
+          memberNo: memberNo!,
+          displayName: memberNameFor(memberNo!),
+          ...memberIdentityFor(memberNo!),
+          scopeId: text(body.scopeId),
+          scope: body.scopeType === 'period' ? 'Communion Week' : 'Sunday Service',
+          channel: null,
+          kinds: kinds && kinds.length > 0 ? (kinds as PreferenceRow['kinds']) : null,
+          expiresAt: '2027-01-09T09:00:00.000Z',
+          source: 'admin',
+        };
+        createdPreferences.push(created);
+        return reply(created, 201);
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/members\/([^/]+)\/channel-blocks$/,
+      handle: (call, [memberNo]) => {
+        const body = asRecord(call.body);
+        const created: PreferenceRow = {
+          id: `pref-created-${preferenceSeq++}`,
+          kind: 'channel_block',
+          memberNo: memberNo!,
+          displayName: memberNameFor(memberNo!),
+          ...memberIdentityFor(memberNo!),
+          scopeId: null,
+          scope: null,
+          channel: (text(body.channel) || 'sms') as PreferenceRow['channel'],
+          kinds: null,
+          expiresAt: '2027-01-09T09:00:00.000Z',
+          source: 'admin',
+        };
+        createdPreferences.push(created);
+        return reply(created, 201);
+      },
+    },
+    {
+      method: 'POST',
+      pattern:
+        /^\/gateway\/v1\/members\/([^/]+)\/(notification-mutes|channel-blocks)\/([^/]+)\/revoke$/,
+      handle: (_call, [memberNo, _scope, id]) => {
+        const row = preferenceRows().find((candidate) => candidate.id === id);
+        if (!row) return problem(404, `Preference ${id} was not found`);
+        if (row.memberNo !== memberNo) return problem(404, `Preference ${id} was not found`);
+        // The stub lifts every row once; a second lift is the `409` the dialog
+        // reports (FR-50).
+        if (liftedPreferences.has(id)) {
+          return codedProblem(
+            409,
+            'preference_not_live',
+            'The mute has already been lifted, so there is nothing to lift',
+          );
+        }
+        liftedPreferences.add(id);
+        revokedPreferences.push({ ...row, id });
+        return reply({ ...row, revokedAt: FIXED_INSTANT, revokedBy: 'officer-1' });
       },
     },
     {

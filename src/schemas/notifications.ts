@@ -14,6 +14,22 @@ import { z } from 'zod';
 export const NOTIFICATION_SLOT_KINDS = ['announce', 'reminder', 'starts', 'last'] as const;
 export type NotificationSlotKind = (typeof NOTIFICATION_SLOT_KINDS)[number];
 
+/**
+ * The kinds a mute may be narrowed to (N-10, FR-27). The set is the four
+ * muteable slot kinds: a `change` notice is never muteable, so a narrowed
+ * mute never suppresses one.
+ */
+export const NOTIFICATION_MUTE_KINDS = NOTIFICATION_SLOT_KINDS;
+export type NotificationMuteKind = NotificationSlotKind;
+
+/**
+ * How the member authorised a preference write (FR-50). The lift wire also
+ * carries `ussd_code` - a member's own handset action, which records no pair
+ * and leaves no live row - but an officer's create pair is these two only.
+ */
+export const NOTIFICATION_AUTHORISATION_VIAS = ['in_person', 'phone'] as const;
+export type NotificationAuthorisationVia = (typeof NOTIFICATION_AUTHORISATION_VIAS)[number];
+
 /** What a reason's sentence is about (FR-83): the date, a kind, or the whole plan. */
 export const NOTIFICATION_CHANGE_REASON_ABOUTS = [
   'date',
@@ -584,6 +600,13 @@ export const notificationPreferenceRowSchema = z.object({
   memberNo: z.string(),
   displayName: z.string(),
   /**
+   * The member's gender, for the shared identity label (FR-22a). Null when the
+   * register holds none; `undisclosed` is a value, not an absence.
+   */
+  gender: z.enum(['male', 'female', 'other', 'undisclosed']).nullable(),
+  /** The member's age in completed UTC years; null without a date of birth. */
+  age: z.number().int().nonnegative().nullable(),
+  /**
    * The mute's stable scope id (`notification_mutes.scope_id`): the event or
    * period it covers. Null for a channel block, which covers a channel instead.
    */
@@ -592,6 +615,11 @@ export const notificationPreferenceRowSchema = z.object({
   scope: z.string().nullable(),
   /** The blocked channel; null for a mute. */
   channel: z.enum(['email', 'sms', 'whatsapp']).nullable(),
+  /**
+   * The narrowing: the kinds this event mute covers (N-10, FR-27). Null is a
+   * whole-event mute; a period mute and a channel block carry none.
+   */
+  kinds: z.array(z.enum(NOTIFICATION_MUTE_KINDS)).nullable(),
   /** When the mute or block ends; every one expires (N-10). */
   expiresAt: z.string(),
   /** How it was set, which the officer needs before lifting it. */
@@ -656,14 +684,31 @@ export type NotificationCadenceWrite = z.infer<typeof notificationCadenceWriteSc
  * durations. An unknown event or period is `422 event_not_found` /
  * `422 period_not_found` from the repository; an out-of-set `scopeType` or
  * `durationDays` is the same route's `invalid_scope_type` / `invalid_duration`.
+ *
+ * `kinds` narrows an **event** mute to a subset of the four muteable kinds:
+ * kinds without an event scope (a period mute) are `422
+ * invalid_mute_narrowing` and an empty list is `422 invalid_kinds`. All four
+ * kinds is the whole event, and the repository stores it as no narrowing.
+ *
+ * The authorisation pair is the officer's record of how the member gave it
+ * (FR-50). Both fields travel together: one without the other is the generic
+ * `422 validation_error`, because a half pair is a malformed body rather than
+ * a named refusal. A member's own USSD create sends neither.
  */
 export const notificationMuteCreateSchema = z
   .object({
     scopeType: z.enum(['event', 'period']),
     scopeId: z.string().min(1),
     durationDays: z.union([z.literal(30), z.literal(90), z.literal(365)]),
+    kinds: z.array(z.enum(NOTIFICATION_MUTE_KINDS)).optional(),
+    authorisedVia: z.enum(NOTIFICATION_AUTHORISATION_VIAS).optional(),
+    reference: z.string().trim().min(1).optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => (value.authorisedVia === undefined) === (value.reference === undefined), {
+    message: 'authorisedVia and reference must be sent together',
+    path: ['authorisedVia'],
+  });
 
 export type NotificationMuteCreate = z.infer<typeof notificationMuteCreateSchema>;
 
@@ -671,14 +716,24 @@ export type NotificationMuteCreate = z.infer<typeof notificationMuteCreateSchema
  * A channel-block write (N-10, FR-28). The reason is the member's own words,
  * trimmed and capped at 200 characters (`422 reason_too_long`); the write's
  * confirmation notice and its one best-effort send belong to the repository.
+ *
+ * A block is whole-channel: it carries no kinds and no narrowing (FR-28).
+ * The authorisation pair travels as it does on a mute: both fields or
+ * neither, and a half pair is the generic `422 validation_error`.
  */
 export const notificationChannelBlockCreateSchema = z
   .object({
     channel: z.enum(['email', 'whatsapp', 'sms']),
     durationDays: z.union([z.literal(30), z.literal(90), z.literal(365)]),
     reason: z.string().trim().max(200).optional(),
+    authorisedVia: z.enum(NOTIFICATION_AUTHORISATION_VIAS).optional(),
+    reference: z.string().trim().min(1).optional(),
   })
-  .strict();
+  .strict()
+  .refine((value) => (value.authorisedVia === undefined) === (value.reference === undefined), {
+    message: 'authorisedVia and reference must be sent together',
+    path: ['authorisedVia'],
+  });
 
 export type NotificationChannelBlockCreate = z.infer<typeof notificationChannelBlockCreateSchema>;
 
