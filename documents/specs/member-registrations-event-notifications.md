@@ -1657,9 +1657,14 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   through the **Notifications** item of its **Actions** menu, with the member fixed by that page — the feature
   component's second call site (the `DrawerShell` base itself still has one consumer; owner-directed, see the
   round's Deviations). The member overview page MUST also carry a notifications panel summarising the member's
-  live mutes and blocks (counts and earliest end, linking to the member's Mutes & blocks detail) and notification
-  standing (pending inbox count and latest delivery outcome, opening the drawer); the panel adds no cadence line
-  and no lift control. It carries two tabs: an
+  live mutes and blocks (both counts and the earliest end, linking to the member's Mutes & blocks detail) and
+  notification standing: the pending inbox count (opening the drawer at Inbox) and the latest delivery — the
+  newest by creation, occurrence-cancelled rows included — described by its channel, kind and status with the
+  date its status implies — `sentAt` for a sent row, `createdAt` otherwise — for example
+  `latest: Email · Announce · sent 26 Nov 2026`, opening the drawer at
+  Deliveries); with nothing pending it reads `No pending messages`, with no deliveries `no deliveries yet`, with
+  neither `No notifications yet` (static), and on a read failure `Notifications unavailable` (static, no retry
+  control). The panel adds no cadence line and no lift control. It carries two tabs: an
   **Inbox** tab of that member's messages — pending first, then read, each with the **rendered body**,
   because an event notification is a broadcast and not private (owner, 2026-11-27) — paged at 50 with
   **Load more** and the read's `pendingCount`; and a **Deliveries** tab grouped by event (groups ordered by
@@ -2253,7 +2258,7 @@ and `sending` - while skipped is not counted as a failure; **And** the derived `
 
 ### AC-54: **Given** a member with live mutes or channel blocks, **When** the Mutes & blocks sub-page lists them, **Then** one row per member shows the identity label, the Status counts, what is covered and the next end date, ordered by member name, paginated at 10 members a page with member counts (Mutes + Blocks may exceed All) and no lift on the landing row; **When** the officer opens that member, **Then** their detail lists each preference with its status, scope or channel, end date and how it was set; **When** an officer lifts one, **Then** the dialog records `authorised_via`, the `reference` the member gave and the actor, the row is revoked rather than deleted, and the audit entry names all three. (FR-44, FR-50)
 
-### AC-55: **Given** a delivery row, **When** the officer opens the member cell (or uses the member record page's Actions-menu **Notifications** item), **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`; **And** the member overview page carries a notifications panel summarising live mutes and blocks (linking to the detail) and notification standing (pending count and latest delivery outcome, opening the drawer). (FR-51)
+### AC-55: **Given** a delivery row, **When** the officer opens the member cell (or uses the member record page's Actions-menu **Notifications** item), **Then** the drawer (the shared `MemberNotificationDrawer`) lists that member's messages pending-first with their rendered bodies in its Inbox tab and their deliveries grouped by event in its Deliveries tab, shows the live mutes and blocks as a summary linking to the member's Mutes & blocks detail, and opening a message sets no `read_at`; **And** the member overview page carries a notifications panel summarising live mutes and blocks (linking to the detail) and notification standing (pending count opening the drawer at Inbox, and the latest delivery by channel · kind · status opening it at Deliveries, with the four empty/failure sentences of FR-51). (FR-51)
 
 ### AC-56: **Given** a `sent` delivery whose occurrence is still ahead, **When** an officer replays it, **Then** a new delivery row exists with `replay_of` set, the original is unchanged, and the actor and original id are recorded in `notification_delivery_events`; **Given** each of a cancelled instance, a cancelled or archived event, an anonymised message, no live contact, a live mute or block, a cadence filter, a past occurrence, or a `change` notice, **Then** the replay answers `409 replay_not_valid` naming that check and no row is created; **Given** a guardian-routed delivery whose guardian route is still live, **Then** the replay is allowed and targets the guardian's contact; **Given** the original has already been replayed once, **Then** a second replay is refused. (FR-52)
 

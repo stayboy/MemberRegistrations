@@ -76,9 +76,11 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
 - **Leg 3 (drawer):** `DrawerShell` base + `MemberNotificationDrawer` feature on it (shared components; Inbox/
   Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
   the grid's member cell **and** from the member record page's Actions-menu **Notifications** item (the feature
-  component's second call site), with the member overview gaining a notifications panel (live mutes/blocks summary
-  linking to the detail + pending/latest-delivery standing opening the drawer; owner, 2026-12-11 — no head verb);
-  captures for `27`, the two `34` states, `35`/`36` flows; P-1 instance row for the
+  component's second call site), with the member overview gaining a page-local `MemberNotificationsPanel` feature
+  component (live mutes/blocks summary linking to the detail + standing: pending count opening Inbox, latest
+  delivery by channel · kind · status opening Deliveries, derived from the three existing reads — no new wire;
+  owner panel grill, 2026-12-11 — no head verb); captures for `27`, the two `34` states, `35`/`36` flows and the
+  two `19` panel states; P-1 instance row for the
   row verb; backlog closes.
 
 ## Acceptance criteria (draft — settled at plan review)
@@ -92,7 +94,11 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
    terminal failure is never included.
 5. Opening a member cell — or the member record page's Actions-menu **Notifications** item, with the member fixed
    by that page — opens `MemberNotificationDrawer` without leaving the page; the member overview's notifications
-   panel summarises live mutes/blocks (linking to the detail) and notification standing; its Inbox tab is pending-first with rendered
+   panel (page-local feature component, derived from the three existing reads) summarises live mutes/blocks (both
+   counts + earliest end, linking to the detail) and notification standing (pending count only, opening Inbox;
+   latest delivery = newest by creation incl. occurrence-cancelled, described by channel · kind · status with the
+   date its status implies, opening Deliveries; the four empty/failure sentences of FR-51); its Inbox tab is
+   pending-first with rendered
    bodies and sets no `read_at`; its Deliveries tab groups by event with a working group retry; the preferences
    summary links to the canonical detail.
 6. Both delivery reads page by the microsecond-exact cursor: a same-millisecond row is never skipped, and a
@@ -107,7 +113,7 @@ grid exclusion, row `kind`), `src/routes/notification-deliveries.ts`, `src/route
 `openapi.json`, `tests/api/notification-deliveries.test.ts` (or the repo's current deliveries suite),
 `ui/src/components/DrawerShell.tsx`, `ui/src/components/MemberNotificationDrawer.tsx`, `ui/src/components/RetryDeliveriesDialog.tsx`,
 `ui/src/components/NotificationFilterBar.tsx` (extended), `ui/src/pages/notifications/DeliveriesPage.tsx`,
-`ui/src/app/router.tsx` (+ test), `ui/src/pages/MemberDetailPage.tsx` (Actions-menu Notifications item + overview notifications panel — second drawer call site), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
+`ui/src/app/router.tsx` (+ test), `ui/src/pages/MemberDetailPage.tsx` (Actions-menu Notifications item + overview panel host — second drawer call site), `ui/src/pages/MemberNotificationsPanel.tsx` (page-local feature panel), `ui/src/format/notification-deliveries.ts` (delivery kind/status labels incl. Change notice), `ui/src/api/` (deliveries + member reads client), `ui/e2e/notifications-deliveries.spec.ts`,
 captures `ui/e2e/baseline/notifications-deliveries.png`, `…-member-inbox.png`, `…-member-deliveries.png`,
 `…-replay.png`, `…-retry-all.png`, `documents/specs/ui-patterns.md` (P-1 instance row for the row verb),
 `documents/backlog.md` (rows 185/187/198/200), this round doc.
@@ -138,6 +144,7 @@ The precommit signature above is the open commit's gate, not the acceptance gate
 | notifications-replay            | `mockups/notifications/35-notifications-replay.png`             | `ui/e2e/baseline/notifications-replay.png`            | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
 | notifications-retry-all         | `mockups/notifications/36-notifications-retry-all.png`          | `ui/e2e/baseline/notifications-retry-all.png`         | (signed 2026-12-07)                                                | owner  | 2026-12-07 | `signed` — stands                                                                                                |
 | member-record (v2-shell `19`)   | `mockups/v2-shell/19-member-overview-collapsed.png`             | existing member-overview capture                      | re-cut pending                                                     | -      | -          | `target` — re-cut: overview notifications panel; Notifications in Actions menu, no head verb (owner, 2026-12-11) |
+| member-record, no notifications | `mockups/v2-shell/19-member-overview-no-notifications.png`      | new capture                                           | cut pending                                                        | -      | -          | `target` — empty-standing panel state (panel grill Q10, owner all-yes)                                           |
 
 ## Review
 
@@ -152,22 +159,20 @@ split, second `34` sign-off row, protected-writer naming, FR-51 wording) applied
 
 ## Git writes
 
-`git-seat-budget: 12` (this round `1 branch + 7 commits + 1 push + 1 pr + 1 merge = 11 of 12` at plan time — the
-seventh commit is the member-page delta (spec + this doc) after signature; the two catalogue commits and the
-contract leg are separate briefs).
+`git-seat-budget: 12` (this round `1 branch + 8 commits + 1 push + 1 pr + 1 merge = 12 of 12` — the two
+catalogue files land in one commit (brief 4) to offset the member-page and panel-grill spec deltas).
 
-| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                     |
-| ----- | --------------------- | ------ | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `parent`              | branch | n/a                            | `feat/notifications-deliveries-drawer` from `main` (`ff53a26`) — the owner's "go on to next"                                                                                                                               |
-| 2     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | this round doc (complete skeleton) — the branch rule's first commit, before anything else; rung 1 first, `fallbackReason` recorded on any switch                                                                           |
-| 3     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the approved spec amendment on its own (one commit alone, so its review and approval record stays separately revertible)                                                                                                   |
-| 4     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the `34` re-cut catalogue edit (two tab states, `signed`) + its review record — written by `protected-writer` (`cline-pass/cline-pass/deepseek-v4.1-flash-1017`), reviewed `reviewer-pro`, after signature and before code |
-| 5     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the member-record (`19`) re-cut catalogue edit (`v2-shell.json`, `signed`) + its review record — written by `protected-writer`, reviewed `reviewer-pro`, after signature and before code                                   |
-| 6     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Leg 1: the contract (cursor, wire, OpenAPI, API tests) — lands before any UI code                                                                                                                                          |
-| 7     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Legs 2–3: grid, drawer, captures, backlog closes, this doc's close                                                                                                                                                         |
-| 8     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream                                                                                                                                                                                                   |
-| 9     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main`                                                                                                                                                                                                      |
-| 10    | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks, catalogue still `signed`, then pull `main`                                                                                                                                            |
+| Brief | Actor                 | Verb   | Variant                        | Reason                                                                                                                                                                                                                      |
+| ----- | --------------------- | ------ | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent`              | branch | n/a                            | `feat/notifications-deliveries-drawer` from `main` (`ff53a26`) — the owner's "go on to next"                                                                                                                                |
+| 2     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | this round doc (complete skeleton) — the branch rule's first commit, before anything else; rung 1 first, `fallbackReason` recorded on any switch                                                                            |
+| 3     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | the approved spec amendment on its own (one commit alone, so its review and approval record stays separately revertible)                                                                                                    |
+| 4     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | both catalogue edits (`v2-events.json` for 34/34b and `v2-shell.json` for `19`, each with its review record entry) in one commit — written by `protected-writer`, reviewed `reviewer-pro`, after signatures and before code |
+| 5     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Leg 1: the contract (cursor, wire, OpenAPI, API tests) — lands before any UI code                                                                                                                                           |
+| 6     | `git-executor rung 1` | commit | `ollama-cloud/mimo-v2.6-flash` | Legs 2–3: grid, drawer, captures, backlog closes, this doc's close                                                                                                                                                          |
+| 7     | `git-executor rung 1` | push   | `ollama-cloud/mimo-v2.6-flash` | the branch with upstream                                                                                                                                                                                                    |
+| 8     | `git-executor rung 1` | pr     | `ollama-cloud/mimo-v2.6-flash` | one PR against `main`                                                                                                                                                                                                       |
+| 9     | `git-executor rung 1` | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge after the three checks, catalogue still `signed`, then pull `main`                                                                                                                                             |
 
 ## Deviations
 
@@ -184,3 +189,15 @@ contract leg are separate briefs).
   (the menu stays closed in the `19` drawing, per the set's kebab precedent; the item is code-reviewed), and the
   member overview gains a panel summarising live mutes/blocks + notification standing. The v14 head-verb cut was
   unsigned and is superseded by the panel re-cut.
+- **Panel content grill (owner all-yes, 2026-12-11):** pending = count only; latest delivery = newest by creation
+  incl. occurrence-cancelled, wording `latest: Email · Announce · sent 26 Nov 2026` (status word always, date verb
+  by status); failed reads plain in the error colour; preferences line = both counts + earliest end; empty/error
+  = FR-51's four sentences; pending link opens Inbox, latest link opens Deliveries (`initialTab`, still
+  state-only); two lines, no foot; derived from the three existing reads (no new wire); panel = page-local feature
+  component `MemberNotificationsPanel`; delivery-kind labels incl. **Change notice** + inline `queued`.
+- **Fixture (panel grill Q10):** the panel/drawer captures use a new M-1001 fixture (settings, inbox, deliveries)
+  — not Adaeze's borrowed facts; M-1001 is Kwame Asante on the member page (the notifications family's M-0742
+  Kwame facts do not transfer).
+- **Known build risk (panel grill, verified):** the signed `34` Inbox draws per-message channels the inbox read
+  does not serve (`inboxFor` items carry no channels) — Leg 3 follows the wire (title/kind/date/state) and records
+  the channel line as a mock correction at parity, unless Leg 1 finds a join worth its cost.
