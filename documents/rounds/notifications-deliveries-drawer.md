@@ -77,7 +77,8 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
   Deliveries tabs, Load-more paging, group retry via the shared dialog, preferences summary link), opened from
   the grid's member cell **and** from the member record page's Actions-menu **Notifications** item (the feature
   component's second call site), with the member overview gaining a page-local `MemberNotificationsPanel` feature
-  component (sidebar-style listing: next pending notifications by event · kind · channel; each mute by scope with
+  component (sidebar-style listing: next pending deliveries by event · kind · channel; most recent sent/failed
+  deliveries by event · channel · kind · status · date; each mute by scope with
   narrowed kinds + end date; each block by channel + end date — derived from the three existing reads, no new
   wire; owner sidebar refinement, 2026-12-11, superseding the count-only panel grill in part — no head verb);
   captures for `27`, the two `34` states, `35`/`36` flows and the
@@ -96,7 +97,8 @@ the spec change log’s “no slot kind” is stale against re-cut `27`; signed 
 5. Opening a member cell — or the member record page's Actions-menu **Notifications** item, with the member fixed
    by that page — opens `MemberNotificationDrawer` without leaving the page; the member overview's notifications
    panel (page-local feature component, derived from the three existing reads) lists what is upcoming and what is
-   muted or blocked (next pending by event · kind · channel opening Deliveries; each mute by scope with narrowed
+   muted or blocked (next pending by event · kind · channel opening Deliveries; most recent sent/failed by
+   event · channel · kind · status · date; each mute by scope with narrowed
    kinds + end date and each block by channel + end date linking to the detail; FR-51's empty/failure sentences);
    its Inbox tab is
    pending-first with rendered
