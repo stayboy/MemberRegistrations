@@ -634,32 +634,32 @@
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "021314a90e1d861009a48de6f94a321bce266927ee8eb4dc6484aa2ddceabf51",
+        "sha256": "0c44377db90a856fdc89507e90e50ab95ce4859be91e61b9a8fca8c347265823",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "021314a90e1d861009a48de6f94a321bce266927ee8eb4dc6484aa2ddceabf51"
+        "at": "2026-12-12",
+        "sha256": "0c44377db90a856fdc89507e90e50ab95ce4859be91e61b9a8fca8c347265823"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the tab strip reads Variables 16, rows are numbered with an Actions column (Edit, and Remove disabled except on each kind’s last row), and the footnote is the built panel’s sentence; the email lines themselves are unchanged. Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the tab strip reads Variables 16, rows are numbered with an Actions column (Edit, and Remove disabled except on each kind’s last row), and the footnote is the built panel’s sentence; the email lines themselves are unchanged. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): Matching events sits inline beside Applies to, the rail carries only the collapsed Revisions and In force disclosures, and there is no Flier section (fliers are plan-owned under the approved realignment). Signed by the owner 2026-12-12."
     },
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "836cae33a000472e6b16c0ec73cbc10572102b2c7b2fdf09a93c250de7116c76",
+        "sha256": "0c7ebc77268fb74199869724391f305fb9f431f75ab669dac1008e85fecd8f81",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "836cae33a000472e6b16c0ec73cbc10572102b2c7b2fdf09a93c250de7116c76"
+        "at": "2026-12-12",
+        "sha256": "0c7ebc77268fb74199869724391f305fb9f431f75ab669dac1008e85fecd8f81"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the header-media section is removed (flier editing is U1b-2), the parameter rows lose their drag grips, and the Content foot reads Cancel, Previous enabled, Save; the editor behind reads Variables 16 with the Actions column. Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the header-media section is removed (flier editing is U1b-2), the parameter rows lose their drag grips, and the Content foot reads Cancel, Previous enabled, Save; the editor behind reads Variables 16 with the Actions column. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut; re-cut 2026-12-12): the read-only flier pointer line from the first batch-1 cut is removed (fliers are plan-owned; the template pane carries no flier line) over the corrected backdrop. Signed by the owner 2026-12-12."
     },
     "42-applies-to-dialog": {
       "mock": {
@@ -749,17 +749,17 @@
     "45-template-create": {
       "mock": {
         "path": "mockups/notifications/45-template-create.png",
-        "sha256": "c22e3c8df075ad02faa28bb96179dc33f2a6fbf77d4e292968af808b84d1a8ae",
+        "sha256": "d3aeacfb8a64efe72e286f353dc662f17e1c285e249b28f9d7204af6bd975a59",
         "source": "mockups/notifications/45-template-create.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-10",
-        "sha256": "c22e3c8df075ad02faa28bb96179dc33f2a6fbf77d4e292968af808b84d1a8ae"
+        "at": "2026-12-12",
+        "sha256": "d3aeacfb8a64efe72e286f353dc662f17e1c285e249b28f9d7204af6bd975a59"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the tab strip reads **Variables 16**, the spec's sixteen body names; nothing else moved. Signed by the owner 2026-12-10."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the tab strip reads **Variables 16**, the spec's sixteen body names; nothing else moved. Signed by the owner 2026-12-10. Redrawn to the built create page in round notifications-ui-editor-page (U1b-2 batch 1; cut 2026-12-11, unchanged since that cut) - no rail, no tabs, no preset rows, and the folded Save-the-draft-first note. Signed by the owner 2026-12-12."
     },
     "46-template-slot-dialog-sms": {
       "mock": {
@@ -1036,20 +1036,35 @@
       },
       "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the slot wizard's **Message** step, opened from Add a slot - a fixed Reminder kind, the anchor as once or every occurrence, the **five FR-70 presets** with the instant each resolves, and the offset repeated in words beneath the fields; Message current in the left rail, Previous disabled, Next enabled. Signed by the owner 2026-12-10."
     },
+    "39c-rail-expanded": {
+      "mock": {
+        "path": "mockups/notifications/39c-rail-expanded.png",
+        "sha256": "4856c6fe3bcb9c096d3f396643929409a1839e79a3487db68734dfa2ff9ab96e",
+        "source": "mockups/notifications/39c-rail-expanded.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-12",
+        "sha256": "4856c6fe3bcb9c096d3f396643929409a1839e79a3487db68734dfa2ff9ab96e"
+      },
+      "note": "new in round notifications-ui-editor-page (U1b-2 batch 1), re-cut 2026-12-12 superseding its unsigned 2026-12-11 v1 cut: the editor rail with both disclosures expanded - Revisions rows (r8 draft head, r7 ready serving, superseded date-only) and In force grouped by frozen revision (3 at r7, 1 at r6) with their prose lines. Signed by the owner 2026-12-12."
+    },
     "39d-variables": {
       "mock": {
         "path": "mockups/notifications/39d-variables.png",
-        "sha256": "0a3c376591d6f538931ea3517aaeabd7ce7b8b7949416f3e6bd8281465da7049",
+        "sha256": "169a81eec30ee631737eaf196f51fa8d6d6960fa7b2c81bc6e3d49a09b43e955",
         "source": "mockups/notifications/39d-variables.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-10",
-        "sha256": "0a3c376591d6f538931ea3517aaeabd7ce7b8b7949416f3e6bd8281465da7049"
+        "at": "2026-12-12",
+        "sha256": "169a81eec30ee631737eaf196f51fa8d6d6960fa7b2c81bc6e3d49a09b43e955"
       },
-      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10."
+      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): the Variables tab over the corrected backdrop (inline Matching events, collapsed rail, no Flier section); the reference list is unchanged. Signed by the owner 2026-12-12."
     }
   },
   "inventory": [
@@ -2282,7 +2297,7 @@
       "id": "NTF-CREATE-FIELDS",
       "story": "NTF-TEMPLATES",
       "state": "45-template-create",
-      "claim": "The create state opens with the details and the preset slots, and Save writes revision 1 as a draft that is not offered until Publish.",
+      "claim": "The create state opens with the record's details and Applies to and the Save the draft first note, and Save writes revision 1 as a draft that is not offered until Publish.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2299,7 +2314,7 @@
       "id": "NTF-CREATE-PRESET",
       "story": "NTF-TEMPLATES",
       "state": "45-template-create",
-      "claim": "The five slots are the standard preset copied at create.",
+      "claim": "The create state's note says its slots hang off the saved revision: the first save writes revision 1 carrying the standard preset slots, which the officer then edits on the record page.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2313,19 +2328,10 @@
       "control": "spec"
     },
     {
-      "id": "NTF-CREATE-NO-FORCE",
-      "story": "NTF-TEMPLATES",
-      "state": "45-template-create",
-      "claim": "The rail shows the empty state In force on no event.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
-    },
-    {
       "id": "NTF-CREATE-APPLIES",
       "story": "NTF-TEMPLATES",
       "state": "45-template-create",
-      "claim": "The create state’s Applies to is one compact list with no row yet - the single line reads global, so every event matches - and Add include and Add except sit together beside the list in the section head row; the matching-events preview reads not derived yet in the rail.",
+      "claim": "The create state's Applies to is one compact list with no row yet - the single line reads global, so every event matches - and Add include and Add except sit together beside the list in the section head row.",
       "expect": "PRESENT",
       "class": "mock-only",
       "anchorKind": "ac",
@@ -2336,15 +2342,6 @@
         "anchor": "AC-95",
         "quote": "it is one compact list whose every row is marked **include** or\n**except** and can be removed in place, with **Add include** and **Add except** together beside the list in the section head row, and each button\nopens the one dialog that picks the type first."
       }
-    },
-    {
-      "id": "NTF-SLOT-NEEDS",
-      "story": "NTF-TEMPLATES",
-      "state": "45-template-create",
-      "claim": "A row with no body anywhere reads Needs content across its content column with no channel lines, and the page says Publish refuses it 422 no_content naming the slot while the draft still saves.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
     },
     {
       "id": "NTF-EDT-KINDS",
@@ -2432,7 +2429,7 @@
       "id": "NTF-EDT-MATCHING",
       "story": "NTF-TEMPLATES",
       "state": "39-template-editor-email",
-      "claim": "The matching events sit in the right rail beside the form as a read-only preview, never a step of it: six events, each with its status and next occurrence, captioned as derived from the Applies to at read time.",
+      "claim": "The matching events sit beside the form as a read-only preview, never a step of it: six events, each with its status and next occurrence, captioned as derived from the Applies to at read time.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -2448,7 +2445,7 @@
       "id": "NTF-EDT-MATCHES",
       "story": "NTF-TEMPLATES",
       "state": "39-template-editor-email",
-      "claim": "The rail lists every event the Applies to selects - the Weekday Sunday include matches six events, each with its status and next occurrence, and an explicit include can add another.",
+      "claim": "Beside the form the editor lists every event the Applies to selects - the Weekday Sunday include matches six events, each with its status and next occurrence, and an explicit include can add another.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2464,8 +2461,8 @@
     {
       "id": "NTF-EDT-IN-FORCE",
       "story": "NTF-TEMPLATES",
-      "state": "39-template-editor-email",
-      "claim": "The In force list is a collapsed disclosure in the rail whose header carries its counts - In force · 4 plans · 3 at r7; expanded, it groups the four plans by the revision they froze - three at r7 and one at r6 - and says a plan keeps the revision it froze while a draft is written, so a re-freeze with no newer revision answers 409 no_newer_revision.",
+      "state": "39c-rail-expanded",
+      "claim": "The In force list is a disclosure in the rail (collapsed by default) whose header carries its counts - In force · 4 plans · 3 at r7; expanded, it groups the four plans by the revision they froze - three at r7 and one at r6 - and says a plan keeps the revision it froze while a draft is written, so a re-freeze with no newer revision answers 409 no_newer_revision.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2481,8 +2478,8 @@
     {
       "id": "NTF-EDT-REVISION",
       "story": "NTF-TEMPLATES",
-      "state": "39-template-editor-email",
-      "claim": "The Revisions list is a collapsed disclosure in the rail whose header reads Revisions · 4 · r8 draft; expanded, it lists r8 as a draft, r7 as the ready revision serving, and the superseded revisions before it, and names the revision a save writes.",
+      "state": "39c-rail-expanded",
+      "claim": "The Revisions list is a disclosure in the rail (collapsed by default) whose header reads Revisions · 4 · r8 draft; expanded, it lists r8 as a draft, r7 as the ready revision serving, and the superseded revisions before it, and names the revision a save writes.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2593,7 +2590,7 @@
       "id": "NTF-WA-PARAMS",
       "story": "NTF-TEMPLATES",
       "state": "40-template-editor-whatsapp",
-      "claim": "The slot dialog’s WhatsApp tab names the approved template and lists three ordered parameters, read-only because the slot inherits, and the flier is its header media.",
+      "claim": "The slot dialog's WhatsApp tab names the approved template and lists three ordered parameters, read-only because the slot inherits.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2611,15 +2608,6 @@
       "story": "NTF-TEMPLATES",
       "state": "40-template-editor-whatsapp",
       "claim": "The slot dialog opens as a three-step wizard - Message (Inherits / Own message choice) -> Content -> Preview - and the clicked channel line is where it lands; the four channel tabs sit inside Content and Revert to inherited stays disabled while the slot inherits.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
-    },
-    {
-      "id": "NTF-WA-FLIER",
-      "story": "NTF-TEMPLATES",
-      "state": "40-template-editor-whatsapp",
-      "claim": "The dialog’s Header media block shows the flier as the header image and says the poster renders in the chat and no body carries a URL.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
