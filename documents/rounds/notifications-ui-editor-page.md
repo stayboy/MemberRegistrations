@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — spec amendment approved (`7ba20cd6…`); batch-1 mocks re-cut without flier section next                                                                  |
+| Status                 | OPEN — batch 1 signed + recorded; leg A (rail) next                                                                                                            |
 | Tier                   | 2 — Reviewed (multi-file UI + one server behaviour fix)                                                                                                        |
 | Mode                   | `attended` (three grill rounds; owner adopted the seat's refined recommendations, 2026-12-11)                                                                  |
 | Base                   | `e64c1b8`                                                                                                                                                      |
 | Review rounds          | 3                                                                                                                                                              |
-| Gate runs in parent    | 0                                                                                                                                                              |
+| Gate runs in parent    | 1                                                                                                                                                              |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-22, FR-76, FR-78, N-9, AC-18, AC-85)                                                         |
 | Workers                | `single`                                                                                                                                                       |
 | Implementer            | parent opencode/muse-ember-1.1-free (round doc, integration, catalogue record); worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (legs A-C as dispatched) |
@@ -46,7 +46,7 @@ recorded here as the owner adopting the seat's refined recommendations as the se
   `ui/src/components/`; email blocks plain-text labelled. No wire change anywhere in the round.
 - **Shape:** one Tier-2 round, legs A → B → C, mocks first in two signature batches (A+B states,
   then C's preview states); additive states (`39c`, `39e`) instead of re-cutting signed wizard
-  states. `NTF-WA-FLIER` claim rewritten to the read-only line wording (seat Q9), recorded with
+  | `NTF-WA-FLIER` | spec-required | `40-template-editor-whatsapp` | retired | - | catalogue pass 2026-12-12 | entry retired with batch 1 — the pane carries no flier line as drawn on re-signed 40; header media is plan-resolved at send |
   batch 1.
 
 **Flier realignment (owner-directed 2026-12-11, grill enhancement round):** the owner then directed
@@ -104,15 +104,17 @@ Acceptance criteria:
 | ---------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Mocks batch 1 (selector proof)     | mock-builder manifest + image read-backs                                                | pending                                                                                   |
 | Spec amendment (flier realignment) | spec worker + independent review (4 passes) + owner approval                            | ACCEPT at `7ba20cd6…`; owner approved 2026-12-12 (fallback seat basis recorded in Review) |
-| Section 10a (catalogue ×2)         | `reviewer-pro` on each exact diff                                                       | pending                                                                                   |
-| Fast gate                          | `npm run verify:fast`                                                                   | pending                                                                                   |
+| Section 10a (catalogue ×2)         | `reviewer-pro` on each exact diff                                                       | batch 1 ACCEPT at `58feb10f…` (substitution seat, basis in Review); batch 2 pending       |
+| Fast gate                          | `npm run verify:fast`                                                                   | pass 4/4 (parent re-run at close; gate-run line below)                                    |
 | Round doc shape                    | `node scripts/check-round.mjs --files documents/rounds/notifications-ui-editor-page.md` | pending                                                                                   |
+
+gate-run 2026-12-12T16:05:27.593Z profile=fast steps=4/4 lines=4 bytes=757
 
 gate-run 2026-12-12T08:54:16.764Z profile=fast steps=4/4 lines=4 bytes=757
 
 ## Review
 
-Spec review (reviewer-pro class, fallback seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the `0813` pin and both ollama candidates were quota-exhausted and cline mimo was model-not-found): four passes on exact bytes (hashes e4af89e0 → db745de7 → 20e7b7f0 → 7ba20cd6), closing in turn the carry/orphan precedence (P1), migration renumber to 0043, explicit-none marker storage (token-IS-NULL row incl. storage/storage_key/bytes NULL), and the instance flier-row reference. **ACCEPT** with no findings at `7ba20cd6…`; the owner approved that hash explicitly on 2026-12-12. `NTF-WA-FLIER`'s retirement rides the realignment implementation round's catalogue pass (the claim's quote still occurs verbatim today, so `mock-claims` stayed green; the claim text itself is retired/reworded there).
+Spec review (reviewer-pro class, fallback seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the `0813` pin and both ollama candidates were quota-exhausted and cline mimo was model-not-found): four passes on exact bytes (hashes e4af89e0 → db745de7 → 20e7b7f0 → 7ba20cd6), closing in turn the carry/orphan precedence (P1), migration renumber to 0043, explicit-none marker storage (token-IS-NULL row incl. storage/storage_key/bytes NULL), and the instance flier-row reference. **ACCEPT** with no findings at `7ba20cd6…`; the owner approved that hash explicitly on 2026-12-12. `NTF-WA-FLIER` was retired outright in the batch-1 catalogue pass (entry deleted; the pane carries no flier line as re-signed).
 
 Seat: consistent — substitution seat (window candidate by quota fallback, recorded in Seats), read-only against the exact hash.
 
@@ -129,24 +131,24 @@ Seat: consistent — substitution seat (window candidate by quota fallback, reco
 
 | Surface                                           | Mock                                                    | Capture                                             | sha256              | Signer | Date       | Verdict |
 | ------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
-| Template editor - the editor page                 | `mockups/notifications/39-template-editor-email.png`    | `ui/e2e/baseline/notifications-template-editor.png` | `021314a90e1d8610…` | owner  | 2026-12-11 | signed  |
-| Template editor - the Variables reference         | `mockups/notifications/39d-variables.png`               | `ui/e2e/baseline/notifications-variables.png`       | `0a3c376591d6f538…` | owner  | 2026-12-10 | signed  |
-| Template editor - the slot dialog's WhatsApp pane | `mockups/notifications/40-template-editor-whatsapp.png` | -                                                   | `836cae33a000472e…` | owner  | 2026-12-11 | signed  |
-| Templates - create                                | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | `c22e3c8df075ad02…` | owner  | 2026-12-10 | signed  |
+| Template editor - the editor page                 | `mockups/notifications/39-template-editor-email.png`    | `ui/e2e/baseline/notifications-template-editor.png` | `0c44377db90a856f…` | owner  | 2026-12-12 | signed  |
+| Template editor - the rail expanded               | `mockups/notifications/39c-rail-expanded.png`           | -                                                   | `4856c6fe3bcb9c09…` | owner  | 2026-12-12 | signed  |
+| Template editor - the Variables reference         | `mockups/notifications/39d-variables.png`               | `ui/e2e/baseline/notifications-variables.png`       | `169a81eec30ee631…` | owner  | 2026-12-12 | signed  |
+| Template editor - the slot dialog's WhatsApp pane | `mockups/notifications/40-template-editor-whatsapp.png` | -                                                   | `0c7ebc77268fb741…` | owner  | 2026-12-12 | signed  |
+| Templates - create                                | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | `d3aeacfb8a64efe7…` | owner  | 2026-12-12 | signed  |
 
-Mock coverage: claimed 4 · e2e-only 0 · deferred 2 (`39c-rail-expanded`, `39e` wizard Preview — both new in this round) · prose 0.
+Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39e` wizard Preview — batch 2) · prose 0.
 
-All four rows are re-cut in batch 1 and re-signed before their legs build; hashes above are replaced
-at that point. `39c`/`39e` enter as new signed rows in their batches.
+Batch 1 re-cut and re-signed 2026-12-12 (39c new); hashes above are the recorded cuts. `39e` enters with batch 2.
 
 ## Mock parity
 
-| Claim              | Type          | State                         | Answer (max prob) | Threshold | Confirmed by | Disposition                                                                                      |
-| ------------------ | ------------- | ----------------------------- | ----------------- | --------- | ------------ | ------------------------------------------------------------------------------------------------ |
-| `NTF-EDT-MATCHING` | spec-required | `39-template-editor-email`    | -                 | -         | -            | never compared — rail move is this round's leg A; comparison at batch-1 captures                 |
-| `NTF-EDT-REVISION` | spec-required | `39-template-editor-email`    | -                 | -         | -            | never compared — disclosure unbuilt today                                                        |
-| `NTF-EDT-IN-FORCE` | spec-required | `39-template-editor-email`    | -                 | -         | -            | never compared — disclosure unbuilt today                                                        |
-| `NTF-WA-FLIER`     | spec-required | `40-template-editor-whatsapp` | -                 | -         | -            | never compared — claim asserts a header block the Stage 5 re-cut removed; corrected with batch 1 |
+| Claim              | Type          | State                         | Answer (max prob) | Threshold | Confirmed by                                      | Disposition                                                                                      |
+| ------------------ | ------------- | ----------------------------- | ----------------- | --------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `NTF-EDT-MATCHING` | spec-required | `39-template-editor-email`    | matches           | -         | read (capture + section 10a reviewer, 2026-12-12) | inline six-event list beside the form as drawn on re-signed 39                                   |
+| `NTF-EDT-REVISION` | spec-required | `39c-rail-expanded`           | matches           | -         | read (section 10a reviewer, 2026-12-12)           | expanded rows as drawn on 39c; collapsed header reads the same on 39                             |
+| `NTF-EDT-IN-FORCE` | spec-required | `39c-rail-expanded`           | matches           | -         | read (section 10a reviewer, 2026-12-12)           | grouped frozen-at counts as drawn on 39c                                                         |
+| `NTF-WA-FLIER`     | spec-required | `40-template-editor-whatsapp` | -                 | -         | -                                                 | never compared — claim asserts a header block the Stage 5 re-cut removed; corrected with batch 1 |
 
 ## Acceptance
 
