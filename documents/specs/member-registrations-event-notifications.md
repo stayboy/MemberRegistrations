@@ -122,7 +122,7 @@
 > **The Plans + plan page amendment is applied and APPROVED 2026-12-12 (reviewed ACCEPT after one REWORK round
 > and re-approved by the owner on 2026-12-12).** The Plans landing (Event cell links the plan page; menu Open event only; search-scoped
 > client-derived counts; no pager this round) and the event plan page as a status page (Not revised / In force /
-> Cancelled-on-the-same-shell, Instances section with no tab strip, History, Revise confirmation, Cancel with its
+> Cancelled-on-the-same-shell, Instances|Revisions tabs, Revise confirmation, Cancel with its
 > required reason, silent-date line with no verb), plus the AC-52 event-detail card. Send controls, the
 > Deliveries and Change-notices tabs and the composer are deferred to the named follow-on; AC-92 is not amended
 > down. Behavioural with three named wire gates (Cancel reason naming queued notices; preview `revision` param;
@@ -1074,8 +1074,8 @@ view`); there is **no
   when `failure_digest_to` is unset, and audited with the actor so a manual send is not mistaken for the scheduled one.
 - **The event's plan page is a status page** (`#/events/:id/notifications`) with **Not revised** and **In force**
   states on one shell (a cancelled plan reads the nothing-in-force layout with its Cancelled chip and reason
-  line, Revise remaining legal) and a **history disclosure**, and a **right rail** carrying the event panel first,
-  then the Plan panel with the sending revision, then any cancelled-date line and the revisions history.
+  line, Revise remaining legal) and a **Revisions** tab beside Instances in the main column, and a **right rail** carrying the event panel first,
+  then the Plan panel with the sending revision, then any cancelled-date line.
   **Not revised**: the event's status and why the verb is blocked, the matching template under one of three
   captions - `No template matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived` -
   per-channel counts for the revision Revise would freeze and one **Revise** (a direct verb opening one
@@ -1083,7 +1083,7 @@ view`); there is **no
   and the FR-46 acknowledgement step where a `starts` would defer; drawn as three sub-states: one ready match,
   no ready match, several ready matches).
   **In force**: the frozen template and revision, the plan revision, status **In force since <time>**, the next
-  send, an **Instances section** (no tab strip this round; the in-force revision only, no pagination this round,
+  send, an **Instances section** (the Instances tab of the Instances|Revisions pair; the in-force revision only, no pagination this round,
   cancelled rows kept with their reason and a retry verb only where the read serves it), **Re-freeze** inline
   (identical schedule only) and **Cancel** as the head verb (its confirmation stating members will not be told
   and naming future instances, channels and any queued notice); while in force, **Revise** sits on the
@@ -1091,8 +1091,8 @@ view`); there is **no
   exclusive by that schedule test — its confirmation restating template and counts as the not-revised Revise's does and naming the future instances it rematerialises, while a
   different template still needs Cancel first (FR-17). Send controls, the Deliveries tab, the Change notices tab and the
   change-notice composer are the follow-on surfaces, not this page yet, and the page never advertises them
-  (AC-92 stays whole; this round proves its status-page half). **History** is a
-  one-line disclosure in the rail listing the superseded and cancelled revisions, not a third state; a cancelled
+  (AC-92 stays whole; this round proves its status-page half). **Revisions** is the tab beside Instances
+  listing the superseded and cancelled revisions, not a third state; a cancelled
   **date** keeps its instance rows, reading `cancelled - occurrence cancelled` with the reason beneath, and the
   rail carries **one line** for the cancelled dates no notice has named (AC-104), never a banner and with no
   notice verb until the composer lands. It carries no **Frozen-pair** panel - those facts are on the plan line
@@ -2474,11 +2474,10 @@ channels and any queued change notice; **Re-freeze** stays inline and is not a p
 **event panel** first - its cycle, next occurrence, venue, audience, status and a link back - then a **Plan panel**
 carrying the plan line (in force since, the frozen link, the plan revision, the next send, any live control and a
 failure count only when there are failures) and the newer-ready line with Re-freeze inline, then any cancelled-date
-line and the **History** disclosure, and no KPI tile grid and no per-channel recipients block; an instance row's menu
+line and no KPI tile grid and no per-channel recipients block; an instance row's menu
 MAY carry **Suppress `<kind>`**, which opens the plan-wide kind control scoped to that kind - a shortcut to the same
 control the **Kind and slot controls** line adds, never a date-scoped act; when the
-frozen template has a newer **ready** revision, **one line names it with the Re-freeze verb inline**; **When** the
-history disclosure is expanded, **Then** it lists the superseded and cancelled revisions, each cancelled one naming its
+frozen template has a newer **ready** revision, **one line names it with the Re-freeze verb inline**; **When** the **Revisions** tab is opened, **Then** its full-width grid lists the superseded and cancelled revisions, each cancelled one naming its
 cancel reason, author and instant; **When** a date was
 cancelled, **Then** its instance rows stay and read `cancelled - occurrence cancelled` with the reason, and the rail
 carries one line for the dates no notice has named (AC-104). The **right rail** carries no KPI tile grid and no per-channel recipients block, and neither a cancelled instance nor
@@ -3333,7 +3332,7 @@ migration and API rounds and are exempt, because none of them alters a screen.
 - **2026-12-12 (the Plans + plan page, two-screen scope).** The landing's Event cell is the identity link to the
   plan page (menu: Open event only); chip counts/meta derive client-side from the fetched, search-scoped rows with
   no pager; the plan page ships as a status page (Not revised / In force / Cancelled-on-one-shell, Instances section
-  with no tab strip, History, Revise confirmation, Cancel with its required reason naming queued notices,
+  with Instances|Revisions tabs, Revise confirmation, Cancel with its required reason naming queued notices,
   silent-date line with no verb) and the AC-52 event-detail card joins it. Send controls, the Deliveries and
   Change-notices tabs and the composer are deferred to the follow-on round; AC-92 is **not** amended down for them
   — this entry is the delivery note, and the round's Acceptance marks AC-92 partial. Behavioural with named wire
