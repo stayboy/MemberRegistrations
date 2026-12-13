@@ -514,17 +514,17 @@
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "ccb1b241266e75c02fd86eb17e06d57d11666d4e0245d329d946c5dfe2cbf1cf",
+        "sha256": "9877adf8b53cd8cbcf2e79b60ca97743e768e52c558640df207d254a06894a9f",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-10",
-        "sha256": "ccb1b241266e75c02fd86eb17e06d57d11666d4e0245d329d946c5dfe2cbf1cf"
+        "at": "2026-12-12",
+        "sha256": "9877adf8b53cd8cbcf2e79b60ca97743e768e52c558640df207d254a06894a9f"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the exclusion bar (`22 excluded by reason …`) is **removed**, because a template preview cannot know a plan's exclusions and the count is the plan page's (U4); the header counts, the twelve per-slot block lines and the global segment range are unchanged. Signed by the owner 2026-12-10."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the exclusion bar (`22 excluded by reason …`) is **removed**, because a template preview cannot know a plan's exclusions and the count is the plan page's (U4); the header counts, the twelve per-slot block lines and the global segment range are unchanged. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the twelve-block grid becomes one slot on one channel fully rendered - sample-event picker, slot chooser, channel tabs, poster inline from the sample plan's design. Signed by the owner 2026-12-12."
     },
     "31-notification-change-notice": {
       "mock": {
@@ -1065,6 +1065,21 @@
         "sha256": "169a81eec30ee631737eaf196f51fa8d6d6960fa7b2c81bc6e3d49a09b43e955"
       },
       "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): the Variables tab over the corrected backdrop (inline Matching events, collapsed rail, no Flier section); the reference list is unchanged. Signed by the owner 2026-12-12."
+    },
+    "39e-wizard-preview": {
+      "mock": {
+        "path": "mockups/notifications/39e-wizard-preview.png",
+        "sha256": "4a181c622efd4d64d3a92a8908da8880b7dafd20d3e58f6b90fa84c561abca8d",
+        "source": "mockups/notifications/39e-wizard-preview.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-12",
+        "sha256": "4a181c622efd4d64d3a92a8908da8880b7dafd20d3e58f6b90fa84c561abca8d"
+      },
+      "note": "new 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the wizard's Preview step - this slot's Email block fully rendered with the poster inline, Full preview door in the foot. Signed by the owner 2026-12-12."
     }
   },
   "inventory": [
@@ -1512,7 +1527,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-85",
-        "quote": "slot per channel, with the event's real values and a fixed placeholder name, **And** omitting `sampleEventId` renders"
+        "quote": "it shows **one slot ×\none channel at a time**, fully as the message will send"
       }
     },
     {
@@ -2652,7 +2667,7 @@
       "id": "NTF-PRV-BLOCKS",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The preview dialog renders one block per slot per content channel - three slots on four channels, twelve labelled blocks - with the event’s real values, a fixed placeholder name and each slot’s Inbox drawn as its SMS body.",
+      "claim": "The preview opens one slot on one channel at a time, fully rendered as it will send - the event's real values, a labelled sample recipient, and the slot's Inbox drawn as its SMS body.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2661,7 +2676,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-85",
-        "quote": "it shows one block per\nslot per channel, with the event's real values and a fixed placeholder name"
+        "quote": "**one slot ×\none channel at a time**, fully as the message will send - the wizard step fixing the slot, the page dialog offering a\nslot chooser, the channel tabs naming the channel, and the sample-event picker defaulting to the first match and\nsending it explicitly"
       },
       "control": "spec"
     },
@@ -2669,7 +2684,7 @@
       "id": "NTF-PRV-SAMPLE",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The sample event sits in the dialog header and names itself; the dialog states that sampleEventId defaults to the first event the Applies to selects.",
+      "claim": "The sample event is chosen in the dialog's picker and named there; the first matching event is selected by default and sent explicitly, and the dialog carries the recipient count.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2678,7 +2693,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-85",
-        "quote": "omitting `sampleEventId` renders\nthe first matching event, **And** it carries the recipient count"
+        "quote": "the sample-event picker defaulting to the first match and\nsending it explicitly"
       },
       "control": "spec"
     },
@@ -3325,7 +3340,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "it MUST write nothing and call no provider"
+        "quote": "MUST write nothing and call no provider"
       },
       "control": "spec"
     },
@@ -3333,7 +3348,7 @@
       "id": "NTF-PRV-DIALOG",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The preview is a dialog over the template editor - it has no route of its own - with the sample-event selector in the dialog header.",
+      "claim": "The preview is a dialog over the template editor - it has no route of its own - with the sample-event picker in the dialog header and one slot on one channel shown at a time.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -3341,7 +3356,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "The preview MUST take a `sampleEventId`, defaulting to the first matching event, and render one"
+        "quote": "The preview MUST render **one slot × one channel at a time, fully as the message will send**,\n  replacing the whole-template all-blocks presentation: the wizard step fixes the slot, the page dialog offers a slot\n  chooser, and the channel tabs name the channel"
       },
       "control": "spec"
     },
