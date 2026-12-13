@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — batch 1 signed + recorded; leg A (rail) next                                                                                                            |
+| Status                 | OPEN — leg A (rail) built and verified; leg C (preview) + batch 2 remain                                                                                       |
 | Tier                   | 2 — Reviewed (multi-file UI + one server behaviour fix)                                                                                                        |
 | Mode                   | `attended` (three grill rounds; owner adopted the seat's refined recommendations, 2026-12-11)                                                                  |
 | Base                   | `e64c1b8`                                                                                                                                                      |
@@ -100,13 +100,16 @@ Acceptance criteria:
 
 ## Verification
 
-| Gate                               | Command                                                                                 | Result                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Mocks batch 1 (selector proof)     | mock-builder manifest + image read-backs                                                | pending                                                                                   |
-| Spec amendment (flier realignment) | spec worker + independent review (4 passes) + owner approval                            | ACCEPT at `7ba20cd6…`; owner approved 2026-12-12 (fallback seat basis recorded in Review) |
-| Section 10a (catalogue ×2)         | `reviewer-pro` on each exact diff                                                       | batch 1 ACCEPT at `58feb10f…` (substitution seat, basis in Review); batch 2 pending       |
-| Fast gate                          | `npm run verify:fast`                                                                   | pass 4/4 (parent re-run at close; gate-run line below)                                    |
-| Round doc shape                    | `node scripts/check-round.mjs --files documents/rounds/notifications-ui-editor-page.md` | pending                                                                                   |
+| Gate                               | Command                                                                                 | Result                                                                                                                                                   |
+| ---------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mocks batch 1 (selector proof)     | mock-builder manifest + image read-backs                                                | pending                                                                                                                                                  |
+| Spec amendment (flier realignment) | spec worker + independent review (4 passes) + owner approval                            | ACCEPT at `7ba20cd6…`; owner approved 2026-12-12 (fallback seat basis recorded in Review)                                                                |
+| Section 10a (catalogue ×2)         | `reviewer-pro` on each exact diff                                                       | batch 1 ACCEPT at `58feb10f…`, re-confirmed at `4f4ea080…` after the 45 clause correction (substitution seat both times, basis in Review)                |
+| Fast gate                          | `npm run verify:fast`                                                                   | pass 4/4 (parent re-run at close; gate-run line below)                                                                                                   |
+| Leg A rail                         | targeted DOM + capture (editor/variables/create/wizard) + `npm run verify:fast`         | pass parent-side at close (gate-run line below); Revisions/In-force disclosures from existing reads, Matching inline, create note folded, no wire change |
+| Round doc shape                    | `node scripts/check-round.mjs --files documents/rounds/notifications-ui-editor-page.md` | pending                                                                                                                                                  |
+
+gate-run 2026-12-13T09:53:00.853Z profile=fast steps=4/4 lines=4 bytes=744
 
 gate-run 2026-12-12T16:05:27.593Z profile=fast steps=4/4 lines=4 bytes=757
 
@@ -116,7 +119,7 @@ gate-run 2026-12-12T08:54:16.764Z profile=fast steps=4/4 lines=4 bytes=757
 
 Spec review (reviewer-pro class, fallback seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the `0813` pin and both ollama candidates were quota-exhausted and cline mimo was model-not-found): four passes on exact bytes (hashes e4af89e0 → db745de7 → 20e7b7f0 → 7ba20cd6), closing in turn the carry/orphan precedence (P1), migration renumber to 0043, explicit-none marker storage (token-IS-NULL row incl. storage/storage_key/bytes NULL), and the instance flier-row reference. **ACCEPT** with no findings at `7ba20cd6…`; the owner approved that hash explicitly on 2026-12-12. `NTF-WA-FLIER` was retired outright in the batch-1 catalogue pass (entry deleted; the pane carries no flier line as re-signed).
 
-Seat: consistent — substitution seat (window candidate by quota fallback, recorded in Seats), read-only against the exact hash.
+Seat: consistent — substitution seat (window candidate by quota fallback, recorded in Seats), read-only against the exact hash. Catalogue batch 1 was reviewed by the same substitution seat: ACCEPT at `58feb10f…`, then at `4f4ea080…` after the `45` note correction (P3 style repeats carried).
 
 ## Git writes
 
@@ -152,12 +155,12 @@ Batch 1 re-cut and re-signed 2026-12-12 (39c new); hashes above are the recorded
 
 ## Acceptance
 
-| #   | Criterion                                                                                                                                            | Met     | Evidence                                                            | Verdict  |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------- | -------- |
-| 1   | Rail disclosures render from existing reads, no wire change; Matching inline; create note folded                                                     | pending | -                                                                   | -        |
-| 2   | The flier realignment spec amendment is integrated and owner-approved (implementation is the gated realignment round; this round builds no flier UI) | yes     | ACCEPT at `7ba20cd6…`; owner approval 2026-12-12 recorded in Review | ACCEPTED |
-| 3   | Wizard Preview save-gated and stored-head-true; Full-preview door; branch states as drafted                                                          | pending | -                                                                   | -        |
-| 4   | Both mock batches signed + recorded (§10a) before their legs; captures + parity updated; gates pass                                                  | pending | -                                                                   | -        |
+| #   | Criterion                                                                                                                                            | Met     | Evidence                                                                                                          | Verdict  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- | -------- |
+| 1   | Rail disclosures render from existing reads, no wire change; Matching inline; create note folded                                                     | yes     | `EditorRail.tsx` + in-force client; DOM tests + captures `notifications-template-editor`/`-variables` regenerated | ACCEPTED |
+| 2   | The flier realignment spec amendment is integrated and owner-approved (implementation is the gated realignment round; this round builds no flier UI) | yes     | ACCEPT at `7ba20cd6…`; owner approval 2026-12-12 recorded in Review                                               | ACCEPTED |
+| 3   | Wizard Preview save-gated and stored-head-true; Full-preview door; branch states as drafted                                                          | pending | -                                                                                                                 | -        |
+| 4   | Both mock batches signed + recorded (§10a) before their legs; captures + parity updated; gates pass                                                  | pending | -                                                                                                                 | -        |
 
 ## Deviations
 

@@ -2465,6 +2465,18 @@ function notificationTemplateDetail(
   overrides: Partial<NotificationTemplateDetail> = {},
 ): NotificationTemplateDetail {
   const head = notificationTemplateRevision();
+  const second = notificationTemplateRevision({
+    revision: 2,
+    state: 'superseded',
+    publishedAt: '2026-11-26T09:00:00.000Z',
+    updatedAt: '2026-11-26T09:00:00.000Z',
+  });
+  const first = notificationTemplateRevision({
+    revision: 1,
+    state: 'superseded',
+    publishedAt: '2026-11-12T09:00:00.000Z',
+    updatedAt: '2026-11-12T09:00:00.000Z',
+  });
   return {
     id: 'template-1',
     name: 'Sunday reminder',
@@ -2478,7 +2490,7 @@ function notificationTemplateDetail(
     revisionCount: 3,
     headRevision: head,
     readyRevision: head,
-    revisions: [head],
+    revisions: [head, second, first],
     ...overrides,
   };
 }
@@ -2504,6 +2516,47 @@ const NOTIFICATION_TEMPLATE_EVENTS = {
     },
   ],
   total: 2,
+};
+
+/**
+ * The rail's in-force read (drawing 39c): four plans, three frozen at the ready
+ * r3 and one still at r2, so both the header's `3 at r3` and the two `Frozen at`
+ * groups are reachable. Only `template-1` carries any: every other template
+ * answers the empty shape, which is the rail's own "In force on no event" state.
+ */
+const NOTIFICATION_TEMPLATE_IN_FORCE = {
+  items: [
+    {
+      eventId: 'event-1',
+      eventName: 'Sunday Service',
+      eventStatus: 'active' as const,
+      revision: 3,
+      inForceSince: '2026-11-18T09:00:00.000Z',
+    },
+    {
+      eventId: 'event-2',
+      eventName: 'Youth Night',
+      eventStatus: 'active' as const,
+      revision: 3,
+      inForceSince: '2026-11-21T09:00:00.000Z',
+    },
+    {
+      eventId: 'event-advent',
+      eventName: 'Advent Retreat',
+      eventStatus: 'active' as const,
+      revision: 3,
+      inForceSince: '2026-11-24T09:00:00.000Z',
+    },
+    {
+      eventId: 'event-communion',
+      eventName: 'Communion Week 2026',
+      eventStatus: 'active' as const,
+      revision: 2,
+      inForceSince: '2026-11-03T09:00:00.000Z',
+    },
+  ],
+  total: 4,
+  olderRevisionCount: 1,
 };
 
 /**
@@ -3987,6 +4040,18 @@ function buildRoutes(
       handle: (_call, [id]) => {
         if (!currentTemplate(id!)) return problem(404, `Template ${id} was not found`);
         return reply(NOTIFICATION_TEMPLATE_PREVIEW);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/in-force$/,
+      handle: (_call, [id]) => {
+        if (!currentTemplate(id!)) return problem(404, `Template ${id} was not found`);
+        return reply(
+          id === 'template-1'
+            ? NOTIFICATION_TEMPLATE_IN_FORCE
+            : { items: [], total: 0, olderRevisionCount: 0 },
+        );
       },
     },
     {

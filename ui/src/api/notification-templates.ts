@@ -139,6 +139,31 @@ export interface NotificationTemplateEventList {
   readonly total: number;
 }
 
+/** One event whose plan revision is in force from this template (FR-82). */
+export interface NotificationTemplateInForceRow {
+  readonly eventId: string;
+  readonly eventName: string;
+  readonly eventStatus: 'draft' | 'active' | 'archived';
+  /** The frozen template revision the plan holds. */
+  readonly revision: number;
+  /** When the plan's revision was made in force, as a UTC instant. */
+  readonly inForceSince: string;
+}
+
+/**
+ * One page of the events in force from a template, newest first. `total` is the
+ * page's own length, never a grand total: the server caps a page at 100 and
+ * hands a `nextCursor` when anything is left, so a read with a cursor is not
+ * "the N plans" and the header says so.
+ */
+export interface NotificationTemplateInForceList {
+  readonly items: readonly NotificationTemplateInForceRow[];
+  readonly total: number;
+  /** Plans still frozen on a revision older than the newest ready one. */
+  readonly olderRevisionCount: number;
+  readonly nextCursor?: string;
+}
+
 /** One preview block: a slot's render on one content channel (FR-78). */
 export interface NotificationTemplatePreviewBlock {
   readonly slotId: string;
@@ -234,6 +259,12 @@ export function notificationTemplateArchivePath(id: string): string {
 
 export function notificationTemplateEventsPath(id: string): string {
   return `${notificationTemplatePath(id)}/events`;
+}
+
+export function notificationTemplateInForcePath(id: string, cursor?: string): string {
+  const path = `${notificationTemplatePath(id)}/in-force`;
+  if (!cursor) return path;
+  return `${path}?cursor=${encodeURIComponent(cursor)}`;
 }
 
 export function notificationTemplatePreviewPath(id: string, sampleEventId?: string): string {
@@ -368,6 +399,32 @@ export async function listNotificationTemplateEvents(
     { sessionToken, signal },
   );
   return { items: [...(result?.items ?? [])], total: result?.total ?? 0 };
+}
+
+/**
+ * `GET …/in-force`: the events whose plan revision is in force from this
+ * template, newest first, one page of at most 100 (FR-82). The read is the
+ * editor rail's own; it writes nothing and its `nextCursor` is what lets the
+ * rail say "100+" rather than claim a total it was not given.
+ */
+export async function getNotificationTemplateInForce(
+  baseUrl: string,
+  sessionToken: string,
+  id: string,
+  cursor?: string,
+  signal?: AbortSignal,
+): Promise<NotificationTemplateInForceList> {
+  const result = await gatewayRequest<NotificationTemplateInForceList>(
+    baseUrl,
+    notificationTemplateInForcePath(id, cursor),
+    { sessionToken, signal },
+  );
+  return {
+    items: [...(result?.items ?? [])],
+    total: result?.total ?? 0,
+    olderRevisionCount: result?.olderRevisionCount ?? 0,
+    ...(result?.nextCursor ? { nextCursor: result.nextCursor } : {}),
+  };
 }
 
 /** `GET …/preview`: one block per slot per channel; writes nothing (FR-78). */
