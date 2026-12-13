@@ -39,6 +39,112 @@ export const useTemplateStyles = makeStyles({
     gap: tokens.spacingVerticalL,
     maxWidth: '960px',
   },
+  // The record editor is two columns: the form and the rail drawn on 39/39c.
+  // The rail is 300 px because that is what the signed drawing measures, and it
+  // stacks under the form below the app's narrow gate (`AppShell` 860 px).
+  record: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    maxWidth: '1280px',
+  },
+  editor: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) 300px',
+    alignItems: 'start',
+    columnGap: tokens.spacingHorizontalL,
+    '@media (max-width: 860px)': {
+      gridTemplateColumns: 'minmax(0, 1fr)',
+      rowGap: tokens.spacingVerticalL,
+    },
+  },
+  mainColumn: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    minWidth: 0,
+  },
+  // The rail's two disclosures (Q6 of the page grill): a count-headed line that
+  // keeps its rows and its prose folded until the officer opens it.
+  rail: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    minWidth: 0,
+  },
+  railHeader: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalXS,
+    minWidth: 0,
+    flexWrap: 'wrap',
+  },
+  railTitle: {
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+  },
+  railHeaderNote: {
+    color: tokens.colorNeutralForeground3,
+  },
+  railBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    paddingBlock: tokens.spacingVerticalS,
+  },
+  railRows: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    listStyleType: 'none',
+    margin: 0,
+    padding: 0,
+  },
+  railRow: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalS,
+    minWidth: 0,
+    paddingBlock: '2px',
+  },
+  // The head revision reads heavier and sits on the field fill, as 39c draws it.
+  railHeadRow: {
+    paddingInline: tokens.spacingHorizontalXS,
+    ...shorthands.borderRadius(tokens.borderRadiusMedium),
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
+  railRevision: {
+    display: 'flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalXS,
+    minWidth: 0,
+  },
+  railServing: {
+    color: tokens.colorNeutralForeground3,
+  },
+  railRowMeta: {
+    color: tokens.colorNeutralForeground3,
+    whiteSpace: 'nowrap',
+  },
+  railNote: {
+    color: tokens.colorNeutralForeground2,
+    lineHeight: tokens.lineHeightBase200,
+  },
+  railError: {
+    color: tokens.colorNeutralForeground3,
+  },
+  railGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+  },
+  railGroupCap: {
+    display: 'flex',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalS,
+  },
   section: {
     display: 'flex',
     flexDirection: 'column',

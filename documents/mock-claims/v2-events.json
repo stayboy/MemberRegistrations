@@ -749,7 +749,7 @@
     "45-template-create": {
       "mock": {
         "path": "mockups/notifications/45-template-create.png",
-        "sha256": "d3aeacfb8a64efe72e286f353dc662f17e1c285e249b28f9d7204af6bd975a59",
+        "sha256": "a32ef93310d6a0af8a27e8600555c9f79b7c18b40cf12d62f3761e5320748c33",
         "source": "mockups/notifications/45-template-create.html"
       },
       "baseline": null,
@@ -757,9 +757,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-12",
-        "sha256": "d3aeacfb8a64efe72e286f353dc662f17e1c285e249b28f9d7204af6bd975a59"
+        "sha256": "a32ef93310d6a0af8a27e8600555c9f79b7c18b40cf12d62f3761e5320748c33"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the tab strip reads **Variables 16**, the spec's sixteen body names; nothing else moved. Signed by the owner 2026-12-10. Redrawn to the built create page in round notifications-ui-editor-page (U1b-2 batch 1; cut 2026-12-11, unchanged since that cut) - no rail, no tabs, no preset rows, and the folded Save-the-draft-first note. Signed by the owner 2026-12-12."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): the create state gains the same Slots/Variables tab strip - the Variables tab is the same reference list, with no insert control - and its rail drops Variables, reading Revisions 1 · r1 draft and In force 0 plans · none in force as collapsed disclosures with Matching events open; the five preset slots, the four Needs content rows and the global Applies to are unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the tab strip reads **Variables 16**, the spec's sixteen body names; nothing else moved. Signed by the owner 2026-12-10. Redrawn to the built create page in round notifications-ui-editor-page (U1b-2 batch 1; cut 2026-12-11, unchanged since that cut) - no rail, no tabs, no preset rows, and the folded Save-the-draft-first note. Signed by the owner 2026-12-12. Corrected 2026-12-12 in round notifications-ui-editor-page: the flier clause leaves the note (fliers are plan-owned under the approved realignment; the built note now reads 'Slots and matching events hang off the saved revision…'). Signed by the owner 2026-12-12."
     },
     "46-template-slot-dialog-sms": {
       "mock": {

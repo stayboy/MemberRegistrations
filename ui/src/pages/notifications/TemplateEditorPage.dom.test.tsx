@@ -77,6 +77,20 @@ const state = vi.hoisted(() => ({
   defaultsError: null as unknown,
   publishCalls: 0,
   saveError: null as unknown,
+  /** The rail's in-force read; null keeps the honest empty state. */
+  inForce: null as {
+    items: readonly {
+      eventId: string;
+      eventName: string;
+      eventStatus: 'draft' | 'active' | 'archived';
+      revision: number;
+      inForceSince: string;
+    }[];
+    total: number;
+    olderRevisionCount: number;
+    nextCursor?: string;
+  } | null,
+  inForceError: null as unknown,
 }));
 
 /** The church's preset schedule the create copies into its revision 1. */
@@ -95,6 +109,14 @@ vi.mock('../../api/notification-templates', async (importOriginal) => {
       return { detail: state.current, etag: state.etag };
     }),
     listNotificationTemplateEvents: vi.fn(async () => ({ items: [], total: 0 })),
+    getNotificationTemplateInForce: vi.fn(async () => {
+      if (state.inForceError) {
+        const failure = state.inForceError;
+        state.inForceError = null;
+        throw failure;
+      }
+      return state.inForce ?? { items: [], total: 0, olderRevisionCount: 0 };
+    }),
     saveNotificationTemplate: vi.fn(async (...args: unknown[]) => {
       state.saveCalls.push(args);
       if (state.saveError) {
@@ -240,6 +262,8 @@ describe('TemplateEditorPage', () => {
     state.defaultsError = null;
     state.publishCalls = 0;
     state.saveError = null;
+    state.inForce = null;
+    state.inForceError = null;
   });
 
   it('holds the form until the read resolves, then seeds the fields once', async () => {
@@ -438,5 +462,194 @@ describe('TemplateEditorPage', () => {
     expect(screen.getByText('The defaults service is unreachable.')).toBeVisible();
     // Aborted before the POST: no template is created without its preset.
     expect(state.createCalls).toHaveLength(0);
+  });
+
+  it('folds the rail, then lists every revision with the head and the serving row', async () => {
+    const head = revision({
+      revision: 4,
+      state: 'draft',
+      publishedAt: null,
+      updatedAt: '2026-12-01T10:40:00.000Z',
+    });
+    const ready = revision({
+      revision: 3,
+      state: 'ready',
+      updatedAt: '2026-11-26T09:00:00.000Z',
+      publishedAt: '2026-11-26T09:00:00.000Z',
+    });
+    const superseded = revision({
+      revision: 2,
+      state: 'superseded',
+      updatedAt: '2026-11-12T09:00:00.000Z',
+      publishedAt: '2026-11-12T09:00:00.000Z',
+    });
+    state.current = detail({
+      revisionCount: 3,
+      headRevision: head,
+      readyRevision: ready,
+      revisions: [head, ready, superseded],
+    });
+
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const revisions = await screen.findByRole('button', { name: /^Revisions/ });
+    expect(revisions).toHaveTextContent('Revisions3 · r4 draft');
+    expect(revisions).toHaveAttribute('aria-expanded', 'false');
+    // Both disclosures arrive folded: no revision row and no in-force row paints.
+    expect(screen.getByRole('button', { name: /^In force/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.queryByText('serving')).toBeNull();
+    expect(screen.queryByText('r2')).toBeNull();
+
+    await user.click(revisions);
+
+    const headRow = screen.getByText('r4').closest('li');
+    expect(headRow).not.toBeNull();
+    // The head is the emphasised row and carries the instant, not just the day.
+    expect(screen.getByText('r4').tagName).toBe('STRONG');
+    expect(headRow).toHaveTextContent('draft');
+    expect(within(headRow!).getByText(/\d{1,2}:\d{2}/)).toBeVisible();
+
+    const servingRow = screen.getByText('serving').closest('li');
+    expect(servingRow).toHaveTextContent('r3');
+    expect(servingRow).toHaveTextContent('ready');
+    // Every other row is date-only.
+    expect(within(servingRow!).queryByText(/\d{1,2}:\d{2}/)).toBeNull();
+
+    const supersededRow = screen.getByText('r2').closest('li');
+    expect(supersededRow).toHaveTextContent('superseded');
+    expect(within(supersededRow!).queryByText('serving')).toBeNull();
+  });
+
+  it('groups the plans in force by frozen revision, newest first, each event linking out', async () => {
+    state.current = detail({
+      revisionCount: 3,
+      headRevision: revision({ revision: 3, state: 'ready' }),
+      readyRevision: revision({ revision: 3, state: 'ready' }),
+      revisions: [revision({ revision: 3, state: 'ready' })],
+    });
+    state.inForce = {
+      items: [
+        {
+          eventId: 'event-1',
+          eventName: 'Sunday Service',
+          eventStatus: 'active',
+          revision: 3,
+          inForceSince: '2026-11-18T09:00:00.000Z',
+        },
+        {
+          eventId: 'event-2',
+          eventName: 'Youth Night',
+          eventStatus: 'active',
+          revision: 3,
+          inForceSince: '2026-11-21T09:00:00.000Z',
+        },
+        {
+          eventId: 'event-3',
+          eventName: 'Communion Week 2026',
+          eventStatus: 'draft',
+          revision: 2,
+          inForceSince: '2026-11-03T09:00:00.000Z',
+        },
+      ],
+      total: 3,
+      olderRevisionCount: 1,
+    };
+
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const inForce = await screen.findByRole('button', { name: /^In force/ });
+    expect(inForce).toHaveTextContent('In force3 plans · 2 at r3');
+
+    await user.click(inForce);
+
+    expect(await screen.findByText('Frozen at r3')).toBeVisible();
+    expect(screen.getByText('Frozen at r2')).toBeVisible();
+    // Newest frozen revision leads.
+    expect(
+      screen.getByText('Frozen at r3').compareDocumentPosition(screen.getByText('Frozen at r2')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const sunday = screen.getByRole('link', { name: 'Sunday Service' });
+    expect(sunday).toHaveAttribute('href', '/events/event-1');
+    const sundayRow = sunday.closest('li');
+    expect(sundayRow).toHaveTextContent(/active · in force/);
+    expect(screen.getByText('Frozen at r2').closest('div')).toHaveTextContent('1 event');
+  });
+
+  it('reads the empty in-force state as a header count and one honest line', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const inForce = await screen.findByRole('button', { name: /^In force/ });
+    expect(inForce).toHaveTextContent('In force0 plans');
+
+    await user.click(inForce);
+
+    expect(await screen.findByText('In force on no event.')).toBeVisible();
+  });
+
+  it('says 100+ plans and names the plans on Plans when the page is truncated', async () => {
+    state.inForce = {
+      items: Array.from({ length: 100 }, (_, index) => ({
+        eventId: `event-${index + 1}`,
+        eventName: `Event ${index + 1}`,
+        eventStatus: 'active' as const,
+        revision: 3,
+        inForceSince: '2026-11-18T09:00:00.000Z',
+      })),
+      total: 100,
+      olderRevisionCount: 0,
+      nextCursor: 'cursor-2',
+    };
+
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const inForce = await screen.findByRole('button', { name: /^In force/ });
+    expect(inForce).toHaveTextContent('In force100+ plans · 100 at r3');
+
+    await user.click(inForce);
+
+    expect(
+      await screen.findByText('Showing the first 100 plans — the rest are on Plans.'),
+    ).toBeVisible();
+  });
+
+  it('shows an in-force read failure without breaking the page', async () => {
+    state.inForceError = new ApiError(500, 'The in-force read failed.');
+
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    const inForce = await screen.findByRole('button', { name: /^In force/ });
+    await waitFor(() => expect(inForce).toHaveTextContent('plans could not be read'));
+    await user.click(inForce);
+
+    expect(await screen.findByText('The plans in force could not be read.')).toBeVisible();
+    // The record itself is untouched.
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Sunday reminder');
+  });
+
+  it('draws no rail on the create page, and folds the slots-and-matching note', async () => {
+    state.current = detail({
+      revisionCount: 1,
+      headRevision: revision({ revision: 1, state: 'draft' }),
+    });
+    renderEditor(null);
+
+    await screen.findByRole('heading', { level: 1, name: 'New template' });
+    expect(screen.queryByRole('button', { name: /^Revisions/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^In force/ })).toBeNull();
+    expect(
+      screen.getByText(
+        'Slots and matching events hang off the saved revision, so there is nothing to add before its first save. Saving opens the record here, where its slots, their offsets and their content live (FR-76).',
+      ),
+    ).toBeVisible();
   });
 });
