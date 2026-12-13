@@ -36,7 +36,12 @@
         "source": "mockups/ussd/console.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc"
+      }
     },
     "anonymous-main": {
       "mock": {
@@ -45,7 +50,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "48ecb8ccfc1f9462bbb4710e25080c4ff9fdd78ba8345197548c801bac664820"
+      }
     },
     "member-main": {
       "mock": {
@@ -54,7 +64,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612"
+      }
     },
     "inbox": {
       "mock": {
@@ -63,7 +78,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "b17338a072db3373a7ed8becee86d8a10ed932e9040c1e6b526cb5cb0d94c2f0"
+      }
     },
     "inbox-empty": {
       "mock": {
@@ -72,7 +92,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "454941e921ccd73d273aa1526245b578990b5850161b2c1fa3c13553cdf341b4"
+      }
     },
     "item-summary": {
       "mock": {
@@ -81,7 +106,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "b17c3b75e836e0fb985fd4179012bdad7ccb31cf6f670cbe09246cf1fa0edcd9"
+      }
     },
     "item-body": {
       "mock": {
@@ -90,7 +120,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "37646e4c56f01c838517f628cf4b7c123ac51579415280e740f929519d47218b"
+      }
     },
     "item-body-nalo": {
       "mock": {
@@ -99,7 +134,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "b00e5ddc73cc5470b552be2798ceb8d83997d1a68cb6d4e61171632faef4badd"
+      }
     },
     "system-summary": {
       "mock": {
@@ -108,7 +148,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "3287c61a6ca1f35c2119eb7591d1a831bd82f4721009ace3e2990d4f4926a6c2"
+      }
     },
     "duration": {
       "mock": {
@@ -117,7 +162,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "5d7b7fe8e9da7610d329d008b0f831cc62a166509d5159f583cb590161b8e686"
+      }
     },
     "mute-confirm": {
       "mock": {
@@ -126,7 +176,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "802dd73c1fbcc1cdf937cc2bb35aa88cc3942a04a04fe8a09de7ddf391f75114"
+      }
     },
     "settings": {
       "mock": {
@@ -135,7 +190,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "61e73773474cc7f1388e217bcff9bd759dd507d96cb89639e7d5fb6b00e96af2"
+      }
     },
     "settings-nalo": {
       "mock": {
@@ -144,16 +204,26 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "d91a65c2aec709e65157c91a1bbb4ab58587b7e79d8c3e82e475ae93dc2201c0"
+      }
     },
     "muted-items": {
       "mock": {
         "path": "mockups/ussd/56-muted-items.png",
-        "sha256": "94abd41c30c27eb02a0653c32ba782e01ec1153f8617f2a01472121969a355c8",
+        "sha256": "4ef96a72054b56111b1d8f2fecc1d45b4b1f755be77994bf2c0c8d5ad9eb3971",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "4ef96a72054b56111b1d8f2fecc1d45b4b1f755be77994bf2c0c8d5ad9eb3971"
+      }
     },
     "blocked-channels": {
       "mock": {
@@ -162,7 +232,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "4ff897d9ecfc25e3a81afbb7d95757e8965dd1c2ccf2170a167a25891ef97abf"
+      }
     },
     "block-channel": {
       "mock": {
@@ -171,7 +246,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "0d3f0c9800f767da80b8f7399ec01db5416945dc6a904986d37ce4afffef64fa"
+      }
     },
     "block-confirm": {
       "mock": {
@@ -180,7 +260,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "5deba551158debc04009cea37f2223b591b205613ed9504fa9be5a8619015952"
+      }
     },
     "muted-item": {
       "mock": {
@@ -189,7 +274,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "b8b8e33c253da0882d4c7494a7d9c7f94e384ca030e375ee0f6e6976cf849b85"
+      }
     },
     "blocked-item": {
       "mock": {
@@ -198,7 +288,12 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298"
+      }
     }
   },
   "inventory": [
