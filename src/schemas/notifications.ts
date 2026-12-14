@@ -127,6 +127,38 @@ export const notificationRevisionSchema = z.object({
   acknowledgement: notificationAcknowledgementSchema.nullable(),
 });
 
+/**
+ * FR-99: the event's coverage is derived at read and never stored. **covered**
+ * when a revision is in force; **held** when an offerable match exists and an
+ * opening's structural checks would refuse it; **waiting** when a match exists
+ * but no revision is in force (not ready yet, or ready to open); **uncovered**
+ * when no head scope selects the event. A **cancelled** plan reads its plan
+ * state, never a coverage word, so the value is null there - the wire carries
+ * `null` rather than a fifth word, which is the build round's choice where the
+ * spec names only the four words.
+ */
+export const NOTIFICATION_COVERAGE_STATES = ['covered', 'held', 'waiting', 'uncovered'] as const;
+
+/**
+ * Why the coverage state is what it is (FR-80, FR-99). The held reasons are the
+ * structural opening faults plus the event-level fact a **series unarchive**
+ * holds on (`event_has_no_future_occurrence`, FR-98); the three waiting reasons
+ * are FR-80's caption branches, which the read's matching entries also carry.
+ */
+export const NOTIFICATION_COVERAGE_REASONS = [
+  'duplicate_slot_time',
+  'cadence_too_coarse',
+  'event_has_no_future_occurrence',
+  'template_not_ready',
+  'template_archived',
+  'template_ready_to_open',
+] as const;
+
+export const notificationCoverageSchema = z.enum(NOTIFICATION_COVERAGE_STATES);
+export const notificationCoverageReasonSchema = z.enum(NOTIFICATION_COVERAGE_REASONS);
+export type NotificationCoverage = z.infer<typeof notificationCoverageSchema>;
+export type NotificationCoverageReason = z.infer<typeof notificationCoverageReasonSchema>;
+
 /** A template the event's scope selects, with the readiness the pick reads (FR-79, FR-80). */
 export const notificationPlanMatchingTemplateSchema = z.object({
   id: z.string(),
@@ -160,6 +192,13 @@ export const notificationPlanSchema = z.object({
   status: z.enum(['not_revised', 'in_force', 'cancelled']),
   template: notificationPlanTemplateSchema.nullable(),
   matchingTemplates: z.array(notificationPlanMatchingTemplateSchema),
+  /**
+   * FR-99: the derived coverage state and the reason it holds. `null` while a
+   * cancelled plan reads its plan state (`status: 'cancelled'`); the reason is
+   * non-null only for `held` and `waiting`.
+   */
+  coverage: notificationCoverageSchema.nullable(),
+  coverageReason: notificationCoverageReasonSchema.nullable(),
   /** The newest ready revision of the frozen template, when newer than the frozen one. */
   newerReadyRevision: z.number().int().positive().nullable(),
   /**
@@ -177,14 +216,34 @@ export const notificationPlanSchema = z.object({
 export const notificationPlanRevisionInputSchema = z
   .object({
     templateId: z.string().uuid().optional(),
-    /** The SMS spend guard's typed confirmation (N-3). */
-    confirmed: z.boolean().optional(),
-    /** FR-46: required when a `starts` send instant is deferred. */
+    /**
+     * FR-46/N-3: the typed acknowledgement at the committing act. Required when
+     * the act's SMS reach exceeds `sms_confirm_threshold`, or when a `starts`
+     * send instant is deferred. `confirmed` retires: there is one field and one
+     * rule (N-3).
+     */
     acknowledgement: notificationAcknowledgementInputSchema.optional(),
   })
   .strict();
 
 export type NotificationPlanRevisionInput = z.infer<typeof notificationPlanRevisionInputSchema>;
+
+/**
+ * FR-98: the opened-plan summary an activation carries when its publish opened
+ * the plan - the frozen template, plan revision 1, the instances it materialised
+ * and the SMS reach that act committed.
+ */
+export const notificationOpenedPlanSchema = z.object({
+  templateId: z.string(),
+  templateName: z.string(),
+  templateRevision: z.number().int().positive(),
+  revision: z.number().int().positive(),
+  instanceCount: z.number().int().nonnegative(),
+  /** The SMS messages the act commits, measured before materialisation (N-3). */
+  smsReach: z.number().int().nonnegative(),
+});
+
+export type NotificationOpenedPlan = z.infer<typeof notificationOpenedPlanSchema>;
 
 const smsRenderSchema = z.object({
   body: z.string(),

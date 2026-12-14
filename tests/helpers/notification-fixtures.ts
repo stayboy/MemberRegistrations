@@ -2,6 +2,8 @@ import request from 'supertest';
 import type { Express } from 'express';
 import type { Db } from '../../src/db/sql.js';
 import { writeHeaders } from './app.js';
+import { NotificationPlanRepository } from '../../src/repos/notification-plans.js';
+import { createDbFlierStore } from '../../src/storage/db.js';
 
 /**
  * The shared plan fixture (round `notifications-plan-materialised`).
@@ -185,6 +187,35 @@ export async function seedPlanInForce(
   instances: Array<{ id: string; kind: string }>;
 }> {
   const template = await seedTemplate(db, options);
+  // FR-98 refuses a plan for an event that has **no future occurrence**, so a
+  // suite whose event is historical (a delivery grid over last week, an inbox
+  // read) cannot open its plan through the route any more. Such a fixture seeds
+  // the same revision as of the event's own schedule - the way the officer made
+  // it in force before the date - through the one repository the route calls.
+  const [facts] = await db.query<{ future: number; first_date: string | null }>(
+    `select
+       (select count(*)::int from event_occurrences o
+         where o.event_id = e.id and o.status <> 'cancelled'
+           and o.date >= (now() at time zone e.timezone)::date) as future,
+       (select min(o.date)::text from event_occurrences o
+         where o.event_id = e.id and o.status <> 'cancelled') as first_date
+       from events e where e.id = $1`,
+    [eventId],
+  );
+  if (facts && Number(facts.future) === 0 && facts.first_date) {
+    const asOf = new Date(
+      Date.parse(`${facts.first_date}T00:00:00.000Z`) - 2 * 24 * 60 * 60 * 1000,
+    );
+    const repo = new NotificationPlanRepository(db, createDbFlierStore(db), 0);
+    const detail = await repo.revise(eventId, { templateId: template.templateId }, 'seed', asOf);
+    return {
+      ...template,
+      instances: detail.instances.map((instance) => ({
+        id: instance.id,
+        kind: instance.kind,
+      })),
+    };
+  }
   const response = await revise(app, eventId, template.templateId);
   if (response.status !== 201) {
     throw new Error(`revise failed: ${response.status} ${JSON.stringify(response.body)}`);

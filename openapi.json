@@ -3811,6 +3811,148 @@
         ],
         "additionalProperties": false
       },
+      "SeriesWrite": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "ministry": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["code", "name"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "presbyterOnly": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "archivedAt": {
+            "type": ["string", "null"]
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "effectiveFrom": {
+                  "type": "string"
+                },
+                "rrule": {
+                  "type": "string"
+                },
+                "endsOn": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["effectiveFrom", "rrule", "endsOn"],
+              "additionalProperties": false
+            }
+          },
+          "exceptions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["cancelled", "extra"]
+                },
+                "note": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": ["date", "kind", "note"],
+              "additionalProperties": false
+            }
+          },
+          "openedPlan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  },
+                  "templateRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "instanceCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "smsReach": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "templateName",
+                  "templateRevision",
+                  "revision",
+                  "instanceCount",
+                  "smsReach"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "ministry",
+          "presbyterOnly",
+          "timezone",
+          "description",
+          "archivedAt",
+          "schedules",
+          "exceptions",
+          "openedPlan"
+        ],
+        "additionalProperties": false
+      },
       "CreateSeries": {
         "type": "object",
         "properties": {
@@ -3921,6 +4063,23 @@
           },
           "archived": {
             "type": "boolean"
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "acknowledgement": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": ["note"],
+            "additionalProperties": false
           }
         }
       },
@@ -6455,6 +6614,841 @@
           "offerings",
           "stats",
           "summary"
+        ],
+        "additionalProperties": false
+      },
+      "EventParentPatch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventNo": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "audienceIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "system": {
+                  "type": "boolean"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": ["id", "name", "system", "summary"],
+              "additionalProperties": false
+            }
+          },
+          "audienceId": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "system": {
+                "type": "boolean"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": ["id", "name", "system", "summary"],
+            "additionalProperties": false
+          },
+          "ministry": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["code", "name"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "presbyterOnly": {
+            "type": "boolean"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "venueType": {
+            "type": "string",
+            "enum": ["auditorium", "virtual", "hybrid"]
+          },
+          "venueName": {
+            "type": ["string", "null"]
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": ["string", "null"]
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": ["string", "null"]
+          },
+          "tracksMembers": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["draft", "active", "archived"]
+          },
+          "schedule": {
+            "type": "object",
+            "properties": {
+              "locked": {
+                "type": "boolean"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "occurrence_started",
+                        "offering_attached",
+                        "offering_counted",
+                        "attendance_recorded",
+                        "import_suppressed"
+                      ]
+                    },
+                    "date": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["code", "date"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["locked", "reasons"],
+            "additionalProperties": false,
+            "description": "Computed by the same function the write guard calls; read-only on the wire. `reasons` is empty when `locked` is false."
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "enum": ["communion-week", "gospel-week", "home-cells"]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "cycle": {
+                    "type": ["string", "null"]
+                  },
+                  "frequency": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["monthly"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+                    }
+                  }
+                },
+                "required": ["id", "name", "cycle", "frequency", "days"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recurrence": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "schedules": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "effectiveFrom": {
+                          "type": "string"
+                        },
+                        "rrule": {
+                          "type": "string"
+                        },
+                        "endsOn": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["effectiveFrom", "rrule", "endsOn"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "date": {
+                          "type": "string"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": ["cancelled", "extra"]
+                        },
+                        "note": {
+                          "type": ["string", "null"]
+                        }
+                      },
+                      "required": ["date", "kind", "note"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": ["schedules", "exceptions"],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "occurrences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "startTime": {
+                  "type": "string"
+                },
+                "endTime": {
+                  "type": ["string", "null"]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["scheduled", "held", "cancelled"]
+                },
+                "venueType": {
+                  "type": "string",
+                  "enum": ["auditorium", "virtual", "hybrid"]
+                },
+                "capture": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "asOf": {
+                          "type": "string"
+                        },
+                        "ended": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": ["asOf", "ended"],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": ["string", "null"]
+                },
+                "present": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "expected": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "importedRows": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "source": {
+                  "type": "string",
+                  "enum": ["import", "manual", "mixed", "none"]
+                },
+                "legacyEventNo": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": [
+                "id",
+                "date",
+                "startTime",
+                "endTime",
+                "status",
+                "capture",
+                "note",
+                "present",
+                "expected",
+                "importedRows",
+                "source",
+                "legacyEventNo"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "offerings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "offeringId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "availableUntil": {
+                  "type": ["string", "null"]
+                },
+                "expired": {
+                  "type": "boolean"
+                },
+                "terms": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "name": {
+                      "type": ["string", "null"]
+                    },
+                    "purpose": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": ["freewill", "tithe", "building", "missions", "other"]
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "targetMinor": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "defaultAmountMinor": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "startsOn": {
+                      "type": ["string", "null"]
+                    },
+                    "endsOn": {
+                      "type": ["string", "null"]
+                    },
+                    "availableUntil": {
+                      "type": ["string", "null"]
+                    },
+                    "scripture": {
+                      "type": ["string", "null"]
+                    },
+                    "gatewayAccount": {
+                      "type": ["string", "null"]
+                    },
+                    "gatewayMetadata": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string"
+                          },
+                          "additionalProperties": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "createdBy": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": ["string", "null"]
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "name",
+                    "purpose",
+                    "kind",
+                    "currency",
+                    "targetMinor",
+                    "defaultAmountMinor",
+                    "startsOn",
+                    "endsOn",
+                    "availableUntil",
+                    "scripture",
+                    "gatewayAccount",
+                    "gatewayMetadata",
+                    "createdAt",
+                    "createdBy",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                "exceptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": ["skip", "opt_in"]
+                      },
+                      "note": {
+                        "type": ["string", "null"]
+                      }
+                    },
+                    "required": ["date", "kind", "note"],
+                    "additionalProperties": false
+                  }
+                },
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "attachedEvents": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "pledgedMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "paidMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "pendingMinor": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "honorRate": {
+                      "type": "number"
+                    },
+                    "contributionCount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "attachedEvents",
+                    "pledgedMinor",
+                    "paidMinor",
+                    "pendingMinor",
+                    "honorRate",
+                    "contributionCount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "offeringId",
+                "name",
+                "availableUntil",
+                "expired",
+                "terms",
+                "exceptions",
+                "stats"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stats": {
+            "type": "object",
+            "properties": {
+              "attachedEvents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pledgedMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "paidMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "pendingMinor": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "honorRate": {
+                "type": "number"
+              },
+              "contributionCount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "attachedEvents",
+              "pledgedMinor",
+              "paidMinor",
+              "pendingMinor",
+              "honorRate",
+              "contributionCount"
+            ],
+            "additionalProperties": false
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "nextOccurrence": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "attendance": {
+                "type": "object",
+                "properties": {
+                  "memberSessions": {
+                    "type": "object",
+                    "properties": {
+                      "held": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "expected": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "present": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "rate": {
+                        "type": ["number", "null"]
+                      }
+                    },
+                    "required": ["held", "expected", "present", "rate"],
+                    "additionalProperties": false
+                  },
+                  "lastHeld": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          },
+                          "expected": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "present": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["date", "expected", "present"],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "headcountSessions": {
+                    "type": "object",
+                    "properties": {
+                      "held": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": ["held"],
+                    "additionalProperties": false
+                  },
+                  "cancelled": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "upcoming": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "memberSessions",
+                  "lastHeld",
+                  "headcountSessions",
+                  "cancelled",
+                  "upcoming"
+                ],
+                "additionalProperties": false
+              },
+              "offerings": {
+                "type": "object",
+                "properties": {
+                  "attachedCount": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "currency": {
+                    "type": "string"
+                  },
+                  "paidMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "pledgedMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "outstandingMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "countedMinor": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "visitors": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "paidMinor": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": ["count", "paidMinor"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "attachedCount",
+                  "currency",
+                  "paidMinor",
+                  "pledgedMinor",
+                  "outstandingMinor",
+                  "countedMinor",
+                  "visitors"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": ["from", "to", "nextOccurrence", "attendance", "offerings"],
+            "additionalProperties": false
+          },
+          "openedPlan": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "templateId": {
+                    "type": "string"
+                  },
+                  "templateName": {
+                    "type": "string"
+                  },
+                  "templateRevision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "instanceCount": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "smsReach": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "templateId",
+                  "templateName",
+                  "templateRevision",
+                  "revision",
+                  "instanceCount",
+                  "smsReach"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "eventNo",
+          "name",
+          "audienceIds",
+          "audiences",
+          "audienceId",
+          "audience",
+          "ministry",
+          "presbyterOnly",
+          "timezone",
+          "description",
+          "venueType",
+          "venueName",
+          "startDate",
+          "endDate",
+          "startTime",
+          "endTime",
+          "tracksMembers",
+          "status",
+          "schedule",
+          "period",
+          "recurrence",
+          "occurrences",
+          "offerings",
+          "stats",
+          "summary",
+          "openedPlan"
         ],
         "additionalProperties": false
       },
@@ -9100,6 +10094,23 @@
           "period": {
             "description": "Refused: the schedule is written by `PUT .../schedule`; sending this field is a 422 naming it.",
             "not": {}
+          },
+          "templateId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "acknowledgement": {
+            "type": "object",
+            "properties": {
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            },
+            "required": ["note"],
+            "additionalProperties": false
           }
         }
       },
@@ -14359,6 +15370,35 @@
               "additionalProperties": false
             }
           },
+          "coverage": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["covered", "held", "waiting", "uncovered"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverageReason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "duplicate_slot_time",
+                  "cadence_too_coarse",
+                  "event_has_no_future_occurrence",
+                  "template_not_ready",
+                  "template_archived",
+                  "template_ready_to_open"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "newerReadyRevision": {
             "anyOf": [
               {
@@ -14678,6 +15718,8 @@
           "status",
           "template",
           "matchingTemplates",
+          "coverage",
+          "coverageReason",
           "newerReadyRevision",
           "acknowledgement",
           "slots",
@@ -14694,9 +15736,6 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "confirmed": {
-            "type": "boolean"
           },
           "acknowledgement": {
             "type": "object",
@@ -25103,7 +26142,8 @@
         }
       },
       "put": {
-        "summary": "Update or archive a series",
+        "summary": "Update a series; `archived: false` unarchives and opens the plan",
+        "description": "Updates the series’ fields, or archives/unarchives it. **Unarchiving (`archived: false`) publishes the series’ event and opens its plan** (FR-98, the same route the event activation takes, in the same transaction): the save takes the optional `templateId` pick and the typed `acknowledgement` - read only on the `archived -> active` save and ignored on any other - and the response carries the nullable `openedPlan` summary (frozen template, plan revision, instance count, SMS reach) or `null` when nothing opened. Refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_archived`, `422 template_ambiguous` and `422 acknowledgement_required` leave the series archived and write no plan row; a duplicate slot instant or a coarse `starts` cadence publishes held, and a series with **no future occurrence** unarchives **held** - active, no plan row, coverage naming `event_has_no_future_occurrence` - never a refusal, because only the unarchive can repair that fact.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -25126,11 +26166,11 @@
         },
         "responses": {
           "200": {
-            "description": "Series updated.",
+            "description": "The updated series, and the plan summary an unarchive opened.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Series"
+                  "$ref": "#/components/schemas/SeriesWrite"
                 }
               }
             }
@@ -26903,7 +27943,7 @@
       },
       "patch": {
         "summary": "Update the parent (partial); a stale If-Match returns 409",
-        "description": "Updates the parent from its partial fields and is the write the UI uses. `audienceIds` replaces the whole audience set when present (`audienceId` is its one-element alias and must match the first element when both are sent). It carries no occurrence set and no `eventNo` - the event number is minted and immutable, so sending one is refused by name (`422`); `recurrence` and `period` are refused by name too (`422`), because the schedule is written by `PUT /v1/events/{eventId}/schedule` and a stripped key would be a lost edit. A stale If-Match is refused, and the retired `ministry` and `presbyterOnly` fields are not part of the payload.",
+        "description": "Updates the parent from its partial fields and is the write the UI uses. `audienceIds` replaces the whole audience set when present (`audienceId` is its one-element alias and must match the first element when both are sent). It carries no occurrence set and no `eventNo` - the event number is minted and immutable, so sending one is refused by name (`422`); `recurrence` and `period` are refused by name too (`422`), because the schedule is written by `PUT /v1/events/{eventId}/schedule` and a stripped key would be a lost edit. A stale If-Match is refused, and the retired `ministry` and `presbyterOnly` fields are not part of the payload. **Activating (`status: \"active\"`) publishes and opens the plan** (FR-98): the save takes an optional `templateId` pick and the typed `acknowledgement`, the opening runs inside this write’s transaction, and the answer carries `openedPlan` - the frozen template, plan revision 1, the instance count and the SMS reach - or `null` when nothing opened (a non-activating edit, a plan already in force, a cancelled plan, or a publish held). Refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_ambiguous`, `422 template_archived`, `422 event_has_no_future_occurrence` and `422 acknowledgement_required` leave the event `draft` and write no plan row; a duplicate slot instant, a `starts` slot under a too-coarse cadence and a slot whose instants have passed do not refuse - the first two publish **held** (active, no plan row, coverage `held` naming the reason), the last is simply not materialised.",
         "parameters": [
           {
             "name": "X-Actor-Id",
@@ -26934,11 +27974,11 @@
         },
         "responses": {
           "200": {
-            "description": "The updated parent.",
+            "description": "The updated parent, and the plan summary an activation opened.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EventParent"
+                  "$ref": "#/components/schemas/EventParentPatch"
                 },
                 "examples": {
                   "activated": {
@@ -32941,7 +33981,7 @@
       ],
       "get": {
         "summary": "Read the event’s notification plan",
-        "description": "The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.",
+        "description": "The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, the derived **coverage** (`coverage`: `covered` | `held` | `waiting` | `uncovered`, with `coverageReason`; `null` while a cancelled plan reads its plan state - FR-99), its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.",
         "responses": {
           "200": {
             "description": "The plan state, its slots, instances and history.",
@@ -33090,7 +34130,7 @@
       ],
       "post": {
         "summary": "Make a plan revision in force and materialise its instances",
-        "description": "Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. While in force, the same-template Revise applies only when a newer ready revision **changes the plan’s schedule**: the revision in force is superseded, its still-`scheduled` future instances stop (sent and processing history untouched) and the new revision materialises the new schedule. An identical schedule changes nothing and stays a Re-freeze, and a differing `templateId` answers `409 plan_in_force`. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 acknowledgement_required` when the send policy would defer a `starts` slot and the request carries no acknowledgement (FR-46), `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.",
+        "description": "Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. While in force, the same-template Revise applies only when a newer ready revision **changes the plan’s schedule**: the revision in force is superseded, its still-`scheduled` future instances stop (sent and processing history untouched) and the new revision materialises the new schedule. An identical schedule changes nothing and stays a Re-freeze, and a differing `templateId` answers `409 plan_in_force`. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 event_has_no_future_occurrence` when the event has no future occurrence at all, `422 acknowledgement_required` when the send policy would defer a `starts` slot or the act’s SMS reach exceeds `sms_confirm_threshold` and the request carries no acknowledgement (FR-46, N-3), `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.",
         "parameters": [
           {
             "name": "X-Actor-Id",

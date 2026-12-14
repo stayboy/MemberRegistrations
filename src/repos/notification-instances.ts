@@ -303,6 +303,22 @@ export class NotificationInstanceRepository {
     defaults: SendDefaults,
   ): Promise<number> {
     const slotIdByOrder = new Map(slots.map((slot) => [slot.sort_order, slot.id]));
+    // FR-70/N-2: the `revision`-anchored slot materialises exactly once per plan
+    // revision, so the daily horizon job (which re-resolves "now") must not add a
+    // second announce for the revision it already has. A partial unique index
+    // would be the stronger guard; it needs a migration, so the check is made
+    // here on (plan, revision, slot) - the blocking pre-check the amendment names.
+    const announced = new Set(
+      slots.some((slot) => slot.anchor === 'revision')
+        ? (
+            await client.query<{ slot_id: string }>(
+              `select slot_id from notification_slot_instances
+                where plan_id = $1 and revision = $2 and slot_id is not null`,
+              [planId, revision],
+            )
+          ).map((row) => row.slot_id)
+        : [],
+    );
     const occurrences = new Map(
       (
         await client.query<{ id: string; date: string }>(
@@ -313,6 +329,8 @@ export class NotificationInstanceRepository {
     );
     let created = 0;
     for (const entry of entries) {
+      const slotId = slotIdByOrder.get(entry.sortOrder) ?? null;
+      if (slotId && entry.anchor === 'revision' && announced.has(slotId)) continue;
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,

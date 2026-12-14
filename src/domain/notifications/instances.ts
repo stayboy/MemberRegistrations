@@ -1,5 +1,11 @@
-import { ConflictError, ValidationError } from '../../errors/domain-errors.js';
-import type { PlanSlotInput, ResolvedSlotInstant } from './plan.js';
+import { ConflictError, DomainError, ValidationError } from '../../errors/domain-errors.js';
+import { todayIn } from '../series.js';
+import {
+  assertSlots,
+  type PlanEventFacts,
+  type PlanSlotInput,
+  type ResolvedSlotInstant,
+} from './plan.js';
 
 /**
  * Materialisation and the publish refusals
@@ -67,6 +73,80 @@ export function withinHorizon(
   return resolved.filter(
     (entry) => entry.instant.getTime() >= now.getTime() && entry.instant.getTime() <= limit,
   );
+}
+
+/**
+ * The **publish opening**'s past-instant rule (N-2, FR-98): a slot's past
+ * instants are dropped and the opening succeeds on the ones that remain. Unlike
+ * {@link futureInstances} it never refuses a slot, because a publish cannot
+ * deadlock on an instant that has merely passed.
+ */
+export function upcomingInstances(
+  resolved: readonly ResolvedSlotInstant[],
+  now: Date,
+): ResolvedSlotInstant[] {
+  return resolved
+    .filter((entry) => entry.instant.getTime() >= now.getTime())
+    .sort((left, right) => left.instant.getTime() - right.instant.getTime());
+}
+
+/**
+ * FR-98/AC-108: whether the **event has a future occurrence at all** - the
+ * occurrence fact, not a count of resolved instants, because the
+ * `revision`-anchored announce always resolves "now". An occurrence is future
+ * while its calendar date is today or later in the event's timezone; what instant
+ * a slot lands on is the slot rule's business (`slot_in_past` at a Revise,
+ * dropped at an opening).
+ *
+ * The **event** publish door refuses on this fact; the **series** unarchive door
+ * holds instead (FR-98), and the read derives `held` from the same predicate.
+ */
+export function hasFutureOccurrence(facts: PlanEventFacts, now: Date): boolean {
+  const today = todayIn(facts.timezone, now);
+  return facts.occurrences.some(
+    (occurrence) => occurrence.status !== 'cancelled' && occurrence.date >= today,
+  );
+}
+
+/** FR-98/AC-108: the **event publish door** refuses when nothing can be scheduled. */
+export function assertEventHasFutureOccurrence(facts: PlanEventFacts, now: Date): void {
+  if (hasFutureOccurrence(facts, now)) return;
+  throw new ValidationError(
+    'The event has no future occurrence to notify; nothing can be scheduled',
+    'event_has_no_future_occurrence',
+  );
+}
+
+/** The structural opening faults (N-2, FR-98): they hold a publish, never refuse it. */
+export const STRUCTURAL_OPEN_FAULTS = ['duplicate_slot_time', 'cadence_too_coarse'] as const;
+export type StructuralOpenFault = (typeof STRUCTURAL_OPEN_FAULTS)[number];
+
+export function isStructuralOpenFault(code: unknown): code is StructuralOpenFault {
+  return typeof code === 'string' && (STRUCTURAL_OPEN_FAULTS as readonly string[]).includes(code);
+}
+
+/**
+ * FR-99: whether an opening's structural checks would refuse this schedule -
+ * the two facts the derived `held` state names. It resolves the same way the
+ * materialiser does (`assertSlots`), so the read and the publish cannot disagree;
+ * anything that is not one of the two structural faults is rethrown, because it
+ * is a defect rather than a held plan.
+ */
+export function structuralOpenFault(
+  slots: readonly PlanSlotInput[],
+  facts: PlanEventFacts,
+  now: Date,
+  triggerMinutes: number,
+): StructuralOpenFault | null {
+  try {
+    assertTriggerCanHonourStarts(slots, triggerMinutes);
+    assertSlots(slots, facts, now);
+  } catch (error) {
+    const code = error instanceof DomainError ? error.code : null;
+    if (isStructuralOpenFault(code)) return code;
+    throw error;
+  }
+  return null;
 }
 
 export function hasStartsSlot(slots: readonly PlanSlotInput[]): boolean {

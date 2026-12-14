@@ -330,7 +330,7 @@ function registerAudienceSuite(label: string, makeDb: () => Promise<Db>, skip = 
       );
 
       const etag = (await events.parentEtag(parent.id))!;
-      await events.updateParent(parent.id, { status: 'active' }, etag);
+      await events.updateParent(parent.id, { status: 'active' }, etag, 'seed');
 
       const read = await events.getParent(parent.id, EVAL_DATE, EVAL_DATE);
       expect(read!.occurrences[0].expected).toBe(0);

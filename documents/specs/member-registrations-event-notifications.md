@@ -1434,7 +1434,8 @@ reader.
 | ~~`GET`~~    | ~~`/v1/events/{eventId}/flier`~~                                   | **Retired (N-15, Q7)** - the plan read carries each revision's design set with each slot's resolution instead                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `GET`        | `/fliers/{token}`                                                  | Public immutable image; no bearer, outside `/v1`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `GET`        | `/f/{token}`                                                       | The short SMS form of the same public poster: any token prefix of at least **16 hex characters** matching exactly one stored flier, `404` otherwise; no bearer, outside `/v1`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `PATCH`      | `/v1/events/{eventId}`                                             | The events route that **publishes**, and the plan's **second door** (FR-98, 2026-12-14): activating takes the optional `templateId` pick and the typed `acknowledgement` (required above the SMS threshold), and with no plan row opens plan revision 1 in force; refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_ambiguous`, `422 event_has_no_future_occurrence` and `422 acknowledgement_required` leave the event `draft`, while a duplicate slot instant or a `starts` slot under a coarse cadence publishes **held** (active, no plan row); the response carries the opened-plan summary - template, revision, instance count, SMS reach                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `PATCH`      | `/v1/events/{eventId}`                                             | The events route that **publishes**, and the plan's **second door** (FR-98, 2026-12-14): activating takes the optional `templateId` pick and the typed `acknowledgement` (required above the SMS threshold), and with no plan row opens plan revision 1 in force; refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_archived`, `422 template_ambiguous`, `422 event_has_no_future_occurrence` and `422 acknowledgement_required` leave the event `draft`, while a duplicate slot instant or a `starts` slot under a coarse cadence publishes **held** (active, no plan row); the response carries the opened-plan summary - template, revision, instance count, SMS reach                                                                                                                                                                                                                                                                                                                                                                                    |
+| `PUT`        | `/v1/series/{id}`                                                  | The series **unarchive** door that opens the plan (FR-98, 2026-12-14, grill round 2): an `archived: false` save activates the series and runs the same opening in the same transaction. `templateId` and the typed `acknowledgement` sit flat beside `archived`, read **only** on the `archived -> active` save and ignored on any other save; the response carries the nullable `openedPlan` summary - frozen template, plan revision, instance count, SMS reach. Refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_archived`, `422 template_ambiguous` and `422 acknowledgement_required` leave the series archived with no plan row; a duplicate slot instant or a coarse `starts` cadence publishes **held**, and a series with **no future occurrence** unarchives **held** - active, no plan row, coverage naming `event_has_no_future_occurrence`                                                                                                                                                                                                     |
 | `POST`       | `/v1/events/{eventId}/return-to-draft`                             | Release the lock; `409 plan_in_force` while a revision is in force                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `GET`        | `/v1/members/{memberNo}/notifications`                             | Inbox, pending first then read, cursor-paged (`?cursor=&limit=`, limit 1-100, default 50); `pendingCount` is the whole inbox's pending total on every page; `no-store`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `GET`        | `/v1/members/{memberNo}/notification-deliveries`                   | That member's deliveries, cursor-paged by the same microsecond-exact cursor, masked destinations; optional `status` (stored values plus the derived `queued`/`retryable`) filters the member's rows, and without it the full history is returned                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -2452,30 +2453,58 @@ whatsapp`), from one section of the event's notification plan page labelled **Se
   the response MUST carry the **opened-plan summary**: the template, the revision, the instance count and the SMS reach.
   The refusal order is fixed, and the **match failures come first**:
   `422 no_matching_template` (no template's head scope selects the event), `422 template_not_ready` (a head scope
-  selects and no head is ready) and `422 template_ambiguous` (several offerable and no pick) each **refuse the
+  selects and no head is ready), `422 template_archived` (the ready heads that select it are archived, FR-80) and
+  `422 template_ambiguous` (several offerable and no pick) each **refuse the
   publish** - the event stays `draft` and no plan row is written - and a `templateId` that is not offerable MUST answer
   the matching code (FR-80). **Then**, when a match exists and the event has no future occurrence, the publish MUST be
-  refused `422 event_has_no_future_occurrence`, the code a late Revise answers for the same fact. **Then** the
+  refused `422 event_has_no_future_occurrence` - the occurrence fact, never a count of resolved instants - and **no plan
+  is ever opened for an event with no future occurrence**. The event door keeps refusing this fact because the refusal
+  leaves the event `draft`, where its schedule stays repairable; the **series door holds instead** (below), because only
+  it can repair the same fact, and a refusal there would roll the unarchive back and leave the series archived - a
+  permanent deadlock, with the generate never seeing an archived event and Revise blocked `409 event_not_active` (the
+  deliberate asymmetry). **Then** the
   structural faults, which MUST NOT refuse: a **duplicate slot instant** and a **cadence too coarse for a `starts`
   slot** (FR-42) MUST publish the event **active with no plan row**, and a slot's past instants MUST simply not be
   materialised, so the opening succeeds on the instants that remain. An activation that would open a plan whose **SMS
   reach** - computed server-side, before materialisation, from the same slot/occurrence resolution the materialiser
   uses - exceeds `notification_defaults.sms_confirm_threshold` MUST carry the typed acknowledgement (N-3) and MUST
   answer `422 acknowledgement_required` without it, leaving the event `draft`; a Revise carries the same field under the
-  same rule. The opening MUST be a **no-op** for an event
-  whose plan already holds a revision in force, MUST **never re-open** a **cancelled** plan - officer Revise is the
-  re-arm - and MUST take the same route on the series **unarchive** path. Activation is one-way (`active` is never
-  returned to draft by it), so the opening fires once per publish.
+  same rule. A Revise answers the event-level code when no slot is named, but the per-slot `422 slot_in_past` answers
+  first when a slot's every instant is past, naming the slot (N-2). The opening MUST be a **no-op** for an event
+  whose plan already holds a revision in force and MUST **never re-open** a **cancelled** plan - officer Revise is the
+  re-arm. Activation is one-way (`active` is never returned to draft by it), so the opening fires once per publish.
+
+- **The series door takes the same opening** (2026-12-14, grill round 2). `PUT /v1/series/{id}` with `archived: false`
+  activates the series' event, so it MUST open the plan by the same route, inside the same transaction and after the
+  status write. `UpdateSeries` MUST carry `templateId` and the typed `acknowledgement` **flat beside `archived`**, read
+  **only** on the `archived -> active` save and ignored on any other save. The response MUST carry a nullable
+  **`openedPlan`** summary - the frozen template, the plan revision, the instance count and the SMS reach - null when
+  the save opened nothing. A match failure, a pick that is not offerable or a missing required acknowledgement MUST
+  refuse the save with the event door's code (`422 no_matching_template`, `422 template_not_ready`,
+  `422 template_archived`, `422 template_ambiguous`, `422 acknowledgement_required`), leaving the series archived as it
+  was and writing no plan row; a duplicate slot instant or a coarse `starts` cadence publishes **held**, as above.
+  **When the series has no future occurrence the unarchive MUST succeed and hold**: the series becomes active, **no plan
+  row is written**, and the derived coverage MUST name `event_has_no_future_occurrence` (FR-99) - never a refusal, and
+  never a plan. The daily generate then fills occurrences (it expands only `active` events) and the officer **Revises**
+  (the EC-47/EC-49 model).
 
 - **FR-99 (coverage is derived).** The event's **coverage** MUST be derived at read, never stored, and MUST add no
   migration: **covered** when a plan revision is in force; **held** when an offerable match exists and an opening's
-  structural checks would refuse it (a slot instant computed twice for one occurrence, or the deployed cadence against a
-  `starts` slot), with that reason named (`Held - <reason>`); **waiting** whenever a match exists but **no plan revision
+  structural checks would refuse it (a slot instant computed twice for one occurrence, the deployed cadence against a
+  `starts` slot, or the event-level `event_has_no_future_occurrence` a series unarchive held on), with that reason named
+  (`Held - <reason>`); **waiting** whenever a match exists but **no plan revision
   is in force** - subsuming (a) a head scope selects and no head is ready (`Matches «X» - not ready yet`) and (b) an
   **offerable head exists and no plan row is open** (`Matches «X» - ready to open`), including the post-held-fix case
   where the structural fault is corrected, the event is active and no plan row exists; **uncovered** when no head scope
-  selects (`No template matches this event`). The state and both waiting captions MUST derive from the plan read's
-  matching entries (their head scope and readiness). The **held reason** does **not** derive from a matching entry's
+  selects (`No template matches this event`). `event_has_no_future_occurrence` is a **held** reason, never a waiting
+  caption or a refusal on the series door: it names the fact no opening opens a plan on, so the event door refuses it
+  while a series unarchive succeeds and holds with no plan row (FR-98), and the series reads **held** until the
+  generate yields an occurrence and an officer Revises. The **event-level** reason is **head-independent** and derives
+  at any offerable-head count on a non-draft event, so a series that held with no future occurrence reads **held** even
+  when several heads were offerable. The **structural** reasons derive only on the **single** offerable head, because a
+  carried pick is not derivable at read; with several offerable and a structural fault, the read says **waiting** and
+  the plan page's opening attempt names the code (the derivable limit). The state and both waiting captions MUST derive from the plan
+  read's matching entries (their head scope and readiness). The **held reason** does **not** derive from a matching entry's
   `readyRevision`: it MUST be computed server-side from the offerable head's schedule against the event's occurrences
   and the deployed cadence, and the read's field name stays the build round's. A revision in force that was
   **cancelled** MUST read its plan state (`Cancelled`), never a coverage word: coverage answers why nothing will send,
@@ -2614,7 +2643,7 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-51: **Given** failures exist and a digest recipient is configured, **When** the officer sends the failure report on demand, **Then** the same digest the daily job would send is emailed once, the actor is recorded, and a second click while it is in flight does not send twice; **Given** no recipient is configured, **Then** the action is refused `409 digest_unconfigured` and nothing is sent. (FR-33)
 
-### AC-52: **Given** an active event with a revision in force, **When** its detail loads, **Then** it carries a summary card - plan status, the frozen template and plan revision, the next send, one read-only line naming any live suppression by channel or kind ("SMS off for this event", "Reminders off for this event", joined at most two then +N, and no line when there are none), the derived coverage state **Covered** and a link to the plan that is its **only control** - and no authoring controls; **Given** an event with nothing in force, **Then** the card reads **Not notified yet** with the derived coverage state - **Waiting** with `Matches «X» - not ready yet`, **Uncovered** with `No template matches this event`, or **Held** with the structural reason (a duplicate slot instant, or a cadence too coarse for a `starts` slot) - and the same link opens the plan page's state, "because authoring lives on the template (N-15)"; **Given** a draft event, **Then** the card names the event's status as the reason, because a revision is made in force only on an active event; **Given** a cancelled plan, **Then** the card reads **Cancelled**, never a coverage word; **Given** either read (plan or suppressions) fails, **Then** the card reads **Plan unavailable** and never as no plan; a **Waiting** card names `Matches «X» - ready to open` once an offerable head exists and no plan row is open, and a **Held** card names its structural reason (FR-99). (FR-49, FR-99)
+### AC-52: **Given** an active event with a revision in force, **When** its detail loads, **Then** it carries a summary card - plan status, the frozen template and plan revision, the next send, one read-only line naming any live suppression by channel or kind ("SMS off for this event", "Reminders off for this event", joined at most two then +N, and no line when there are none), the derived coverage state **Covered** and a link to the plan that is its **only control** - and no authoring controls; **Given** an event with nothing in force, **Then** the card reads **Not notified yet** with the derived coverage state - **Waiting** with `Matches «X» - not ready yet`, **Uncovered** with `No template matches this event`, or **Held** with the structural reason (a duplicate slot instant, a cadence too coarse for a `starts` slot, or `event_has_no_future_occurrence` on a series unarchive) - and the same link opens the plan page's state, "because authoring lives on the template (N-15)"; **Given** a draft event, **Then** the card names the event's status as the reason, because a revision is made in force only on an active event; **Given** a cancelled plan, **Then** the card reads **Cancelled**, never a coverage word; **Given** either read (plan or suppressions) fails, **Then** the card reads **Plan unavailable** and never as no plan; a **Waiting** card names `Matches «X» - ready to open` once an offerable head exists and no plan row is open, and a **Held** card names its structural reason (FR-99). (FR-49, FR-99)
 
 ### AC-58 (**superseded** - superseded by AC-79 and N-15 - one row per template, no channel discriminator): **Given** the template library, **When** it lists, **Then** every **template** row carries exactly one channel, its own name, its scope and its revision count, every **pattern** row carries its own name, its scope, its slot count and its revision count, and two records of the same channel can be created and listed beside each other with no grouping row above them; **When** an officer edits one, **Then** `revision + 1` is written, the previous revision is unchanged and the list shows the new revision count; **When** one is archived, **Then** it leaves new picks, still renders every revision a plan has frozen, and a new assignment answers `422 template_archived`. (FR-54)
 
@@ -2979,11 +3008,24 @@ they read **Covered**; **Given** a match whose head revision is a draft, **Then*
 `Matches «X» - not ready yet`; **Given** an offerable head and no plan row - including a held fault since corrected -
 **Then** both read **Waiting** with `Matches «X» - ready to open`; **Given** an event no head scope selects, **Then**
 **Uncovered** with `No template matches this event`; **Given** a structural refusal at publish, **Then** **Held** with
-the reason named (a duplicate slot instant, or a cadence too coarse for a `starts` slot); **Given** a cancelled plan,
+the reason named (a duplicate slot instant, a cadence too coarse for a `starts` slot, or
+`event_has_no_future_occurrence` on a series unarchive); **Given** a cancelled plan,
 **Then** **Cancelled**; **And** the state is derived at read with no stored row and no migration, from the plan read's
 matching entries (head scope and readiness) and, for a held reason, from the offerable head's schedule computed against
 the occurrences and the deployed cadence - not from a matching entry's `readyRevision`; **And** the Plans landing keeps
 its four chips, its columns and its meta and carries no coverage field. (FR-49, FR-97, FR-99)
+
+### AC-110: The series unarchive door (FR-98, FR-99)
+
+**Given** an archived series with an offerable match, **When** it is unarchived with `archived: false`, **Then** the
+plan opens by the publish route in the same transaction and the response carries the nullable `openedPlan` summary
+(frozen template, plan revision, instance count, SMS reach), the `templateId` pick and the typed `acknowledgement`
+being read only on the `archived -> active` save; **Given** no offerable match, or an SMS reach above the threshold
+with no acknowledgement, **Then** the save answers `422` (the event door's match code, or
+`422 acknowledgement_required`) and the series stays archived with no plan row; **Given** a series with **no future
+occurrence**, **Then** the unarchive succeeds, the series is active, no plan row exists, and coverage reads **Held** with
+`event_has_no_future_occurrence` until the daily generate yields an occurrence and officer Revise opens the plan.
+(FR-98, FR-99)
 
 ## Edge Cases
 
@@ -3087,12 +3129,18 @@ event`; a revision answers `422 no_matching_template`.
   slot.
 - **EC-46.** A draft event is activated with no offerable match: the publish is refused, the event stays draft and no
   plan row exists; the officer publishes the template's revision (or fixes the scope) and activates again, and that
-  activation opens revision 1. The series unarchive path behaves the same way.
+  activation opens revision 1. The series unarchive door takes the same match refusals and the same acknowledgement
+  rule, and a refusal leaves the series archived with no plan row; but where the fault is a **series with no future
+  occurrence**, the unarchive **holds** instead of refusing - it succeeds, writes no plan row and reads **Held** with
+  `event_has_no_future_occurrence` (EC-47), because a refusal would roll it back into a permanent deadlock.
 - **EC-47.** An active event with no plan row - a legacy event published before the opening existed, or one whose held
   structural fault has since been corrected - reads **Waiting**: `Matches «X» - not ready yet` while no head is ready,
   and `Matches «X» - ready to open` once one is. It does not clear to **Covered** on that readiness change, because no
   plan revision exists, and nothing opens; officer Revise (or Cancel then Revise) is the only opener, and no occurrence
-  catches up.
+  catches up. A series unarchived with **no future occurrence** is the held case, not this one: it reads **Held** with
+  `event_has_no_future_occurrence`, because no opening may open a plan on that fact; once the daily generate yields a
+  future occurrence (it expands only `active` events), it becomes **Waiting** with `Matches «X» - ready to open` and
+  officer Revise opens the plan - the same no-plan, no-catch-up rule.
 - **EC-48.** An active event with a plan revision in force is published again after `return-to-draft`: the cancelled
   revision stays cancelled, the activation opens nothing, coverage reads **Cancelled**, and officer Revise makes the
   next revision - a publish never resurrects a cancelled plan.
@@ -3202,7 +3250,9 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   (FR-98): the `422 no_matching_template`, `422 template_not_ready`, `422 template_ambiguous`,
   `422 event_has_no_future_occurrence` and `422 acknowledgement_required` refusals, the optional `templateId` pick, the
   typed `acknowledgement` and the opened-plan summary on the response, with the Revise route's added
-  `422 event_has_no_future_occurrence`.
+  `422 event_has_no_future_occurrence`. Its `PUT /v1/series/{id}` entry carries the same opening for the unarchive save:
+  `templateId` and `acknowledgement` flat beside `archived`, read only on the `archived -> active` save, the nullable
+  `openedPlan` summary, the same refusal codes, and the hold with `event_has_no_future_occurrence` (FR-98).
 - **`member-registrations-ussd.md`** — the identified menu gains Notifications before My Profile, and the display
   glossary gains the `menu.notifications` and `notifications.*` keys that its completeness test requires, and its
   `pageSize` map gains the inbox list (5 at 182, 3 at Nalo's 120).
@@ -3435,7 +3485,10 @@ Approving this spec is not that authorisation, and this section says so plainly 
   `422 acknowledgement_required`), the optional `templateId` pick and the typed `acknowledgement`, and the
   **opened-plan summary** on its response; the Revise route gains `422 event_has_no_future_occurrence` and the same
   `422 acknowledgement_required` rule; and the plan
-  read serves the derived **coverage** state with its held reason (FR-99). The build round **must name this gate** under
+  read serves the derived **coverage** state with its held reason (FR-99). **Extended in writing (grill round 2):** the
+  same gate covers the series **unarchive** door - `templateId` and the typed `acknowledgement` on `UpdateSeries`, read
+  only on the `archived -> active` save, the nullable `openedPlan` summary on its response, and the
+  `event_has_no_future_occurrence` held reason - with no migration added. The build round **must name this gate** under
   §17. Approving this spec is not that authorisation.
 - **A UI surface - the reason editor.** Reasons get their own surface under Notifications - **a dialog
   opened over the Reasons list, reusing the composer's shell** (head, vertical left rail, pane, foot)
@@ -3718,6 +3771,29 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-14 (the series door, second grill round).** The unarchive path named in the entry below is now stated as its
+  own door: `PUT /v1/series/{id}` with `archived: false` opens the plan by the event door's route, in the same
+  transaction. `UpdateSeries` gains `templateId` and the typed `acknowledgement`, **flat beside `archived`** and read
+  **only** on the `archived -> active` save (ignored otherwise), because a door that cannot name its pick or confirm its
+  spend is a dead end; the response carries a nullable **`openedPlan`** summary - frozen template, plan revision,
+  instance count, SMS reach - the same MUST the publish response already owes. The same match and acknowledgement
+  refusals leave the series archived; the structural faults publish **held**. One deliberate asymmetry: a series with
+  **no future occurrence** **succeeds and holds** - active, no plan row, coverage naming the new held reason
+  **`event_has_no_future_occurrence`** - while the event publish door **keeps refusing**
+  `422 event_has_no_future_occurrence`, and **no plan is ever opened for an event with no future occurrence**. Refusing
+  the unarchive would roll it back into a deadlock (archived, `409 event_not_active` on Revise, the generate blind to
+  it), so the unarchive holds and the generate-then-Revise repair (EC-47/EC-49) applies. Two reconciling edits land with
+  it: FR-98's publish row and refusal list gain `422 template_archived`, which FR-80 and the build already return, and
+  the late-Revise sentence is qualified - a slot whose every instant is past answers the per-slot `422 slot_in_past`
+  first, naming the slot, and the event-level code answers when no slot is named. The coverage vocabulary therefore
+  gains the held reason `event_has_no_future_occurrence` (FR-99). The review's AC-coverage P2 is reconciled in this same
+  amendment: AC-52 and AC-109 name the third Held reason, and the new **AC-110** covers the series door and the hold's
+  generate-then-Revise recovery. A grill-round-3 clarification states FR-99's derivation: the event-level reason is
+  **head-independent** at any offerable-head count, while the structural reasons derive only on the single offerable
+  head, several offerable heads reading **waiting** until the opening attempt names the code. It extends the named wire gate in the Gates section,
+  adds no migration and deletes no route; subject to the §2 spec review and the owner's re-approval. Historical entries
+  below are untouched. See `documents/rounds/plan-opening-build.md`.
 
 - **2026-12-14 (publishing opens the plan).** Making a revision in force is no longer the only opener. **Activating**
   an event - draft -> active, and the series unarchive path - now opens the plan inside the activation's own transaction

@@ -13,6 +13,8 @@ import { assertDate } from '../domain/contacts.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import { resolveCalendarOccurrences, resolveSeriesOccurrences } from './occurrences.js';
 import { sweepOccurrenceCancelled } from './notification-instances.js';
+import type { PlanOpener } from './plan-opener.js';
+import type { NotificationOpenedPlan } from '../schemas/notifications.js';
 import {
   generateMonthlyPeriod,
   generateMonthlyPeriodInWindow,
@@ -1068,6 +1070,14 @@ export interface EventScheduleGuardState {
   reasons: EventScheduleLockReason[];
 }
 
+/**
+ * The `PATCH` answer: the parent, and the plan summary an activation opened (FR-98).
+ */
+export interface EventParentWriteResult {
+  parent: EventParentItem;
+  openedPlan: NotificationOpenedPlan | null;
+}
+
 export interface EventParentItem {
   id: string;
   eventNo: string;
@@ -1391,7 +1401,17 @@ export async function scheduleGuardFor(
 }
 
 export class EventRepository {
-  constructor(private readonly db: Db) {}
+  /**
+   * `plans` is the publish opening's collaborator (FR-98): it opens the event's
+   * plan inside the activation's own transaction and on the transaction's
+   * client. It is optional so the repository paths that never publish (occurrence
+   * generation, clocking lookups) and the parent-field writes under test can be
+   * built without a plan store; the app's router always wires it.
+   */
+  constructor(
+    private readonly db: Db,
+    private readonly plans?: PlanOpener,
+  ) {}
 
   /** One row per event parent, with its window occurrences and figures. */
   async listParents(query: EventParentListQuery): Promise<EventParentItem[]> {
@@ -2064,12 +2084,19 @@ export class EventRepository {
    * `PATCH /v1/events/{eventId}`: the parent fields only. Status moves forward
    * from `draft` to `active`; `archived` is the archive route's job, and an
    * archived parent is read-only.
+   *
+   * Activating **publishes** and may open the plan (FR-98): inside this
+   * transaction and after the status write, an event with no plan row opens plan
+   * revision 1 in force and materialises it. A match failure, an event with no
+   * future occurrence and a missing acknowledgement all throw, so the status
+   * write rolls back and the event stays `draft`.
    */
   async updateParent(
     id: string,
     input: UpdateEventParentInput,
     expectedEtag: string | null,
-  ): Promise<EventParentItem> {
+    actor: string,
+  ): Promise<EventParentWriteResult> {
     const current = await this.loadParentCore(id);
     if (!current) throw new NotFoundError(`Event ${id} was not found`);
     if (current.status === 'archived') {
@@ -2131,6 +2158,8 @@ export class EventRepository {
       await assertRecurringNameFree(this.db, name, audienceIds, id);
     }
 
+    let openedPlan: NotificationOpenedPlan | null = null;
+    const activating = nextStatus === 'active' && asStatus(current.status) === 'draft';
     await this.db.transaction(async (tx) => {
       await tx.query(
         `update events
@@ -2168,10 +2197,18 @@ export class EventRepository {
       // `PATCH` replaces the whole set, in the same transaction as the row and
       // the `audience_id` shim that mirrors its primary (A-2a).
       await replaceEventAudiences(tx, id, audienceIds);
+      // FR-98: the publish opens the plan after the status write, inside this
+      // transaction. A refusal throws here, so the activation rolls back whole.
+      if (activating && this.plans) {
+        openedPlan = await this.plans.openOnPublish(tx, id, actor, {
+          templateId: input.templateId,
+          acknowledgement: input.acknowledgement,
+        });
+      }
     });
 
     const window = await this.parentWindow(this.db, id);
-    return (await this.getParent(id, window.from, window.to))!;
+    return { parent: (await this.getParent(id, window.from, window.to))!, openedPlan };
   }
 
   /**

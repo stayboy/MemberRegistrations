@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 
 let harness: TestApp;
 let app: TestApp['app'];
@@ -39,9 +40,29 @@ function standaloneBody(overrides: Record<string, unknown> = {}): Record<string,
   };
 }
 
+/**
+ * FR-98 makes publishing a materialisation: an event with no future occurrence
+ * cannot be opened, so a body a test activates carries one live session beyond
+ * today (the asserted historical sessions stay untouched).
+ */
+const publishableDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+function publishableBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return standaloneBody({
+    occurrences: [
+      { date: '2026-11-27' },
+      { date: '2026-11-28', startTime: '18:00' },
+      { date: publishableDate },
+    ],
+    ...overrides,
+  });
+}
+
 beforeAll(async () => {
   harness = await createTestApp();
   app = harness.app;
+  // Publishing opens the plan (FR-98): a draft event needs one offerable match.
+  await seedTemplate(harness.db, { name: 'Events write suite template' });
 
   const [everyone] = await harness.db.query<{ id: string }>(
     `select id from audiences where system_key = 'everyone'`,
@@ -366,7 +387,7 @@ describe('POST /v1/events', () => {
 
 describe('PATCH /v1/events/{eventId}', () => {
   it('moves draft to active and refuses the backwards transition', async () => {
-    const created = await createEvent(standaloneBody({ name: 'Patch Status' }));
+    const created = await createEvent(publishableBody({ name: 'Patch Status' }));
     expect(created.status).toBe(201);
     const id = created.body.id as string;
     const draftEtag = created.headers.etag as string;
@@ -458,7 +479,7 @@ describe('PATCH /v1/events/{eventId}', () => {
   });
 
   it('refuses archiving through PATCH and archives through the archive route', async () => {
-    const created = await createEvent(standaloneBody({ name: 'Patch Archive' }));
+    const created = await createEvent(publishableBody({ name: 'Patch Archive' }));
     const id = created.body.id as string;
 
     const draftArchive = await patchEvent(
@@ -502,7 +523,7 @@ describe('PATCH /v1/events/{eventId}', () => {
 
 describe('POST /v1/events/{eventId}/archive', () => {
   it('archives an active parent once and keeps its history readable', async () => {
-    const created = await createEvent(standaloneBody({ name: 'Archive One' }));
+    const created = await createEvent(publishableBody({ name: 'Archive One' }));
     const active = await patchEvent(
       created.body.id,
       { status: 'active' },
@@ -557,7 +578,7 @@ describe('POST /v1/events/{eventId}/occurrences/{date}/cancel', () => {
   });
 
   it('cancels an occurrence with its reason and refuses a repeat or an unknown date', async () => {
-    const created = await createEvent(standaloneBody({ name: 'Cancel One' }));
+    const created = await createEvent(publishableBody({ name: 'Cancel One' }));
     const active = await patchEvent(
       created.body.id,
       { status: 'active' },

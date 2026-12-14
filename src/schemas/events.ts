@@ -3,6 +3,10 @@ import { GENDERS } from '../repos/members.js';
 import { audienceSummarySchema } from './audiences.js';
 import { dateStringSchema, memberNoParamSchema } from './common.js';
 import { offeringStatsSchema, termsSchema } from './offerings.js';
+import {
+  notificationAcknowledgementInputSchema,
+  notificationOpenedPlanSchema,
+} from './notifications.js';
 import { seriesSummarySchema } from './reference.js';
 
 export const VENUE_TYPES = ['auditorium', 'virtual', 'hybrid'] as const;
@@ -867,6 +871,14 @@ export const updateEventParentSchema = z
     status: eventStatusSchema.optional(),
     recurrence: recurrenceRefusalSchema,
     period: periodRefusalSchema,
+    /**
+     * FR-98: the activation that publishes may name the template its opening
+     * materialises from; it is only read on the `draft` -> `active` save, and is
+     * refused by the pick's own codes when it is not offerable.
+     */
+    templateId: z.string().uuid().optional(),
+    /** FR-46/N-3: the typed acknowledgement the opening needs above the SMS threshold. */
+    acknowledgement: notificationAcknowledgementInputSchema.optional(),
   })
   .superRefine((value, ctx) => {
     checkAudienceAlias(value, ctx);
@@ -1073,6 +1085,15 @@ export const eventParentSchema = z.object({
   offerings: z.array(eventOfferingSchema),
   stats: offeringStatsSchema,
   summary: eventWindowSummarySchema,
+});
+
+/**
+ * The PATCH answer: the parent, plus the summary of a plan the activation opened
+ * (FR-98). `openedPlan` is null when the save opened nothing - a non-activating
+ * edit, an activation whose event already had a plan row, or a publish held.
+ */
+export const eventParentPatchSchema = eventParentSchema.extend({
+  openedPlan: notificationOpenedPlanSchema.nullable(),
 });
 
 export const eventParentListSchema = z.object({

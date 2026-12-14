@@ -117,19 +117,19 @@ describe('event-parent writes on PGlite', () => {
 
     const draftEtag = (await events.parentEtag(parent.id))!;
     await expect(
-      events.updateParent(parent.id, { status: 'archived' }, draftEtag),
+      events.updateParent(parent.id, { status: 'archived' }, draftEtag, 'seed'),
     ).rejects.toMatchObject({ code: 'status' });
 
-    const active = await events.updateParent(parent.id, { status: 'active' }, draftEtag);
-    expect(active.status).toBe('active');
+    const active = await events.updateParent(parent.id, { status: 'active' }, draftEtag, 'seed');
+    expect(active.parent.status).toBe('active');
 
     const activeEtag = (await events.parentEtag(parent.id))!;
     await expect(
-      events.updateParent(parent.id, { status: 'archived' }, activeEtag),
+      events.updateParent(parent.id, { status: 'archived' }, activeEtag, 'seed'),
     ).rejects.toMatchObject({ code: 'status' });
 
     await expect(
-      events.updateParent(parent.id, { name: 'Stale' }, draftEtag),
+      events.updateParent(parent.id, { name: 'Stale' }, draftEtag, 'seed'),
     ).rejects.toBeInstanceOf(ConflictError);
 
     const archived = await events.archiveParent(parent.id);
@@ -158,7 +158,7 @@ describe('event-parent writes on PGlite', () => {
     ).rejects.toMatchObject({ code: 'event_draft' });
 
     const etag = (await events.parentEtag(parent.id))!;
-    await events.updateParent(parent.id, { status: 'active' }, etag);
+    await events.updateParent(parent.id, { status: 'active' }, etag, 'seed');
 
     const cancelled = await events.cancelOccurrence(
       parent.id,

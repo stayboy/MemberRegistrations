@@ -4,6 +4,7 @@ import { migrate } from '../../src/db/migrate.js';
 import type { Db } from '../../src/db/sql.js';
 import { SeriesRepository } from '../../src/repos/series.js';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 import { createScratchPgDb } from '../helpers/scratch-db.js';
 
 function utcToday(): string {
@@ -191,6 +192,8 @@ async function insertPledge(input: {
 
 beforeAll(async () => {
   harness = await createTestApp();
+  // Publishing opens the plan (FR-98): a draft event needs one offerable match.
+  await seedTemplate(harness.db, { name: 'Events suite template' });
   series = new SeriesRepository(harness.db);
 
   const main = await series.create(

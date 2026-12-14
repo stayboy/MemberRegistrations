@@ -66,11 +66,15 @@ describe('series through Drizzle', () => {
       .set(writeHeaders)
       .send({ archived: true });
     expect(archived.body.archivedAt).not.toBeNull();
+    // The PUT answer carries the nullable opening summary (FR-98); a save that
+    // does not unarchive opens nothing, and the list rows do not carry the field.
+    const { openedPlan, ...archivedSeries } = archived.body as Record<string, unknown>;
+    expect(openedPlan).toBeNull();
 
     const active = await request(harness.app).get('/v1/series').set(readHeaders);
-    expect(active.body.items).not.toContainEqual(archived.body);
+    expect(active.body.items).not.toContainEqual(archivedSeries);
     const all = await request(harness.app).get('/v1/series?includeArchived=true').set(readHeaders);
-    expect(all.body.items).toContainEqual(archived.body);
+    expect(all.body.items).toContainEqual(archivedSeries);
   });
 
   it('lets exactly one concurrent schedule append win', async () => {
