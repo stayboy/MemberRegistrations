@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { occurrenceId, seedEvent } from '../helpers/event-fixtures.js';
 import { reachableContacts } from '../helpers/member-fixtures.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 
 let harness: TestApp;
 let seriesId: string;
@@ -39,6 +40,8 @@ function listEvents(query: Record<string, string | number> = {}) {
 beforeAll(async () => {
   harness = await createTestApp();
   const app = harness.app;
+  // Publishing opens the plan (FR-98): a draft event needs one offerable match.
+  await seedTemplate(harness.db, { name: 'Events suite template' });
 
   const series = await request(app)
     .post('/v1/series')
@@ -396,7 +399,7 @@ const conferenceBody = {
   venueType: 'auditorium',
   venueName: 'Main Auditorium',
   description: 'Annual strategic conference',
-  occurrences: [{ date: '2026-10-13' }, { date: '2026-10-14' }, { date: '2026-10-15' }],
+  occurrences: [{ date: day(30) }, { date: day(31) }, { date: day(32) }],
 };
 
 const validBody = {
@@ -429,8 +432,8 @@ describe('POST /v1/events', () => {
       ministry: null,
       presbyterOnly: false,
       timezone: 'Africa/Lagos',
-      startDate: '2026-10-13',
-      endDate: '2026-10-15',
+      startDate: day(30),
+      endDate: day(32),
       startTime: '17:30',
       endTime: '20:00',
       venueType: 'auditorium',
@@ -444,14 +447,15 @@ describe('POST /v1/events', () => {
     });
     expect(response.body.occurrences).toHaveLength(3);
     expect(response.body.occurrences[0]).toMatchObject({
-      date: '2026-10-13',
+      date: day(30),
       startTime: '17:30',
       endTime: '20:00',
       status: 'scheduled',
       capture: null,
       note: null,
       present: 0,
-      expected: 0,
+      // The suite's two members joined today, so a future session expects them.
+      expected: 2,
       importedRows: 0,
       source: 'none',
     });
@@ -636,9 +640,9 @@ describe('GET /v1/events/{eventId}', () => {
         expected: session.expected,
       })),
     ).toEqual([
-      { date: '2026-10-13', status: 'scheduled', expected: 0 },
-      { date: '2026-10-14', status: 'scheduled', expected: 0 },
-      { date: '2026-10-15', status: 'scheduled', expected: 0 },
+      { date: day(30), status: 'scheduled', expected: 2 },
+      { date: day(31), status: 'scheduled', expected: 2 },
+      { date: day(32), status: 'scheduled', expected: 2 },
     ]);
   });
 
@@ -691,11 +695,11 @@ describe('PUT /v1/events/{eventId}', () => {
   });
 
   it('rejects an update that leaves a session outside the new range', async () => {
-    const response = await updateEvent(conferenceId, { startDate: '2026-10-14' });
+    const response = await updateEvent(conferenceId, { startDate: day(31) });
 
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('validation_error');
-    expect(response.body.detail).toContain('2026-10-13');
+    expect(response.body.detail).toContain(day(30));
   });
 
   it('treats a cancelled event as read-only', async () => {

@@ -3,12 +3,14 @@ import { assertDate } from '../domain/contacts.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import type { SeriesSummary } from '../schemas/reference.js';
+import type { NotificationOpenedPlan } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { sqlState } from '../errors/sqlstate.js';
 import { audienceMembers } from './audience-members.js';
 import { audienceRules, eventAudiences, replaceEventAudiences } from './event-audiences.js';
 import { resolveSeriesOccurrences } from './occurrences.js';
 import { parseTextArray } from './row-values.js';
+import type { PlanOpener } from './plan-opener.js';
 
 const NEXT_OCCURRENCE_DAYS = 90;
 
@@ -54,6 +56,20 @@ export interface UpdateSeriesInput {
   timezone?: string;
   description?: string | null;
   archived?: boolean;
+  /**
+   * FR-98's series door: the pick and the typed acknowledgement are read **only**
+   * on the `archived -> active` save and ignored on every other save.
+   */
+  templateId?: string;
+  acknowledgement?: { note: string };
+}
+
+/**
+ * The `PUT` answer: the series, and the plan summary an unarchive opened
+ * (FR-98). `openedPlan` is null when the save opened nothing.
+ */
+export interface SeriesWriteResult extends SeriesDto {
+  openedPlan: NotificationOpenedPlan | null;
 }
 
 function isoDate(value: unknown): string | null {
@@ -361,7 +377,11 @@ export async function parentWindowSummary(
 }
 
 export class SeriesRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    /** The publish opening's seam (FR-98); the series unarchive path takes it too. */
+    private readonly plans?: PlanOpener,
+  ) {}
 
   async list(includeArchived = false): Promise<SeriesDto[]> {
     const rows = await this.db.query<{ id: string }>(
@@ -467,7 +487,7 @@ export class SeriesRepository {
     }
   }
 
-  async update(id: string, input: UpdateSeriesInput, actor: string): Promise<SeriesDto> {
+  async update(id: string, input: UpdateSeriesInput, actor: string): Promise<SeriesWriteResult> {
     const current = await this.require(id);
     const sets: string[] = [];
     const params: unknown[] = [id];
@@ -541,6 +561,8 @@ export class SeriesRepository {
 
     if (!changed) throw new ValidationError('No fields to update');
 
+    const unarchiving = input.archived === false && current.archivedAt !== null;
+    let openedPlan: NotificationOpenedPlan | null = null;
     try {
       await this.db.transaction(async (tx) => {
         await tx.query(
@@ -550,6 +572,19 @@ export class SeriesRepository {
         // A series is single-audience, so a ministry or presbyter edit replaces
         // its one-row set in the same transaction as the parent (A-2a).
         if (nextAudienceId) await replaceEventAudiences(tx, id, [nextAudienceId]);
+        // FR-98: unarchiving a series publishes its event again, so it takes the
+        // same opening route an activation does - after the status write and in
+        // this transaction, so a refusal leaves the series archived. The pick and
+        // the typed acknowledgement are read **only** on this save; a series with
+        // no future occurrence **holds** (active, no plan row) rather than
+        // refusing, because a refusal would deadlock the series.
+        if (unarchiving && this.plans) {
+          openedPlan = await this.plans.openOnPublish(tx, id, actor, {
+            templateId: input.templateId,
+            acknowledgement: input.acknowledgement,
+            holdWhenNoFutureOccurrence: true,
+          });
+        }
       });
     } catch (error) {
       if (sqlState(error) === '23505') {
@@ -558,7 +593,7 @@ export class SeriesRepository {
       throw error;
     }
 
-    return this.require(id);
+    return { ...(await this.require(id)), openedPlan };
   }
 
   async addSchedule(

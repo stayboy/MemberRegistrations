@@ -185,10 +185,8 @@ export function createApp(options: AppOptions): Express {
   const ministries = new MinistryRepository(options.db);
   const presbyterTitles = new PresbyterTitleRepository(options.db);
   const audiences = new AudienceRepository(options.db);
-  const series = new SeriesRepository(options.db);
   const imports = new ImportRepository(options.db);
   const shepherding = new ShepherdingRepository(options.db);
-  const events = new EventRepository(options.db);
   const headcounts = new HeadcountRepository(options.db);
   const offeringCounts = new OfferingCountRepository(options.db);
   const offerings = new OfferingRepository(options.db);
@@ -239,6 +237,11 @@ export function createApp(options: AppOptions): Express {
       MESSAGE_SEND_TOKEN: process.env.MESSAGE_SEND_TOKEN,
     });
   const notificationPlans = new NotificationPlanRepository(options.db, flierStore, triggerMinutes);
+  // The events repository publishes through the plan opening (FR-98), so it is
+  // built after the plan repository it delegates the opening to. The series
+  // unarchive path takes the same seam.
+  const events = new EventRepository(options.db, notificationPlans);
+  const series = new SeriesRepository(options.db, notificationPlans);
   const notificationTemplates = new NotificationTemplateRepository(options.db, flierStore);
   const notificationInstances = new NotificationInstanceRepository(options.db, {
     queue: options.notificationQueue,

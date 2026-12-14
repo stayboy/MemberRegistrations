@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { periodById, resolve as resolvePeriod } from '../../src/domain/periods.js';
 import { shiftDate, todayIn } from '../../src/domain/series.js';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
 import { reachableContacts } from '../helpers/member-fixtures.js';
 
@@ -99,6 +100,8 @@ let periodAnchor: string;
 
 beforeAll(async () => {
   harness = await createTestApp();
+  // Publishing opens the plan (FR-98): a draft event needs one offerable match.
+  await seedTemplate(harness.db, { name: 'Events suite template' });
   app = harness.app;
 
   const [everyone] = await harness.db.query<{ id: string }>(

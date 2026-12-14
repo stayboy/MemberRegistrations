@@ -50,6 +50,7 @@ import {
   seriesExceptionInputSchema,
   seriesSchema,
   seriesSummarySchema,
+  seriesWriteSchema,
   updateSeriesSchema,
 } from './schemas/reference.js';
 import {
@@ -81,6 +82,7 @@ import {
   eventOccurrenceSchema,
   eventParentListSchema,
   eventParentDetailSchema,
+  eventParentPatchSchema,
   eventParentSchema,
   eventPeriodListSchema,
   eventPeriodSchema,
@@ -1515,6 +1517,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         MinistryInput: toSchema(ministryInputSchema, 'input'),
         MinistryUpdate: toSchema(ministryUpdateSchema, 'input'),
         Series: toSchema(seriesSchema, 'output'),
+        SeriesWrite: toSchema(seriesWriteSchema, 'output'),
         CreateSeries: toSchema(createSeriesSchema, 'input'),
         UpdateSeries: toSchema(updateSeriesSchema, 'input'),
         Schedule: toSchema(scheduleSchema, 'output'),
@@ -1531,6 +1534,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         EventOccurrence: toSchema(eventOccurrenceSchema, 'output'),
         EventWindowSummary: toSchema(eventWindowSummarySchema, 'output'),
         EventParent: toSchema(eventParentSchema, 'output'),
+        EventParentPatch: toSchema(eventParentPatchSchema, 'output'),
         EventParentDetail: toSchema(eventParentDetailSchema, 'output'),
         EventParentList: toSchema(eventParentListSchema, 'output'),
         EventPeriod: toSchema(eventPeriodSchema, 'output'),
@@ -3024,14 +3028,19 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           },
         },
         put: {
-          summary: 'Update or archive a series',
+          summary: 'Update a series; `archived: false` unarchives and opens the plan',
+          description:
+            'Updates the series’ fields, or archives/unarchives it. **Unarchiving (`archived: false`) publishes the series’ event and opens its plan** (FR-98, the same route the event activation takes, in the same transaction): the save takes the optional `templateId` pick and the typed `acknowledgement` - read only on the `archived -> active` save and ignored on any other - and the response carries the nullable `openedPlan` summary (frozen template, plan revision, instance count, SMS reach) or `null` when nothing opened. Refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_archived`, `422 template_ambiguous` and `422 acknowledgement_required` leave the series archived and write no plan row; a duplicate slot instant or a coarse `starts` cadence publishes held, and a series with **no future occurrence** unarchives **held** - active, no plan row, coverage naming `event_has_no_future_occurrence` - never a refusal, because only the unarchive can repair that fact.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
             content: { 'application/json': { schema: ref('UpdateSeries') } },
           },
           responses: {
-            200: json('Series updated.', 'Series'),
+            200: json(
+              'The updated series, and the plan summary an unarchive opened.',
+              'SeriesWrite',
+            ),
             401: unauthorized,
             404: notFound,
             409: conflict,
@@ -3405,7 +3414,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         patch: {
           summary: 'Update the parent (partial); a stale If-Match returns 409',
           description:
-            'Updates the parent from its partial fields and is the write the UI uses. `audienceIds` replaces the whole audience set when present (`audienceId` is its one-element alias and must match the first element when both are sent). It carries no occurrence set and no `eventNo` - the event number is minted and immutable, so sending one is refused by name (`422`); `recurrence` and `period` are refused by name too (`422`), because the schedule is written by `PUT /v1/events/{eventId}/schedule` and a stripped key would be a lost edit. A stale If-Match is refused, and the retired `ministry` and `presbyterOnly` fields are not part of the payload.',
+            'Updates the parent from its partial fields and is the write the UI uses. `audienceIds` replaces the whole audience set when present (`audienceId` is its one-element alias and must match the first element when both are sent). It carries no occurrence set and no `eventNo` - the event number is minted and immutable, so sending one is refused by name (`422`); `recurrence` and `period` are refused by name too (`422`), because the schedule is written by `PUT /v1/events/{eventId}/schedule` and a stripped key would be a lost edit. A stale If-Match is refused, and the retired `ministry` and `presbyterOnly` fields are not part of the payload. **Activating (`status: "active"`) publishes and opens the plan** (FR-98): the save takes an optional `templateId` pick and the typed `acknowledgement`, the opening runs inside this write’s transaction, and the answer carries `openedPlan` - the frozen template, plan revision 1, the instance count and the SMS reach - or `null` when nothing opened (a non-activating edit, a plan already in force, a cancelled plan, or a publish held). Refusals `422 no_matching_template`, `422 template_not_ready`, `422 template_ambiguous`, `422 template_archived`, `422 event_has_no_future_occurrence` and `422 acknowledgement_required` leave the event `draft` and write no plan row; a duplicate slot instant, a `starts` slot under a too-coarse cadence and a slot whose instants have passed do not refuse - the first two publish **held** (active, no plan row, coverage `held` naming the reason), the last is simply not materialised.',
           parameters: [actorHeader, ifMatchHeader],
           requestBody: {
             required: true,
@@ -3413,10 +3422,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           },
           responses: {
             200: {
-              description: 'The updated parent.',
+              description: 'The updated parent, and the plan summary an activation opened.',
               content: {
                 'application/json': {
-                  schema: ref('EventParent'),
+                  schema: ref('EventParentPatch'),
                   examples: {
                     activated: {
                       summary: 'A draft parent activated after "Save and activate"',
@@ -5194,7 +5203,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the event’s notification plan',
           description:
-            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
+            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, the derived **coverage** (`coverage`: `covered` | `held` | `waiting` | `uncovered`, with `coverageReason`; `null` while a cancelled plan reads its plan state - FR-99), its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
           responses: {
             200: {
               description: 'The plan state, its slots, instances and history.',
@@ -5221,7 +5230,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Make a plan revision in force and materialise its instances',
           description:
-            'Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. While in force, the same-template Revise applies only when a newer ready revision **changes the plan’s schedule**: the revision in force is superseded, its still-`scheduled` future instances stop (sent and processing history untouched) and the new revision materialises the new schedule. An identical schedule changes nothing and stays a Re-freeze, and a differing `templateId` answers `409 plan_in_force`. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 acknowledgement_required` when the send policy would defer a `starts` slot and the request carries no acknowledgement (FR-46), `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.',
+            'Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. While in force, the same-template Revise applies only when a newer ready revision **changes the plan’s schedule**: the revision in force is superseded, its still-`scheduled` future instances stop (sent and processing history untouched) and the new revision materialises the new schedule. An identical schedule changes nothing and stays a Re-freeze, and a differing `templateId` answers `409 plan_in_force`. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 event_has_no_future_occurrence` when the event has no future occurrence at all, `422 acknowledgement_required` when the send policy would defer a `starts` slot or the act’s SMS reach exceeds `sms_confirm_threshold` and the request carries no acknowledgement (FR-46, N-3), `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.',
           parameters: [actorHeader],
           requestBody: {
             required: false,

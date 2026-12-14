@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import { dateStringSchema } from './common.js';
+import {
+  notificationAcknowledgementInputSchema,
+  notificationOpenedPlanSchema,
+} from './notifications.js';
 
 export const ministryInputSchema = z.object({
   code: z.string().min(2).max(16),
@@ -42,6 +46,14 @@ export const updateSeriesSchema = z.object({
   timezone: z.string().min(1).max(64).optional(),
   description: z.string().max(500).nullable().optional(),
   archived: z.boolean().optional(),
+  /**
+   * FR-98's series door: `archived: false` activates the series' event and runs
+   * the plan opening, so the save carries the same pick and typed
+   * acknowledgement the event's activation does. Both are read **only** on the
+   * `archived -> active` save and ignored on any other update.
+   */
+  templateId: z.string().uuid().optional(),
+  acknowledgement: notificationAcknowledgementInputSchema.optional(),
 });
 
 export const scheduleSchema = z.object({
@@ -72,6 +84,15 @@ export const seriesSchema = z.object({
       note: z.string().nullable(),
     }),
   ),
+});
+
+/**
+ * The series `PUT` answer: the series, plus the summary of a plan an unarchive
+ * opened (FR-98). `openedPlan` is null when the save opened nothing - a
+ * non-unarchive edit, an already-active series, or a save that held.
+ */
+export const seriesWriteSchema = seriesSchema.extend({
+  openedPlan: notificationOpenedPlanSchema.nullable(),
 });
 
 export const occurrenceListSchema = z.object({

@@ -2,6 +2,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { periodById } from '../../src/domain/periods.js';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
+import { seedTemplate } from '../helpers/notification-fixtures.js';
 
 /**
  * The period write half (member-registrations-event-periods.md, "Named
@@ -41,6 +42,8 @@ async function storedDates(eventId: string): Promise<string[]> {
 
 beforeAll(async () => {
   harness = await createTestApp();
+  // Publishing opens the plan (FR-98): a draft event needs one offerable match.
+  await seedTemplate(harness.db, { name: 'Events suite template' });
   app = harness.app;
 });
 

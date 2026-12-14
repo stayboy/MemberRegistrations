@@ -9,19 +9,27 @@ import {
 } from '../domain/notifications/plan.js';
 import {
   assertTriggerCanHonourStarts,
+  assertEventHasFutureOccurrence,
   futureInstances,
+  hasFutureOccurrence,
+  structuralOpenFault,
+  upcomingInstances,
   withinHorizon,
 } from '../domain/notifications/instances.js';
 import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
 import {
   notificationAcknowledgementSchema,
   notificationDefaultsSchema,
+  notificationOpenedPlanSchema,
   notificationPlanSchema,
   notificationPlanMatchingTemplateSchema,
   type NotificationAcknowledgement,
+  type NotificationCoverage,
+  type NotificationCoverageReason,
   type NotificationDefaults,
   type NotificationDefaultsWrite,
   type NotificationInstance,
+  type NotificationOpenedPlan,
   type NotificationPlan,
   type NotificationPlanRevisionInput,
   type NotificationPlanTemplate,
@@ -34,7 +42,8 @@ import {
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { scopePredicate } from './notification-templates.js';
-import { recipientsAt } from './notification-recipients.js';
+import { recipientsAt, resolveRecipients } from './notification-recipients.js';
+import type { PlanOpeningInput } from './plan-opener.js';
 import type { FlierLocator, FlierStore } from '../storage/flier-store.js';
 import { flierStorageKey } from '../storage/flier-store.js';
 
@@ -239,11 +248,96 @@ export class NotificationPlanRepository {
 
   /** The plan an event has or would have; an event with no revision reads `not_revised`. */
   async read(eventId: string): Promise<NotificationPlanDetail> {
-    const { event } = await this.eventContext(this.db, eventId);
-    return this.detail(this.db, event);
+    return this.detail(this.db, await this.eventContext(this.db, eventId));
   }
 
-  private async detail(client: DbClient, event: EventRow): Promise<NotificationPlanDetail> {
+  /**
+   * FR-99: the event's coverage, derived at read from the plan's own rows and
+   * the matching entries. Nothing is stored and no column exists.
+   *
+   * **covered** when a revision is in force. Otherwise **held** on either class
+   * of fact: the **event-level** `event_has_no_future_occurrence` a series
+   * unarchive held on, which is **head-independent** and reads at any offerable
+   * count of one or more, or a **structural** fault of the single offerable head
+   * (a slot instant computed twice, or the deployed cadence against a `starts`
+   * slot). **waiting** when a match exists but no revision is in force - not
+   * ready yet, or ready to open - and **uncovered** when no head scope selects
+   * the event; both keep precedence over the event-level fact, because with no
+   * offerable head no opening could have held. A cancelled plan reads its plan
+   * state, so coverage is `null` there.
+   *
+   * The record never derives a structural reason the read cannot see: with
+   * several offerable heads the fault depends on the officer's carried pick, so
+   * the read says **waiting** and the opening attempt names the code (FR-99's
+   * derivable limit). The held reason is computed from the offerable head's
+   * schedule against the event's occurrences and the deployed cadence, never
+   * from a matching entry's `readyRevision`.
+   */
+  private async coverageState(
+    client: DbClient,
+    event: EventRow,
+    facts: PlanEventFacts,
+    plan: PlanRow | null,
+    revisions: readonly RevisionRow[],
+    matching: readonly NotificationPlan['matchingTemplates'][number][],
+    now: Date,
+  ): Promise<{
+    coverage: NotificationCoverage | null;
+    coverageReason: NotificationCoverageReason | null;
+  }> {
+    if (revisions.some((row) => row.status === 'in_force')) {
+      return { coverage: 'covered', coverageReason: null };
+    }
+    const latest = revisions[revisions.length - 1] ?? null;
+    if (plan && latest?.status === 'cancelled') {
+      // The officer's own answer, not an absence of coverage.
+      return { coverage: null, coverageReason: null };
+    }
+    if (matching.length === 0) {
+      return { coverage: 'uncovered', coverageReason: null };
+    }
+    const ready = matching.filter((row) => row.readyRevision !== null);
+    const offerable = ready.filter((row) => !row.archived);
+    if (offerable.length === 0) {
+      return {
+        coverage: 'waiting',
+        coverageReason: ready.length === 0 ? 'template_not_ready' : 'template_archived',
+      };
+    }
+    // The **event-level** fact is head-independent (FR-99, 2026-12-14): no
+    // opening may open a plan without a future occurrence, so it is read at any
+    // **offerable** count of one or more - the series door holds on it even when
+    // several heads were offered and a pick carried. It sits below the
+    // `uncovered` / `waiting` branches on purpose: with no offerable head there is
+    // no opening that could have held, so those states keep their meaning. A
+    // `draft` event never holds on it: the event door refuses the publish and
+    // leaves it draft to be repaired.
+    if (event.status !== 'draft' && !hasFutureOccurrence(facts, now)) {
+      return { coverage: 'held', coverageReason: 'event_has_no_future_occurrence' };
+    }
+    // The **structural** faults stay inside the single-offerable-head branch: they
+    // are named for the head a write-time pick would choose, and the read cannot
+    // see that pick. With several heads the read therefore says `waiting` and the
+    // plan page's opening attempt names the code (FR-99's derivable limit).
+    if (offerable.length === 1) {
+      const head = await this.newestReady(client, offerable[0]!.id);
+      const fault = structuralOpenFault(
+        notificationSchedule(head?.schedule).map((slot) => ({
+          kind: slot.kind,
+          anchor: slot.anchor,
+          offsetMinutes: slot.offsetMinutes,
+        })),
+        facts,
+        now,
+        this.triggerMinutes,
+      );
+      if (fault) return { coverage: 'held', coverageReason: fault };
+    }
+    return { coverage: 'waiting', coverageReason: 'template_ready_to_open' };
+  }
+
+  private async detail(client: DbClient, context: EventContext): Promise<NotificationPlanDetail> {
+    const { event, facts } = context;
     const matching = await this.matchingTemplates(client, event.id);
     const plan = await this.planRow(client, event.id);
     if (!plan) {
@@ -254,6 +348,7 @@ export class NotificationPlanRepository {
         status: 'not_revised',
         template: null,
         matchingTemplates: matching,
+        ...(await this.coverageState(client, event, facts, null, [], matching, new Date())),
         newerReadyRevision: null,
         acknowledgement: null,
         slots: [],
@@ -302,6 +397,7 @@ export class NotificationPlanRepository {
       status,
       template,
       matchingTemplates: matching,
+      ...(await this.coverageState(client, event, facts, plan, revisions, matching, new Date())),
       newerReadyRevision,
       acknowledgement: toAcknowledgement(current?.acknowledgement),
       slots: planSlots.map((slot) => ({
@@ -417,13 +513,22 @@ export class NotificationPlanRepository {
     if (ready.length === 0) {
       throw new ValidationError('No matching template has a ready revision', 'template_not_ready');
     }
-    if (ready.length > 1) {
+    // An archived template is matching but not **offerable**: it stops new
+    // materialisations (FR-75, FR-80), so it is never the automatic pick.
+    const offerable = ready.filter((row) => !row.archived);
+    if (offerable.length === 0) {
+      throw new ValidationError(
+        'Every matching template with a ready revision is archived',
+        'template_archived',
+      );
+    }
+    if (offerable.length > 1) {
       throw new ValidationError(
         'Several templates match this event; name one with templateId',
         'template_ambiguous',
       );
     }
-    const chosen = ready[0]!;
+    const chosen = offerable[0]!;
     const [record] = await client.query<TemplateRow>(
       `select id, name, description, archived_at from notification_templates where id = $1`,
       [chosen.id],
@@ -472,29 +577,70 @@ export class NotificationPlanRepository {
     };
   }
 
-  /** Resolve the frozen schedule against the event and write the plan's rows. */
+  /**
+   * Resolve the frozen schedule against the event and write the plan's rows
+   * (the Revise path; FR-3, FR-4, FR-46, FR-98).
+   *
+   * The refusals run in this order: the coarse cadence against a `starts` slot,
+   * a duplicate instant, a slot whose every instant has passed (`slot_in_past`),
+   * the event-level `event_has_no_future_occurrence`, then the typed
+   * `acknowledgement` - first the `starts` deferral, then the SMS spend guard.
+   * Everything before the write is computed from the same resolution the
+   * materialiser inserts, so a refusal leaves no row.
+   */
   private async materialise(
     client: DbClient,
     eventId: string,
     planId: string,
     revision: number,
-    schedule: readonly NotificationTemplateScheduleSlot[],
+    ready: TemplateRevisionRow,
     facts: PlanEventFacts,
     now: Date,
     snapshot: Record<string, unknown>,
     acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
-  ): Promise<{ slots: SlotRow[]; created: number }> {
-    const inputs: PlanSlotInput[] = schedule.map((slot) => ({
-      kind: slot.kind,
-      anchor: slot.anchor,
-      offsetMinutes: slot.offsetMinutes,
-    }));
+  ): Promise<{ slots: SlotRow[]; created: number; smsReach: number }> {
+    const schedule = notificationSchedule(ready.schedule);
+    const inputs = planSlotInputs(schedule);
     assertTriggerCanHonourStarts(inputs, this.triggerMinutes);
     const resolved = withinHorizon(futureInstances(assertSlots(inputs, facts, now), now), now);
-    const positions = slotPositions(inputs);
+    assertEventHasFutureOccurrence(facts, now);
+
     const defaults = this.sendDefaults(snapshot);
     this.assertStartsAcknowledged(resolved, defaults, acknowledgement);
+    const smsReach = await this.smsReach(
+      client,
+      eventId,
+      schedule,
+      resolved,
+      ready.content,
+      facts,
+      now,
+    );
+    await this.assertSmsAcknowledged(client, smsReach, acknowledgement);
 
+    const written = await this.writePlanRows(
+      client,
+      eventId,
+      planId,
+      revision,
+      schedule,
+      resolved,
+      defaults,
+    );
+    return { ...written, smsReach };
+  }
+
+  /** Insert the revision's slot rows and its resolved instances (FR-3, FR-5). */
+  private async writePlanRows(
+    client: DbClient,
+    eventId: string,
+    planId: string,
+    revision: number,
+    schedule: readonly NotificationTemplateScheduleSlot[],
+    resolved: readonly ResolvedSlotInstant[],
+    defaults: SendDefaults,
+  ): Promise<{ slots: SlotRow[]; created: number }> {
+    const positions = slotPositions(planSlotInputs(schedule));
     const slots: SlotRow[] = [];
     for (const [index, slot] of schedule.entries()) {
       const [inserted] = await client.query<SlotRow>(
@@ -527,10 +673,76 @@ export class NotificationPlanRepository {
       resolved,
       schedule,
       bySlotId,
-      facts,
       defaults,
     );
     return { slots, created };
+  }
+
+  /**
+   * N-3/FR-46: the act's **SMS reach** - how many SMS messages the act commits -
+   * computed server-side before materialisation from the same slot and
+   * occurrence resolution the materialiser inserts. One count per distinct
+   * recipient date: the instances that carry an SMS body on that date, times the
+   * members the event's audience reaches on SMS there (N-4, N-5).
+   */
+  private async smsReach(
+    client: DbClient,
+    eventId: string,
+    schedule: readonly NotificationTemplateScheduleSlot[],
+    resolved: readonly ResolvedSlotInstant[],
+    content: unknown,
+    facts: PlanEventFacts,
+    now: Date,
+  ): Promise<number> {
+    const frozen = frozenContent(content);
+    const byDate = new Map<string, number>();
+    for (const entry of resolved) {
+      const slotId = schedule[entry.sortOrder]?.slotId ?? null;
+      if (!payloadFor(frozen, slotId, entry.kind)?.sms) continue;
+      // The fan-out reads recipients at the occurrence date, or the event's
+      // start for an event-anchored slot (FR-6).
+      const date = entry.occurrenceDate ?? facts.startDate;
+      byDate.set(date, (byDate.get(date) ?? 0) + 1);
+    }
+    let reach = 0;
+    for (const [date, instances] of byDate) {
+      const members = await recipientsAt(client, eventId, date);
+      const recipients = await resolveRecipients(
+        client,
+        members.map((member) => member.id),
+        now,
+      );
+      const sms = members.filter((member) =>
+        recipients.destinations.get(member.id)?.has('sms'),
+      ).length;
+      reach += instances * sms;
+    }
+    return reach;
+  }
+
+  /** The threshold the SMS spend guard reads (N-3); 250 when the church row is absent. */
+  private async smsConfirmThreshold(client: DbClient): Promise<number> {
+    const [row] = await client.query<{ sms_confirm_threshold: number }>(
+      `select sms_confirm_threshold from notification_defaults where id = 'church'`,
+    );
+    return row ? Number(row.sms_confirm_threshold) : 250;
+  }
+
+  /** N-3: above the threshold, the act must carry the typed acknowledgement. */
+  private async assertSmsAcknowledged(
+    client: DbClient,
+    smsReach: number,
+    acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
+  ): Promise<void> {
+    if (acknowledgement) return;
+    const threshold = await this.smsConfirmThreshold(client);
+    if (smsReach > threshold) {
+      throw new ValidationError(
+        `This act reaches ${smsReach} SMS messages, above the ${threshold} the church confirms; ` +
+          'carry an acknowledgement',
+        'acknowledgement_required',
+      );
+    }
   }
 
   /**
@@ -571,7 +783,6 @@ export class NotificationPlanRepository {
     entries: readonly ResolvedSlotInstant[],
     schedule: readonly NotificationTemplateScheduleSlot[],
     bySlotId: ReadonlyMap<string, string>,
-    facts: PlanEventFacts,
     defaults: SendDefaults,
   ): Promise<number> {
     const occurrenceIds = new Map(
@@ -582,9 +793,31 @@ export class NotificationPlanRepository {
         )
       ).map((row) => [row.date, row.id]),
     );
+    // FR-70/N-2: a `revision`-anchored slot materialises **exactly once per plan
+    // revision**, whether the opener was Revise or a publish. The daily horizon
+    // job re-resolves that slot against a later "now", which is a different
+    // instant and would evade the instant key, so the once-only check is made on
+    // the slot and revision before the insert - the blocking pre-check the
+    // amendment names. Only a `revision`-anchored slot is checked: an
+    // occurrence-anchored slot must still materialise an occurrence generated
+    // after the revision was made in force (N-2). A `(plan_id, revision,
+    // slot_id)` unique index would be the stronger guard, but it needs a
+    // migration this round may not take.
+    const announced = new Set(
+      schedule.some((slot) => slot.anchor === 'revision')
+        ? (
+            await client.query<{ slot_id: string }>(
+              `select slot_id from notification_slot_instances
+                where plan_id = $1 and revision = $2 and slot_id is not null`,
+              [planId, revision],
+            )
+          ).map((row) => row.slot_id)
+        : [],
+    );
     let created = 0;
     for (const entry of entries) {
       const slotId = bySlotId.get(schedule[entry.sortOrder]!.slotId) ?? null;
+      if (slotId && entry.anchor === 'revision' && announced.has(slotId)) continue;
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
@@ -669,12 +902,12 @@ export class NotificationPlanRepository {
           throw new ValidationError('The template has no ready revision', 'template_not_ready');
         }
         if (newest.revision === inForce.template_revision) {
-          return this.detail(tx, event);
+          return this.detail(tx, { event, facts });
         }
         const currentSlots = await this.slots(tx, plan.id, inForce.revision);
         if (sameSchedule(currentSlots, notificationSchedule(newest.schedule))) {
           // An identical schedule moves no instance: that stays a Re-freeze.
-          return this.detail(tx, event);
+          return this.detail(tx, { event, facts });
         }
         templateId = inForce.template_id;
         ready = newest;
@@ -737,13 +970,12 @@ export class NotificationPlanRepository {
         ],
       );
 
-      const schedule = notificationSchedule(ready.schedule);
       await this.materialise(
         tx,
         eventId,
         plan.id,
         nextRevision,
-        schedule,
+        ready,
         facts,
         now,
         snapshot,
@@ -754,7 +986,130 @@ export class NotificationPlanRepository {
           where id = $1`,
         [plan.id, nextRevision + 1, actor],
       );
-      return this.detail(tx, event);
+      return this.detail(tx, { event, facts });
+    });
+  }
+
+  /**
+   * FR-98: **publishing opens the plan**, inside the activation's own
+   * transaction and after the status write. It opens only when the event has no
+   * plan row; a plan with a revision in force, or a cancelled plan, is left
+   * alone - officer Revise is the re-arm.
+   *
+   * The refusal order is the spec's: the **match failures** first
+   * (`422 no_matching_template`, `422 template_not_ready`, `422 template_ambiguous`,
+   * and `422 template_archived` for a pick that names a retired template), then
+   * `422 event_has_no_future_occurrence`, then the SMS spend guard's
+   * `422 acknowledgement_required`. Every one of them leaves the event `draft`,
+   * because the caller's transaction rolls back.
+   *
+   * The **event-level fact** is the one deliberate asymmetry between the two
+   * doors (FR-98): the event publish **refuses** it, while the series unarchive
+   * sets `holdWhenNoFutureOccurrence` and **holds** - it succeeds, writes no plan
+   * row and the read derives `held` with `event_has_no_future_occurrence`,
+   * because a refusal there would roll the unarchive back and deadlock the
+   * series.
+   *
+   * The **structural** faults - a duplicate slot instant and a cadence too
+   * coarse for a `starts` slot - do **not** refuse either door: the publish
+   * stands, no plan row is written, and the read derives coverage `held` with
+   * the reason. The past instants a slot resolves are dropped instead of
+   * refusing the publish.
+   *
+   * The rows written are the ones Revise writes - slots, instances, the frozen
+   * pointer - because both call the one materialiser.
+   */
+  async openOnPublish(
+    client: DbClient,
+    eventId: string,
+    actor: string,
+    input: PlanOpeningInput,
+    now: Date = new Date(),
+  ): Promise<NotificationOpenedPlan | null> {
+    if (await this.planRow(client, eventId)) return null;
+    const { facts } = await this.eventContext(client, eventId);
+
+    // 1. The pick. A match failure refuses the publish.
+    const picked = await this.pickTemplate(client, eventId, input.templateId);
+
+    // 2. Then the event's own fact: with no future occurrence there is nothing
+    //    to notify, however many instants a `revision`-anchored slot resolves.
+    //    The event door refuses it; the series door holds with no plan row.
+    if (!hasFutureOccurrence(facts, now)) {
+      if (input.holdWhenNoFutureOccurrence) return null;
+      assertEventHasFutureOccurrence(facts, now);
+    }
+
+    // 3. The structural faults hold rather than refuse.
+    const schedule = notificationSchedule(picked.ready.schedule);
+    const inputs = planSlotInputs(schedule);
+    if (structuralOpenFault(inputs, facts, now, this.triggerMinutes)) return null;
+    const resolved = withinHorizon(upcomingInstances(assertSlots(inputs, facts, now), now), now);
+
+    // 4. The typed acknowledgement, before anything is written.
+    const snapshot = await this.snapshot(client);
+    const defaults = this.sendDefaults(snapshot);
+    this.assertStartsAcknowledged(resolved, defaults, input.acknowledgement);
+    const smsReach = await this.smsReach(
+      client,
+      eventId,
+      schedule,
+      resolved,
+      picked.ready.content,
+      facts,
+      now,
+    );
+    await this.assertSmsAcknowledged(client, smsReach, input.acknowledgement);
+
+    // 5. Plan revision 1 in force, materialised through the one writer.
+    const [created] = await client.query<PlanRow>(
+      `insert into notification_plans (event_id, created_by, updated_by)
+       values ($1, $2, $2)
+       on conflict (event_id) do nothing
+       returning id, next_revision`,
+      [eventId, actor],
+    );
+    const plan = created ?? (await this.planRow(client, eventId));
+    if (!plan) throw new ConflictError('The plan could not be created', 'plan_conflict');
+    if (!created) return null;
+
+    await client.query(
+      `insert into notification_plan_revisions
+         (plan_id, revision, status, template_id, template_revision, default_snapshot,
+          acknowledgement, made_in_force_by, made_in_force_at, created_by, updated_by)
+       values ($1,1,'in_force',$2,$3,$4::jsonb,$5::jsonb,$6,$7,$6,$6)`,
+      [
+        plan.id,
+        picked.record.id,
+        picked.ready.revision,
+        JSON.stringify(snapshot),
+        input.acknowledgement ? JSON.stringify(input.acknowledgement) : null,
+        actor,
+        now,
+      ],
+    );
+    const written = await this.writePlanRows(
+      client,
+      eventId,
+      plan.id,
+      1,
+      schedule,
+      resolved,
+      defaults,
+    );
+    await client.query(
+      `update notification_plans set next_revision = 2, updated_by = $2, updated_at = now()
+        where id = $1`,
+      [plan.id, actor],
+    );
+
+    return notificationOpenedPlanSchema.parse({
+      templateId: picked.record.id,
+      templateName: picked.record.name,
+      templateRevision: picked.ready.revision,
+      revision: 1,
+      instanceCount: written.created,
+      smsReach,
     });
   }
 
@@ -799,7 +1154,7 @@ export class NotificationPlanRepository {
     actor: string,
     now: Date = new Date(),
   ): Promise<NotificationPlanDetail> {
-    const { event } = await this.eventContext(this.db, eventId);
+    const context = await this.eventContext(this.db, eventId);
 
     return this.db.transaction(async (tx) => {
       const plan = await this.planRow(tx, eventId);
@@ -876,7 +1231,7 @@ export class NotificationPlanRepository {
           where id = $1`,
         [plan.id, nextRevision + 1, actor],
       );
-      return this.detail(tx, event);
+      return this.detail(tx, context);
     });
   }
 
@@ -1274,6 +1629,51 @@ function notificationSchedule(value: unknown): NotificationTemplateScheduleSlot[
       offsetMinutes: Number(slot.offsetMinutes),
     };
   });
+}
+
+/** The schedule as the pure resolver takes it (its `slotId` is not part of resolution). */
+function planSlotInputs(schedule: readonly NotificationTemplateScheduleSlot[]): PlanSlotInput[] {
+  return schedule.map((slot) => ({
+    kind: slot.kind,
+    anchor: slot.anchor,
+    offsetMinutes: slot.offsetMinutes,
+  }));
+}
+
+/** A frozen template revision's `kind -> channel -> payload` and slot overrides. */
+interface FrozenPayload {
+  sms?: { bodyText: string };
+}
+
+interface FrozenContent {
+  kinds: Partial<Record<NotificationSlotKind, FrozenPayload>>;
+  slotOverrides?: Record<string, FrozenPayload>;
+}
+
+/** The stored content, read defensively: only the presence of an SMS body is asked. */
+function frozenContent(value: unknown): FrozenContent {
+  if (!value || typeof value !== 'object') return { kinds: {} };
+  const content = value as { kinds?: unknown; slotOverrides?: unknown };
+  return {
+    kinds:
+      content.kinds && typeof content.kinds === 'object'
+        ? (content.kinds as FrozenContent['kinds'])
+        : {},
+    slotOverrides:
+      content.slotOverrides && typeof content.slotOverrides === 'object'
+        ? (content.slotOverrides as Record<string, FrozenPayload>)
+        : undefined,
+  };
+}
+
+/** The payload a slot sends (FR-70): its own override, else its kind's. */
+function payloadFor(
+  content: FrozenContent,
+  slotId: string | null,
+  kind: NotificationSlotKind,
+): FrozenPayload | undefined {
+  const override = slotId ? content.slotOverrides?.[slotId] : undefined;
+  return override ?? content.kinds[kind];
 }
 
 function sameSchedule(

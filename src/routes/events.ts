@@ -92,11 +92,12 @@ async function sendParent(
   res: Response,
   parent: { id: string },
   status = 200,
+  extra: Record<string, unknown> = {},
 ): Promise<void> {
   const etag = await repo.parentEtag(parent.id);
   if (etag) res.setHeader('ETag', etag);
   res.setHeader('Cache-Control', 'no-store');
-  res.status(status).json(parent);
+  res.status(status).json({ ...parent, ...extra });
 }
 
 function assertWindow(from: string, to: string): void {
@@ -345,11 +346,11 @@ export function eventsRouter(
 
   router.patch('/:id', async (req, res) => {
     const id = eventIdSchema.parse(req.params.id);
-    actorOf(req);
+    const actor = actorOf(req);
     refuseLegacyProjections(req.body);
     const input = updateEventParentSchema.parse(req.body);
-    const parent = await repo.updateParent(id, input, expectedEtag(req));
-    await sendParent(repo, res, parent);
+    const { parent, openedPlan } = await repo.updateParent(id, input, expectedEtag(req), actor);
+    await sendParent(repo, res, parent, 200, { openedPlan });
   });
 
   router.put('/:id', async (req, res) => {
