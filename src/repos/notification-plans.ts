@@ -14,9 +14,11 @@ import {
 } from '../domain/notifications/instances.js';
 import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
 import {
+  notificationAcknowledgementSchema,
   notificationDefaultsSchema,
   notificationPlanSchema,
   notificationPlanMatchingTemplateSchema,
+  type NotificationAcknowledgement,
   type NotificationDefaults,
   type NotificationDefaultsWrite,
   type NotificationInstance,
@@ -98,7 +100,8 @@ export class NotificationPlanRepository {
   private async revisions(client: DbClient, planId: string): Promise<RevisionRow[]> {
     return client.query<RevisionRow>(
       `select plan_id, revision, status, template_id, template_revision, default_snapshot,
-              made_in_force_at, made_in_force_by, cancelled_at, cancelled_by, cancel_reason
+              made_in_force_at, made_in_force_by, cancelled_at, cancelled_by, cancel_reason,
+              acknowledgement
          from notification_plan_revisions
         where plan_id = $1
         order by revision`,
@@ -252,6 +255,7 @@ export class NotificationPlanRepository {
         template: null,
         matchingTemplates: matching,
         newerReadyRevision: null,
+        acknowledgement: null,
         slots: [],
         instances: [],
         flier: null,
@@ -299,6 +303,7 @@ export class NotificationPlanRepository {
       template,
       matchingTemplates: matching,
       newerReadyRevision,
+      acknowledgement: toAcknowledgement(current?.acknowledgement),
       slots: planSlots.map((slot) => ({
         slotId: slot.slot_id,
         kind: slot.kind,
@@ -320,6 +325,7 @@ export class NotificationPlanRepository {
         cancelledAt: iso(row.cancelled_at),
         cancelledBy: row.cancelled_by,
         cancelReason: row.cancel_reason,
+        acknowledgement: toAcknowledgement(row.acknowledgement),
       })),
     };
   }
@@ -476,6 +482,7 @@ export class NotificationPlanRepository {
     facts: PlanEventFacts,
     now: Date,
     snapshot: Record<string, unknown>,
+    acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
   ): Promise<{ slots: SlotRow[]; created: number }> {
     const inputs: PlanSlotInput[] = schedule.map((slot) => ({
       kind: slot.kind,
@@ -485,6 +492,8 @@ export class NotificationPlanRepository {
     assertTriggerCanHonourStarts(inputs, this.triggerMinutes);
     const resolved = withinHorizon(futureInstances(assertSlots(inputs, facts, now), now), now);
     const positions = slotPositions(inputs);
+    const defaults = this.sendDefaults(snapshot);
+    this.assertStartsAcknowledged(resolved, defaults, acknowledgement);
 
     const slots: SlotRow[] = [];
     for (const [index, slot] of schedule.entries()) {
@@ -510,7 +519,6 @@ export class NotificationPlanRepository {
       slots.push(inserted!);
     }
     const bySlotId = new Map(slots.map((row) => [row.slot_id, row.id]));
-    const defaults = this.sendDefaults(snapshot);
     const created = await this.insertInstances(
       client,
       eventId,
@@ -523,6 +531,36 @@ export class NotificationPlanRepository {
       defaults,
     );
     return { slots, created };
+  }
+
+  /**
+   * FR-46/AC-45: a `starts` slot whose resolved send instant the send policy
+   * would defer needs a typed acknowledgement, and making the revision in force
+   * without one is refused.
+   *
+   * `daily` batches every kind at the church's send hour, so a `starts` no
+   * longer lands at the session time - the officer has to say they meant it. A
+   * `window` never defers a time-critical kind, so a `starts` there needs
+   * none; and a routine `announce` or `reminder` deferral needs none either,
+   * because the officer chose the window (FR-46).
+   */
+  private assertStartsAcknowledged(
+    resolved: readonly ResolvedSlotInstant[],
+    defaults: SendDefaults,
+    acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
+  ): void {
+    if (acknowledgement) return;
+    const deferred = resolved.some(
+      (entry) =>
+        entry.kind === 'starts' &&
+        applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults).getTime() !==
+          entry.instant.getTime(),
+    );
+    if (!deferred) return;
+    throw new ValidationError(
+      'The send policy defers a starts slot; carry an acknowledgement naming the resolved instant',
+      'acknowledgement_required',
+    );
   }
 
   private async insertInstances(
@@ -571,10 +609,34 @@ export class NotificationPlanRepository {
   }
 
   /**
-   * Make a revision in force (FR-17, FR-79, FR-85). `templateId` may be omitted
-   * only when exactly one matching template has a ready revision. A repeat of
-   * the pair already in force is idempotent; a differing pick is `409
-   * plan_in_force` and is corrected with Cancel then Revise.
+   * Make a revision in force (FR-17, FR-79, FR-85).
+   *
+   * With **no** revision in force this is the first materialisation:
+   * `templateId` may be omitted only when exactly one matching template has a
+   * ready revision, and the revision freezes that template's newest ready
+   * revision.
+   *
+   * With a revision in force the only legal pick is the **same** template: a
+   * different one is `409 plan_in_force` and is corrected with Cancel then
+   * Revise (FR-85). `templateId` may be omitted, and then the **frozen**
+   * template is the one that is meant - the plan does not switch templates
+   * under the officer's feet, and an omitted pick names the template the plan
+   * already depends on.
+   *
+   * That template's **newest ready revision** then decides what happens:
+   *
+   * - it is the frozen one, so the request repeats the revision in force: the
+   *   read comes back unchanged (idempotent, AC-12);
+   * - its **schedule is identical**, so the adoption moves no instance and
+   *   stays a **Re-freeze** (FR-82): the read comes back unchanged;
+   * - its **schedule differs**, so this is the in-force **Revise** (FR-17): the
+   *   revision in force is superseded, its still-`scheduled` future instances
+   *   stop, and the new revision materialises the new schedule.
+   *
+   * The Revise takes the same gates as the first materialisation, so a
+   * `starts` slot the send policy would defer is refused
+   * `422 acknowledgement_required` and the whole transaction rolls back: the
+   * revision in force and its instances are untouched.
    */
   async revise(
     eventId: string,
@@ -589,17 +651,39 @@ export class NotificationPlanRepository {
       let plan = await this.planRow(tx, eventId);
       const existing = plan ? await this.revisions(tx, plan.id) : [];
       const inForce = existing.find((row) => row.status === 'in_force') ?? null;
+
+      let templateId: string;
+      let ready: TemplateRevisionRow;
+
       if (inForce) {
+        if (!plan) throw new ConflictError('The plan could not be read', 'plan_conflict');
         if (input.templateId && input.templateId !== inForce.template_id) {
           throw new ConflictError(
             'The plan already has a revision in force; cancel it before revising',
             'plan_in_force',
           );
         }
-        return this.detail(tx, event);
+        // The same template, named or omitted: the frozen one.
+        const newest = await this.newestReady(tx, inForce.template_id);
+        if (!newest) {
+          throw new ValidationError('The template has no ready revision', 'template_not_ready');
+        }
+        if (newest.revision === inForce.template_revision) {
+          return this.detail(tx, event);
+        }
+        const currentSlots = await this.slots(tx, plan.id, inForce.revision);
+        if (sameSchedule(currentSlots, notificationSchedule(newest.schedule))) {
+          // An identical schedule moves no instance: that stays a Re-freeze.
+          return this.detail(tx, event);
+        }
+        templateId = inForce.template_id;
+        ready = newest;
+      } else {
+        const picked = await this.pickTemplate(tx, eventId, input.templateId);
+        templateId = picked.record.id;
+        ready = picked.ready;
       }
 
-      const { record, ready } = await this.pickTemplate(tx, eventId, input.templateId);
       const snapshot = await this.snapshot(tx);
       const nextRevision =
         existing.length === 0 ? 1 : Math.max(...existing.map((row) => row.revision)) + 1;
@@ -628,6 +712,14 @@ export class NotificationPlanRepository {
         );
       }
 
+      if (inForce) {
+        // The superseded revision's still-scheduled future instances stop, so
+        // the new schedule neither double-sends the same moment nor finds the
+        // instance key taken (the key is exempt for a cancelled row). Sent and
+        // processing rows are history and stay.
+        await this.stopScheduledInstances(tx, plan.id, inForce.revision, now, actor);
+      }
+
       await tx.query(
         `insert into notification_plan_revisions
            (plan_id, revision, status, template_id, template_revision, default_snapshot,
@@ -636,7 +728,7 @@ export class NotificationPlanRepository {
         [
           plan.id,
           nextRevision,
-          record.id,
+          templateId,
           ready.revision,
           JSON.stringify(snapshot),
           input.acknowledgement ? JSON.stringify(input.acknowledgement) : null,
@@ -646,7 +738,17 @@ export class NotificationPlanRepository {
       );
 
       const schedule = notificationSchedule(ready.schedule);
-      await this.materialise(tx, eventId, plan.id, nextRevision, schedule, facts, now, snapshot);
+      await this.materialise(
+        tx,
+        eventId,
+        plan.id,
+        nextRevision,
+        schedule,
+        facts,
+        now,
+        snapshot,
+        input.acknowledgement,
+      );
       await tx.query(
         `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
           where id = $1`,
@@ -654,6 +756,36 @@ export class NotificationPlanRepository {
       );
       return this.detail(tx, event);
     });
+  }
+
+  /**
+   * Stop a superseded revision's still-`scheduled` slot instances (FR-17).
+   *
+   * No closed cancellation code honestly fits: the plan was not cancelled, the
+   * occurrence did not stop and no suppression was applied. The row therefore
+   * carries no code and no reason - it is a cancelled instance, and the plan
+   * read shows which revision it belonged to. The instance key is exempt for a
+   * cancelled row, so the new schedule can claim the same moment.
+   *
+   * A change notice is not a slot instance: it is an authored per-date act
+   * (FR-19), so it keeps its own life and is never swept here.
+   */
+  private async stopScheduledInstances(
+    client: DbClient,
+    planId: string,
+    revision: number,
+    now: Date,
+    actor: string,
+  ): Promise<void> {
+    await client.query(
+      `update notification_slot_instances
+          set status = 'cancelled', finished_at = $3,
+              cancelled_at = coalesce(cancelled_at, $3),
+              cancelled_by = coalesce(cancelled_by, $4)
+        where plan_id = $1 and revision = $2 and status = 'scheduled'
+          and change_notice_id is null`,
+      [planId, revision, now, actor],
+    );
   }
 
   /**
@@ -1020,6 +1152,8 @@ interface RevisionRow extends Row {
   cancelled_at: Date | string | null;
   cancelled_by: string | null;
   cancel_reason: string | null;
+  /** FR-46: the typed acknowledgement, when one was required. */
+  acknowledgement: unknown;
 }
 
 interface SlotRow extends Row {
@@ -1116,6 +1250,16 @@ interface SendDefaults {
 function iso(value: Date | string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
+}
+
+/**
+ * FR-46: the stored acknowledgement, read defensively. A row that carries
+ * nothing, or a shape this read does not know, reads as "no acknowledgement"
+ * rather than failing the whole plan read.
+ */
+function toAcknowledgement(value: unknown): NotificationAcknowledgement | null {
+  const parsed = notificationAcknowledgementSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 /** The template revision's stored schedule, parsed to the wire slot shape. */

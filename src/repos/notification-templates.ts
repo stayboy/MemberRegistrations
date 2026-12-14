@@ -1128,11 +1128,25 @@ export class NotificationTemplateRepository {
   /**
    * One block per slot per content channel, with the sample event's real values
    * and a fixed placeholder name; it writes nothing and calls no provider
-   * (FR-78). The sample defaults to the first matching event.
+   * (FR-78). The sample defaults to the first matching event, and the revision
+   * previewed defaults to the head one.
    */
-  async preview(id: string, sampleEventId?: string): Promise<NotificationTemplatePreview> {
+  async preview(
+    id: string,
+    sampleEventId?: string,
+    revisionNumber?: number,
+  ): Promise<NotificationTemplatePreview> {
     const detail = await this.read(id);
-    const revision = detail.headRevision;
+    const revision =
+      revisionNumber === undefined
+        ? detail.headRevision
+        : detail.revisions.find((row) => row.revision === revisionNumber);
+    if (!revision) {
+      throw new ValidationError(
+        `Template ${id} has no revision ${revisionNumber}`,
+        'template_revision_not_found',
+      );
+    }
     const scope = revision.scope;
 
     const sample = sampleEventId

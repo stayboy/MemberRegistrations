@@ -130,7 +130,11 @@ export function notificationTemplatesRouter(repo: NotificationTemplateRepository
   router.get('/:id/preview', async (req, res) => {
     const id = idSchema.parse(req.params.id);
     const sampleEventId = z.string().min(1).optional().parse(req.query.sampleEventId);
-    const preview = await repo.preview(id, sampleEventId);
+    // FR-78: the revision previewed is optional and defaults to the head one.
+    // The repository answers `422 template_revision_not_found` for a revision
+    // the template does not have.
+    const revision = z.coerce.number().int().optional().parse(req.query.revision);
+    const preview = await repo.preview(id, sampleEventId, revision);
     noStore(res);
     res.json(preview);
   });

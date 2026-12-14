@@ -499,17 +499,17 @@
     "28-notification-plan-page": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-page.png",
-        "sha256": "7620e6b6419ccee77101c508d79b366c16676c49490e6bf42d97c9d597a19a9c",
+        "sha256": "660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-05",
-        "sha256": "7620e6b6419ccee77101c508d79b366c16676c49490e6bf42d97c9d597a19a9c"
+        "at": "2026-12-13",
+        "sha256": "660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0"
       },
-      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the silent-date line is a drawn disclosure, open to its list, and each date in it carries Send a change notice (AC-104); the rest of the plan page is unchanged."
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the silent-date line is a drawn disclosure, open to its list, and each date in it carries Send a change notice (AC-104); the rest of the plan page is unchanged. Re-cut 2026-12-13 (owner-signed): status page minus the deferred surfaces (no Send controls; Instances|Revisions tabs; no Deliveries/Change-notices tabs, no composer verbs); silent-date line read-only. Signed by the owner 2026-12-13."
     },
     "29-notification-preview": {
       "mock": {
@@ -739,12 +739,62 @@
     "44-plan-not-revised": {
       "mock": {
         "path": "mockups/notifications/44-plan-not-revised.png",
-        "sha256": "f510c69a475115ed03988600bf0acb028eebbf76135862ceea2a8c87c558c61e",
+        "sha256": "81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df",
         "source": "mockups/notifications/44-plan-not-revised.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "re-cut 2026-12-03 in round notifications-change-kind: nothing in force now carries both readiness outcomes - two ready matches with an enabled Revise beside the caption Matches «Carols evening» - not ready yet - and the per-channel counts, with a small Revise confirmation over it naming the frozen pair and the counts and offering a ready-match picker. Target."
+      "coverage": "signed",
+      "note": "re-cut 2026-12-13 in round notifications-plans (owner-signed): the one-ready-match not-revised state - Matches «Carols announcement» · r5 is ready, so Revise freezes it without a picker; per-channel counts Email 80 / WhatsApp 46 / SMS 104 / Inbox 104; Revise enabled, no dialog. Signed by the owner 2026-12-13.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df"
+      }
+    },
+    "44b-plan-not-revised-none": {
+      "mock": {
+        "path": "mockups/notifications/44b-plan-not-revised-none.png",
+        "sha256": "00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60",
+        "source": "mockups/notifications/44b-plan-not-revised-none.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60"
+      },
+      "note": "new 2026-12-13 in round notifications-plans (owner-signed): the no-ready-match not-revised state - Matches «Carols announcement» - not ready yet (its r5 is a draft), Revise disabled with its caption line. Signed by the owner 2026-12-13."
+    },
+    "44c-plan-not-revised-several": {
+      "mock": {
+        "path": "mockups/notifications/44c-plan-not-revised-several.png",
+        "sha256": "8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f",
+        "source": "mockups/notifications/44c-plan-not-revised-several.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f"
+      },
+      "note": "new 2026-12-13 in round notifications-plans (owner-signed): the several-ready-matches not-revised state - Revise enabled and its confirmation open with the ready-match picker (422 template_ambiguous without a pick). Signed by the owner 2026-12-13."
+    },
+    "44d-plan-cancelled": {
+      "mock": {
+        "path": "mockups/notifications/44d-plan-cancelled.png",
+        "sha256": "f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215",
+        "source": "mockups/notifications/44d-plan-cancelled.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-13",
+        "sha256": "f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215"
+      },
+      "note": "new 2026-12-13 in round notifications-plans (owner-signed): the cancelled-plan shell - Cancelled chip and reason line, Revise legal and enabled, rail cancelled-date line and its Revisions tab naming the cancellation. Signed by the owner 2026-12-13."
     },
     "45-template-create": {
       "mock": {
@@ -1009,17 +1059,17 @@
     "61-notification-plans": {
       "mock": {
         "path": "mockups/notifications/61-notification-plans.png",
-        "sha256": "02bcb35b0f316169ad7b3912c71e49a6dbd0934675cac6e28963ccc0aa555fc6",
+        "sha256": "a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e",
         "source": "mockups/notifications/61-notification-plans.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "02bcb35b0f316169ad7b3912c71e49a6dbd0934675cac6e28963ccc0aa555fc6"
+        "at": "2026-12-13",
+        "sha256": "a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e"
       },
-      "note": "New 2026-12-07 in round notifications-mocks-final (Grill 3, Q4a/Q5; FR-97, AC-106): the Plans landing - Plans sits after Deliveries in the six-item sub-nav, one row per active event left-joined to its plan (seven rows: four in force, two not revised, one cancelled), the All 7 / In force 4 / Not revised 2 / Cancelled 1 chips holding Search event in the page-level filter bar, the panel meta 7 of 7 in view · 4 sending, and the row-1 kebab drawn open with icon-bearing Open plan and Open event; no New plan verb. Re-cut v3 2026-12-07 (Grill 6, Q1a/Q2/Q4/Q5/Q7/Q9): the head subtitle becomes the purpose caption while the counts stay in the chips and the panel meta; the Plan cell reads revised <date> on the four in-force rows and cancelled <date> on the cancelled row (the spec-required claim keeps FR-97's in-force/cancelled wording; these are drawing labels); the Template cell names the frozen template and its template revision (template r8/r3/r2/r5/r1, em dash on the two not-revised rows); Next send reads relatively to 7 Dec 2026 (13 Dec · in 6 days, 10 Dec · in 3 days, 20 Dec · in 13 days); one footnote under the panel carries the lifetime rule. The caption and footnote are a mock-only claim (Grill 6 Q13): FR-97 names the columns, chips and meta, not a subtitle. Re-cut v5 2026-12-07 (owner: the sub-line is the template's own description): each row holding a frozen template gains a small grey description line beneath its name and revision (the five fictional descriptions drawn), the two not-revised rows keep the em dash and no sub-line, row heights unchanged; the caption and footnote are unchanged. Signed by the owner 2026-12-07."
+      "note": "New 2026-12-07 in round notifications-mocks-final (Grill 3, Q4a/Q5; FR-97, AC-106): the Plans landing - Plans sits after Deliveries in the six-item sub-nav, one row per active event left-joined to its plan (seven rows: four in force, two not revised, one cancelled), the All 7 / In force 4 / Not revised 2 / Cancelled 1 chips holding Search event in the page-level filter bar, the panel meta 7 of 7 in view · 4 sending, and the row-1 kebab drawn open with icon-bearing Open plan and Open event; no New plan verb. Re-cut v3 2026-12-07 (Grill 6, Q1a/Q2/Q4/Q5/Q7/Q9): the head subtitle becomes the purpose caption while the counts stay in the chips and the panel meta; the Plan cell reads revised <date> on the four in-force rows and cancelled <date> on the cancelled row (the spec-required claim keeps FR-97's in-force/cancelled wording; these are drawing labels); the Template cell names the frozen template and its template revision (template r8/r3/r2/r5/r1, em dash on the two not-revised rows); Next send reads relatively to 7 Dec 2026 (13 Dec · in 6 days, 10 Dec · in 3 days, 20 Dec · in 13 days); one footnote under the panel carries the lifetime rule. The caption and footnote are a mock-only claim (Grill 6 Q13): FR-97 names the columns, chips and meta, not a subtitle. Re-cut v5 2026-12-07 (owner: the sub-line is the template's own description): each row holding a frozen template gains a small grey description line beneath its name and revision (the five fictional descriptions drawn), the two not-revised rows keep the em dash and no sub-line, row heights unchanged; the caption and footnote are unchanged. Re-cut 2026-12-13 (owner-signed): the Event cell links the plan page and the trailing menu carries Open event only (P-1 row identity). Signed by the owner 2026-12-13."
     },
     "39b-slot-wizard": {
       "mock": {
@@ -2787,7 +2837,7 @@
       "id": "NTF-PLN-HISTORY",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "History is a one-line disclosure in the rail reading 3 earlier revisions - not a panel and not a third state - and expanding it lists the superseded and cancelled revisions.",
+      "claim": "Revisions is a tab beside Instances in the main column, a full-width grid listing each revision with its status and, for cancelled revisions, its reason, author and instant; the rail carries no History disclosure.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2796,7 +2846,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "history disclosure is expanded, **Then** it lists the superseded and cancelled revisions"
+        "quote": "its full-width grid lists the superseded and cancelled revisions"
       },
       "control": "spec"
     },
@@ -2881,8 +2931,8 @@
       "id": "NTF-PLN-DELIVERIES",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The plan’s own deliveries list all six failures and two sent rows, with a retry on each retryable failure, none on the terminal one and a replay on a sent row.",
-      "expect": "PRESENT",
+      "claim": "No Deliveries tab or per-delivery retry/replay list is drawn on the plan page (deferred to the follow-on round).",
+      "expect": "ABSENT",
       "class": "mock-only",
       "assert": "image"
     },
@@ -2933,7 +2983,7 @@
       "id": "NTF-PLN-MATCH",
       "story": "NTF-PLAN",
       "state": "44-plan-not-revised",
-      "claim": "The not-ready match is named under the caption Matches «Carols evening» - not ready yet, beside the two ready matches, the per-channel counts and one enabled Revise.",
+      "claim": "The ready match is named under the caption Matches «Carols announcement» · r5 is ready, so Revise freezes it without a picker, beside the per-channel counts and one enabled Revise.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2942,7 +2992,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "`Matches «X» - not ready yet`"
+        "quote": "per-channel counts and one **Revise**"
       },
       "control": "spec"
     },
@@ -3009,7 +3059,7 @@
     {
       "id": "NTF-REV-PICK",
       "story": "NTF-PLAN",
-      "state": "44-plan-not-revised",
+      "state": "44c-plan-not-revised-several",
       "claim": "With two ready matches the confirmation carries a ready-match picker, and it names the three refusals: 422 template_ambiguous without a pick, 422 no_matching_template for a name that does not select the event, and 422 template_not_ready for a match with no ready revision.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -3036,7 +3086,7 @@
       "id": "NTF-CARD",
       "story": "NTF-PLAN",
       "state": "13-event-detail-draft",
-      "claim": "The event detail’s Notifications card reads Not notified yet and names the draft status as the reason.",
+      "claim": "The event detail's Notifications card carries the plan summary - status, frozen template and plan revision, the next send, the live suppression line and the link to the plan as the card's only control - and reads Not notified yet for nothing in force, naming the event's status as the reason.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3045,7 +3095,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-52",
-        "quote": "the card reads **Not notified yet**, names the event's status as the reason"
+        "quote": "the card reads **Not notified yet** with the derived coverage state - **Waiting** with `Matches «X» - not ready yet`, **Uncovered** with `No template matches this event`, or **Held** with the structural reason (a duplicate slot instant, or a cadence too coarse for a `starts` slot) - and the same link opens the plan page's state, \"because authoring lives on the template (N-15)\"; **Given** a draft event, **Then** the card names the event's status as the reason"
       },
       "control": "spec"
     },
@@ -3184,8 +3234,8 @@
       "id": "NTF-SUP-KEEPS-INBOX",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "With SMS off, the SMS channel reads 0 will send while the Inbox still reads 128, because the inbox row is written and renders the SMS body the deliveries no longer carry.",
-      "expect": "PRESENT",
+      "claim": "No Send-controls channel counts (SMS 0 will send beside Inbox 128) are drawn on the plan page.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3200,8 +3250,8 @@
       "id": "NTF-SUP-LIST",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "The Send controls section lists the live control with its note, its author and the instant it was added.",
-      "expect": "PRESENT",
+      "claim": "No Send controls section is drawn on the plan page (deferred to the follow-on round).",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3216,8 +3266,8 @@
       "id": "NTF-SUP-REVOKE",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "The live control is revoked rather than deleted, and the row offers that one verb.",
-      "expect": "PRESENT",
+      "claim": "No live-control row or Revoke verb is drawn on the plan page.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3232,7 +3282,7 @@
       "id": "NTF-SUP-EFFECTIVE",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "The SMS channel shows the count it resolves beside its effective number - 128, 0 will send - and names the reason in words: SMS is off for this event.",
+      "claim": "The Plan panel names the live suppression in words: SMS is off for this event, beside the refused count.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -3248,8 +3298,8 @@
       "id": "NTF-SUP-LIVE",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "The page says the counts are live and can fall without a revision.",
-      "expect": "PRESENT",
+      "claim": "No 'counts are live' statement is drawn on the plan page.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3264,7 +3314,7 @@
       "id": "NTF-PLN-RAIL",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The plan page carries no KPI tile grid and no per-channel recipients block; the rail carries the event panel, the cancelled-date line and the revision history.",
+      "claim": "The plan page carries no KPI tile grid and no per-channel recipients block; the rail carries the event panel, the Plan panel and the cancelled-date line.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3315,7 +3365,7 @@
       "id": "NTF-PLN-CHANGE",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The rail's silent-date line is a disclosure, never a verb; its open list carries Send a change notice for each date.",
+      "claim": "The rail's silent-date line is a disclosure with no notice verb ('1 cancelled date · no notice sent · 13 Dec 2026').",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3406,7 +3456,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-52",
-        "quote": "one read-only line naming any live suppression (\"SMS off for this event\")"
+        "quote": "one read-only line naming any live suppression by channel or kind"
       },
       "control": "spec"
     },
@@ -3644,7 +3694,7 @@
       "id": "NTF-CANCELLED-ROW",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The two 13 Dec rows read Cancelled with the occurrence reason beneath and carry Send a change notice, while the scheduled rows keep their delivery counts.",
+      "claim": "The two 13 Dec rows read Cancelled with the occurrence reason beneath and carry no notice verb (deferred with the composer), while the scheduled rows keep their delivery counts.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3794,8 +3844,8 @@
       "id": "NTF-SEND-CARDS",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "Send controls are three channel cards, each with a switch - Sending or Suppressed, the suppressed one carrying its note and author - plus an Inbox card marked not a channel, and a separate Kind and slot controls line with one Add control.",
-      "expect": "PRESENT",
+      "claim": "No Send controls channel cards are drawn on the plan page (deferred to the follow-on round).",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
       "ac": ["AC-92"],
@@ -3811,8 +3861,8 @@
       "id": "NTF-NOTICE-HISTORY",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The Change notices panel is the append-only record of notices - date, reason, sent instant and the document each channel sent - and reads its empty state while the cancelled date has no notice.",
-      "expect": "PRESENT",
+      "claim": "No Change notices panel is drawn on the plan page (deferred with the composer); the silent-date line reads no notice sent.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3956,7 +4006,7 @@
       "id": "NTF-PLANS-LIST",
       "story": "NTF-PLAN",
       "state": "61-notification-plans",
-      "claim": "The Plans landing lists one row per active event, left-joined to its plan so a never-revised event still appears and reads Not revised; the chips All / In force / Not revised / Cancelled hold Search event, and each row carries the Event name with its cycle or next occurrence, the Plan state chip with its in-force or cancelled date, the frozen template revision named and described by the template record's current name and description as one line (clipped with an ellipsis when long; the whole cell an em dash when the event has no plan revision), the Next send date with its kind (an em dash when none) and the event's own Audience count, behind one trailing row menu with Open plan and Open event; there is no New plan verb.",
+      "claim": "The Plans landing lists one row per active event, left-joined to its plan so a never-revised event still appears and reads Not revised; the chips All / In force / Not revised / Cancelled hold Search event, and each row carries the Event name with its cycle or next occurrence, the Plan state chip with its in-force or cancelled date, the frozen template revision named and described by the template record's current name and description as one line (clipped with an ellipsis when long; the whole cell an em dash when the event has no plan revision), the Next send date with its kind (an em dash when none) and the event's own Audience count, behind one trailing row menu with Open event only (the Event cell itself links to the plan page); there is no New plan verb.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
@@ -3964,7 +4014,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
-        "quote": "lists **one row\n  per active event**, left-joined to that event's plan, so an event whose plan was never revised still appears and\n  reads **Not revised**; a plan whose event is archived MUST leave the list, and its history MUST stay on the\n  event. The chips **All / In force / Not revised / Cancelled** MUST hold **Search event**, resolved server-side by\n  `GET /v1/notification-plans`, and each row MUST carry the columns **Event** (the name with its cycle or next\n  occurrence), **Plan** (the state chip with its in-force or cancelled date), **Template** (the frozen template\n  revision, named and described by the template record's current name and description as one line, clipped with\n  an ellipsis when long - the pair is the frozen fact and the record's labels are live, so a later name or\n  description edit shows beside an older frozen revision, a deliberate reading; the whole cell reads an em dash\n  when the event has no plan revision), **Next send** (the date and kind, an em dash when none) and **Audience**\n  (the event's own count), behind one trailing row menu carrying **Open plan** and **Open event**. The\n  panel meta MUST read **N of N in view · N sending**, and every number on the page MUST derive from the rows\n  shown. The landing MUST carry **no New plan verb** - Revise on the plan page makes a plan - and MUST carry no\n  destructive or authoring verb: Cancel, Re-freeze and the change notice stay on the plan page. Its **Template**\n  cell MUST NOT run the per-event matching query; the three matching captions stay on the plan page (FR-49,\n  FR-79, FR-80)."
+        "quote": "lists **one row\n  per active event**, left-joined to that event's plan, so an event whose plan was never revised still appears and\n  reads **Not revised**; a plan whose event is archived MUST leave the list, and its history MUST stay on the\n  event. The chips **All / In force / Not revised / Cancelled** MUST hold **Search event**, resolved server-side by\n  `GET /v1/notification-plans` (the search is server-side; the state chips and their counts are client-side over\n  the fetched rows), and each row MUST carry the columns **Event** (the name with its cycle or next\n  occurrence), **Plan** (the state chip with its in-force or cancelled date), **Template** (the frozen template\n  revision, named and described by the template record's current name and description as one line, clipped with\n  an ellipsis when long - the pair is the frozen fact and the record's labels are live, so a later name or\n  description edit shows beside an older frozen revision, a deliberate reading; the whole cell reads an em dash\n  when the event has no plan revision), **Next send** (the date and kind, an em dash when none) and **Audience**\n  (the event's own count), behind one trailing row menu carrying **Open event** only — the **Event** cell is the row's identity link to the plan page (P-1: the menu never repeats the identity link's navigation). The\n  panel meta MUST read **N of N in view · N sending**, and every number on the page MUST derive from the rows\n  shown: the landing fetch is unfiltered by state (search still resolves server-side), chip counts and the meta\n  describe the fetched, search-scoped rows, and there is no pager this round. The landing MUST carry **no New plan verb** - Revise on the plan page makes a plan - and MUST carry no\n  destructive or authoring verb: Cancel, Re-freeze and the change notice stay on the plan page. Its **Template**\n  cell MUST NOT run the per-event matching query; the three matching captions stay on the plan page (FR-49,\n  FR-79, FR-80)."
       },
       "control": "spec"
     },
@@ -3972,7 +4022,7 @@
       "id": "NTF-PLANS-LANDING",
       "story": "NTF-PLAN",
       "state": "61-notification-plans",
-      "claim": "The landing is drawn to AC-106's shape: a row per active event, the never-revised rows' Plan cell reading Not revised and their Template cell an em dash, and each row that has a plan revision carries the template's current description as one line beneath its name and revision, the chips All / In force / Not revised / Cancelled carrying their counts beside Search event, the panel meta reading 7 of 7 in view · 4 sending, and a row's open menu carrying Open plan and Open event with no destructive verb and no New plan verb on the page.",
+      "claim": "The landing is drawn to AC-106's shape: a row per active event, the never-revised rows' Plan cell reading Not revised and their Template cell an em dash, and each row that has a plan revision carries the template's current description as one line beneath its name and revision, the chips All / In force / Not revised / Cancelled carrying their counts beside Search event, the panel meta reading 7 of 7 in view · 4 sending, and a row's open menu carrying Open event only (the Event cell linking to the plan page) with no destructive verb and no New plan verb on the page.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3980,7 +4030,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-106",
-        "quote": "**Given** three active events - one with a plan in force, one never revised and one cancelled - **When** the\n**Plans** landing loads, **Then** it lists three rows, the never-revised row's **Plan** cell reads **Not revised**\nand its **Template** cell an em dash, and each row that has a plan revision carries the template's current\ndescription as one line beneath its name and revision, the chips **All / In force / Not revised / Cancelled**\ncarry those counts beside **Search event**, and the panel meta reads \"3 of 3 in view · 1 sending\"; **When** the\nofficer picks **Not revised**, **Then** one row is listed and the meta reads \"1 of 3 in view · 0 sending\"; **When** a\nrow's menu opens, **Then** it carries **Open plan** and **Open event** and no destructive verb, and the page carries\nno **New plan** verb; **Given** an event archived while its plan is in force, **Then** its row leaves the list and\nits history stays on the event. (FR-49, FR-97)"
+        "quote": "**Given** three active events - one with a plan in force, one never revised and one cancelled - **When** the\n**Plans** landing loads, **Then** it lists three rows, the never-revised row's **Plan** cell reads **Not revised**\nand its **Template** cell an em dash, and each row that has a plan revision carries the template's current\ndescription as one line beneath its name and revision, the chips **All / In force / Not revised / Cancelled**\ncarry those counts beside **Search event**, and the panel meta reads \"3 of 3 in view · 1 sending\"; **When** the\nofficer picks **Not revised**, **Then** one row is listed and the meta reads \"1 of 3 in view · 0 sending\"; **When** a\nrow's menu opens, **Then** it carries **Open event** only (the Event cell itself links to the plan page) and no destructive verb, and the page carries\nno **New plan** verb"
       },
       "assert": "image",
       "control": "spec"
