@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                          |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner opened the round ("begin round", 2026-12-14); texts drafted below                                                           |
+| Status                 | CLOSED - texts applied, two §10a passes ACCEPT; awaiting the owner merge word                                                            |
 | Base                   | `5107d99`                                                                                                                                |
 | Tier                   | 1 — process documents only; no application behaviour change                                                                              |
 | Mode                   | `attended` (deps-guard grill Q4/Q5/Q10 settled the texts' substance; owner all-yes 2026-12-14)                                           |
 | Worktree               | `protected-followups` (this session) — round opens in its own isolated worktree per AGENTS §9; sole checkout                             |
-| Review rounds          | 1 (deps-guard grill) + §10a reviewer per protected file at close                                                                         |
+| Review rounds          | 1 (deps-guard grill) + two §10a passes (window seat ACCEPT, outside-window re-review ACCEPT clean)                                       |
 | Gate runs in parent    | 1                                                                                                                                        |
 | Spec                   | none changed — governing-document text only (`.github/merge-policy.md`, `AGENTS.md`, `documents/lessons.md`)                             |
 | Workers                | `single`                                                                                                                                 |
@@ -16,10 +16,10 @@
 
 ## Seats
 
-| Seat     | Picked (local) | Window | Class              | Candidate probed                                 | Basis                                                          |
-| -------- | -------------- | ------ | ------------------ | ------------------------------------------------ | -------------------------------------------------------------- |
-| writer   | `2026-12-14`   | in     | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | §10a: protected writes go through the protected-writer seat    |
-| reviewer | pending        | in     | `reviewer-pro`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | window pin (12:00-18:00 Mon-Fri); independent session per file |
+| Seat     | Picked (local) | Window | Class              | Candidate probed                                 | Basis                                                                             |
+| -------- | -------------- | ------ | ------------------ | ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| writer   | `2026-12-14`   | in     | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | §10a: protected writes go through the protected-writer seat                       |
+| reviewer | `2026-12-14`   | out    | `reviewer-pro`     | `ollama-cloud/deepseek-v4-pro:0813`              | outside-window pin for the re-review of record; first pass ran on the window seat |
 
 ## Why this round exists
 
@@ -89,17 +89,28 @@ Replace "(a fresh slot pays a full install)" with:
 ## Deviations
 
 - **Deps installed via the guard itself:** this worktree's first `node scripts/deps.mjs` run is its baseline install (no stamp existed), exercising the install path the follow-ups govern.
+- **Reviewer timing correction.** The first §10a pass ran on the window seat but completed after 18:00; rather than carry an overrun `fallbackReason`, the substantive P3s (slot branch-ahead refusal, parent-run clause, §3a scope, lessons restamp accuracy, acceptance ledger line) were taken into the texts by the writer and re-reviewed under the outside-window pin (`deepseek-v4-pro:0813`, ACCEPT with no findings). The first pass also stands as the lessons Admission step-2 durability review.
 
 ## Review
 
-Pending the §10a reviews at close.
+Two §10a passes on exact bytes. Pass 1 (window seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017`, completed after the window): ACCEPT with P3s — the `switch -C` branch-ahead hazard argued into the text, the parent-run exclusion unstated, §3a's mandate unscoped, the lessons restamp claim false in the unreadable-input branch, and the acceptance home/ledger and step-2 record missing. Those amendments were taken by the protected-writer, and pass 2 (`ollama-cloud/deepseek-v4-pro:0813`, outside-window pin) re-reviewed the amended texts: **ACCEPT with no findings** (hashes `eccffafe…` / `16b015c5…` / `ed9a9873…` recompute; table reflow is padding only). Pass 1 also stands as the lessons entry's Admission step-2 durability review.
+
+Seat: consistent — ran as `ollama-cloud/deepseek-v4-pro:0813` (outside-window pin), independent of the protected-writer; no fallbackReason needed.
 
 ## Verification
 
 - Baseline on `5107d99` before any protected edits: `verify:fast` 3/4 — four load-sensitive failures (`notification-plan-materialisation` coarse-cadence, two `announce-once-migration` cases, `event-audiences-migration`), isolated together **19/19 pass**. CI `verify` is the witness.
+- Protected guard after records written: `tests/meta/protected-doc-review.test.ts` **7/7 pass**; prettier clean on all three protected files; deps guard spot-check (`node scripts/deps.mjs --check`) matches stamp `46395c8c…`.
 
 gate-run 2026-12-14T18:12:18.230Z profile=fast steps=3/4 lines=30 bytes=4366
 
 ## Acceptance
 
-Pending.
+| #   | Criterion                                                                                                | Required | Evidence                                                                                  | Result   |
+| --- | -------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- | -------- |
+| 1   | `slot` verb defined: re-point own slot only, clean tree, branch-ahead refusal, parent-run, no merge/push | yes      | merge-policy row after `sync`; §10a ACCEPT on `eccffafe…`                                 | ACCEPTED |
+| 2   | §9 permits fresh-tree or slot re-point and keeps every-round-inside-its-tree discipline                  | yes      | AGENTS §9 first sentence as amended; §10a ACCEPT on `16b015c5…`                           | ACCEPTED |
+| 3   | §3a mandate scoped to parallel tracks; stamp parenthetical states the reuse rule                         | yes      | AGENTS §3a as amended; §10a ACCEPT on `16b015c5…`                                         | ACCEPTED |
+| 4   | Lessons entry admitted with Rule/Evidence/Trigger, accurate restamp claim, acceptance ledger line        | yes      | lessons entry + ledger sentence; Admission checks in this doc; §10a ACCEPT on `ed9a9873…` | ACCEPTED |
+| 5   | Records re-pinned for all three paths in the same commit as the texts                                    | yes      | `protected-doc-reviews.json` entries replaced at the hashes above; guard test 7/7         | ACCEPTED |
+| 6   | No code, wire or migration change                                                                        | yes      | diff touches only the three protected files + records + this doc                          | ACCEPTED |

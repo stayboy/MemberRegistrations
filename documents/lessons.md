@@ -62,7 +62,25 @@ write. test for durability").
 The 2026-11-30 markup-reading entry was accepted in reply to the session that proposed it (2026-11-30, "accept"),
 after the durability review returned KEEP as an entry: the mock-build skill owns building a mock, §14 owns managing
 one and `component-first.md` owns extraction, so a rule about reading a drawing to author a spec sentence had no home,
-and the durable core - the markup, not the bitmap - outlives any generator.
+and the durable core - the markup, not the bitmap - outlives any generator. The 2026-12-14 stamp lesson was accepted in
+the deps-guard grill (Q1-Q3, Q10 and Q11, all yes) and opened by the owner's direction in the protected-followups round.
+
+## 2026-12-14 — A reused slot keeps its install; a content stamp decides, not a clock
+
+**Rule.** A reused session slot runs `node scripts/deps.mjs` at round open: it skips the install only
+when the six-input stamp (`package-lock.json`, `package.json`, `ui/package.json`, `.nvmrc`, `.npmrc`,
+node/npm versions) matches and `node_modules/.package-lock.json` exists; any doubt installs
+(`npm ci --prefer-offline`); a successful install restamps, while an unreadable input installs without
+stamping. A fresh worktree still pays one install (the 2026-11-04 entry stands for fresh trees).
+
+**Evidence.** deps-guard round, 2026-12-14: first run on an empty tree installed and stamped in
+218.8 s; the second run skipped in 809 ms; a one-byte `package.json` change flipped `--check` to
+exit 1 naming the input; a corrupt stamp installed and restamped. Owner acceptance: the deps-guard
+grill ("all yes", 2026-12-14) and this round.
+
+**Trigger.** Opening a round in a reused slot, or a module-not-found failure right after a branch
+switch — check the stamp (`node scripts/deps.mjs --check`) before assuming the code is wrong;
+recovery is removing `node_modules` and `ui/node_modules`, then `npm ci --prefer-offline`.
 
 ## 2026-11-30 — A drawing's layout is read from its markup, not its thumbnail
 

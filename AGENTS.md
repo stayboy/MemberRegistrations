@@ -93,10 +93,11 @@ or `Workers: parallel (slices: …)`. Eligibility is mechanical: the work partit
 tracks/slices with no shared symbols, wire contracts or call-chain seams; a coupled unit merges into
 one. The parent owns git and every shared file (migrations run one at a time); a track that delivers a
 shared file owns it and the other tracks must not touch it. Tracks must be similar-sized; an uneven
-pair runs serially. Persistent worktree slots are mandatory (a fresh slot pays a full install). Two
-building workers by default — the cap is a memory guard, so record the peak RSS; workers run unit/API
-tests only, never a browser harness, and the parent's merged pass is the gate. Each round verifies only
-its own track; the cross-track integration is a post-merge pass on `main`. Rules live in
+pair runs serially. Persistent worktree slots are mandatory for parallel tracks (a slot reuses its
+install while the deps stamp matches — `node scripts/deps.mjs` — and a fresh slot pays one install).
+Two building workers by default — the cap is a memory guard, so record the peak RSS; workers run
+unit/API tests only, never a browser harness, and the parent's merged pass is the gate. Each round
+verifies only its own track; the cross-track integration is a post-merge pass on `main`. Rules live in
 `~/.agents/skills/orchestrator/references/parallel-workers.md`; incident evidence, once owner-accepted,
 lives in `documents/lessons.md`.
 
@@ -184,8 +185,9 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 - **Branch before you edit.** A round cuts its branch and commits its round doc before anything else is written;
   the doc is the one path the branch rule already allows to be dirty. A round that parks commits its work, or
   names its dirty paths and the branch their lineage lives on, and the next round starts from a clean tree.
-- **A round opens in its own isolated worktree.** A round cuts a dedicated git worktree from `main` (or the
-  round's declared base) and every read, write, gate run and git command of that round runs inside it; the
+- **A round opens in its own isolated worktree.** A round works in its own tree from `main` (or the round's
+  declared base) — a fresh worktree for the round or the session's persistent slot re-pointed to the round's
+  branch (the `slot` verb) — and every read, write, gate run and git command of that round runs inside it; the
   shared checkout belongs to another session and is never the round's tree, nor its evidence. The parent does
   not read from the shared checkout either — a concurrent session switches its branches, so a read there is a
   torn read, not a fact. The round doc records the worktree and branch, and the round asserts before dispatch
