@@ -8,7 +8,7 @@ It is an npm workspace of the repository root; the API stays in `src/`.
 From the repository root:
 
 ```powershell
-npm ci
+node scripts/deps.mjs   # installs only when the dependency stamp disagrees
 npm run ui:dev      # http://localhost:5173/
 npm run ui:build    # ui/dist, base /MemberRegistrations/
 npm run ui:lint
