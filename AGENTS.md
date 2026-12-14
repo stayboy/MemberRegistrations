@@ -166,6 +166,12 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 - **Branch before you edit.** A round cuts its branch and commits its round doc before anything else is written;
   the doc is the one path the branch rule already allows to be dirty. A round that parks commits its work, or
   names its dirty paths and the branch their lineage lives on, and the next round starts from a clean tree.
+- **A round opens in its own isolated worktree.** A round cuts a dedicated git worktree from `main` (or the
+  round's declared base) and every read, write, gate run and git command of that round runs inside it; the
+  shared checkout belongs to another session and is never the round's tree, nor its evidence. The parent does
+  not read from the shared checkout either — a concurrent session switches its branches, so a read there is a
+  torn read, not a fact. The round doc records the worktree and branch, and the round asserts before dispatch
+  that no second worktree has that branch checked out (owner, 2026-12-14).
 - **Copy the brief's fields from the preflight.** A brief's `branch:`, `tree:` and `files:` come from
   `npm run round:preflight` (or `node scripts/round/git-preflight.mjs`), never from memory: a stale hash is a
   refusal, and a fabricated one is worse.
