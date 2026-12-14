@@ -72,7 +72,17 @@ interface DocOptions {
   mockSignOff?: string[];
   /** The `## Mock parity` body; omitted leaves the section out entirely. */
   mockParity?: string | null;
+  /**
+   * The R9 confirmation lines. Omitted: a FreeMode doc gets both default lines, any other tier none.
+   * Pass `[]` for a FreeMode doc with neither, or explicit lines to vary one.
+   */
+  freemodeConfirmations?: string[];
 }
+
+const FREEMODE_CONFIRMATIONS = [
+  'Freemode worker confirmed by owner: yes 2026-12-14 (default model)',
+  'Freemode reviewer accepted by owner: yes 2026-12-14 (opencode/model-a)',
+];
 
 /** A complete round doc: header rows, the gate-run signature and a `## Deviations` section. */
 function roundDoc(options: DocOptions = {}): string {
@@ -84,7 +94,10 @@ function roundDoc(options: DocOptions = {}): string {
     review = ['Seat: consistent'],
     mockSignOff = [],
     mockParity = null,
+    freemodeConfirmations,
   } = options;
+  const confirmations =
+    freemodeConfirmations ?? (/^freemode/i.test(tier.trim()) ? FREEMODE_CONFIRMATIONS : []);
   const rows: Array<[string, string]> = [
     ['Status', 'OPEN'],
     ['Tier', tier],
@@ -105,6 +118,7 @@ function roundDoc(options: DocOptions = {}): string {
     '',
     'Fixture round.',
     '',
+    ...confirmations.map((line) => `${line}\n`),
     '## Verification',
     '',
     GATE,
@@ -379,6 +393,109 @@ describe('check-round: Tier 2 needs a builder who is not the parent (R2)', () =>
     expect(failures).toHaveLength(1);
     expect(failures[0]).toContain('R2');
   });
+
+  it('accepts FreeMode with a worker segment and the default Review', () => {
+    expect(
+      checkText(
+        roundDoc({
+          tier: 'FreeMode',
+          implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects FreeMode with only a parent and no deviation', () => {
+    const failures = checkText(roundDoc({ tier: 'FreeMode', implementer: PARENT }));
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('FreeMode needs');
+    expect(failures[0]).toContain('R2');
+  });
+
+  it('accepts a FreeMode parent-authored deviation', () => {
+    const text = roundDoc({
+      tier: 'FreeMode',
+      implementer: PARENT,
+      deviations: ['FreeMode parent-authored: a reason long enough'],
+    });
+    expect(checkText(text)).toEqual([]);
+  });
+
+  it('accepts FreeMode against a Tier 2 path floor', () => {
+    const text = roundDoc({
+      tier: 'FreeMode',
+      implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+    });
+    expect(checkText(text, ['src/db/migrations.ts'])).toEqual([]);
+  });
+
+  it('accepts lower-case freemode (case-insensitive)', () => {
+    expect(
+      checkText(
+        roundDoc({
+          tier: 'freemode',
+          implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects a FreeMode round with neither R9 confirmation', () => {
+    const failures = checkText(
+      roundDoc({
+        tier: 'FreeMode',
+        implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+        freemodeConfirmations: [],
+      }),
+    );
+    expect(failures).toHaveLength(2);
+    expect(failures[0]).toContain('worker confirmed by owner');
+    expect(failures[0]).toContain('R9');
+    expect(failures[1]).toContain('reviewer accepted by owner');
+    expect(failures[1]).toContain('R9');
+  });
+
+  it('rejects a FreeMode round missing only the reviewer acceptance', () => {
+    const failures = checkText(
+      roundDoc({
+        tier: 'FreeMode',
+        implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+        freemodeConfirmations: [FREEMODE_CONFIRMATIONS[0]],
+      }),
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('reviewer accepted by owner');
+  });
+
+  it('accepts a named worker model instead of the default', () => {
+    expect(
+      checkText(
+        roundDoc({
+          tier: 'FreeMode',
+          implementer: 'parent opencode/model-a; worker ollama-cloud/beam',
+          freemodeConfirmations: [
+            'Freemode worker confirmed by owner: yes 2026-12-14 (ollama-cloud/beam)',
+            'Freemode reviewer accepted by owner: yes 2026-12-14 (opencode/muse-ember-1.1-free)',
+          ],
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('rejects an R9 line without the owner yes and a date', () => {
+    const failures = checkText(
+      roundDoc({
+        tier: 'FreeMode',
+        implementer: 'parent opencode/model-a; worker opencode/hy4-flash-free',
+        freemodeConfirmations: [
+          'Freemode worker confirmed by owner: (default model)',
+          FREEMODE_CONFIRMATIONS[1],
+        ],
+      }),
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('worker confirmed by owner');
+  });
 });
 
 describe('check-round: a round doc is required for code (R3)', () => {
@@ -532,6 +649,19 @@ describe('check-round: the reviewer seat verdict (R5)', () => {
 
   it('does not apply below Tier 2', () => {
     expect(checkText(roundDoc({ tier: '1', review: null }))).toEqual([]);
+  });
+
+  it('requires a Seat verdict for FreeMode', () => {
+    const failures = checkText(
+      roundDoc({
+        tier: 'FreeMode',
+        implementer: 'parent opencode/model-a; worker ollama-cloud/model-b',
+        review: null,
+      }),
+    );
+    expect(failures).toHaveLength(1);
+    expect(failures[0]).toContain('FreeMode needs a "Seat: consistent"');
+    expect(failures[0]).toContain('R5');
   });
 });
 
