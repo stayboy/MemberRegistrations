@@ -100,6 +100,18 @@ export const notificationFlierSchema = z.object({
   uploadedAt: z.string(),
 });
 
+/**
+ * FR-46's typed acknowledgement: the officer's own note that the instant a
+ * `starts` send would defer is the instant they meant. It is stored on the plan
+ * revision and read back by the plan read.
+ */
+export const notificationAcknowledgementSchema = z.object({ note: z.string() }).strict();
+
+/** The write shape: a note the officer typed, trimmed and bounded. */
+export const notificationAcknowledgementInputSchema = z
+  .object({ note: z.string().trim().min(1).max(500) })
+  .strict();
+
 export const notificationRevisionSchema = z.object({
   revision: z.number().int().positive(),
   status: z.enum(['in_force', 'superseded', 'cancelled']),
@@ -111,6 +123,8 @@ export const notificationRevisionSchema = z.object({
   cancelledAt: z.string().nullable(),
   cancelledBy: z.string().nullable(),
   cancelReason: z.string().nullable(),
+  /** FR-46: the acknowledgement this revision carries, when one was required. */
+  acknowledgement: notificationAcknowledgementSchema.nullable(),
 });
 
 /** A template the event's scope selects, with the readiness the pick reads (FR-79, FR-80). */
@@ -148,6 +162,11 @@ export const notificationPlanSchema = z.object({
   matchingTemplates: z.array(notificationPlanMatchingTemplateSchema),
   /** The newest ready revision of the frozen template, when newer than the frozen one. */
   newerReadyRevision: z.number().int().positive().nullable(),
+  /**
+   * FR-46: the acknowledgement the current revision carries, when a `starts`
+   * send instant would have been deferred. Null when none was required.
+   */
+  acknowledgement: notificationAcknowledgementSchema.nullable(),
   slots: z.array(notificationSlotSchema),
   instances: z.array(z.lazy(() => notificationInstanceSchema)),
   flier: notificationFlierSchema.nullable(),
@@ -161,10 +180,7 @@ export const notificationPlanRevisionInputSchema = z
     /** The SMS spend guard's typed confirmation (N-3). */
     confirmed: z.boolean().optional(),
     /** FR-46: required when a `starts` send instant is deferred. */
-    acknowledgement: z
-      .object({ note: z.string().trim().min(1).max(500) })
-      .strict()
-      .optional(),
+    acknowledgement: notificationAcknowledgementInputSchema.optional(),
   })
   .strict();
 
@@ -262,12 +278,32 @@ export const notificationInstanceSchema = z.object({
   cancelledBy: z.string().nullable(),
 });
 
+/**
+ * One queued change notice a plan cancel stopped, named in the response
+ * (FR-18): its id, the date it was for, its title and the instant it would
+ * have sent.
+ */
+export const notificationCancelledNoticeSchema = z
+  .object({
+    id: z.string(),
+    /** The occurrence date the notice was for. */
+    date: z.string(),
+    title: z.string(),
+    /** The instant the notice would have sent. */
+    instant: z.string(),
+  })
+  .strict();
+
 export const notificationCancelResultSchema = z.object({
   planId: z.string(),
   revision: z.number().int().positive(),
   status: z.literal('cancelled'),
   cancelledAt: z.string(),
   cancelledInstances: z.number().int().nonnegative(),
+  /** FR-18: the officer's reason, stored on the revision's cancel stamp. */
+  cancelReason: z.string(),
+  /** FR-18: the queued notices the cancel stopped, each one named. */
+  cancelledNotices: z.array(notificationCancelledNoticeSchema),
 });
 
 /**
@@ -833,6 +869,8 @@ export const notificationBulkRetryResultSchema = z.object({
 });
 
 export type NotificationCancelResult = z.infer<typeof notificationCancelResultSchema>;
+export type NotificationCancelledNotice = z.infer<typeof notificationCancelledNoticeSchema>;
+export type NotificationAcknowledgement = z.infer<typeof notificationAcknowledgementSchema>;
 export type NotificationChangeDraftInput = z.infer<typeof notificationChangeDraftInputSchema>;
 export type NotificationChangeDraftResult = z.infer<typeof notificationChangeDraftResultSchema>;
 export type NotificationChangeSendInput = z.infer<typeof notificationChangeSendInputSchema>;

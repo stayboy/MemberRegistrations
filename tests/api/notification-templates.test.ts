@@ -22,6 +22,33 @@ let sundayEventId: string;
 let virtualEventId: string;
 let otherEventId: string;
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A calendar date `offsetDays` after `anchor`, both in UTC. */
+function calendarDate(anchor: string, offsetDays: number): string {
+  return new Date(Date.parse(`${anchor}T00:00:00.000Z`) + offsetDays * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
+}
+
+/**
+ * The next Sunday from `anchor` - today when today is a Sunday.
+ *
+ * The fixture's dates are derived rather than written down, because the reads
+ * report the **next** occurrence: a hardcoded date rots into the past and the
+ * read then answers `null`. The Sunday Service is the next Sunday, and the two
+ * events that must not match the Sunday scope follow it.
+ */
+function nextSunday(anchor: string): string {
+  const weekday = new Date(`${anchor}T00:00:00.000Z`).getUTCDay();
+  return calendarDate(anchor, (7 - weekday) % 7);
+}
+
+const today = new Date().toISOString().slice(0, 10);
+const sundayDate = nextSunday(today);
+const virtualDate = calendarDate(sundayDate, 1);
+const studyDate = calendarDate(sundayDate, 2);
+
 const ANN = {
   sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}} at {{startTime}}.' },
   ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
@@ -92,33 +119,33 @@ beforeAll(async () => {
   sundayEventId = (
     await seedEvent(harness.db, {
       name: 'Sunday Service',
-      startDate: '2026-12-20',
-      endDate: '2026-12-20',
+      startDate: sundayDate,
+      endDate: sundayDate,
       startTime: '09:00',
       endTime: '11:00',
       venueType: 'auditorium',
       venueName: 'The Auditorium',
-      sessions: [{ date: '2026-12-20' }],
+      sessions: [{ date: sundayDate }],
     })
   ).eventId;
   virtualEventId = (
     await seedEvent(harness.db, {
       name: 'Virtual Prayer',
-      startDate: '2026-12-14',
-      endDate: '2026-12-14',
+      startDate: virtualDate,
+      endDate: virtualDate,
       startTime: '19:00',
       venueType: 'virtual',
-      sessions: [{ date: '2026-12-14' }],
+      sessions: [{ date: virtualDate }],
     })
   ).eventId;
   otherEventId = (
     await seedEvent(harness.db, {
       name: 'Tuesday Study',
-      startDate: '2026-12-15',
-      endDate: '2026-12-15',
+      startDate: studyDate,
+      endDate: studyDate,
       startTime: '18:00',
       venueType: 'auditorium',
-      sessions: [{ date: '2026-12-15' }],
+      sessions: [{ date: studyDate }],
     })
   ).eventId;
 
@@ -699,7 +726,7 @@ describe('the events and in-force reads', () => {
       id: sundayEventId,
       name: 'Sunday Service',
       status: 'active',
-      nextOccurrence: '2026-12-20',
+      nextOccurrence: sundayDate,
     });
     expect(response.body.items.some((row: { id: string }) => row.id === virtualEventId)).toBe(
       false,
@@ -748,7 +775,7 @@ describe('GET /v1/notification-templates/{id}/preview', () => {
         block.kind === 'announce' && block.channel === 'sms',
     );
     expect(sms.body).toContain('Sunday Service');
-    expect(sms.body).toContain('2026-12-20');
+    expect(sms.body).toContain(sundayDate);
     expect(sms.body).toContain('Sample recipient');
     expect(response.body.counts).toEqual({ audience: 3, email: 1, whatsapp: 1, sms: 3, ussd: 3 });
     expect(response.body.smsSegmentRange.min).toBeGreaterThanOrEqual(1);

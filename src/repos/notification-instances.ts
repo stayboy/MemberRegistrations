@@ -87,6 +87,14 @@ interface SendDefaults {
   churchTimezone: string;
 }
 
+/** A queued change notice the plan cancel stops and names (FR-18). */
+interface QueuedNoticeRow extends Row {
+  id: string;
+  occurrence_date: string | null;
+  title: string;
+  send_at: Date | string;
+}
+
 function iso(value: Date | string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
@@ -328,8 +336,17 @@ export class NotificationInstanceRepository {
     return created;
   }
 
+  /**
+   * FR-18: cancel the revision in force. The reason is required and lands on
+   * the revision's cancel stamp, so History can say why the plan stopped; it is
+   * never sent to members. The plan's future instances stop, and a queued
+   * change notice - a future instance of the plan - is cancelled and **named**
+   * in the response, because the officer has to know what the cancel took with
+   * it. Sent history, created inbox messages and sent deliveries stay.
+   */
   async cancel(
     eventId: string,
+    reason: string,
     actor: string,
     now: Date = new Date(),
   ): Promise<NotificationCancelResult> {
@@ -345,26 +362,65 @@ export class NotificationInstanceRepository {
       await tx.query(
         `update notification_plan_revisions
             set status = 'cancelled', cancelled_by = $3, cancelled_at = $4,
-                updated_by = $3, updated_at = now()
+                cancel_reason = $5, updated_by = $3, updated_at = now()
           where plan_id = $1 and revision = $2`,
-        [plan.id, inForce.revision, actor, now],
+        [plan.id, inForce.revision, actor, now, reason],
       );
-      const cancelled = await tx.query<{ id: string }>(
+
+      // The queued notices are read before the sweep, because the sweep is what
+      // cancels them and the response has to name them.
+      const notices = await tx.query<QueuedNoticeRow>(
+        `select n.id as id,
+                coalesce(n.occurrence_date, i.occurrence_date)::text as occurrence_date,
+                n.title, i.send_at
+           from notification_slot_instances i
+           join notification_change_notices n on n.id = i.change_notice_id
+          where i.plan_id = $1
+            and i.kind = 'change'
+            and i.change_notice_id is not null
+            and i.status = 'scheduled'
+          order by i.send_at, i.id`,
+        [plan.id],
+      );
+
+      const stoppedNotices = await tx.query<{ id: string }>(
+        `update notification_slot_instances
+            set status = 'cancelled', finished_at = $2,
+                cancellation_code = coalesce(cancellation_code, 'plan_cancelled'),
+                cancellation_reason = coalesce(cancellation_reason, $3),
+                cancelled_at = coalesce(cancelled_at, $2),
+                cancelled_by = coalesce(cancelled_by, $4)
+          where plan_id = $1 and kind = 'change' and change_notice_id is not null
+            and status = 'scheduled'
+          returning id`,
+        [plan.id, now, reason, actor],
+      );
+
+      const stopped = await tx.query<{ id: string }>(
         `update notification_slot_instances
             set status = 'cancelled', finished_at = $3,
                 cancellation_code = coalesce(cancellation_code, 'plan_cancelled'),
+                cancellation_reason = coalesce(cancellation_reason, $4),
                 cancelled_at = coalesce(cancelled_at, $3),
-                cancelled_by = coalesce(cancelled_by, $4)
+                cancelled_by = coalesce(cancelled_by, $5)
           where plan_id = $1 and revision = $2 and status = 'scheduled'
           returning id`,
-        [plan.id, inForce.revision, now, actor],
+        [plan.id, inForce.revision, now, reason, actor],
       );
+
       return {
         planId: plan.id,
         revision: inForce.revision,
         status: 'cancelled',
         cancelledAt: now.toISOString(),
-        cancelledInstances: cancelled.length,
+        cancelledInstances: stoppedNotices.length + stopped.length,
+        cancelReason: reason,
+        cancelledNotices: notices.map((notice) => ({
+          id: notice.id,
+          date: notice.occurrence_date ?? '',
+          title: notice.title,
+          instant: iso(notice.send_at)!,
+        })),
       };
     });
   }
