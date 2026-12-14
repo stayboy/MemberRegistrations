@@ -1063,22 +1063,25 @@ export const notificationTemplateRevisions = pgTable(
   ],
 );
 
-/** One flier per template revision; the bytes live in the store the row names (N-9). */
+/** One design (or explicit-none marker) per plan revision and key (0043, N-9, FR-22). */
 export const eventFliers = pgTable(
   'event_fliers',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    token: text('token').notNull(),
-    storage: text('storage').notNull(),
+    token: text('token'),
+    storage: text('storage'),
     storageKey: text('storage_key'),
     bytes: bytea('bytes'),
-    contentType: text('content_type').notNull(),
-    byteSize: integer('byte_size').notNull(),
-    sha256: text('sha256').notNull(),
-    uploadedBy: text('uploaded_by').notNull(),
+    contentType: text('content_type'),
+    byteSize: integer('byte_size'),
+    sha256: text('sha256'),
+    uploadedBy: text('uploaded_by'),
     uploadedAt: timestamp('uploaded_at', { withTimezone: true }).notNull().defaultNow(),
-    templateId: uuid('template_id').notNull(),
-    templateRevision: integer('template_revision').notNull(),
+    templateId: uuid('template_id'),
+    templateRevision: integer('template_revision'),
+    planId: uuid('plan_id'),
+    revision: integer('revision'),
+    designKey: text('design_key'),
   },
   (table) => [
     foreignKey({
@@ -1089,10 +1092,15 @@ export const eventFliers = pgTable(
         notificationTemplateRevisions.revision,
       ],
     }),
+    foreignKey({
+      name: 'event_fliers_plan_revision_fkey',
+      columns: [table.planId, table.revision],
+      foreignColumns: [notificationPlanRevisions.planId, notificationPlanRevisions.revision],
+    }),
     unique('event_fliers_token_key').on(table.token),
-    uniqueIndex('event_fliers_template_key')
-      .on(table.templateId, table.templateRevision)
-      .where(sql`${table.templateId} is not null`),
+    uniqueIndex('event_fliers_design_key')
+      .on(table.planId, table.revision, table.designKey)
+      .where(sql`${table.planId} is not null`),
     check('event_fliers_storage_check', sql`${table.storage} in ('s3', 'db')`),
     check(
       'event_fliers_content_type_check',
@@ -1105,6 +1113,10 @@ export const eventFliers = pgTable(
     check(
       'event_fliers_storage_shape_check',
       sql`(${table.storage} = 'db') = (${table.bytes} is not null) and (${table.storage} = 's3') = (${table.storageKey} is not null)`,
+    ),
+    check(
+      'event_fliers_design_shape_check',
+      sql`(( ${table.planId} is null and ${table.revision} is null and ${table.designKey} is null and ${table.templateId} is not null and ${table.templateRevision} is not null and ${table.token} is not null) or (${table.planId} is not null and ${table.revision} is not null and ${table.designKey} is not null and ${table.templateId} is null and ${table.templateRevision} is null and ((${table.token} is null and ${table.contentType} is null and ${table.byteSize} is null and ${table.sha256} is null and ${table.uploadedBy} is null and ${table.storage} is null and ${table.storageKey} is null and ${table.bytes} is null) or (${table.token} is not null and ${table.storage} is not null and ${table.contentType} is not null and ${table.byteSize} is not null and ${table.sha256} is not null and ${table.uploadedBy} is not null))))`,
     ),
   ],
 );
@@ -1256,6 +1268,8 @@ export const notificationSlotInstances = pgTable(
     cancelledBy: text('cancelled_by'),
     /** True when the slot carried no SMS body, so no inbox row was written (FR-84). */
     inboxSkipped: boolean('inbox_skipped').notNull().default(false),
+    /** The resolved design row (0043, FR-22); NULL only where the chain resolves text-only through absence. */
+    flierId: uuid('flier_id'),
   },
   (table) => [
     foreignKey({
@@ -1277,6 +1291,11 @@ export const notificationSlotInstances = pgTable(
       name: 'notification_slot_instances_occurrence_id_fkey',
       columns: [table.occurrenceId],
       foreignColumns: [eventOccurrences.id],
+    }),
+    foreignKey({
+      name: 'notification_slot_instances_flier_fkey',
+      columns: [table.flierId],
+      foreignColumns: [eventFliers.id],
     }),
     check(
       'notification_slot_instances_kind_check',

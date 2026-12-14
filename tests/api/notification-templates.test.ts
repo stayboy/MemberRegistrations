@@ -1321,71 +1321,25 @@ describe('the flier verbs', () => {
     templateId = created.body.id;
   });
 
-  it('uploads, reads and deletes the head revision flier', async () => {
-    const uploaded = await request(app)
-      .put(`/v1/notification-templates/${templateId}/flier`)
-      .set(writeHeaders)
-      .set('Content-Type', 'image/png')
-      .send(tinyPng());
-    expect(uploaded.status).toBe(200);
-    expect(uploaded.body.contentType).toBe('image/png');
-    expect(uploaded.body.url).toBe(`/fliers/${uploaded.body.token}`);
-
-    const served = await request(app).get(`/fliers/${uploaded.body.token}`);
-    expect(served.status).toBe(200);
-    expect(served.headers['content-type']).toBe('image/png');
-
-    const read = await request(app)
-      .get(`/v1/notification-templates/${templateId}/flier`)
-      .set(readHeaders);
-    expect(read.status).toBe(200);
-    expect(read.body.token).toBe(uploaded.body.token);
-
-    const removed = await request(app)
-      .delete(`/v1/notification-templates/${templateId}/flier`)
-      .set(writeHeaders);
-    expect(removed.status).toBe(204);
-    const missing = await request(app)
-      .get(`/v1/notification-templates/${templateId}/flier`)
-      .set(readHeaders);
-    expect(missing.status).toBe(404);
-    expect(missing.body.code).toBe('flier_not_found');
+  it('answers route_not_found on PUT, GET and DELETE', async () => {
+    for (const method of ['put', 'get', 'delete'] as const) {
+      const response = await request(app)
+        [method](`/v1/notification-templates/${templateId}/flier`)
+        .set(writeHeaders)
+        .set('Content-Type', 'image/png')
+        .send(tinyPng());
+      expect(response.status).toBe(404);
+      expect(response.body.code).toBe('route_not_found');
+    }
   });
 
-  it('writes a new draft with a new token when the ready revision takes a flier', async () => {
-    const first = await request(app)
-      .put(`/v1/notification-templates/${templateId}/flier`)
-      .set(writeHeaders)
-      .set('Content-Type', 'image/png')
-      .send(tinyPng());
-    expect(first.status).toBe(200);
-
+  it('still publishes a ready revision and carries no flier anywhere', async () => {
     const published = await request(app)
       .post(`/v1/notification-templates/${templateId}/publish`)
       .set(writeHeaders);
     expect(published.status).toBe(200);
     expect(published.body.readyRevision.revision).toBe(1);
-
-    const second = await request(app)
-      .put(`/v1/notification-templates/${templateId}/flier`)
-      .set(writeHeaders)
-      .set('Content-Type', 'image/png')
-      .send(tinyPng());
-    expect(second.status).toBe(200);
-    expect(second.body.token).not.toBe(first.body.token);
-
-    const detail = await readTemplate(templateId);
-    expect(detail.body.headRevision).toMatchObject({ revision: 2, state: 'draft' });
-    expect(detail.body.readyRevision.revision).toBe(1);
-
-    // The sent URL keeps resolving to the image it was sent with.
-    const old = await request(app).get(`/fliers/${first.body.token}`);
-    expect(old.status).toBe(200);
-
-    const head = await request(app)
-      .get(`/v1/notification-templates/${templateId}/flier`)
-      .set(readHeaders);
-    expect(head.body.token).toBe(second.body.token);
+    expect(published.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
   });
 
   it('does not bump the revision when a ready head has no flier', async () => {
@@ -1404,7 +1358,8 @@ describe('the flier verbs', () => {
     const removed = await request(app)
       .delete(`/v1/notification-templates/${id}/flier`)
       .set(writeHeaders);
-    expect(removed.status).toBe(204);
+    expect(removed.status).toBe(404);
+    expect(removed.body.code).toBe('route_not_found');
 
     const after = await readTemplate(id);
     expect(after.body.revisionCount).toBe(1);

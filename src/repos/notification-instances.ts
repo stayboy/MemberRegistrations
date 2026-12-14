@@ -6,6 +6,11 @@ import {
   type ResolvedSlotInstant,
 } from '../domain/notifications/plan.js';
 import { withinHorizon } from '../domain/notifications/instances.js';
+import {
+  DESIGN_DEFAULT_KEY,
+  designKeyFor,
+  resolveDesign,
+} from '../domain/notifications/designs.js';
 import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
 import type { NotificationCancelResult, NotificationInstance } from '../schemas/notifications.js';
 import type { Queue } from '../queue/port.js';
@@ -56,6 +61,7 @@ interface SlotRow extends Row {
   anchor: PlanSlotInput['anchor'];
   offset_minutes: number;
   sort_order: number;
+  position_in_kind: number | null;
 }
 
 export interface InstanceRow extends Row {
@@ -246,7 +252,7 @@ export class NotificationInstanceRepository {
 
   private async slots(client: DbClient, planId: string, revision: number): Promise<SlotRow[]> {
     return client.query<SlotRow>(
-      `select id, slot_id, kind, anchor, offset_minutes, sort_order
+      `select id, slot_id, kind, anchor, offset_minutes, sort_order, position_in_kind
          from notification_plan_slots
         where plan_id = $1 and revision = $2
         order by sort_order`,
@@ -327,15 +333,33 @@ export class NotificationInstanceRepository {
         )
       ).map((row) => [row.date, row.id]),
     );
+    // FR-22: each horizon instance freezes the revision's resolved design row.
+    const designRows = await client.query<{ id: string; design_key: string; token: string | null }>(
+      `select id, design_key, token from event_fliers where plan_id = $1 and revision = $2`,
+      [planId, revision],
+    );
+    const designs = new Map(
+      designRows.map((row) => [
+        row.design_key,
+        { designKey: row.design_key, token: row.token, id: row.id },
+      ]),
+    );
+    const slotByOrder = new Map(slots.map((slot) => [slot.sort_order, slot]));
     let created = 0;
     for (const entry of entries) {
       const slotId = slotIdByOrder.get(entry.sortOrder) ?? null;
       if (slotId && entry.anchor === 'revision' && announced.has(slotId)) continue;
+      const slotRow = slotByOrder.get(entry.sortOrder);
+      const slotKey =
+        slotRow?.position_in_kind != null
+          ? designKeyFor(slotRow.kind, slotRow.position_in_kind)
+          : DESIGN_DEFAULT_KEY;
+      const flierId = resolveDesign(designs, slotKey).entry?.id ?? null;
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
-            delivery_at, status)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,'scheduled')
+            delivery_at, flier_id, status)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'scheduled')
          on conflict do nothing
          returning id`,
         [
@@ -347,6 +371,7 @@ export class NotificationInstanceRepository {
           entry.occurrenceDate,
           entry.instant,
           applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults),
+          flierId,
         ],
       );
       if (inserted) created += 1;
@@ -414,16 +439,20 @@ export class NotificationInstanceRepository {
         [plan.id, now, reason, actor],
       );
 
+      // Every still-scheduled slot instance stops, across revisions: a design
+      // write or re-freeze owns no instances, so the sends may sit on an older
+      // revision than the one in force (change notices sweep separately above).
       const stopped = await tx.query<{ id: string }>(
         `update notification_slot_instances
-            set status = 'cancelled', finished_at = $3,
+            set status = 'cancelled', finished_at = $2,
                 cancellation_code = coalesce(cancellation_code, 'plan_cancelled'),
-                cancellation_reason = coalesce(cancellation_reason, $4),
-                cancelled_at = coalesce(cancelled_at, $3),
-                cancelled_by = coalesce(cancelled_by, $5)
-          where plan_id = $1 and revision = $2 and status = 'scheduled'
+                cancellation_reason = coalesce(cancellation_reason, $3),
+                cancelled_at = coalesce(cancelled_at, $2),
+                cancelled_by = coalesce(cancelled_by, $4)
+          where plan_id = $1 and status = 'scheduled'
+            and change_notice_id is null
           returning id`,
-        [plan.id, inForce.revision, now, reason, actor],
+        [plan.id, now, reason, actor],
       );
 
       return {

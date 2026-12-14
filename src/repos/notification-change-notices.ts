@@ -439,11 +439,8 @@ export class NotificationChangeRepository {
     revision: number,
   ): Promise<string | null> {
     const [row] = await client.query<{ token: string }>(
-      `select f.token
-         from event_fliers f
-         join notification_plan_revisions r
-           on r.template_id = f.template_id and r.template_revision = f.template_revision
-        where r.plan_id = $1 and r.revision = $2`,
+      `select token from event_fliers
+        where plan_id = $1 and revision = $2 and design_key = 'default' and token is not null`,
       [planId, revision],
     );
     return row?.token ?? null;
@@ -829,16 +826,32 @@ export class NotificationChangeRepository {
     occurrence: OccurrenceRow,
     sendAt: Date,
   ): Promise<InstanceRow> {
+    // FR-22: a change instance freezes the plan's default design row (or its
+    // marker row); absent a default entry it freezes NULL (text-only).
+    const [design] = await client.query<{ id: string }>(
+      `select id from event_fliers
+        where plan_id = $1 and revision = $2 and design_key = 'default'`,
+      [plan.id, plan.revision],
+    );
     const [row] = await client.query<InstanceRow>(
       `insert into notification_slot_instances
          (plan_id, slot_id, change_notice_id, kind, revision, occurrence_id,
-          occurrence_date, send_at, delivery_at, status)
-       values ($1, null, $2, 'change', $3, $4, $5, $6, $7, 'scheduled')
+          occurrence_date, send_at, delivery_at, flier_id, status)
+       values ($1, null, $2, 'change', $3, $4, $5, $6, $7, $8, 'scheduled')
        returning id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
                  send_at, delivery_at, status, recipient_count, sent_count,
                  skipped_count, failed_count, change_notice_id, inbox_skipped,
                  cancellation_code, cancellation_reason, cancelled_at, cancelled_by`,
-      [plan.id, noticeId, plan.revision, occurrence.id, occurrence.date, sendAt, sendAt],
+      [
+        plan.id,
+        noticeId,
+        plan.revision,
+        occurrence.id,
+        occurrence.date,
+        sendAt,
+        sendAt,
+        design?.id ?? null,
+      ],
     );
     return row!;
   }

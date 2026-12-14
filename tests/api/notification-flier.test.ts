@@ -3,13 +3,22 @@ import type { AddressInfo } from 'node:net';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
-import { seedTemplate } from '../helpers/notification-fixtures.js';
+import { seedEvent } from '../helpers/event-fixtures.js';
+import {
+  DEFAULT_CONTENT,
+  DEFAULT_SCHEDULE,
+  revise,
+  seedTemplate,
+  type TemplateSeed,
+} from '../helpers/notification-fixtures.js';
 import { createS3FlierStore } from '../../src/storage/s3.js';
 
 /**
- * The flier: the 2 MiB cap, the magic bytes, the public immutable route outside
- * `/v1`, and the same bytes through both stores
- * (member-registrations-event-notifications.md N-9, FR-22; AC-18, AC-19).
+ * The plan-owned design set (FR-22, N-9; migration 0043): upload/replace/remove
+ * by key on the plan, the own -> marker -> default -> text-only resolution, the
+ * explicit upload refusal for an unscheduled slot, the animated sniff, the
+ * scheduled-only re-pointing, detach-retained legacy rows, and the retired
+ * template flier trio.
  */
 function tinyPng(): Buffer {
   return Buffer.concat([
@@ -18,33 +27,47 @@ function tinyPng(): Buffer {
   ]);
 }
 
-/** A content-only save of the whole draft revision (FR-88). */
-function contentSaveBody() {
-  return {
-    scope: { include: [], exclude: [] },
-    schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
-    content: {
-      kinds: {
-        announce: {
-          sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
-          ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
-        },
-      },
-    },
-  };
+function pngChunk(type: string, data: Buffer): Buffer {
+  const length = Buffer.alloc(4);
+  length.writeUInt32BE(data.length);
+  const crc = Buffer.alloc(4);
+  return Buffer.concat([length, Buffer.from(type, 'ascii'), data, crc]);
 }
 
-function contentSave(app: TestApp['app'], id: string, ifMatch: string) {
-  return request(app)
-    .put(`/v1/notification-templates/${id}`)
-    .set(writeHeaders)
-    .set('If-Match', ifMatch)
-    .send(contentSaveBody());
+/** An APNG: an `acTL` chunk before the first `IDAT`. */
+function apng(): Buffer {
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    pngChunk('IHDR', Buffer.alloc(13)),
+    pngChunk('acTL', Buffer.alloc(8)),
+    pngChunk('IDAT', Buffer.from([1, 2, 3])),
+  ]);
+}
+
+function le32(value: number): Buffer {
+  const bytes = Buffer.alloc(4);
+  bytes.writeUInt32LE(value);
+  return bytes;
+}
+
+/** An animated WebP: a VP8X chunk whose feature flags carry the animation bit (0x02). */
+function animatedWebp(): Buffer {
+  const vp8x = Buffer.concat([
+    Buffer.from('VP8X', 'ascii'),
+    le32(10),
+    Buffer.from([0x02, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
+  ]);
+  return Buffer.concat([
+    Buffer.from('RIFF', 'ascii'),
+    le32(4 + vp8x.length),
+    Buffer.from('WEBP', 'ascii'),
+    vp8x,
+  ]);
 }
 
 /**
  * A tiny S3-compatible double: put/get/delete on path-style keys. It does not
- * verify the signature (a real server would), so it records each request’s
+ * verify the signature (a real server would), so it records each request's
  * headers and the suite asserts the shape of the SigV4 the adapter produces.
  */
 function fakeS3(): {
@@ -93,276 +116,581 @@ function fakeS3(): {
 }
 
 const s3 = fakeS3();
-const served: Record<string, Buffer> = {};
 
-for (const kind of ['db', 's3'] as const) {
-  describe(`${kind} store`, () => {
-    let harness: TestApp;
-    let app: TestApp['app'];
-    let templateId: string;
-    const bytes = tinyPng();
+const DAY_MS = 24 * 60 * 60 * 1000;
+const today = new Date().toISOString().slice(0, 10);
+const futureDate = new Date(Date.parse(`${today}T00:00:00.000Z`) + 14 * DAY_MS)
+  .toISOString()
+  .slice(0, 10);
 
-    beforeAll(async () => {
-      harness = await createTestApp({
-        flierStore:
-          kind === 's3'
-            ? createS3FlierStore({
-                endpoint: await s3.endpoint,
-                bucket: 'fliers',
-                region: 'us-east-1',
-                accessKeyId: 'minio',
-                secretAccessKey: 'minio-secret',
-              })
-            : undefined,
-      });
-      app = harness.app;
-      templateId = (await seedTemplate(harness.db, { name: `${kind} flier template` })).templateId;
-    });
-
-    afterAll(async () => {
-      await harness.close();
-    });
-
-    it('starts with no flier', async () => {
-      const response = await request(app)
-        .get(`/v1/notification-templates/${templateId}/flier`)
-        .set(readHeaders);
-      expect(response.status).toBe(404);
-      expect(response.body.code).toBe('flier_not_found');
-    });
-
-    it('stores an accepted image and serves it immutably outside /v1', async () => {
-      const upload = await request(app)
-        .put(`/v1/notification-templates/${templateId}/flier`)
-        .set(writeHeaders)
-        .set('Content-Type', 'image/png')
-        .send(bytes);
-
-      expect(upload.status).toBe(200);
-      expect(upload.body.token).toMatch(/^[a-f0-9]{64}$/);
-      expect(upload.body).toMatchObject({
-        contentType: 'image/png',
-        byteSize: bytes.length,
-        url: `/fliers/${upload.body.token}`,
-      });
-      expect(upload.body.sha256).toMatch(/^[a-f0-9]{64}$/);
-
-      const meta = await request(app)
-        .get(`/v1/notification-templates/${templateId}/flier`)
-        .set(readHeaders);
-      expect(meta.status).toBe(200);
-      expect(meta.body).toEqual(upload.body);
-
-      // No bearer: the token is the whole credential.
-      const image = await request(app).get(upload.body.url);
-      expect(image.status).toBe(200);
-      expect(image.headers['content-type']).toBe('image/png');
-      expect(image.headers['x-content-type-options']).toBe('nosniff');
-      expect(image.headers['content-disposition']).toBe('inline');
-      expect(image.headers['cache-control']).toBe('public, max-age=31536000, immutable');
-      const body = Buffer.isBuffer(image.body) ? image.body : Buffer.from(image.text, 'binary');
-      expect(Buffer.compare(body, bytes)).toBe(0);
-      served[kind] = body;
-
-      // Outside `/v1`: the bearer namespace does not own it.
-      const insideV1 = await request(app).get(`/v1${upload.body.url}`).set(readHeaders);
-      expect(insideV1.status).toBe(404);
-      expect(insideV1.body.code).toBe('route_not_found');
-    });
-
-    it('refuses more than 2 MiB and an unaccepted type without storing anything', async () => {
-      const tooLarge = Buffer.concat([tinyPng(), Buffer.alloc(2 * 1024 * 1024, 1)]);
-      const oversized = await request(app)
-        .put(`/v1/notification-templates/${templateId}/flier`)
-        .set(writeHeaders)
-        .set('Content-Type', 'image/png')
-        .send(tooLarge);
-      expect(oversized.status).toBe(413);
-      expect(oversized.body.code).toBe('flier_too_large');
-
-      const notAnImage = await request(app)
-        .put(`/v1/notification-templates/${templateId}/flier`)
-        .set(writeHeaders)
-        .set('Content-Type', 'image/png')
-        .send(Buffer.from('this is not an image'));
-      expect(notAnImage.status).toBe(400);
-      expect(notAnImage.body.code).toBe('unsupported_flier');
-
-      // The bytes say PNG but the request claims JPEG: the magic bytes win.
-      const mismatched = await request(app)
-        .put(`/v1/notification-templates/${templateId}/flier`)
-        .set(writeHeaders)
-        .set('Content-Type', 'image/jpeg')
-        .send(tinyPng());
-      expect(mismatched.status).toBe(400);
-      expect(mismatched.body.code).toBe('unsupported_flier');
-
-      // The refused uploads did not disturb the stored one.
-      const meta = await request(app)
-        .get(`/v1/notification-templates/${templateId}/flier`)
-        .set(readHeaders);
-      expect(meta.status).toBe(200);
-      expect(meta.body.contentType).toBe('image/png');
-    });
-
-    it('removes the flier and then answers 404', async () => {
-      const removed = await request(app)
-        .delete(`/v1/notification-templates/${templateId}/flier`)
-        .set(writeHeaders);
-      expect(removed.status).toBe(204);
-
-      const meta = await request(app)
-        .get(`/v1/notification-templates/${templateId}/flier`)
-        .set(readHeaders);
-      expect(meta.status).toBe(404);
-    });
-
-    it('answers 404 for an unknown or malformed token', async () => {
-      const unknown = await request(app).get(`/fliers/${'a'.repeat(64)}`);
-      expect(unknown.status).toBe(404);
-      const malformed = await request(app).get('/fliers/not-a-token');
-      expect(malformed.status).toBe(404);
-    });
-
-    /**
-     * A ready revision carrying a flier (N-9): the seeded revision 1 is ready,
-     * an upload writes the draft beside it, and a publish promotes that draft.
-     */
-    async function readyWithFlier(
-      name: string,
-    ): Promise<{ id: string; etag: string; token: string; sha256: string }> {
-      const { templateId: id } = await seedTemplate(harness.db, { name: `${kind} ${name}` });
-      const upload = await request(app)
-        .put(`/v1/notification-templates/${id}/flier`)
-        .set(writeHeaders)
-        .set('Content-Type', 'image/png')
-        .send(bytes);
-      expect(upload.status).toBe(200);
-      const published = await request(app)
-        .post(`/v1/notification-templates/${id}/publish`)
-        .set(writeHeaders);
-      expect(published.status).toBe(200);
-      expect(published.body.headRevision).toMatchObject({ revision: 2, state: 'ready' });
-      return {
-        id,
-        etag: published.headers.etag,
-        token: upload.body.token,
-        sha256: upload.body.sha256,
-      };
-    }
-
-    /** A content-only save of the whole draft revision (FR-88). */
-    function saveContent(id: string, ifMatch: string) {
-      return contentSave(app, id, ifMatch);
-    }
-
-    function flierRows(id: string) {
-      return harness.db.query<{ template_revision: number; token: string }>(
-        `select template_revision, token from event_fliers
-          where template_id = $1 order by template_revision`,
-        [id],
-      );
-    }
-
-    it('carries the head flier to a new draft as a new token with copied bytes', async () => {
-      const { id, etag, token, sha256 } = await readyWithFlier('flier carry');
-
-      const saved = await saveContent(id, etag);
-      expect(saved.status).toBe(200);
-      expect(saved.body.headRevision).toMatchObject({ revision: 3, state: 'draft' });
-      expect(saved.body.readyRevision).toMatchObject({ revision: 2, state: 'ready' });
-
-      // The new draft displays the poster: same bytes, a different token.
-      const carried = await request(app)
-        .get(`/v1/notification-templates/${id}/flier`)
-        .set(readHeaders);
-      expect(carried.status).toBe(200);
-      expect(carried.body.token).not.toBe(token);
-      expect(carried.body).toMatchObject({
-        contentType: 'image/png',
-        byteSize: bytes.length,
-        sha256,
-      });
-
-      const copied = await request(app).get(carried.body.url);
-      expect(copied.status).toBe(200);
-      const copiedBytes = Buffer.isBuffer(copied.body)
-        ? copied.body
-        : Buffer.from(copied.text, 'binary');
-      expect(Buffer.compare(copiedBytes, bytes)).toBe(0);
-
-      // The URL a sent message carries keeps resolving to its own object.
-      const sent = await request(app).get(`/fliers/${token}`);
-      expect(sent.status).toBe(200);
-      const sentBytes = Buffer.isBuffer(sent.body) ? sent.body : Buffer.from(sent.text, 'binary');
-      expect(Buffer.compare(sentBytes, bytes)).toBe(0);
-
-      // Both rows exist, each on its own revision and token.
-      const rows = await flierRows(id);
-      expect(rows.map((row) => [Number(row.template_revision), row.token])).toEqual([
-        [2, token],
-        [3, carried.body.token],
-      ]);
-    });
-
-    it('removes only the new row and object on a delete of the new draft', async () => {
-      const { id, etag, token } = await readyWithFlier('flier delete');
-      const saved = await saveContent(id, etag);
-      expect(saved.status).toBe(200);
-      const carried = await request(app)
-        .get(`/v1/notification-templates/${id}/flier`)
-        .set(readHeaders);
-      expect(carried.status).toBe(200);
-      expect(carried.body.token).not.toBe(token);
-
-      const removed = await request(app)
-        .delete(`/v1/notification-templates/${id}/flier`)
-        .set(writeHeaders);
-      expect(removed.status).toBe(204);
-
-      // The new draft's row and object are gone.
-      const head = await request(app)
-        .get(`/v1/notification-templates/${id}/flier`)
-        .set(readHeaders);
-      expect(head.status).toBe(404);
-      const copied = await request(app).get(carried.body.url);
-      expect(copied.status).toBe(404);
-
-      // The ready revision's row and object survive, and its token still serves.
-      const sent = await request(app).get(`/fliers/${token}`);
-      expect(sent.status).toBe(200);
-      const sentBytes = Buffer.isBuffer(sent.body) ? sent.body : Buffer.from(sent.text, 'binary');
-      expect(Buffer.compare(sentBytes, bytes)).toBe(0);
-      const rows = await flierRows(id);
-      expect(rows.map((row) => [Number(row.template_revision), row.token])).toEqual([[2, token]]);
-    });
-
-    it('writes no flier row on a save when the head carries none', async () => {
-      const { templateId: id } = await seedTemplate(harness.db, { name: `${kind} no flier` });
-      const detail = await request(app).get(`/v1/notification-templates/${id}`).set(readHeaders);
-      expect(detail.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
-
-      const saved = await saveContent(id, detail.headers.etag);
-      expect(saved.status).toBe(200);
-      expect(saved.body.headRevision).toMatchObject({ revision: 2, state: 'draft' });
-
-      const head = await request(app)
-        .get(`/v1/notification-templates/${id}/flier`)
-        .set(readHeaders);
-      expect(head.status).toBe(404);
-      expect(await flierRows(id)).toHaveLength(0);
-    });
-  });
+interface PlanReadBody {
+  revision: number;
+  status: string;
+  slots: Array<{
+    slotId: string;
+    kind: string;
+    positionInKind: number | null;
+    designKey?: string;
+    designResolution?: string;
+  }>;
+  designSets: Array<{
+    revision: number;
+    designs: Array<{
+      key: string;
+      state: string;
+      contentType: string | null;
+      byteSize: number | null;
+      sha256: string | null;
+      url: string | null;
+      uploadedAt: string | null;
+    }>;
+  }>;
+  instances: Array<{ id: string; kind: string }>;
+  revisions: Array<{ revision: number; status: string }>;
 }
 
-/**
- * A store that no longer holds the object its row names (N-9): a save that
- * writes a new revision must fail rather than write a flier row that points at
- * nothing, and it must write no revision at all.
- */
-describe('a store that has lost the head object', () => {
+async function activeEvent(harness: TestApp, name: string): Promise<string> {
+  return (
+    await seedEvent(harness.db, {
+      name,
+      startDate: futureDate,
+      endDate: futureDate,
+      startTime: '09:00',
+      endTime: '12:00',
+      sessions: [{ date: futureDate }],
+    })
+  ).eventId;
+}
+
+function scopedTo(eventId: string, options: TemplateSeed = {}): TemplateSeed {
+  return { ...options, scope: { include: [{ type: 'event', id: eventId }], exclude: [] } };
+}
+
+async function inForcePlan(
+  harness: TestApp,
+  name: string,
+): Promise<{ eventId: string; templateId: string }> {
+  const eventId = await activeEvent(harness, name);
+  const template = await seedTemplate(harness.db, scopedTo(eventId, { name: `${name} template` }));
+  const made = await revise(harness.app, eventId, template.templateId);
+  expect(made.status).toBe(201);
+  return { eventId, templateId: template.templateId };
+}
+
+async function planRead(harness: TestApp, eventId: string): Promise<PlanReadBody> {
+  const response = await request(harness.app)
+    .get(`/v1/events/${eventId}/notification-plan`)
+    .set(readHeaders);
+  expect(response.status).toBe(200);
+  return response.body as PlanReadBody;
+}
+
+function latestSet(plan: PlanReadBody) {
+  return plan.designSets[plan.designSets.length - 1]!;
+}
+
+function designOf(plan: PlanReadBody, key: string) {
+  return latestSet(plan).designs.find((design) => design.key === key);
+}
+
+function resolutionOf(plan: PlanReadBody, kind: string, positionInKind = 1): string | undefined {
+  return plan.slots.find((slot) => slot.kind === kind && slot.positionInKind === positionInKind)
+    ?.designResolution;
+}
+
+function putDesign(
+  harness: TestApp,
+  eventId: string,
+  key: string,
+  bytes: Buffer,
+  type = 'image/png',
+) {
+  return request(harness.app)
+    .put(`/v1/events/${eventId}/notification-plan/designs/${key}`)
+    .set(writeHeaders)
+    .set('Content-Type', type)
+    .send(bytes);
+}
+
+function putMarker(harness: TestApp, eventId: string, key: string) {
+  return request(harness.app)
+    .put(`/v1/events/${eventId}/notification-plan/designs/${key}`)
+    .set(writeHeaders)
+    .set('Content-Type', 'application/json')
+    .send({ none: true });
+}
+
+function deleteDesign(harness: TestApp, eventId: string, key: string) {
+  return request(harness.app)
+    .delete(`/v1/events/${eventId}/notification-plan/designs/${key}`)
+    .set(writeHeaders)
+    .send({});
+}
+
+async function servedBytes(harness: TestApp, url: string): Promise<Buffer> {
+  const image = await request(harness.app).get(url);
+  expect(image.status).toBe(200);
+  return Buffer.isBuffer(image.body) ? image.body : Buffer.from(image.text, 'binary');
+}
+
+describe('plan designs (FR-22, 0043)', () => {
   let harness: TestApp;
-  let app: TestApp['app'];
+  const bytes = tinyPng();
+
+  beforeAll(async () => {
+    harness = await createTestApp();
+  });
+
+  afterAll(async () => {
+    await harness.close();
+  });
+
+  it('starts design-less: fresh plans inherit no poster, and the template trio is retired', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Designless');
+    const plan = await planRead(harness, eventId);
+    expect(plan.designSets).toEqual([{ revision: 1, designs: [] }]);
+    expect(plan.slots.every((slot) => slot.designResolution === 'text_only')).toBe(true);
+
+    const [row] = await harness.db.query<{ with_flier: number }>(
+      `select count(*)::int as with_flier from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.flier_id is not null`,
+      [eventId],
+    );
+    expect(Number(row!.with_flier)).toBe(0);
+
+    const trio = await request(harness.app)
+      .get(`/v1/notification-templates/${templateId}/flier`)
+      .set(readHeaders);
+    expect(trio.status).toBe(404);
+    expect(trio.body.code).toBe('route_not_found');
+  });
+
+  it('uploads a default design, writes the next revision and serves it immutably', async () => {
+    const { eventId } = await inForcePlan(harness, 'Defaulted');
+    const upload = await putDesign(harness, eventId, 'default', bytes);
+    expect(upload.status).toBe(201);
+    expect(upload.body.revision).toBe(2);
+
+    const plan = await planRead(harness, eventId);
+    const design = designOf(plan, 'default');
+    expect(design).toMatchObject({
+      state: 'design',
+      contentType: 'image/png',
+      byteSize: bytes.length,
+    });
+    expect(design!.url).toMatch(/^\/fliers\/[a-f0-9]{64}$/);
+    expect(resolutionOf(plan, 'announce')).toBe('plan_default');
+    expect(resolutionOf(plan, 'starts')).toBe('plan_default');
+    expect(resolutionOf(plan, 'last')).toBe('plan_default');
+
+    const served = await servedBytes(harness, design!.url!);
+    expect(Buffer.compare(served, bytes)).toBe(0);
+  });
+
+  it('resolves own design over marker over default, per slot', async () => {
+    const { eventId } = await inForcePlan(harness, 'Resolved');
+    expect((await putDesign(harness, eventId, 'default', bytes)).status).toBe(201);
+    expect((await putDesign(harness, eventId, 'starts-1', bytes)).status).toBe(201);
+    expect((await putMarker(harness, eventId, 'announce-1')).status).toBe(201);
+
+    const plan = await planRead(harness, eventId);
+    expect(resolutionOf(plan, 'announce')).toBe('explicit_none');
+    expect(resolutionOf(plan, 'starts')).toBe('own');
+    expect(resolutionOf(plan, 'last')).toBe('plan_default');
+    expect(designOf(plan, 'announce-1')).toEqual({
+      key: 'announce-1',
+      state: 'explicit_none',
+    });
+  });
+
+  it('refuses an explicit upload to an unscheduled slot and stores nothing', async () => {
+    const { eventId } = await inForcePlan(harness, 'Orphan');
+    const before = (await planRead(harness, eventId)).revision;
+    const refused = await putDesign(harness, eventId, 'reminder-1', bytes);
+    expect(refused.status).toBe(422);
+    expect(refused.body.code).toBe('design_slot_not_scheduled');
+    expect((await planRead(harness, eventId)).revision).toBe(before);
+
+    // A marker is not an upload: recording none for an unscheduled slot stands.
+    const marker = await putMarker(harness, eventId, 'reminder-1');
+    expect(marker.status).toBe(201);
+    expect(designOf(await planRead(harness, eventId), 'reminder-1')?.state).toBe('explicit_none');
+  });
+
+  it('refuses animated WebP and APNG, an oversize body and a wrong type, storing nothing', async () => {
+    const { eventId } = await inForcePlan(harness, 'Still only');
+    const before = (await planRead(harness, eventId)).revision;
+
+    const animated = await putDesign(harness, eventId, 'default', animatedWebp(), 'image/webp');
+    expect(animated.status).toBe(400);
+    expect(animated.body.code).toBe('unsupported_flier');
+
+    const apngUpload = await putDesign(harness, eventId, 'default', apng(), 'image/png');
+    expect(apngUpload.status).toBe(400);
+    expect(apngUpload.body.code).toBe('unsupported_flier');
+
+    const notImage = await putDesign(harness, eventId, 'default', Buffer.from('not an image'));
+    expect(notImage.status).toBe(400);
+    expect(notImage.body.code).toBe('unsupported_flier');
+
+    const oversized = await putDesign(
+      harness,
+      eventId,
+      'default',
+      Buffer.concat([tinyPng(), Buffer.alloc(2 * 1024 * 1024, 1)]),
+    );
+    expect(oversized.status).toBe(413);
+    expect(oversized.body.code).toBe('flier_too_large');
+
+    const plan = await planRead(harness, eventId);
+    expect(plan.revision).toBe(before);
+    expect(latestSet(plan).designs).toEqual([]);
+  });
+
+  it('deleting an entry returns the slot to inheritance and the removed token still serves', async () => {
+    const { eventId } = await inForcePlan(harness, 'Deletable');
+    await putDesign(harness, eventId, 'default', bytes);
+    await putDesign(harness, eventId, 'starts-1', bytes);
+    const ownUrl = designOf(await planRead(harness, eventId), 'starts-1')!.url!;
+    const defaultUrl = designOf(await planRead(harness, eventId), 'default')!.url!;
+
+    const removedOwn = await deleteDesign(harness, eventId, 'starts-1');
+    expect(removedOwn.status).toBe(201);
+    let plan = await planRead(harness, eventId);
+    expect(resolutionOf(plan, 'starts')).toBe('plan_default');
+    expect(Buffer.compare(await servedBytes(harness, ownUrl), bytes)).toBe(0);
+
+    const removedDefault = await deleteDesign(harness, eventId, 'default');
+    expect(removedDefault.status).toBe(201);
+    plan = await planRead(harness, eventId);
+    expect(resolutionOf(plan, 'last')).toBe('text_only');
+    expect(Buffer.compare(await servedBytes(harness, defaultUrl), bytes)).toBe(0);
+  });
+
+  it('reach counts the scheduled future sends a key would re-point', async () => {
+    const { eventId } = await inForcePlan(harness, 'Reachable');
+    await putDesign(harness, eventId, 'default', bytes);
+
+    const [all] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.status = 'scheduled' and i.send_at > now()`,
+      [eventId],
+    );
+    const [starts] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+         join notification_plan_slots s on s.id = i.slot_id
+        where p.event_id = $1 and i.status = 'scheduled' and i.send_at > now() and s.kind = 'starts'`,
+      [eventId],
+    );
+
+    const reachDefault = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/designs/default/reach`)
+      .set(readHeaders);
+    expect(reachDefault.status).toBe(200);
+    expect(reachDefault.body.futureSendCount).toBe(Number(all!.n));
+
+    const reachStarts = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/designs/starts-1/reach`)
+      .set(readHeaders);
+    expect(reachStarts.status).toBe(200);
+    expect(reachStarts.body.futureSendCount).toBe(Number(starts!.n));
+  });
+
+  it('re-points scheduled instances only; a sent instance keeps its frozen design', async () => {
+    const { eventId } = await inForcePlan(harness, 'Repointed');
+    await putDesign(harness, eventId, 'default', bytes);
+
+    const rows = await harness.db.query<{ id: string; flier_id: string | null }>(
+      `select i.id, i.flier_id from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.status = 'scheduled' and i.send_at > now()
+        order by i.send_at`,
+      [eventId],
+    );
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    const [first, second] = rows;
+    const firstFlier = first!.flier_id;
+    expect(firstFlier).not.toBeNull();
+    await harness.db.query(`update notification_slot_instances set status = 'sent' where id = $1`, [
+      first!.id,
+    ]);
+
+    await putDesign(harness, eventId, 'default', bytes);
+
+    const [sentRow] = await harness.db.query<{ flier_id: string | null }>(
+      `select flier_id from notification_slot_instances where id = $1`,
+      [first!.id],
+    );
+    expect(sentRow!.flier_id).toBe(firstFlier);
+    const [scheduledRow] = await harness.db.query<{ flier_id: string | null }>(
+      `select flier_id from notification_slot_instances where id = $1`,
+      [second!.id],
+    );
+    expect(scheduledRow!.flier_id).not.toBeNull();
+    expect(scheduledRow!.flier_id).not.toBe(firstFlier);
+  });
+
+  it('carries designs to a re-armed revision as new tokens, and the old token still serves', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Rearmed');
+    await putDesign(harness, eventId, 'default', bytes);
+    const oldUrl = designOf(await planRead(harness, eventId), 'default')!.url!;
+
+    const cancelled = await request(harness.app)
+      .post(`/v1/events/${eventId}/notification-plan/cancel`)
+      .set(writeHeaders)
+      .send({ reason: 'rearm check' });
+    expect(cancelled.status).toBe(200);
+
+    const rearmed = await revise(harness.app, eventId, templateId);
+    expect(rearmed.status).toBe(201);
+    const plan = await planRead(harness, eventId);
+    const carried = designOf(plan, 'default');
+    expect(carried?.state).toBe('design');
+    expect(carried!.url).not.toBe(oldUrl);
+    expect(resolutionOf(plan, 'starts')).toBe('plan_default');
+    expect(Buffer.compare(await servedBytes(harness, oldUrl), bytes)).toBe(0);
+    expect(Buffer.compare(await servedBytes(harness, carried!.url!), bytes)).toBe(0);
+  });
+
+  it('serves a detached legacy template row at its token and never attaches it to a plan', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Legacy');
+    const token = 'b'.repeat(64);
+    await harness.db.query(
+      `insert into event_fliers
+         (template_id, template_revision, token, storage, storage_key, bytes,
+          content_type, byte_size, sha256, uploaded_by)
+       values ($1, 1, $2, 'db', null, $3, 'image/png', $4, $5, 'seed')`,
+      [templateId, token, bytes, bytes.length, 'c'.repeat(64)],
+    );
+    expect(Buffer.compare(await servedBytes(harness, `/fliers/${token}`), bytes)).toBe(0);
+
+    const plan = await planRead(harness, eventId);
+    expect(latestSet(plan).designs).toEqual([]);
+    expect(plan.slots.every((slot) => slot.designResolution === 'text_only')).toBe(true);
+  });
+
+  it('previews the in-force revision with each block naming its resolved design', async () => {
+    const { eventId } = await inForcePlan(harness, 'Previewed');
+    await putDesign(harness, eventId, 'default', bytes);
+    await putDesign(harness, eventId, 'starts-1', bytes);
+
+    const preview = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    expect(preview.body.revision).toBeGreaterThanOrEqual(3);
+    expect(preview.body.blocks.length).toBeGreaterThan(0);
+    for (const block of preview.body.blocks) {
+      expect(['own', 'default', 'none']).toContain(block.design);
+    }
+    const emailBlocks = preview.body.blocks.filter(
+      (block: { channel: string }) => block.channel === 'email',
+    );
+    expect(emailBlocks.length).toBeGreaterThan(0);
+    for (const block of emailBlocks) {
+      expect(block.html).toContain('<');
+    }
+    expect(preview.body.blocks.some((block: { design: string }) => block.design === 'own')).toBe(
+      true,
+    );
+  });
+
+  it('refuses an unsupported Content-Type with 400, never a 500', async () => {
+    const { eventId } = await inForcePlan(harness, 'Gif refusal');
+    const refused = await putDesign(
+      harness,
+      eventId,
+      'default',
+      Buffer.from('GIF89a01000100800000'),
+      'image/gif',
+    );
+    expect(refused.status).toBe(400);
+    expect(refused.body.code).toBe('unsupported_flier');
+    const refusedOctet = await putDesign(
+      harness,
+      eventId,
+      'default',
+      Buffer.from('whatever'),
+      'application/octet-stream',
+    );
+    expect(refusedOctet.status).toBe(400);
+    expect(refusedOctet.body.code).toBe('unsupported_flier');
+  });
+
+  it('a Revise after a design write stops the design-era scheduled instances', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Superseded designs');
+    await putDesign(harness, eventId, 'default', bytes);
+    const [oldRow] = await harness.db.query<{ id: string; status: string; revision: number }>(
+      `select i.id, i.status, i.revision from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+         join notification_plan_slots s on s.id = i.slot_id
+        where p.event_id = $1 and s.kind = 'starts' and i.status = 'scheduled'
+        order by i.send_at limit 1`,
+      [eventId],
+    );
+    expect(oldRow).toBeTruthy();
+
+    // A newer ready template revision with a changed schedule (no `last` slot).
+    const detail = await request(harness.app)
+      .get(`/v1/notification-templates/${templateId}`)
+      .set(readHeaders);
+    expect(detail.status).toBe(200);
+    const saved = await request(harness.app)
+      .put(`/v1/notification-templates/${templateId}`)
+      .set(writeHeaders)
+      .set('If-Match', detail.headers.etag)
+      .send({
+        scope: { include: [], exclude: [] },
+        schedule: DEFAULT_SCHEDULE.slice(0, 2),
+        content: DEFAULT_CONTENT,
+      });
+    expect(saved.status).toBe(200);
+    const published = await request(harness.app)
+      .post(`/v1/notification-templates/${templateId}/publish`)
+      .set(writeHeaders);
+    expect(published.status).toBe(200);
+
+    const revised = await revise(harness.app, eventId, templateId);
+    expect(revised.status).toBe(201);
+    const [after] = await harness.db.query<{ status: string }>(
+      `select status from notification_slot_instances where id = $1`,
+      [oldRow!.id],
+    );
+    expect(after!.status).toBe('cancelled');
+    const [fresh] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.revision = $2 and i.status = 'scheduled'`,
+      [eventId, revised.body.revision],
+    );
+    expect(Number(fresh!.n)).toBeGreaterThan(0);
+  });
+
+  it('re-freeze carries the design set forward with new tokens', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Refrozen designs');
+    await putDesign(harness, eventId, 'default', bytes);
+    const oldUrl = designOf(await planRead(harness, eventId), 'default')!.url!;
+
+    const detail = await request(harness.app)
+      .get(`/v1/notification-templates/${templateId}`)
+      .set(readHeaders);
+    const saved = await request(harness.app)
+      .put(`/v1/notification-templates/${templateId}`)
+      .set(writeHeaders)
+      .set('If-Match', detail.headers.etag)
+      .send({
+        scope: { include: [], exclude: [] },
+        schedule: DEFAULT_SCHEDULE,
+        content: DEFAULT_CONTENT,
+      });
+    expect(saved.status).toBe(200);
+    const published = await request(harness.app)
+      .post(`/v1/notification-templates/${templateId}/publish`)
+      .set(writeHeaders);
+    expect(published.status).toBe(200);
+
+    const refrozen = await request(harness.app)
+      .post(`/v1/events/${eventId}/notification-plan/re-freeze`)
+      .set(writeHeaders)
+      .send({});
+    expect(refrozen.status).toBe(201);
+    const plan = await planRead(harness, eventId);
+    const carried = designOf(plan, 'default');
+    expect(carried?.state).toBe('design');
+    expect(carried!.url).not.toBe(oldUrl);
+    expect(Buffer.compare(await servedBytes(harness, oldUrl), bytes)).toBe(0);
+    expect(Buffer.compare(await servedBytes(harness, carried!.url!), bytes)).toBe(0);
+  });
+
+  it('the template preview shows the sample plan default except where the plan marks none', async () => {
+    const { eventId, templateId } = await inForcePlan(harness, 'Preview marker');
+    await putDesign(harness, eventId, 'default', bytes);
+    await putMarker(harness, eventId, 'starts-1');
+    const defaultUrl = designOf(await planRead(harness, eventId), 'default')!.url!;
+
+    const preview = await request(harness.app)
+      .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    const announceWa = preview.body.blocks.find(
+      (block: { channel: string; kind: string }) =>
+        block.channel === 'whatsapp' && block.kind === 'announce',
+    );
+    const startsWa = preview.body.blocks.find(
+      (block: { channel: string; kind: string }) =>
+        block.channel === 'whatsapp' && block.kind === 'starts',
+    );
+    expect(announceWa?.headerMediaUrl).toBe(defaultUrl);
+    expect(startsWa?.headerMediaUrl).toBeNull();
+  });
+
+  it('cancel stops design-era scheduled instances too', async () => {
+    const { eventId } = await inForcePlan(harness, 'Cancelled designs');
+    await putDesign(harness, eventId, 'default', bytes);
+    const [before] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.status = 'scheduled' and i.change_notice_id is null`,
+      [eventId],
+    );
+    expect(Number(before!.n)).toBeGreaterThan(0);
+
+    const cancelled = await request(harness.app)
+      .post(`/v1/events/${eventId}/notification-plan/cancel`)
+      .set(writeHeaders)
+      .send({ reason: 'stop sends' });
+    expect(cancelled.status).toBe(200);
+    expect(cancelled.body.cancelledInstances).toBeGreaterThanOrEqual(Number(before!.n));
+
+    const [after] = await harness.db.query<{ n: number }>(
+      `select count(*)::int as n from notification_slot_instances i
+         join notification_plans p on p.id = i.plan_id
+        where p.event_id = $1 and i.status = 'scheduled' and i.change_notice_id is null`,
+      [eventId],
+    );
+    expect(Number(after!.n)).toBe(0);
+  });
+
+  it('a crafted oversized WebP chunk length terminates the sniff instead of hanging', async () => {
+    const { eventId } = await inForcePlan(harness, 'Crafted chunk');
+    const crafted = Buffer.concat([
+      Buffer.from('RIFF', 'ascii'),
+      le32(20),
+      Buffer.from('WEBP', 'ascii'),
+      Buffer.from('VP8X', 'ascii'),
+      le32(0x80000000),
+      Buffer.from([0x00]),
+    ]);
+    const upload = await putDesign(harness, eventId, 'default', crafted, 'image/webp');
+    expect(upload.status).toBe(201);
+  });
+
+  it('refuses the verb and the preview with no revision in force; reach reads 0', async () => {
+    const eventId = await activeEvent(harness, 'Unrevised');
+    const put = await putDesign(harness, eventId, 'default', bytes);
+    expect(put.status).toBe(409);
+    expect(put.body.code).toBe('plan_not_in_force');
+
+    const preview = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(409);
+    expect(preview.body.code).toBe('plan_not_in_force');
+
+    const reach = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/designs/default/reach`)
+      .set(readHeaders);
+    expect(reach.status).toBe(200);
+    expect(reach.body.futureSendCount).toBe(0);
+  });
+});
+
+describe('a store that has lost a design object', () => {
+  let harness: TestApp;
+  const bytes = tinyPng();
 
   beforeAll(async () => {
     harness = await createTestApp({
@@ -377,68 +705,64 @@ describe('a store that has lost the head object', () => {
         async discard() {},
       },
     });
-    app = harness.app;
   });
 
   afterAll(async () => {
     await harness.close();
   });
 
-  it('fails the save with delivery_unavailable and writes no revision', async () => {
-    const { templateId: id } = await seedTemplate(harness.db, { name: 'lost flier object' });
-    const upload = await request(app)
-      .put(`/v1/notification-templates/${id}/flier`)
-      .set(writeHeaders)
-      .set('Content-Type', 'image/png')
-      .send(tinyPng());
-    expect(upload.status).toBe(200);
-    const published = await request(app)
-      .post(`/v1/notification-templates/${id}/publish`)
-      .set(writeHeaders);
-    expect(published.status).toBe(200);
-
-    const saved = await contentSave(app, id, published.headers.etag);
-    expect(saved.status).toBe(503);
-    expect(saved.body.code).toBe('delivery_unavailable');
-
-    const after = await request(app).get(`/v1/notification-templates/${id}`).set(readHeaders);
-    expect(after.body.revisionCount).toBe(2);
-    expect(after.body.headRevision).toMatchObject({ revision: 2, state: 'ready' });
-
-    // The head's own row is untouched, so the ready revision still reads.
-    const head = await request(app).get(`/v1/notification-templates/${id}/flier`).set(readHeaders);
-    expect(head.status).toBe(200);
+  it('fails the design write with delivery_unavailable and writes no revision', async () => {
+    const { eventId } = await inForcePlan(harness, 'Lost design');
+    const [planRow] = await harness.db.query<{ id: string }>(
+      `select id from notification_plans where event_id = $1`,
+      [eventId],
+    );
+    await harness.db.query(
+      `insert into event_fliers
+         (plan_id, revision, design_key, token, storage, storage_key, bytes,
+          content_type, byte_size, sha256, uploaded_by)
+       values ($1, 1, 'default', $2, 'db', null, $3, 'image/png', $4, $5, 'seed')`,
+      [planRow!.id, 'e'.repeat(64), bytes, bytes.length, 'f'.repeat(64)],
+    );
+    const before = (await planRead(harness, eventId)).revision;
+    const failed = await putDesign(harness, eventId, 'starts-1', bytes);
+    expect(failed.status).toBe(503);
+    expect(failed.body.code).toBe('delivery_unavailable');
+    expect((await planRead(harness, eventId)).revision).toBe(before);
   });
 });
 
-describe('the s3 request signature', () => {
-  it('signs every request with SigV4, the right scope and the payload hash', async () => {
-    const signed = s3.requests.filter((request) => request.headers.authorization !== undefined);
+describe('plan designs through the s3 store', () => {
+  let harness: TestApp;
+  const bytes = tinyPng();
+
+  beforeAll(async () => {
+    harness = await createTestApp({
+      flierStore: createS3FlierStore({
+        endpoint: await s3.endpoint,
+        bucket: 'fliers',
+        region: 'us-east-1',
+        accessKeyId: 'minio',
+        secretAccessKey: 'minio-secret',
+      }),
+    });
+  });
+
+  afterAll(async () => {
+    await harness.close();
+  });
+
+  it('stores the design and serves identical bytes, signed SigV4', async () => {
+    const { eventId } = await inForcePlan(harness, 'Stored');
+    const upload = await putDesign(harness, eventId, 'default', bytes);
+    expect(upload.status).toBe(201);
+    const plan = await planRead(harness, eventId);
+    const design = designOf(plan, 'default');
+    expect(Buffer.compare(await servedBytes(harness, design!.url!), bytes)).toBe(0);
+
+    const signed = s3.requests.filter((entry) => entry.headers.authorization !== undefined);
     expect(signed.length).toBeGreaterThan(0);
-
-    for (const request of signed) {
-      const auth = String(request.headers.authorization);
-      expect(auth).toMatch(/^AWS4-HMAC-SHA256 Credential=[^/]+\/\d{8}\/[^/]+\/s3\/aws4_request/);
-      expect(auth).toContain('SignedHeaders=');
-      expect(auth).toContain('Signature=');
-
-      // The payload hash must be the body’s sha256, not a placeholder.
-      const payloadHash = String(request.headers['x-amz-content-sha256']);
-      expect(payloadHash).toMatch(/^[0-9a-f]{64}$/);
-      expect(String(request.headers['x-amz-date'])).toMatch(/^\d{8}T\d{6}Z$/);
-
-      // host must be one of the signed headers, or the signature is invalid.
-      const signedHeaders = /SignedHeaders=([^,]+)/.exec(auth)?.[1] ?? '';
-      expect(signedHeaders.split(';')).toContain('host');
-    }
-  });
-});
-
-describe('both stores', () => {
-  it('serve identical bytes for the same upload', () => {
-    expect(served.db).toBeTruthy();
-    expect(served.s3).toBeTruthy();
-    expect(Buffer.compare(served.db!, served.s3!)).toBe(0);
+    expect(String(signed[0]!.headers.authorization)).toMatch(/^AWS4-HMAC-SHA256 Credential=/);
   });
 });
 

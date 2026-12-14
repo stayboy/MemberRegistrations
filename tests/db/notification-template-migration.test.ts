@@ -104,7 +104,7 @@ async function seedTemplate(db: Db): Promise<string> {
   return row!.id;
 }
 
-/** Runs the same 0041 final-state assertions against either driver. */
+/** Runs the same final-state (through 0043) assertions against either driver. */
 async function runMigrationChecks(db: Db): Promise<void> {
   const present = await tableNames(db);
   expect(present).not.toContain('notification_templates_plan_scoped');
@@ -142,11 +142,12 @@ async function runMigrationChecks(db: Db): Promise<void> {
     ),
   ).rejects.toThrow(/notification_template_revisions_one_draft/);
 
-  // The flier is template-only now: the plan columns are gone and a row needs
-  // the frozen pair.
+  // 0043: the flier is plan-owned again (third shape). A legacy template row
+  // holds its token with all plan keys NULL; the old template uniqueness is gone.
   const flierColumns = (await columns(db, 'event_fliers')).map((column) => column.name);
-  expect(flierColumns).not.toContain('plan_id');
-  expect(flierColumns).not.toContain('revision');
+  expect(flierColumns).toContain('plan_id');
+  expect(flierColumns).toContain('revision');
+  expect(flierColumns).toContain('design_key');
   const insertFlier = (templateRevision: number | null) =>
     db.query(
       `insert into event_fliers
@@ -160,14 +161,19 @@ async function runMigrationChecks(db: Db): Promise<void> {
       ],
     );
 
-  await expect(insertFlier(null)).rejects.toThrow(/template_revision/);
+  await expect(insertFlier(null)).rejects.toThrow(/event_fliers_design_shape_check/);
   await insertFlier(1);
   const [flier] = await db.query<{ template_id: string }>(
     'select template_id from event_fliers where template_revision = 1',
   );
   expect(flier?.template_id).toBe(templateId);
-  // One flier per template revision.
-  await expect(insertFlier(1)).rejects.toThrow(/event_fliers_template_key/);
+  // 0043 drops the template-pair uniqueness: a second legacy row stands.
+  await insertFlier(1);
+  const [legacyCount] = await db.query<{ n: number }>(
+    'select count(*)::int as n from event_fliers where template_id = $1 and template_revision = 1 and plan_id is null',
+    [templateId],
+  );
+  expect(Number(legacyCount!.n)).toBe(2);
 }
 
 describe('0040_notification_templates_first on PGlite', () => {

@@ -1,13 +1,5 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import {
-  ConflictError,
-  DeliveryUnavailableError,
-  FlierTooLargeError,
-  NotFoundError,
-  UnsupportedFlierError,
-  ValidationError,
-} from '../errors/domain-errors.js';
+import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import { sqlState, sqlConstraint } from '../errors/sqlstate.js';
 import {
   EMAIL_TEXT_VARIABLES,
@@ -37,8 +29,8 @@ import {
   resolveSlot,
   type PlanEventFacts,
 } from '../domain/notifications/plan.js';
+import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import { PHOTO_MAX_BYTES, mediaTypeOf, sniffPhotoType } from '../domain/photos.js';
 import { audienceRegister, type RegisterMember } from './audience-members.js';
 import { audienceRules, eventAudiences } from './event-audiences.js';
 import { resolveRecipients } from './notification-recipients.js';
@@ -71,7 +63,6 @@ import {
   type NotificationTemplateUpdate,
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
-import { flierStorageKey, type FlierLocator, type FlierStore } from '../storage/flier-store.js';
 import { decodeCursor, encodeCursor, cursorTimestampSchema } from './cursors.js';
 
 const CHANNEL_ORDER = ['email', 'whatsapp', 'sms', 'ussd'] as const;
@@ -129,17 +120,6 @@ interface ListRow extends TemplateRow {
   in_force_older_count: number | string;
 }
 
-interface FlierRow extends Row {
-  token: string;
-  storage: 's3' | 'db';
-  storage_key: string | null;
-  bytes: Uint8Array | null;
-  content_type: 'image/webp' | 'image/jpeg' | 'image/png';
-  byte_size: number;
-  sha256: string;
-  uploaded_at: Date | string;
-}
-
 interface SampleEventRow extends Row {
   id: string;
   event_no: string;
@@ -152,15 +132,6 @@ interface SampleEventRow extends Row {
   period_name: string | null;
   start_date: string;
   end_date: string;
-}
-
-export interface TemplateFlierMeta {
-  token: string;
-  contentType: 'image/webp' | 'image/jpeg' | 'image/png';
-  byteSize: number;
-  sha256: string;
-  url: string;
-  uploadedAt: string;
 }
 
 function isoTimestamp(value: Date | string | null | undefined): string | null {
@@ -372,10 +343,7 @@ function mapTemplateError(error: unknown): unknown {
  * peer's save is seen while an officer's own failed save is not punished.
  */
 export class NotificationTemplateRepository {
-  constructor(
-    private readonly db: Db,
-    private readonly flierStore: FlierStore,
-  ) {}
+  constructor(private readonly db: Db) {}
 
   private async recordRow(client: DbClient, id: string): Promise<TemplateRow | null> {
     const [row] = await client.query<TemplateRow>(
@@ -419,32 +387,6 @@ export class NotificationTemplateRepository {
       headRevision: head,
       readyRevision: revisions.find((revision) => revision.state === 'ready') ?? null,
       revisions,
-    };
-  }
-
-  private async flierRow(
-    client: DbClient,
-    templateId: string,
-    revision: number,
-  ): Promise<FlierRow | null> {
-    const [row] = await client.query<FlierRow>(
-      `select token, storage, storage_key, bytes, content_type, byte_size, sha256, uploaded_at
-         from event_fliers
-        where template_id = $1 and template_revision = $2`,
-      [templateId, revision],
-    );
-    return row ?? null;
-  }
-
-  private toFlierMeta(row: FlierRow | null): TemplateFlierMeta | null {
-    if (!row) return null;
-    return {
-      token: row.token,
-      contentType: row.content_type,
-      byteSize: row.byte_size,
-      sha256: row.sha256,
-      url: flierUrl(row.token),
-      uploadedAt: isoTimestamp(row.uploaded_at)!,
     };
   }
 
@@ -808,8 +750,7 @@ export class NotificationTemplateRepository {
    * The whole draft revision. A save carries the head revision's `If-Match`;
    * an absent token is refused rather than treated as `*` (FR-87). A head draft
    * is overwritten in place; a ready head is kept and `revision + 1` is written
-   * beside it, carrying the head's flier as a new token with a copied object
-   * (FR-61, N-9).
+   * beside it. A template carries no flier (FR-22, 0043).
    */
   async save(
     id: string,
@@ -848,8 +789,6 @@ export class NotificationTemplateRepository {
 
     const writesNewRevision = head.state !== 'draft';
     const target = writesNewRevision ? head.revision + 1 : head.revision;
-    // Read the flier to copy before the transaction opens (N-9, FR-61).
-    const carry = writesNewRevision ? await this.flierToCarry(id, head.revision, target) : null;
     try {
       return await this.db.transaction(async (tx) => {
         await this.requireRecord(tx, id);
@@ -890,10 +829,6 @@ export class NotificationTemplateRepository {
               actor,
             ],
           );
-          // A save that writes a new revision carries the head's flier forward
-          // as a new token with copied bytes, so the draft displays the poster
-          // while the URL a sent message carries keeps resolving (N-9, FR-61).
-          await this.insertCarriedFlier(tx, id, target, carry, actor);
         }
         return this.detailWith(tx, id);
       });
@@ -1062,7 +997,6 @@ export class NotificationTemplateRepository {
     client: DbClient,
     event: SampleEventRow,
     at: string,
-    flier: FlierReference | null,
     firstName: string,
     fullName: string,
   ): Promise<NotificationValues> {
@@ -1085,7 +1019,7 @@ export class NotificationTemplateRepository {
       periodName: event.period_name,
       memberNo: null,
       churchName: defaults?.church_name ?? 'The Church',
-      flierUrl: flier ? flierUrl(flier.token) : null,
+      flierUrl: null,
       occurrenceDate: at,
       eventEndDate: event.end_date,
       weekday: weekdayName(at),
@@ -1123,6 +1057,71 @@ export class NotificationTemplateRepository {
         status: occurrence.status,
       })),
     };
+  }
+
+  /**
+   * FR-22: a template carries no flier. The preview's poster comes from the
+   * sample event's plan design set, resolved per slot (own -> marker ->
+   * default -> text-only); a slot the plan does not carry falls back to the
+   * plan default, and with no plan design the block is text-only.
+   */
+  private async samplePlanFliers(
+    client: DbClient,
+    eventId: string,
+  ): Promise<{ bySlotId: Map<string, FlierReference | null>; fallback: FlierReference | null }> {
+    const empty = { bySlotId: new Map<string, FlierReference | null>(), fallback: null };
+    const [plan] = await client.query<{ id: string }>(
+      `select id from notification_plans where event_id = $1`,
+      [eventId],
+    );
+    if (!plan) return empty;
+    const [rev] = await client.query<{ revision: number }>(
+      `select revision from notification_plan_revisions
+        where plan_id = $1 and status = 'in_force'`,
+      [plan.id],
+    );
+    if (!rev) return empty;
+    const rows = await client.query<{
+      design_key: string;
+      token: string | null;
+      content_type: string | null;
+    }>(
+      `select design_key, token, content_type from event_fliers
+        where plan_id = $1 and revision = $2`,
+      [plan.id, rev.revision],
+    );
+    const entries = new Map(
+      rows.map((row) => [
+        row.design_key,
+        { designKey: row.design_key, token: row.token, contentType: row.content_type },
+      ]),
+    );
+    const refOf = (
+      entry: { token: string | null; contentType: string | null } | null | undefined,
+    ): FlierReference | null =>
+      entry?.token
+        ? {
+            token: entry.token,
+            contentType: entry.contentType as FlierReference['contentType'],
+            url: flierUrl(entry.token),
+          }
+        : null;
+    const slotRows = await client.query<{
+      slot_id: string;
+      kind: string;
+      position_in_kind: number | null;
+    }>(
+      `select slot_id, kind, position_in_kind from notification_plan_slots
+        where plan_id = $1 and revision = $2`,
+      [plan.id, rev.revision],
+    );
+    const bySlotId = new Map<string, FlierReference | null>();
+    for (const slot of slotRows) {
+      if (slot.position_in_kind === null) continue;
+      const resolution = resolveDesign(entries, designKeyFor(slot.kind, slot.position_in_kind));
+      bySlotId.set(slot.slot_id, refOf(resolution.entry));
+    }
+    return { bySlotId, fallback: refOf(entries.get('default')) };
   }
 
   /**
@@ -1167,16 +1166,12 @@ export class NotificationTemplateRepository {
     }
 
     const at = sample.start_date;
-    const flier = this.toFlierMeta(await this.flierRow(this.db, id, revision.revision));
-    const flierRef: FlierReference | null = flier
-      ? { url: flier.url, contentType: flier.contentType, token: flier.token }
-      : null;
+    const sampleFliers = await this.samplePlanFliers(this.db, sample.id);
 
     const values = await this.previewValues(
       this.db,
       sample,
       at,
-      flierRef,
       'Sample recipient',
       'Sample recipient',
     );
@@ -1230,13 +1225,19 @@ export class NotificationTemplateRepository {
         revision.content.slotOverrides?.[slot.slotId] ?? revision.content.kinds[slot.kind];
       if (!payload) continue;
       const position = positions.get(slot.slotId);
-      const slotValues = position
-        ? {
-            ...values,
-            reminderNumber: String(position.reminderNumber),
-            reminderCount: String(position.reminderCount),
-          }
-        : values;
+      const slotFlierRef = sampleFliers.bySlotId.has(slot.slotId)
+        ? sampleFliers.bySlotId.get(slot.slotId)!
+        : sampleFliers.fallback;
+      const slotValues = {
+        ...values,
+        flierUrl: slotFlierRef ? flierUrl(slotFlierRef.token) : null,
+        ...(position
+          ? {
+              reminderNumber: String(position.reminderNumber),
+              reminderCount: String(position.reminderCount),
+            }
+          : {}),
+      };
       if (payload.email) {
         const rendered = renderEmail(
           {
@@ -1245,7 +1246,7 @@ export class NotificationTemplateRepository {
             bodyText: payload.email.bodyText,
           },
           slotValues,
-          flierRef,
+          slotFlierRef,
           null,
         );
         blocks.push({
@@ -1302,7 +1303,7 @@ export class NotificationTemplateRepository {
             parameterMap: payload.whatsapp.parameterMap,
           },
           slotValues,
-          flierRef,
+          slotFlierRef,
         );
         blocks.push({
           slotId: slot.slotId,
@@ -1438,9 +1439,7 @@ export class NotificationTemplateRepository {
     return row ?? null;
   }
 
-  // -- flier (N-9) -----------------------------------------------------------
-
-  /** The newest revision, which a save or a flier write treats as the head. */
+  /** The newest revision, which a save treats as the head. */
   private async headRevisionRow(client: DbClient, id: string): Promise<RevisionRow | null> {
     const [head] = await client.query<RevisionRow>(
       `select template_id, revision, state, scope, schedule, content,
@@ -1452,215 +1451,6 @@ export class NotificationTemplateRepository {
     );
     return head ?? null;
   }
-
-  /**
-   * Write the next draft beside a ready head, carrying its scope, schedule and content.
-   * It deliberately carries **no flier**: its two callers are the flier write
-   * (which writes the draft's own object) and the flier delete (which must drop
-   * it), while the save's copy-forward is `flierToCarry` (N-9, FR-61).
-   */
-  private async cloneDraft(
-    client: DbClient,
-    id: string,
-    head: RevisionRow,
-    actor: string,
-  ): Promise<RevisionRow> {
-    const [created] = await client.query<RevisionRow>(
-      `insert into notification_template_revisions
-         (template_id, revision, state, scope, schedule, content, created_by, updated_by)
-       values ($1, $2, 'draft', $3::jsonb, $4::jsonb, $5::jsonb, $6, $6)
-       returning template_id, revision, state, scope, schedule, content,
-                 created_by, created_at, updated_by, updated_at,
-                 published_by, published_at, frozen_at`,
-      [
-        id,
-        head.revision + 1,
-        JSON.stringify(head.scope),
-        JSON.stringify(head.schedule),
-        JSON.stringify(head.content),
-        actor,
-      ],
-    );
-    return created!;
-  }
-
-  /**
-   * FR-61 and N-9: a save that writes a new revision carries the head's flier
-   * across as a **new token with a copied object**. A row/pointer copy would
-   * leave both revisions naming one object, so a delete on the new draft would
-   * remove the image a sent message still points at; the copy goes through
-   * `FlierStore`, and the old token keeps resolving to its own bytes. A store
-   * that no longer holds the object fails the save (503 `delivery_unavailable`)
-   * rather than write a revision whose flier row names nothing.
-   *
-   * The bytes are read **before** the save opens its transaction: the register
-   * adapter loads through the same connection the transaction holds, so a load
-   * inside it would wait on itself.
-   */
-  private async flierToCarry(
-    id: string,
-    fromRevision: number,
-    toRevision: number,
-  ): Promise<{ contentType: FlierRow['content_type']; bytes: Uint8Array } | null> {
-    const source = await this.flierRow(this.db, id, fromRevision);
-    if (!source) return null;
-    const bytes = await this.flierStore.load(locatorOf(source));
-    if (!bytes) {
-      throw new DeliveryUnavailableError(
-        `The flier on revision ${fromRevision} is no longer in the store, so it cannot be carried to revision ${toRevision}`,
-      );
-    }
-    return { contentType: source.content_type, bytes };
-  }
-
-  /** Write the carried copy's new row, minting the token that names its object. */
-  private async insertCarriedFlier(
-    client: DbClient,
-    id: string,
-    revision: number,
-    carry: { contentType: FlierRow['content_type']; bytes: Uint8Array } | null,
-    actor: string,
-  ): Promise<void> {
-    if (!carry) return;
-    const token = randomBytes(32).toString('hex');
-    const write = await this.flierStore.save(token, carry.bytes);
-    await client.query(
-      `insert into event_fliers
-         (template_id, template_revision, token, storage, storage_key, bytes,
-          content_type, byte_size, sha256, uploaded_by)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [
-        id,
-        revision,
-        token,
-        this.flierStore.storage,
-        write.storageKey,
-        write.inlineBytes,
-        carry.contentType,
-        carry.bytes.length,
-        createHash('sha256').update(carry.bytes).digest('hex'),
-        actor,
-      ],
-    );
-  }
-
-  /**
-   * The revision a flier write lands on: the head draft, or the next draft
-   * cloned from a ready head, so a sent URL keeps resolving to its image.
-   */
-  private async writableRevision(
-    client: DbClient,
-    id: string,
-    actor: string,
-  ): Promise<RevisionRow> {
-    await this.requireRecord(client, id);
-    const head = await this.headRevisionRow(client, id);
-    if (!head) throw new ConflictError('The template has no revision');
-    if (head.state === 'draft') return head;
-    return this.cloneDraft(client, id, head, actor);
-  }
-
-  async readFlier(id: string): Promise<TemplateFlierMeta | null> {
-    await this.requireRecord(this.db, id);
-    const head = await this.headRevisionRow(this.db, id);
-    if (!head) return null;
-    return this.toFlierMeta(await this.flierRow(this.db, id, head.revision));
-  }
-
-  async writeFlier(
-    id: string,
-    bytes: Uint8Array,
-    contentType: string,
-    actor: string,
-  ): Promise<TemplateFlierMeta> {
-    if (bytes.length === 0) throw new UnsupportedFlierError('The flier body is empty');
-    if (bytes.length > PHOTO_MAX_BYTES) throw new FlierTooLargeError();
-    const sniffed = sniffPhotoType(bytes);
-    if (!sniffed || sniffed !== mediaTypeOf(contentType)) throw new UnsupportedFlierError();
-    const token = randomBytes(32).toString('hex');
-    const sha256 = createHash('sha256').update(bytes).digest('hex');
-
-    return this.db.transaction(async (tx) => {
-      const revision = await this.writableRevision(tx, id, actor);
-      const write = await this.flierStore.save(token, bytes);
-      const previous = await this.flierRow(tx, id, revision.revision);
-      if (previous) await this.flierStore.discard(locatorOf(previous));
-      await tx.query('delete from event_fliers where template_id = $1 and template_revision = $2', [
-        id,
-        revision.revision,
-      ]);
-      await tx.query(
-        `insert into event_fliers
-           (template_id, template_revision, token, storage, storage_key, bytes,
-            content_type, byte_size, sha256, uploaded_by)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-        [
-          id,
-          revision.revision,
-          token,
-          this.flierStore.storage,
-          write.storageKey,
-          write.inlineBytes,
-          sniffed,
-          bytes.length,
-          sha256,
-          actor,
-        ],
-      );
-      return this.toFlierMeta(await this.flierRow(tx, id, revision.revision))!;
-    });
-  }
-
-  /**
-   * Whether another row still names the stored object (N-9, FR-61). A carried
-   * flier has its own token and key, so this is false in practice; the check
-   * keeps the delete honest if two rows ever name one object.
-   */
-  private async objectIsShared(client: DbClient, row: FlierRow): Promise<boolean> {
-    const { storageKey } = locatorOf(row);
-    if (!storageKey) return false;
-    const [shared] = await client.query(
-      'select 1 from event_fliers where storage_key = $1 and token <> $2 limit 1',
-      [storageKey, row.token],
-    );
-    return Boolean(shared);
-  }
-
-  async deleteFlier(id: string, actor: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
-      await this.requireRecord(tx, id);
-      const head = await this.headRevisionRow(tx, id);
-      if (!head) throw new ConflictError('The template has no revision');
-      const row = await this.flierRow(tx, id, head.revision);
-      // A missing flier on the head is a no-op, never a reason to clone a ready
-      // head and bump the revision.
-      if (!row) return;
-      if (head.state === 'draft') {
-        // The draft's own object, and only when nothing else names it: a flier
-        // carried by the save has its own token, so the object the ready
-        // revision sent stays put (N-9, FR-61). Delete never carries.
-        if (!(await this.objectIsShared(tx, row))) {
-          await this.flierStore.discard(locatorOf(row));
-        }
-        await tx.query(
-          'delete from event_fliers where template_id = $1 and template_revision = $2',
-          [id, head.revision],
-        );
-        return;
-      }
-      // A ready head keeps its image for the URLs already sent; the draft beside
-      // it is the working copy that starts with no flier - never a carried one.
-      await this.cloneDraft(tx, id, head, actor);
-    });
-  }
-}
-
-function locatorOf(row: FlierRow): FlierLocator {
-  return {
-    token: row.token,
-    storageKey: row.storage_key ?? (row.storage === 's3' ? flierStorageKey(row.token) : null),
-    inlineBytes: row.bytes ?? null,
-  };
 }
 
 function stripEtag(header: string | undefined): string | null {

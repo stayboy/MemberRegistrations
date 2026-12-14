@@ -3183,4 +3183,71 @@ alter table notification_mutes
   );
 `,
   },
+  {
+    version: '0043_notification_flier_plan_scoped',
+    sql: `
+-- The flier belongs to the plan revision (FR-22, N-9; owner, 2026-12-11). Design
+-- rows key to (plan_id, revision, design_key); a row with token IS NULL is an
+-- explicit-none marker and exists by its design_key alone. Template columns stay
+-- and become nullable: a legacy template row holds its token and object with all
+-- plan keys NULL (detach-retain), still served at GET /fliers/{token}.
+alter table event_fliers
+  add column if not exists plan_id uuid,
+  add column if not exists revision int,
+  add column if not exists design_key text;
+alter table event_fliers
+  alter column token drop not null,
+  alter column storage drop not null,
+  alter column content_type drop not null,
+  alter column byte_size drop not null,
+  alter column sha256 drop not null,
+  alter column uploaded_by drop not null,
+  alter column template_id drop not null,
+  alter column template_revision drop not null;
+alter table event_fliers
+  drop constraint if exists event_fliers_plan_revision_fkey;
+alter table event_fliers
+  add constraint event_fliers_plan_revision_fkey
+  foreign key (plan_id, revision)
+  references notification_plan_revisions (plan_id, revision);
+drop index if exists event_fliers_template_key;
+create unique index if not exists event_fliers_design_key
+  on event_fliers (plan_id, revision, design_key)
+  where plan_id is not null;
+alter table event_fliers
+  drop constraint if exists event_fliers_design_shape_check;
+alter table event_fliers
+  add constraint event_fliers_design_shape_check
+  check (
+    (
+      plan_id is null and revision is null and design_key is null
+      and template_id is not null and template_revision is not null
+      and token is not null
+    )
+    or
+    (
+      plan_id is not null and revision is not null and design_key is not null
+      and template_id is null and template_revision is null
+      and (
+        (token is null
+          and content_type is null and byte_size is null and sha256 is null
+          and uploaded_by is null and storage is null and storage_key is null
+          and bytes is null)
+        or
+        (token is not null and storage is not null and content_type is not null
+          and byte_size is not null and sha256 is not null and uploaded_by is not null)
+      )
+    )
+  );
+-- Each instance freezes its resolved design row (FR-22): own, default or marker
+-- row id, NULL only where the chain resolves text-only through absence.
+alter table notification_slot_instances
+  add column if not exists flier_id uuid;
+alter table notification_slot_instances
+  drop constraint if exists notification_slot_instances_flier_fkey;
+alter table notification_slot_instances
+  add constraint notification_slot_instances_flier_fkey
+  foreign key (flier_id) references event_fliers (id);
+`,
+  },
 ];

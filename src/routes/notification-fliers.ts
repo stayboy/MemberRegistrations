@@ -10,8 +10,9 @@ const tokenSchema = z.string().regex(/^[a-f0-9]{64}$/, 'the flier token is not w
  * is, and immutable because a token names one object for ever. The app streams
  * from the configured store, so no bucket is ever exposed directly.
  *
- * The officer's flier verbs live on the template (`/v1/notification-templates/
- * {id}/flier`); the event-scoped verbs retired with the plan authoring surface.
+ * The officer's design verbs live on the plan (`/v1/events/{eventId}/
+ * notification-plan/designs/{key}`, 0043); legacy template rows keep serving
+ * here as token-only history.
  */
 export function publicFliersRouter(repo: NotificationPlanRepository): Router {
   const router = Router();

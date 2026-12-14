@@ -242,7 +242,7 @@ export function createApp(options: AppOptions): Express {
   // unarchive path takes the same seam.
   const events = new EventRepository(options.db, notificationPlans);
   const series = new SeriesRepository(options.db, notificationPlans);
-  const notificationTemplates = new NotificationTemplateRepository(options.db, flierStore);
+  const notificationTemplates = new NotificationTemplateRepository(options.db);
   const notificationInstances = new NotificationInstanceRepository(options.db, {
     queue: options.notificationQueue,
     triggerMinutes,

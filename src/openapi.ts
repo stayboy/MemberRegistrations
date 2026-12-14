@@ -197,7 +197,9 @@ import {
   notificationDeliveryRowSchema,
   notificationDeliverySchema,
   notificationDigestResultSchema,
-  notificationFlierSchema,
+  notificationDesignReachSchema,
+  notificationPlanDesignSchema,
+  notificationPlanDesignSetSchema,
   notificationInboxListSchema,
   notificationInboxMessageSchema,
   notificationInstanceSchema,
@@ -210,6 +212,8 @@ import {
   notificationPlanListSchema,
   notificationPlansQuerySchema,
   notificationPlanMatchingTemplateSchema,
+  notificationPlanPreviewBlockSchema,
+  notificationPlanPreviewSchema,
   notificationPlanTemplateSchema,
   notificationRevisionSchema,
   notificationPreferenceListSchema,
@@ -755,7 +759,7 @@ const notificationPlanExample = {
       cancelledBy: null,
     },
   ],
-  flier: null,
+  designSets: [],
   revisions: [
     {
       revision: 1,
@@ -864,15 +868,6 @@ const notificationDefaultsExample = {
   trigger: { kind: 'continuous' },
   updatedAt: '2026-11-24T10:00:00.000Z',
   updatedBy: 'test-admin',
-};
-
-const notificationFlierExample = {
-  token: '7c1f2a3b4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8',
-  contentType: 'image/webp',
-  byteSize: 184320,
-  sha256: '1b3c6e0b0ff6a0c3a3f6f9c7d1c2b4a5e6f708192a3b4c5d6e7f8091a2b3c4d5e',
-  url: '/fliers/7c1f2a3b4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8',
-  uploadedAt: '2026-11-24T11:20:00.000Z',
 };
 
 /** The four counts partition the range: 412 + 18 + 6 + 4 = 440, and so do the channels. `retryableFailed` is a sub-count of `failed`, not a fifth. */
@@ -1636,7 +1631,9 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationPlanRow: toSchema(notificationPlanRowSchema, 'output'),
         NotificationPlanList: toSchema(notificationPlanListSchema, 'output'),
         NotificationPlansQuery: toSchema(notificationPlansQuerySchema, 'input'),
-        NotificationFlier: toSchema(notificationFlierSchema, 'output'),
+        NotificationPlanDesign: toSchema(notificationPlanDesignSchema, 'output'),
+        NotificationPlanDesignSet: toSchema(notificationPlanDesignSetSchema, 'output'),
+        NotificationDesignReach: toSchema(notificationDesignReachSchema, 'output'),
         NotificationDefaults: toSchema(notificationDefaultsSchema, 'output'),
         NotificationDefaultsWrite: toSchema(notificationDefaultsWriteSchema, 'input'),
         NotificationTrigger: toSchema(notificationTriggerSchema, 'output'),
@@ -1704,6 +1701,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           'output',
         ),
         NotificationTemplatePreview: toSchema(notificationTemplatePreviewSchema, 'output'),
+        NotificationPlanPreviewBlock: toSchema(notificationPlanPreviewBlockSchema, 'output'),
+        NotificationPlanPreview: toSchema(notificationPlanPreviewSchema, 'output'),
       },
     },
     paths: {
@@ -5203,7 +5202,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the event’s notification plan',
           description:
-            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, the derived **coverage** (`coverage`: `covered` | `held` | `waiting` | `uncovered`, with `coverageReason`; `null` while a cancelled plan reads its plan state - FR-99), its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
+            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, the derived **coverage** (`coverage`: `covered` | `held` | `waiting` | `uncovered`, with `coverageReason`; `null` while a cancelled plan reads its plan state - FR-99), its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), each revision’s design set with each slot’s resolution, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
           responses: {
             200: {
               description: 'The plan state, its slots, instances and history.',
@@ -5291,6 +5290,143 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         },
       },
 
+      '/v1/events/{eventId}/notification-plan/designs/{key}': {
+        parameters: [
+          idParam('eventId'),
+          {
+            name: 'key',
+            in: 'path',
+            required: true,
+            schema: {
+              type: 'string',
+              pattern: '^(default|(announce|reminder|starts|last)-[1-9][0-9]*)$',
+            },
+          },
+        ],
+        put: {
+          summary: 'Upload or replace a plan design, or record explicit none',
+          description:
+            'Writes the next plan revision in force carrying the slots, the template pointer, `default_snapshot` and the acknowledgement verbatim, with this key’s entry replaced: an image body (`image/webp`, `image/jpeg` or `image/png`, at most 2 MiB, sniffed by its magic bytes; an animated WebP or APNG is refused) stores a design with a new token, and a JSON body `{"none": true}` records the explicit-none marker for the key. Carried designs take new tokens with copied objects, so a sent URL keeps resolving. An explicit upload to a slot the revision does not schedule answers `422 design_slot_not_scheduled`; no revision in force answers `409 plan_not_in_force`. Scheduled future instances are re-pointed to their newly resolved design row.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'image/webp': { schema: { type: 'string', format: 'binary' } },
+              'image/jpeg': { schema: { type: 'string', format: 'binary' } },
+              'image/png': { schema: { type: 'string', format: 'binary' } },
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { none: { type: 'boolean', enum: [true] } },
+                  required: ['none'],
+                  additionalProperties: false,
+                },
+              },
+            },
+          },
+          responses: {
+            201: {
+              description: 'The plan with its new revision in force.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPlan'),
+                  examples: {
+                    designed: {
+                      summary: 'A revision in force with the design written',
+                      value: notificationPlanExample,
+                    },
+                  },
+                },
+              },
+            },
+            400: badRequest,
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            413: problem('The design exceeds the 2 MiB limit.'),
+            422: validation,
+            503: problem('A carried design object is no longer in the store.'),
+          },
+        },
+        delete: {
+          summary: 'Remove a plan design entry',
+          description:
+            'Removes whichever entry the key holds (the design or the none marker) and writes the next plan revision in force carrying the rest verbatim: a slot key returns to inheritance, and `default` leaves inheriting slots text-only. Claimed, sending and sent instances keep their frozen design, and the removed object’s token keeps resolving.',
+          parameters: [actorHeader],
+          responses: {
+            201: {
+              description: 'The plan with its new revision in force.',
+              content: {
+                'application/json': {
+                  schema: ref('NotificationPlan'),
+                  examples: {
+                    designed: {
+                      summary: 'A revision in force with the entry removed',
+                      value: notificationPlanExample,
+                    },
+                  },
+                },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+            503: problem('A carried design object is no longer in the store.'),
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/designs/{key}/reach': {
+        parameters: [
+          idParam('eventId'),
+          {
+            name: 'key',
+            in: 'path',
+            required: true,
+            schema: {
+              type: 'string',
+              pattern: '^(default|(announce|reminder|starts|last)-[1-9][0-9]*)$',
+            },
+          },
+        ],
+        get: {
+          summary: 'Read how many future sends a design change would re-point',
+          description:
+            'The count of `scheduled`, unclaimed instances with `send_at` after the request whose resolution runs through this key, as `{ futureSendCount }` for the confirmation’s up to N future sends. No revision in force reads 0.',
+          responses: {
+            200: {
+              description: 'The future-send ceiling for this key.',
+              content: {
+                'application/json': { schema: ref('NotificationDesignReach') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/preview': {
+        parameters: [idParam('eventId')],
+        get: {
+          summary: 'Preview the plan in force against its own event',
+          description:
+            'One block per slot per content channel rendered from the in-force revision’s design set, in the same block shape as the template preview, each block carrying its `html` with its header media taken from the design set and naming the design it resolves (`own`, `default` or `none`). Writes nothing and calls no provider. No revision in force answers `409 plan_not_in_force`.',
+          responses: {
+            200: {
+              description: 'The rendered blocks for the event’s own plan.',
+              content: {
+                'application/json': { schema: ref('NotificationPlanPreview') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+          },
+        },
+      },
+
       '/v1/notification-plans': {
         get: {
           summary: 'The Notifications section’s Plans landing',
@@ -5362,7 +5498,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Cancel the revision in force',
           description:
-            'Cancels the revision in force and its `scheduled` instances; created inbox messages and sent deliveries remain. The body carries a **required reason** - a missing or blank one is `422 reason_required` - which is stored on the revision’s cancel stamp and shown in its History row; it is never sent to members. A queued change notice is a future instance of the plan, so it is cancelled too and **named** in the response with its id, date, title and instant. A queued job drains as a no-op because the handler claims with a status re-check. Refused `409 plan_not_in_force` when no revision is in force.',
+            'Cancels the revision in force and all still-`scheduled` slot instances of the plan across revisions; created inbox messages and sent deliveries remain. The body carries a **required reason** - a missing or blank one is `422 reason_required` - which is stored on the revision’s cancel stamp and shown in its History row; it is never sent to members. A queued change notice is a future instance of the plan, so it is cancelled too and **named** in the response with its id, date, title and instant. A queued job drains as a no-op because the handler claims with a status re-check. Refused `409 plan_not_in_force` when no revision is in force.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -6247,69 +6383,6 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             404: notFound,
             422: validation,
           },
-        },
-      },
-
-      '/v1/notification-templates/{id}/flier': {
-        parameters: [idParam('id')],
-        put: {
-          summary: 'Upload the template revision’s flier',
-          description:
-            'One image of `image/webp`, `image/jpeg` or `image/png`, at most 2 MiB, sniffed by its magic bytes (a content type that disagrees with the bytes is refused). It is stored in the configured `FlierStore` (`db` in the register, or `s3` such as MinIO locally and R2 hosted) and the row records the store, the storage key, the media type, the size, the sha256 and a 32-byte token. Uploading on a ready revision writes a new **draft** revision with a new token, because a revision is immutable in content, so a sent URL keeps resolving to the image it was sent with.',
-          parameters: [actorHeader],
-          requestBody: {
-            required: true,
-            content: {
-              'image/webp': { schema: { type: 'string', format: 'binary' } },
-              'image/jpeg': { schema: { type: 'string', format: 'binary' } },
-              'image/png': { schema: { type: 'string', format: 'binary' } },
-            },
-          },
-          responses: {
-            200: {
-              description: 'The stored flier’s metadata and its public URL.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationFlier'),
-                  examples: {
-                    uploaded: { summary: 'A WebP poster', value: notificationFlierExample },
-                  },
-                },
-              },
-            },
-            400: badRequest,
-            401: unauthorized,
-            404: notFound,
-            409: conflict,
-            413: problem('The flier exceeds the 2 MiB limit.'),
-          },
-        },
-        get: {
-          summary: 'Read the template revision’s flier metadata',
-          description:
-            'The type, size, hash, upload time and public URL; `404 flier_not_found` when the revision has none.',
-          responses: {
-            200: {
-              description: 'The stored flier’s metadata.',
-              content: {
-                'application/json': {
-                  schema: ref('NotificationFlier'),
-                  examples: {
-                    stored: { summary: 'A stored flier', value: notificationFlierExample },
-                  },
-                },
-              },
-            },
-            401: unauthorized,
-            404: notFound,
-          },
-        },
-        delete: {
-          summary: 'Remove the template revision’s flier',
-          description:
-            'Removes the object and its row; removing one that is already absent is still 204. Uploading on a ready revision writes a new draft, so a flier a sent message points at is never removed in place.',
-          parameters: [actorHeader],
-          responses: { 204: noContent('The flier is gone.'), 401: unauthorized, 404: notFound },
         },
       },
     },

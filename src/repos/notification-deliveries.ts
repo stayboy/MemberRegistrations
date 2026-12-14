@@ -85,6 +85,8 @@ interface InstanceRow extends Row {
   event_end_date: string;
   change_notice_id: string | null;
   inbox_skipped: boolean;
+  /** FR-22: the resolved design row this instance froze (0043). */
+  flier_id: string | null;
 }
 
 interface NoticeRow extends Row {
@@ -184,7 +186,7 @@ function toDelivery(row: DeliveryRow): NotificationDelivery {
 
 const INSTANCE_SQL = `
   select i.id, i.plan_id, i.kind, i.revision, i.slot_id, i.occurrence_date::text as occurrence_date,
-         i.status, i.change_notice_id, i.inbox_skipped,
+         i.status, i.change_notice_id, i.inbox_skipped, i.flier_id,
          p.event_id,
          e.name as event_name, e.timezone as event_timezone, e.venue_name,
          e.period_name, e.period_id, e.start_time, e.end_time,
@@ -293,12 +295,14 @@ async function bodyContext(
   _now: Date,
 ): Promise<BodyContext> {
   const frozen = await frozenRevision(client, instance.plan_id, instance.revision);
-  const flier = frozen
+  // FR-22: the instance froze its resolved design row; a marker row has no
+  // token and reads text-only, exactly as an absent chain does.
+  const flier = instance.flier_id
     ? (
         await client.query<{ token: string; content_type: string }>(
           `select token, content_type from event_fliers
-            where template_id = $1 and template_revision = $2`,
-          [frozen.template_id, frozen.template_revision],
+            where id = $1 and token is not null`,
+          [instance.flier_id],
         )
       )[0]
     : undefined;
@@ -514,14 +518,7 @@ export async function fanOutInstance(
     now,
   );
   const context = await bodyContext(db, instance, now);
-  const [flier] = await db.query<{ id: string }>(
-    `select f.id
-       from event_fliers f
-       join notification_plan_revisions r
-         on r.template_id = f.template_id and r.template_revision = f.template_revision
-      where r.plan_id = $1 and r.revision = $2`,
-    [instance.plan_id, instance.revision],
-  );
+  // FR-22: the inbox row copies the instance's frozen design reference verbatim.
   const payload = payloadForChannel(context.content, context.slotId, instance.kind);
 
   // Inbox first, in 500-row batches, one transaction per batch (N-8). This
@@ -557,7 +554,7 @@ export async function fanOutInstance(
               instance,
               context,
             ),
-            flier?.id ?? null,
+            instance.flier_id ?? null,
           ],
         );
         if (inserted) {
