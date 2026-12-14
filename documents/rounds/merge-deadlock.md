@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                      |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN — main merged into branch (resolver green); push + true merge + #330 close pending                                              |
+| Status                 | CLOSED — #329 merged `ff92ee9` (squash, ruleset-enforced); #330 closed superseded                                                    |
 | Base                   | `origin/main` `1b0a9cd` (#328) merged into `feat/editor-rail` (this round's Q2 mechanism)                                            |
 | Tier                   | 2 (coordination; no new behaviour — landing already-approved text)                                                                   |
 | Mode                   | `attended` (grill run by owner request)                                                                                              |
@@ -42,9 +42,14 @@ Seat: grill-flash (`grilling` via `grill-me` wrapper), outside-window pin, ollam
 
 1. Merge `origin/main` into `feat/editor-rail`; resolver seat re-resolves spec / record / test under the standing precedence (our later-approved amendments win on opener+preview semantics; their approved Plans clauses stay as history; union of record entries; derived-date fixture).
 2. §10a confirmation pass on the changed protected bytes (spec + catalogue if it moved + record), re-record in the same commit.
-3. Push; `gh pr merge 329 --merge --delete-branch` (true merge, Q3).
+3. Push; `gh pr merge 329` — **squash**, not the Q3 true merge: ruleset `main - require verify` (26950867) pins `allowed_merge_methods: ["squash"]` with no bypass actors, so a merge commit is refused server-side. The owner re-chose squash when the ruleset was discovered; main was already an ancestor of the branch, so the squash produced the identical union tree and no conflict.
 4. Close #330 as superseded with a pointer to #329 (Q4).
-5. Notify the other session (Q6).
+5. Notify the other session (Q6) — the #330 closure comment is the notification.
+
+## Deviations
+
+- **Q3 → squash (owner, 2026-12-14).** The grill recommended a true merge to keep `d3afc66` as an ancestor of `main`. The ruleset forbids merge commits and has no bypass; editing the ruleset to allow one would itself be a governance bypass. The owner chose squash. Final tree identical to the resolved branch; `d3afc66`'s provenance survives in #330's closure note and this doc, not in `main`'s ancestry.
+- **R4/R5 fix on the branch (`ea29150`).** First `verify` run went red: `check-round` R4 requires Tier ≥ 2 on every round doc while `src/schemas/notifications.ts` changes ride on the branch (the absorbed plans round); R5 then required a reviewer `Seat:` line. Both docs bumped to Tier 2 and given their Seat verdicts; second run CLEAN (verify 5m17s, ui, ui-e2e all pass).
 
 ## Review
 
