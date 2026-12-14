@@ -15,6 +15,21 @@ delta: what this repository enables, the gates it runs, and what it deliberately
   integrates and writes the acceptance.
 - **Tier 2 (Reviewed)** — multi-file behaviour, migrations, auth, wire contracts or risk. Tier 1 plus
   an independent reviewer (`code-review` Standards + Spec; fallback: the read-only `reviewer` agent).
+- **FreeMode** (owner, 2026-12-04; amended 2026-12-14) — a named tier for the work the owner places in it: ordinary
+  behaviour, a migration, a wire change or auth. A worker still implements, on the unpinned
+  `freemode-worker` class: a dispatch uses the OpenCode default model, and before the first dispatch
+  of a round the parent presents the probed-and-free models — probed correct that day and
+  free (zero catalogue cost, or the provider Free tier), grouped opencode, then ollama-cloud, then cline-pass — and the owner
+  explicitly confirms the default or names a presented model; no confirmation, no dispatch. The
+  **reviewer is the current session by default** — the parent, a different session from the worker
+  and never the author of what it reviews — and the owner explicitly accepts the named
+  current-session model at round open, after the same presentation; the reviewer then reviews
+  **after every round** the worker does. That review is **spec-conformance
+  only**: a contradiction with the approved spec, a failing gate or a behavioural change with no test
+  blocks; style, robustness and polish are notes that do not block. **It never writes or reviews a
+  spec, protected text or a grill round** (owner, 2026-12-04): those keep `reviewer-pro` for a spec and
+  a protected document and `grill-flash` for a grill, and work on one is not a FreeMode round. It is a
+  tier, not a gate waiver: section 10a and section 17 are unchanged.
 - **Tier 3 and a dedicated UI tester are not adopted here.** The V2 UI gate is the minimal
   Playwright/axe/live-vs-mock check in ticket 19.
 
@@ -46,14 +61,16 @@ Monday-to-Friday window moves the **grill-me** class to the cline-pass provider 
 rule, and no other class is clocked. An explicit owner override for a named round beats any ranking
 here, and the round doc records it.
 
-| Seat                                                                                                | Class (ranked candidates live in `documents/agents/seats.json`)                                                                                                                |
-| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Worker (implements at every tier; reviews a Tier 0 change)                                          | `worker-flash` — windowed: inside 12:00–18:00 local on Monday to Friday the cline-pass provider first, outside it ollama-cloud first; three candidates, the metered rungs last |
-| Reviewer, plan gate, acceptance (every tier with an independent review) and spec review (all tiers) | `reviewer-pro` — windowed on Monday to Friday, and **its first and window candidates are pinned by name in `AGENTS.md` section 10a**; three candidates, the metered rungs last |
-| Grill-me (every round that opens one)                                                               | `grill-flash` — windowed on Monday to Friday: inside the window the cline-pass provider first, outside it ollama-cloud first; three candidates, the metered rungs last         |
-| Git executor (all git writes)                                                                       | `git-executor` — a free provider first, then the metered rungs; every metered brief draws on the round's brief cap                                                             |
-| Publish executor (the post-merge local rebuild; not a git write)                                    | `publish-executor` - unclocked: a free provider first, then the metered rungs; draws nothing from `git-seat-budget:`                                                           |
-| Protected-document writer (every write to a protected document)                                     | `protected-writer` - one rung, unclocked, and no fallback: a provider that cannot answer parks the change (owner, 2026-12-04)                                                  |
+| Seat                                                                                                 | Class (ranked candidates live in `documents/agents/seats.json`)                                                                                                                                                                                                                               |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worker (implements at every tier; reviews a Tier 0 change)                                           | `worker-flash` — windowed: inside 12:00–18:00 local on Monday to Friday the cline-pass provider first, outside it ollama-cloud first; three candidates, the metered rungs last                                                                                                                |
+| Reviewer, plan gate, acceptance (every tier with an independent review) and spec review (all tiers)  | `reviewer-pro` — windowed on Monday to Friday, and **its first and window candidates are pinned by name in `AGENTS.md` section 10a**; three candidates, the metered rungs last                                                                                                                |
+| Grill-me (every round that opens one)                                                                | `grill-flash` — windowed on Monday to Friday: inside the window the cline-pass provider first, outside it ollama-cloud first; three candidates, the metered rungs last                                                                                                                        |
+| Git executor (all git writes)                                                                        | `git-executor` — a free provider first, then the metered rungs; every metered brief draws on the round's brief cap                                                                                                                                                                            |
+| Publish executor (the post-merge local rebuild; not a git write)                                     | `publish-executor` - unclocked: a free provider first, then the metered rungs; draws nothing from `git-seat-budget:`                                                                                                                                                                          |
+| Protected-document writer (every write to a protected document)                                      | `protected-writer` - one rung, unclocked, and no fallback: a provider that cannot answer parks the change (owner, 2026-12-04)                                                                                                                                                                 |
+| FreeMode worker (any work the owner places in the tier; AGENTS.md section 3)                         | `freemode-worker` — unclocked and unpinned: the OpenCode default model, explicitly confirmed by the owner at round open from the probed-and-free presentation (opencode, ollama-cloud, cline-pass); no confirmation, no dispatch, and a round parks rather than inventing a pinned substitute |
+| FreeMode reviewer (after every round the worker does; never a spec, a protected document or a grill) | the current session by default — no class; the owner explicitly accepts the named current-session model at round open, after the same probed-and-free presentation; spec-conformance only                                                                                                     |
 
 **Capability classes (owner, 2026-11-17).** The table names classes; the class-to-model mapping lives in
 `documents/agents/seats.json`, which is not review-gated, so refreshing a candidate that disappeared is
@@ -68,7 +85,10 @@ table; that result holds for the local day, so a candidate that answered `model 
 provider that answered "Free usage limit reached", is not retried all day, and a recovered one is used
 again tomorrow. The probe is the day's first observation. The publish executor is the one exception:
 it cannot run before a merge, so its class is probed at the first post-merge dispatch and recorded
-in that round's Seats table. A candidate whose **real dispatch** then fails
+in that round's Seats table. A FreeMode acceptance presentation is stricter: only a model probed
+correct that day — a one-line dispatch to it answered — **and** free (zero catalogue input/output cost, or the provider Free tier) is presented, grouped opencode, then ollama-cloud, then cline-pass; a catalogue entry that was
+not probed, and a probed model that is not free, are never presented as free choices,
+and a provider with no such model presents none. A candidate whose **real dispatch** then fails
 in the same day - two observations in all - is replaced in `documents/agents/seats.json` at the round's
 end, with the substitution recorded in the round doc; two consecutive days of the same failure make the
 replacement the owner's decision rather than the round's. A probe is not a write: the parent probes `protected-writer` like any other class, and a rung that fails a write is never replaced by the round - only the owner changes it.
@@ -82,7 +102,8 @@ on the same seat - the point is a second reading of the brief, not an independen
 self-accept stands only after each finding is answered (answered, not necessarily fixed), with the commit
 body naming each finding and its answer. Tier 1 keeps its written acceptance and
 Tier 2 its independent reviewer; the worker-model review is a Tier 0 addition, not a replacement for
-either. A docs-only file inside a round the parent is integrating is still the parent's to write; the
+either. FreeMode keeps a worker on the `freemode-worker` class and moves the implementation review to
+the current session (AGENTS.md section 3), so the worker's own session never reviews it. A docs-only file inside a round the parent is integrating is still the parent's to write; the
 implementation of a change is the worker's. The point is not ceremony - a second author reads the brief,
 and the parent's own context is the one that already knows what it meant.
 
@@ -117,7 +138,10 @@ by name, and the window moves it — wherever a tier has an independent review. 
 must not be the author, so the flash worker implements and the pro session reviews; a pro
 session does not both implement and review. A Tier 0 change gets the worker-model pass described above
 instead, because a solo round has no independent gate to fill - except a protected document, which keeps
-its pro-seat review under `AGENTS.md` section 10a and therefore gets both. A seat is unavailable only when
+its pro-seat review under `AGENTS.md` section 10a and therefore gets both. FreeMode is the one named
+exception: its reviewer is the current session rather than this class, and its pass is spec-conformance
+only (AGENTS.md section 3). A spec review and a protected document keep this class; a grill round
+keeps `grill-flash`. A seat is unavailable only when
 no provider answers its first model/build (credit exhaustion, HTTP 429 and timeouts count; a catalogue
 listing does not); the
 next model in the ranking is then admissible with the reason recorded. When the whole ranking is
@@ -182,7 +206,7 @@ deferred … · prose …` line. Because `mockups/` is git-ignored, the sha pin 
   the round doc records the mock side as attested.
 - A mock that contradicts the spec updates the spec first.
 - No historical backfill: a surface built before this rule gets a mock when it is next changed.
-- Applies at Tiers 1–3 when a round changes a surface with a mock under the local, git-ignored
+- Applies at Tiers 1-3 and FreeMode when a round changes a surface with a mock under the local, git-ignored
   `mockups/**`; otherwise record "no mock". Tier 0 owes no catalogue but is not exempt from keeping a
   declared one true: an AC heading it moves needs a disposition or a recorded re-derivation, and at Tier 0
   that record is the commit body.
@@ -256,7 +280,7 @@ accepted, the text is re-reviewed once and the hash records the final bytes — 
 loop. A finding that only reconciles the document with itself — a cross-reference, a stale name, a missing
 citation of a rule that already exists elsewhere — may be applied by the `protected-writer` seat and re-reviewed, like any other edit to the set. Every finding's
 disposition, accepted or rejected, is recorded where the round is recorded (the commit body at Tier 0, the round
-doc at Tiers 1-3) and restated in the record's `reason`. **A review is complete only when the hash-matched bytes
+doc at Tiers 1-3 and FreeMode) and restated in the record's `reason`. **A review is complete only when the hash-matched bytes
 and the gap pass come from the same qualifying seat**; a partial review — the bytes without a competent gap pass,
 or a gap pass from a seat that could not read the bytes — parks, naming the missing half where the round is
 recorded and restating it in the record's `reason` (owner, 2026-11-13). The seat's obligation is to have read the
