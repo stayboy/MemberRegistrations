@@ -22,11 +22,12 @@ deviation in `notifications-deliveries-drawer`).
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                                              | Basis                                                                      |
-| ------------ | -------------- | ------ | -------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| grill-flash  | `2026-12-12`   | out    | `grill-flash`  | sequencing grill (Saturday)                                                   | single rung after #317 collapse; skill `grill-me` loaded by the seat first |
-| grill-flash  | `2026-12-12`   | out    | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 2     | outside-window rung; skill `grill-me` loaded by the seat first             |
-| reviewer-pro | `2026-12-12`   | out    | `reviewer-pro` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — spec review + confirmation | fallback window seat (0813 weekly-limit exhausted; §10a basis recorded)    |
+| Seat         | Picked (local) | Window | Class          | Candidate probed                                                              | Basis                                                                                                           |
+| ------------ | -------------- | ------ | -------------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| grill-flash  | `2026-12-12`   | out    | `grill-flash`  | sequencing grill (Saturday)                                                   | single rung after #317 collapse; skill `grill-me` loaded by the seat first                                      |
+| grill-flash  | `2026-12-12`   | out    | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — answered Grill round 2     | outside-window rung; skill `grill-me` loaded by the seat first                                                  |
+| reviewer-pro | `2026-12-12`   | out    | `reviewer-pro` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — spec review + confirmation | fallback window seat (0813 weekly-limit exhausted; §10a basis recorded)                                         |
+| worker-flash | 6-12-14        | out    | worker-flash   | ollama-cloud/minimax-m3.1-flash — dispatched (Leg 1)                          | owner override: ollama-cloud probed available today (minimax probe-ok) over the mapped opencode-free first rung |
 
 Worker, reviewer and git-executor picks are recorded at dispatch (header Implementer row, Review, Git writes).
 
@@ -97,6 +98,10 @@ Settled:
   History, Revise confirmation, in-force Revise on the newer-ready line (schedule-detected; exclusive with Re-freeze), Cancel confirmation, Re-freeze, silent-date line); AC-52 card on the
   event detail; Deliveries event-cell flip to the plan page; captures (`61`, `28`, `44` sub-states,
   `02`/`13` card states).
+- **Go sentence (owner, 2026-12-14):** unattended build with three named wire gates — Cancel reason
+  conformance (FR-18), preview `revision` param, FR-46 acknowledgement. Leg 1 dispatched on
+  `ollama-cloud/minimax-m3.1-flash` (owner override after a successful availability probe; mapped
+  first rung is `opencode/deepseek-v4.1-flash-free`).
 - **Mocks before code:** `61` re-cut (row identity), `44` re-cut (three sub-states + cancelled coverage) and `28` re-cut (deferred
   surfaces removed), batched signature sitting with USSD 19; protected catalogue pass before Leg 1.
 

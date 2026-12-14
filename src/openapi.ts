@@ -708,6 +708,9 @@ const notificationPlanExample = {
     },
   ],
   newerReadyRevision: 4,
+  acknowledgement: {
+    note: 'The starts alert goes out at the 14:00 send hour, not at the service.',
+  },
   slots: [
     {
       slotId: 'slot_announce',
@@ -762,6 +765,7 @@ const notificationPlanExample = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
+      acknowledgement: null,
     },
     {
       revision: 2,
@@ -773,6 +777,9 @@ const notificationPlanExample = {
       cancelledAt: null,
       cancelledBy: null,
       cancelReason: null,
+      acknowledgement: {
+        note: 'The starts alert goes out at the 14:00 send hour, not at the service.',
+      },
     },
   ],
 };
@@ -803,7 +810,16 @@ const notificationCancelExample = {
   revision: 2,
   status: 'cancelled',
   cancelledAt: '2026-12-06T07:00:00.000Z',
-  cancelledInstances: 1,
+  cancelledInstances: 2,
+  cancelReason: 'The service is off this week.',
+  cancelledNotices: [
+    {
+      id: '7c8d9e0f-1a2b-4c3d-8e4f-5a6b7c8d9e0f',
+      date: '2026-12-06',
+      title: 'The Convention on 2026-12-06 is cancelled',
+      instant: '2026-12-06T09:00:00.000Z',
+    },
+  ],
 };
 
 const notificationDeliveryExample = {
@@ -5178,7 +5194,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the event’s notification plan',
           description:
-            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision` and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
+            'The plan an event has or would have: the revision in force (or the latest cancelled one), its frozen `(templateId, templateRevision)` pointer, its matching templates, its slots with the template `slotId`s and the resolver’s kind positions, its instances (with `inboxSkipped`), the flier metadata, `newerReadyRevision`, the stored `acknowledgement` (FR-46) and the revision history. An event never revised reads `not_revised`, not a 404; a missing event is a 404. The response carries `Cache-Control: no-store`; there is no plan ETag - authoring lives on the template and a re-freeze is its own verb.',
           responses: {
             200: {
               description: 'The plan state, its slots, instances and history.',
@@ -5205,7 +5221,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Make a plan revision in force and materialise its instances',
           description:
-            'Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.',
+            'Freezes the newest ready revision of the named template (or the single ready match when `templateId` is omitted) and copies its schedule slots with the template `slotId` verbatim. While in force, the same-template Revise applies only when a newer ready revision **changes the plan’s schedule**: the revision in force is superseded, its still-`scheduled` future instances stop (sent and processing history untouched) and the new revision materialises the new schedule. An identical schedule changes nothing and stays a Re-freeze, and a differing `templateId` answers `409 plan_in_force`. Refusals: `409 event_not_active`, `422 no_matching_template`, `422 template_ambiguous`, `422 template_not_ready`, `422 template_archived`, `422 slot_in_past`, `422 duplicate_slot_time`, `422 acknowledgement_required` when the send policy would defer a `starts` slot and the request carries no acknowledgement (FR-46), `409 cadence_too_coarse`, and `409 plan_in_force` when a revision is already in force with a differing `templateId`. A repeat of the pair already in force is idempotent and returns the same revision.',
           parameters: [actorHeader],
           requestBody: {
             required: false,
@@ -5337,11 +5353,30 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Cancel the revision in force',
           description:
-            'Cancels the revision in force and its `scheduled` instances; created inbox messages and sent deliveries remain. A queued job drains as a no-op because the handler claims with a status re-check. Refused `409 plan_not_in_force` when no revision is in force.',
+            'Cancels the revision in force and its `scheduled` instances; created inbox messages and sent deliveries remain. The body carries a **required reason** - a missing or blank one is `422 reason_required` - which is stored on the revision’s cancel stamp and shown in its History row; it is never sent to members. A queued change notice is a future instance of the plan, so it is cancelled too and **named** in the response with its id, date, title and instant. A queued job drains as a no-op because the handler claims with a status re-check. Refused `409 plan_not_in_force` when no revision is in force.',
           parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  required: ['reason'],
+                  properties: { reason: { type: 'string', minLength: 1 } },
+                },
+                examples: {
+                  cancelled: {
+                    summary: 'The reason the plan stopped',
+                    value: { reason: 'The service is off this week.' },
+                  },
+                },
+              },
+            },
+          },
           responses: {
             200: {
-              description: 'The cancelled revision and how many instances stopped.',
+              description:
+                'The cancelled revision, the reason, how many instances stopped and the queued notices that were cancelled.',
               content: {
                 'application/json': {
                   schema: ref('NotificationCancelResult'),
@@ -5354,6 +5389,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             409: problem('The plan has no revision in force (plan_not_in_force).'),
+            422: problem('The body carries no reason (reason_required).'),
           },
         },
       },
@@ -6167,13 +6203,19 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Preview every slot and content channel',
           description:
-            'Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. The read carries the sample event’s `sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt`, the slot’s first instant against the sample event as UTC ISO-8601 with a past instant included, and `occurrenceCount`, the number of its live instants; both are null together for the `revision` anchor, and an occurrence anchor with no live occurrence reads `resolvedAt: null` and `occurrenceCount: 0`. A slot whose effective payload carries SMS and no stored `ussd` renders the **derived inbox block** from that SMS body, so a block exists per slot per content channel. `sampleEventId` defaults to the first matching event, and a request that names none while the scope selects no event answers `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts; a named event the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.',
+            'Renders one block per slot per content channel with the sample event’s real values and a fixed placeholder name, the per-channel recipient counts and the SMS segment range measured over the audience’s shortest and longest names. The read carries the sample event’s `sampleEventTimezone` and one `slots[]` entry per schedule slot in schedule order - `resolvedAt`, the slot’s first instant against the sample event as UTC ISO-8601 with a past instant included, and `occurrenceCount`, the number of its live instants; both are null together for the `revision` anchor, and an occurrence anchor with no live occurrence reads `resolvedAt: null` and `occurrenceCount: 0`. A slot whose effective payload carries SMS and no stored `ussd` renders the **derived inbox block** from that SMS body, so a block exists per slot per content channel. `sampleEventId` defaults to the first matching event, and `revision` defaults to the head revision and selects that revision’s blocks and counts; a revision the template does not have is `422 template_revision_not_found`. A request that names no sample while the scope selects no event answers `200` with `sampleEventTimezone: null`, `slots: []`, no blocks and zero counts; a named event the scope does not select is `422 validation_error`. It writes nothing and calls no provider. A missing id is a 404.',
           parameters: [
             {
               name: 'sampleEventId',
               in: 'query',
               description: 'The event whose values the preview uses; defaults to the first match.',
               schema: { type: 'string' },
+            },
+            {
+              name: 'revision',
+              in: 'query',
+              description: 'The template revision previewed; defaults to the head revision.',
+              schema: { type: 'integer', minimum: 1 },
             },
           ],
           responses: {
