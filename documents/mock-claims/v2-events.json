@@ -3036,7 +3036,7 @@
       "id": "NTF-CARD",
       "story": "NTF-PLAN",
       "state": "13-event-detail-draft",
-      "claim": "The event detail’s Notifications card reads Not notified yet and names the draft status as the reason.",
+      "claim": "The event detail's Notifications card carries the plan summary - status, frozen template and plan revision, the next send, the live suppression line and the link to the plan as the card's only control - and reads Not notified yet for nothing in force, naming the event's status as the reason.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3045,7 +3045,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-52",
-        "quote": "the card reads **Not notified yet**, names the event's status as the reason"
+        "quote": "the card reads **Not notified yet** with the derived coverage state - **Waiting** with `Matches «X» - not ready yet`, **Uncovered** with `No template matches this event`, or **Held** with the structural reason (a duplicate slot instant, or a cadence too coarse for a `starts` slot) - and the same link opens the plan page's state, \"because authoring lives on the template (N-15)\"; **Given** a draft event, **Then** the card names the event's status as the reason"
       },
       "control": "spec"
     },
