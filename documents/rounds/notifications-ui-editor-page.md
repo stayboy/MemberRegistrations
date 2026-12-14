@@ -115,10 +115,6 @@ Acceptance criteria:
 
 gate-run 2026-12-13T21:18:45.855Z profile=fast steps=3/4 lines=32 bytes=28313
 
-gate-run 2026-12-12T16:05:27.593Z profile=fast steps=4/4 lines=4 bytes=757
-
-gate-run 2026-12-12T08:54:16.764Z profile=fast steps=4/4 lines=4 bytes=757
-
 ## Review
 
 Spec review (reviewer-pro class, fallback seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the `0813` pin and both ollama candidates were quota-exhausted and cline mimo was model-not-found): four passes on exact bytes (hashes e4af89e0 → db745de7 → 20e7b7f0 → 7ba20cd6), closing in turn the carry/orphan precedence (P1), migration renumber to 0043, explicit-none marker storage (token-IS-NULL row incl. storage/storage_key/bytes NULL), and the instance flier-row reference. **ACCEPT** with no findings at `7ba20cd6…`; the owner approved that hash explicitly on 2026-12-12. `NTF-WA-FLIER` was retired outright in the batch-1 catalogue pass (entry deleted; the pane carries no flier line as re-signed).
