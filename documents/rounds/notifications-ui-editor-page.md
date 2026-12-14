@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — leg A (rail) built and verified; leg C (preview) + batch 2 remain                                                                                       |
+| Status                 | OPEN — leg A (rail) built and verified; leg C superseded: taken over by notifications-preview-fidelity.md (2026-12-14)                                         |
 | Tier                   | 2 — Reviewed (multi-file UI + one server behaviour fix)                                                                                                        |
 | Mode                   | `attended` (three grill rounds; owner adopted the seat's refined recommendations, 2026-12-11)                                                                  |
 | Base                   | `e64c1b8`                                                                                                                                                      |
