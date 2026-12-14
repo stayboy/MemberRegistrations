@@ -1,18 +1,18 @@
 # Round - freemode-tier
 
-|                        |                                                                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | CLOSED                                                                                                                                                        |
-| Tier                   | 2                                                                                                                                                             |
-| Mode                   | `attended`                                                                                                                                                    |
-| Base                   | `6029baf`                                                                                                                                                     |
-| Review rounds          | 2                                                                                                                                                             |
-| Gate runs in parent    | 1                                                                                                                                                             |
-| Spec                   | `AGENTS.md` section 3 and `documents/agents/orchestrator-policy.md` (process work)                                                                            |
-| Workers                | `single`                                                                                                                                                      |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (protected text and integration); worker opencode/hy4-flash-free (check-round and its tests)`                   |
-| Verbs this round needs | `branch, commit, push`                                                                                                                                        |
-| git-seat-budget        | 3 briefs (`1 branch + 1 commit + 1 push`); push added by the owner instruction "push it", 2026-12-14 (the original 2-brief budget named no push, PR or merge) |
+|                        |                                                                                                                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | CLOSED                                                                                                                                                                                                    |
+| Tier                   | 2                                                                                                                                                                                                         |
+| Mode                   | `attended`                                                                                                                                                                                                |
+| Base                   | `6029baf`                                                                                                                                                                                                 |
+| Review rounds          | 2                                                                                                                                                                                                         |
+| Gate runs in parent    | 1                                                                                                                                                                                                         |
+| Spec                   | `AGENTS.md` section 3 and `documents/agents/orchestrator-policy.md` (process work)                                                                                                                        |
+| Workers                | `single`                                                                                                                                                                                                  |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (protected text and integration); worker opencode/hy4-flash-free (check-round and its tests)`                                                               |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                                                                         |
+| git-seat-budget        | 6 briefs (`1 branch + 1 commit + 2 push + 1 pr + 1 merge`); push added by "push it" and pr/merge by "open pr. merge when ready", both 2026-12-14 (the original 2-brief budget named no push, PR or merge) |
 
 **Basis:** the owner's instruction, 2026-12-04 — "add a tier called FreeMode. in freemode worker resolves
 to 'hy4 flash (opencode)' as worker, reviewer is current session model. reviewer kicks in for every work
@@ -73,6 +73,9 @@ gate-run 2026-12-04T07:27:41.933Z profile=fast steps=4/4 lines=4 bytes=703
 | 1   | parent              | branch | n/a                            | `chore/freemode-tier`, from `6029baf`                                                               |
 | 2   | parent              | commit | n/a                            | the round's change set                                                                              |
 | 3   | git-executor rung 2 | push   | `ollama-cloud/mimo-v2.6-flash` | `chore/freemode-tier` (branch tip as amended 2026-12-14); rung 1 unavailable (`opencode/beam-free`) |
+| 4   | git-executor rung 2 | push   | `ollama-cloud/mimo-v2.6-flash` | this round-doc budget extension commit (fast-forward)                                               |
+| 5   | git-executor rung 2 | pr     | `ollama-cloud/mimo-v2.6-flash` | PR for `chore/freemode-tier` into `main`, on the owner's "open pr. merge when ready"                |
+| 6   | git-executor rung 2 | merge  | `ollama-cloud/mimo-v2.6-flash` | squash merge, only when `verify`, `ui` and `ui-e2e` are green and the PR is mergeable               |
 
 ## Mock sign-off
 
