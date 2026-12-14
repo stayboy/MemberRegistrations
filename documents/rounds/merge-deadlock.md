@@ -4,7 +4,7 @@
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Status                 | OPEN — main merged into branch (resolver green); push + true merge + #330 close pending                                              |
 | Base                   | `origin/main` `1b0a9cd` (#328) merged into `feat/editor-rail` (this round's Q2 mechanism)                                            |
-| Tier                   | 1 (coordination; no new behaviour — landing already-approved text)                                                                   |
+| Tier                   | 2 (coordination; no new behaviour — landing already-approved text)                                                                   |
 | Mode                   | `attended` (grill run by owner request)                                                                                              |
 | Review rounds          | grill-flash seat (grill-me, Q1–Q8); resolver seat (cline1017) re-resolution; §10a not re-triggered (bytes unchanged, Q7 condition)   |
 | Gate runs in parent    | 1                                                                                                                                    |
@@ -45,6 +45,12 @@ Seat: grill-flash (`grilling` via `grill-me` wrapper), outside-window pin, ollam
 3. Push; `gh pr merge 329 --merge --delete-branch` (true merge, Q3).
 4. Close #330 as superseded with a pointer to #329 (Q4).
 5. Notify the other session (Q6).
+
+## Review
+
+Grill round (grill-flash seat, `grill-me` loaded first): frontier Q1–Q8 presented with recommendations and costs; the owner answered **all yes** — landing order, mechanism, true-merge method, #330 superseded-close, scope exclusion of `914de8c`, consultation, §10a obligation, fix-forward rollback all accepted as recommended. Resolver pass (cline1017): main contributed zero new bytes to all three conflicted files; union verified by blob identity.
+
+Seat: consistent — grill-flash ran on the outside-window pin (Mon 2026-12-14 ~05:00, ollama-cloud first choice, no fallback); resolver ran on the window-adjacent worker seat cline1017 per §17's worker class. No seat finding was overturned.
 
 ## Verification
 

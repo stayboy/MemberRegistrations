@@ -3,7 +3,7 @@
 |                        |                                                                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Status                 | OPEN — spec amendment in review                                                                                                                                                                               |
-| Tier                   | 1 — Plan (spec amendment first; implementation is a gated follow-on round)                                                                                                                                    |
+| Tier                   | 2 — Plan (spec amendment first; implementation is a gated follow-on round)                                                                                                                                    |
 | Mode                   | `attended` (owner-directed via two grill rounds, 2026-12-13/14)                                                                                                                                               |
 | Base                   | `1b0a9cd`                                                                                                                                                                                                     |
 | Review rounds          | 2                                                                                                                                                                                                             |
@@ -93,7 +93,9 @@ gate-run 2026-12-14T03:47:00.000Z profile=fast steps=3/4 lines=26 bytes=1698
 
 ## Review
 
-Pending.
+Spec review (reviewer-pro `ollama-cloud/deepseek-v4-pro:0813`, §10a outside-window pin, first choice): three passes on exact bytes (hashes eefe459a → 3f9756d0), closing the event-level no-future predicate (P2), the widened waiting coverage incl. offerable-not-opened (P2), and the unified server-enforced acknowledgement at activation + Revise (P2). **ACCEPT** with no findings at `3f9756d0…`; the owner approved that hash explicitly on 2026-12-14. The catalogue then needed one requote (NTF-CARD, amended AC-52) — §10a substitution-confirmed, recorded at `349f4343`. Later merges moved the catalogue to `459d7233…`, §10a-confirmed ACCEPT the same day.
+
+Seat: consistent — reviewer-pro answered on the §10a outside-window pin both times (Mon 2026-12-14, outside the Mon–Fri 12:00–18:00 window); no fallback substitution.
 
 ## Git writes
 
