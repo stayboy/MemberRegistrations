@@ -88,16 +88,37 @@ export const notificationSlotSchema = notificationSlotInputSchema.extend({
   sortOrder: z.number().int().min(0),
   positionInKind: z.number().int().min(1).max(NOTIFICATION_MAX_SLOTS).nullable(),
   kindCount: z.number().int().min(1).max(NOTIFICATION_MAX_SLOTS).nullable(),
+  /** FR-22: this slot's derived design key (`<kind>-<positionInKind>`), on the plan read. */
+  designKey: z.string().optional(),
+  /** FR-22: how the slot resolves in its revision's design set, on the plan read. */
+  designResolution: z.enum(['own', 'explicit_none', 'plan_default', 'text_only']).optional(),
 });
 
-export const notificationFlierSchema = z.object({
-  token: z.string(),
-  contentType: z.enum(['image/webp', 'image/jpeg', 'image/png']),
-  byteSize: z.number().int().positive(),
-  sha256: z.string(),
-  /** The public, immutable URL the email attaches and WhatsApp shows as a header. */
-  url: z.string(),
-  uploadedAt: z.string(),
+/**
+ * One entry of a plan revision's design set (FR-22, 0043): a design (`design`:
+ * type, size, hash and public URL) or an explicit-none marker (`explicit_none`:
+ * no type, size or URL — those fields are absent). Absent keys are not entries at
+ * all: absence is inheritance, visible only in each slot's resolution.
+ */
+export const notificationPlanDesignSchema = z.object({
+  key: z.string(),
+  state: z.enum(['design', 'explicit_none']),
+  contentType: z.enum(['image/webp', 'image/jpeg', 'image/png']).optional(),
+  byteSize: z.number().int().positive().optional(),
+  sha256: z.string().optional(),
+  url: z.string().optional(),
+  uploadedAt: z.string().optional(),
+});
+
+/** A revision's whole design set, as the plan read carries it (FR-22). */
+export const notificationPlanDesignSetSchema = z.object({
+  revision: z.number().int().positive(),
+  designs: z.array(notificationPlanDesignSchema),
+});
+
+/** The reach read's answer (FR-22): the ceiling a design write states. */
+export const notificationDesignReachSchema = z.object({
+  futureSendCount: z.number().int().nonnegative(),
 });
 
 /**
@@ -208,7 +229,8 @@ export const notificationPlanSchema = z.object({
   acknowledgement: notificationAcknowledgementSchema.nullable(),
   slots: z.array(notificationSlotSchema),
   instances: z.array(z.lazy(() => notificationInstanceSchema)),
-  flier: notificationFlierSchema.nullable(),
+  /** FR-22 (0043): each revision's design set; the template's flier is gone. */
+  designSets: z.array(notificationPlanDesignSetSchema),
   revisions: z.array(notificationRevisionSchema),
 });
 
@@ -1463,6 +1485,46 @@ export const notificationTemplatePreviewSchema = z
       .strict(),
   })
   .strict();
+
+/**
+ * One block of the plan-scoped preview (FR-22, FR-78): the template preview's
+ * block shape plus its `html` (the email message as it sends) and the design
+ * the block resolves (`own`, `default`, or `none` for a marker/text-only slot).
+ */
+export const notificationPlanPreviewBlockSchema = notificationTemplatePreviewBlockSchema.extend({
+  html: z.string().nullable(),
+  design: z.enum(['own', 'default', 'none']),
+});
+
+/** The plan-scoped preview (FR-22): the in-force revision rendered against its own event. */
+export const notificationPlanPreviewSchema = z
+  .object({
+    revision: z.number().int().positive(),
+    sampleEventId: z.string().nullable(),
+    sampleEventTimezone: z.string().nullable(),
+    slots: z.array(notificationTemplatePreviewSlotSchema),
+    blocks: z.array(notificationPlanPreviewBlockSchema),
+    counts: z
+      .object({
+        audience: z.number().int().nonnegative(),
+        email: z.number().int().nonnegative(),
+        whatsapp: z.number().int().nonnegative(),
+        sms: z.number().int().nonnegative(),
+        ussd: z.number().int().nonnegative(),
+      })
+      .strict(),
+    smsSegmentRange: z
+      .object({
+        min: z.number().int().nonnegative(),
+        max: z.number().int().nonnegative(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export type NotificationPlanPreview = z.infer<typeof notificationPlanPreviewSchema>;
+export type NotificationPlanDesign = z.infer<typeof notificationPlanDesignSchema>;
+export type NotificationPlanDesignSet = z.infer<typeof notificationPlanDesignSetSchema>;
 
 export type NotificationTemplateScopeTarget = z.infer<typeof notificationTemplateScopeTargetSchema>;
 export type NotificationTemplateScope = z.infer<typeof notificationTemplateScopeSchema>;

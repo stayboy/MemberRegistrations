@@ -54,7 +54,7 @@ describe('GET /v1/events/{eventId}/notification-plan', () => {
       newerReadyRevision: null,
       slots: [],
       instances: [],
-      flier: null,
+      designSets: [],
       revisions: [],
     });
   });
@@ -123,7 +123,10 @@ describe('the contract', () => {
     ]) {
       expect(paths[path]).toBeDefined();
     }
-    expect(paths['/v1/events/{eventId}/notification-plan/preview']).toBeUndefined();
+    expect(paths['/v1/events/{eventId}/notification-plan/preview']).toBeDefined();
+    expect(paths['/v1/events/{eventId}/notification-plan/designs/{key}']).toBeDefined();
+    expect(paths['/v1/events/{eventId}/notification-plan/designs/{key}/reach']).toBeDefined();
+    expect(paths['/v1/notification-templates/{id}/flier']).toBeUndefined();
     expect(paths['/v1/events/{eventId}/notification-plan/publish']).toBeUndefined();
     expect(paths['/v1/events/{eventId}/flier']).toBeUndefined();
   });

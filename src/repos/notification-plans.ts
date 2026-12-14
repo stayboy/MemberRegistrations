@@ -1,12 +1,51 @@
+import { createHash, randomBytes } from 'node:crypto';
 import type { z } from 'zod';
-import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
+import {
+  ConflictError,
+  DeliveryUnavailableError,
+  FlierTooLargeError,
+  NotFoundError,
+  UnsupportedFlierError,
+  ValidationError,
+} from '../errors/domain-errors.js';
 import {
   assertSlots,
+  reminderPositions,
+  resolveSlot,
   slotPositions,
   type PlanEventFacts,
   type PlanSlotInput,
   type ResolvedSlotInstant,
 } from '../domain/notifications/plan.js';
+import {
+  DESIGN_DEFAULT_KEY,
+  designKeyFor,
+  parseDesignKey,
+  resolveDesign,
+  scheduledDesignKeys,
+} from '../domain/notifications/designs.js';
+import { PHOTO_MAX_BYTES, isAnimatedFlier, mediaTypeOf, sniffFlierType } from '../domain/photos.js';
+import {
+  DEFAULT_USSD_BUDGET,
+  inboxBody,
+  renderEmail,
+  renderSms,
+  renderUssd,
+  renderWhatsApp,
+  smsSegments,
+  type EmailNode,
+  type FlierReference,
+} from '../domain/notifications/render.js';
+import {
+  resolvedValues,
+  substitutePlain,
+  weekdayName,
+  wholeDaysBetween,
+  type NotificationValues,
+} from '../domain/notifications/variables.js';
+import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
+import { audienceRegister } from './audience-members.js';
+import { audienceRules, eventAudiences } from './event-audiences.js';
 import {
   assertTriggerCanHonourStarts,
   assertEventHasFutureOccurrence,
@@ -23,6 +62,7 @@ import {
   notificationOpenedPlanSchema,
   notificationPlanSchema,
   notificationPlanMatchingTemplateSchema,
+  notificationTemplateContentSchema,
   type NotificationAcknowledgement,
   type NotificationCoverage,
   type NotificationCoverageReason,
@@ -32,12 +72,15 @@ import {
   type NotificationOpenedPlan,
   type NotificationPlan,
   type NotificationPlanRevisionInput,
+  type NotificationPlanDesignSet,
+  type NotificationPlanPreview,
   type NotificationPlanTemplate,
   type NotificationPlanRow,
   type NotificationPlanList,
   type NotificationPlansQuery,
   type NotificationSlotInput,
   type NotificationSlotKind,
+  type NotificationTemplateContent,
   type NotificationTemplateScheduleSlot,
 } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
@@ -48,6 +91,10 @@ import type { FlierLocator, FlierStore } from '../storage/flier-store.js';
 import { flierStorageKey } from '../storage/flier-store.js';
 
 export type NotificationPlanDetail = z.infer<typeof notificationPlanSchema>;
+
+/** One design write (FR-22): an upload, or the marker naming none for the key. */
+export type NotificationDesignWrite =
+  { kind: 'upload'; bytes: Uint8Array; contentType: string } | { kind: 'none' };
 export type NotificationPlanResult = NotificationPlanDetail;
 export type NotificationDefaultsResult = NotificationDefaults;
 
@@ -164,18 +211,153 @@ export class NotificationPlanRepository {
     return row ?? null;
   }
 
-  private async flierRow(
+  private async designRows(
     client: DbClient,
-    templateId: string,
+    planId: string,
     revision: number,
-  ): Promise<FlierRow | null> {
-    const [row] = await client.query<FlierRow>(
-      `select token, storage, storage_key, bytes, content_type, byte_size, sha256, uploaded_at
+  ): Promise<DesignRow[]> {
+    return client.query<DesignRow>(
+      `select id, plan_id, revision, design_key, token, storage, storage_key, bytes,
+              content_type, byte_size, sha256, uploaded_by, uploaded_at
          from event_fliers
-        where template_id = $1 and template_revision = $2`,
-      [templateId, revision],
+        where plan_id = $1 and revision = $2
+        order by design_key`,
+      [planId, revision],
     );
-    return row ?? null;
+  }
+
+  private designMap(rows: readonly DesignRow[]): Map<string, DesignEntry> {
+    return new Map(rows.map((row) => [row.design_key, { ...row, designKey: row.design_key }]));
+  }
+
+  private toDesignMeta(row: DesignRow): NotificationPlanDesignSet['designs'][number] {
+    if (row.token === null) {
+      return { key: row.design_key, state: 'explicit_none' };
+    }
+    return {
+      key: row.design_key,
+      state: 'design',
+      contentType: row.content_type as 'image/webp' | 'image/jpeg' | 'image/png',
+      byteSize: row.byte_size as number,
+      sha256: row.sha256 as string,
+      url: `/fliers/${row.token}`,
+      uploadedAt: iso(row.uploaded_at) ?? undefined,
+    };
+  }
+
+  /**
+   * Load carried design bytes before a write transaction opens: the register
+   * adapter loads through its own connection, so a load inside that transaction
+   * would wait on itself. Keyed by source row id.
+   */
+  private async preloadDesignBytes(rows: readonly DesignRow[]): Promise<Map<string, Uint8Array>> {
+    const bytes = new Map<string, Uint8Array>();
+    for (const row of rows) {
+      if (row.token === null) continue;
+      const loaded = await this._flierStore.load({
+        token: row.token,
+        storageKey: row.storage_key ?? (row.storage === 's3' ? flierStorageKey(row.token) : null),
+        inlineBytes: row.bytes ?? null,
+      });
+      if (!loaded) {
+        throw new DeliveryUnavailableError(
+          `The design ${row.design_key} is no longer in the store, so it cannot be carried forward`,
+        );
+      }
+      bytes.set(row.id, loaded);
+    }
+    return bytes;
+  }
+
+  /** Insert one design-set row on a revision: a design (bytes) or a marker (bytes null). */
+  private async insertDesignRow(
+    tx: DbClient,
+    planId: string,
+    revision: number,
+    key: string,
+    bytes: Uint8Array | null,
+    contentType: string | null,
+    actor: string,
+  ): Promise<DesignEntry> {
+    const columns = `id, plan_id, revision, design_key, token, storage, storage_key, bytes,
+                     content_type, byte_size, sha256, uploaded_by, uploaded_at`;
+    if (bytes === null) {
+      const [inserted] = await tx.query<DesignRow>(
+        `insert into event_fliers (plan_id, revision, design_key)
+         values ($1, $2, $3) returning ${columns}`,
+        [planId, revision, key],
+      );
+      return { ...inserted!, designKey: key };
+    }
+    const token = randomBytes(32).toString('hex');
+    const write = await this._flierStore.save(token, bytes);
+    const [inserted] = await tx.query<DesignRow>(
+      `insert into event_fliers
+         (plan_id, revision, design_key, token, storage, storage_key, bytes,
+          content_type, byte_size, sha256, uploaded_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       returning ${columns}`,
+      [
+        planId,
+        revision,
+        key,
+        token,
+        this._flierStore.storage,
+        write.storageKey,
+        write.inlineBytes,
+        contentType,
+        bytes.length,
+        createHash('sha256').update(bytes).digest('hex'),
+        actor,
+      ],
+    );
+    return { ...inserted!, designKey: key };
+  }
+
+  /**
+   * Carry a design set onto a new revision (FR-22): exactly the keys the new
+   * revision still schedules, designs as new tokens with copied objects,
+   * markers as markers; an orphaned key drops silently.
+   */
+  private async carryDesignSet(
+    tx: DbClient,
+    planId: string,
+    fromRevision: number,
+    toRevision: number,
+    scheduled: ReadonlySet<string>,
+    bytesById: ReadonlyMap<string, Uint8Array>,
+    actor: string,
+  ): Promise<Map<string, DesignEntry>> {
+    const carried = new Map<string, DesignEntry>();
+    for (const row of await this.designRows(tx, planId, fromRevision)) {
+      if (!scheduled.has(row.design_key)) continue;
+      if (row.token === null) {
+        carried.set(
+          row.design_key,
+          await this.insertDesignRow(tx, planId, toRevision, row.design_key, null, null, actor),
+        );
+        continue;
+      }
+      const bytes = bytesById.get(row.id);
+      if (!bytes) {
+        throw new DeliveryUnavailableError(
+          `The design ${row.design_key} is no longer in the store, so it cannot be carried forward`,
+        );
+      }
+      carried.set(
+        row.design_key,
+        await this.insertDesignRow(
+          tx,
+          planId,
+          toRevision,
+          row.design_key,
+          bytes,
+          row.content_type,
+          actor,
+        ),
+      );
+    }
+    return carried;
   }
 
   /** The public read: the row names the store, the store returns the bytes. */
@@ -192,18 +374,6 @@ export class NotificationPlanRepository {
     const bytes = await this._flierStore.load(locatorOf(row));
     if (!bytes) return null;
     return { bytes, contentType: row.content_type, byteSize: bytes.length };
-  }
-
-  private toFlierMeta(row: FlierRow | null): NotificationPlan['flier'] {
-    if (!row) return null;
-    return {
-      token: row.token,
-      contentType: row.content_type,
-      byteSize: row.byte_size,
-      sha256: row.sha256,
-      url: `/fliers/${row.token}`,
-      uploadedAt: iso(row.uploaded_at)!,
-    };
   }
 
   private async instancesFor(
@@ -353,7 +523,7 @@ export class NotificationPlanRepository {
         acknowledgement: null,
         slots: [],
         instances: [],
-        flier: null,
+        designSets: [],
         revisions: [],
       };
     }
@@ -384,11 +554,18 @@ export class NotificationPlanRepository {
     }
 
     const planSlots = current ? await this.slots(client, plan.id, current.revision) : [];
-    const flier = current
-      ? this.toFlierMeta(
-          await this.flierRow(client, current.template_id, current.template_revision),
-        )
-      : null;
+    // FR-22: each revision's design set, with the current revision's resolution
+    // derived per slot below. A revision with no designs reads an empty set.
+    const designSets: NotificationPlanDesignSet[] = [];
+    let currentDesigns = new Map<string, DesignEntry>();
+    for (const row of revisions) {
+      const rows = await this.designRows(client, plan.id, row.revision);
+      designSets.push({
+        revision: row.revision,
+        designs: rows.map((design) => this.toDesignMeta(design)),
+      });
+      if (current && row.revision === current.revision) currentDesigns = this.designMap(rows);
+    }
 
     return {
       planId: plan.id,
@@ -400,17 +577,23 @@ export class NotificationPlanRepository {
       ...(await this.coverageState(client, event, facts, plan, revisions, matching, new Date())),
       newerReadyRevision,
       acknowledgement: toAcknowledgement(current?.acknowledgement),
-      slots: planSlots.map((slot) => ({
-        slotId: slot.slot_id,
-        kind: slot.kind,
-        anchor: slot.anchor,
-        offsetMinutes: Number(slot.offset_minutes),
-        sortOrder: Number(slot.sort_order),
-        positionInKind: slot.position_in_kind,
-        kindCount: slot.kind_count,
-      })),
+      slots: planSlots.map((slot) => {
+        const key =
+          slot.position_in_kind === null ? null : designKeyFor(slot.kind, slot.position_in_kind);
+        return {
+          slotId: slot.slot_id,
+          kind: slot.kind,
+          anchor: slot.anchor,
+          offsetMinutes: Number(slot.offset_minutes),
+          sortOrder: Number(slot.sort_order),
+          positionInKind: slot.position_in_kind,
+          kindCount: slot.kind_count,
+          designKey: key ?? undefined,
+          designResolution: key ? resolveDesign(currentDesigns, key).state : ('text_only' as const),
+        };
+      }),
       instances: (await this.instancesFor(client, plan.id)).map((row) => this.toInstance(row)),
-      flier,
+      designSets,
       revisions: revisions.map((row) => ({
         revision: row.revision,
         status: row.status,
@@ -598,6 +781,7 @@ export class NotificationPlanRepository {
     now: Date,
     snapshot: Record<string, unknown>,
     acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
+    designs?: ReadonlyMap<string, DesignEntry>,
   ): Promise<{ slots: SlotRow[]; created: number; smsReach: number }> {
     const schedule = notificationSchedule(ready.schedule);
     const inputs = planSlotInputs(schedule);
@@ -626,6 +810,7 @@ export class NotificationPlanRepository {
       schedule,
       resolved,
       defaults,
+      designs,
     );
     return { ...written, smsReach };
   }
@@ -639,6 +824,7 @@ export class NotificationPlanRepository {
     schedule: readonly NotificationTemplateScheduleSlot[],
     resolved: readonly ResolvedSlotInstant[],
     defaults: SendDefaults,
+    designs?: ReadonlyMap<string, DesignEntry>,
   ): Promise<{ slots: SlotRow[]; created: number }> {
     const positions = slotPositions(planSlotInputs(schedule));
     const slots: SlotRow[] = [];
@@ -674,6 +860,7 @@ export class NotificationPlanRepository {
       schedule,
       bySlotId,
       defaults,
+      designs,
     );
     return { slots, created };
   }
@@ -784,6 +971,7 @@ export class NotificationPlanRepository {
     schedule: readonly NotificationTemplateScheduleSlot[],
     bySlotId: ReadonlyMap<string, string>,
     defaults: SendDefaults,
+    designs?: ReadonlyMap<string, DesignEntry>,
   ): Promise<number> {
     const occurrenceIds = new Map(
       (
@@ -815,14 +1003,19 @@ export class NotificationPlanRepository {
         : [],
     );
     let created = 0;
+    const positions = slotPositions(planSlotInputs(schedule));
     for (const entry of entries) {
       const slotId = bySlotId.get(schedule[entry.sortOrder]!.slotId) ?? null;
       if (slotId && entry.anchor === 'revision' && announced.has(slotId)) continue;
+      // FR-22: the instance freezes its resolved design row for this revision.
+      const slot = schedule[entry.sortOrder]!;
+      const slotKey = designKeyFor(slot.kind, positions[entry.sortOrder]!.positionInKind);
+      const flierId = designs ? (resolveDesign(designs, slotKey).entry?.id ?? null) : null;
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
-            delivery_at, status)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,'scheduled')
+            delivery_at, flier_id, status)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'scheduled')
          on conflict do nothing
          returning id`,
         [
@@ -834,6 +1027,7 @@ export class NotificationPlanRepository {
           entry.occurrenceDate,
           entry.instant,
           applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults),
+          flierId,
         ],
       );
       if (inserted) created += 1;
@@ -879,6 +1073,27 @@ export class NotificationPlanRepository {
   ): Promise<NotificationPlanDetail> {
     const { event, facts } = await this.eventContext(this.db, eventId);
     this.assertActive(event);
+
+    // FR-22: carried designs take new tokens with copied objects, and the bytes
+    // are read before the transaction opens (the register adapter loads through
+    // its own connection). The carry source is the revision in force, else the
+    // latest revision (a cancelled plan's set re-arms with its Revise).
+    const preloadPlan = await this.planRow(this.db, eventId);
+    let carrySourceRevision: number | null = null;
+    let carriedBytes = new Map<string, Uint8Array>();
+    if (preloadPlan) {
+      const preloadRevisions = await this.revisions(this.db, preloadPlan.id);
+      const source =
+        preloadRevisions.find((row) => row.status === 'in_force') ??
+        preloadRevisions[preloadRevisions.length - 1] ??
+        null;
+      if (source) {
+        carrySourceRevision = source.revision;
+        carriedBytes = await this.preloadDesignBytes(
+          await this.designRows(this.db, preloadPlan.id, source.revision),
+        );
+      }
+    }
 
     return this.db.transaction(async (tx) => {
       let plan = await this.planRow(tx, eventId);
@@ -950,7 +1165,7 @@ export class NotificationPlanRepository {
         // the new schedule neither double-sends the same moment nor finds the
         // instance key taken (the key is exempt for a cancelled row). Sent and
         // processing rows are history and stay.
-        await this.stopScheduledInstances(tx, plan.id, inForce.revision, now, actor);
+        await this.stopScheduledInstances(tx, plan.id, now, actor);
       }
 
       await tx.query(
@@ -970,6 +1185,29 @@ export class NotificationPlanRepository {
         ],
       );
 
+      // FR-22: carry the predecessor's design set forward exactly for the keys
+      // this revision schedules (new tokens, copied objects; orphans drop silently).
+      const schedule = notificationSchedule(ready.schedule);
+      const positions = slotPositions(planSlotInputs(schedule));
+      const scheduled = scheduledDesignKeys(
+        schedule.map((slot, index) => ({
+          kind: slot.kind,
+          positionInKind: positions[index]!.positionInKind,
+        })),
+      );
+      const carriedDesigns =
+        carrySourceRevision === null
+          ? new Map<string, DesignEntry>()
+          : await this.carryDesignSet(
+              tx,
+              plan.id,
+              carrySourceRevision,
+              nextRevision,
+              scheduled,
+              carriedBytes,
+              actor,
+            );
+
       await this.materialise(
         tx,
         eventId,
@@ -980,6 +1218,7 @@ export class NotificationPlanRepository {
         now,
         snapshot,
         input.acknowledgement,
+        carriedDesigns,
       );
       await tx.query(
         `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
@@ -1114,7 +1353,9 @@ export class NotificationPlanRepository {
   }
 
   /**
-   * Stop a superseded revision's still-`scheduled` slot instances (FR-17).
+   * Stop the plan's still-`scheduled` slot instances on a superseding Revise
+   * (FR-17), across revisions: a design write or re-freeze owns no instances,
+   * so the sends to stop may sit on an older revision than the one in force.
    *
    * No closed cancellation code honestly fits: the plan was not cancelled, the
    * occurrence did not stop and no suppression was applied. The row therefore
@@ -1128,18 +1369,22 @@ export class NotificationPlanRepository {
   private async stopScheduledInstances(
     client: DbClient,
     planId: string,
-    revision: number,
     now: Date,
     actor: string,
   ): Promise<void> {
+    // Every still-scheduled slot instance of the plan stops, not only the
+    // in-force revision's: a design write or re-freeze puts a revision in
+    // force that owns no instances (its predecessor's rows carry the sends,
+    // re-pointed by flier only), so cancelling by revision alone would leave
+    // the old schedule live beside the new one.
     await client.query(
       `update notification_slot_instances
-          set status = 'cancelled', finished_at = $3,
-              cancelled_at = coalesce(cancelled_at, $3),
-              cancelled_by = coalesce(cancelled_by, $4)
-        where plan_id = $1 and revision = $2 and status = 'scheduled'
+          set status = 'cancelled', finished_at = $2,
+              cancelled_at = coalesce(cancelled_at, $2),
+              cancelled_by = coalesce(cancelled_by, $3)
+        where plan_id = $1 and status = 'scheduled'
           and change_notice_id is null`,
-      [planId, revision, now, actor],
+      [planId, now, actor],
     );
   }
 
@@ -1155,6 +1400,20 @@ export class NotificationPlanRepository {
     now: Date = new Date(),
   ): Promise<NotificationPlanDetail> {
     const context = await this.eventContext(this.db, eventId);
+
+    // FR-22: the re-frozen revision carries the design set forward exactly (the
+    // schedule is identical by the check below); bytes preload before the tx.
+    const preloadPlan = await this.planRow(this.db, eventId);
+    let freezeBytes = new Map<string, Uint8Array>();
+    if (preloadPlan) {
+      const preloadRevisions = await this.revisions(this.db, preloadPlan.id);
+      const source = preloadRevisions.find((row) => row.status === 'in_force') ?? null;
+      if (source) {
+        freezeBytes = await this.preloadDesignBytes(
+          await this.designRows(this.db, preloadPlan.id, source.revision),
+        );
+      }
+    }
 
     return this.db.transaction(async (tx) => {
       const plan = await this.planRow(tx, eventId);
@@ -1226,6 +1485,18 @@ export class NotificationPlanRepository {
           ],
         );
       }
+      // FR-22: carry the design set forward exactly (new tokens, copied objects).
+      await this.carryDesignSet(
+        tx,
+        plan.id,
+        inForce.revision,
+        nextRevision,
+        scheduledDesignKeys(
+          currentSlots.map((slot) => ({ kind: slot.kind, positionInKind: slot.position_in_kind })),
+        ),
+        freezeBytes,
+        actor,
+      );
       await tx.query(
         `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
           where id = $1`,
@@ -1233,6 +1504,542 @@ export class NotificationPlanRepository {
       );
       return this.detail(tx, context);
     });
+  }
+
+  // -- plan designs (FR-22, N-9; migration 0043) ------------------------------
+
+  private async requireInForce(
+    tx: DbClient,
+    eventId: string,
+  ): Promise<{ plan: PlanRow; inForce: RevisionRow; revisions: RevisionRow[] }> {
+    const plan = await this.planRow(tx, eventId);
+    const revisions = plan ? await this.revisions(tx, plan.id) : [];
+    const inForce = revisions.find((row) => row.status === 'in_force') ?? null;
+    if (!plan || !inForce) {
+      throw new ConflictError('The plan has no revision in force', 'plan_not_in_force');
+    }
+    return { plan, inForce, revisions };
+  }
+
+  /** The in-force revision's design bytes, loaded before a write transaction opens. */
+  private async preloadInForceBytes(eventId: string): Promise<Map<string, Uint8Array>> {
+    const plan = await this.planRow(this.db, eventId);
+    if (!plan) return new Map();
+    const revisions = await this.revisions(this.db, plan.id);
+    const inForce = revisions.find((row) => row.status === 'in_force') ?? null;
+    if (!inForce) return new Map();
+    return this.preloadDesignBytes(await this.designRows(this.db, plan.id, inForce.revision));
+  }
+
+  /**
+   * Write the next revision in force carrying the current one's slots, template
+   * pointer, `default_snapshot` and acknowledgement verbatim (FR-22): a design
+   * refresh is one decision, never a re-authoring.
+   */
+  private async copyRevisionShell(
+    tx: DbClient,
+    plan: PlanRow,
+    inForce: RevisionRow,
+    slots: readonly SlotRow[],
+    nextRevision: number,
+    actor: string,
+    now: Date,
+  ): Promise<void> {
+    await tx.query(
+      `update notification_plan_revisions
+          set status = 'superseded', updated_by = $2, updated_at = now()
+        where plan_id = $1 and status = 'in_force'`,
+      [plan.id, actor],
+    );
+    await tx.query(
+      `insert into notification_plan_revisions
+         (plan_id, revision, status, template_id, template_revision, default_snapshot,
+          acknowledgement, made_in_force_by, made_in_force_at, created_by, updated_by)
+       values ($1,$2,'in_force',$3,$4,$5::jsonb,$6::jsonb,$7,$8,$7,$7)`,
+      [
+        plan.id,
+        nextRevision,
+        inForce.template_id,
+        inForce.template_revision,
+        JSON.stringify(inForce.default_snapshot ?? {}),
+        inForce.acknowledgement ? JSON.stringify(inForce.acknowledgement) : null,
+        actor,
+        now,
+      ],
+    );
+    for (const slot of slots) {
+      await tx.query(
+        `insert into notification_plan_slots
+           (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order,
+            position_in_kind, kind_count)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+        [
+          plan.id,
+          nextRevision,
+          slot.slot_id,
+          slot.kind,
+          slot.anchor,
+          slot.offset_minutes,
+          slot.sort_order,
+          slot.position_in_kind,
+          slot.kind_count,
+        ],
+      );
+    }
+  }
+
+  /**
+   * FR-22 replacement reach: re-point the plan's `scheduled` instances with
+   * `send_at` after now by their newly resolved row (or NULL); claimed, sending
+   * and sent instances and written inbox rows keep theirs.
+   */
+  private async repointInstances(
+    tx: DbClient,
+    planId: string,
+    designs: ReadonlyMap<string, DesignEntry>,
+    now: Date,
+  ): Promise<void> {
+    const rows = await tx.query<{
+      id: string;
+      flier_id: string | null;
+      kind: NotificationSlotKind | null;
+      position_in_kind: number | null;
+    }>(
+      `select i.id, i.flier_id, s.kind, s.position_in_kind
+         from notification_slot_instances i
+         left join notification_plan_slots s on s.id = i.slot_id
+        where i.plan_id = $1 and i.status = 'scheduled' and i.send_at > $2`,
+      [planId, now],
+    );
+    for (const row of rows) {
+      const key =
+        row.kind !== null && row.position_in_kind !== null
+          ? designKeyFor(row.kind, row.position_in_kind)
+          : DESIGN_DEFAULT_KEY;
+      const next = resolveDesign(designs, key).entry?.id ?? null;
+      if (next !== row.flier_id) {
+        await tx.query(`update notification_slot_instances set flier_id = $2 where id = $1`, [
+          row.id,
+          next,
+        ]);
+      }
+    }
+  }
+
+  /**
+   * Upload or replace one design, or record the explicit-none marker for a key
+   * (`{ kind: 'none' }` — the wire literal this round chooses), writing the next
+   * plan revision in force (FR-22). An explicit upload to a slot the revision
+   * does not schedule is `422 design_slot_not_scheduled`.
+   */
+  async putDesign(
+    eventId: string,
+    key: string,
+    input: NotificationDesignWrite,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPlanDetail> {
+    const parsed = parseDesignKey(key);
+    if (!parsed) {
+      throw new ValidationError(`designs.${key}: not a design key`, 'validation_error');
+    }
+    let sniffed: string | null = null;
+    if (input.kind === 'upload') {
+      if (input.bytes.length === 0) throw new UnsupportedFlierError('The design body is empty');
+      if (input.bytes.length > PHOTO_MAX_BYTES) throw new FlierTooLargeError();
+      sniffed = sniffFlierType(input.bytes);
+      if (!sniffed && isAnimatedFlier(input.bytes)) {
+        throw new UnsupportedFlierError('The design is animated; upload a still image');
+      }
+      if (!sniffed || sniffed !== mediaTypeOf(input.contentType)) {
+        throw new UnsupportedFlierError();
+      }
+    }
+    const context = await this.eventContext(this.db, eventId);
+    const carriedBytes = await this.preloadInForceBytes(eventId);
+
+    return this.db.transaction(async (tx) => {
+      const { plan, inForce, revisions } = await this.requireInForce(tx, eventId);
+      const slots = await this.slots(tx, plan.id, inForce.revision);
+      const scheduled = scheduledDesignKeys(
+        slots.map((slot) => ({ kind: slot.kind, positionInKind: slot.position_in_kind })),
+      );
+      if (input.kind === 'upload' && parsed.type === 'slot' && !scheduled.has(key)) {
+        throw new ValidationError(
+          `designs.${key}: this revision does not schedule that slot`,
+          'design_slot_not_scheduled',
+        );
+      }
+      const nextRevision = Math.max(...revisions.map((row) => row.revision)) + 1;
+      await this.copyRevisionShell(tx, plan, inForce, slots, nextRevision, actor, now);
+      const carriedKeys = new Set(scheduled);
+      carriedKeys.delete(key);
+      const designs = await this.carryDesignSet(
+        tx,
+        plan.id,
+        inForce.revision,
+        nextRevision,
+        carriedKeys,
+        carriedBytes,
+        actor,
+      );
+      const entry =
+        input.kind === 'upload'
+          ? await this.insertDesignRow(tx, plan.id, nextRevision, key, input.bytes, sniffed, actor)
+          : await this.insertDesignRow(tx, plan.id, nextRevision, key, null, null, actor);
+      designs.set(key, entry);
+      await this.repointInstances(tx, plan.id, designs, now);
+      await tx.query(
+        `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
+          where id = $1`,
+        [plan.id, nextRevision + 1, actor],
+      );
+      return this.detail(tx, context);
+    });
+  }
+
+  /**
+   * Remove one design entry and write the next revision in force (FR-22): a slot
+   * key returns to inheritance; `default` leaves inheriting slots text-only.
+   * The removed object's token keeps resolving (nothing is discarded).
+   */
+  async deleteDesign(
+    eventId: string,
+    key: string,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<NotificationPlanDetail> {
+    const parsed = parseDesignKey(key);
+    if (!parsed) {
+      throw new ValidationError(`designs.${key}: not a design key`, 'validation_error');
+    }
+    const context = await this.eventContext(this.db, eventId);
+    const carriedBytes = await this.preloadInForceBytes(eventId);
+
+    return this.db.transaction(async (tx) => {
+      const { plan, inForce, revisions } = await this.requireInForce(tx, eventId);
+      const slots = await this.slots(tx, plan.id, inForce.revision);
+      const nextRevision = Math.max(...revisions.map((row) => row.revision)) + 1;
+      await this.copyRevisionShell(tx, plan, inForce, slots, nextRevision, actor, now);
+      const carriedKeys = scheduledDesignKeys(
+        slots.map((slot) => ({ kind: slot.kind, positionInKind: slot.position_in_kind })),
+      );
+      carriedKeys.delete(key);
+      const designs = await this.carryDesignSet(
+        tx,
+        plan.id,
+        inForce.revision,
+        nextRevision,
+        carriedKeys,
+        carriedBytes,
+        actor,
+      );
+      await this.repointInstances(tx, plan.id, designs, now);
+      await tx.query(
+        `update notification_plans set next_revision = $2, updated_by = $3, updated_at = now()
+          where id = $1`,
+        [plan.id, nextRevision + 1, actor],
+      );
+      return this.detail(tx, context);
+    });
+  }
+
+  /**
+   * The reach read (FR-22): how many future sends a change to `key` could
+   * re-point — `scheduled` instances with `send_at` after now whose resolution
+   * runs through that key (for `default`, the inheriting slots and change
+   * notices). The confirmation states the ceiling as up to N future sends.
+   */
+  async reach(
+    eventId: string,
+    key: string,
+    now: Date = new Date(),
+  ): Promise<{ futureSendCount: number }> {
+    const parsed = parseDesignKey(key);
+    if (!parsed) {
+      throw new ValidationError(`designs.${key}: not a design key`, 'validation_error');
+    }
+    await this.eventContext(this.db, eventId);
+    const plan = await this.planRow(this.db, eventId);
+    if (!plan) return { futureSendCount: 0 };
+    const revisions = await this.revisions(this.db, plan.id);
+    const inForce = revisions.find((row) => row.status === 'in_force') ?? null;
+    if (!inForce) return { futureSendCount: 0 };
+    const designs = this.designMap(await this.designRows(this.db, plan.id, inForce.revision));
+    const rows = await this.db.query<{
+      kind: NotificationSlotKind | null;
+      position_in_kind: number | null;
+    }>(
+      `select s.kind, s.position_in_kind
+         from notification_slot_instances i
+         left join notification_plan_slots s on s.id = i.slot_id
+        where i.plan_id = $1 and i.status = 'scheduled' and i.send_at > $2`,
+      [plan.id, now],
+    );
+    let count = 0;
+    for (const row of rows) {
+      const slotKey =
+        row.kind !== null && row.position_in_kind !== null
+          ? designKeyFor(row.kind, row.position_in_kind)
+          : DESIGN_DEFAULT_KEY;
+      const affected =
+        parsed.type === 'slot'
+          ? slotKey === key
+          : !designs.has(slotKey) || slotKey === DESIGN_DEFAULT_KEY;
+      if (affected) count += 1;
+    }
+    return { futureSendCount: count };
+  }
+
+  /**
+   * The plan-scoped preview (FR-22, FR-78): the in-force revision rendered
+   * against its own event, one block per slot per content channel, each block
+   * carrying its `html` and naming the design it resolves. Writes nothing.
+   */
+  async preview(eventId: string): Promise<NotificationPlanPreview> {
+    const context = await this.eventContext(this.db, eventId);
+    const { event, facts } = context;
+    const plan = await this.planRow(this.db, eventId);
+    const revisions = plan ? await this.revisions(this.db, plan.id) : [];
+    const inForce = revisions.find((row) => row.status === 'in_force') ?? null;
+    if (!plan || !inForce) {
+      throw new ConflictError('The plan has no revision in force', 'plan_not_in_force');
+    }
+    const ready = await this.revisionContent(
+      this.db,
+      inForce.template_id,
+      inForce.template_revision,
+    );
+    if (!ready) throw new NotFoundError('The frozen template revision was not found');
+    const schedule = notificationSchedule(ready.schedule);
+    const parsedContent = notificationTemplateContentSchema.safeParse(ready.content);
+    const content: NotificationTemplateContent = parsedContent.success
+      ? parsedContent.data
+      : { kinds: {} };
+    const designs = this.designMap(await this.designRows(this.db, plan.id, inForce.revision));
+
+    const now = new Date();
+    const at = facts.startDate;
+    const occurrence = facts.occurrences.find((entry) => entry.date === at);
+    const [defaultsRow] = await this.db.query<{ church_name: string }>(
+      "select church_name from notification_defaults where id = 'church'",
+    );
+    const baseValues: NotificationValues = resolvedValues({
+      firstName: 'Sample recipient',
+      fullName: 'Sample recipient',
+      eventName: event.name,
+      eventDate: at,
+      startTime: occurrence?.startTime ?? event.start_time,
+      endTime: occurrence?.endTime ?? event.end_time,
+      venue: event.venue_name,
+      periodName: event.period_name,
+      memberNo: null,
+      churchName: defaultsRow?.church_name ?? 'The Church',
+      flierUrl: null,
+      occurrenceDate: at,
+      eventEndDate: facts.endDate,
+      weekday: weekdayName(at),
+      daysToGo: wholeDaysBetween(at, at),
+    });
+
+    const resolvedSlots = schedule.map((slot, sortOrder) => ({
+      slot,
+      sortOrder,
+      instants: resolveSlot(
+        { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
+        facts,
+        now,
+      ),
+    }));
+    const positions = reminderPositions(
+      resolvedSlots.flatMap(({ slot, sortOrder, instants }) => {
+        const [instant] = instants;
+        return instant
+          ? [
+              {
+                key: slot.slotId,
+                kind: slot.kind,
+                anchor: slot.anchor,
+                sortOrder,
+                sendAt: instant.instant,
+                occurrenceDate: instant.occurrenceDate,
+              },
+            ]
+          : [];
+      }),
+    );
+    const slotPositionsByIndex = slotPositions(planSlotInputs(schedule));
+    const slots = resolvedSlots.map(({ slot, instants }) => ({
+      slotId: slot.slotId,
+      resolvedAt:
+        slot.anchor === 'revision' || !instants[0] ? null : instants[0].instant.toISOString(),
+      occurrenceCount: slot.anchor === 'revision' ? null : instants.length,
+    }));
+
+    const blocks: NotificationPlanPreview['blocks'] = [];
+    const smsBodies: string[] = [];
+    for (const [index, slot] of schedule.entries()) {
+      const payload = content.slotOverrides?.[slot.slotId] ?? content.kinds[slot.kind];
+      if (!payload) continue;
+      const slotKey = designKeyFor(slot.kind, slotPositionsByIndex[index]!.positionInKind);
+      const resolution = resolveDesign(designs, slotKey);
+      const entry = resolution.entry;
+      const flierRef: FlierReference | null =
+        entry && entry.token !== null
+          ? {
+              token: entry.token,
+              contentType: entry.content_type as FlierReference['contentType'],
+              url: `/fliers/${entry.token}`,
+            }
+          : null;
+      const designName =
+        resolution.state === 'own'
+          ? ('own' as const)
+          : resolution.state === 'plan_default'
+            ? ('default' as const)
+            : ('none' as const);
+      const position = positions.get(slot.slotId);
+      const slotValues: NotificationValues = {
+        ...baseValues,
+        flierUrl: flierRef ? `/fliers/${flierRef.token}` : null,
+        ...(position
+          ? {
+              reminderNumber: String(position.reminderNumber),
+              reminderCount: String(position.reminderCount),
+            }
+          : {}),
+      };
+      const frame = {
+        slotId: slot.slotId,
+        kind: slot.kind,
+        anchor: slot.anchor,
+        offsetMinutes: slot.offsetMinutes,
+      };
+      if (payload.email) {
+        const rendered = renderEmail(
+          {
+            subject: payload.email.subject,
+            body: payload.email.body as unknown as EmailNode,
+            bodyText: payload.email.bodyText ?? '',
+          },
+          slotValues,
+          flierRef,
+          null,
+        );
+        blocks.push({
+          ...frame,
+          channel: 'email',
+          subject: rendered.subject,
+          body: rendered.text,
+          screens: [],
+          headerMediaUrl: null,
+          html: rendered.html,
+          design: designName,
+        });
+      }
+      if (payload.sms) {
+        const rendered = renderSms(payload.sms.bodyText, slotValues);
+        smsBodies.push(payload.sms.bodyText);
+        blocks.push({
+          ...frame,
+          channel: 'sms',
+          subject: null,
+          body: rendered.body,
+          screens: [],
+          headerMediaUrl: null,
+          html: null,
+          design: designName,
+        });
+      }
+      const inboxText = inboxBody(payload);
+      if (inboxText) {
+        const rendered = renderUssd(inboxText, slotValues, DEFAULT_USSD_BUDGET);
+        blocks.push({
+          ...frame,
+          channel: 'ussd',
+          subject: null,
+          body: rendered.body,
+          screens: rendered.screens,
+          headerMediaUrl: null,
+          html: null,
+          design: designName,
+        });
+      }
+      if (payload.whatsapp) {
+        const rendered = renderWhatsApp(
+          {
+            templateName: payload.whatsapp.templateName,
+            parameterMap: payload.whatsapp.parameterMap,
+          },
+          slotValues,
+          flierRef,
+        );
+        blocks.push({
+          ...frame,
+          channel: 'whatsapp',
+          subject: null,
+          body: rendered.body,
+          screens: [],
+          headerMediaUrl: rendered.headerMediaUrl,
+          html: null,
+          design: designName,
+        });
+      }
+    }
+
+    const rules = audienceRules(await eventAudiences(this.db, eventId));
+    const register = await audienceRegister(this.db, at);
+    const matched = register.filter((member) => memberMatchesEventAudiences(rules, member, at));
+    const resolved = await resolveRecipients(
+      this.db,
+      matched.map((member) => member.id),
+      now,
+    );
+    const counts = {
+      audience: matched.length,
+      email: matched.filter((member) => resolved.destinations.get(member.id)?.has('email')).length,
+      whatsapp: matched.filter((member) => resolved.destinations.get(member.id)?.has('whatsapp'))
+        .length,
+      sms: matched.filter((member) => resolved.destinations.get(member.id)?.has('sms')).length,
+      ussd: matched.filter((member) => resolved.inboxEligible.has(member.id)).length,
+    };
+
+    let smsSegmentRange = { min: 0, max: 0 };
+    if (smsBodies.length > 0 && matched.length > 0) {
+      const named = matched
+        .map((member) => ({
+          firstName: member.firstName,
+          fullName: [member.firstName, member.lastName, member.otherNames]
+            .filter((part) => part && part.trim())
+            .join(' '),
+        }))
+        .sort((left, right) => left.fullName.length - right.fullName.length);
+      let min = Number.POSITIVE_INFINITY;
+      let max = 0;
+      for (const body of smsBodies) {
+        for (const name of [named[0]!, named[named.length - 1]!]) {
+          const value = resolvedValues({
+            ...baseValues,
+            firstName: name.firstName,
+            fullName: name.fullName,
+          });
+          const segments = smsSegments(substitutePlain(body, value)).segments;
+          min = Math.min(min, segments);
+          max = Math.max(max, segments);
+        }
+      }
+      smsSegmentRange = { min, max };
+    }
+
+    return {
+      revision: inForce.revision,
+      sampleEventId: eventId,
+      sampleEventTimezone: event.timezone,
+      slots,
+      blocks,
+      counts,
+      smsSegmentRange,
+    };
   }
 
   // -- the plans landing (FR-97, AC-106) -------------------------------------
@@ -1572,6 +2379,26 @@ interface FlierRow extends Row {
   sha256: string;
   uploaded_at: Date | string;
 }
+
+/** One plan design-set row (0043): a design carries its store columns; a marker (token null) carries none. */
+interface DesignRow extends Row {
+  id: string;
+  plan_id: string;
+  revision: number;
+  design_key: string;
+  token: string | null;
+  storage: 's3' | 'db' | null;
+  storage_key: string | null;
+  bytes: Uint8Array | null;
+  content_type: 'image/webp' | 'image/jpeg' | 'image/png' | null;
+  byte_size: number | null;
+  sha256: string | null;
+  uploaded_by: string | null;
+  uploaded_at: Date | string;
+}
+
+/** A design row keyed for resolution: `designKey` mirrors `design_key` (see `designs.ts`). */
+type DesignEntry = DesignRow & { designKey: string };
 
 interface InstanceRow extends Row {
   id: string;

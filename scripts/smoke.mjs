@@ -60,6 +60,32 @@ async function runScenario() {
   };
   const read = { Authorization: `Bearer ${TOKEN}` };
 
+  // FR-98: activation opens the plan, so a matching ready template must exist
+  // first (scoped to the one event, so the smoke events never cross-match).
+  const seedSmokeTemplate = async (eventId, name) => {
+    const created = await request('/v1/notification-templates', {
+      method: 'POST',
+      headers: write,
+      body: JSON.stringify({
+        name,
+        description: 'Seeded by the smoke scenario.',
+        scope: { include: [{ type: 'event', id: eventId }], exclude: [] },
+        schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            announce: { sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' } },
+          },
+        },
+      }),
+    });
+    check(`${name} created`, created.status === 201, JSON.stringify(created.body));
+    const published = await request(`/v1/notification-templates/${created.body.id}/publish`, {
+      method: 'POST',
+      headers: write,
+    });
+    check(`${name} published`, published.status === 200, JSON.stringify(published.body));
+  };
+
   const unauth = await request('/v1/shepherding/report');
   check('unauthenticated read rejected', unauth.status === 401, `status ${unauth.status}`);
 
@@ -215,6 +241,8 @@ async function runScenario() {
     JSON.stringify(smokeEvent.body),
   );
 
+  await seedSmokeTemplate(smokeEvent.body.id, 'Smoke event template');
+
   // A created parent is a draft; the offering attach below needs it live.
   // The handler treats an absent If-Match as "any current version".
   const smokeActivated = await request(`/v1/events/${smokeEvent.body.id}`, {
@@ -250,6 +278,8 @@ async function runScenario() {
     todayEvent.status === 201 && Boolean(todayEvent.body.id),
     JSON.stringify(todayEvent.body),
   );
+
+  await seedSmokeTemplate(todayEvent.body.id, 'Smoke today template');
 
   const todayActivated = await request(`/v1/events/${todayEvent.body.id}`, {
     method: 'PATCH',

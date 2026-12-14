@@ -44,7 +44,9 @@ describe('OpenAPI contract snapshot', () => {
       '/v1/notification-templates/{id}/events',
       '/v1/notification-templates/{id}/in-force',
       '/v1/notification-templates/{id}/preview',
-      '/v1/notification-templates/{id}/flier',
+      '/v1/events/{eventId}/notification-plan/designs/{key}',
+      '/v1/events/{eventId}/notification-plan/designs/{key}/reach',
+      '/v1/events/{eventId}/notification-plan/preview',
     ]) {
       expect(paths[path]).toBeDefined();
     }
