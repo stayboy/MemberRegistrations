@@ -1323,6 +1323,10 @@ export const notificationSlotInstances = pgTable(
     index('notification_slot_instances_due')
       .on(table.status, table.sendAt)
       .where(sql`${table.status} = 'scheduled'`),
+    /** A null-date (revision- or event-anchored) slot materialises once per plan revision (0044, FR-70/N-2). */
+    uniqueIndex('notification_slot_instances_announce_once')
+      .on(table.planId, table.revision, table.slotId)
+      .where(sql`${table.occurrenceDate} is null and ${table.slotId} is not null`),
   ],
 );
 

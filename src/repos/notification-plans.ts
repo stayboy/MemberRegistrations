@@ -984,29 +984,16 @@ export class NotificationPlanRepository {
     // FR-70/N-2: a `revision`-anchored slot materialises **exactly once per plan
     // revision**, whether the opener was Revise or a publish. The daily horizon
     // job re-resolves that slot against a later "now", which is a different
-    // instant and would evade the instant key, so the once-only check is made on
-    // the slot and revision before the insert - the blocking pre-check the
-    // amendment names. Only a `revision`-anchored slot is checked: an
-    // occurrence-anchored slot must still materialise an occurrence generated
-    // after the revision was made in force (N-2). A `(plan_id, revision,
-    // slot_id)` unique index would be the stronger guard, but it needs a
-    // migration this round may not take.
-    const announced = new Set(
-      schedule.some((slot) => slot.anchor === 'revision')
-        ? (
-            await client.query<{ slot_id: string }>(
-              `select slot_id from notification_slot_instances
-                where plan_id = $1 and revision = $2 and slot_id is not null`,
-              [planId, revision],
-            )
-          ).map((row) => row.slot_id)
-        : [],
-    );
+    // instant and would evade the instant key, so the once-only guarantee is the
+    // 0044 partial unique index on `(plan_id, revision, slot_id)` where the
+    // occurrence date is null (the revision- and event-anchored slots). The bare
+    // `ON CONFLICT DO NOTHING` below absorbs a repeat of a slot already written,
+    // and an occurrence-anchored slot still materialises an occurrence generated
+    // after the revision was made in force (N-2).
     let created = 0;
     const positions = slotPositions(planSlotInputs(schedule));
     for (const entry of entries) {
       const slotId = bySlotId.get(schedule[entry.sortOrder]!.slotId) ?? null;
-      if (slotId && entry.anchor === 'revision' && announced.has(slotId)) continue;
       // FR-22: the instance freezes its resolved design row for this revision.
       const slot = schedule[entry.sortOrder]!;
       const slotKey = designKeyFor(slot.kind, positions[entry.sortOrder]!.positionInKind);
