@@ -3250,4 +3250,38 @@ alter table notification_slot_instances
   foreign key (flier_id) references event_fliers (id);
 `,
   },
+  {
+    version: '0044_notification_slot_announce_once',
+    sql: `
+-- A slot with no occurrence date materialises **exactly once per plan revision**
+-- (FR-70, N-2): a \`revision\`-anchored slot is written when the revision is made
+-- in force (Revise or a publish opening) and one written then is never re-created
+-- (N-3). The daily horizon job re-resolves "now" into a *different* \`send_at\`, so
+-- the instant key cannot see the repeat; this index keys the slot and revision
+-- instead, and is the database guarantee the two blocking pre-checks only
+-- approximated (two concurrent writers could both pass a pre-check, then both
+-- insert and announce twice to the whole audience).
+--
+-- The predicate is exactly \`occurrence_date is null and slot_id is not null\`:
+-- the null-date rows are the revision- and event-anchored slots, while an
+-- occurrence-anchored slot must still materialise one instance per occurrence -
+-- including an occurrence generated after the revision was made in force - so it
+-- keeps many rows per slot. A change instance carries \`slot_id\` NULL (its notice
+-- id instead) and is outside both the key and the predicate. Cancelled rows are
+-- **not** exempt: a superseded or cancelled revision is never re-materialised
+-- (the horizon runs in-force revisions only), so including them cannot block a
+-- legitimate insert, and exempting them would reopen the duplicate window.
+--
+-- Drop-then-create keeps a re-run idempotent. On a database that may hold rows,
+-- confirm there is no pre-existing duplicate before applying:
+--   select plan_id, revision, slot_id, count(*)
+--     from notification_slot_instances
+--    where occurrence_date is null and slot_id is not null
+--    group by 1,2,3 having count(*) > 1;
+drop index if exists notification_slot_instances_announce_once;
+create unique index if not exists notification_slot_instances_announce_once
+  on notification_slot_instances (plan_id, revision, slot_id)
+  where occurrence_date is null and slot_id is not null;
+`,
+  },
 ];

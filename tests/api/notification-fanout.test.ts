@@ -211,10 +211,21 @@ describe('fan-out', () => {
     // assumed. A fresh instance is materialised so the earlier fan-out's rows cannot mask a
     // missing batch.
     const [fresh] = await harness.db.query<{ id: string }>(
-      `insert into notification_slot_instances
+      `with src as (select * from notification_slot_instances where id = $1),
+       newslot as (
+         insert into notification_plan_slots
+           (plan_id, revision, slot_id, kind, anchor, offset_minutes, sort_order,
+            position_in_kind, kind_count)
+         select plan_id, revision, 'slot_announce_copy', kind, anchor, offset_minutes,
+                sort_order + 100, position_in_kind, kind_count
+           from notification_plan_slots
+          where id = (select slot_id from src)
+         returning id)
+       insert into notification_slot_instances
          (plan_id, slot_id, kind, revision, occurrence_date, send_at, status)
-       select plan_id, slot_id, kind, revision, occurrence_date, send_at + interval '1 day', 'scheduled'
-         from notification_slot_instances where id = $1
+       select s.plan_id, newslot.id, s.kind, s.revision, s.occurrence_date,
+              s.send_at + interval '1 day', 'scheduled'
+         from src s, newslot
        returning id`,
       [instanceId],
     );

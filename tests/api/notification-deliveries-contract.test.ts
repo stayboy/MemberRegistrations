@@ -101,8 +101,9 @@ beforeAll(async () => {
   for (let n = 1; n < 18; n += 1) {
     const [row] = await harness.db.query<{ id: string }>(
       `insert into notification_slot_instances
-         (plan_id, slot_id, kind, revision, send_at, status)
+         (plan_id, slot_id, kind, revision, occurrence_date, send_at, status)
        values ($1, $2, 'announce', $3,
+               ('2026-12-09'::date + ($4 * interval '1 day'))::date,
                '2026-12-09T00:00:00.000Z'::timestamptz + ($4 * interval '1 minute'), 'sent')
        returning id`,
       [base!.plan_id, base!.slot_id, base!.revision, n],
