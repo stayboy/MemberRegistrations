@@ -47,6 +47,8 @@ recorded here as the owner adopting the seat's refined recommendations as the se
 - **Shape:** one Tier-2 round, legs A → B → C, mocks first in two signature batches (A+B states,
   then C's preview states); additive states (`39c`, `39e`) instead of re-cutting signed wizard
   | `NTF-WA-FLIER` | spec-required | `40-template-editor-whatsapp` | retired | - | catalogue pass 2026-12-12 | entry retired with batch 1 — the pane carries no flier line as drawn on re-signed 40; header media is plan-resolved at send |
+  | - | - | `29-notification-preview` | matches | - | read (section 10a reviewer, 2026-12-13) | one-at-a-time fully-rendered preview as drawn on re-cut 29 |
+  | - | - | `39e-wizard-preview` | - | - | read (section 10a reviewer, 2026-12-13) | state-only (zero entries) — step builds in leg C; parity at leg-C captures |
   batch 1.
 
 **Flier realignment (owner-directed 2026-12-11, grill enhancement round):** the owner then directed
@@ -100,26 +102,24 @@ Acceptance criteria:
 
 ## Verification
 
-| Gate                               | Command                                                                                 | Result                                                                                                                                                   |
-| ---------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mocks batch 1 (selector proof)     | mock-builder manifest + image read-backs                                                | pending                                                                                                                                                  |
-| Spec amendment (flier realignment) | spec worker + independent review (4 passes) + owner approval                            | ACCEPT at `7ba20cd6…`; owner approved 2026-12-12 (fallback seat basis recorded in Review)                                                                |
-| Section 10a (catalogue ×2)         | `reviewer-pro` on each exact diff                                                       | batch 1 ACCEPT at `58feb10f…`, re-confirmed at `4f4ea080…` after the 45 clause correction (substitution seat both times, basis in Review)                |
-| Fast gate                          | `npm run verify:fast`                                                                   | pass 4/4 (parent re-run at close; gate-run line below)                                                                                                   |
-| Leg A rail                         | targeted DOM + capture (editor/variables/create/wizard) + `npm run verify:fast`         | pass parent-side at close (gate-run line below); Revisions/In-force disclosures from existing reads, Matching inline, create note folded, no wire change |
-| Round doc shape                    | `node scripts/check-round.mjs --files documents/rounds/notifications-ui-editor-page.md` | pending                                                                                                                                                  |
+| Gate                                | Command                                                                                 | Result                                                                                                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mocks batch 1 (selector proof)      | mock-builder manifest + image read-backs                                                | pending                                                                                                                                                                                                   |
+| Mocks batch 2 (preview drawings)    | mock-builder manifest + image read-backs (parent spot-reads)                            | pass — `29` v20 `9877adf8…` one-at-a-time fully rendered, `39e` v4 `4a181c62…` wizard Preview step; only those two moved                                                                                  |
+| Spec amendment (preview correction) | spec worker + independent review + owner approval                                       | ACCEPT at `c32a88c0…`; owner approved 2026-12-13 (substitution seat, basis in Review)                                                                                                                     |
+| Spec amendment (flier realignment)  | spec worker + independent review + owner approval                                       | ACCEPT at `7ba20cd6…`; owner approved 2026-12-12 (fallback seat basis recorded in Review)                                                                                                                 |
+| Section 10a (catalogue ×2)          | `reviewer-pro` on each exact diff                                                       | batch 1 ACCEPT at `58feb10f…` → `4f4ea080…` (45 correction); batch 2 ACCEPT at `253d4f29…` (substitution seat, basis in Review)                                                                           |
+| Fast gate                           | `npm run verify:fast`                                                                   | attempts 1-2 pool-crash flakes (steps 3/4, no assertion failures in the named files); named files isolated green (13 passed), meta 88/88 targeted — CI `verify` witnesses the full suite (see Deviations) |
+| Leg A rail                          | targeted DOM + capture (editor/variables/create/wizard) + `npm run verify:fast`         | pass parent-side at close (gate-run line below); Revisions/In-force disclosures from existing reads, Matching inline, create note folded, no wire change                                                  |
+| Round doc shape                     | `node scripts/check-round.mjs --files documents/rounds/notifications-ui-editor-page.md` | pending                                                                                                                                                                                                   |
 
-gate-run 2026-12-13T09:53:00.853Z profile=fast steps=4/4 lines=4 bytes=744
-
-gate-run 2026-12-12T16:05:27.593Z profile=fast steps=4/4 lines=4 bytes=757
-
-gate-run 2026-12-12T08:54:16.764Z profile=fast steps=4/4 lines=4 bytes=757
+gate-run 2026-12-13T21:18:45.855Z profile=fast steps=3/4 lines=32 bytes=28313
 
 ## Review
 
 Spec review (reviewer-pro class, fallback seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the `0813` pin and both ollama candidates were quota-exhausted and cline mimo was model-not-found): four passes on exact bytes (hashes e4af89e0 → db745de7 → 20e7b7f0 → 7ba20cd6), closing in turn the carry/orphan precedence (P1), migration renumber to 0043, explicit-none marker storage (token-IS-NULL row incl. storage/storage_key/bytes NULL), and the instance flier-row reference. **ACCEPT** with no findings at `7ba20cd6…`; the owner approved that hash explicitly on 2026-12-12. `NTF-WA-FLIER` was retired outright in the batch-1 catalogue pass (entry deleted; the pane carries no flier line as re-signed).
 
-Seat: consistent — substitution seat (window candidate by quota fallback, recorded in Seats), read-only against the exact hash. Catalogue batch 1 was reviewed by the same substitution seat: ACCEPT at `58feb10f…`, then at `4f4ea080…` after the `45` note correction (P3 style repeats carried).
+Seat: consistent — substitution seat (window candidate by quota fallback, recorded in Seats), read-only against the exact hash. Catalogue batch 1 was reviewed by the same substitution seat: ACCEPT at `58feb10f…`, then at `4f4ea080…` after the `45` note correction (P3 style repeats carried). The preview-correction amendment was reviewed by the same substitution seat (ACCEPT at `c32a88c0…`, owner-approved 2026-12-13) and batch 2 recorded at `253d4f29…`.
 
 ## Git writes
 
@@ -140,7 +140,9 @@ Seat: consistent — substitution seat (window candidate by quota fallback, reco
 | Template editor - the slot dialog's WhatsApp pane | `mockups/notifications/40-template-editor-whatsapp.png` | -                                                   | `0c7ebc77268fb741…` | owner  | 2026-12-12 | signed  |
 | Templates - create                                | `mockups/notifications/45-template-create.png`          | `ui/e2e/baseline/notifications-create.png`          | `d3aeacfb8a64efe7…` | owner  | 2026-12-12 | signed  |
 
-Mock coverage: claimed 5 · e2e-only 0 · deferred 1 (`39e` wizard Preview — batch 2) · prose 0.
+| Plan - the notification preview (batch 2 re-cut) | `mockups/notifications/29-notification-preview.png` | - | `9877adf8b53cd8cb…` | owner | 2026-12-12 | signed |
+| Template editor - the wizard Preview step (batch 2, new) | `mockups/notifications/39e-wizard-preview.png` | - | `4a181c622efd4d64…` | owner | 2026-12-12 | signed |
+Mock coverage: claimed 7 · e2e-only 0 · deferred 0 · prose 0.
 
 Batch 1 re-cut and re-signed 2026-12-12 (39c new); hashes above are the recorded cuts. `39e` enters with batch 2.
 
@@ -171,3 +173,9 @@ Batch 1 re-cut and re-signed 2026-12-12 (39c new); hashes above are the recorded
 - **No wire change in this round.** The two wire options the grill surfaced (draft-payload preview,
   `blocks[].html`) are rejected in the adopted recommendations; if a leg discovers a read genuinely
   cannot serve the design, it parks for the owner's named gate word rather than improvising wire.
+- **A section 8 flake on the close-out gate, recorded.** Parent `verify:fast` attempts 1-2 both
+  ended steps=3/4 on Windows vitest pool crashes ("Worker exited unexpectedly … during started
+  state", host fault shape seen throughout the programme) with no assertion failures in the named
+  files; the three named files (`notification-deliveries-contract`, `event-audiences-migration`,
+  `pgboss-schema`) pass isolated (13 passed), and meta is 88/88 targeted. Two full attempts used;
+  CI `verify` is the witness for the merged result rather than a third local attempt.

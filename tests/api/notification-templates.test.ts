@@ -92,13 +92,13 @@ beforeAll(async () => {
   sundayEventId = (
     await seedEvent(harness.db, {
       name: 'Sunday Service',
-      startDate: '2026-12-13',
-      endDate: '2026-12-13',
+      startDate: '2026-12-20',
+      endDate: '2026-12-20',
       startTime: '09:00',
       endTime: '11:00',
       venueType: 'auditorium',
       venueName: 'The Auditorium',
-      sessions: [{ date: '2026-12-13' }],
+      sessions: [{ date: '2026-12-20' }],
     })
   ).eventId;
   virtualEventId = (
@@ -699,7 +699,7 @@ describe('the events and in-force reads', () => {
       id: sundayEventId,
       name: 'Sunday Service',
       status: 'active',
-      nextOccurrence: '2026-12-13',
+      nextOccurrence: '2026-12-20',
     });
     expect(response.body.items.some((row: { id: string }) => row.id === virtualEventId)).toBe(
       false,
@@ -748,7 +748,7 @@ describe('GET /v1/notification-templates/{id}/preview', () => {
         block.kind === 'announce' && block.channel === 'sms',
     );
     expect(sms.body).toContain('Sunday Service');
-    expect(sms.body).toContain('2026-12-13');
+    expect(sms.body).toContain('2026-12-20');
     expect(sms.body).toContain('Sample recipient');
     expect(response.body.counts).toEqual({ audience: 3, email: 1, whatsapp: 1, sms: 3, ussd: 3 });
     expect(response.body.smsSegmentRange.min).toBeGreaterThanOrEqual(1);
