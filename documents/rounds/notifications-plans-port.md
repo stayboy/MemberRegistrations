@@ -7,7 +7,7 @@
 | Mode                   | `attended` (grill round 5, owner all yes 2026-12-15); build verbs named below at the go sentence                                                          |
 | Base                   | `d9bdbae`                                                                                                                                                 |
 | Review rounds          | 1 (grill round 5; rounds 3–4 carried unanswered in the parked doc, superseded)                                                                            |
-| Gate runs in parent    | 1 (checkpoint precommit on the parked branch, 2026-12-15)                                                                                                 |
+| Gate runs in parent    | 4 (checkpoint precommit; ui typecheck; targeted dom suites; scoped capture)                                                                               |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-12, FR-80 captions, FR-97/98/99, AC-52 as rewritten for coverage, AC-92 partial, AC-106) |
 | Workers                | `single`                                                                                                                                                  |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (port leg: UI + dom tests against main's plan read)`                                                        |
@@ -103,12 +103,12 @@ this doc. No `src/` file, no manifest, no migration.
 
 ## Verification
 
-| Gate          | Command                                                                                              | Result                                                                       |
-| ------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| verify        | `npm run verify`                                                                                     | pending (CI required check on the PR; pooled lane needs `TEST_DATABASE_URL`) |
-| ui gates      | `npm run lint --prefix ui`, `typecheck`, `test`, `test:dom`, `build`                                 | pending                                                                      |
-| e2e + capture | `ui:e2e`, `ui:capture` (baseline gate green in full; §8: two automatic re-runs, third failure parks) | pending                                                                      |
-| catalogue     | `validateCatalogues` + meta tests (`protected-doc-review`, `seat-model`)                             | pending                                                                      |
+| Gate          | Command                                                                                              | Result                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| verify        | `npm run verify`                                                                                     | pending CI (required check on the PR; pooled-`pg` lane needs `TEST_DATABASE_URL`, unset locally by policy)                                                                                                                                                                                                                                |
+| ui gates      | `npm run lint --prefix ui`, `typecheck`, `test`, `test:dom`, `build`                                 | typecheck clean (parent + worker); lint clean (worker); unit lane 658 passed/57 files (worker); targeted dom 106/106 (parent + worker); full dom 479 passed / 1 failed (`SessionImportPanel` — reproduced on base `d9bdbae` and passes 4/4 in isolation parent-side; pre-existing, outside this diff; CI `ui` decides); build ok (worker) |
+| e2e + capture | `ui:e2e`, `ui:capture` (baseline gate green in full; §8: two automatic re-runs, third failure parks) | e2e plans 9 passed + deliveries/events 25 passed (worker); capture scoped run 11/11 parent-side 2026-12-15 (39.7s) — 11 PNGs shot, hashes in Mock parity                                                                                                                                                                                  |
+| catalogue     | `validateCatalogues` + meta tests (`protected-doc-review`, `seat-model`)                             | pending (protected pass after the code review)                                                                                                                                                                                                                                                                                            |
 
 gate-run 2026-12-15T09:58:31.490Z profile=precommit steps=4/4 lines=4 bytes=534
 
@@ -126,6 +126,42 @@ Fresh budget: 12. Planned spend 7 (branch + doc commit + port commit + catalogue
 | 6     | `parent` | pr     | n/a     | one PR against `main`                                                                                                                                                            |
 | 7     | `parent` | merge  | n/a     | squash merge after `verify`/`ui`/`ui-e2e`, then pull `main`                                                                                                                      |
 
+## Mock sign-off
+
+| Surface                    | Mock                                                     | Capture                                                      | sha256                                                             | Signer | Date       | Verdict                                                                       |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------ | ------ | ---------- | ----------------------------------------------------------------------------- |
+| notifications-plans        | `mockups/notifications/61-notification-plans.png`        | `ui/e2e/baseline/notifications-plans.png`                    | `a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e` | owner  | 2026-12-13 | `signed` — v6 re-cut: row identity (Event → plan page, Open event only)       |
+| notification-plan-page     | `mockups/notifications/28-notification-plan-page.png`    | `ui/e2e/baseline/notifications-plan-page.png`                | `660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0` | owner  | 2026-12-13 | `signed` — v43: Instances/Revisions tabs, deferred surfaces removed           |
+| plan-not-revised (one)     | `mockups/notifications/44-plan-not-revised.png`          | `ui/e2e/baseline/notifications-plan-not-revised.png`         | `81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df` | owner  | 2026-12-13 | `signed` — v7 one-ready sub-state                                             |
+| plan-not-revised (none)    | `mockups/notifications/44b-plan-not-revised-none.png`    | `ui/e2e/baseline/notifications-plan-not-revised-none.png`    | `00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60` | owner  | 2026-12-13 | `signed` — v1 no-ready sub-state                                              |
+| plan-not-revised (several) | `mockups/notifications/44c-plan-not-revised-several.png` | `ui/e2e/baseline/notifications-plan-not-revised-several.png` | `8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f` | owner  | 2026-12-13 | `signed` — v1 several-ready sub-state (picker dialog)                         |
+| plan-cancelled             | `mockups/notifications/44d-plan-cancelled.png`           | `ui/e2e/baseline/notifications-plan-cancelled.png`           | `f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215` | owner  | 2026-12-13 | `signed` — v1 cancelled shell variant                                         |
+| plan-cancel dialog         | `mockups/notifications/55-plan-cancel.png`               | `ui/e2e/baseline/notifications-plan-cancel.png`              | `defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724` | owner  | 2026-12-05 | `signed` — stands; dialog builds against it                                   |
+| event-detail card          | `mockups/v2-events/02-event-detail.png`                  | `ui/e2e/baseline/event-detail.png`                           | `72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4` | owner  | 2026-12-03 | `signed` — stands; card builds against it (coverage states per current AC-52) |
+| event-detail draft card    | `mockups/v2-events/13-event-detail-draft.png`            | `ui/e2e/baseline/event-detail-draft.png`                     | `c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1` | owner  | 2026-12-08 | `signed` — stands                                                             |
+
+- Mock coverage: claimed 36 · e2e-only 2 · deferred 0 · prose 3 (`v2-events`) — R6 line carried from the predecessor; the catalogue split (Q8) completes its claim set at the protected pass.
+
+## Mock parity
+
+Signed-drawing hashes carried from the predecessor's sign-off (parked doc, sitting 2026-12-13; drawings
+unchanged on main). Capture hashes parent-computed 2026-12-15 on the ported tree.
+
+| State                        | mock.sha256                                                        | Capture (baseline path)                                      | Capture hash                                                       | Mechanism | Verdict                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 61-notifications-plans       | `a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e` | `ui/e2e/baseline/notifications-plans.png`                    | `636aa6a1cc3b9082a0488967305c3ad092d3220f4b716aaf9a1568cfd4bbcee1` | e2e       | byte-identical to the predecessor capture compared pre-park                                                                           |
+| 28-notification-plan-page    | `660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0` | `ui/e2e/baseline/notifications-plan-page.png`                | `2306574f84555166a54cd2740be3010ec98d1df2667f4c6ebf29d3e605c67212` | e2e       | compared — parent spot-check 2026-12-15: matches with main's coverage badge added (spec-required beyond signed 28); full 1:1 at close |
+| 44-plan-not-revised          | `81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df` | `ui/e2e/baseline/notifications-plan-not-revised.png`         | `7a938584c5ba9b5700deca4c30a2e1b16bec9edeb2ecba4d5617fbc59ac91a66` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
+| 44b-plan-not-revised-none    | `00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60` | `ui/e2e/baseline/notifications-plan-not-revised-none.png`    | `b54bc56b9558e57f77ff69724f223f19ad9a3038047c76b7183c0fa4bbc2b7e5` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
+| 44c-plan-not-revised-several | `8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f` | `ui/e2e/baseline/notifications-plan-not-revised-several.png` | `1212ee5f0ac3649df6917ab852320339664bc81f6b5283dcb4cddf44884f7766` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
+| 44d-plan-cancelled           | `f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215` | `ui/e2e/baseline/notifications-plan-cancelled.png`           | `cce968c93142c9c59f0b2613b596cfd1fc77ad84887b3fee301450c2714325ad` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
+| 55-plan-cancel               | `defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724` | `ui/e2e/baseline/notifications-plan-cancel.png`              | `2109415a648481afd01ba27522813078f7f35bf3eccc1c0dc7ac3b5d18973315` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
+| 02-event-detail (card)       | `72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4` | `ui/e2e/baseline/event-detail.png`                           | `e6e76ceaa688f29219048b5038535e3ff5856fff28a7eed9f67e211bf92098e7` | e2e       | re-shot with the card 2026-12-15; full comparison at close                                                                            |
+| 13-event-detail-draft (card) | `c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1` | `ui/e2e/baseline/event-detail-draft.png`                     | `65ae749974639cc5534f8510594b87fbc6225b355cbb913f0e7f4fb022576085` | e2e       | new capture 2026-12-15; full comparison at close                                                                                      |
+| 22-event-detail-period       | (main's row)                                                       | `ui/e2e/baseline/event-detail-period.png`                    | `e37fb39d28a6306cef625e325fd3f6787a484ce519ec183a07ce54e28b93b5ce` | e2e       | re-shot: same EventDetailPage now mounts the card                                                                                     |
+
+- Mock coverage: claimed 36 · e2e-only 2 · deferred 0 · prose 3 (`v2-events`) — R6 line carried from the predecessor; the catalogue split (Q8) is pending its protected pass.
+
 ## Review
 
 Seat: consistent — grill round 5 frontier and the owner's all-yes are recorded above; the Tier-2 code
@@ -142,3 +178,13 @@ pending at open and its verdict lands here. No pre-sync verdict is carried as ev
   `grill-me` wrapper is not on its skill list; recorded in `## Grill`/`## Seats`, not claimed as the wrapper.
 - **Base moved during the grill:** round 5 ran at `2f43d45`; #345 (`d9bdbae`, docs-only seats record)
   landed before the branch cut and does not change any ranked seat list.
+- **Full-dom-lane flake, pre-existing:** `SessionImportPanel.dom.test.tsx` fails in the full parallel
+  lane on base `d9bdbae` too (worker-reproduced in a throwaway worktree) and passes 4/4 in isolation
+  (parent, 2026-12-15). Recorded, not chased; CI's `ui` check is the gate. §8 re-run budget untouched
+  parent-side (isolated run was diagnostic).
+- **Eleventh capture moved:** `event-detail-period.png` re-shot because the period event's detail is the
+  same `EventDetailPage` that now mounts the AC-52 card (deviation from the ten named in Q6).
+- **Instances tab keeps cancelled rows** (with code + reason), where the checkpoint hid them: main's
+  AC-92 text ("cancelled rows kept") governs the port; the queue still spans revisions.
+- **Beyond the expected-files list:** `ui/src/api/notification-defaults.ts` gained `smsConfirmThreshold`
+  (main's API already serves it) and two dom fixtures followed the widened type.

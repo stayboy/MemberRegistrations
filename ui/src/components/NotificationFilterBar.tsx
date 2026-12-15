@@ -55,6 +55,11 @@ export interface NotificationFilterBarProps {
    * muted grey does not contrast on the brand fill.
    */
   readonly selectedCountClassName?: string;
+  /**
+   * Draws the chips without their counts. A surface whose read failed claims
+   * no counts (AC-106), so the bar shows the filters alone.
+   */
+  readonly hideCounts?: boolean;
   /** P-2's optional status select, after the chips (Deliveries only). */
   readonly statusFilter?: NotificationStatusFilter;
   /** P-2's optional date-range inputs, after the status select (Deliveries only). */
@@ -71,6 +76,7 @@ export function NotificationFilterBar({
   onFilterChange,
   filterGroupLabel,
   selectedCountClassName,
+  hideCounts = false,
   statusFilter,
   dateRange,
 }: NotificationFilterBarProps) {
@@ -97,15 +103,17 @@ export function NotificationFilterBar({
             onClick={() => onFilterChange(filter.id)}
           >
             {filter.label}
-            <span
-              className={
-                activeFilter === filter.id
-                  ? (selectedCountClassName ?? styles.chipCount)
-                  : styles.chipCount
-              }
-            >
-              {filter.count}
-            </span>
+            {hideCounts ? null : (
+              <span
+                className={
+                  activeFilter === filter.id
+                    ? (selectedCountClassName ?? styles.chipCount)
+                    : styles.chipCount
+                }
+              >
+                {filter.count}
+              </span>
+            )}
           </ToggleButton>
         ))}
       </div>

@@ -163,7 +163,12 @@ function DoorHarness() {
         target={{ slotId: 'slot_reminder_1', channel: 'whatsapp' }}
         schedule={SCHEDULE}
         content={CONTENT}
-        defaults={{ churchName: 'Grace Chapel', whatsappTemplates: {}, slots: [] }}
+        defaults={{
+          churchName: 'Grace Chapel',
+          whatsappTemplates: {},
+          slots: [],
+          smsConfirmThreshold: 250,
+        }}
         resolvedText="resolves 2026-01-04 09:00 for Sunday Service"
         openedFrom="opened from the WhatsApp line"
         initialStep="content"

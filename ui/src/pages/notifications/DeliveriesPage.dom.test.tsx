@@ -196,9 +196,11 @@ describe('DeliveriesPage', () => {
       'Sent',
       'Action',
     ]);
+    // The Event cell opens the event's **plan page** (round
+    // `notifications-plans-port`, criterion 4).
     expect(screen.getAllByRole('link', { name: 'Sunday Service' })[0]).toHaveAttribute(
       'href',
-      '/events/event-1',
+      '/events/event-1/notifications',
     );
   });
 

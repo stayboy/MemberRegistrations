@@ -22,6 +22,11 @@ export interface NotificationDefaults {
   readonly whatsappTemplates: Readonly<Record<string, string>>;
   /** The preset schedule a new template copies, in the record's order. */
   readonly slots: readonly NotificationTemplateScheduleSlotInput[];
+  /**
+   * N-3's SMS spend guard: above this many SMS recipients a revise asks the
+   * officer to type the count before it proceeds.
+   */
+  readonly smsConfirmThreshold: number;
 }
 
 const SLOT_KINDS: readonly NotificationSlotKind[] = ['announce', 'reminder', 'starts', 'last'];
@@ -95,6 +100,10 @@ export async function getNotificationDefaults(
     churchName: typeof record.churchName === 'string' ? record.churchName : '',
     whatsappTemplates: asTemplateMap(record.whatsappTemplates),
     slots: asSlots(record.slots),
+    smsConfirmThreshold:
+      typeof record.smsConfirmThreshold === 'number' && Number.isFinite(record.smsConfirmThreshold)
+        ? record.smsConfirmThreshold
+        : 0,
   };
 }
 

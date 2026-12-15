@@ -364,7 +364,7 @@ describe('EventDetailPage parent read', () => {
    * occurrences table leads the main column, the recurrence and offerings panels
    * follow it as one pair of equal columns, and the summary is the 320 px rail's
    * child rather than a row of tiles above the panels. The drawing's Notifications
-   * card is AC-52 and is not part of this build, so it is asserted absent.
+   * card is AC-52 and now mounts first in that column.
    */
   it('draws the occurrences first, the pair after them and the summary in the rail', async () => {
     renderDetail();
@@ -395,7 +395,13 @@ describe('EventDetailPage parent read', () => {
     expect(rail?.parentElement?.children.length).toBe(2);
     // The rail card keeps the drawing's own head over the fact list.
     expect(within(summary).getByRole('heading', { name: 'Summary' })).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();
+    // AC-52: the event detail now carries the notifications card, and the card
+    // is read-only - its link to the plan page is its only control.
+    const card = screen.getByRole('region', { name: 'Notifications' });
+    expect(within(card).getByRole('link', { name: 'Open plan' })).toHaveAttribute(
+      'href',
+      '/events/evt-1/notifications',
+    );
   });
 
   it('summarises no offerings as None, shows the list’s empty state and draws no table', async () => {

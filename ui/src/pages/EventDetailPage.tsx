@@ -72,6 +72,7 @@ import { AttachOfferingDialog } from './AttachOfferingDialog';
 import { CancelOccurrenceDialog } from './CancelOccurrenceDialog';
 import { DetachOfferingDialog } from './DetachOfferingDialog';
 import { EventAttendanceDialog } from './EventAttendanceDialog';
+import { PlanStatusCard } from './notifications/PlanStatusCard';
 import { SeriesSummaryTiles } from './SeriesSummaryTiles';
 import { useEventStyles } from './events-styles';
 
@@ -652,6 +653,9 @@ export function EventDetailPage() {
             */}
             <div className={styles.detailBody}>
               <div className={styles.detailColumn}>
+                {/* AC-52: the notifications card - a read-only summary whose only
+                    control is the link to the plan page. */}
+                <PlanStatusCard eventId={event.id} eventStatus={event.status} />
                 <section className={styles.panel} aria-label="Event occurrences">
                   <div className={styles.sectionHeader}>
                     <h2 className={styles.panelTitle}>Event occurrences</h2>
