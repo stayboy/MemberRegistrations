@@ -3374,7 +3374,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-104",
-        "quote": "the line is a **disclosure, never a verb**, and each date in its\nhover list carries **Send a change notice**"
+        "quote": "the line is a **disclosure, never a verb**, and each date in its disclosure list carries **Send a change notice**"
       },
       "control": "spec"
     },
@@ -3720,7 +3720,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-104",
-        "quote": "not a banner, listing the dates on"
+        "quote": "not a banner, listing the dates in its disclosure list,"
       },
       "control": "spec"
     },

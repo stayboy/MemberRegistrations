@@ -168,14 +168,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "01d25fb2b00abf1bba56da89f0776e7812cb103ca7a951397b190bbc91f0d16b",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-15)",
+      "sha256": "6552f6b9779eed73b4ac381e61b1ffda1396b75fd99e24a818e7f125fb31f10e",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: state 29-notification-preview re-signed at v22 (mock.sha256 and signed.sha256 -> c3ae31d4, signed.at 2026-12-15, note appended with the re-cut sentence), NTF-PRV-EXCLUDED claim drops the stale \"128 of 150\" total, NTF-PRV-DIALOG claim moves the picker to the dialog’s right rail. why: the owner directed the caption re-cut and right-rail layout on 2026-12-15 and signed v22 after presentation (folder, state, hash, deltas named); the drawing now reads only what the preview read serves (128 recipients, SMS 0 with no reason clause, no plan-revision claim) with filtering/info/channel toggles in the rail. rejected: nothing - exactly six leaves moved (164 entries, id sequence and states otherwise identical); the shipped UI still uses the top layout, so the signed drawing is now the target and the rail alignment is a follow-up UI adjustment, recorded as drift in the round doc.",
+      "reason": "changes: two AC-104 quote fields refreshed from hover wording to disclosure wording (NTF-PLN-CHANGE: \"each date in its disclosure list carries Send a change notice\"; NTF-RAIL-PROMPT: \"listing the dates in its disclosure list,\"). why: the owner-approved U4 amendment (notifications spec sha256 8eea9272, 2026-12-15) rewrote AC-104 hover -> disclosure, breaking the verbatim-quote guard (mock-claims.test.ts) on exactly these two entries; the quotes track the approved spec. rejected: keeping hover wording in AC-104 to preserve the quotes - the disclosure behaviour is the approved amendment and hover-only affordances are an accessibility defect; claim texts unchanged as they already describe the disclosure.",
       "verdict": "accepted",
-      "attestation": "Verified in the editor-preview-ui worktree (chore/mock-29-recut): normalised sha256 recomputes to 01d25fb2 (LF, trailing whitespace trimmed, BOM dropped) and matches the on-disk PNG hash c3ae31d4; deep-walk vs HEAD is exactly six leaves; mock-claims guard 77/77; section 10a re-review ACCEPT with no findings by the outside-window pin.",
-      "at": "2026-12-15T07:36:56.762Z"
+      "attestation": "Reviewed on exact bytes in the u4-spec-amendments worktree: normalised sha256 recomputes to 6552f6b9 (LF, trailing whitespace trimmed, BOM dropped); git diff is exactly two quote lines; both new quotes occur verbatim in AC-104 of the approved spec (guard normalisation); mock-claims guard 77/77 after the refresh; section 10a ACCEPT with no findings.",
+      "at": "2026-12-15T09:50:06.255Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",
