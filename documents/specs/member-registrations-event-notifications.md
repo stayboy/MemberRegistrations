@@ -2203,9 +2203,9 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   their copy direction: no match explains there is nothing to fill in, a slot with no live occurrence reads no instant,
   and the `revision` anchor reads resolves at the revise instant.
   The template editor's slot wizard carries a Preview step that renders the **stored** revision only. The Content step's
-  primary verb is **Save and preview** (it replaces Next: it saves the template revision through the same PUT the page
-  save uses, stays open, and advances to Preview on the detail that PUT returns). The Preview step is entered once the
-  stored head revision is this wizard's own save — revision and `updatedAt` from that PUT's response identify it — and
+  primary verb is **Save and preview** (it replaces Save: it saves the template revision through the same PUT the page
+  save uses, stays open, and advances to Preview on the detail that PUT returns). The Preview step is available only
+  when the stored head revision is this wizard's own save — revision and `updatedAt` from that PUT's response identify it — and
   stays entered while the form accrues unsaved edits: those edits never enter the preview, which keeps rendering the
   stored revision under the caveat `Showing the saved revision — your unsaved edits are not in this preview`, with a
   dirty mark on the Preview rail step; unsaved edits are previewed only after a save. The step offers a **Full preview**
@@ -3042,7 +3042,7 @@ occurrence**, **Then** the unarchive succeeds, the series is active, no plan row
 `event_has_no_future_occurrence` until the daily generate yields an occurrence and officer Revise opens the plan.
 (FR-98, FR-99)
 
-### AC-111: **Given** the slot wizard on a template, **When** the officer has not saved from Content, **Then** the Preview rail step is unavailable; **When** they choose **Save and preview**, **Then** the template revision saves and the wizard stays open on Preview showing that stored revision; **Given** edits made after that save, **When** the officer returns to Preview, **Then** the stored revision still renders under the caveat `Showing the saved revision — your unsaved edits are not in this preview` with the dirty mark on the Preview step and no unsaved edit appears; **Given** the Full preview door, **When** chosen, **Then** the wizard closes and the page preview dialog opens at the same slot and channel (falling to the first channel the slot carries, captioned). (FR-78)
+### AC-111: **Given** the slot wizard on a template, **When** the officer has not saved from Content, **Then** the Preview rail step is unavailable; **When** they choose **Save and preview**, **Then** the template revision saves and the wizard stays open on Preview showing that stored revision; **Given** edits made after that save, **When** the officer returns to Preview, **Then** the stored revision still renders under the caveat `Showing the saved revision — your unsaved edits are not in this preview` with the dirty mark on the Preview step and no unsaved edit appears; **Given** the Full preview door, **When** chosen, **Then** the wizard closes and the page preview dialog opens at the same slot and channel (falling to the first channel the slot carries, captioned); **Given** a save from outside the wizard after Preview was entered, **Then** the step is unavailable again until Save and preview runs. (FR-78)
 
 ## Edge Cases
 
@@ -3793,7 +3793,8 @@ migration and API rounds and are exempt, because none of them alters a screen.
   revision only, reached by Save and preview once the wizard's own save is the stored head, with the unsaved-edits
   caveat when dirtied afterwards, and a Full-preview door into the page dialog at the slot. No wire change (the preview
   read is unchanged; the gate is client state keyed to the saved revision's identity). Subject to the §2 spec review and
-  the owner's re-approval. See `documents/rounds/notifications-preview-fidelity.md`.
+  the owner's re-approval. Clarifying edit (2026-12-15): the Content verb replaces Save, and AC-111 covers an
+  external save moving the identity. See `documents/rounds/notifications-preview-fidelity.md`.
 
 - **2026-12-14 (the series door, second grill round).** The unarchive path named in the entry below is now stated as its
   own door: `PUT /v1/series/{id}` with `archived: false` opens the plan by the event door's route, in the same

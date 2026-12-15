@@ -74,4 +74,65 @@ test.describe('notifications', () => {
     await expect(page.getByText('Save the draft first')).toBeVisible();
     await expect(page.getByText('Arrives with the next slice')).toHaveCount(0);
   });
+
+  test('the preview draws one slot on one channel and sends the sample it shows', async ({
+    page,
+  }) => {
+    await open(page, '/notifications/templates/template-1');
+    await expect(page.getByRole('table', { name: 'Slots' })).toBeVisible();
+
+    // The sample the picker shows is the id the request carries (FR-78, AC-85).
+    const requested = page.waitForRequest(
+      (request) =>
+        request.url().includes('/notification-templates/template-1/preview') &&
+        request.url().includes('sampleEventId=event-1'),
+    );
+    await page.getByRole('button', { name: 'Preview' }).click();
+    await requested;
+
+    const dialog = page.getByRole('dialog', { name: /Preview · revision 3/ });
+    await expect(dialog).toBeVisible();
+    // One pair at a time: the pager names the channels and the block draws the
+    // chosen one; the email is the server's document in a sandboxed frame.
+    await expect(dialog.getByRole('tab', { name: 'Email' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    const frame = dialog.frameLocator(
+      'iframe[title="The email as it sends, in a sandboxed frame"]',
+    );
+    await expect(frame.getByRole('heading', { name: 'Sunday Service' })).toBeVisible();
+
+    await dialog.getByRole('tab', { name: 'SMS' }).click();
+    await expect(
+      dialog.getByText('Sample recipient, Sunday Service is on 2026-01-04.'),
+    ).toBeVisible();
+  });
+
+  test('Save and preview renders the stored revision the save produced', async ({ page }) => {
+    await open(page, '/notifications/templates/template-1');
+    const row = page.getByRole('row').filter({ hasText: 'Reminder' }).first();
+    await row.getByRole('button', { name: /^SMS: / }).click();
+
+    const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+    await expect(dialog).toBeVisible();
+    // The gate is shut until this wizard saves (FR-78, AC-111).
+    await expect(dialog.getByRole('button', { name: /^Preview/ })).toBeDisabled();
+
+    const written = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PUT' &&
+        response.url().includes('/notification-templates/template-1'),
+    );
+    await dialog.getByRole('button', { name: 'Save and preview' }).click();
+    await written;
+
+    // The step stays open on the stored revision, named from the PUT's identity.
+    await expect(dialog.getByRole('button', { name: /^Preview/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+    await expect(dialog.getByText('revision 4', { exact: false })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Full preview' })).toBeEnabled();
+  });
 });

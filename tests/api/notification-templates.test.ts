@@ -1463,6 +1463,40 @@ describe('the flier variables (FR-14, 2026-12-12 amendment)', () => {
     }
   });
 
+  it('carries the approved template name on a preview WhatsApp block and null elsewhere', async () => {
+    const created = await createTemplate({
+      name: 'Preview WhatsApp name',
+      description: 'The approved template the block names',
+      scope: scope([{ type: 'event', id: sundayEventId }]),
+      content: {
+        kinds: {
+          announce: {
+            sms: { bodyText: '{{eventName}} today' },
+            whatsapp: {
+              templateName: 'service_announce_v1',
+              parameterMap: { eventName: 1, eventDate: 2 },
+            },
+          },
+        },
+      },
+    });
+    expect(created.status).toBe(201);
+    const preview = await request(app)
+      .get(`/v1/notification-templates/${created.body.id}/preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    const whatsapp = preview.body.blocks.find(
+      (block: { channel: string }) => block.channel === 'whatsapp',
+    );
+    expect(whatsapp.templateName).toBe('service_announce_v1');
+    // The name is the WhatsApp channel's alone: every other block reads null.
+    for (const block of preview.body.blocks.filter(
+      (block: { channel: string }) => block.channel !== 'whatsapp',
+    )) {
+      expect(block.templateName).toBeNull();
+    }
+  });
+
   it('carries html on a preview email block and null on the other channels', async () => {
     const created = await createTemplate({
       name: 'Preview html',

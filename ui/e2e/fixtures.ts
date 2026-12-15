@@ -2809,38 +2809,166 @@ function preferenceRows(): PreferenceRow[] {
   ].filter((row) => !revoked.has(row.id));
 }
 
-const NOTIFICATION_TEMPLATE_PREVIEW: NotificationTemplatePreview = {
-  revision: 3,
-  sampleEventId: 'event-1',
-  sampleEventTimezone: 'Africa/Lagos',
-  slots: [{ slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null }],
-  blocks: [
-    {
-      slotId: 'slot_announce',
-      kind: 'announce',
-      anchor: 'revision',
-      offsetMinutes: 0,
-      channel: 'sms',
-      subject: null,
-      body: 'Ada, Sunday Service is on 2026-01-04.',
-      screens: [],
-      headerMediaUrl: null,
-    },
-    {
-      slotId: 'slot_announce',
-      kind: 'announce',
-      anchor: 'revision',
-      offsetMinutes: 0,
-      channel: 'ussd',
-      subject: null,
-      body: 'Ada, Sunday Service is on 2026-01-04.',
-      screens: ['Ada, Sunday Service is on 2026-01-04.'],
-      headerMediaUrl: null,
-    },
-  ],
-  counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
-  smsSegmentRange: { min: 1, max: 2 },
-};
+/**
+ * The poster the preview's email and the WhatsApp header draw. A `data:` URI is
+ * what the fixture can carry without a network: the real read substitutes the
+ * absolute gateway poster URL, which the CSP allows through the same `img-src`
+ * entry (NFR-3, FR-78).
+ */
+const PREVIEW_POSTER = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-label="Sunday Service poster">' +
+    '<rect width="400" height="500" fill="#123a5c" />' +
+    '<rect x="30" y="30" width="340" height="440" fill="none" stroke="#6ba7dd" stroke-width="1.5" />' +
+    '<text x="48" y="88" font-family="Segoe UI, Arial, sans-serif" font-size="14" letter-spacing="4" fill="#9dc9f5">GRACE CHAPEL</text>' +
+    '<text x="48" y="176" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="600" fill="#ffffff">Sunday</text>' +
+    '<text x="48" y="224" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="600" fill="#ffffff">Service</text>' +
+    '<rect x="48" y="252" width="72" height="3" fill="#5aa6ea" />' +
+    '<text x="48" y="316" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#ffffff">6 Dec 2026</text>' +
+    '<text x="48" y="352" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#cfe4f7">09:00-11:00 · Auditorium</text>' +
+    '<text x="48" y="424" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#9dc9f5">Everyone is welcome</text>' +
+    '</svg>',
+)}`;
+
+/** The email as it sends: the server's own document, drawn in the sandboxed frame. */
+function previewEmailHtml(body: string): string {
+  return [
+    '<html><body style="margin:0;background:#ffffff;font-family:Segoe UI,Arial,sans-serif;color:#1f2933">',
+    '<div style="max-width:560px;padding:16px">',
+    '<h1 style="margin:0 0 4px;font-size:20px">Sunday Service</h1>',
+    '<p style="margin:0 0 12px;color:#52606d">Sun 6 Dec 2026 · 09:00-11:00 · Auditorium</p>',
+    `<img src="${PREVIEW_POSTER}" alt="The plan's poster" width="200" style="border-radius:8px" />`,
+    `<p style="margin:12px 0">${body}</p>`,
+    '<p style="margin:0;color:#52606d;font-size:12px">Grace Chapel · manage alerts in USSD</p>',
+    '</div></body></html>',
+  ].join('');
+}
+
+/**
+ * The template preview as the API answers it (FR-78, AC-85): one block per slot
+ * per content channel, each carrying its `html` on Email and null elsewhere. The
+ * handler narrows it by the request's own query, so a spec can prove the sample
+ * and the revision travelled: the bodies name the sample event, and `revision`
+ * rides the payload.
+ */
+function notificationTemplatePreview(options: {
+  readonly sampleEventId?: string;
+  readonly revision: number;
+}): NotificationTemplatePreview {
+  // The read defaults the sample to the first match and *returns* it, which is
+  // how the surfaces know which event they are drawing.
+  const sampleId = options.sampleEventId ?? NOTIFICATION_TEMPLATE_EVENTS.items[0]?.id;
+  const sample = NOTIFICATION_TEMPLATE_EVENTS.items.find((event) => event.id === sampleId);
+  const eventName = sample?.name ?? 'Sunday Service';
+  const sms = `Sample recipient, ${eventName} is on 2026-01-04.`;
+  const reminderSms = `Sample recipient, a reminder: ${eventName} starts 09:00.`;
+
+  return {
+    revision: options.revision,
+    sampleEventId: sample?.id ?? null,
+    sampleEventTimezone: 'Africa/Lagos',
+    slots: [
+      { slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null },
+      { slotId: 'slot_reminder_1', resolvedAt: '2026-01-04T09:00:00.000Z', occurrenceCount: 1 },
+    ],
+    blocks: [
+      {
+        slotId: 'slot_announce',
+        kind: 'announce',
+        anchor: 'revision',
+        offsetMinutes: 0,
+        channel: 'email',
+        subject: `Sunday Service on 6 Dec 2026`,
+        body: `You are invited to ${eventName} on Sun 6 Dec 2026 at 09:00, Auditorium.`,
+        screens: [],
+        headerMediaUrl: null,
+        html: previewEmailHtml(
+          `You are invited to ${eventName} on Sun 6 Dec 2026 at 09:00, Auditorium.`,
+        ),
+        templateName: null,
+      },
+      {
+        slotId: 'slot_announce',
+        kind: 'announce',
+        anchor: 'revision',
+        offsetMinutes: 0,
+        channel: 'sms',
+        subject: null,
+        body: sms,
+        screens: [],
+        headerMediaUrl: null,
+        html: null,
+        templateName: null,
+      },
+      {
+        slotId: 'slot_announce',
+        kind: 'announce',
+        anchor: 'revision',
+        offsetMinutes: 0,
+        channel: 'ussd',
+        subject: null,
+        body: sms,
+        screens: [sms],
+        headerMediaUrl: null,
+        html: null,
+        templateName: null,
+      },
+      {
+        slotId: 'slot_announce',
+        kind: 'announce',
+        anchor: 'revision',
+        offsetMinutes: 0,
+        channel: 'whatsapp',
+        subject: null,
+        body: `${eventName} · 4 Jan 2026 · Auditorium`,
+        screens: [],
+        headerMediaUrl: PREVIEW_POSTER,
+        html: null,
+        templateName: 'service_announce_v1',
+      },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'event_start',
+        offsetMinutes: -1440,
+        channel: 'email',
+        subject: `Reminder: ${eventName} on 6 Dec 2026`,
+        body: `You are reminded of ${eventName} on Sun 6 Dec 2026 at 09:00.`,
+        screens: [],
+        headerMediaUrl: null,
+        html: previewEmailHtml(`You are reminded of ${eventName} on Sun 6 Dec 2026 at 09:00.`),
+        templateName: null,
+      },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'event_start',
+        offsetMinutes: -1440,
+        channel: 'sms',
+        subject: null,
+        body: reminderSms,
+        screens: [],
+        headerMediaUrl: null,
+        html: null,
+        templateName: null,
+      },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'event_start',
+        offsetMinutes: -1440,
+        channel: 'ussd',
+        subject: null,
+        body: reminderSms,
+        screens: [reminderSms],
+        headerMediaUrl: null,
+        html: null,
+        templateName: null,
+      },
+    ],
+    counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
+    smsSegmentRange: { min: 1, max: 2 },
+  };
+}
 
 /**
  * The church defaults the editor's wizard reads (FR-62, FR-70), in the API's
@@ -4037,9 +4165,32 @@ function buildRoutes(
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/preview$/,
-      handle: (_call, [id]) => {
-        if (!currentTemplate(id!)) return problem(404, `Template ${id} was not found`);
-        return reply(NOTIFICATION_TEMPLATE_PREVIEW);
+      handle: (call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        const sampleEventId = call.search.get('sampleEventId') ?? undefined;
+        // A named sample the scope does not select is refused by name (FR-78).
+        if (
+          sampleEventId &&
+          !NOTIFICATION_TEMPLATE_EVENTS.items.some((event) => event.id === sampleEventId)
+        ) {
+          return codedProblem(
+            422,
+            'validation_error',
+            `sampleEventId ${sampleEventId} is not selected by this template`,
+          );
+        }
+        const requested = Number(call.search.get('revision') ?? '');
+        const revision =
+          Number.isInteger(requested) && requested > 0 ? requested : current.headRevision.revision;
+        if (revision > current.headRevision.revision) {
+          return codedProblem(
+            422,
+            'template_revision_not_found',
+            `revision ${revision} does not exist`,
+          );
+        }
+        return reply(notificationTemplatePreview({ sampleEventId, revision }));
       },
     },
     {
@@ -5533,6 +5684,11 @@ class GatewayStub {
       'access-control-allow-origin': request.headers()['origin'] ?? PREVIEW_ORIGIN,
       'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
       'access-control-allow-headers': 'authorization, content-type, if-match',
+      // A cross-origin `ETag` is invisible to `fetch` unless the answer exposes
+      // it, and the editor's save carries the read's token back as `If-Match`
+      // (FR-87). Without this line every template save looks like a missing
+      // token - the one failure the stub would report as an app defect.
+      'access-control-expose-headers': 'ETag',
       'access-control-max-age': '600',
       vary: 'origin',
     };

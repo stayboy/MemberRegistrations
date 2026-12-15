@@ -21664,6 +21664,9 @@
           },
           "html": {
             "type": ["string", "null"]
+          },
+          "templateName": {
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -21676,7 +21679,8 @@
           "body",
           "screens",
           "headerMediaUrl",
-          "html"
+          "html",
+          "templateName"
         ],
         "additionalProperties": false
       },
@@ -21779,6 +21783,9 @@
                 },
                 "html": {
                   "type": ["string", "null"]
+                },
+                "templateName": {
+                  "type": ["string", "null"]
                 }
               },
               "required": [
@@ -21791,7 +21798,8 @@
                 "body",
                 "screens",
                 "headerMediaUrl",
-                "html"
+                "html",
+                "templateName"
               ],
               "additionalProperties": false
             }
@@ -21898,6 +21906,9 @@
           "html": {
             "type": ["string", "null"]
           },
+          "templateName": {
+            "type": ["string", "null"]
+          },
           "design": {
             "type": "string",
             "enum": ["own", "default", "none"]
@@ -21914,6 +21925,7 @@
           "screens",
           "headerMediaUrl",
           "html",
+          "templateName",
           "design"
         ],
         "additionalProperties": false
@@ -22018,6 +22030,9 @@
                 "html": {
                   "type": ["string", "null"]
                 },
+                "templateName": {
+                  "type": ["string", "null"]
+                },
                 "design": {
                   "type": "string",
                   "enum": ["own", "default", "none"]
@@ -22034,6 +22049,7 @@
                 "screens",
                 "headerMediaUrl",
                 "html",
+                "templateName",
                 "design"
               ],
               "additionalProperties": false
@@ -40480,10 +40496,11 @@
                           "offsetMinutes": 0,
                           "channel": "sms",
                           "subject": null,
-                          "body": "Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00.",
+                          "body": "Sample recipient, Harvest Thanksgiving is on 2026-11-27 at 17:00.",
                           "screens": [],
                           "headerMediaUrl": null,
-                          "html": null
+                          "html": null,
+                          "templateName": null
                         },
                         {
                           "slotId": "slot_announce",
@@ -40492,10 +40509,26 @@
                           "offsetMinutes": 0,
                           "channel": "ussd",
                           "subject": null,
-                          "body": "Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00.",
-                          "screens": ["Ada, Harvest Thanksgiving is on 2026-11-27 at 17:00."],
+                          "body": "Sample recipient, Harvest Thanksgiving is on 2026-11-27 at 17:00.",
+                          "screens": [
+                            "Sample recipient, Harvest Thanksgiving is on 2026-11-27 at 17:00."
+                          ],
                           "headerMediaUrl": null,
-                          "html": null
+                          "html": null,
+                          "templateName": null
+                        },
+                        {
+                          "slotId": "slot_announce",
+                          "kind": "announce",
+                          "anchor": "revision",
+                          "offsetMinutes": 0,
+                          "channel": "whatsapp",
+                          "subject": null,
+                          "body": "Harvest Thanksgiving · 27 Nov 2026 · Auditorium",
+                          "screens": [],
+                          "headerMediaUrl": null,
+                          "html": null,
+                          "templateName": "service_announce_v1"
                         }
                       ],
                       "counts": {

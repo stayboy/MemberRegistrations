@@ -30,6 +30,7 @@ import {
   listNotificationTemplateEvents,
   publishNotificationTemplate,
   saveNotificationTemplate,
+  type NotificationChannel,
   type NotificationScopeTarget,
   type NotificationTemplateDetail,
   type NotificationTemplateScope,
@@ -52,6 +53,14 @@ interface FormState {
   readonly name: string;
   readonly description: string;
   readonly scope: NotificationTemplateScope;
+}
+
+/** What the preview dialog opens on: the head, or the wizard door's pair. */
+interface PreviewOpen {
+  readonly slotId: string | null;
+  readonly channel: NotificationChannel | null;
+  /** The door's target, outlined in the dialog; the bare utility opens none. */
+  readonly focus: boolean;
 }
 
 const EMPTY_FORM: FormState = {
@@ -132,7 +141,9 @@ export function TemplateEditorPage() {
   const [stale, setStale] = useState<WriteFailure | null>(null);
   const [failure, setFailure] = useState<WriteFailure | null>(null);
   const [scopeSide, setScopeSide] = useState<'include' | 'exclude' | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  // The preview dialog's opening: the head by default, or the pair the wizard's
+  // Full preview door handed over (FR-78).
+  const [preview, setPreview] = useState<PreviewOpen | null>(null);
 
   const detailQuery = useQuery({
     queryKey: ['notification-template', baseUrl, templateId],
@@ -380,7 +391,7 @@ export function TemplateEditorPage() {
             kind: 'utility' as const,
             label: 'Preview',
             icon: <EyeRegular />,
-            onSelect: () => setPreviewOpen(true),
+            onSelect: () => setPreview({ slotId: null, channel: null, focus: false }),
             disabled: dirty,
           },
         ]),
@@ -642,6 +653,7 @@ export function TemplateEditorPage() {
                   draft={{ name: form.name, description: form.description, scope: form.scope }}
                   events={matchingQuery.data?.items ?? []}
                   onSaved={() => detailQuery.refetch()}
+                  onOpenFullPreview={(target) => setPreview({ ...target, focus: true })}
                 />
               ) : null}
             </div>
@@ -665,12 +677,22 @@ export function TemplateEditorPage() {
         />
       ) : null}
 
-      {isNew ? null : (
+      {/* Mounted per opening: the pair, the picker and the outline reset with it. */}
+      {isNew || preview === null ? null : (
         <TemplatePreviewDialog
-          open={previewOpen}
+          key={`${preview.slotId ?? 'head'}:${preview.channel ?? 'first'}`}
+          open
           templateId={templateId}
           headRevision={detail?.headRevision.revision}
-          onClose={() => setPreviewOpen(false)}
+          events={matchingQuery.data?.items ?? []}
+          initialSlotId={preview.slotId}
+          initialChannel={preview.channel}
+          focusSlotId={preview.focus ? preview.slotId : null}
+          onRefreshEvents={async () => {
+            const result = await matchingQuery.refetch();
+            return result.data?.items ?? [];
+          }}
+          onClose={() => setPreview(null)}
         />
       )}
     </PageFrame>

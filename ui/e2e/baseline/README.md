@@ -57,6 +57,8 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `notifications-variables.png`              | The Variables reference tab, sixteen names filtered by kind            | 1440 × 1680 | `notifications/` 39d (signed 2026-12-10)                               |
 | `notifications-slot-dialog-sms.png`        | The wizard's Content step on a reminder's SMS line                     | 1440 × 1327 | `notifications/` 46 (signed 2026-12-10)                                |
 | `notifications-create.png`                 | New template: record, Applies to and the save-first note               | 1440 × 1131 | `notifications/` 45 (signed 2026-12-10)                                |
+| `notifications-preview.png`                | The page preview dialog, one slot on one channel, the sample picker    | 1440 × 1286 | `notifications/` 29 (signed, re-cut pending 2026-12-15)                |
+| `notifications-wizard-preview.png`         | The wizard's Preview step on the stored revision                       | 1440 × 1327 | `notifications/` 39e (signed 2026-12-15)                               |
 | `notifications-mutes-blocks.png`           | Notifications → Mutes & blocks, one row per member and the pager       | 1440 × 960  | `notifications/` 43 (signed 2026-12-10)                                |
 | `notifications-mutes-blocks-detail.png`    | One member's live preferences and the lift verb on every row           | 1440 × 960  | `notifications/` 43d (signed 2026-12-10)                               |
 | `notifications-mutes-blocks-add-mute.png`  | The create dialog's event branch, with the narrowing                   | 1440 × 960  | `notifications/` 43b (signed 2026-12-10)                               |
@@ -77,12 +79,27 @@ mock; its viewport follows the other 900 px screens.
 The five notification-editor captures were added by the `notifications-ui-editor-slot` round. They mirror the signed
 drawings `notifications/` 39 (the stored editor), 39b (the slot wizard's Message step), 39d (the Variables reference),
 46 (the wizard's SMS pane) and 45 (the create page). `notifications-template-editor` is the fixture's `template-1` — its
-record, Applies to, matching events and Schedule & content — where the create page keeps its own row. Three differences
+record, Applies to, matching events and Schedule & content — where the create page keeps its own row. Two differences
 are the build's, not the capture's: the build is a single column where the drawings put Matching events, Revisions and
-In force on a right rail; the wizard's Message step is the Add-a-slot dialog (the Content step is the wizard proper), so
-`39b`'s rail is not drawn there; and the fixture resolves an instant for the announce slot only, so the reminder rows
-read `the instant is not resolved yet`. `notifications-variables` uses a taller viewport than `39d` because the
+In force on a right rail; and the wizard's Message step is the Add-a-slot dialog (the Content step is the wizard proper),
+so `39b`'s rail is not drawn there. The preview leg gave the fixture's preview read a `slots[]` entry for the reminder
+as well as the announce, so its rows now read their resolved instant where they read `the instant is not resolved yet`.
+`notifications-variables` uses a taller viewport than `39d` because the
 single-column reference runs past the drawing's 1494 px and must not clip.
+
+The two preview captures were added by the `notifications-preview-fidelity` round (leg U). They mirror the signed
+drawings `notifications/` 29 (the page dialog) and 39e (the wizard's Preview step). Three differences are the read's,
+not the capture's, and are the Leg-U re-cut items: the summary names the sample's own audience (`120 recipients`) where
+29 draws `128 of 150`, because the read carries the matching count and no drawn total; the sample band names the event
+and its next date only, because the matching-events read carries no start time or venue; and the block head reads
+`slot N · revision R` where 29 writes the poster's resolution, because a template block carries no design tag. The
+fixture's poster is a `data:` URI where the read hands an absolute public URL, so the capture proves the frame and the
+CSP entry without a network. `notifications-preview` opens on the record's Preview utility (the head revision);
+`notifications-wizard-preview` reaches Preview through **Save and preview**, so it renders revision 4 — the save that
+step wrote — on the reminder slot, whose email render is reached on the pager's Email tab (39e opens there directly;
+the fixture's revision carries SMS on that slot while the preview read serves every channel). The wizard's Preview step
+carries the slot's own resolution line from the read (`1 day before the event · resolves … · 1 live instant`), and its
+header drops the duplicated resolution that the line now states.
 
 `member-detail-verified` and `acceptance` were added by the member-verification round (MR-34, MR-51):
 the first shows the record header with the badge naming the newest of three proofs on `M-1010`, the

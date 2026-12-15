@@ -19,7 +19,14 @@ function contentSecurityPolicy(gatewayUrl: string): Plugin {
         "default-src 'self'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:",
+        // The preview draws the plan's poster, and the read hands the client an
+        // absolute URL built from `PUBLIC_BASE_URL` (NFR-3, FR-78) - the API's
+        // public origin, which must be the gateway origin allowed here. NFR-3
+        // permits that one origin, never a wildcard. `data:` stays because the
+        // app's own small inline assets (and the e2e stub's poster) are drawn
+        // from data URIs; the Sample flier placeholder is styled text, not an
+        // image, so it needs none of this.
+        `img-src 'self' data: ${gatewayUrl}`,
         "font-src 'self' data:",
         `connect-src 'self' ${gatewayUrl}`,
         "base-uri 'self'",

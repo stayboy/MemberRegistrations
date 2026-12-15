@@ -296,6 +296,31 @@ export const useTemplateStyles = makeStyles({
     fontFamily: tokens.fontFamilyMonospace,
     fontSize: tokens.fontSizeBase200,
   },
+  // The preview dialog (FR-78): the slot chooser and the channel pager over one
+  // block. The surface is wide enough for the email's own measure.
+  previewSurface: {
+    maxWidth: '900px',
+    width: '900px',
+    maxHeight: '86vh',
+  },
+  previewPicker: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  previewIntro: {
+    color: tokens.colorNeutralForeground2,
+    lineHeight: tokens.lineHeightBase200,
+  },
+  previewSummary: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground2,
+  },
   dialogBody: {
     display: 'flex',
     flexDirection: 'column',
@@ -476,6 +501,12 @@ export const useTemplateStyles = makeStyles({
     fontSize: tokens.fontSizeBase200,
     color: tokens.colorNeutralForeground3,
     whiteSpace: 'normal',
+  },
+  // The Preview step's dirty mark: the step carries edits the stored revision
+  // does not (FR-78, AC-111).
+  railDirty: {
+    marginInlineStart: 'auto',
+    alignSelf: 'center',
   },
   wizardPane: {
     display: 'flex',

@@ -1,4 +1,5 @@
 import {
+  Badge,
   Button,
   Dialog,
   DialogActions,
@@ -12,6 +13,7 @@ import {
   MessageBarTitle,
   Radio,
   RadioGroup,
+  Spinner,
   Tab,
   TabList,
   Text,
@@ -19,9 +21,12 @@ import {
 import { CheckmarkRegular } from '@fluentui/react-icons';
 import { Suspense, lazy, useState } from 'react';
 import type {
+  NotificationChannel,
   NotificationSlotAnchor,
   NotificationSlotKind,
   NotificationTemplateContent,
+  NotificationTemplateDetail,
+  NotificationTemplatePreview,
   NotificationTemplateScheduleSlot,
 } from '../../api/notification-templates';
 import type { NotificationDefaults } from '../../api/notification-defaults';
@@ -39,6 +44,14 @@ import { findInboxWithoutSms } from '../../format/notification-payloads';
 import { slotKindLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import { PageSpinner } from '../../components/PageSpinner';
+import {
+  isNoSamplePreview,
+  NO_SAMPLE_COPY,
+  previewSlotResolutionText,
+  previewSlots,
+  TemplatePreviewBlocks,
+} from '../../components/TemplatePreviewBlocks';
+import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { SlotMessageFields } from './SlotMessageFields';
 import { InboxContentPane, SmsContentPane, WhatsappContentPane } from './SlotContentPanes';
 import { useTemplateStyles } from './templates-styles';
@@ -56,17 +69,22 @@ const EmailContentPane = lazy(() =>
 );
 
 /**
- * The **slot wizard**: the three-step editor a row opens (FR-70, FR-76, AC-96).
+ * The **slot wizard**: the three-step editor a row opens (FR-70, FR-76, AC-96,
+ * FR-78).
  *
- * The rail is **Message → Content → Preview**. The Preview step is disabled and
- * says so plainly: the sample render belongs to U1b-2, and the wizard never
- * pretends otherwise.
+ * The rail is **Message → Content → Preview**. The Preview step renders the
+ * **stored** revision only: **Save and preview** on Content writes the revision
+ * through the panel's PUT, stays open and enters Preview on the detail that PUT
+ * returned, whose `(revision, updatedAt)` is the identity the gate compares. The
+ * step is available only while the stored head is that same save - another
+ * officer's save withdraws it again - and edits made after the save stay out of
+ * the preview, which keeps drawing the stored revision under the caveat copy and
+ * a dirty mark on the step.
  *
- * The wizard holds a **local draft** and writes nothing until the officer
- * presses **Save**: the draft's four channel bodies, its ownership and its
- * timing, applied to the revision the panel owns. The one PUT is the panel's;
- * the wizard only hands over what it has changed, and keeps its edits when the
- * write fails.
+ * The wizard holds a **local draft** and writes nothing until that verb: the
+ * draft's four channel bodies, its ownership and its timing, applied to the
+ * revision the panel owns. The one PUT is the panel's; the wizard only hands over
+ * what it has changed, and keeps its edits when the write fails.
  */
 export type SlotWizardStep = 'message' | 'content' | 'preview';
 
@@ -88,6 +106,27 @@ export interface SlotSaveRequest {
   readonly content: NotificationTemplateContent;
 }
 
+/** The stored head's identity: the pair the Preview gate compares. */
+export interface SlotWizardStoredHead {
+  readonly revision: number;
+  readonly updatedAt: string;
+}
+
+/** The stored revision's blocks, as the panel's own read answers them. */
+export interface SlotWizardStoredPreview {
+  readonly preview: NotificationTemplatePreview;
+  /** The sample event's name and instant, drawn as the labelled sample. */
+  readonly sampleName: string | null;
+}
+
+export type LoadSlotPreview = (revision: number) => Promise<SlotWizardStoredPreview>;
+
+/** The pair the Full preview door hands the page dialog. */
+export interface SlotWizardFullPreview {
+  readonly slotId: string;
+  readonly channel: SlotWizardChannel;
+}
+
 export interface SlotWizardDialogProps {
   readonly open: boolean;
   readonly target: SlotWizardTarget;
@@ -101,8 +140,14 @@ export interface SlotWizardDialogProps {
   readonly openedFrom: string | null;
   /** The step the wizard opens on. */
   readonly initialStep: SlotWizardStep;
-  /** The write the panel owns; it rejects with the API's error. */
-  readonly onSave: (request: SlotSaveRequest) => Promise<void>;
+  /** The stored head the panel holds: the Preview gate's other half. */
+  readonly storedHead: SlotWizardStoredHead;
+  /** The write the panel owns; it answers the saved detail and rejects with the API's error. */
+  readonly onSave: (request: SlotSaveRequest) => Promise<NotificationTemplateDetail>;
+  /** The read of a stored revision's blocks, for the Preview step. */
+  readonly loadPreview: LoadSlotPreview;
+  /** The Full preview door: close the wizard, open the page dialog at this pair. */
+  readonly onFullPreview: (target: SlotWizardFullPreview) => void;
   /** Re-read the detail after a stale save, so the next write carries a fresh token. */
   readonly onReload: () => Promise<unknown>;
   readonly onClose: () => void;
@@ -117,9 +162,18 @@ const CHANNEL_LABELS: Readonly<Record<SlotWizardChannel, string>> = {
 
 const CHANNEL_ORDER: readonly SlotWizardChannel[] = ['email', 'sms', 'whatsapp', 'ussd'];
 
+/** The exact caveat the Preview step carries once the form has unsaved edits. */
+export const UNSAVED_PREVIEW_CAVEAT =
+  'Showing the saved revision — your unsaved edits are not in this preview';
+
 /** A stale or missing `If-Match` is answered by a re-read, never by a blind retry. */
 function isStaleFailure(failure: WriteFailure): boolean {
   return failure.code === 'template_revision_stale' || failure.code === 'if_match_required';
+}
+
+/** The draft as one comparable string: what "unsaved edits" means for the gate. */
+function draftIdentity(draft: SlotDraft, offsetText: string): string {
+  return JSON.stringify([draft.anchor, draft.owns, draft.bodies, offsetText]);
 }
 
 export function SlotWizardDialog({
@@ -131,11 +185,15 @@ export function SlotWizardDialog({
   resolvedText,
   openedFrom,
   initialStep,
+  storedHead,
   onSave,
+  loadPreview,
+  onFullPreview,
   onReload,
   onClose,
 }: SlotWizardDialogProps) {
   const styles = useTemplateStyles();
+  const format = useDateTimeFormat();
   const [step, setStep] = useState<SlotWizardStep>(initialStep);
   const [channel, setChannel] = useState<SlotWizardChannel>(target.channel ?? 'email');
   const [failure, setFailure] = useState<WriteFailure | null>(null);
@@ -145,6 +203,16 @@ export function SlotWizardDialog({
   );
   const [offsetText, setOffsetText] = useState(() => String(draft.offsetMinutes));
   const [presetId, setPresetId] = useState<string | null>(null);
+  // The Preview gate: the identity the PUT answered, the draft it was saved at,
+  // and the stored revision's own blocks.
+  const [savedIdentity, setSavedIdentity] = useState<SlotWizardStoredHead | null>(null);
+  const [savedDraftKey, setSavedDraftKey] = useState<string | null>(null);
+  const [storedPreview, setStoredPreview] = useState<SlotWizardStoredPreview | null>(null);
+  const [previewChannel, setPreviewChannel] = useState<NotificationChannel>(
+    target.channel ?? 'email',
+  );
+  const [previewing, setPreviewing] = useState(false);
+  const [previewFailure, setPreviewFailure] = useState<string | null>(null);
 
   const slot = schedule.find((candidate) => candidate.slotId === target.slotId);
   if (!slot) return null;
@@ -161,6 +229,19 @@ export function SlotWizardDialog({
     (offsetText.trim() !== '' &&
       Number.isInteger(offsetMinutes) &&
       isNotificationOffsetInBounds(offsetMinutes));
+
+  // The gate's whole test: the stored head must still be the save this wizard
+  // made. Another officer's save moves `updatedAt` and withdraws Preview again.
+  const identityHolds =
+    savedIdentity !== null &&
+    storedHead.revision === savedIdentity.revision &&
+    storedHead.updatedAt === savedIdentity.updatedAt;
+  const dirtyAfterSave =
+    identityHolds && savedDraftKey !== null && savedDraftKey !== draftIdentity(draft, offsetText);
+
+  // Adjust-state-during-render (react.dev): a step that just became unavailable
+  // is left rather than drawn as if it still were.
+  if (step === 'preview' && !identityHolds) setStep('content');
 
   function setOwnership(owns: boolean): void {
     setDraft((current) =>
@@ -180,7 +261,7 @@ export function SlotWizardDialog({
 
   /**
    * A stale save leaves the wizard's token behind the server's: keeping the
-   * officer in the form would let a second Save repeat the same refusal, so the
+   * officer in the form would let a second save repeat the same refusal, so the
    * one action closes the wizard and re-reads the record the panel owns.
    */
   async function closeAndReload(): Promise<void> {
@@ -188,7 +269,29 @@ export function SlotWizardDialog({
     await onReload();
   }
 
-  async function save(): Promise<void> {
+  /** The Preview step's read: the stored revision's blocks, once per revision. */
+  async function loadStored(revision: number): Promise<void> {
+    setPreviewing(true);
+    setPreviewFailure(null);
+    try {
+      setStoredPreview(await loadPreview(revision));
+    } catch (error) {
+      setPreviewFailure(
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : 'The saved revision could not be rendered.',
+      );
+    } finally {
+      setPreviewing(false);
+    }
+  }
+
+  /**
+   * **Save and preview** (FR-78, AC-111): the one write, then the stored revision
+   * it produced. The officer's edits are kept - the step renders the save, not
+   * the form - so the next change is made back on Content.
+   */
+  async function saveAndPreview(): Promise<void> {
     if (!offsetInBounds) return;
 
     const nextContent = contentAfterDraft(content, schedule, target.slotId, draft);
@@ -208,13 +311,21 @@ export function SlotWizardDialog({
     setSaving(true);
     setFailure(null);
     try {
-      await onSave({
+      const saved = await onSave({
         slotId: target.slotId,
         anchor: draft.anchor,
         offsetMinutes: anchorHasOffset ? offsetMinutes : 0,
         content: nextContent,
       });
-      onClose();
+      const identity: SlotWizardStoredHead = {
+        revision: saved.headRevision.revision,
+        updatedAt: saved.updatedAt,
+      };
+      setSavedIdentity(identity);
+      setSavedDraftKey(draftIdentity(draft, offsetText));
+      setStoredPreview(null);
+      setStep('preview');
+      await loadStored(identity.revision);
     } catch (error) {
       // The draft is kept exactly as it was: the officer's edits are not lost
       // to a failed write (FR-88).
@@ -222,6 +333,29 @@ export function SlotWizardDialog({
     } finally {
       setSaving(false);
     }
+  }
+
+  function openPreview(): void {
+    if (!identityHolds || !savedIdentity) return;
+    setStep('preview');
+    if (storedPreview?.preview.revision !== savedIdentity.revision) {
+      void loadStored(savedIdentity.revision);
+    }
+  }
+
+  /**
+   * The Full preview door: the same slot and the channel the officer was reading.
+   * The fallback to the first channel the slot carries is the page dialog's own
+   * (with its caption), so the request is passed through unresolved.
+   */
+  function openFullPreview(): void {
+    onFullPreview({ slotId: target.slotId, channel: previewChannel });
+  }
+
+  /** The stored slot's resolution, in the read's own words (FR-78's branches). */
+  function storedResolutionText(preview: NotificationTemplatePreview): string {
+    const entry = previewSlots(preview).find((candidate) => candidate.slotId === target.slotId);
+    return entry ? previewSlotResolutionText(entry, format) : '';
   }
 
   const words = offsetInWords(draft.anchor, anchorHasOffset ? offsetMinutes : 0);
@@ -247,7 +381,15 @@ export function SlotWizardDialog({
           <DialogContent className={styles.wizardContent}>
             <div className={styles.wizardHeader}>
               <Text size={200} className={styles.muted}>
-                {[words, resolvedText, openedFrom].filter(Boolean).join(' · ')}
+                {[
+                  words,
+                  // The Preview step's own line reads the stored revision's
+                  // resolution from the read; the header would only repeat it.
+                  step === 'preview' ? null : resolvedText,
+                  openedFrom,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </Text>
             </div>
             <div className={styles.wizardLayout}>
@@ -259,7 +401,7 @@ export function SlotWizardDialog({
                   onClick={() => setStep('message')}
                 >
                   <span className={styles.railNumber} aria-hidden="true">
-                    {step === 'content' ? <CheckmarkRegular /> : '1'}
+                    {step === 'content' || step === 'preview' ? <CheckmarkRegular /> : '1'}
                   </span>
                   <span className={styles.railLabel}>
                     Message
@@ -275,7 +417,7 @@ export function SlotWizardDialog({
                   onClick={() => setStep('content')}
                 >
                   <span className={styles.railNumber} aria-hidden="true">
-                    2
+                    {step === 'preview' ? <CheckmarkRegular /> : '2'}
                   </span>
                   <span className={styles.railLabel}>
                     Content
@@ -286,14 +428,36 @@ export function SlotWizardDialog({
                     </span>
                   </span>
                 </Button>
-                <Button appearance="transparent" className={styles.railStep} disabled>
+                <Button
+                  appearance="transparent"
+                  className={styles.railStep}
+                  aria-current={step === 'preview' ? 'step' : undefined}
+                  disabled={!identityHolds}
+                  onClick={openPreview}
+                >
                   <span className={styles.railNumber} aria-hidden="true">
                     3
                   </span>
                   <span className={styles.railLabel}>
                     Preview
-                    <span className={styles.railHint}>the sample render comes with U1b-2</span>
+                    <span className={styles.railHint}>
+                      {identityHolds
+                        ? dirtyAfterSave
+                          ? 'the saved revision, as it sends'
+                          : 'current, as it sends'
+                        : 'Save the slot first'}
+                    </span>
                   </span>
+                  {dirtyAfterSave ? (
+                    <Badge
+                      className={styles.railDirty}
+                      appearance="tint"
+                      color="warning"
+                      size="small"
+                    >
+                      unsaved
+                    </Badge>
+                  ) : null}
                 </Button>
               </nav>
 
@@ -375,7 +539,7 @@ export function SlotWizardDialog({
                       </>
                     )}
                   </div>
-                ) : (
+                ) : step === 'content' ? (
                   <div className={styles.paneFields}>
                     <TabList
                       selectedValue={channel}
@@ -443,6 +607,43 @@ export function SlotWizardDialog({
                       />
                     ) : null}
                   </div>
+                ) : (
+                  <div className={styles.paneFields}>
+                    {dirtyAfterSave ? (
+                      <MessageBar intent="warning">
+                        <MessageBarBody>{UNSAVED_PREVIEW_CAVEAT}</MessageBarBody>
+                      </MessageBar>
+                    ) : null}
+
+                    {previewing ? (
+                      <Spinner label="Rendering the saved revision…" />
+                    ) : previewFailure ? (
+                      <Text size={200} className={styles.muted}>
+                        {previewFailure}
+                      </Text>
+                    ) : storedPreview && isNoSamplePreview(storedPreview.preview) ? (
+                      // Branch (i): the read itself has no sample, so there is no
+                      // pair to draw - only the copy that says nothing can be
+                      // filled in (FR-78), never a "carries no block" line.
+                      <Text size={200} className={styles.muted}>
+                        {NO_SAMPLE_COPY}
+                      </Text>
+                    ) : storedPreview ? (
+                      <>
+                        <Text size={200} className={styles.muted}>
+                          {storedResolutionText(storedPreview.preview)}
+                        </Text>
+                        <TemplatePreviewBlocks
+                          preview={storedPreview.preview}
+                          slotId={target.slotId}
+                          channel={previewChannel}
+                          onChannelChange={setPreviewChannel}
+                          sampleName={storedPreview.sampleName}
+                          headNote={`slot ${position} · revision ${storedPreview.preview.revision}`}
+                        />
+                      </>
+                    ) : null}
+                  </div>
                 )}
               </div>
             </div>
@@ -451,11 +652,15 @@ export function SlotWizardDialog({
             <Button appearance="secondary" onClick={onClose} disabled={saving}>
               Cancel
             </Button>
-            {step === 'content' ? (
-              <Button appearance="secondary" onClick={() => setStep('message')} disabled={saving}>
+            {step === 'message' ? null : (
+              <Button
+                appearance="secondary"
+                onClick={() => setStep(step === 'preview' ? 'content' : 'message')}
+                disabled={saving}
+              >
                 Previous
               </Button>
-            ) : null}
+            )}
             {step === 'message' ? (
               <Button appearance="primary" onClick={() => setStep('content')} disabled={saving}>
                 Next
@@ -464,10 +669,19 @@ export function SlotWizardDialog({
             {step === 'content' ? (
               <Button
                 appearance="primary"
-                onClick={() => void save()}
+                onClick={() => void saveAndPreview()}
                 disabled={saving || !offsetInBounds}
               >
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? 'Saving…' : 'Save and preview'}
+              </Button>
+            ) : null}
+            {step === 'preview' ? (
+              <Button
+                appearance="primary"
+                onClick={openFullPreview}
+                disabled={!storedPreview || previewing}
+              >
+                Full preview
               </Button>
             ) : null}
           </DialogActions>

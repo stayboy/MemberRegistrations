@@ -45,9 +45,12 @@ import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { AddSlotDialog } from './AddSlotDialog';
 import {
   SlotWizardDialog,
+  type LoadSlotPreview,
   type SlotSaveRequest,
   type SlotWizardChannel,
+  type SlotWizardFullPreview,
   type SlotWizardStep,
+  type SlotWizardStoredPreview,
   type SlotWizardTarget,
 } from './SlotWizardDialog';
 import { VariablesPanel } from './VariablesPanel';
@@ -73,8 +76,10 @@ import { useTemplateStyles } from './templates-styles';
  *
  * Every row opens the **slot wizard**: the row's **Edit** verb opens its
  * Message step, and each channel line opens that channel's pane. The wizard
- * holds a local draft and writes once, on **Save**, through the same PUT this
- * panel owns - so the etag, the revision and the error handling stay here.
+ * holds a local draft and writes once, on **Save and preview**, through the same
+ * PUT this panel owns - so the etag, the revision and the error handling stay
+ * here - and the saved detail goes back to the wizard because the Preview step's
+ * identity is that PUT's own `(revision, updatedAt)` (FR-78, AC-111).
  *
  * The section carries two tabs: **Slots**, the schedule above, and
  * **Variables**, the reference of the body names the revision's kinds can use
@@ -345,6 +350,8 @@ export interface SchedulePanelProps {
   readonly events: readonly NotificationTemplateEvent[];
   /** Re-read the detail after a write, so the rows and ETag are the server's. */
   onSaved(): Promise<unknown>;
+  /** The wizard's Full preview door: the page opens its dialog at this pair. */
+  onOpenFullPreview(target: SlotWizardFullPreview): void;
 }
 
 export function SchedulePanel({
@@ -354,6 +361,7 @@ export function SchedulePanel({
   draft,
   events,
   onSaved,
+  onOpenFullPreview,
 }: SchedulePanelProps) {
   const styles = useTemplateStyles();
   const format = useDateTimeFormat();
@@ -368,12 +376,12 @@ export function SchedulePanel({
   const head = detail.headRevision;
   const schedule = head.schedule;
 
-  // The same read the Preview dialog uses, and the same cache entry: the
-  // resolved instant is the preview's per-slot answer, never a client guess.
+  // The same read the schedule rows' resolved instant comes from. It is not the
+  // page dialog's cache entry: the dialog's key carries the sample event and the
+  // head revision, so this one answers the head with the server's default sample.
   const previewQuery = useQuery({
     queryKey: ['notification-template-preview', baseUrl, templateId, head.revision],
-    queryFn: ({ signal }) =>
-      previewNotificationTemplate(baseUrl, token, templateId, undefined, signal),
+    queryFn: ({ signal }) => previewNotificationTemplate(baseUrl, token, templateId, { signal }),
     enabled: Boolean(token),
   });
 
@@ -428,8 +436,18 @@ export function SchedulePanel({
   }
 
   const sampleEventId = previewQuery.data?.sampleEventId;
-  const sampleEventName = sampleEventId
-    ? (events.find((event) => event.id === sampleEventId)?.name ?? null)
+  const sampleEvent = sampleEventId
+    ? (events.find((event) => event.id === sampleEventId) ?? null)
+    : null;
+  const sampleEventName = sampleEvent?.name ?? null;
+  /** The labelled sample the wizard's Preview step draws: the event and its day. */
+  const sampleEventLabel = sampleEvent
+    ? [
+        sampleEvent.name,
+        sampleEvent.nextOccurrence ? format.formatDate(sampleEvent.nextOccurrence) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : null;
 
   function resolvedText(slot: NotificationTemplateScheduleSlot): string {
@@ -466,18 +484,20 @@ export function SchedulePanel({
   /**
    * The wizard's write: the one PUT that carries its edited slot and its edited
    * content. The wizard keeps its own draft and shows the failure itself; the
-   * panel owns the etag, the revision and the re-read.
+   * panel owns the etag, the revision and the re-read. The saved detail travels
+   * back because the Preview gate's identity is the PUT's own `(revision,
+   * updatedAt)`, never a guess at what the read will say next (FR-78, AC-111).
    */
-  async function saveSlot(request: SlotSaveRequest): Promise<void> {
+  async function saveSlot(request: SlotSaveRequest): Promise<NotificationTemplateDetail> {
     const index = schedule.findIndex((slot) => slot.slotId === request.slotId);
-    if (index < 0) return;
+    if (index < 0) throw new Error('The slot is no longer in the schedule.');
     const nextSchedule = scheduleInput(schedule).map((entry, position) =>
       position === index
         ? { kind: entry.kind, anchor: request.anchor, offsetMinutes: request.offsetMinutes }
         : entry,
     );
     try {
-      await write.mutateAsync({ schedule: nextSchedule, content: request.content });
+      return await write.mutateAsync({ schedule: nextSchedule, content: request.content });
     } catch (error) {
       // The wizard shows the stale failure itself and offers the close-and-reload
       // path; the panel must not leave a second copy of it behind the modal.
@@ -485,6 +505,19 @@ export function SchedulePanel({
       throw error;
     }
   }
+
+  /**
+   * The Preview step's read: the **stored** revision's blocks, on the sample the
+   * panel's own preview read resolved, so the wizard previews one event rather
+   * than a second choice.
+   */
+  const loadStoredPreview: LoadSlotPreview = async (revision) => {
+    const preview = await previewNotificationTemplate(baseUrl, token, templateId, {
+      sampleEventId: sampleEventId ?? undefined,
+      revision,
+    });
+    return { preview, sampleName: sampleEventLabel } satisfies SlotWizardStoredPreview;
+  };
 
   function openWizard(
     slotId: string,
@@ -671,7 +704,14 @@ export function SchedulePanel({
           }
           openedFrom={wizard.openedFrom}
           initialStep={wizard.step}
+          storedHead={{ revision: head.revision, updatedAt: detail.updatedAt }}
           onSave={saveSlot}
+          loadPreview={loadStoredPreview}
+          onFullPreview={(target) => {
+            // The door closes the wizard and hands the page the pair to open.
+            setWizard(null);
+            onOpenFullPreview(target);
+          }}
           onReload={onSaved}
           onClose={() => setWizard(null)}
         />

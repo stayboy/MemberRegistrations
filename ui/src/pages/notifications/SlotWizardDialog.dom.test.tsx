@@ -1,17 +1,23 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
+import { NO_SAMPLE_COPY } from '../../components/TemplatePreviewBlocks';
 import type {
   NotificationTemplateContent,
+  NotificationTemplateDetail,
+  NotificationTemplatePreview,
   NotificationTemplateScheduleSlot,
 } from '../../api/notification-templates';
+import { DateTimeProvider } from '../../shell/DateTimeProvider';
 import { renderWithProviders } from '../../test/render';
 import {
   SlotWizardDialog,
   type SlotSaveRequest,
   type SlotWizardChannel,
   type SlotWizardStep,
+  type SlotWizardStoredPreview,
 } from './SlotWizardDialog';
 
 /**
@@ -58,38 +64,214 @@ const DEFAULTS = {
   slots: [],
 };
 
-type SaveSpy = ReturnType<typeof vi.fn<(request: SlotSaveRequest) => Promise<void>>>;
+type SaveDetailSpy = ReturnType<
+  typeof vi.fn<(request: SlotSaveRequest) => Promise<NotificationTemplateDetail>>
+>;
+
+type LoadPreviewSpy = ReturnType<
+  typeof vi.fn<(revision: number) => Promise<SlotWizardStoredPreview>>
+>;
+
+/** The stored head as the panel reads it: the identity the gate compares. */
+interface StoredHead {
+  readonly revision: number;
+  readonly updatedAt: string;
+}
+
+const OPEN_HEAD: StoredHead = { revision: 3, updatedAt: '2026-12-05T10:20:00.000Z' };
+const SAVED_HEAD: StoredHead = { revision: 4, updatedAt: '2026-12-15T10:00:00.000Z' };
+
+function detailAt(head: StoredHead): NotificationTemplateDetail {
+  const revision = {
+    revision: head.revision,
+    state: 'draft' as const,
+    scope: { include: [], exclude: [] },
+    schedule: SCHEDULE,
+    content: CONTENT,
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: head.updatedAt,
+    publishedBy: null,
+    publishedAt: null,
+    frozenAt: null,
+  };
+  return {
+    id: 'template-1',
+    name: 'Sunday reminder',
+    description: 'Sunday service run-up',
+    archivedAt: null,
+    archivedBy: null,
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-01T09:00:00.000Z',
+    updatedBy: 'officer_ada',
+    updatedAt: head.updatedAt,
+    revisionCount: head.revision,
+    headRevision: revision,
+    readyRevision: null,
+    revisions: [revision],
+  };
+}
+
+/** The stored revision's own blocks, as the panel's read returns them. */
+function storedPreview(): SlotWizardStoredPreview {
+  const preview: NotificationTemplatePreview = {
+    revision: 4,
+    sampleEventId: 'event-1',
+    sampleEventTimezone: 'Africa/Lagos',
+    slots: [
+      { slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null },
+      { slotId: 'slot_reminder_1', resolvedAt: '2026-12-05T09:00:00.000Z', occurrenceCount: 4 },
+    ],
+    blocks: [
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'occurrence_start',
+        offsetMinutes: -1440,
+        channel: 'email',
+        subject: 'Reminder: Sunday Service on 6 Dec 2026',
+        body: 'The stored email body.',
+        screens: [],
+        headerMediaUrl: null,
+        html: '<h3>Sunday Service</h3><p>The stored email body.</p>',
+        templateName: null,
+      },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'occurrence_start',
+        offsetMinutes: -1440,
+        channel: 'sms',
+        subject: null,
+        body: 'The stored SMS body.',
+        screens: [],
+        headerMediaUrl: null,
+        html: null,
+        templateName: null,
+      },
+    ],
+    counts: { audience: 120, email: 64, whatsapp: 88, sms: 120, ussd: 118 },
+    smsSegmentRange: { min: 1, max: 2 },
+  };
+  return { preview, sampleName: 'Sunday Service · Sun 6 Dec 2026 · 09:00–11:00' };
+}
+
+/**
+ * The wizard under a panel that owns the stored head: the harness applies the
+ * PUT's identity to that head, which is what the real panel's re-read does, and
+ * exposes a second button for an *external* save (another officer's).
+ */
+function GateHarness({
+  slotId = 'slot_reminder_1',
+  channel = null,
+  step = 'content',
+  onSave,
+  loadPreview,
+  onFullPreview,
+}: {
+  readonly slotId?: string;
+  readonly channel?: SlotWizardChannel | null;
+  readonly step?: SlotWizardStep;
+  readonly onSave: SaveDetailSpy;
+  readonly loadPreview: LoadPreviewSpy;
+  readonly onFullPreview: (target: { slotId: string; channel: SlotWizardChannel }) => void;
+}) {
+  const [head, setHead] = useState<StoredHead>(OPEN_HEAD);
+  return (
+    <DateTimeProvider>
+      <SlotWizardDialog
+        open
+        target={{ slotId, channel }}
+        schedule={SCHEDULE}
+        content={CONTENT}
+        defaults={DEFAULTS}
+        resolvedText="resolves 2026-12-05 09:00 for Sunday Service"
+        openedFrom="opened from the Email line"
+        initialStep={step}
+        storedHead={head}
+        onSave={async (request) => {
+          const saved = await onSave(request);
+          setHead({ revision: saved.headRevision.revision, updatedAt: saved.updatedAt });
+          return saved;
+        }}
+        loadPreview={loadPreview}
+        onFullPreview={onFullPreview}
+        onReload={async () => undefined}
+        onClose={() => undefined}
+      />
+      <button
+        type="button"
+        onClick={() => setHead({ revision: 9, updatedAt: '2026-12-16T08:00:00.000Z' })}
+      >
+        Another officer saves
+      </button>
+    </DateTimeProvider>
+  );
+}
+
+function renderGate(
+  options: {
+    readonly slotId?: string;
+    readonly channel?: SlotWizardChannel | null;
+    readonly step?: SlotWizardStep;
+    readonly preview?: SlotWizardStoredPreview;
+  } = {},
+): { onSave: SaveDetailSpy; loadPreview: LoadPreviewSpy; onFullPreview: ReturnType<typeof vi.fn> } {
+  const onSave = vi.fn(async () => detailAt(SAVED_HEAD)) as unknown as SaveDetailSpy;
+  const loadPreview = vi.fn(
+    async () => options.preview ?? storedPreview(),
+  ) as unknown as LoadPreviewSpy;
+  const onFullPreview = vi.fn();
+  renderWithProviders(
+    <GateHarness
+      slotId={options.slotId}
+      channel={options.channel}
+      step={options.step}
+      onSave={onSave}
+      loadPreview={loadPreview}
+      onFullPreview={onFullPreview}
+    />,
+  );
+  return { onSave, loadPreview, onFullPreview };
+}
 
 function renderWizard(
   options: {
     readonly slotId?: string;
     readonly channel?: SlotWizardChannel | null;
     readonly step?: SlotWizardStep;
-    readonly onSave?: (request: SlotSaveRequest) => Promise<void>;
+    readonly onSave?: (request: SlotSaveRequest) => Promise<NotificationTemplateDetail>;
     readonly onReload?: () => Promise<unknown>;
     readonly onClose?: () => void;
   } = {},
-): SaveSpy {
-  const onSave = vi.fn(async () => undefined) as unknown as SaveSpy;
+): SaveDetailSpy {
+  const onSave = vi.fn(async () => detailAt(SAVED_HEAD)) as unknown as SaveDetailSpy;
+  const loadPreview = vi.fn(async () => storedPreview()) as unknown as LoadPreviewSpy;
   renderWithProviders(
-    <SlotWizardDialog
-      open
-      target={{
-        slotId: options.slotId ?? 'slot_reminder_1',
-        channel: options.channel ?? null,
-      }}
-      schedule={SCHEDULE}
-      content={CONTENT}
-      defaults={DEFAULTS}
-      resolvedText="resolves 2026-12-04 09:00 for Sunday Service"
-      openedFrom="opened from the Email line"
-      initialStep={options.step ?? 'message'}
-      onSave={options.onSave ?? onSave}
-      onReload={options.onReload ?? (async () => undefined)}
-      onClose={options.onClose ?? (() => undefined)}
-    />,
+    <DateTimeProvider>
+      <SlotWizardDialog
+        open
+        target={{
+          slotId: options.slotId ?? 'slot_reminder_1',
+          channel: options.channel ?? null,
+        }}
+        schedule={SCHEDULE}
+        content={CONTENT}
+        defaults={DEFAULTS}
+        resolvedText="resolves 2026-12-04 09:00 for Sunday Service"
+        openedFrom="opened from the Email line"
+        initialStep={options.step ?? 'message'}
+        storedHead={SAVED_HEAD}
+        onSave={options.onSave ?? onSave}
+        loadPreview={loadPreview}
+        onFullPreview={() => undefined}
+        onReload={options.onReload ?? (async () => undefined)}
+        onClose={options.onClose ?? (() => undefined)}
+      />
+    </DateTimeProvider>,
   );
-  return onSave;
+  return options.onSave ? (options.onSave as unknown as SaveDetailSpy) : onSave;
 }
 
 function dialog(): HTMLElement {
@@ -105,11 +287,11 @@ describe('the slot wizard', () => {
     expect(dialog()).toHaveTextContent('1 day before each occurrence');
   });
 
-  it('keeps the Preview step disabled and says the sample render is later', () => {
+  it('keeps the Preview step unavailable until this wizard saves the slot', () => {
     renderWizard({ step: 'message' });
 
     expect(screen.getByRole('button', { name: /Preview/ })).toBeDisabled();
-    expect(dialog()).toHaveTextContent('the sample render comes with U1b-2');
+    expect(dialog()).toHaveTextContent('Save the slot first');
   });
 
   it('counts the SMS body without stating a limit', () => {
@@ -141,7 +323,7 @@ describe('the slot wizard', () => {
     const onSave = renderWizard({ channel: 'whatsapp', step: 'content' });
 
     await user.click(screen.getByRole('button', { name: 'Remove parameter 1' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const request = onSave.mock.calls[0]?.[0] as SlotSaveRequest;
@@ -167,24 +349,27 @@ describe('the slot wizard', () => {
     );
     expect(alternative).toHaveAttribute('readonly');
 
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     let request = onSave.mock.calls[0]?.[0] as SlotSaveRequest;
     expect(request.content.kinds.announce?.email).not.toHaveProperty('bodyText');
 
+    // Saving stays in the wizard on Preview; the next edit is made back on Content.
+    await user.click(screen.getByRole('button', { name: /^Content/ }));
     await user.click(screen.getByRole('button', { name: 'Edit the alternative' }));
     const editable = screen.getByRole('textbox', { name: 'Plain-text alternative' });
     await user.clear(editable);
     await user.type(editable, 'Our own wording.');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
     request = onSave.mock.calls[1]?.[0] as SlotSaveRequest;
     expect(request.content.kinds.announce?.email).toMatchObject({
       bodyText: 'Our own wording.',
     });
 
+    await user.click(screen.getByRole('button', { name: /^Content/ }));
     await user.click(screen.getByRole('button', { name: 'Regenerate' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(3));
     request = onSave.mock.calls[2]?.[0] as SlotSaveRequest;
     expect(request.content.kinds.announce?.email).not.toHaveProperty('bodyText');
@@ -195,7 +380,7 @@ describe('the slot wizard', () => {
     const onSave = renderWizard({ slotId: 'slot_reminder_1', step: 'message' });
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const request = onSave.mock.calls[0]?.[0] as SlotSaveRequest;
@@ -214,7 +399,7 @@ describe('the slot wizard', () => {
     const sms = screen.getByRole('textbox', { name: 'Body' });
     await user.clear(sms);
     await user.type(sms, 'Own reminder.');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const request = onSave.mock.calls[0]?.[0] as SlotSaveRequest;
@@ -238,7 +423,7 @@ describe('the slot wizard', () => {
 
     await user.click(screen.getByRole('radio', { name: "At the event's start" }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const request = onSave.mock.calls[0]?.[0] as SlotSaveRequest;
@@ -259,7 +444,7 @@ describe('the slot wizard', () => {
     const body = screen.getByRole('textbox', { name: 'Body' });
     await user.clear(body);
     await user.type(body, 'A new reminder.');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     expect(await screen.findByText('A message body is empty')).toBeVisible();
     expect(dialog()).toBeInTheDocument();
@@ -287,7 +472,7 @@ describe('the slot wizard', () => {
     await user.clear(own);
     await user.type(own, 'An inbox body of its own.');
 
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     expect(await screen.findByText('The inbox needs an SMS body beside it')).toBeVisible();
     expect(onSave).not.toHaveBeenCalled();
@@ -305,7 +490,7 @@ describe('the slot wizard', () => {
     const onClose = vi.fn();
     renderWizard({ channel: 'sms', step: 'content', onSave, onReload, onClose });
 
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     // The wizard names the stale refusal in its mapped words, not the server's
     // detail alone, and the only way forward is to re-read the record.
@@ -330,11 +515,200 @@ describe('the slot wizard', () => {
     const body = screen.getByRole('textbox', { name: 'Body' });
     await user.clear(body);
     await user.type(body, 'A new reminder.');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     expect(await screen.findByText('A body uses a variable the message cannot fill')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Close and reload' })).toBeNull();
     expect(screen.getByRole('textbox', { name: 'Body' })).toHaveValue('A new reminder.');
     expect(onReload).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The wizard's **Preview gate** (FR-78, AC-111): the step renders the stored
+ * revision only, is entered by **Save and preview**, keeps rendering that
+ * revision under a caveat while unsaved edits accrue, and is withdrawn the
+ * moment another save moves the stored head.
+ */
+describe("the wizard's Preview step", () => {
+  it('saves from Content, stays open and draws the revision the PUT returned', async () => {
+    const user = userEvent.setup();
+    const { onSave, loadPreview } = renderGate({ channel: 'sms' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    // The step reads its identity from the PUT's own response, so it asks the
+    // read for exactly that revision - never for the head by accident.
+    await waitFor(() => expect(loadPreview).toHaveBeenCalledWith(4));
+    expect(dialog()).toBeInTheDocument();
+
+    const previewStep = screen.getByRole('button', { name: /^Preview/ });
+    expect(previewStep).toHaveAttribute('aria-current', 'step');
+    expect(await screen.findByText('The stored SMS body.')).toBeVisible();
+    // No caveat: nothing has been edited since the save.
+    expect(
+      screen.queryByText('Showing the saved revision — your unsaved edits are not in this preview'),
+    ).toBeNull();
+  });
+
+  it('keeps the stored revision under the caveat when edits follow the save', async () => {
+    const user = userEvent.setup();
+    const { onSave } = renderGate({ channel: 'sms' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await screen.findByText('The stored SMS body.');
+
+    // An edit typed after the save never enters the preview.
+    await user.click(screen.getByRole('button', { name: /^Content/ }));
+    const body = screen.getByRole('textbox', { name: 'Body' });
+    await user.clear(body);
+    await user.type(body, 'An unsaved edit.');
+    await user.click(screen.getByRole('button', { name: /^Preview/ }));
+
+    expect(
+      await screen.findByText(
+        'Showing the saved revision — your unsaved edits are not in this preview',
+      ),
+    ).toBeVisible();
+    expect(screen.getByText('The stored SMS body.')).toBeVisible();
+    expect(screen.queryByText('An unsaved edit.')).toBeNull();
+    // The rail marks the step as carrying unsaved edits.
+    expect(screen.getByRole('button', { name: /^Preview/ })).toHaveTextContent('unsaved');
+  });
+
+  it('withdraws Preview when another save moves the stored head', async () => {
+    const user = userEvent.setup();
+    renderGate({ channel: 'sms' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+    await screen.findByText('The stored SMS body.');
+    expect(screen.getByRole('button', { name: /^Preview/ })).not.toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Another officer saves' }));
+
+    // The wizard holds a revision that is no longer the stored head: the step is
+    // unavailable again and the wizard does not pretend to preview anything.
+    expect(screen.getByRole('button', { name: /^Preview/ })).toBeDisabled();
+    expect(screen.queryByText('The stored SMS body.')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Content/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
+  });
+
+  it('opens the page preview at this slot and channel from the Full preview door', async () => {
+    const user = userEvent.setup();
+    const { onFullPreview } = renderGate({ channel: 'sms' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+    await screen.findByText('The stored SMS body.');
+
+    await user.click(screen.getByRole('button', { name: 'Full preview' }));
+
+    // The channel the officer was editing is carried, so the door names it.
+    expect(onFullPreview).toHaveBeenCalledWith({ slotId: 'slot_reminder_1', channel: 'sms' });
+  });
+
+  it('passes the channel the officer was on, leaving the fallback to the page dialog', async () => {
+    const user = userEvent.setup();
+    const { onFullPreview } = renderGate({ channel: 'whatsapp' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+    // The stored slot carries Email and SMS only, so WhatsApp has no block.
+    expect(await screen.findByText('This slot carries no WhatsApp block.')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'Full preview' }));
+
+    // The door asks for WhatsApp and hands the page the *requested* channel: the
+    // dialog owns the fallback and its caption, so pre-resolving here would make
+    // that caption unreachable.
+    expect(onFullPreview).toHaveBeenCalledWith({ slotId: 'slot_reminder_1', channel: 'whatsapp' });
+  });
+
+  it("renders the slot's branch copy from the read's own slots", async () => {
+    const user = userEvent.setup();
+    // A revision-anchored slot resolves at the revise instant, whatever else the
+    // read carries.
+    const base = storedPreview();
+    const revisionAnchored: SlotWizardStoredPreview = {
+      ...base,
+      preview: {
+        ...base.preview,
+        slots: [
+          { slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null },
+          { slotId: 'slot_reminder_1', resolvedAt: null, occurrenceCount: null },
+        ],
+        blocks: base.preview.blocks.map((block) => ({ ...block, anchor: 'revision' as const })),
+      },
+    };
+    renderGate({ channel: 'sms', preview: revisionAnchored });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+
+    expect(await screen.findByText(/resolves at the revise instant/)).toBeVisible();
+  });
+
+  it('reads no live instant for an occurrence-anchored slot with a zero count', async () => {
+    const user = userEvent.setup();
+    const base = storedPreview();
+    const noOccurrence: SlotWizardStoredPreview = {
+      ...base,
+      preview: {
+        ...base.preview,
+        slots: [
+          { slotId: 'slot_announce', resolvedAt: null, occurrenceCount: null },
+          { slotId: 'slot_reminder_1', resolvedAt: null, occurrenceCount: 0 },
+        ],
+        blocks: base.preview.blocks.map((block) => ({
+          ...block,
+          anchor: 'occurrence_start' as const,
+        })),
+      },
+    };
+    renderGate({ channel: 'sms', preview: noOccurrence });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+
+    // The zero count is the read's own answer, not an absence of data: the step
+    // says so rather than leaving the caption blank.
+    expect(await screen.findByText(/no live occurrence yet/)).toBeVisible();
+    expect(screen.queryByText(/live instant/)).toBeNull();
+  });
+
+  it('reads the resolved instant and its live-instant count when the slot has them', async () => {
+    const user = userEvent.setup();
+    renderGate({ channel: 'sms' });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+
+    expect(await screen.findByText(/resolves .* · 4 live instants/)).toBeVisible();
+  });
+
+  it('reads the nothing-to-fill-in copy when the stored read has no sample', async () => {
+    const user = userEvent.setup();
+    const base = storedPreview();
+    // Branch (i): the read itself answers that nothing matches the Applies to, so
+    // it carries no sample, no slot and no block.
+    const noSample: SlotWizardStoredPreview = {
+      ...base,
+      preview: {
+        ...base.preview,
+        sampleEventId: null,
+        sampleEventTimezone: null,
+        slots: [],
+        blocks: [],
+      },
+      sampleName: null,
+    };
+    renderGate({ channel: 'sms', preview: noSample });
+
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
+
+    // The step says there is nothing to fill in - not that the slot carries no
+    // block, which would blame the message for the missing sample.
+    expect(await screen.findByText(NO_SAMPLE_COPY)).toBeVisible();
+    expect(screen.queryByText(/carries no .* block/)).toBeNull();
   });
 });
