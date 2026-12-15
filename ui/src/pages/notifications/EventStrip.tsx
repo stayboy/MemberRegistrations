@@ -56,10 +56,13 @@ const useStyles = makeStyles({
  */
 export function EventStrip({
   event,
+  loading = false,
   audienceCount,
   formatDate,
 }: {
   readonly event: EventParentDetailItem | undefined;
+  /** The event read is still in flight: a neutral line, never a failure flash. */
+  readonly loading?: boolean;
   /** The event's audience size, from the plan's per-channel counts read. */
   readonly audienceCount: number | undefined;
   readonly formatDate: (value: string | null | undefined) => string;
@@ -69,7 +72,7 @@ export function EventStrip({
   if (!event) {
     return (
       <section className={styles.strip} aria-label="Event">
-        <Text size={200}>The event could not be loaded.</Text>
+        <Text size={200}>{loading ? 'Loading the event…' : 'The event could not be loaded.'}</Text>
       </section>
     );
   }

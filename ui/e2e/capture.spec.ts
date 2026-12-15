@@ -928,7 +928,7 @@ test('notification plan poster designs', async ({ page }) => {
     panel.getByText('3 slots · 1 own · 1 inheriting · 1 without a poster'),
   ).toBeVisible();
   await expect(panel.getByText('1 slot inherits it')).toBeVisible();
-  await expect(panel.getByRole('checkbox', { name: 'Inherit the default poster' })).toHaveCount(3);
+  await expect(panel.getByRole('checkbox', { name: /Inherit the default poster/ })).toHaveCount(3);
   await capture(page, 'notifications-plan-poster-designs');
 });
 
@@ -938,7 +938,10 @@ test('notification plan design upload', async ({ page }) => {
   await openPlanPage(page);
   await page.getByRole('tab', { name: 'Poster designs' }).click();
   const panel = page.getByRole('region', { name: 'Poster designs' });
-  await panel.getByRole('button', { name: 'Upload a poster' }).first().click();
+  await panel
+    .getByRole('button', { name: /Upload a poster/ })
+    .first()
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Upload a poster for Reminder' });
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('Poster file').setInputFiles({
@@ -957,7 +960,10 @@ test('notification plan design refused', async ({ page }) => {
   await openPlanPage(page);
   await page.getByRole('tab', { name: 'Poster designs' }).click();
   const panel = page.getByRole('region', { name: 'Poster designs' });
-  await panel.getByRole('button', { name: 'Upload a poster' }).first().click();
+  await panel
+    .getByRole('button', { name: /Upload a poster/ })
+    .first()
+    .click();
   const dialog = page.getByRole('dialog', { name: 'Upload a poster for Reminder' });
   await dialog.getByLabel('Poster file').setInputFiles({
     name: 'service-motion.webp',

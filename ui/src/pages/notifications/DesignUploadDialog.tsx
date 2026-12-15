@@ -33,6 +33,10 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: tokens.colorNeutralBackground2,
   },
+  dropZoneActive: {
+    border: `${tokens.strokeWidthThin} dashed ${tokens.colorBrandStroke1}`,
+    backgroundColor: tokens.colorBrandBackground2,
+  },
   dropText: {
     display: 'flex',
     flexDirection: 'column',
@@ -125,6 +129,7 @@ export function DesignUploadDialog({
   const [error, setError] = useState<string | null>(null);
   const [refused, setRefused] = useState(false);
   const [pending, setPending] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
 
   const reachQuery = useQuery({
     queryKey: ['plan-design-reach', baseUrl, eventId, target?.key],
@@ -213,7 +218,26 @@ export function DesignUploadDialog({
       {target ? <Text size={200}>{target.head}</Text> : null}
 
       <Text weight="semibold">Poster file</Text>
-      <div className={styles.dropZone}>
+      <div
+        className={`${styles.dropZone} ${dragActive ? styles.dropZoneActive : ''}`}
+        onDragEnter={() => {
+          setDragActive(true);
+        }}
+        onDragOver={(event) => {
+          // A drop only lands when the dragover event cancels the default.
+          event.preventDefault();
+        }}
+        onDragLeave={() => {
+          setDragActive(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          setDragActive(false);
+          // The dropped file takes the same staging path as Browse…: the same
+          // type and size checks, the same refusal grammar.
+          void stage(event.dataTransfer.files?.[0]);
+        }}
+      >
         <div className={styles.dropText}>
           <Text>Drag a poster here, or choose a file</Text>
           <Text className={styles.hint}>

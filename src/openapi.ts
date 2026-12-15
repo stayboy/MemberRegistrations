@@ -5639,7 +5639,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the plan’s delivery log',
           description:
-            'That plan’s deliveries, newest first and cursor-paged, the same row shape the cross-event grid serves (member named, masked destination, the instance `kind` and `instanceId` so one instance’s failed rows assemble client-side). Unlike the cross-event grid this is the plan’s own log and **keeps** rows whose occurrence was cancelled. `status` accepts the five stored statuses plus the derived `queued` (`pending` ∪ `sending`) and `retryable` (`failed` with `transport_unavailable`); `kind` narrows to a slot kind or a `change` notice. `q` matches the member number server-side. A missing event is a 404; an event with no plan reads an empty page. `Cache-Control: no-store`.',
+            'That plan’s deliveries, newest first and cursor-paged, the same row shape the cross-event grid serves (member named, masked destination, the instance `kind` and `instanceId` so one instance’s failed rows assemble client-side). Unlike the cross-event grid this is the plan’s own log and **keeps** rows whose occurrence was cancelled. `status` accepts the five stored statuses plus the derived `queued` (`pending` ∪ `sending`) and `retryable` (`failed` with `transport_unavailable`); `kind` narrows to a slot kind or a `change` notice. `q` matches the **member number only**: the plan log is one event, so the cross-event grid’s event-name half does not apply and an event-name needle returns nothing. A missing event is a 404; an event with no plan reads an empty page. `Cache-Control: no-store`.',
           parameters: [
             {
               name: 'kind',
@@ -5663,7 +5663,8 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             {
               name: 'q',
               in: 'query',
-              description: 'Matches the member number, joined server-side.',
+              description:
+                'Matches the member number, joined server-side. The plan log is one event, so the event-name half of the cross-event search does not apply.',
               schema: { type: 'string' },
             },
             { name: 'cursor', in: 'query', schema: { type: 'string' } },

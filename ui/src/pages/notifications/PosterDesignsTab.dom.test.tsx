@@ -17,6 +17,7 @@ import { PosterDesignsTab } from './PosterDesignsTab';
  */
 const state = vi.hoisted(() => ({
   reach: 2,
+  reachFails: false,
   noneCalls: [] as string[],
   deleteCalls: [] as string[],
   uploadCalls: [] as { key: string; name: string; type: string }[],
@@ -28,7 +29,10 @@ vi.mock('../../api/notification-plan-tabs', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-plan-tabs')>();
   return {
     ...actual,
-    getPlanDesignReach: vi.fn(async () => ({ futureSendCount: state.reach })),
+    getPlanDesignReach: vi.fn(async () => {
+      if (state.reachFails) throw new Error('The reach read failed');
+      return { futureSendCount: state.reach };
+    }),
     markPlanDesignNone: vi.fn(async (_base, _token, _eventId, key: string) => {
       state.noneCalls.push(key);
       return { revision: 5 };
@@ -147,6 +151,7 @@ function renderTab(withPlan: NotificationPlan = plan()): void {
 describe('PosterDesignsTab', () => {
   beforeEach(() => {
     state.reach = 2;
+    state.reachFails = false;
     state.noneCalls = [];
     state.deleteCalls = [];
     state.uploadCalls = [];
@@ -169,7 +174,7 @@ describe('PosterDesignsTab', () => {
     ).toBeInTheDocument();
 
     // Own: unticked and disabled; inheriting: ticked; marker: unticked, enabled.
-    const boxes = screen.getAllByRole('checkbox', { name: 'Inherit the default poster' });
+    const boxes = screen.getAllByRole('checkbox', { name: /Inherit the default poster/ });
     expect(boxes[0]).not.toBeChecked();
     expect(boxes[0]).toBeDisabled();
     expect(boxes[1]).toBeChecked();
@@ -178,14 +183,14 @@ describe('PosterDesignsTab', () => {
     expect(boxes[2]).toBeEnabled();
 
     // A poster button per row, and the default panel's own Replace.
-    expect(screen.getAllByRole('button', { name: 'Upload a poster' })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: 'Replace poster' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /Upload a poster/ })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: /Replace poster/ })).toHaveLength(2);
     expect(screen.getByLabelText('Starts poster: no poster, text only')).toBeInTheDocument();
   });
 
   it('unticking under a default confirms against the reach, and cancelling writes nothing', async () => {
     renderTab();
-    const boxes = await screen.findAllByRole('checkbox', { name: 'Inherit the default poster' });
+    const boxes = await screen.findAllByRole('checkbox', { name: /Inherit the default poster/ });
     await userEvent.click(boxes[1]!);
 
     const dialog = await screen.findByRole('dialog');
@@ -204,7 +209,7 @@ describe('PosterDesignsTab', () => {
 
   it('ticking a marker returns the slot to inheritance with a DELETE, never a confirm', async () => {
     renderTab();
-    const boxes = await screen.findAllByRole('checkbox', { name: 'Inherit the default poster' });
+    const boxes = await screen.findAllByRole('checkbox', { name: /Inherit the default poster/ });
     await userEvent.click(boxes[2]!);
 
     await waitFor(() => {
@@ -216,7 +221,7 @@ describe('PosterDesignsTab', () => {
 
   it('uploads a replacement for an own poster with the file as the body', async () => {
     renderTab();
-    const replace = (await screen.findAllByRole('button', { name: 'Replace poster' }))[0]!;
+    const replace = (await screen.findAllByRole('button', { name: /Replace poster/ }))[0]!;
     await userEvent.click(replace);
 
     const dialog = await screen.findByRole('dialog');
@@ -239,7 +244,7 @@ describe('PosterDesignsTab', () => {
   it('removes an own poster without a confirm when the reach is zero', async () => {
     state.reach = 0;
     renderTab();
-    const links = await screen.findAllByRole('button', { name: 'Remove poster' });
+    const links = await screen.findAllByRole('button', { name: /Remove poster/ });
     // The first Remove is the own row's; the default panel's is the second.
     await userEvent.click(links[0]!);
     await waitFor(() => {
@@ -250,35 +255,122 @@ describe('PosterDesignsTab', () => {
 
   it('confirms an own poster’s removal when it re-points future sends', async () => {
     renderTab();
-    const links = await screen.findAllByRole('button', { name: 'Remove poster' });
+    const links = await screen.findAllByRole('button', { name: /Remove poster/ });
     await userEvent.click(links[0]!);
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Announce · remove its poster?')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove poster' }));
+    // The marker is what the removal writes: the slot sends without a poster,
+    // not inheriting the default.
+    expect(
+      within(dialog).getByText(
+        'The slot stops sending its own poster and sends without one on every date; the marker keeps it from inheriting the default.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: /Remove poster/ }));
     await waitFor(() => {
       expect(state.noneCalls).toEqual(['announce-1']);
     });
   });
 
+  it('unticking with no default writes the marker at once, with no confirm', async () => {
+    renderTab(
+      plan({
+        designSets: [
+          {
+            revision: 4,
+            designs: [
+              {
+                key: 'announce-1',
+                state: 'design',
+                contentType: 'image/png',
+                byteSize: 90112,
+                sha256: 'b'.repeat(64),
+                url: '/fliers/announce-token',
+              },
+              { key: 'starts-1', state: 'explicit_none' },
+            ],
+          },
+        ],
+        slots: [
+          ...plan().slots.slice(0, 1),
+          {
+            slotId: 'slot-reminder',
+            kind: 'reminder',
+            anchor: 'occurrence_start',
+            offsetMinutes: -1440,
+            sortOrder: 1,
+            positionInKind: 1,
+            kindCount: 1,
+            designKey: 'reminder-1',
+            designResolution: 'text_only',
+          },
+          plan().slots[2]!,
+        ],
+      }),
+    );
+    const boxes = await screen.findAllByRole('checkbox', { name: /Inherit the default poster/ });
+    // No default exists, so the reminder's key holds no entry: it starts ticked.
+    expect(boxes[1]).toBeChecked();
+    await userEvent.click(boxes[1]!);
+
+    await waitFor(() => {
+      expect(state.noneCalls).toEqual(['reminder-1']);
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('surfaces a reach-read failure and writes nothing', async () => {
+    state.reachFails = true;
+    renderTab();
+    const links = await screen.findAllByRole('button', { name: /Remove poster/ });
+    await userEvent.click(links[0]!);
+
+    expect(await screen.findByText(/The reach could not be read/)).toBeInTheDocument();
+    expect(state.noneCalls).toHaveLength(0);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('confirms the default’s removal naming its inheriting slots', async () => {
     state.reach = 3;
     renderTab();
-    const links = await screen.findAllByRole('button', { name: 'Remove poster' });
+    const links = await screen.findAllByRole('button', { name: /Remove poster/ });
     await userEvent.click(links[1]!);
 
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Remove the default poster?')).toBeInTheDocument();
     expect(within(dialog).getByText('The slots that inherit it: Reminder.')).toBeInTheDocument();
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove poster' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: /Remove poster/ }));
     await waitFor(() => {
       expect(state.deleteCalls).toEqual(['default']);
     });
   });
 
+  it('stages a dropped file through the same checks as Browse…', async () => {
+    renderTab();
+    const panel = await screen.findByRole('region', { name: 'Poster designs' });
+    await userEvent.click(within(panel).getAllByRole('button', { name: /Upload a poster/ })[0]!);
+    const dialog = await screen.findByRole('dialog');
+
+    const dropZone = within(dialog).getByText('Drag a poster here, or choose a file');
+    const file = new File(['png-bytes'], 'dropped.png', { type: 'image/png' });
+    fireEvent.drop(dropZone, { dataTransfer: { files: [file] } });
+
+    expect(await within(dialog).findByText('dropped.png')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Upload poster' })).toBeEnabled();
+
+    // A refused type takes the same staging path and refusal grammar.
+    fireEvent.drop(dropZone, {
+      dataTransfer: { files: [new File(['x'], 'notes.txt', { type: 'text/plain' })] },
+    });
+    expect(
+      await within(dialog).findByText('Choose a WebP, JPEG or PNG image.'),
+    ).toBeInTheDocument();
+  });
+
   it('marks a refused upload: the bar, the refused row, nothing written, the verb disabled', async () => {
     state.uploadFails = true;
     renderTab();
-    const replace = (await screen.findAllByRole('button', { name: 'Replace poster' }))[0]!;
+    const replace = (await screen.findAllByRole('button', { name: /Replace poster/ }))[0]!;
     await userEvent.click(replace);
     const dialog = await screen.findByRole('dialog');
 

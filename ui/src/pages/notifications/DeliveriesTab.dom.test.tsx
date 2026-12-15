@@ -26,6 +26,8 @@ const state = vi.hoisted(() => ({
   pages: {} as Record<string, { items: unknown[]; nextCursor?: string }>,
   retryCalls: [] as string[][],
   fail: false,
+  endless: false,
+  endlessCalls: 0,
 }));
 
 vi.mock('../../api/notification-plan-tabs', async (importOriginal) => {
@@ -34,6 +36,13 @@ vi.mock('../../api/notification-plan-tabs', async (importOriginal) => {
     ...actual,
     listPlanDeliveries: vi.fn(async (_base, _token, _eventId, query = {}) => {
       if (state.fail) throw new Error('The gateway refused the read');
+      if (state.endless) {
+        state.endlessCalls += 1;
+        return {
+          items: [row({ id: `endless-${state.endlessCalls}`, instanceId: 'instance-a' })],
+          nextCursor: 'more',
+        };
+      }
       const page = state.pages[query.cursor ?? 'first'];
       if (!page) return { items: [] };
       return page;
@@ -210,6 +219,8 @@ describe('DeliveriesTab', () => {
     state.pages = {};
     state.retryCalls = [];
     state.fail = false;
+    state.endless = false;
+    state.endlessCalls = 0;
   });
 
   it('assembles the pages into branches, first appearance first, with the shared collapse rule', async () => {
@@ -219,6 +230,16 @@ describe('DeliveriesTab', () => {
     // The head counts the assembled set.
     expect(await screen.findByText('6 rows · 3 instances · 1 retryable')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Retry the 1 retryable failure' })).toBeEnabled();
+
+    // Branches keep first-appearance order: announce, starts, then reminder.
+    const parents = within(screen.getByRole('table', { name: 'Plan deliveries' }))
+      .getAllByRole('button')
+      .filter((button) => button.getAttribute('aria-expanded') !== null);
+    expect(parents.map((button) => button.textContent)).toEqual([
+      expect.stringContaining('announce'),
+      expect.stringContaining('starts'),
+      expect.stringContaining('reminder'),
+    ]);
 
     // Instance A's rows are all terminal and clean: its branch starts collapsed.
     const parentA = screen.getByRole('button', { name: /announce/ });
@@ -305,5 +326,20 @@ describe('DeliveriesTab', () => {
     state.fail = true;
     renderTab();
     expect(await screen.findByText('The deliveries could not be loaded')).toBeInTheDocument();
+  });
+
+  it('names the paging bound when the guard trips, with a route to the landing', async () => {
+    state.endless = true;
+    renderTab();
+
+    expect(
+      await screen.findByText(/The tab loads the newest 10000 rows \(200 pages of 50\)/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/newest 200 rows loaded · 1 instance · 0 retryable/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: 'Deliveries landing' }).length,
+    ).toBeGreaterThanOrEqual(1);
   });
 });

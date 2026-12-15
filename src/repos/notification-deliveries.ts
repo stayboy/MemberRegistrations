@@ -1229,9 +1229,14 @@ async function pageGrid(
   if (filter.q !== undefined && filter.q.trim() !== '') {
     params.push(`%${filter.q.trim()}%`);
     const p = `$${params.length}`;
-    // The event name and the member number, joined server-side (FR-49): a client
-    // never filters this itself.
-    where.push(`(e.name ilike ${p} or m.member_no ilike ${p})`);
+    // The cross-event grid joins the event name and the member number (FR-49).
+    // The plan page's Deliveries tab is already one plan, so its needle is the
+    // member number only: an event-name needle would return every row.
+    where.push(
+      fixed.planId !== undefined
+        ? `m.member_no ilike ${p}`
+        : `(e.name ilike ${p} or m.member_no ilike ${p})`,
+    );
   }
   // The chosen range scopes the list exactly as it scopes the counts (FR-49,
   // AC-49): UTC calendar dates, either bound optional.

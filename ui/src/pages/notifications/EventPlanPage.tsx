@@ -707,6 +707,7 @@ export function EventPlanPage() {
             between the plan line and the tabs. */}
         <EventStrip
           event={eventQuery.data}
+          loading={eventQuery.isPending}
           audienceCount={sendCounts?.audience}
           formatDate={formatDate}
         />
@@ -964,7 +965,8 @@ function MatchingTemplatesPanel({
 }
 
 /**
-/** The Revisions tab: the superseded and cancelled revisions (AC-92). */
+ * The Revisions tab: the superseded and cancelled revisions (AC-92).
+ */
 function RevisionsPanel({
   revisions,
   formatInstant,

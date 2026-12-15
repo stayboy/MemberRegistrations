@@ -231,6 +231,37 @@ describe('InstancesPanel', () => {
     ).toBeTruthy();
   });
 
+  it('never restates a plan-cancelled group’s reason, in the header or per row', async () => {
+    const date = dateOffset(5);
+    renderPanel([
+      instance({
+        id: 'plan-cancelled-a',
+        occurrenceDate: date,
+        sendAt: date + 'T08:00:00.000Z',
+        status: 'cancelled',
+        cancellationCode: 'plan_cancelled',
+        cancellationReason: 'The service moved to the 23rd.',
+      }),
+      instance({
+        id: 'plan-cancelled-b',
+        occurrenceDate: date,
+        sendAt: date + 'T09:00:00.000Z',
+        status: 'cancelled',
+        cancellationCode: 'plan_cancelled',
+        cancellationReason: 'The service moved to the 23rd.',
+      }),
+    ]);
+
+    const table = await screen.findByRole('table', { name: 'Plan instances' });
+    const header = within(table).getByRole('button', { name: new RegExp(calendarText(date)) });
+    // The page's own Cancelled line carries the plan's reason: the group and its
+    // rows state the code only (AC-92).
+    expect(header).not.toHaveTextContent('The service moved to the 23rd.');
+    await userEvent.click(header);
+    expect(within(table).getAllByText('cancelled - plan cancelled')).toHaveLength(2);
+    expect(within(table).queryByText(/The service moved to the 23rd\./)).not.toBeInTheDocument();
+  });
+
   it('counts the queue and its dates without a cancelled date, and keeps its rows', async () => {
     const cancelledDate = dateOffset(-6);
     renderPanel([

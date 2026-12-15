@@ -256,4 +256,19 @@ describe('SendControlsPanel', () => {
     });
     expect(within(dialog).queryByText('Inbox')).not.toBeInTheDocument();
   });
+
+  it('names a slot by the resolver’s 1-based positionInKind, not schedule order', async () => {
+    renderPanel();
+    await userEvent.click(screen.getByRole('button', { name: 'Add control' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('radio', { name: /Slot/ }));
+    await within(dialog).getByRole('combobox', { name: 'Slot' }).click();
+    await screen.findByRole('option', { name: 'Reminder, second in kind' });
+    await userEvent.click(screen.getByRole('option', { name: 'Reminder, second in kind' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Add control' }));
+
+    await waitFor(() => {
+      expect(state.createCalls).toEqual([{ axis: 'slot', kind: 'reminder', positionInKind: 2 }]);
+    });
+  });
 });

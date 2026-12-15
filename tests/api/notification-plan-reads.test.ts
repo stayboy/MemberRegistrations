@@ -416,6 +416,16 @@ describe('GET /v1/events/{eventId}/notification-plan/deliveries', () => {
       .set(readHeaders);
     expect(search.body.items.length).toBeGreaterThan(0);
     for (const row of search.body.items) expect(row.memberNo).toBe(failed!.member_no);
+
+    // The plan log is one event, so its `q` is the member number only: the
+    // cross-event grid's event-name half would otherwise return every row for
+    // a needle equal to the event's own name.
+    const eventNameSearch = await request(app)
+      .get(`/v1/events/${eventId}/notification-plan/deliveries`)
+      .query({ q: 'The Convention' })
+      .set(readHeaders);
+    expect(eventNameSearch.status).toBe(200);
+    expect(eventNameSearch.body.items).toEqual([]);
   });
 
   it('keeps a cancelled date’s rows, because it is the plan’s own log (owner, U4a)', async () => {

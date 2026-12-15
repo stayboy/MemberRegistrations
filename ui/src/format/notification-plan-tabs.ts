@@ -31,7 +31,7 @@ export interface PlanDeliveryGroup {
   readonly instanceId: string;
   readonly rows: readonly NotificationDeliveryRow[];
   readonly kind: NotificationDeliveryKind;
-  /** The plan read's occurrence date and resolved instant, joined by example. */
+  /** The plan read's occurrence date and resolved instant, joined by instanceId. */
   readonly occurrenceDate: string | null;
   readonly sendAt: string | null;
   /** Rows whose status is `failed`, retryable or terminal alike. */

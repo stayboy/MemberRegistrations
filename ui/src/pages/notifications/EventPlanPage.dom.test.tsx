@@ -166,6 +166,7 @@ const state = vi.hoisted(() => ({
   smsThreshold: 50,
   defaultsPending: false,
   eventStatus: 'active' as string,
+  eventPending: false,
   fail: false as boolean,
 }));
 
@@ -311,53 +312,58 @@ vi.mock('../../api/events', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/events')>();
   return {
     ...actual,
-    getEventParent: vi.fn(async () => ({
-      id: 'event-1',
-      eventNo: 'EVT-2026-002',
-      name: 'Carols by Candlelight',
-      audienceIds: [],
-      audiences: [],
-      audienceId: '',
-      audience: { id: 'a', name: 'Everyone', rule: null, memberCount: 132 },
-      period: null,
-      ministry: null,
-      presbyterOnly: false,
-      timezone: 'Africa/Accra',
-      description: null,
-      venueType: 'auditorium',
-      venueName: 'Main Auditorium',
-      startDate: '2026-12-24',
-      endDate: '2026-12-24',
-      startTime: '19:00',
-      endTime: '21:00',
-      tracksMembers: true,
-      status: state.eventStatus,
-      schedule: { locked: true, reasons: [] },
-      recurrence: null,
-      occurrences: [
-        {
-          id: 'occurrence-1',
-          date: '2026-12-24',
-          startTime: '19:00',
-          endTime: '21:00',
-          status: 'scheduled',
-          note: null,
-          venueType: 'auditorium',
+    getEventParent: vi.fn(async () => {
+      // Opt-in: the event read stays in flight, so the strip's loading state is
+      // the one under test.
+      if (state.eventPending) return new Promise(() => undefined);
+      return {
+        id: 'event-1',
+        eventNo: 'EVT-2026-002',
+        name: 'Carols by Candlelight',
+        audienceIds: [],
+        audiences: [],
+        audienceId: '',
+        audience: { id: 'a', name: 'Everyone', rule: null, memberCount: 132 },
+        period: null,
+        ministry: null,
+        presbyterOnly: false,
+        timezone: 'Africa/Accra',
+        description: null,
+        venueType: 'auditorium',
+        venueName: 'Main Auditorium',
+        startDate: '2026-12-24',
+        endDate: '2026-12-24',
+        startTime: '19:00',
+        endTime: '21:00',
+        tracksMembers: true,
+        status: state.eventStatus,
+        schedule: { locked: true, reasons: [] },
+        recurrence: null,
+        occurrences: [
+          {
+            id: 'occurrence-1',
+            date: '2026-12-24',
+            startTime: '19:00',
+            endTime: '21:00',
+            status: 'scheduled',
+            note: null,
+            venueType: 'auditorium',
+          },
+        ],
+        offerings: [],
+        stats: { count: 0, rows: [] },
+        summary: {
+          from: '2026-12-01',
+          to: '2026-12-24',
+          expected: 132,
+          present: 0,
+          captured: 0,
+          notCaptured: 132,
+          importedRows: 0,
+          manualRows: 0,
         },
-      ],
-      offerings: [],
-      stats: { count: 0, rows: [] },
-      summary: {
-        from: '2026-12-01',
-        to: '2026-12-24',
-        expected: 132,
-        present: 0,
-        captured: 0,
-        notCaptured: 132,
-        importedRows: 0,
-        manualRows: 0,
-      },
-    })),
+      };
+    }),
   };
 });
 
@@ -400,6 +406,7 @@ describe('EventPlanPage', () => {
     state.smsThreshold = 50;
     state.defaultsPending = false;
     state.eventStatus = 'active';
+    state.eventPending = false;
     state.fail = false;
   });
 
@@ -1149,6 +1156,13 @@ describe('EventPlanPage', () => {
 
   // AC-92's U4a amendment: the event details are a full-width strip between the
   // plan line and the five tabs, and the rail carries Send controls first.
+  it('reads a neutral loading line on the event strip until the event read settles', async () => {
+    state.eventPending = true;
+    renderPage();
+    expect(await screen.findByText('Loading the event…')).toBeInTheDocument();
+    expect(screen.queryByText('The event could not be loaded.')).not.toBeInTheDocument();
+  });
+
   it('draws the event strip, the five tabs and Send controls above the Plan panel', async () => {
     renderPage();
     const strip = await screen.findByRole('region', { name: 'Event' });

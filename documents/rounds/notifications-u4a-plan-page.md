@@ -78,6 +78,8 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
 - **Predecessor parked, port landed**: `notifications-plans` is PARKED at `5198aa8` (never pushed);
   its UI reached `main` via the closed `notifications-plans-port` round (#346). U4a extends that
   shell and rebuilds nothing it owns (no landing, card, Cancel/Revise/Re-freeze, `44`/`61` states).
+- **Deliveries tab bound + plan-read `q` semantics (Tier 2 review fixes)**: the tab pages to exhaustion with a 200-page (10,000-row) guard; truncation surfaces in-panel and the landing stays the full-history read. Plan-scoped `q` matches member number only (the event is fixed by the path); cancelled-date rows are included in the plan log.
+- **Fluent exception (recorded per §16)**: the design upload dialog's file picker is a hidden native `<input type="file">` — Fluent v9 has no file-input equivalent; drag-drop and Browse both stage through it.
 
 ## Review
 

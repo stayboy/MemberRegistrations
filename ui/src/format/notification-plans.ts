@@ -900,7 +900,17 @@ function groupCancellation(rows: readonly NotificationPlanInstance[]): {
     return { cancellation: null, perRowReasons: true };
   }
   const code = cancelled[0]!.cancellationCode;
-  if (code === 'plan_cancelled') return { cancellation: null, perRowReasons: false };
+  if (code === 'plan_cancelled') {
+    // The plan's own Cancelled line carries the reason; a plan-cancelled group
+    // states only its code, never the reason again per row or in its header.
+    return {
+      cancellation: {
+        code: instanceCancellationText(cancelled[0]!).code,
+        reason: null,
+      },
+      perRowReasons: false,
+    };
+  }
   const written = [...reasons][0]!;
   return {
     cancellation: {

@@ -42,6 +42,10 @@ import {
 } from '../../format/notification-plan-tabs';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 
+/** The tab's sequential paging bound: 200 pages of the read's 50 rows. */
+const PAGE_GUARD = 200;
+const PAGE_SIZE = 50;
+
 const useStyles = makeStyles({
   table: {
     // Fits the plan page's ~830 px main column at 1440; the wrap scrolls only
@@ -150,8 +154,9 @@ export function DeliveriesTab({
       let cursor: string | undefined;
       // A page always ends inside an instance (the read is keyset-ordered, not
       // grouped), so completeness comes from the cursor, not from row order. The
-      // guard bounds a runaway log; the landing is the read for a whole history.
-      for (let page = 0; page < 200; page += 1) {
+      // guard bounds a runaway log; a cursor still open at the bound is reported
+      // in-panel rather than dropped silently.
+      for (let page = 0; page < PAGE_GUARD; page += 1) {
         const response = await listPlanDeliveries(
           baseUrl,
           token,
@@ -163,15 +168,16 @@ export function DeliveriesTab({
         cursor = response.nextCursor;
         if (cursor === undefined) break;
       }
-      return rows;
+      return { rows, truncated: cursor !== undefined };
     },
     enabled: Boolean(token) && eventId.length > 0,
   });
 
   const assembly = useMemo(
-    () => assemblePlanDeliveries(rowsQuery.data ?? [], instances),
+    () => assemblePlanDeliveries(rowsQuery.data?.rows ?? [], instances),
     [rowsQuery.data, instances],
   );
+  const truncated = rowsQuery.data?.truncated ?? false;
 
   const openBulk = (): void => {
     setRetryTarget({
@@ -192,13 +198,27 @@ export function DeliveriesTab({
       <div className={listStyles.panelHead}>
         <Text className={listStyles.panelTitle}>Deliveries</Text>
         <Text size={200} className={listStyles.muted}>
-          {assembly.rows} rows · {assembly.groups.length} instance
-          {assembly.groups.length === 1 ? '' : 's'} · {assembly.retryable.length} retryable
+          {truncated ? `newest ${assembly.rows} rows loaded` : `${assembly.rows} rows`} ·{' '}
+          {assembly.groups.length} instance{assembly.groups.length === 1 ? '' : 's'} ·{' '}
+          {assembly.retryable.length} retryable
         </Text>
         <Button size="small" disabled={assembly.retryable.length === 0} onClick={openBulk}>
           {bulkRetryLabel(assembly.retryable.length)}
         </Button>
       </div>
+
+      {truncated ? (
+        <MessageBar intent="warning">
+          <MessageBarBody>
+            The tab loads the newest {PAGE_GUARD * PAGE_SIZE} rows ({PAGE_GUARD} pages of{' '}
+            {PAGE_SIZE}); older rows are on the{' '}
+            <Link to={`/notifications/deliveries?q=${encodeURIComponent(eventName)}`}>
+              Deliveries landing
+            </Link>
+            . The counts above describe the loaded set.
+          </MessageBarBody>
+        </MessageBar>
+      ) : null}
 
       {rowsQuery.isPending ? (
         <div className={styles.state}>

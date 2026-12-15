@@ -262,8 +262,10 @@ function InstanceGroupBody({
       {expanded
         ? group.instances.map((instance) => {
             const cancellation = instanceCancellationText(instance);
-            const showReason =
-              cancellation.reason !== null && (group.perRowReasons || group.cancellation === null);
+            // Per-row reasons only in the group's per-row mode: a uniform group
+            // (occurrence-cancelled, or plan-cancelled with its reason on the
+            // page's own Cancelled line) states no reason on its rows.
+            const showReason = cancellation.reason !== null && group.perRowReasons;
             return (
               <TableRow key={instance.id}>
                 <TableCell>

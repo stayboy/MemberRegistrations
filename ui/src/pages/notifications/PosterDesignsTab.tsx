@@ -241,14 +241,19 @@ export function PosterDesignsTab({
 
   async function untick(row: PosterSlotRow): Promise<void> {
     // Unticking with no default takes nothing away from a send: it writes the
-    // marker at once. Under a default it re-points future sends and confirms.
+    // marker at once. Under a default it confirms only when the marker takes a
+    // poster away from future sends (reach > 0); at reach 0 it writes directly.
     if (!poster) {
       await writeNone(row.key);
       return;
     }
     const reach = await reachFor(row.key);
     if (reach === undefined) return;
-    setConfirm({ kind: 'slot-none', row, reach });
+    if (reach > 0) {
+      setConfirm({ kind: 'slot-none', row, reach });
+    } else {
+      await writeNone(row.key);
+    }
   }
 
   async function removeOwn(row: PosterSlotRow): Promise<void> {
@@ -317,7 +322,7 @@ export function PosterDesignsTab({
     confirm?.kind === 'default-remove'
       ? 'Every inheriting slot sends without one until you upload a new default.'
       : confirm?.kind === 'slot-remove'
-        ? `The slot stops sending its own poster on every date; inheriting slots keep the default.`
+        ? `The slot stops sending its own poster and sends without one on every date; the marker keeps it from inheriting the default.`
         : confirm?.kind === 'slot-none'
           ? `The slot stops inheriting the default poster and sends text only on every date, even after a default is uploaded.`
           : '';
@@ -392,6 +397,7 @@ export function PosterDesignsTab({
                     checked={row.inheritTicked}
                     disabled={row.inheritDisabled || busy || !row.key}
                     label="Inherit the default poster"
+                    aria-label={`Inherit the default poster for ${row.label}`}
                     onChange={(_, data) => {
                       if (data.checked) {
                         void deleteKey(row.key);
@@ -403,6 +409,7 @@ export function PosterDesignsTab({
                   <Button
                     size="small"
                     disabled={busy || !row.key}
+                    aria-label={`${row.buttonLabel} for ${row.label}`}
                     onClick={() => {
                       openUpload(slotTarget(row));
                     }}
@@ -412,6 +419,7 @@ export function PosterDesignsTab({
                   {row.canRemove ? (
                     <Link
                       as="button"
+                      aria-label={`Remove poster from ${row.label}`}
                       onClick={() => {
                         void removeOwn(row);
                       }}
