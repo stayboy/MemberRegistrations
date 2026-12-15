@@ -1366,3 +1366,136 @@ describe('the flier verbs', () => {
     expect(after.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
   });
 });
+
+/**
+ * The 2026-12-12 preview-correction amendment's flier variables (FR-14): both
+ * names sit outside the sixteen, `flierImage` is email-body-only and alone in
+ * its paragraph, `flierUrl` is email/SMS only, and the generated alternative
+ * maps a `flierImage` paragraph to the `flierUrl` value.
+ */
+describe('the flier variables (FR-14, 2026-12-12 amendment)', () => {
+  const alone = (name: string) => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text: `{{${name}}}` }] }],
+  });
+
+  it('refuses {{flierImage}} beside other text with 422 flier_variable_not_alone', async () => {
+    const response = await createTemplate({
+      name: 'Not alone',
+      description: 'A poster beside text',
+      content: {
+        kinds: {
+          announce: {
+            email: {
+              subject: '{{eventName}}',
+              body: {
+                type: 'doc',
+                content: [
+                  {
+                    type: 'paragraph',
+                    content: [
+                      { type: 'text', text: 'See the poster ' },
+                      { type: 'text', text: '{{flierImage}}' },
+                    ],
+                  },
+                ],
+              },
+            },
+          },
+        },
+      },
+    });
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('flier_variable_not_alone');
+  });
+
+  it('accepts an inline poster and saves it, generating the flierUrl alternative', async () => {
+    const response = await createTemplate({
+      name: 'Poster inline',
+      description: 'An inline poster',
+      content: {
+        kinds: {
+          announce: {
+            email: {
+              subject: '{{eventName}}',
+              body: alone('flierImage'),
+            },
+            sms: { bodyText: 'Poster: {{flierUrl}}' },
+          },
+        },
+      },
+    });
+    expect(response.status).toBe(201);
+    const email = response.body.headRevision.content.kinds.announce.email;
+    expect(email.bodyTextGenerated).toBe(true);
+    expect(email.bodyText).toContain('{{flierUrl}}');
+    expect(email.bodyText).not.toContain('{{flierImage}}');
+  });
+
+  it('refuses either flier name in an authored USSD body and in WhatsApp parameters', async () => {
+    for (const name of ['flierUrl', 'flierImage']) {
+      const ussd = await createTemplate({
+        name: `USSD ${name}`,
+        description: `An authored inbox body naming ${name}`,
+        content: {
+          kinds: {
+            announce: {
+              sms: { bodyText: '{{eventName}} today' },
+              ussd: { bodyText: `See {{${name}}}` },
+            },
+          },
+        },
+      });
+      expect(ussd.status).toBe(422);
+      expect(ussd.body.code).toBe('unknown_variable');
+
+      const whatsapp = await createTemplate({
+        name: `WhatsApp ${name}`,
+        description: `A parameter naming ${name}`,
+        content: {
+          kinds: {
+            announce: { whatsapp: { templateName: 'event_announce', parameterMap: { [name]: 1 } } },
+          },
+        },
+      });
+      expect(whatsapp.status).toBe(422);
+      expect(whatsapp.body.code).toBe('unknown_variable');
+    }
+  });
+
+  it('carries html on a preview email block and null on the other channels', async () => {
+    const created = await createTemplate({
+      name: 'Preview html',
+      description: 'The html block',
+      scope: scope([{ type: 'event', id: sundayEventId }]),
+      content: {
+        kinds: {
+          announce: {
+            email: {
+              subject: '{{eventName}}',
+              body: alone('flierImage'),
+              bodyText: 'See the poster: {{flierUrl}}',
+            },
+            sms: { bodyText: '{{eventName}} today' },
+          },
+        },
+      },
+    });
+    expect(created.status).toBe(201);
+    const preview = await request(app)
+      .get(`/v1/notification-templates/${created.body.id}/preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    const email = preview.body.blocks.find(
+      (block: { channel: string }) => block.channel === 'email',
+    );
+    expect(typeof email.html).toBe('string');
+    expect(email.html).toContain('Manage alerts in USSD');
+    expect(email.html).not.toContain('{{flierImage}}');
+    for (const block of preview.body.blocks.filter(
+      (block: { channel: string }) => block.channel !== 'email',
+    )) {
+      expect(block.html).toBeNull();
+    }
+  });
+});

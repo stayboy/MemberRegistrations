@@ -2,38 +2,35 @@ import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
 import { sqlState, sqlConstraint } from '../errors/sqlstate.js';
 import {
+  EMAIL_BODY_VARIABLES,
   EMAIL_TEXT_VARIABLES,
   NOTIFICATION_BODY_VARIABLES,
+  SMS_VARIABLES,
   assertKnownVariables,
   resolvedValues,
-  substitutePlain,
   weekdayName,
   wholeDaysBetween,
   type NotificationValues,
 } from '../domain/notifications/variables.js';
 import {
-  DEFAULT_USSD_BUDGET,
+  assertFlierImageAlone,
   emailDocumentText,
-  inboxBody,
-  renderEmail,
-  renderSms,
-  renderUssd,
-  renderWhatsApp,
-  smsSegments,
   validateEmailDocument,
   type EmailNode,
   type FlierReference,
 } from '../domain/notifications/render.js';
-import {
-  reminderPositions,
-  resolveSlot,
-  type PlanEventFacts,
-} from '../domain/notifications/plan.js';
+import { flierLinks } from '../domain/notifications/flier-links.js';
+import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
+import type { PlanEventFacts } from '../domain/notifications/plan.js';
 import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js';
-import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import { audienceRegister, type RegisterMember } from './audience-members.js';
-import { audienceRules, eventAudiences } from './event-audiences.js';
-import { resolveRecipients } from './notification-recipients.js';
+import {
+  buildPreviewBlocks,
+  previewCounts,
+  previewSlotList,
+  previewSmsSegmentRange,
+  resolvePreviewSlots,
+  SAMPLE_FLIER_PLACEHOLDER,
+} from './notification-preview.js';
 import {
   canonicalTemplateRevisionEtag,
   checkNotificationTemplateDraft,
@@ -51,8 +48,6 @@ import {
   type NotificationTemplateList,
   type NotificationTemplateListQuery,
   type NotificationTemplatePreview,
-  type NotificationTemplatePreviewBlock,
-  type NotificationTemplatePreviewSlot,
   type NotificationTemplateRecord,
   type NotificationTemplateRevision,
   type NotificationTemplateSaveIssue,
@@ -137,18 +132,6 @@ interface SampleEventRow extends Row {
 function isoTimestamp(value: Date | string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   return value instanceof Date ? value.toISOString() : new Date(value).toISOString();
-}
-
-function flierUrl(token: string): string {
-  return `/fliers/${token}`;
-}
-
-function displayName(
-  firstName: string | null,
-  lastName: string | null,
-  otherNames: string | null,
-): string {
-  return [firstName, lastName, otherNames].filter((part) => part && part.trim()).join(' ');
 }
 
 /**
@@ -343,7 +326,11 @@ function mapTemplateError(error: unknown): unknown {
  * peer's save is seen while an officer's own failed save is not punished.
  */
 export class NotificationTemplateRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    /** The public origin absolute poster links are minted from (N-9). */
+    private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
+  ) {}
 
   private async recordRow(client: DbClient, id: string): Promise<TemplateRow | null> {
     const [row] = await client.query<TemplateRow>(
@@ -571,8 +558,11 @@ export class NotificationTemplateRepository {
     if (!payload) return;
     if (payload.email) {
       const document = validateEmailDocument(payload.email.body);
+      // The email body is the only surface that may name both flier variables;
+      // `{{flierImage}}` must stand alone in its paragraph (FR-14, 2026-12-12).
+      assertFlierImageAlone(document);
       assertKnownVariables(payload.email.subject);
-      for (const text of emailTexts(document)) assertKnownVariables(text);
+      for (const text of emailTexts(document)) assertKnownVariables(text, EMAIL_BODY_VARIABLES);
       if (payload.email.bodyText !== undefined) {
         assertKnownVariables(payload.email.bodyText, EMAIL_TEXT_VARIABLES);
       }
@@ -584,7 +574,7 @@ export class NotificationTemplateRepository {
         }
       }
     }
-    if (payload.sms) assertKnownVariables(payload.sms.bodyText);
+    if (payload.sms) assertKnownVariables(payload.sms.bodyText, SMS_VARIABLES);
     if (payload.ussd) assertKnownVariables(payload.ussd.bodyText);
   }
 
@@ -999,32 +989,36 @@ export class NotificationTemplateRepository {
     at: string,
     firstName: string,
     fullName: string,
-  ): Promise<NotificationValues> {
+  ): Promise<{ values: NotificationValues; replyTo: string | null }> {
     const [occurrence] = await client.query<{ start_time: string | null; end_time: string | null }>(
       `select start_time, end_time from event_occurrences
         where event_id = $1 and date = $2`,
       [event.id, at],
     );
-    const [defaults] = await client.query<{ church_name: string }>(
-      "select church_name from notification_defaults where id = 'church'",
-    );
-    return resolvedValues({
-      firstName,
-      fullName,
-      eventName: event.name,
-      eventDate: at,
-      startTime: occurrence?.start_time ?? event.start_time,
-      endTime: occurrence?.end_time ?? event.end_time,
-      venue: event.venue_name,
-      periodName: event.period_name,
-      memberNo: null,
-      churchName: defaults?.church_name ?? 'The Church',
-      flierUrl: null,
-      occurrenceDate: at,
-      eventEndDate: event.end_date,
-      weekday: weekdayName(at),
-      daysToGo: wholeDaysBetween(at, at),
-    });
+    const [defaults] = await client.query<{
+      church_name: string;
+      email_reply_to: string | null;
+    }>("select church_name, email_reply_to from notification_defaults where id = 'church'");
+    return {
+      values: resolvedValues({
+        firstName,
+        fullName,
+        eventName: event.name,
+        eventDate: at,
+        startTime: occurrence?.start_time ?? event.start_time,
+        endTime: occurrence?.end_time ?? event.end_time,
+        venue: event.venue_name,
+        periodName: event.period_name,
+        memberNo: null,
+        churchName: defaults?.church_name ?? 'The Church',
+        flierUrl: null,
+        occurrenceDate: at,
+        eventEndDate: event.end_date,
+        weekday: weekdayName(at),
+        daysToGo: wholeDaysBetween(at, at),
+      }),
+      replyTo: defaults?.email_reply_to ?? null,
+    };
   }
 
   /**
@@ -1103,7 +1097,7 @@ export class NotificationTemplateRepository {
         ? {
             token: entry.token,
             contentType: entry.contentType as FlierReference['contentType'],
-            url: flierUrl(entry.token),
+            ...flierLinks(this.publicBaseUrl, entry.token),
           }
         : null;
     const slotRows = await client.query<{
@@ -1168,7 +1162,7 @@ export class NotificationTemplateRepository {
     const at = sample.start_date;
     const sampleFliers = await this.samplePlanFliers(this.db, sample.id);
 
-    const values = await this.previewValues(
+    const { values, replyTo } = await this.previewValues(
       this.db,
       sample,
       at,
@@ -1180,161 +1174,30 @@ export class NotificationTemplateRepository {
     // materialised instance ranks it (FR-14, FR-16, FR-78). One representative
     // instant per slot is enough: an offset-stable slot holds the same position
     // in every occurrence. The same resolution answers `slots[]`, so the read
-    // never runs a second path (FR-78).
+    // never runs a second path (FR-78), and the shared builder renders the blocks.
     const now = new Date();
     const facts = await this.sampleFacts(this.db, sample);
-    const resolvedSlots = revision.schedule.map((slot, sortOrder) => ({
-      slot,
-      sortOrder,
-      instants: resolveSlot(
-        { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
-        facts,
-        now,
-      ),
-    }));
-    const positions = reminderPositions(
-      resolvedSlots.flatMap(({ slot, sortOrder, instants }) => {
-        const [instant] = instants;
-        return instant
-          ? [
-              {
-                key: slot.slotId,
-                kind: slot.kind,
-                anchor: slot.anchor,
-                sortOrder,
-                sendAt: instant.instant,
-                occurrenceDate: instant.occurrenceDate,
-              },
-            ]
-          : [];
+    const { resolvedSlots, positions } = resolvePreviewSlots(revision.schedule, facts, now);
+    const slots = previewSlotList(resolvedSlots);
+
+    const { blocks, smsBodies } = buildPreviewBlocks({
+      schedule: revision.schedule,
+      content: revision.content,
+      values,
+      positions,
+      replyTo,
+      placeholder: SAMPLE_FLIER_PLACEHOLDER,
+      // FR-22: a template carries no flier. The sample event's plan revision in
+      // force resolves each slot (own -> marker -> default -> text-only); a slot
+      // the plan does not carry falls back to the plan default.
+      resolveFlier: (slot) => ({
+        flier: sampleFliers.bySlotId.has(slot.slotId)
+          ? sampleFliers.bySlotId.get(slot.slotId)!
+          : sampleFliers.fallback,
       }),
-    );
-    const slots: NotificationTemplatePreviewSlot[] = resolvedSlots.map(({ slot, instants }) => ({
-      slotId: slot.slotId,
-      // A `revision` slot resolves at the act of revising, so it has no instant
-      // against the sample event and nothing to count (FR-78).
-      resolvedAt:
-        slot.anchor === 'revision' || !instants[0] ? null : instants[0].instant.toISOString(),
-      occurrenceCount: slot.anchor === 'revision' ? null : instants.length,
-    }));
+    });
 
-    const blocks: NotificationTemplatePreviewBlock[] = [];
-    const smsBodies: string[] = [];
-    for (const slot of revision.schedule) {
-      const payload =
-        revision.content.slotOverrides?.[slot.slotId] ?? revision.content.kinds[slot.kind];
-      if (!payload) continue;
-      const position = positions.get(slot.slotId);
-      const slotFlierRef = sampleFliers.bySlotId.has(slot.slotId)
-        ? sampleFliers.bySlotId.get(slot.slotId)!
-        : sampleFliers.fallback;
-      const slotValues = {
-        ...values,
-        flierUrl: slotFlierRef ? flierUrl(slotFlierRef.token) : null,
-        ...(position
-          ? {
-              reminderNumber: String(position.reminderNumber),
-              reminderCount: String(position.reminderCount),
-            }
-          : {}),
-      };
-      if (payload.email) {
-        const rendered = renderEmail(
-          {
-            subject: payload.email.subject,
-            body: payload.email.body as unknown as EmailNode,
-            bodyText: payload.email.bodyText,
-          },
-          slotValues,
-          slotFlierRef,
-          null,
-        );
-        blocks.push({
-          slotId: slot.slotId,
-          kind: slot.kind,
-          anchor: slot.anchor,
-          offsetMinutes: slot.offsetMinutes,
-          channel: 'email',
-          subject: rendered.subject,
-          body: rendered.text,
-          screens: [],
-          headerMediaUrl: null,
-        });
-      }
-      if (payload.sms) {
-        const rendered = renderSms(payload.sms.bodyText, slotValues);
-        smsBodies.push(payload.sms.bodyText);
-        blocks.push({
-          slotId: slot.slotId,
-          kind: slot.kind,
-          anchor: slot.anchor,
-          offsetMinutes: slot.offsetMinutes,
-          channel: 'sms',
-          subject: null,
-          body: rendered.body,
-          screens: [],
-          headerMediaUrl: null,
-        });
-      }
-      // The inbox body is the stored `ussd` payload, or the SMS body when the slot
-      // carries no stored `ussd` - the one helper the fan-out also calls, so the
-      // block previewed here is the body a member receives (FR-70, FR-78, AC-85,
-      // AC-90). A slot therefore previews one block per content channel, never two
-      // on `ussd`.
-      const inboxText = inboxBody(payload);
-      if (inboxText) {
-        const rendered = renderUssd(inboxText, slotValues, DEFAULT_USSD_BUDGET);
-        blocks.push({
-          slotId: slot.slotId,
-          kind: slot.kind,
-          anchor: slot.anchor,
-          offsetMinutes: slot.offsetMinutes,
-          channel: 'ussd',
-          subject: null,
-          body: rendered.body,
-          screens: rendered.screens,
-          headerMediaUrl: null,
-        });
-      }
-      if (payload.whatsapp) {
-        const rendered = renderWhatsApp(
-          {
-            templateName: payload.whatsapp.templateName,
-            parameterMap: payload.whatsapp.parameterMap,
-          },
-          slotValues,
-          slotFlierRef,
-        );
-        blocks.push({
-          slotId: slot.slotId,
-          kind: slot.kind,
-          anchor: slot.anchor,
-          offsetMinutes: slot.offsetMinutes,
-          channel: 'whatsapp',
-          subject: null,
-          body: rendered.body,
-          screens: [],
-          headerMediaUrl: rendered.headerMediaUrl,
-        });
-      }
-    }
-
-    const rules = audienceRules(await eventAudiences(this.db, sample.id));
-    const register = await audienceRegister(this.db, at);
-    const matched = register.filter((member) => memberMatchesEventAudiences(rules, member, at));
-    const resolved = await resolveRecipients(
-      this.db,
-      matched.map((member) => member.id),
-      new Date(),
-    );
-    const counts = {
-      audience: matched.length,
-      email: matched.filter((member) => resolved.destinations.get(member.id)?.has('email')).length,
-      whatsapp: matched.filter((member) => resolved.destinations.get(member.id)?.has('whatsapp'))
-        .length,
-      sms: matched.filter((member) => resolved.destinations.get(member.id)?.has('sms')).length,
-      ussd: matched.filter((member) => resolved.inboxEligible.has(member.id)).length,
-    };
+    const { matched, counts } = await previewCounts(this.db, sample.id, at, now);
 
     return {
       revision: revision.revision,
@@ -1343,39 +1206,8 @@ export class NotificationTemplateRepository {
       slots,
       blocks,
       counts,
-      smsSegmentRange: this.smsSegmentRange(smsBodies, matched, values),
+      smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
     };
-  }
-
-  private smsSegmentRange(
-    bodies: readonly string[],
-    members: readonly RegisterMember[],
-    base: NotificationValues,
-  ): { min: number; max: number } {
-    if (bodies.length === 0 || members.length === 0) return { min: 0, max: 0 };
-    const named = members
-      .map((member) => ({
-        firstName: member.firstName,
-        fullName: displayName(member.firstName, member.lastName, member.otherNames),
-      }))
-      .sort((left, right) => left.fullName.length - right.fullName.length);
-    const shortest = named[0]!;
-    const longest = named[named.length - 1]!;
-    let min = Number.POSITIVE_INFINITY;
-    let max = 0;
-    for (const body of bodies) {
-      for (const name of [shortest, longest]) {
-        const value = resolvedValues({
-          ...base,
-          firstName: name.firstName,
-          fullName: name.fullName,
-        });
-        const segments = smsSegments(substitutePlain(body, value)).segments;
-        min = Math.min(min, segments);
-        max = Math.max(max, segments);
-      }
-    }
-    return { min: Number.isFinite(min) ? min : 0, max };
   }
 
   private async sampleEvent(

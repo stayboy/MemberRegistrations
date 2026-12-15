@@ -26,6 +26,13 @@ export const DEFAULT_REGISTRATION_PHONE_KEY = 'dev-only-registration-phone-key';
 /** The member acceptance page; the SMS carries `${base}#t=<token>` (MR-51). */
 export const DEFAULT_VERIFICATION_LINK_BASE = 'http://localhost:5173/v';
 
+/**
+ * The public origin the app serves its public routes from (N-9): a flier link
+ * in an email or SMS is absolute, so a relative `/fliers/{token}` would reach
+ * nobody. Development and tests use the local API port; production must set it.
+ */
+export const DEFAULT_PUBLIC_BASE_URL = 'http://localhost:3000';
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
@@ -83,6 +90,9 @@ const envSchema = z.object({
   // The public member acceptance page, outside the officer `#/` router. The SMS
   // appends `#t=<token>`; production has no safe default (MR-51).
   VERIFICATION_LINK_BASE: z.string().url().default(DEFAULT_VERIFICATION_LINK_BASE),
+  // The deployed public origin for absolute flier links (N-9); production has
+  // no safe default, because a localhost poster serves nobody.
+  PUBLIC_BASE_URL: z.string().url().default(DEFAULT_PUBLIC_BASE_URL),
   // The flier store (notification spec N-9). `db` keeps the bytes in the
   // register so a clone with no bucket still runs; `s3` is MinIO in Compose and
   // R2 (or any S3 target) hosted. Path-style addressing is what MinIO requires.
@@ -132,6 +142,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     }
     if (env.VERIFICATION_LINK_BASE === DEFAULT_VERIFICATION_LINK_BASE) {
       throw new Error('VERIFICATION_LINK_BASE is required when NODE_ENV=production');
+    }
+    if (env.PUBLIC_BASE_URL === DEFAULT_PUBLIC_BASE_URL) {
+      throw new Error('PUBLIC_BASE_URL is required when NODE_ENV=production');
     }
     if (env.USSD_ENABLED) {
       if (env.USSD_GATEWAY_SECRET === DEFAULT_USSD_GATEWAY_SECRET) {

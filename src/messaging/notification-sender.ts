@@ -32,7 +32,7 @@ export interface NotificationPayload {
   subject?: string;
   html?: string;
   text?: string;
-  /** WhatsApp's template header image; email attaches instead (N-7, N-9). */
+  /** WhatsApp's template header image; email draws the poster in its body instead (FR-14, N-9). */
   mediaUrl?: string;
   template?: NotificationTemplate;
   attachments?: NotificationAttachment[];

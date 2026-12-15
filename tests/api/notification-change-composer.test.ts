@@ -289,6 +289,17 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
     });
     expect(response.status).toBe(422);
   });
+
+  it('refuses either flier name in a notice document (FR-14, FR-83)', async () => {
+    for (const name of ['flierUrl', 'flierImage']) {
+      const response = await compose({
+        occurrenceDate: firstDate,
+        content: { body: `Cancelled. See {{${name}}}` },
+      });
+      expect(response.status).toBe(422);
+      expect(response.body.code).toBe('unknown_variable');
+    }
+  });
 });
 
 describe('POST .../notification-plan/change', () => {

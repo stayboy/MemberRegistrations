@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EMAIL_TEXT_VARIABLES,
   NOTIFICATION_BODY_VARIABLES,
+  SMS_VARIABLES,
   assertKnownVariables,
   escapeHtml,
   resolvedValues,
@@ -15,7 +16,9 @@ import {
 import {
   emailDocumentText,
   inboxBody,
+  inboxSource,
   paginateUssd,
+  renderDerivedInbox,
   renderEmail,
   renderSms,
   renderUssd,
@@ -23,6 +26,10 @@ import {
   smsSegments,
   validateEmailDocument,
 } from '../../src/domain/notifications/render.js';
+import {
+  SHORT_FLIER_TOKEN_LENGTH,
+  flierLinks,
+} from '../../src/domain/notifications/flier-links.js';
 import {
   assertNoDuplicateInstants,
   assertSlots,
@@ -75,11 +82,17 @@ describe('the closed variable set', () => {
     }
   });
 
-  it('reserves {{flierUrl}} for the email plain-text alternative', () => {
+  it('reserves {{flierUrl}} for the email text and SMS, never the USSD body', () => {
     expect(() => substitutePlain('poster {{flierUrl}}', values)).toThrow(/unknown variable/);
     expect(substitutePlain('poster {{flierUrl}}', values, EMAIL_TEXT_VARIABLES)).toBe(
       'poster /fliers/abc',
     );
+    expect(substitutePlain('poster {{flierUrl}}', values, SMS_VARIABLES)).toBe(
+      'poster /fliers/abc',
+    );
+    expect(() =>
+      substitutePlain('poster {{flierUrl}}', values, NOTIFICATION_BODY_VARIABLES),
+    ).toThrow(/unknown variable/);
   });
 
   it('renders a null empty, and falls back first name -> full name -> friend', () => {
@@ -182,24 +195,75 @@ describe('the email document', () => {
     expect(rendered.text).toBe('Ada /fliers/abc');
   });
 
-  it('attaches the flier inline and never puts its URL in the HTML', () => {
+  const poster = {
+    url: 'https://posters.example.test/fliers/abc',
+    shortUrl: 'https://posters.example.test/f/abc',
+    contentType: 'image/webp',
+    token: 'abc',
+  };
+
+  it('draws {{flierImage}} alone in its paragraph as the absolute poster and attaches nothing', () => {
     const rendered = renderEmail(
       {
         subject: 'Poster',
         body: {
           type: 'doc',
-          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: '{{flierImage}}' }] }],
         },
-        bodyText: 'Hi',
+        bodyText: 'See {{flierUrl}}',
       },
-      values,
-      { url: '/fliers/abc', contentType: 'image/webp', token: 'abc' },
+      { ...values, flierUrl: poster.url },
+      poster,
       null,
     );
-    expect(rendered.attachments).toEqual([
-      { filename: 'flier.webp', contentType: 'image/webp', url: '/fliers/abc', inline: true },
-    ]);
-    expect(rendered.html).not.toContain('/fliers/abc');
+    expect(rendered.html).toContain(`<img src="${poster.url}"`);
+    expect(rendered.html).not.toContain('{{flierImage}}');
+    // An email draws the poster through the body; it never attaches the file.
+    expect('attachments' in rendered).toBe(false);
+    expect(rendered.text).toContain(poster.url);
+    expect(rendered.text).not.toMatch(/<img/i);
+  });
+
+  it('refuses {{flierImage}} beside other text with flier_variable_not_alone', () => {
+    const render = (text: string): unknown =>
+      renderEmail(
+        {
+          subject: 'Poster',
+          body: {
+            type: 'doc',
+            content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+          },
+          bodyText: text,
+        },
+        { ...values, flierUrl: poster.url },
+        poster,
+        null,
+      );
+    expect(() => render('See {{flierImage}} today')).toThrow(/alone in its paragraph/);
+    try {
+      render('See {{flierImage}} today');
+    } catch (error) {
+      expect((error as ValidationError).code).toBe('flier_variable_not_alone');
+    }
+  });
+
+  it('renders a flierImage paragraph it cannot resolve as empty, never the literal token', () => {
+    const rendered = renderEmail(
+      {
+        subject: 'Poster',
+        body: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: '{{flierImage}}' }] }],
+        },
+        bodyText: 'See {{flierUrl}}',
+      },
+      { ...values, flierUrl: null },
+      null,
+      null,
+    );
+    expect(rendered.html).not.toContain('{{flierImage}}');
+    expect(rendered.html).not.toContain('<img');
+    expect(rendered.text).toBe('See ');
   });
 
   it('refuses a node, a heading level and a link the editor does not offer', () => {
@@ -283,6 +347,18 @@ describe('the email document', () => {
       }),
     ).toBe('');
   });
+
+  it('generates a {{flierImage}} paragraph as the flierUrl value (FR-61)', () => {
+    const text = emailDocumentText({
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Our poster:' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: '{{flierImage}}' }] },
+      ],
+    });
+    expect(text).toBe('Our poster:\n\n{{flierUrl}}');
+    expect(text).not.toContain('{{flierImage}}');
+  });
 });
 
 describe('WhatsApp', () => {
@@ -290,14 +366,19 @@ describe('WhatsApp', () => {
     const rendered = renderWhatsApp(
       { templateName: 'event_announce', parameterMap: { eventName: 2, firstName: 1 } },
       values,
-      { url: '/fliers/abc', contentType: 'image/png', token: 'abc' },
+      {
+        url: 'https://posters.example.test/fliers/abc',
+        shortUrl: 'https://posters.example.test/f/abc',
+        contentType: 'image/png',
+        token: 'abc',
+      },
     );
     expect(rendered.parameters).toEqual([
       { name: 'firstName', slot: 1, value: 'Ada' },
       { name: 'eventName', slot: 2, value: 'The Convention' },
     ]);
     expect(rendered.body).toBe('Ada · The Convention');
-    expect(rendered.headerMediaUrl).toBe('/fliers/abc');
+    expect(rendered.headerMediaUrl).toBe('https://posters.example.test/fliers/abc');
     expect(rendered.body).not.toContain('/fliers/');
   });
 
@@ -316,6 +397,14 @@ describe('WhatsApp', () => {
 });
 
 describe('SMS encoding and segments', () => {
+  it('renders {{flierUrl}} as the absolute short link and refuses the image name', () => {
+    const short = 'https://posters.example.test/f/0123456789abcdef';
+    expect(renderSms('Poster: {{flierUrl}}', { ...values, flierUrl: short }).body).toBe(
+      `Poster: ${short}`,
+    );
+    expect(() => renderSms('Poster: {{flierImage}}', values)).toThrow(/unknown variable/);
+  });
+
   it('counts GSM-7 at 160 for one segment and 153 for a multipart one', () => {
     expect(smsSegments('a'.repeat(160))).toMatchObject({ encoding: 'gsm7', segments: 1 });
     expect(smsSegments('a'.repeat(161))).toMatchObject({ encoding: 'gsm7', segments: 2 });
@@ -376,6 +465,17 @@ describe('USSD pagination', () => {
 });
 
 describe('the inbox body', () => {
+  it('names the SMS body it inherits as derived, and a stored ussd body as authored', () => {
+    expect(inboxSource({ sms: { bodyText: 'The SMS body' } })).toEqual({
+      text: 'The SMS body',
+      derived: true,
+    });
+    expect(
+      inboxSource({ sms: { bodyText: 'The SMS body' }, ussd: { bodyText: 'The inbox body' } }),
+    ).toEqual({ text: 'The inbox body', derived: false });
+    expect(inboxSource({})).toBeNull();
+  });
+
   it('prefers a customised ussd body over the SMS body it inherits', () => {
     expect(
       inboxBody({ sms: { bodyText: 'The SMS body' }, ussd: { bodyText: 'The inbox body' } }),
@@ -390,6 +490,14 @@ describe('the inbox body', () => {
     expect(inboxBody({})).toBeNull();
     expect(inboxBody(undefined)).toBeNull();
     expect(inboxBody(null)).toBeNull();
+  });
+
+  it('renders a derived inbox body with the short flier link, and an authored one without', () => {
+    const short = 'https://posters.example.test/f/0123456789abcdef';
+    expect(renderDerivedInbox('Poster: {{flierUrl}}', { ...values, flierUrl: short }).body).toBe(
+      `Poster: ${short}`,
+    );
+    expect(() => renderUssd('Poster: {{flierUrl}}', values)).toThrow(/unknown variable/);
   });
 });
 
@@ -427,6 +535,20 @@ describe('USSD body pagination stays in basic GSM-7', () => {
         expect(septets(screen), screen).toBeLessThanOrEqual(120);
       }
     }
+  });
+});
+
+describe('the public flier links (N-9)', () => {
+  it('builds the absolute long form and the 16-hex short form from one base', () => {
+    const token = '0123456789abcdef'.repeat(4);
+    expect(flierLinks('https://register.example.test', token)).toEqual({
+      url: `https://register.example.test/fliers/${token}`,
+      shortUrl: `https://register.example.test/f/${token.slice(0, SHORT_FLIER_TOKEN_LENGTH)}`,
+    });
+    expect(SHORT_FLIER_TOKEN_LENGTH).toBe(16);
+    expect(flierLinks('https://register.example.test/', token).url).toBe(
+      `https://register.example.test/fliers/${token}`,
+    );
   });
 });
 

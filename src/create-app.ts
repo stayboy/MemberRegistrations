@@ -10,6 +10,7 @@ import {
   DEFAULT_COUNTRY_CODE,
   DEFAULT_OTP_PEPPER,
   DEFAULT_PAYMENT_GATEWAY_SECRET,
+  DEFAULT_PUBLIC_BASE_URL,
   DEFAULT_REGISTRATION_PHONE_KEY,
   DEFAULT_USSD_CODE_PEPPER,
   DEFAULT_USSD_GATEWAY_SECRET,
@@ -20,6 +21,7 @@ import {
   DEFAULT_VISITOR_PHONE_PEPPER,
 } from './config/env.js';
 import { errorHandler, notFoundHandler, sendProblem } from './errors/problem.js';
+import { publicOrigin } from './domain/notifications/flier-links.js';
 import { createSenders, type Senders } from './messaging/senders.js';
 import { createPhoneCipher, type PhoneCipher } from './domain/phone-cipher.js';
 import { buildOpenApiDocument } from './openapi.js';
@@ -70,7 +72,7 @@ import {
   notificationPlansRouter,
   notificationPlansLandingRouter,
 } from './routes/notification-plans.js';
-import { publicFliersRouter } from './routes/notification-fliers.js';
+import { publicFliersRouter, publicShortFliersRouter } from './routes/notification-fliers.js';
 import { notificationDefaultsRouter } from './routes/notification-defaults.js';
 import { notificationPublishRouter } from './routes/notification-publish.js';
 import { notificationDeliveriesRouter } from './routes/notification-deliveries.js';
@@ -142,6 +144,11 @@ export interface AppOptions {
   notificationQueue?: Queue;
   /** The deployed trigger cadence in minutes; `0` is continuous (FR-42). */
   notificationTriggerMinutes?: number;
+  /**
+   * The public origin absolute flier links are minted from (N-9). Production
+   * reads `PUBLIC_BASE_URL`; development and tests default to the local API.
+   */
+  publicBaseUrl?: string;
 }
 
 /**
@@ -171,6 +178,11 @@ export function createApp(options: AppOptions): Express {
   const logger = options.logger ?? pino({ level: options.logLevel ?? 'info' });
   const app = express();
   const triggerMinutes = options.notificationTriggerMinutes ?? requiredTriggerMinutes();
+  // The absolute flier origin (N-9): the same value every repo mints its public
+  // poster links from, so no message body carries a relative path.
+  const publicBaseUrl = publicOrigin(
+    options.publicBaseUrl ?? process.env.PUBLIC_BASE_URL ?? DEFAULT_PUBLIC_BASE_URL,
+  );
 
   const ussdPhonePepper =
     options.ussd?.phonePepper ?? process.env.USSD_PHONE_PEPPER ?? DEFAULT_USSD_PHONE_PEPPER;
@@ -236,13 +248,18 @@ export function createApp(options: AppOptions): Express {
       SMS_SEND_URL: process.env.SMS_SEND_URL,
       MESSAGE_SEND_TOKEN: process.env.MESSAGE_SEND_TOKEN,
     });
-  const notificationPlans = new NotificationPlanRepository(options.db, flierStore, triggerMinutes);
+  const notificationPlans = new NotificationPlanRepository(
+    options.db,
+    flierStore,
+    triggerMinutes,
+    publicBaseUrl,
+  );
   // The events repository publishes through the plan opening (FR-98), so it is
   // built after the plan repository it delegates the opening to. The series
   // unarchive path takes the same seam.
   const events = new EventRepository(options.db, notificationPlans);
   const series = new SeriesRepository(options.db, notificationPlans);
-  const notificationTemplates = new NotificationTemplateRepository(options.db);
+  const notificationTemplates = new NotificationTemplateRepository(options.db, publicBaseUrl);
   const notificationInstances = new NotificationInstanceRepository(options.db, {
     queue: options.notificationQueue,
     triggerMinutes,
@@ -250,6 +267,7 @@ export function createApp(options: AppOptions): Express {
   const notificationDeliveries = new NotificationDeliveryRepository(
     options.db,
     options.notificationQueue,
+    publicBaseUrl,
   );
   const notificationSuppressions = new EventNotificationSuppressionRepository(options.db);
   const notificationChange = new NotificationChangeRepository(options.db, {
@@ -501,6 +519,8 @@ export function createApp(options: AppOptions): Express {
   // and the URL is forwarded with every email. It sits outside `/v1` beside
   // `/ussd/*`, so no bearer is ever required for an image a mail client fetches.
   app.use('/fliers', publicFliersRouter(notificationPlans));
+  // N-9's short SMS form: the same public poster, addressed by a 16-hex prefix.
+  app.use('/f', publicShortFliersRouter(notificationPlans));
 
   // Browser routes: CORS first, so OPTIONS never reaches a session check.
   app.use('/auth', corsMiddleware(corsOrigins), authRouter(auth, mailer, logger));

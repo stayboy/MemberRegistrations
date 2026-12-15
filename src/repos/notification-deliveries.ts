@@ -7,7 +7,8 @@ import {
 } from '../messaging/notification-sender.js';
 import {
   DEFAULT_USSD_BUDGET,
-  inboxBody,
+  inboxSource,
+  renderDerivedInbox,
   renderEmail,
   renderSms,
   renderUssd,
@@ -15,6 +16,8 @@ import {
   type EmailNode,
   type FlierReference,
 } from '../domain/notifications/render.js';
+import { flierLinks } from '../domain/notifications/flier-links.js';
+import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import {
   resolvedValues,
   weekdayName,
@@ -271,6 +274,8 @@ interface BodyContext {
   title: string;
   /** The inbox body; null when the slot carries no SMS body (FR-84). */
   body: string | null;
+  /** True when the inbox body is the SMS body it inherits (N-9 short link). */
+  bodyDerived: boolean;
   flier: FlierReference | null;
   /** The event date for the variables; the instance's snapshot when it has one. */
   date: string | null;
@@ -293,6 +298,7 @@ async function bodyContext(
   client: DbClient,
   instance: InstanceRow,
   _now: Date,
+  publicBaseUrl: string,
 ): Promise<BodyContext> {
   const frozen = await frozenRevision(client, instance.plan_id, instance.revision);
   // FR-22: the instance froze its resolved design row; a marker row has no
@@ -310,7 +316,7 @@ async function bodyContext(
     ? {
         token: flier.token,
         contentType: flier.content_type as FlierReference['contentType'],
-        url: `/fliers/${flier.token}`,
+        ...flierLinks(publicBaseUrl, flier.token),
       }
     : null;
   const snapshot = frozen?.default_snapshot ?? {};
@@ -322,6 +328,7 @@ async function bodyContext(
     return {
       title: notice.title,
       body: noticeDocument(notice).inbox?.text ?? notice.body_text,
+      bodyDerived: false,
       flier: flierRef,
       date: instance.occurrence_date,
       startTime: instance.start_time,
@@ -344,7 +351,9 @@ async function bodyContext(
   // The one place that decides the inbox body: a customised `ussd` body, else the
   // SMS body the inbox inherits, else null (FR-70, AC-85, AC-90). The preview calls
   // the same helper, so the block an officer sees is the body the member receives.
-  const body = inboxBody(payload);
+  const inbox = inboxSource(payload);
+  const body = inbox?.text ?? null;
+  const bodyDerived = inbox?.derived ?? false;
   const [occurrence] = instance.occurrence_date
     ? await client.query<{ start_time: string | null; end_time: string | null }>(
         `select start_time, end_time from event_occurrences
@@ -355,6 +364,7 @@ async function bodyContext(
   return {
     title: `${instance.event_name} (${instance.kind})`,
     body,
+    bodyDerived,
     flier: flierRef,
     date: instance.occurrence_date,
     startTime: occurrence?.start_time ?? instance.start_time,
@@ -436,7 +446,7 @@ function instanceValues(
     periodName: instance.period_name,
     memberNo: memberRow.memberNo,
     churchName: context.churchName,
-    flierUrl: context.flier?.url ?? null,
+    flierUrl: null,
     occurrenceDate: instance.occurrence_date ?? context.date,
     eventEndDate: context.eventEndDate,
     weekday: weekdayName(instance.occurrence_date ?? context.date),
@@ -446,14 +456,32 @@ function instanceValues(
   });
 }
 
+/**
+ * The same values with the flier in the form the channel renders (N-9): email
+ * text names the absolute long URL, SMS and the derived inbox the short
+ * first-party one. The poster's `src` comes from the reference, not this field.
+ */
+function withFlier(
+  values: NotificationValues,
+  flier: FlierReference | null,
+  form: 'long' | 'short',
+): NotificationValues {
+  return {
+    ...values,
+    flierUrl: flier ? (form === 'long' ? flier.url : flier.shortUrl) : null,
+  };
+}
+
 function renderBody(
   template: string,
   memberRow: RenderMember,
   instance: InstanceRow,
   context: BodyContext,
 ): string {
-  return renderUssd(template, instanceValues(memberRow, instance, context), DEFAULT_USSD_BUDGET)
-    .body;
+  const values = withFlier(instanceValues(memberRow, instance, context), context.flier, 'short');
+  return context.bodyDerived
+    ? renderDerivedInbox(template, values, DEFAULT_USSD_BUDGET).body
+    : renderUssd(template, values, DEFAULT_USSD_BUDGET).body;
 }
 
 interface FanOutDependencies {
@@ -463,6 +491,8 @@ interface FanOutDependencies {
    * multi-batch path and its per-batch transaction are exercised rather than assumed.
    */
   batchSize?: number;
+  /** The public origin the absolute poster links are minted from (N-9). */
+  publicBaseUrl?: string;
 }
 
 /**
@@ -517,7 +547,12 @@ export async function fanOutInstance(
     members.map((entry) => entry.id),
     now,
   );
-  const context = await bodyContext(db, instance, now);
+  const context = await bodyContext(
+    db,
+    instance,
+    now,
+    dependencies.publicBaseUrl ?? DEFAULT_PUBLIC_BASE_URL,
+  );
   // FR-22: the inbox row copies the instance's frozen design reference verbatim.
   const payload = payloadForChannel(context.content, context.slotId, instance.kind);
 
@@ -701,6 +736,7 @@ export async function deliverNotification(
   senders: NotificationSenders,
   deliveryId: string,
   now: Date = new Date(),
+  publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
 ): Promise<void> {
   const current = await loadDelivery(db, deliveryId);
   if (!current) return;
@@ -809,7 +845,7 @@ export async function deliverNotification(
   }
 
   const memberRow = await memberFor(db, current.member_id);
-  const context = await bodyContext(db, instance, now);
+  const context = await bodyContext(db, instance, now, publicBaseUrl);
   const message = current.message_id
     ? (
         await db.query<{ body_text: string }>(
@@ -870,7 +906,6 @@ async function payloadFor(
   text?: string;
   mediaUrl?: string;
   template?: { name: string; parameters: string[] };
-  attachments?: Array<{ filename: string; contentType: string; url: string; inline?: boolean }>;
 }> {
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(db, instance.change_notice_id);
@@ -933,26 +968,16 @@ async function payloadFor(
         body: payload.email.body as unknown as EmailNode,
         bodyText: payload.email.bodyText,
       },
-      values,
+      withFlier(values, context.flier, 'long'),
       context.flier,
       context.emailReplyTo,
     );
+    // FR-14/N-9: the poster is drawn through the body's `{{flierImage}}`; email
+    // attaches nothing, so the officer's placement is the only one.
     return {
       subject: rendered.subject,
       text: rendered.text,
       html: rendered.html,
-      ...(context.flier
-        ? {
-            attachments: [
-              {
-                filename: `flier-${context.flier.token.slice(0, 8)}`,
-                contentType: context.flier.contentType,
-                url: context.flier.url,
-                inline: true,
-              },
-            ],
-          }
-        : {}),
     };
   }
 
@@ -971,11 +996,15 @@ async function payloadFor(
         name: rendered.templateName,
         parameters: rendered.parameters.sort((a, b) => a.slot - b.slot).map((entry) => entry.value),
       },
-      mediaUrl: context.flier?.url ?? undefined,
+      mediaUrl: rendered.headerMediaUrl ?? undefined,
     };
   }
 
-  return { text: payload?.sms ? renderSms(payload.sms.bodyText, values).body : body };
+  return {
+    text: payload?.sms
+      ? renderSms(payload.sms.bodyText, withFlier(values, context.flier, 'short')).body
+      : body,
+  };
 }
 
 function interpolate(template: string, values: NotificationValues): string {
@@ -1569,6 +1598,8 @@ export class NotificationDeliveryRepository {
   constructor(
     private readonly db: Db,
     private readonly queue?: Queue,
+    /** The public origin absolute poster links are minted from (N-9). */
+    private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
   ) {}
 
   retry(id: string, actor: string, now: Date = new Date()): Promise<NotificationDelivery> {
@@ -1576,11 +1607,16 @@ export class NotificationDeliveryRepository {
   }
 
   fanOut(instanceId: string, now: Date = new Date()): Promise<void> {
-    return fanOutInstance(this.db, instanceId, { queue: this.queue }, now);
+    return fanOutInstance(
+      this.db,
+      instanceId,
+      { queue: this.queue, publicBaseUrl: this.publicBaseUrl },
+      now,
+    );
   }
 
   deliver(senders: NotificationSenders, deliveryId: string, now: Date = new Date()): Promise<void> {
-    return deliverNotification(this.db, senders, deliveryId, now);
+    return deliverNotification(this.db, senders, deliveryId, now, this.publicBaseUrl);
   }
 
   /** One replay (FR-52); the actor and original are recorded. */

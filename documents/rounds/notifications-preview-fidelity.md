@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — grill answered ("all yes", 2026-12-14); renderer leg first                                                    |
+| Status                 | OPEN — Leg R built and ACCEPTed (two passes); catalogue correction + Leg U remain                                    |
 | Base                   | `075641d`                                                                                                            |
 | Tier                   | 2 — wire (`html`) + renderer behaviour + UI surface                                                                  |
 | Mode                   | `attended` (preview-fidelity grill, 12 questions, owner all-yes 2026-12-14)                                          |
@@ -86,19 +86,43 @@ alone-in-paragraph, no email auto-attachment).
   cannot be captured against them until the renderer leg merges.
 - **Old round doc superseded for leg C:** `documents/rounds/notifications-ui-editor-page.md` status
   line now points here; its "no wire change" text predates the 2026-12-12 amendment and does not govern.
+- **Renderer deviations adjudicated in review:** plan-read design `url` stays relative (read metadata
+  outside the named gate; Leg U renders it against the API origin); `GET /f/{token}` built under the same
+  named gate with no second gate; the Sample flier placeholder is owned and delivered by Leg R (Leg U
+  only draws caption/chooser around it, no wire signal needed); preview reply-to reads live defaults
+  while sends use the frozen snapshot (fidelity edge backlogged on the preview-fidelity row).
+- **`PUBLIC_BASE_URL` is a production boot requirement:** refused at boot when left at the dev default
+  in production. Release step: the Vercel/hosted environment must gain the real origin before deploy
+  (Compose and `.env.example` already set it).
 
 ## Review
 
-Pending per-leg reviews.
+Leg R review (reinstated seat `ollama-cloud/deepseek-v4.1-flash:1017`): first pass REWORK — P1 SMS segment range 422ing on the legal `{{flierUrl}}`, P2 missing Sample flier placeholder, P2 OpenAPI docs lagging. Fix round landed all three plus reply-to threading and the dead notice value, with audience-bearing tests on both previews. Confirmation pass: **ACCEPT** (P1 probe re-run clean: link counted, 121 chars + short link crosses a segment; placeholder verified preview-only with deliveries unchanged). Remaining P3s (live-vs-snapshot reply-to, builder generic cast, message-minting vs read URL split) are recorded in Deviations/backlog, none blocking.
 
 Seat: consistent — the grill ran on the ranked `grill-flash` rung; the worker override (cline1017 over the free rung) and the reviewer reinstatement (ollama flash, probed PROBE_OK) are owner-directed and recorded in Seats. Per-leg verdicts replace this line at each close.
 
 ## Verification
 
 - Baseline on `075641d` before any preview code: `verify:fast` 3/4 — three load-sensitive failures (`notification-plan-materialisation` coarse-cadence, one `announce-once-migration` case, `event-audiences-migration`), isolated together with the seat tests **32/32 pass**. CI `verify` is the witness.
+- Leg R attempt 1 (pre-fix build): 3/4 — fanout flier-variables and announce-migration load flakes, isolated **7/7** (13 with the marker-case addition run separately).
+- Leg R fixed tree: `verify:fast` 3/4 — single `notification-plan-materialisation` load flake, isolated **12/12**; targeted batteries green (flier 20/20 + renderer/preview suites).
+- `npm run smoke` **PASS** on the fixed bytes (re-run after the review fixes).
 
 gate-run 2026-12-14T23:15:58.938Z profile=fast steps=3/4 lines=29 bytes=3587
+gate-run 2026-12-14T23:49:14.138Z profile=fast steps=3/4 lines=27 bytes=2633
+gate-run 2026-12-15T00:17:15.692Z profile=fast steps=3/4 lines=27 bytes=2573
 
 ## Acceptance
 
-Pending.
+| #   | Criterion                                                                                                              | Required | Evidence                                                                                       | Result   |
+| --- | ---------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- | -------- |
+| R1  | `{{flierImage}}` alone-in-paragraph enforced (`422 flier_variable_not_alone`); `{{flierUrl}}` in email body/text + SMS | yes      | validator tests (not-alone refuses; valid inline saves; generated alternative carries the URL) | ACCEPTED |
+| R2  | Both names refused in authored USSD, WhatsApp parameters and change notices (`422 unknown_variable`)                   | yes      | surface-refusal tests per channel                                                              | ACCEPTED |
+| R3  | Email draws the poster inline absolute, attaches nothing; SMS/inbox carry the short `/f/{token}` link                  | yes      | renderer unit 38 + fanout flier test (absolute `<img>`, no attachment, short SMS link)         | ACCEPTED |
+| R4  | Template blocks carry `html` (email rendered, else null); plan preview output otherwise pinned                         | yes      | preview suites green with only the intended renderer deltas; snapshot regenerated              | ACCEPTED |
+| R5  | No-design previews show the labelled Sample flier placeholder (marker and absent), never the token                     | yes      | placeholder tests on both previews incl. marker case; deliveries unchanged                     | ACCEPTED |
+| R6  | SMS segment range counts the short link per slot on both previews                                                      | yes      | audience-bearing tests `{min:1,max:2}` on template + plan previews (422 before the fix)        | ACCEPTED |
+| R7  | Short route `/f/{token}`: ≥16 hex, exactly-one-match, else 404; `GET /fliers/{token}` unchanged                        | yes      | flier suite short-route cases                                                                  | ACCEPTED |
+| R8  | Smoke + fast gate green on the final bytes; review ACCEPT on the reinstated seat                                       | yes      | smoke PASS; verify attempts recorded with flakes isolated; confirmation ACCEPT                 | ACCEPTED |
+
+Leg U acceptance rows are added at Leg U close.

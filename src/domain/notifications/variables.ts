@@ -7,10 +7,11 @@ import { ValidationError } from '../../errors/domain-errors.js';
  * so "first name" cannot mean four different things across four channels, and an
  * unknown name is `422 unknown_variable` rather than a silent empty string.
  *
- * `{{flierUrl}}` is deliberately *not* in the body set: the flier is attached to
- * email and shown as the WhatsApp template header, and no channel body carries it
- * as a link (owner, 2026-11-25). It is available to email's plain-text
- * alternative, which a text-only mail client can read.
+ * Two **flier** names sit outside the sixteen (the 2026-12-12 amendment):
+ * `{{flierUrl}}` is legal in the email body, the email plain-text alternative
+ * and SMS, and refused in USSD and in WhatsApp parameters; `{{flierImage}}` is
+ * legal in the email body only, alone in its paragraph. Both are slot content,
+ * so a change notice refuses either.
  */
 
 export const NOTIFICATION_BODY_VARIABLES = [
@@ -33,13 +34,29 @@ export const NOTIFICATION_BODY_VARIABLES = [
 ] as const;
 
 export const NOTIFICATION_FLIER_URL_VARIABLE = 'flierUrl' as const;
+export const NOTIFICATION_FLIER_IMAGE_VARIABLE = 'flierImage' as const;
 
 export type NotificationBodyVariable = (typeof NOTIFICATION_BODY_VARIABLES)[number];
 export type NotificationVariable =
-  NotificationBodyVariable | typeof NOTIFICATION_FLIER_URL_VARIABLE;
+  | NotificationBodyVariable
+  | typeof NOTIFICATION_FLIER_URL_VARIABLE
+  | typeof NOTIFICATION_FLIER_IMAGE_VARIABLE;
 
-/** The email plain-text alternative may name the flier URL. */
+/** The email body: the sixteen, plus the absolute link and the inline poster. */
+export const EMAIL_BODY_VARIABLES: readonly string[] = [
+  ...NOTIFICATION_BODY_VARIABLES,
+  NOTIFICATION_FLIER_URL_VARIABLE,
+  NOTIFICATION_FLIER_IMAGE_VARIABLE,
+];
+
+/** The email plain-text alternative may name the flier URL, never the image. */
 export const EMAIL_TEXT_VARIABLES: readonly string[] = [
+  ...NOTIFICATION_BODY_VARIABLES,
+  NOTIFICATION_FLIER_URL_VARIABLE,
+];
+
+/** SMS renders `{{flierUrl}}` as the short form; `{{flierImage}}` is refused. */
+export const SMS_VARIABLES: readonly string[] = [
   ...NOTIFICATION_BODY_VARIABLES,
   NOTIFICATION_FLIER_URL_VARIABLE,
 ];

@@ -43,6 +43,7 @@ const app = createApp({
     linkBase: env.VERIFICATION_LINK_BASE,
   },
   registrationPhoneKey: env.REGISTRATION_PHONE_KEY,
+  publicBaseUrl: env.PUBLIC_BASE_URL,
   ussd: {
     enabled: env.USSD_ENABLED,
     gatewaySecret: env.USSD_GATEWAY_SECRET,

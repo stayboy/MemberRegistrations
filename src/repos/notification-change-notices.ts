@@ -177,15 +177,7 @@ export class NotificationChangeRepository {
       composeEtag: this.composeEtag(draftId, facts),
       document,
       title,
-      sample: this.sample(
-        document,
-        event,
-        input.occurrenceDate,
-        occurrence,
-        defaults,
-        flier,
-        audience,
-      ),
+      sample: this.sample(document, event, input.occurrenceDate, occurrence, defaults, audience),
     };
   }
 
@@ -696,7 +688,6 @@ export class NotificationChangeRepository {
     date: string,
     occurrence: OccurrenceRow,
     defaults: DefaultsRow,
-    flier: string | null,
     audience: readonly {
       firstName: string | null;
       lastName?: string | null;
@@ -710,10 +701,8 @@ export class NotificationChangeRepository {
     const fullName = member
       ? [member.firstName, member.lastName, member.otherNames].filter(Boolean).join(' ') || null
       : null;
-    const values = resolvedValues({
-      ...this.values(event, date, occurrence, defaults, member, fullName),
-      flierUrl: flier ? `/fliers/${flier}` : null,
-    });
+    // A notice refuses both flier variables, so it carries no flier value (FR-14).
+    const values = resolvedValues(this.values(event, date, occurrence, defaults, member, fullName));
     const sms = smsSegments(interpolate(document.sms.text, values));
     // The inbox body is the USSD body: it is transliterated before it is
     // measured, so the preview carries the same text the inbox row will.

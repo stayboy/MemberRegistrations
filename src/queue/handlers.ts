@@ -29,6 +29,8 @@ export interface NotificationHandlers {
   queue: Queue;
   senders: NotificationSenders;
   events: EventRepository;
+  /** The public origin absolute poster links are minted from (N-9). */
+  publicBaseUrl?: string;
 }
 
 export function registerNotificationHandlers(
@@ -36,11 +38,20 @@ export function registerNotificationHandlers(
   dependencies: NotificationHandlers,
 ): void {
   queue.work<{ instanceId: string }>(NOTIFICATION_FANOUT_KIND, async (job) => {
-    await fanOutInstance(dependencies.db, job.payload.instanceId, { queue });
+    await fanOutInstance(dependencies.db, job.payload.instanceId, {
+      queue,
+      ...(dependencies.publicBaseUrl ? { publicBaseUrl: dependencies.publicBaseUrl } : {}),
+    });
   });
 
   queue.work<{ deliveryId: string }>(NOTIFICATION_SEND_KIND, async (job) => {
-    await deliverNotification(dependencies.db, dependencies.senders, job.payload.deliveryId);
+    await deliverNotification(
+      dependencies.db,
+      dependencies.senders,
+      job.payload.deliveryId,
+      new Date(),
+      dependencies.publicBaseUrl,
+    );
   });
 
   queue.work(NOTIFICATION_MAINTENANCE_KIND, async () => {
