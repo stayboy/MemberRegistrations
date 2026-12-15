@@ -296,30 +296,65 @@ export const useTemplateStyles = makeStyles({
     fontFamily: tokens.fontFamilyMonospace,
     fontSize: tokens.fontSizeBase200,
   },
-  // The preview dialog (FR-78): the slot chooser and the channel pager over one
-  // block. The surface is wide enough for the email's own measure.
+  // The preview dialog (FR-78): the render takes the main column and the
+  // filtering and counts sit on the rail beneath it, as signed 29 v22 draws
+  // them. The surface is wide enough for the email's own measure.
   previewSurface: {
     maxWidth: '900px',
     width: '900px',
     maxHeight: '86vh',
   },
-  previewPicker: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-  },
   previewIntro: {
     color: tokens.colorNeutralForeground2,
     lineHeight: tokens.lineHeightBase200,
   },
-  previewSummary: {
+  // The signed 29 v22 layout: the block keeps the whole main column and the
+  // rail holds the sample picker, the slot chooser, the channel toggles and the
+  // counts. The rail is 230 px because that is what the drawing measures.
+  previewLayout: {
     display: 'flex',
-    flexWrap: 'wrap',
-    gap: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalL}`,
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    alignItems: 'flex-start',
+    gap: tokens.spacingHorizontalL,
+  },
+  previewMainColumn: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    flexGrow: 1,
+    minWidth: 0,
+  },
+  previewRail: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    width: '230px',
+    flexShrink: 0,
+    paddingInlineStart: tokens.spacingHorizontalL,
+    borderInlineStartWidth: '1px',
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: tokens.colorNeutralStroke2,
+  },
+  previewRailSection: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    minWidth: 0,
+  },
+  // The rail's own section heads: a small muted label above each control.
+  previewRailLabel: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  // The counts as the rail stacks them, one reading per line, inside the one
+  // bordered box the drawing draws around them.
+  previewRailCounts: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalM}`,
     ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
     borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground2,
   },
   dialogBody: {
     display: 'flex',

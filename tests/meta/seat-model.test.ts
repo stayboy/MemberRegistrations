@@ -7,9 +7,8 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (relative: string): string => readFileSync(join(repoRoot, relative), 'utf8');
 
 type Buckets = {
-  outsideWindow?: readonly string[];
-  insideWindow?: readonly string[];
-  anyWindow?: readonly string[];
+  offPeak?: readonly string[];
+  peak?: readonly string[];
 };
 
 type Seats = {
@@ -48,11 +47,7 @@ function frontmatterModel(text: string): string | null {
 /** Every model a class ranks, in any window bucket. */
 function rankedModels(className: string): string[] {
   const buckets = seats.classes[className] ?? {};
-  return [
-    ...(buckets.outsideWindow ?? []),
-    ...(buckets.insideWindow ?? []),
-    ...(buckets.anyWindow ?? []),
-  ];
+  return [...(buckets.offPeak ?? []), ...(buckets.peak ?? [])];
 }
 
 /** A model outside the class's ranked lists is accepted only as that class's recorded exception. */
@@ -103,9 +98,9 @@ describe('seat models', () => {
     // Owner 2026-12-09: the free rung failed twice on two rounds, so the probed mimo rung leads and the
     // free rung stays last rather than being dropped (an exhausted monthly pass is not a dead model).
     // Superseded 2026-12-11 (owner; ollama credits exhausted): rung 1 is the cline-pass deepseek rung.
-    const anyWindow = seats.classes['git-executor'].anyWindow ?? [];
-    expect(anyWindow[0]).toBe('cline-pass/cline-pass/deepseek-v4.1-flash-1017');
-    expect(anyWindow.at(-1)).toBe('opencode/deepseek-v4.1-flash-free');
+    const unclocked = seats.classes['git-executor'].peak ?? [];
+    expect(unclocked[0]).toBe('cline-pass/cline-pass/deepseek-v4.1-flash-1017');
+    expect(unclocked.at(-1)).toBe('opencode/deepseek-v4.1-flash-free');
   });
 
   it('no longer accepts the retired beam-free model for any class', () => {

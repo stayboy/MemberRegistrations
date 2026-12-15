@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
@@ -149,6 +149,10 @@ function renderDialog(
   );
 }
 
+function rail(): HTMLElement {
+  return screen.getByRole('complementary', { name: 'Preview filters and counts' });
+}
+
 describe('the page preview dialog', () => {
   beforeEach(() => {
     state.calls = [];
@@ -167,13 +171,44 @@ describe('the page preview dialog', () => {
 
     // The first match, sent as the request's own id - never left to the default.
     expect(state.calls).toEqual([{ sampleEventId: 'event-1', revision: undefined }]);
-    expect(screen.getByRole('combobox', { name: 'Sample event' })).toHaveTextContent(
+    expect(within(rail()).getByRole('combobox', { name: 'Sample event' })).toHaveTextContent(
       'Sunday Service',
     );
 
     // One slot on one channel: the other channels are tabs, not blocks.
     expect(screen.queryByRole('tab', { name: 'WhatsApp' })).toBeNull();
     expect(screen.getByRole('tab', { name: 'SMS' })).toBeVisible();
+  });
+
+  it('keeps the head to the title and its close, and hosts the controls in the rail', async () => {
+    state.replies = [preview()];
+    renderDialog();
+
+    const aside = await screen.findByRole('complementary', {
+      name: 'Preview filters and counts',
+    });
+    // Drawing 29 v22: the sample picker, the slot chooser, the channel toggles
+    // and the counts all sit on the rail, in that order.
+    const picker = within(aside).getByRole('combobox', { name: 'Sample event' });
+    const slot = within(aside).getByRole('combobox', { name: 'Slot' });
+    const pager = within(aside).getByRole('tablist', { name: 'Preview channels' });
+    expect(within(aside).getByText('120 recipients')).toBeVisible();
+    expect(picker.compareDocumentPosition(slot)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(slot.compareDocumentPosition(pager)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+
+    // The head carries the title and its close only: the picker left it, and the
+    // drawn block is drawn in the main column, not behind a rail.
+    const title = screen.getByRole('heading', { name: /^Preview · revision 3$/ });
+    expect(within(title).queryByRole('combobox')).toBeNull();
+    // The drawing draws both doors: the head's icon-only dismiss and the foot's
+    // Close verb. They share an accessible name, so read the pair by its text.
+    const closes = screen.getAllByRole('button', { name: 'Close' });
+    expect(closes).toHaveLength(2);
+    expect(closes.filter((button) => !button.textContent?.trim())).toHaveLength(1);
+    closes.forEach((button) => expect(button).toBeVisible());
+    expect(aside).not.toContainElement(
+      screen.getByTitle('The email as it sends, in a sandboxed frame'),
+    );
   });
 
   it('asks without an id when no event matches, and reads the no-sample copy', async () => {
@@ -231,7 +266,10 @@ describe('the page preview dialog', () => {
     renderDialog({ initialSlotId: 'slot_reminder_1', initialChannel: 'email' });
 
     expect(await screen.findByText('This slot carries no Email - showing SMS.')).toBeVisible();
-    expect(screen.getByRole('tab', { name: 'SMS' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(rail()).getByRole('tab', { name: 'SMS' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
     expect(
       screen.getByText('Sample recipient, a reminder: Sunday Service starts 09:00.'),
     ).toBeVisible();
@@ -243,16 +281,22 @@ describe('the page preview dialog', () => {
 
     const blockCard = await screen.findByRole('article', { name: 'SMS preview' });
     expect(blockCard).toHaveAttribute('data-preview-highlighted', 'true');
-    expect(screen.getByRole('combobox', { name: 'Slot' })).toHaveTextContent('Reminder · slot 2');
+    expect(within(rail()).getByRole('combobox', { name: 'Slot' })).toHaveTextContent(
+      'Reminder · slot 2',
+    );
   });
 
   it('summarises the sample in numbers the read carries', async () => {
     state.replies = [preview()];
     renderDialog();
 
-    expect(await screen.findByText('120 recipients')).toBeVisible();
-    expect(screen.getByText('Email 64')).toBeVisible();
-    expect(screen.getByText('SMS 1–2 segments')).toBeVisible();
+    // The counts are the read's own, stacked on the rail under their heading.
+    await screen.findByRole('complementary', { name: 'Preview filters and counts' });
+    expect(within(rail()).getByText('Recipients')).toBeVisible();
+    expect(within(rail()).getByText('120 recipients')).toBeVisible();
+    expect(within(rail()).getByText('Email 64')).toBeVisible();
+    expect(within(rail()).getByText('Inbox 118')).toBeVisible();
+    expect(within(rail()).getByText('SMS 1–2 segments')).toBeVisible();
   });
 
   it('reports a read failure that is not a refused sample without offering a refresh', async () => {
@@ -340,7 +384,7 @@ describe('the page preview dialog', () => {
     // The first slot in schedule order carries nothing to draw, and the chooser
     // still offers it - the read's own slot list is the source, not the blocks.
     expect(await screen.findByText('This slot carries nothing to preview yet.')).toBeVisible();
-    expect(screen.getByRole('combobox', { name: 'Slot' })).toHaveTextContent('Slot 1');
+    expect(within(rail()).getByRole('combobox', { name: 'Slot' })).toHaveTextContent('Slot 1');
     expect(screen.queryByRole('article')).toBeNull();
   });
 });

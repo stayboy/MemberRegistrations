@@ -172,10 +172,10 @@ describe('protected documents', () => {
     }
 
     const seats = JSON.parse(readFileSync(seatsPath, 'utf8')) as {
-      classes: Record<string, { insideWindow?: string[] }>;
+      classes: Record<string, { peak?: string[] }>;
     };
-    const bareWindowSeat = seats.classes['reviewer-pro']?.insideWindow?.[0]?.split('/').pop();
-    expect(fallback().model).toBe(bareWindowSeat);
+    const barePeakSeat = seats.classes['reviewer-pro']?.peak?.[0]?.split('/').pop();
+    expect(fallback().model).toBe(barePeakSeat);
   });
 
   it('requires a reason naming changes, why and rejected', () => {

@@ -234,7 +234,7 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 `documents/agents/parallel-ui-api.md` (owner, 2026-11-24), and every markdown file in the canonical
 orchestrator skill (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
 reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` (owner, 2026-12-15:
-protected-text reviews are 0813 only, in and out of window; the window seat serves code reviews only,
+protected-text reviews are 0813 only, at peak and off-peak; the peak seat serves code reviews only,
 per Tier 2). When no provider answers with the pinned seat — credit exhaustion,
 HTTP 429 and timeouts count as unavailable; a registry listing does not — a fallback review states its basis
 in `fallbackReason`.
@@ -430,14 +430,14 @@ reintroduce them silently.
   attended by saying so. The consent is this rule, never the owner's silence.
 - **Grill-me seat (owner, 2026-11-07).** Every `grill-me` session runs on the `grill-flash` class
   (mapping: `documents/agents/seats.json`) — ollama-cloud's candidate first, the cline-pass provider as
-  its fallback. Between 12:00 and 18:00 local on Monday to Friday the provider preference flips: the
-  cline-pass provider is tried first (owner, 2026-11-11); Saturday and Sunday are off-peak all day, so
-  the outside-window order applies. The window moves **the grill-me, reviewer and worker classes**; every
+  its fallback. At peak (12:00-18:00 local on Monday to Friday) the provider preference flips: the
+  cline-pass provider is tried first (owner, 2026-11-11); all other periods are off-peak, so
+  the off-peak order applies. Peak moves **the grill-me, reviewer and worker classes**; every
   other class is unclocked (owner, 2026-11-13).
 - **Worker seat (owner, 2026-11-13).** The implementer — at every tier since 2026-11-16 — runs on the
-  `worker-flash` class (mapping: `documents/agents/seats.json`) and follows the window like the classes
-  above: the cline-pass provider between 12:00 and 18:00 local on Monday to Friday, ollama-cloud outside
-  it and all weekend. An explicit owner override for a round beats both, and the round doc records it.
+  `worker-flash` class (mapping: `documents/agents/seats.json`) and follows peak like the classes
+  above: the cline-pass provider at peak (12:00-18:00 local on Monday to Friday), ollama-cloud off-peak
+  and all weekend. An explicit owner override for a round beats both, and the round doc records it.
   The parent integrates, runs the gates and commits; it does not author the implementation at any tier.
 - **The grill still happens.** An unattended round asks the whole frontier in one numbered round with a
   recommendation per question. Every accepted decision is written into the owning **spec** (§1) and
