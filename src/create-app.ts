@@ -79,6 +79,7 @@ import { notificationDeliveriesRouter } from './routes/notification-deliveries.j
 import { notificationSuppressionsRouter } from './routes/notification-suppressions.js';
 import { notificationChangeRouter } from './routes/notification-change.js';
 import { notificationChangeReasonsRouter } from './routes/notification-change-reasons.js';
+import { notificationPlanReadsRouter } from './routes/notification-plan-reads.js';
 import { notificationPageRouter } from './routes/notification-page.js';
 import { memberNotificationsRouter } from './routes/member-notifications.js';
 import { notificationTemplatesRouter } from './routes/notification-templates.js';
@@ -475,6 +476,10 @@ export function createApp(options: AppOptions): Express {
   v1.use('/events', notificationPublishRouter(notificationInstances));
   v1.use('/events', notificationSuppressionsRouter(notificationSuppressions));
   v1.use('/events', notificationChangeRouter(notificationChange));
+  // The plan page's own read-only tabs: its delivery log and its change-notice
+  // history (AC-92). Before `/events` so the event router's `/:id` neighbours
+  // never see these paths.
+  v1.use('/events', notificationPlanReadsRouter(notificationDeliveries, notificationChange));
   v1.use('/notification-change-reasons', notificationChangeReasonsRouter(notificationChange));
   v1.use('/events', notificationPlansRouter(notificationPlans));
   v1.use('/notification-plans', notificationPlansLandingRouter(notificationPlans));

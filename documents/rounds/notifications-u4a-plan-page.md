@@ -74,6 +74,7 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
   round, recorded partial as AC-92 already is.
 - **Poster designs controls redesigned (owner-confirmed confusion, grill + owner Q4 modification)**: `Use no poster` vs `Remove` confused marker-vs-delete outcomes. Settled: Default panel beside the grid, per-slot inherit checkbox (disabled while an own poster is held - no tick-to-delete), Upload/Replace poster buttons, Remove poster (marker write) on own rows, no row menus. AC-92 amended before the re-cut; wire verbs unchanged.
 - **Catalogue pass writer followed the window**: the sitting catalogue edit ran on the off-peak Ollama protected-writer serving (policy `0ebf3a0`); the stopped peak ClinePass pass left no partial edits.
+- **Change-notices timing/counts are derived, not stored (Slice 1)**: `with_plan` iff the change instance's `send_at` is past `published_at` + 60s; a `with_plan` notice sent after its planned instant had arrived is indistinguishable from `now` and reads `now` (documented in `listNotices`). Per-channel counts are recipients reached (sent rows), denominator = whole audience. No migration was in the named gate.
 - **Predecessor parked, port landed**: `notifications-plans` is PARKED at `5198aa8` (never pushed);
   its UI reached `main` via the closed `notifications-plans-port` round (#346). U4a extends that
   shell and rebuilds nothing it owns (no landing, card, Cancel/Revise/Re-freeze, `44`/`61` states).

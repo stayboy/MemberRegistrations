@@ -1177,6 +1177,8 @@ function toGridRow(row: GridRow): NotificationDeliveryRow {
 interface GridFilter {
   channel?: DeliveryChannel;
   status?: NotificationDeliveryStatusFilter;
+  /** The instance's kind: a slot kind or a `change` notice (FR-49). */
+  kind?: SkipKind;
   q?: string;
   /** The range's first UTC date, inclusive; absent means unbounded. */
   from?: string;
@@ -1188,7 +1190,7 @@ interface GridFilter {
 async function pageGrid(
   db: Db,
   filter: GridFilter,
-  fixed: { memberNo?: string } = {},
+  fixed: { memberNo?: string; planId?: string } = {},
 ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
   const params: unknown[] = [];
   const where: string[] = [];
@@ -1197,9 +1199,19 @@ async function pageGrid(
     params.push(fixed.memberNo);
     where.push(`lower(m.member_no) = lower($${params.length})`);
   }
+  // The plan page's Deliveries tab scopes by the plan, never by the event's
+  // name: one event owns one plan, and the instances carry its id.
+  if (fixed.planId !== undefined) {
+    params.push(fixed.planId);
+    where.push(`i.plan_id = $${params.length}`);
+  }
   if (filter.channel !== undefined) {
     params.push(filter.channel);
     where.push(`d.channel = $${params.length}`);
+  }
+  if (filter.kind !== undefined) {
+    params.push(filter.kind);
+    where.push(`i.kind = $${params.length}`);
   }
   if (filter.status !== undefined) {
     // The two derived options are mapped here, never stored: `queued` is the
@@ -1233,8 +1245,10 @@ async function pageGrid(
   }
   // The grid applies the counts' own exclusion so its meta total is the
   // summary's population (N-12, FR-49); the drawer keeps the full history,
-  // including a date its occurrence cancelled (FR-51).
-  if (fixed.memberNo === undefined) {
+  // including a date its occurrence cancelled (FR-51). The plan page's
+  // Deliveries tab is that plan's **delivery log**, so it too keeps every row
+  // its event's instances wrote, a cancelled date included (owner, U4a).
+  if (fixed.memberNo === undefined && fixed.planId === undefined) {
     where.push(`i.cancellation_code is distinct from 'occurrence_cancelled'`);
   }
 
@@ -1658,6 +1672,34 @@ export class NotificationDeliveryRepository {
     );
     if (!member) throw new NotFoundError(`Member ${memberNo} was not found`);
     return pageGrid(this.db, { cursor, status }, { memberNo });
+  }
+
+  /**
+   * The plan page's Deliveries tab (AC-92): that event's plan delivery log,
+   * newest first and cursor-paged, with the instance `kind` filter. An unknown
+   * event is the 404; an event with no plan row has no log and reads an empty
+   * page. Unlike the cross-event grid this keeps a date its occurrence
+   * cancelled, because it is the plan's own trace (owner, U4a).
+   */
+  async pageForEvent(
+    eventId: string,
+    query: {
+      kind?: SkipKind;
+      status?: NotificationDeliveryStatusFilter;
+      q?: string;
+      cursor?: string;
+    },
+  ): Promise<{ items: NotificationDeliveryRow[]; nextCursor?: string }> {
+    const [event] = await this.db.query<{ plan_id: string | null }>(
+      `select p.id as plan_id
+         from events e
+         left join notification_plans p on p.event_id = e.id
+        where e.id = $1`,
+      [eventId],
+    );
+    if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
+    if (event.plan_id === null) return { items: [] };
+    return pageGrid(this.db, query, { planId: event.plan_id });
   }
 
   /**

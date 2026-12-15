@@ -12,6 +12,7 @@ import type {
   NotificationChangeAuthoredContent,
   NotificationChangeDraftInput,
   NotificationChangeDraftResult,
+  NotificationChangeNoticeList,
   NotificationChangeReason,
   NotificationChangeReasonContent,
   NotificationChangeReasonInput,
@@ -42,6 +43,15 @@ const SMS_MAX_SEGMENTS = 3;
 const INBOX_MAX_SCREENS = 4;
 /** FR-83: the only variable a notice's WhatsApp binding adds to the closed set. */
 const REASON_VARIABLE = 'reason';
+
+/**
+ * AC-92's notice history is the newest 50 with no pager this round, and the
+ * immediate-send tolerance that separates a stored `now` instant from a
+ * `with_plan` one (see `listNotices`); a `now` notice records both instants
+ * equal, so anything above jitter is the plan's tick.
+ */
+const NOTICE_HISTORY_LIMIT = 50;
+const NOTICE_TIMING_TOLERANCE = '60 seconds';
 
 export interface ChangeNoticeDependencies {
   queue?: Queue;
@@ -78,6 +88,24 @@ interface ReasonRow extends Row {
   created_at: Date | string;
   updated_by: string;
   updated_at: Date | string;
+}
+
+/** One notice's row plus its instance's status and derived reach (AC-92). */
+interface NoticeListRow extends Row {
+  id: string;
+  title: string;
+  occurrence_date: string;
+  reason_sent: string | null;
+  reason_label: string | null;
+  published_by: string;
+  published_at: Date | string;
+  status: NotificationInstance['status'];
+  recipient_count: number;
+  timing: 'now' | 'with_plan';
+  inbox_count: number;
+  email_count: number;
+  whatsapp_count: number;
+  sms_count: number;
 }
 
 interface DefaultsRow extends Row {
@@ -273,6 +301,80 @@ export class NotificationChangeRepository {
       if (input.timing === 'now') await this.enqueue(instance.id, sendAt);
       return { noticeId, created: true, instance: toInstance(instance) };
     });
+  }
+
+  // -- the plan page's notice history (AC-92) --------------------------------
+
+  /**
+   * The plan's change notices, newest first, the newest 50 with no pager this
+   * round (AC-92). The stored notice row carries neither a timing column nor
+   * per-channel counters, so both are derived at read:
+   *
+   * - **timing**: a `with_plan` notice dispatches on the plan's normal tick, so
+   *   its instance `send_at` sits after `published_at`; a `now` notice records
+   *   the same instant in both (`sendInstant` returns `now`). `TIMING_TOLERANCE`
+   *   absorbs round-trip jitter and is not a stored rule. The derivation cannot
+   *   tell a `with_plan` notice whose planned instant had already arrived (a
+   *   `daily` send hour already passed, or a send window already open) from a
+   *   `now` notice: both record `send_at <= published_at`, and no column
+   *   distinguishes them.
+   * - **counts**: the instance's own rows are what the notice reached - the
+   *   written inbox messages, and the `sent` deliveries per channel; the
+   *   instance's audience is the denominator the history reads `121/128`
+   *   against.
+   */
+  async listNotices(eventId: string): Promise<NotificationChangeNoticeList> {
+    const [event] = await this.db.query<{ id: string }>('select id from events where id = $1', [
+      eventId,
+    ]);
+    if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
+
+    const rows = await this.db.query<NoticeListRow>(
+      `select n.id, n.title, n.occurrence_date::text as occurrence_date,
+              n.reason_sent, n.published_by, n.published_at, r.label as reason_label,
+              i.status, i.recipient_count,
+              case when i.send_at > n.published_at + $2::interval
+                   then 'with_plan' else 'now' end as timing,
+              (select count(*)::int from notification_messages msg
+                where msg.instance_id = i.id) as inbox_count,
+              (select count(*)::int from notification_deliveries d
+                where d.instance_id = i.id and d.channel = 'email'
+                  and d.status = 'sent') as email_count,
+              (select count(*)::int from notification_deliveries d
+                where d.instance_id = i.id and d.channel = 'whatsapp'
+                  and d.status = 'sent') as whatsapp_count,
+              (select count(*)::int from notification_deliveries d
+                where d.instance_id = i.id and d.channel = 'sms'
+                  and d.status = 'sent') as sms_count
+         from notification_change_notices n
+         join notification_plans p on p.id = n.plan_id
+         join notification_slot_instances i on i.change_notice_id = n.id
+         left join notification_change_reasons r on r.id = n.reason_id
+        where p.event_id = $1
+        order by n.published_at desc, n.id desc
+        limit ${NOTICE_HISTORY_LIMIT}`,
+      [eventId, NOTICE_TIMING_TOLERANCE],
+    );
+
+    return {
+      notices: rows.map((row) => ({
+        id: row.id,
+        occurrenceDate: row.occurrence_date,
+        title: row.title,
+        timing: row.timing,
+        status: row.status,
+        counts: {
+          inbox: Number(row.inbox_count),
+          email: Number(row.email_count),
+          whatsapp: Number(row.whatsapp_count),
+          sms: Number(row.sms_count),
+        },
+        recipients: Number(row.recipient_count),
+        reason: row.reason_label ?? row.reason_sent,
+        author: row.published_by,
+        sentAt: iso(row.published_at),
+      })),
+    };
   }
 
   // -- the reason catalogue --------------------------------------------------

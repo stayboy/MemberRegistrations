@@ -572,6 +572,53 @@ export const notificationChangeReasonListSchema = z
   .object({ reasons: z.array(notificationChangeReasonSchema) })
   .strict();
 
+/**
+ * What one sent change notice reached, per channel (FR-19, AC-92): the inbox
+ * count is the written message rows, the three delivery channels count the
+ * `sent` rows, and `recipients` is the instance's audience so the history can
+ * read `email 121/128`. A notice that has not fanned out yet counts zero.
+ */
+export const notificationChangeNoticeCountsSchema = z
+  .object({
+    inbox: z.number().int().nonnegative(),
+    email: z.number().int().nonnegative(),
+    whatsapp: z.number().int().nonnegative(),
+    sms: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/**
+ * One row of the plan page's Change notices tab (AC-92): the notice's date,
+ * title, timing, its instance's status with the per-channel counts, the reason
+ * label (or the reason text it sent), its author and sent instant.
+ *
+ * `timing` is derived, never stored: the notice row has no timing column, so a
+ * `with_plan` notice is one whose instance `send_at` is more than the
+ * immediate-send tolerance past `published_at` (see the repository). A notice
+ * whose plan was cancelled reads its instance's `cancelled` status.
+ */
+export const notificationChangeNoticeRowSchema = z
+  .object({
+    id: z.string(),
+    occurrenceDate: z.string(),
+    title: z.string(),
+    timing: z.enum(['now', 'with_plan']),
+    status: z.enum(['scheduled', 'fanning_out', 'sent', 'cancelled', 'failed']),
+    counts: notificationChangeNoticeCountsSchema,
+    /** The instance's audience; the denominator the per-channel counts sit beside. */
+    recipients: z.number().int().nonnegative(),
+    /** The reason's label, else the reason text the notice sent; null without either. */
+    reason: z.string().nullable(),
+    author: z.string(),
+    /** The instant the notice was published (queued for a `with_plan` notice). */
+    sentAt: z.string(),
+  })
+  .strict();
+
+export const notificationChangeNoticeListSchema = z
+  .object({ notices: z.array(notificationChangeNoticeRowSchema) })
+  .strict();
+
 /** The five statuses a delivery row stores (N-14). */
 export const NOTIFICATION_DELIVERY_STATUSES = [
   'pending',
@@ -962,6 +1009,8 @@ export type NotificationChangeAuthoredContent = z.infer<
   typeof notificationChangeAuthoredContentSchema
 >;
 export type NotificationChangeReason = z.infer<typeof notificationChangeReasonSchema>;
+export type NotificationChangeNoticeRow = z.infer<typeof notificationChangeNoticeRowSchema>;
+export type NotificationChangeNoticeList = z.infer<typeof notificationChangeNoticeListSchema>;
 export type NotificationNoticeDocument = z.infer<typeof notificationNoticeDocumentSchema>;
 export type NotificationInstance = z.infer<typeof notificationInstanceSchema>;
 export type NotificationPlan = z.infer<typeof notificationPlanSchema>;
