@@ -58,7 +58,11 @@ body).
 - **Tier 1 (Plan)** — a behavioural change. Approved spec + a worker implements + the parent accepts in
   writing.
 - **Tier 2 (Reviewed)** — multi-file behaviour, migrations, auth, wire contracts or risk. Tier 1 plus
-  a `code-review` pass (Standards + Spec; fallback: the read-only `reviewer` subagent).
+  an independent code review (Standards + Spec). The code reviewer is
+  `ollama-cloud/deepseek-v4.1-flash:1214` whenever the worker did not run on that model; when it did,
+  the reviewer falls to the next `reviewer-pro` rung. Non-code reviews — spec reviews and §10a
+  protected-text reviews — are `deepseek-v4-pro` build `0813` only. The worker seat is unchanged
+  (`worker-flash`; 1017 stays the worker model).
 - **FreeMode (owner, 2026-12-04; amended 2026-12-14)** — a named tier for the work the owner places in it: ordinary
   behaviour, a migration, a wire change or auth. The **worker** is the `freemode-worker` class
   (`documents/agents/seats.json`): unpinned, so a dispatch uses the OpenCode default model, and
@@ -229,9 +233,9 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 `.opencode/skills/`, every `documents/mock-claims/*.json` mock-claim catalogue (owner, 2026-11-22),
 `documents/agents/parallel-ui-api.md` (owner, 2026-11-24), and every markdown file in the canonical
 orchestrator skill (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
-reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` outside the window, or the
-`reviewer-pro` window seat `cline-pass/cline-pass/deepseek-v4.1-flash-1017` between 12:00 and 18:00 local on
-Monday to Friday (owner, 2026-12-07). When no provider answers with the pinned seat — credit exhaustion,
+reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` (owner, 2026-12-15:
+protected-text reviews are 0813 only, in and out of window; the window seat serves code reviews only,
+per Tier 2). When no provider answers with the pinned seat — credit exhaustion,
 HTTP 429 and timeouts count as unavailable; a registry listing does not — a fallback review states its basis
 in `fallbackReason`.
 
