@@ -1226,6 +1226,21 @@
         "sha256": "0dcb96a6ccdfc4df09218f9d64fbef254397a6a55db2f64f9931dea1f39b3184"
       },
       "note": "New 2026-12-15 v3 in round notifications-u4a-plan-page (owner-signed, AC-92): a channel card's switch confirmation over the plan page - the channel named, the effect on work not yet sent and the live control it would end, the optional note and Cancel · Suppress, with the suppression effected only on confirmation. Signed by the owner 2026-12-15."
+    },
+    "68-plan-revisions": {
+      "mock": {
+        "path": "mockups/notifications/68-plan-revisions.png",
+        "sha256": "605bbf8989e126ba28800c8521460c62a986fef103a2deb3616942f0c0ae409d",
+        "source": "mockups/notifications/68-plan-revisions.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "605bbf8989e126ba28800c8521460c62a986fef103a2deb3616942f0c0ae409d"
+      },
+      "note": "New 2026-12-15 v2 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Revisions tab drawn open - the full-width grid holding the r1-r4 fixture with the revision in force as the last row; cancelled r2 carries its reason, author and instant across the Cancelled, By and Reason columns; the head counts the grid; and no row offers a verb. Signed by the owner 2026-12-15."
     }
   },
   "inventory": [
@@ -4504,6 +4519,59 @@
         "quote": "a switch opens a confirmation dialog naming the channel (and any live control it would end) with a note field"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The Revisions tab lists the plan's revisions in one full-width grid, oldest first, with the revision in force marked and no verb on any row.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "**When** the **Revisions** tab is opened, **Then** its full-width grid lists the superseded and cancelled revisions, each cancelled one naming its\ncancel reason, author and instant"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-COLS",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "Every row carries Revision, Template, Status, In force since, Cancelled, By and Reason — the seven columns the build draws.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-CANCEL",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "A cancelled revision names its cancel reason, its author and the instant, and a superseded or in-force row leaves all three as an em dash.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-HISTORY",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The head counts what the grid holds — 4 in the history · nothing deleted — and no row offers an edit or a delete.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-INFORCE",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The revision in force is the last row, badged In force, and it is the one the plan line names as plan revision r4.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
     }
   ]
 }

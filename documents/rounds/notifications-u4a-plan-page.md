@@ -98,10 +98,11 @@ Seat: consistent — pending the close review; the reviewer seat (flash:1214) st
 | Plan - Change notices tab                      | `mockups/notifications/65-plan-change-notices.png`    | `ui/e2e/baseline/notifications-plan-change-notices.png`   | `8d6feeee52f47dd9.` | owner  | 2026-12-15 | signed  |
 | Plan - Deliveries tab                          | `mockups/notifications/66-plan-deliveries.png`        | `ui/e2e/baseline/notifications-plan-deliveries.png`       | `da062d99b6127b0d.` | owner  | 2026-12-15 | signed  |
 | Plan - suppress channel confirmation           | `mockups/notifications/67-plan-channel-suppress.png`  | `ui/e2e/baseline/notifications-plan-channel-suppress.png` | `0dcb96a6ccdfc4df.` | owner  | 2026-12-15 | signed  |
+| Plan - Revisions tab open grid                 | `mockups/notifications/68-plan-revisions.png`         | `ui/e2e/baseline/notifications-plan-revisions.png`        | `605bbf8989e126ba.` | owner  | 2026-12-15 | signed  |
 
-Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0.
+Mock coverage: claimed 9 · e2e-only 0 · deferred 0 · prose 0.
 
-Captures for 49 and 62-67 are produced in Slice 3 against the built page (28's capture re-shot); the Revisions-tab open-grid state (68) is drawn in parallel and joins this table at its own sign-off.
+Captures for 49 and 62-68 are produced in Slice 3 against the built page (28's capture re-shot).
 
 ## Verification
 

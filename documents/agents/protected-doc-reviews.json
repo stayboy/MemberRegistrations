@@ -291,14 +291,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "3d0a83fe5f7ae06132465a5861a43222fa1debd016d0875587ef7b0b4357ff54",
+      "sha256": "942564c495e26e30775eca8d21441eb500483f615d8c0e43ad80ac4fb860dbe1",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: U4a sitting pass - states 62-67 authored signed (owner-signed 2026-12-15), 28/49 updated to their signed hashes; NTF-SUP-* and NTF-SEND-CARDS flipped ABSENT->PRESENT; NTF-PLN-INSTANCES/NTF-PLN-DELIVERIES/NTF-NOTICE-HISTORY retired as falsified; NTF-PLN-HISTORY/RAIL/NO-AUTHORING/CANCELLED-ROW/KPI-EXCLUDES reworded; 24 claims added (NTF-PLN-GROUPS/GROUP-COLLAPSE/HORIZON, NTF-SEND-SWITCHES/SUPPRESS, NTF-NOTICE-*, NTF-PLN-TRACE, NTF-PLN-DELIVERY-NO-VERB, NTF-DEL-TREE, NTF-DSN-*); AC-69 added to the event-notifications slice with its inventory row. why: the signed U4a sitting (spec f5b647a1) draws surfaces the catalogue had no entries for and falsifies the deferred-status-page claims. rejected: padding ABSENT claims to meet the selection floor (writer declined; states 62/63/64/67 carry none - advisory probes only); NTF-DEL-TREE-COLLAPSE this pass (undrawn, no honest shape - deferred to build close).",
+      "reason": "changes: state 68-plan-revisions authored signed (owner-signed 2026-12-15; the Revisions-tab open grid, previously spec+build only with no mock state) plus five claims (NTF-PLN-REVISIONS spec-required AC-92 verbatim; COLS/CANCEL/HISTORY/INFORCE mock-only). Pure +68/-0 addition. why: owner directed the grid be designed and pinned now (2026-12-15) rather than evidenced only by the build capture. rejected: evidencing the grid by build capture alone (owner directed the design pinned now); padding ABSENT claims to meet the selection floor (writer declined, reviewer endorsed).",
       "verdict": "accepted",
-      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 3d0a83fe (LF, trailing whitespace trimmed, BOM dropped); all eight signed blocks match their mock hashes (owner, 2026-12-15); every changed/added quote verified verbatim in the approved spec; flips/retirements/rewordings faithful, inventory coherent under the guard; mock-claims guard 77/77; section 10a ACCEPT with two cosmetic P3s.",
-      "at": "2026-12-15T21:10:50.470Z"
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 942564c4 (LF, trailing whitespace trimmed, BOM dropped); signed block equals on-disk PNG hash 605bbf89; AC-92 quote verbatim incl. bold markers and line break; claims honest to the drawing (oldest-first r1-r4, r4 in force last, no row verb); section 10a ACCEPT with no findings; mock-claims guard 77/77.",
+      "at": "2026-12-15T22:31:03.801Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
