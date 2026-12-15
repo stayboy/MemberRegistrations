@@ -1,0 +1,91 @@
+# Round — notifications-u4a-plan-page (U4a: make the plan page whole)
+
+|                        |                                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — owner "begin" (2026-12-15) after the plans port merged (#346); mock sitting first, then the named wire gate + build |
+| Base                   | `b513c45`                                                                                                                  |
+| Tier                   | 2 — new wire reads, several feature components, mock re-cuts + protected-catalogue update; no migration, no auth change    |
+| Mode                   | `attended` (U4 grill accepted in full, owner "all yes" 2026-12-15; staffing question settled at open, below)               |
+| Worktree               | `notifications-u4a-plan-page` (this session) — sole checkout of `feat/notifications-u4a-plan-page` at open                 |
+| Review rounds          | 0 build reviews yet; U4 grill (20 questions, accepted) + spec review ACCEPT (0813) precede this round                      |
+| Gate runs in parent    | 1 (baseline)                                                                                                               |
+| Spec                   | U4 amendment APPROVED at `8eea9272…`, landed `5dfb570` (#344): AC-92, FR-83, FR-53, FR-22 design panel clauses, API rows   |
+| Workers                | `single`                                                                                                                   |
+| Implementer            | worker ollama-cloud/minimax-m3.1-flash (U4a build); parent opencode/muse-ember-1.1-free (integration)                      |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                    |
+
+## Seats
+
+| Seat         | Picked (local) | Period | Class          | Candidate probed                                 | Basis                                                                                                                                                         |
+| ------------ | -------------- | ------ | -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker       | `2026-12-15`   | peak   | `worker-flash` | `ollama-cloud/minimax-m3.1-flash`                | Owner directed at open (2026-12-15): minimax in seat, superseding the parent-session override kept minutes earlier; ranked peak fallback rung, tier unchanged |
+| reviewer     | pending        | peak   | `reviewer-pro` | `ollama-cloud/deepseek-v4.1-flash:1214`          | Tier 2 code-review rule (worker ran a different model); probed at close                                                                                       |
+| mock-builder | pending        | —      | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned unclocked rung (seats.json, both periods); probed at the sitting                                                                                       |
+
+## Why
+
+The `notifications-plans` port (#346, `b513c45`) landed the plan-page shell — landing, page states,
+Instances, Revise/Cancel/Re-freeze, the AC-52 card — with AC-92 recorded partial. U4a completes the
+page: **Send controls**, the **Deliveries** and **Change notices** tabs, and the **Poster designs**
+panel (the page's one authoring exception), behind the one wire gate the owner named for this round.
+The composer and its doors are U4b; the publish-opening UI is its own round (build-plan rows).
+
+## Plan
+
+1. **Mock sitting before the first code commit** (§14, grill Q18): re-cut `28` on the ported page,
+   sign `49` against the new base, and draw the new states (Poster designs panel + row menu, design
+   upload dialog, design refusal, Change notices tab, plan-page Deliveries tab). Catalogue claims
+   (`NTF-SUP-*` flip to PRESENT, new design claims) land via §10a — writer seat + 0813 review +
+   record entry at the new hash.
+2. **Wire gate (named by the owner 2026-12-15, U4a only)** — two additive reads, no migration:
+   implement the plan-scoped deliveries read the API table already names (rows carry `instanceId`),
+   and add the plan-scoped change-notices read (newest 50: date, title, timing, status with
+   per-channel counts, reason label or sent reason text, author, instant). OpenAPI regenerated,
+   snapshot + route/repo tests for both.
+3. **UI**: API clients (suppressions, designs + reach, plan deliveries, change notices); Send
+   controls (four cards, live list with Revoke, Add control dialog); Deliveries tab (read-only
+   trace, bulk retry, per-instance retry assembling ids via `instanceId`); Change notices tab
+   (newest-first list + true empty state; the composer doors land in U4b — see Deviations);
+   Poster designs panel (`Default` + per-slot rows, resolved thumbnails against the API origin,
+   Upload/Replace, Use no poster, Remove, reach-confirm dialog, refusal state, new-revision note).
+4. **Tests + captures**: DOM tests per component and per design verb (PUT file, PUT `{"none":true}`,
+   DELETE request assertions); e2e captures for every built signed state with parity rows; no
+   zero-test command counts as a pass.
+5. **Gates**: parent `verify:fast` + `verify`, targeted dom lanes, captures; Tier 2 review on
+   flash:1214; commit + PR on the owner's words.
+
+## Deviations
+
+- **Staffing (owner, at open)**: the parent-session override first kept (question posed at open) was
+  then switched by the owner to `ollama-cloud/minimax-m3.1-flash` in seat before any build code;
+  `seats.json` `modelExceptions.worker-flash` is updated in the opening commit (superseding the
+  `d9bdbae` parent-session entry). Tier 2 unchanged; the parent integrates and the flash:1214
+  reviewer gate stays independent of the worker.
+- **Grill seat ran off-ranking**: the U4 grill ran on `ollama-cloud/deepseek-v4.1-flash:1017`
+  (off-peak preference) while `grill-flash` off-peak ranks only clinepass 1017 — recorded here; the
+  frontier was presented verbatim and accepted in full.
+- **Composer doors deferred to U4b**: the Change notices tab's general door, AC-104's per-date
+  **Send a change notice** verb and the cancel-success handoff all open the composer (U4b, grill
+  Q1/Q20). U4a's tab is the list and its empty state; the page ships without a notice verb this
+  round, recorded partial as AC-92 already is.
+- **Predecessor parked, port landed**: `notifications-plans` is PARKED at `5198aa8` (never pushed);
+  its UI reached `main` via the closed `notifications-plans-port` round (#346). U4a extends that
+  shell and rebuilds nothing it owns (no landing, card, Cancel/Revise/Re-freeze, `44`/`61` states).
+
+## Review
+
+Pending build. Reviewer at close: `reviewer-pro` on flash:1214 per the Tier 2 rule (the minimax
+worker is a different model, so the split holds).
+
+Seat: consistent — pending the close review; the reviewer seat (flash:1214) stays independent of the minimax worker.
+
+## Verification
+
+- Baseline on `b513c45` before any U4a code: `verify:fast` 3/4 — the failures are the three PGlite migration files under full-suite load (`announce-once-migration`, `event-audiences-migration`, `event-parent-migration`), each isolated **pass** (4/4, 3/3, 9/9). Recorded Windows load-flake signature; CI `verify` is the witness.
+- Deps installed via the guard stamp in this worktree before the baseline.
+
+gate-run 2026-12-15T12:30:29.911Z profile=fast steps=3/4 lines=30 bytes=4263
+
+## Acceptance
+
+Pending.
