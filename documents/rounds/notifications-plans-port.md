@@ -168,6 +168,10 @@ Seat: consistent — grill round 5 frontier and the owner's all-yes are recorded
 review (Standards + Spec on the post-sync diff, `reviewer-pro` code `:1214` / non-code `0813`) is
 pending at open and its verdict lands here. No pre-sync verdict is carried as evidence (round 5 Q10).
 
+Protected catalogue (2026-12-15): `0813` exact-text review **ACCEPT** on the `NTF-PLN-IN-FORCE` trim + nine
+`baseline` values (normalized sha256 `406d1acca1905e42489a4aaf3608b2ee1eb60b0752303b697d921f37ceb048c2`);
+written by `protected-writer`, record entry appended (25th review), meta tripwires green.
+
 ## Deviations
 
 - **Same worktree, new branch (round 5 Q1 said "new worktree"):** the session's isolated worktree is
