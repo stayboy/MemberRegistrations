@@ -46,8 +46,10 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
    controls (four cards, live list with Revoke, Add control dialog); Deliveries tab (read-only
    trace, bulk retry, per-instance retry assembling ids via `instanceId`); Change notices tab
    (newest-first list + true empty state; the composer doors land in U4b — see Deviations);
-   Poster designs panel (`Default` + per-slot rows, resolved thumbnails against the API origin,
-   Upload/Replace, Use no poster, Remove, reach-confirm dialog, refusal state, new-revision note).
+   Poster designs tab (Default poster panel beside the grid; per-slot Inherit checkbox
+   (disabled while an own poster is held), Upload a poster/Replace poster button, Remove poster on own
+   rows, resolved thumbnails against the API origin, reach-confirm dialog, refusal state, new-revision
+   note; one Table with rowgroup headers whose button accessible names carry slot + roll-up).
 4. **Tests + captures**: DOM tests per component and per design verb (PUT file, PUT `{"none":true}`,
    DELETE request assertions); e2e captures for every built signed state with parity rows; no
    zero-test command counts as a pass.
@@ -68,6 +70,7 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
   **Send a change notice** verb and the cancel-success handoff all open the composer (U4b, grill
   Q1/Q20). U4a's tab is the list and its empty state; the page ships without a notice verb this
   round, recorded partial as AC-92 already is.
+- **Poster designs controls redesigned (owner-confirmed confusion, grill + owner Q4 modification)**: `Use no poster` vs `Remove` confused marker-vs-delete outcomes. Settled: Default panel beside the grid, per-slot inherit checkbox (disabled while an own poster is held - no tick-to-delete), Upload/Replace poster buttons, Remove poster (marker write) on own rows, no row menus. AC-92 amended before the re-cut; wire verbs unchanged.
 - **Predecessor parked, port landed**: `notifications-plans` is PARKED at `5198aa8` (never pushed);
   its UI reached `main` via the closed `notifications-plans-port` round (#346). U4a extends that
   shell and rebuilds nothing it owns (no landing, card, Cancel/Revise/Re-freeze, `44`/`61` states).
