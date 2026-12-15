@@ -21,7 +21,7 @@ import {
 import { ArrowClockwiseRegular, MailRegular } from '@fluentui/react-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { isUnauthorized } from '../../api/errors';
 import {
   getNotificationSummary,
@@ -295,13 +295,19 @@ export function DeliveriesPage() {
   const { baseUrl, session, signOut } = useSession();
   const { formatInstant, formatRange } = useDateTimeFormat();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const token = session?.token ?? '';
   const today = utcToday();
 
+  // A link in from the plan page's Deliveries tab carries the event name as
+  // `?q=`; the landing's search is the only event filter it has, so the tab
+  // lands pre-filtered. A read-only seed: later typing owns the field.
+  const linkedQuery = searchParams.get('q') ?? '';
+
   const [range, setRange] = useState(() => presetRange('7', today));
   const [channel, setChannel] = useState<'all' | NotificationDeliveryChannel>('all');
-  const [searchText, setSearchText] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchText, setSearchText] = useState(linkedQuery);
+  const [searchQuery, setSearchQuery] = useState(linkedQuery);
   const [status, setStatus] = useState<'any' | NotificationDeliveryStatusFilter>('any');
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [pageIndex, setPageIndex] = useState(0);

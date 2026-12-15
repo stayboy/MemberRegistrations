@@ -113,6 +113,7 @@ gate-run 2026-12-15T12:30:29.911Z profile=fast steps=3/4 lines=30 bytes=4263
 
 - Slice 1 (wire gate) parent spot-gate: plan-reads suites + snapshot/divergence **59 passed**; committed `24d0f9a`.
 - Slice 2a (page restructure, Send controls, grouped Instances) parent gate: targeted dom (InstancesPanel, SendControlsPanel, EventPlanPage, PlansLandingPage) **57/57 passed**.
+- Slice 2b (Deliveries/Change notices/Poster designs tabs) parent gate: targeted dom **63/63 passed** (worker full targeted claim 88 across 8 files).
 - Mock sitting signed by the owner 2026-12-15 (28 v51, 49 v8, 62 v8, 63 v6, 64 v7, 65 v7, 66 v8, 67 v3); catalogue §10a pass (states 62-67 authored, claims flipped/reworded/added) reviewed ACCEPT by 0813 and landed with its record entry. Sitting preceded this build per Q18; captures land with the build.
 
 ## Acceptance

@@ -298,6 +298,15 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
   };
 });
 
+vi.mock('../../api/notification-plan-tabs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-plan-tabs')>();
+  return {
+    ...actual,
+    listPlanDeliveries: vi.fn(async () => ({ items: [] })),
+    listPlanChangeNotices: vi.fn(async () => ({ notices: [] })),
+  };
+});
+
 vi.mock('../../api/events', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/events')>();
   return {
@@ -1166,6 +1175,16 @@ describe('EventPlanPage', () => {
     expect(
       controls.compareDocumentPosition(planPanel) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('mounts each follow-on tab from the strip', async () => {
+    renderPage();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Deliveries' }));
+    expect(await screen.findByText('No delivery yet')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Change notices' }));
+    expect(await screen.findByText('No change notice yet')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('tab', { name: 'Poster designs' }));
+    expect(await screen.findByText('No scheduled slot')).toBeInTheDocument();
   });
 
   it('mounts the tabs on a cancelled plan and offers no newer-ready line', async () => {

@@ -80,6 +80,9 @@ import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { EventStrip } from './EventStrip';
 import { InstancesPanel } from './InstancesPanel';
 import { SendControlsPanel } from './SendControlsPanel';
+import { DeliveriesTab } from './DeliveriesTab';
+import { ChangeNoticesTab } from './ChangeNoticesTab';
+import { PosterDesignsTab } from './PosterDesignsTab';
 
 const useStyles = makeStyles({
   page: {
@@ -728,10 +731,27 @@ export function EventPlanPage() {
                     formatDate={formatDate}
                     formatInstantDate={formatInstantDate}
                   />
-                ) : tab === 'revisions' ? (
-                  <RevisionsPanel revisions={plan.revisions} formatInstant={formatInstant} />
+                ) : tab === 'deliveries' ? (
+                  <DeliveriesTab
+                    eventId={eventId}
+                    eventName={eventName}
+                    instances={queueInstances}
+                    onRetried={async () => {
+                      await planQuery.refetch();
+                    }}
+                  />
+                ) : tab === 'change-notices' ? (
+                  <ChangeNoticesTab eventId={eventId} />
+                ) : tab === 'poster-designs' ? (
+                  <PosterDesignsTab
+                    eventId={eventId}
+                    plan={plan}
+                    onChanged={async () => {
+                      await planQuery.refetch();
+                    }}
+                  />
                 ) : (
-                  <PlanTabPlaceholder tab={tab} />
+                  <RevisionsPanel revisions={plan.revisions} formatInstant={formatInstant} />
                 )}
               </>
             ) : null}
@@ -741,8 +761,8 @@ export function EventPlanPage() {
             ) : null}
 
             <p className={styles.footnote}>
-              This page authors nothing: the Applies to, the slots, the content and the designs live
-              on the template; what materialises here is the frozen set.
+              This page authors one thing: the posters. The Applies to, the slots and the content
+              live on the template; the plan&apos;s own design set is its exception (FR-22).
             </p>
           </div>
 
@@ -941,34 +961,6 @@ function MatchingTemplatesPanel({
 }
 
 /**
- * The tab surfaces the follow-on fills (U4b/2b): Deliveries, Change notices and
- * Poster designs are drawn as tabs this round so the strip is whole, and each
- * states its empty state rather than the page advertising a broken surface.
- */
-function PlanTabPlaceholder({ tab }: { readonly tab: PlanTab }) {
-  const styles = useStyles();
-  const listStyles = useNotificationListStyles();
-  const titles: Readonly<Record<Exclude<PlanTab, 'instances' | 'revisions'>, string>> = {
-    deliveries: 'Deliveries',
-    'change-notices': 'Change notices',
-    'poster-designs': 'Poster designs',
-  };
-  const title = titles[tab as keyof typeof titles];
-  return (
-    <section className={listStyles.panel} aria-label={title}>
-      <div className={listStyles.panelHead}>
-        <Text className={listStyles.panelTitle}>{title}</Text>
-      </div>
-      <div className={styles.empty}>
-        <Text className={listStyles.emptyTitle}>Nothing here yet</Text>
-        <Text size={200} className={listStyles.muted}>
-          This tab is part of the plan-page build still in progress.
-        </Text>
-      </div>
-    </section>
-  );
-}
-
 /** The Revisions tab: the superseded and cancelled revisions (AC-92). */
 function RevisionsPanel({
   revisions,
