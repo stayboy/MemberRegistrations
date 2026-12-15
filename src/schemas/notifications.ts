@@ -1440,6 +1440,8 @@ export const notificationTemplatePreviewBlockSchema = z
     screens: z.array(z.string()),
     /** WhatsApp's flier header; null when the channel has none. */
     headerMediaUrl: z.string().nullable(),
+    /** Email's rendered HTML as it sends; null on the other channels (FR-78). */
+    html: z.string().nullable(),
   })
   .strict();
 
@@ -1488,11 +1490,10 @@ export const notificationTemplatePreviewSchema = z
 
 /**
  * One block of the plan-scoped preview (FR-22, FR-78): the template preview's
- * block shape plus its `html` (the email message as it sends) and the design
+ * block shape - `html` included since the 2026-12-12 amendment - plus the design
  * the block resolves (`own`, `default`, or `none` for a marker/text-only slot).
  */
 export const notificationPlanPreviewBlockSchema = notificationTemplatePreviewBlockSchema.extend({
-  html: z.string().nullable(),
   design: z.enum(['own', 'default', 'none']),
 });
 

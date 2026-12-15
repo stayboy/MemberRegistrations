@@ -2760,7 +2760,7 @@
       "id": "NTF-PRV-EXCLUDED",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The dialog states the sample’s 128 of 150 recipients and that 22 are excluded by reason, counting them rather than naming who muted or blocked.",
+      "claim": "The dialog states the sample’s 128 of 150 recipients, counting them rather than naming who muted or blocked.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

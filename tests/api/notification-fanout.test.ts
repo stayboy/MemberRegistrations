@@ -404,3 +404,100 @@ describe('the inbox body a slot sends (FR-70, AC-85, AC-90)', () => {
     expect(inboxSkipped).toBe(true);
   });
 });
+
+/**
+ * FR-14/N-9 after the 2026-12-12 amendment: email draws the poster through
+ * `{{flierImage}}` in the body and attaches nothing; SMS carries the short
+ * first-party `/f/{token}` link; WhatsApp's header is the absolute long form.
+ */
+describe('the flier variables at fan-out (FR-14, N-9)', () => {
+  function tinyPng(): Buffer {
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      Buffer.alloc(64, 9),
+    ]);
+  }
+
+  it('renders the poster inline, attaches nothing, and shortens the SMS link', async () => {
+    const local = await createTestApp();
+    const seeded = await seedEvent(local.db, {
+      name: 'Poster Convention',
+      startDate: anchorDate,
+      endDate: anchorDate,
+      startTime: '09:00',
+      endTime: '12:00',
+      sessions: [{ date: anchorDate }],
+    });
+    const member = await request(local.app)
+      .post('/v1/members')
+      .set(writeHeaders)
+      .send({
+        memberNo: 'M-FAN-P',
+        firstName: 'Poster',
+        lastName: 'Fanout',
+        joinedOn: '2020-01-01',
+        contacts: [
+          { kind: 'phone', value: testPhone() },
+          { kind: 'email', value: 'poster@example.org' },
+          { kind: 'whatsapp', value: testPhone() },
+        ],
+      });
+    expect(member.status).toBe(201);
+    await local.db.query(
+      `update member_contacts set verified_at = now() where member_id = $1 and value = 'poster@example.org'`,
+      [member.body.id],
+    );
+
+    const made = await seedPlanInForce(local.db, local.app, seeded.eventId, {
+      schedule: [{ kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 }],
+      content: {
+        kinds: {
+          starts: {
+            email: {
+              subject: '{{eventName}}',
+              body: {
+                type: 'doc',
+                content: [
+                  { type: 'paragraph', content: [{ type: 'text', text: '{{flierImage}}' }] },
+                ],
+              },
+              bodyText: 'See {{flierUrl}}',
+            },
+            sms: { bodyText: 'Starts soon: {{flierUrl}}' },
+            whatsapp: { templateName: 'event_starts', parameterMap: { firstName: 1 } },
+          },
+        },
+      },
+    });
+    const design = await request(local.app)
+      .put(`/v1/events/${seeded.eventId}/notification-plan/designs/starts-1`)
+      .set(writeHeaders)
+      .set('Content-Type', 'image/png')
+      .send(tinyPng());
+    expect(design.status).toBe(201);
+
+    const instance = made.instances.find((entry) => entry.kind === 'starts')!;
+    await fanOutInstance(local.db, instance.id);
+    const rows = await local.db.query<{ id: string; channel: string }>(
+      `select id, channel from notification_deliveries where instance_id = $1 and member_id = $2`,
+      [instance.id, member.body.id],
+    );
+    const email = new FakeNotificationSender('email');
+    const sms = new FakeNotificationSender('sms');
+    const whatsapp = new FakeNotificationSender('whatsapp');
+    const senders = { email, sms, whatsapp };
+    for (const row of rows) await deliverNotification(local.db, senders, row.id);
+
+    const poster = email.calls[0]!.payload;
+    expect(poster.html).toContain('<img src="http://localhost:3000/fliers/');
+    expect(poster.html).not.toContain('{{flierImage}}');
+    expect(poster.text).toMatch(/http:\/\/localhost:3000\/fliers\/[a-f0-9]{64}/);
+    expect(poster.attachments).toBeUndefined();
+
+    expect(sms.calls[0]!.payload.text).toMatch(/http:\/\/localhost:3000\/f\/[a-f0-9]{16}$/);
+    expect(sms.calls[0]!.payload.text).not.toContain('{{');
+    expect(whatsapp.calls[0]!.payload.mediaUrl).toMatch(/^http:\/\/localhost:3000\/fliers\//);
+
+    await local.close();
+  });
+});

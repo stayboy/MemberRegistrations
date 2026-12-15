@@ -1,10 +1,15 @@
 import { ValidationError } from '../../errors/domain-errors.js';
 import { GSM_BASIC, GSM_EXTENSION, septets, toGsm7 } from '../gsm7.js';
 import {
+  EMAIL_BODY_VARIABLES,
   EMAIL_TEXT_VARIABLES,
+  NOTIFICATION_FLIER_IMAGE_VARIABLE,
+  NOTIFICATION_FLIER_URL_VARIABLE,
+  SMS_VARIABLES,
   escapeHtml,
   substituteHtml,
   substitutePlain,
+  variablesIn,
   type NotificationValues,
 } from './variables.js';
 
@@ -95,11 +100,54 @@ export function validateEmailDocument(document: unknown): EmailNode {
   return root;
 }
 
+/**
+ * A `{{flierImage}}` paragraph is the poster's place in the body: the whole
+ * paragraph's text is the one token. It is **not** a TipTap node; the alone rule
+ * is a save and render validation over the text (FR-14, 2026-12-12).
+ */
+function isFlierImageParagraph(node: EmailNode): boolean {
+  if (node.type !== 'paragraph') return false;
+  const children = node.content ?? [];
+  if (children.length === 0) return false;
+  if (!children.every((child) => child.type === 'text')) return false;
+  return (
+    children
+      .map((child) => child.text ?? '')
+      .join('')
+      .trim() === `{{${NOTIFICATION_FLIER_IMAGE_VARIABLE}}}`
+  );
+}
+
+/**
+ * Refuses `{{flierImage}}` anywhere but alone in its own paragraph, with
+ * `422 flier_variable_not_alone` (FR-14). A heading, a list item or a paragraph
+ * that also carries text is refused; in deliveries an unresolved poster renders
+ * empty, while previews draw the labelled Sample flier placeholder instead.
+ */
+export function assertFlierImageAlone(document: EmailNode): void {
+  const token = `{{${NOTIFICATION_FLIER_IMAGE_VARIABLE}}}`;
+  const visit = (node: EmailNode, parent: EmailNode | null): void => {
+    if (
+      node.type === 'text' &&
+      variablesIn(node.text ?? '').includes(NOTIFICATION_FLIER_IMAGE_VARIABLE)
+    ) {
+      if (!parent || !isFlierImageParagraph(parent) || !(node.text ?? '').includes(token)) {
+        throw new ValidationError(
+          `flier_variable_not_alone: {{${NOTIFICATION_FLIER_IMAGE_VARIABLE}}} must stand alone in its paragraph`,
+          'flier_variable_not_alone',
+        );
+      }
+    }
+    for (const child of node.content ?? []) visit(child, node);
+  };
+  visit(document, null);
+}
+
 function renderTextNode(node: EmailNode, values: NotificationValues): string {
   // The stored text is escaped first, then each variable value is escaped as it
   // is substituted, so neither the author nor a member's name can inject markup.
   let html = escapeHtml(node.text ?? '');
-  html = substituteHtml(html, values);
+  html = substituteHtml(html, values, EMAIL_BODY_VARIABLES);
   for (const mark of [...(node.marks ?? [])].reverse()) {
     switch (mark.type) {
       case 'bold':
@@ -122,20 +170,50 @@ function renderTextNode(node: EmailNode, values: NotificationValues): string {
   return html;
 }
 
-function renderNode(node: EmailNode, values: NotificationValues): string {
+function renderPoster(
+  values: NotificationValues,
+  flier: FlierReference | null,
+  placeholder: PosterPlaceholder | null,
+): string {
+  if (!flier) {
+    if (!placeholder) return '';
+    // Preview-only (FR-78): a labelled, non-navigable stand-in in the poster's
+    // place. A real send never gets here; an unresolved poster is simply absent.
+    return (
+      '<p style="margin:0 0 12px;padding:12px;border:1px dashed #999;color:#666">' +
+      `<strong>${escapeHtml(placeholder.label)}</strong><br>` +
+      `${escapeHtml(placeholder.caption)}</p>`
+    );
+  }
+  const alt = values.eventName?.trim() || 'Event poster';
+  return (
+    `<p style="margin:0 0 12px"><img src="${escapeHtml(flier.url)}" alt="${escapeHtml(alt)}"` +
+    ' style="max-width:100%;height:auto"></p>'
+  );
+}
+
+function renderNode(
+  node: EmailNode,
+  values: NotificationValues,
+  flier: FlierReference | null,
+  placeholder: PosterPlaceholder | null,
+): string {
   switch (node.type) {
     case 'doc':
-      return (node.content ?? []).map((child) => renderNode(child, values)).join('');
+      return (node.content ?? [])
+        .map((child) => renderNode(child, values, flier, placeholder))
+        .join('');
     case 'paragraph':
+      if (isFlierImageParagraph(node)) return renderPoster(values, flier, placeholder);
       return `<p style="margin:0 0 12px">${(node.content ?? [])
-        .map((child) => renderNode(child, values))
+        .map((child) => renderNode(child, values, flier, placeholder))
         .join('')}</p>`;
     case 'heading': {
       const level = node.attrs?.level === 3 ? 3 : 2;
       return `<h${level} style="margin:18px 0 8px;font-size:${level === 3 ? 17 : 20}px">${(
         node.content ?? []
       )
-        .map((child) => renderNode(child, values))
+        .map((child) => renderNode(child, values, flier, placeholder))
         .join('')}</h${level}>`;
     }
     case 'text':
@@ -144,14 +222,16 @@ function renderNode(node: EmailNode, values: NotificationValues): string {
       return '<br>';
     case 'bulletList':
       return `<ul style="margin:0 0 12px;padding-left:20px">${(node.content ?? [])
-        .map((child) => renderNode(child, values))
+        .map((child) => renderNode(child, values, flier, placeholder))
         .join('')}</ul>`;
     case 'orderedList':
       return `<ol style="margin:0 0 12px;padding-left:20px">${(node.content ?? [])
-        .map((child) => renderNode(child, values))
+        .map((child) => renderNode(child, values, flier, placeholder))
         .join('')}</ol>`;
     case 'listItem':
-      return `<li>${(node.content ?? []).map((child) => renderNode(child, values)).join('')}</li>`;
+      return `<li>${(node.content ?? [])
+        .map((child) => renderNode(child, values, flier, placeholder))
+        .join('')}</li>`;
     case 'image':
       return `<img src="${escapeHtml(String(node.attrs?.src ?? ''))}" alt="${escapeHtml(
         String(node.attrs?.alt ?? ''),
@@ -166,10 +246,13 @@ function renderNode(node: EmailNode, values: NotificationValues): string {
  * nodes in order, a blank line between paragraphs and headings, a line break
  * per list item, and a hard break as one newline. `{{name}}` stays verbatim -
  * the renderer substitutes it at send time - and no markup is emitted, because
- * this is the text a text-only mail client receives.
+ * this is the text a text-only mail client receives. A `{{flierImage}}`
+ * paragraph becomes the **`{{flierUrl}}` value**, so the token never reaches a
+ * member and an image-less client still gets the link (FR-14, FR-61).
  */
 export function emailDocumentText(document: EmailNode): string {
   const root = validateEmailDocument(document);
+  assertFlierImageAlone(root);
 
   const inline = (node: EmailNode): string => {
     if (node.type === 'text') return node.text ?? '';
@@ -182,6 +265,8 @@ export function emailDocumentText(document: EmailNode): string {
       case 'doc':
         return (node.content ?? []).flatMap((child) => blocks(child));
       case 'paragraph':
+        if (isFlierImageParagraph(node)) return [`{{${NOTIFICATION_FLIER_URL_VARIABLE}}}`];
+        return [inline(node)];
       case 'heading':
         return [inline(node)];
       case 'bulletList':
@@ -208,28 +293,27 @@ export interface EmailTemplateContent {
   bodyText: string;
 }
 
-export interface RenderedAttachment {
-  filename: string;
-  contentType: string;
-  url: string;
-  inline: boolean;
-}
-
 export interface RenderedEmail {
   subject: string;
   html: string;
   text: string;
-  attachments: RenderedAttachment[];
 }
 
-const EXTENSION: Record<string, string> = {
-  'image/webp': 'webp',
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-};
+/**
+ * A preview-only stand-in for a slot whose design chain resolves none (FR-78).
+ * The label is what a `{{flierUrl}}` occurrence reads; the caption states the
+ * gap. A real delivery never receives one: an unresolved poster is absent.
+ */
+export interface PosterPlaceholder {
+  label: string;
+  caption: string;
+}
 
 export interface FlierReference {
+  /** The absolute long poster URL email draws and WhatsApp sends as header media. */
   url: string;
+  /** The absolute short first-party `GET /f/{token}` form SMS renders. */
+  shortUrl: string;
   contentType: string;
   token: string;
 }
@@ -250,33 +334,28 @@ function emailShell(bodyHtml: string, values: NotificationValues, replyTo: strin
 
 /**
  * Email: HTML from the document, the stored plain-text alternative, and the
- * flier as an inline attachment (FR-13, N-9). The attachment URL is the public
- * immutable `/fliers/{token}` path; R3's sender prefixes the API origin.
+ * poster drawn inline through the body's own `{{flierImage}}` (FR-14, N-9). It
+ * never attaches the file: the body decides where, and whether, the poster
+ * appears. The flier URLs are absolute, minted by the caller from the configured
+ * public origin. A `placeholder` is preview-only (FR-78): it stands in for a
+ * poster the slot cannot resolve, and no delivery passes one.
  */
 export function renderEmail(
   content: EmailTemplateContent,
   values: NotificationValues,
   flier: FlierReference | null,
   replyTo: string | null,
+  placeholder: PosterPlaceholder | null = null,
 ): RenderedEmail {
   const document = validateEmailDocument(content.body);
-  const bodyHtml = renderNode(document, values);
+  assertFlierImageAlone(document);
+  const bodyHtml = renderNode(document, values, flier, placeholder);
   const subject = substitutePlain(content.subject, values).replaceAll(/[\r\n]+/g, ' ');
   const text = substitutePlain(content.bodyText, values, EMAIL_TEXT_VARIABLES);
   return {
     subject,
     html: emailShell(bodyHtml, values, replyTo),
     text,
-    attachments: flier
-      ? [
-          {
-            filename: `flier.${EXTENSION[flier.contentType] ?? 'bin'}`,
-            contentType: flier.contentType,
-            url: flier.url,
-            inline: true,
-          },
-        ]
-      : [],
   };
 }
 
@@ -375,7 +454,7 @@ export function smsSegments(body: string): RenderedSms {
 }
 
 export function renderSms(bodyText: string, values: NotificationValues): RenderedSms {
-  return smsSegments(substitutePlain(bodyText, values));
+  return smsSegments(substitutePlain(bodyText, values, SMS_VARIABLES));
 }
 
 /** The Nalo adapter's cap; a longer body paginates rather than truncating. */
@@ -438,11 +517,42 @@ export interface InboxBodySource {
 }
 
 /**
+ * The inbox body and where it came from: a stored `ussd` body is **authored**
+ * (the saved USSD allowlist, no flier name), while inheriting the SMS body makes
+ * it **derived**, so `{{flierUrl}}` renders the short link the SMS carries
+ * (FR-70, AC-85, AC-90; N-9).
+ */
+export interface InboxSource {
+  text: string;
+  derived: boolean;
+}
+
+export function inboxSource(payload: InboxBodySource | undefined | null): InboxSource | null {
+  if (payload?.ussd) return { text: payload.ussd.bodyText, derived: false };
+  if (payload?.sms) return { text: payload.sms.bodyText, derived: true };
+  return null;
+}
+
+/**
  * The inbox (USSD) body a slot sends (FR-70, AC-85, AC-90): the officer's
  * customised `ussd` body when the slot carries one, else the SMS body the inbox
  * inherits, else null when it carries neither. The fan-out and the preview both
  * call this, so the derived block an officer sees is the body a member receives.
  */
 export function inboxBody(payload: InboxBodySource | undefined | null): string | null {
-  return payload?.ussd?.bodyText ?? payload?.sms?.bodyText ?? null;
+  return inboxSource(payload)?.text ?? null;
+}
+
+/**
+ * The **derived** inbox: the SMS body the inbox inherits, so it may name
+ * `{{flierUrl}}` and renders the same short form SMS uses (N-9, 2026-12-12).
+ * An authored `ussd` body goes through `renderUssd`, whose allowlist refuses it.
+ */
+export function renderDerivedInbox(
+  bodyText: string,
+  values: NotificationValues,
+  budget: number = DEFAULT_USSD_BUDGET,
+): RenderedUssd {
+  const body = toGsm7(substitutePlain(bodyText, values, SMS_VARIABLES));
+  return { body, screens: paginateUssd(body, budget), budget };
 }

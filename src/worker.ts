@@ -59,7 +59,13 @@ async function main(): Promise<void> {
     MESSAGE_SEND_TOKEN: env.MESSAGE_SEND_TOKEN,
   });
   const events = new EventRepository(db);
-  registerNotificationHandlers(queue, { db, queue, senders, events });
+  registerNotificationHandlers(queue, {
+    db,
+    queue,
+    senders,
+    events,
+    publicBaseUrl: env.PUBLIC_BASE_URL,
+  });
 
   await queue.start();
 

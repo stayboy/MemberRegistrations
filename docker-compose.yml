@@ -99,6 +99,9 @@ services:
       # The public member acceptance page is served by the Compose UI on 8080;
       # the SMS appends #t=<token> to this base (MR-51).
       VERIFICATION_LINK_BASE: http://localhost:8080/v
+      # The public origin absolute flier links are minted from (N-9): an email
+      # or SMS a member receives carries a full URL, served by this stack on 8080.
+      PUBLIC_BASE_URL: http://localhost:8080
       # The local stack polls continuously (N-8, FR-42): a containerised Postgres
       # has no hourly meter, so cadence buys nothing here. Hosted sets 15.
       NOTIFICATION_TRIGGER_MINUTES: 0

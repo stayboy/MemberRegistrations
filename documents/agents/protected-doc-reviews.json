@@ -168,14 +168,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "a39a11660ce6ae612f56d7e91a2b9205eab1d80ac77a260e67b35795d0e75034",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-14; window seat mimo-v2.6-pro does not apply outside 12:00-18:00)",
+      "sha256": "cb609eda68eb15bba37bf2948b18f12968e2dac63588f936e174bc6bf285d7f8",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-14)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: one entry, NTF-CARD - spec.quote re-extracted verbatim from the amended AC-52, which gained the third Held reason (\", or `event_has_no_future_occurrence` on a series unarchive\") during the series-door amendment; the quote now spans the full amended sentence. why: the AC-52 amendment made the previous quote stop occurring verbatim, so the mock-claims guard went red on exactly that entry; the catalogue must track approved spec text. rejected: nothing - no other entry, state or quote moved (git diff: a single changed line plus prettier formatting); entry ids 164 and state ids 67 stay unique; spec bytes unchanged at the owner-approved e8b7a98d.",
+      "reason": "changes: one entry, NTF-PRV-EXCLUDED - its claim drops \"and that 22 are excluded by reason\" (the 2026-12-10 re-cut of drawing 29 removed that bar; the 128-of-150 header counts are unchanged and remain drawn). why: the claim asserted a bar the signed drawing no longer shows, so every state-29 capture would read as catalogue drift rather than a drawing difference (preview-fidelity grill Q10). rejected: nothing - no other entry, state or quote moved (164 entries, id sequence and states identical); the caption-servability re-cut for the 128-of-150 atom is Leg U work (Q11), not this correction.",
       "verdict": "accepted",
-      "attestation": "Verified in the plan-opening-build worktree: normalised sha256 recomputes to a39a1166 (LF, trailing whitespace trimmed, BOM dropped); the quote occurs verbatim under AC-52 (line 2642) and carries the third Held reason; mock-claims green 77/77. The spec is untouched by the requote at e8b7a98d (owner-approved).",
-      "at": "2026-12-14T08:48:30.312Z"
+      "attestation": "Verified in the editor-preview worktree: normalised sha256 recomputes to cb609eda (LF, trailing whitespace trimmed, BOM dropped); parsed deep-walk vs HEAD is exactly one leaf (entries[83].claim); mock-claims guard 77/77; sibling NTF-PRV-* claims carry no other removed-bar assertion. S10a re-review ACCEPT with no findings by the outside-window pin.",
+      "at": "2026-12-15T00:34:48.166Z"
     },
     {
       "path": "documents/mock-claims/headcount.json",

@@ -10,8 +10,6 @@ import {
 } from '../errors/domain-errors.js';
 import {
   assertSlots,
-  reminderPositions,
-  resolveSlot,
   slotPositions,
   type PlanEventFacts,
   type PlanSlotInput,
@@ -25,27 +23,23 @@ import {
   scheduledDesignKeys,
 } from '../domain/notifications/designs.js';
 import { PHOTO_MAX_BYTES, isAnimatedFlier, mediaTypeOf, sniffFlierType } from '../domain/photos.js';
+import { flierLinks } from '../domain/notifications/flier-links.js';
+import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import {
-  DEFAULT_USSD_BUDGET,
-  inboxBody,
-  renderEmail,
-  renderSms,
-  renderUssd,
-  renderWhatsApp,
-  smsSegments,
-  type EmailNode,
-  type FlierReference,
-} from '../domain/notifications/render.js';
+  buildPreviewBlocks,
+  previewCounts,
+  previewSlotList,
+  previewSmsSegmentRange,
+  resolvePreviewSlots,
+  SAMPLE_FLIER_PLACEHOLDER,
+} from './notification-preview.js';
 import {
   resolvedValues,
-  substitutePlain,
   weekdayName,
   wholeDaysBetween,
   type NotificationValues,
 } from '../domain/notifications/variables.js';
-import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import { audienceRegister } from './audience-members.js';
-import { audienceRules, eventAudiences } from './event-audiences.js';
+import type { FlierReference } from '../domain/notifications/render.js';
 import {
   assertTriggerCanHonourStarts,
   assertEventHasFutureOccurrence,
@@ -113,6 +107,8 @@ export class NotificationPlanRepository {
     private readonly _flierStore: FlierStore,
     /** The deployed trigger cadence (N-8, FR-41, FR-42); `0` is continuous. */
     private readonly triggerMinutes: number = 0,
+    /** The public origin absolute poster links are minted from (N-9). */
+    private readonly publicBaseUrl: string = DEFAULT_PUBLIC_BASE_URL,
   ) {}
 
   // -- the read ---------------------------------------------------------------
@@ -374,6 +370,28 @@ export class NotificationPlanRepository {
     const bytes = await this._flierStore.load(locatorOf(row));
     if (!bytes) return null;
     return { bytes, contentType: row.content_type, byteSize: bytes.length };
+  }
+
+  /**
+   * The short SMS form's read (N-9): a token prefix of at least sixteen hex
+   * characters that matches exactly one stored flier. Two matches is a refusal
+   * (the route answers 404), never a guess.
+   */
+  async loadFlierByPrefix(
+    prefix: string,
+  ): Promise<{ bytes: Uint8Array; contentType: string; byteSize: number } | null> {
+    const rows = await this.db.query<FlierRow>(
+      `select token, storage, storage_key, bytes, content_type, byte_size, sha256, uploaded_at
+         from event_fliers
+        where token like $1 || '%'
+        order by token
+        limit 2`,
+      [prefix],
+    );
+    if (rows.length !== 1) return null;
+    const bytes = await this._flierStore.load(locatorOf(rows[0]!));
+    if (!bytes) return null;
+    return { bytes, contentType: rows[0]!.content_type, byteSize: bytes.length };
   }
 
   private async instancesFor(
@@ -1808,9 +1826,10 @@ export class NotificationPlanRepository {
     const now = new Date();
     const at = facts.startDate;
     const occurrence = facts.occurrences.find((entry) => entry.date === at);
-    const [defaultsRow] = await this.db.query<{ church_name: string }>(
-      "select church_name from notification_defaults where id = 'church'",
-    );
+    const [defaultsRow] = await this.db.query<{
+      church_name: string;
+      email_reply_to: string | null;
+    }>("select church_name, email_reply_to from notification_defaults where id = 'church'");
     const baseValues: NotificationValues = resolvedValues({
       firstName: 'Sample recipient',
       fullName: 'Sample recipient',
@@ -1829,194 +1848,44 @@ export class NotificationPlanRepository {
       daysToGo: wholeDaysBetween(at, at),
     });
 
-    const resolvedSlots = schedule.map((slot, sortOrder) => ({
-      slot,
-      sortOrder,
-      instants: resolveSlot(
-        { kind: slot.kind, anchor: slot.anchor, offsetMinutes: slot.offsetMinutes, sortOrder },
-        facts,
-        now,
-      ),
-    }));
-    const positions = reminderPositions(
-      resolvedSlots.flatMap(({ slot, sortOrder, instants }) => {
-        const [instant] = instants;
-        return instant
-          ? [
-              {
-                key: slot.slotId,
-                kind: slot.kind,
-                anchor: slot.anchor,
-                sortOrder,
-                sendAt: instant.instant,
-                occurrenceDate: instant.occurrenceDate,
-              },
-            ]
-          : [];
-      }),
-    );
+    const { resolvedSlots, positions } = resolvePreviewSlots(schedule, facts, now);
     const slotPositionsByIndex = slotPositions(planSlotInputs(schedule));
-    const slots = resolvedSlots.map(({ slot, instants }) => ({
-      slotId: slot.slotId,
-      resolvedAt:
-        slot.anchor === 'revision' || !instants[0] ? null : instants[0].instant.toISOString(),
-      occurrenceCount: slot.anchor === 'revision' ? null : instants.length,
-    }));
+    const slots = previewSlotList(resolvedSlots);
 
-    const blocks: NotificationPlanPreview['blocks'] = [];
-    const smsBodies: string[] = [];
-    for (const [index, slot] of schedule.entries()) {
-      const payload = content.slotOverrides?.[slot.slotId] ?? content.kinds[slot.kind];
-      if (!payload) continue;
-      const slotKey = designKeyFor(slot.kind, slotPositionsByIndex[index]!.positionInKind);
-      const resolution = resolveDesign(designs, slotKey);
-      const entry = resolution.entry;
-      const flierRef: FlierReference | null =
-        entry && entry.token !== null
-          ? {
-              token: entry.token,
-              contentType: entry.content_type as FlierReference['contentType'],
-              url: `/fliers/${entry.token}`,
-            }
-          : null;
-      const designName =
-        resolution.state === 'own'
-          ? ('own' as const)
-          : resolution.state === 'plan_default'
-            ? ('default' as const)
-            : ('none' as const);
-      const position = positions.get(slot.slotId);
-      const slotValues: NotificationValues = {
-        ...baseValues,
-        flierUrl: flierRef ? `/fliers/${flierRef.token}` : null,
-        ...(position
-          ? {
-              reminderNumber: String(position.reminderNumber),
-              reminderCount: String(position.reminderCount),
-            }
-          : {}),
-      };
-      const frame = {
-        slotId: slot.slotId,
-        kind: slot.kind,
-        anchor: slot.anchor,
-        offsetMinutes: slot.offsetMinutes,
-      };
-      if (payload.email) {
-        const rendered = renderEmail(
-          {
-            subject: payload.email.subject,
-            body: payload.email.body as unknown as EmailNode,
-            bodyText: payload.email.bodyText ?? '',
-          },
-          slotValues,
-          flierRef,
-          null,
-        );
-        blocks.push({
-          ...frame,
-          channel: 'email',
-          subject: rendered.subject,
-          body: rendered.text,
-          screens: [],
-          headerMediaUrl: null,
-          html: rendered.html,
-          design: designName,
-        });
-      }
-      if (payload.sms) {
-        const rendered = renderSms(payload.sms.bodyText, slotValues);
-        smsBodies.push(payload.sms.bodyText);
-        blocks.push({
-          ...frame,
-          channel: 'sms',
-          subject: null,
-          body: rendered.body,
-          screens: [],
-          headerMediaUrl: null,
-          html: null,
-          design: designName,
-        });
-      }
-      const inboxText = inboxBody(payload);
-      if (inboxText) {
-        const rendered = renderUssd(inboxText, slotValues, DEFAULT_USSD_BUDGET);
-        blocks.push({
-          ...frame,
-          channel: 'ussd',
-          subject: null,
-          body: rendered.body,
-          screens: rendered.screens,
-          headerMediaUrl: null,
-          html: null,
-          design: designName,
-        });
-      }
-      if (payload.whatsapp) {
-        const rendered = renderWhatsApp(
-          {
-            templateName: payload.whatsapp.templateName,
-            parameterMap: payload.whatsapp.parameterMap,
-          },
-          slotValues,
-          flierRef,
-        );
-        blocks.push({
-          ...frame,
-          channel: 'whatsapp',
-          subject: null,
-          body: rendered.body,
-          screens: [],
-          headerMediaUrl: rendered.headerMediaUrl,
-          html: null,
-          design: designName,
-        });
-      }
-    }
+    const built = buildPreviewBlocks({
+      schedule,
+      content,
+      values: baseValues,
+      positions,
+      replyTo: defaultsRow?.email_reply_to ?? null,
+      placeholder: SAMPLE_FLIER_PLACEHOLDER,
+      resolveFlier: (slot, index) => {
+        const slotKey = designKeyFor(slot.kind, slotPositionsByIndex[index]!.positionInKind);
+        const resolution = resolveDesign(designs, slotKey);
+        const entry = resolution.entry;
+        const flier: FlierReference | null =
+          entry && entry.token !== null
+            ? {
+                token: entry.token,
+                contentType: entry.content_type as FlierReference['contentType'],
+                ...flierLinks(this.publicBaseUrl, entry.token),
+              }
+            : null;
+        const design =
+          resolution.state === 'own'
+            ? ('own' as const)
+            : resolution.state === 'plan_default'
+              ? ('default' as const)
+              : ('none' as const);
+        return { flier, design };
+      },
+    });
+    // The plan shape names the resolved design on every block; the shared builder
+    // carries it when the resolver supplies it.
+    const blocks = built.blocks as NotificationPlanPreview['blocks'];
+    const smsBodies = built.smsBodies;
 
-    const rules = audienceRules(await eventAudiences(this.db, eventId));
-    const register = await audienceRegister(this.db, at);
-    const matched = register.filter((member) => memberMatchesEventAudiences(rules, member, at));
-    const resolved = await resolveRecipients(
-      this.db,
-      matched.map((member) => member.id),
-      now,
-    );
-    const counts = {
-      audience: matched.length,
-      email: matched.filter((member) => resolved.destinations.get(member.id)?.has('email')).length,
-      whatsapp: matched.filter((member) => resolved.destinations.get(member.id)?.has('whatsapp'))
-        .length,
-      sms: matched.filter((member) => resolved.destinations.get(member.id)?.has('sms')).length,
-      ussd: matched.filter((member) => resolved.inboxEligible.has(member.id)).length,
-    };
-
-    let smsSegmentRange = { min: 0, max: 0 };
-    if (smsBodies.length > 0 && matched.length > 0) {
-      const named = matched
-        .map((member) => ({
-          firstName: member.firstName,
-          fullName: [member.firstName, member.lastName, member.otherNames]
-            .filter((part) => part && part.trim())
-            .join(' '),
-        }))
-        .sort((left, right) => left.fullName.length - right.fullName.length);
-      let min = Number.POSITIVE_INFINITY;
-      let max = 0;
-      for (const body of smsBodies) {
-        for (const name of [named[0]!, named[named.length - 1]!]) {
-          const value = resolvedValues({
-            ...baseValues,
-            firstName: name.firstName,
-            fullName: name.fullName,
-          });
-          const segments = smsSegments(substitutePlain(body, value)).segments;
-          min = Math.min(min, segments);
-          max = Math.max(max, segments);
-        }
-      }
-      smsSegmentRange = { min, max };
-    }
+    const { matched, counts } = await previewCounts(this.db, eventId, at, now);
 
     return {
       revision: inForce.revision,
@@ -2025,7 +1894,7 @@ export class NotificationPlanRepository {
       slots,
       blocks,
       counts,
-      smsSegmentRange,
+      smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
     };
   }
 

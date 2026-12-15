@@ -4,6 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp, readHeaders, writeHeaders, type TestApp } from '../helpers/app.js';
 import { seedEvent } from '../helpers/event-fixtures.js';
+import { testPhone } from '../helpers/member-fixtures.js';
 import {
   DEFAULT_CONTENT,
   DEFAULT_SCHEDULE,
@@ -605,6 +606,78 @@ describe('plan designs (FR-22, 0043)', () => {
     expect(Buffer.compare(await servedBytes(harness, carried!.url!), bytes)).toBe(0);
   });
 
+  it('serves the same poster through the short first-party /f/{token} route', async () => {
+    const { eventId } = await inForcePlan(harness, 'Short link');
+    await putDesign(harness, eventId, 'default', bytes);
+    const url = designOf(await planRead(harness, eventId), 'default')!.url!;
+    const token = url.split('/').pop()!;
+
+    const short = await request(harness.app).get(`/f/${token.slice(0, 16)}`);
+    expect(short.status).toBe(200);
+    expect(short.headers['content-type']).toBe('image/png');
+    expect(Buffer.compare(short.body as Buffer, bytes)).toBe(0);
+
+    expect((await request(harness.app).get(`/f/${token.slice(0, 15)}`)).status).toBe(404);
+    expect((await request(harness.app).get('/f/0000000000000000')).status).toBe(404);
+    expect((await request(harness.app).get('/f/not-hex-token-0000')).status).toBe(404);
+  });
+
+  it('absolutises the preview poster and shortens the SMS link, with html per block', async () => {
+    const eventId = await activeEvent(harness, 'Absolute preview');
+    const template = await seedTemplate(
+      harness.db,
+      scopedTo(eventId, {
+        name: 'Absolute preview template',
+        schedule: [{ kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 }],
+        content: {
+          kinds: {
+            starts: {
+              email: {
+                subject: '{{eventName}}',
+                body: {
+                  type: 'doc',
+                  content: [
+                    { type: 'paragraph', content: [{ type: 'text', text: '{{flierImage}}' }] },
+                  ],
+                },
+                bodyText: 'See {{flierUrl}}',
+              },
+              sms: { bodyText: 'Poster {{flierUrl}}' },
+            },
+          },
+        },
+      }),
+    );
+    const made = await revise(harness.app, eventId, template.templateId);
+    expect(made.status).toBe(201);
+    const uploaded = await putDesign(harness, eventId, 'starts-1', bytes);
+    expect(uploaded.status).toBe(201);
+    const url = designOf(await planRead(harness, eventId), 'starts-1')!.url!;
+    const token = url.split('/').pop()!;
+
+    const preview = await request(harness.app)
+      .get(`/v1/notification-templates/${template.templateId}/preview?sampleEventId=${eventId}`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    const email = preview.body.blocks.find(
+      (block: { channel: string }) => block.channel === 'email',
+    );
+    const sms = preview.body.blocks.find((block: { channel: string }) => block.channel === 'sms');
+    expect(email.html).toContain(`<img src="http://localhost:3000/fliers/${token}"`);
+    expect(email.body).toContain(`http://localhost:3000/fliers/${token}`);
+    expect(sms.body).toContain(`http://localhost:3000/f/${token.slice(0, 16)}`);
+    expect(sms.html).toBeNull();
+
+    const planPreview = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/preview`)
+      .set(readHeaders);
+    expect(planPreview.status).toBe(200);
+    const planEmail = planPreview.body.blocks.find(
+      (block: { channel: string }) => block.channel === 'email',
+    );
+    expect(planEmail.html).toContain(`<img src="http://localhost:3000/fliers/${token}"`);
+  });
+
   it('the template preview shows the sample plan default except where the plan marks none', async () => {
     const { eventId, templateId } = await inForcePlan(harness, 'Preview marker');
     await putDesign(harness, eventId, 'default', bytes);
@@ -623,7 +696,7 @@ describe('plan designs (FR-22, 0043)', () => {
       (block: { channel: string; kind: string }) =>
         block.channel === 'whatsapp' && block.kind === 'starts',
     );
-    expect(announceWa?.headerMediaUrl).toBe(defaultUrl);
+    expect(announceWa?.headerMediaUrl).toBe(`http://localhost:3000${defaultUrl}`);
     expect(startsWa?.headerMediaUrl).toBeNull();
   });
 
@@ -685,6 +758,198 @@ describe('plan designs (FR-22, 0043)', () => {
       .set(readHeaders);
     expect(reach.status).toBe(200);
     expect(reach.body.futureSendCount).toBe(0);
+  });
+});
+
+/**
+ * The review's rework of the preview-fidelity renderer leg: the SMS segment
+ * range must count the (now legal) short flier link, and a slot whose design
+ * set resolves none draws the labelled **Sample flier** placeholder instead of
+ * an empty string or the literal token (FR-78, FR-22, N-9).
+ */
+describe('preview flier fidelity (FR-78, rework)', () => {
+  let harness: TestApp;
+  const bytes = tinyPng();
+  // The sample audience must be non-empty for the segment range to measure.
+  const members = [
+    { memberNo: 'M-PRV-1', firstName: 'Ada' },
+    { memberNo: 'M-PRV-2', firstName: 'Bartholomew' },
+  ];
+
+  beforeAll(async () => {
+    harness = await createTestApp();
+    for (const member of members) {
+      const created = await request(harness.app)
+        .post('/v1/members')
+        .set(writeHeaders)
+        .send({
+          memberNo: member.memberNo,
+          firstName: member.firstName,
+          lastName: 'Preview',
+          joinedOn: '2020-01-01',
+          contacts: [{ kind: 'phone', value: testPhone() }],
+        });
+      expect(created.status).toBe(201);
+    }
+  });
+
+  afterAll(async () => {
+    await harness.close();
+  });
+
+  const paragraph = (text: string) => ({
+    type: 'doc',
+    content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+  });
+
+  /** One event in force with a poster slot and a design-less sibling slot. */
+  async function posterEvent(name: string): Promise<{ eventId: string; templateId: string }> {
+    const eventId = await activeEvent(harness, name);
+    // 121 GSM characters plus the ~40-character short link crosses the 160-septet
+    // single-segment boundary only when the link is actually counted.
+    const longBody = `${'a'.repeat(120)} {{flierUrl}}`;
+    const content = {
+      email: {
+        subject: '{{eventName}}',
+        body: paragraph('{{flierImage}}'),
+        bodyText: 'See {{flierUrl}}',
+      },
+      sms: { bodyText: longBody },
+    };
+    const template = await seedTemplate(
+      harness.db,
+      scopedTo(eventId, {
+        name: `${name} template`,
+        schedule: [
+          { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+          { kind: 'starts', anchor: 'occurrence_start', offsetMinutes: 0 },
+        ],
+        content: { kinds: { announce: content, starts: content } },
+      }),
+    );
+    const made = await revise(harness.app, eventId, template.templateId);
+    expect(made.status).toBe(201);
+    return { eventId, templateId: template.templateId };
+  }
+
+  function blocksOf(body: { blocks: Array<Record<string, unknown>> }, kind: string) {
+    return body.blocks.filter((block) => block.kind === kind);
+  }
+
+  it('measures the short flier link in the template and plan SMS segment ranges', async () => {
+    const { eventId, templateId } = await posterEvent('Range with poster');
+    const uploaded = await putDesign(harness, eventId, 'announce-1', bytes);
+    expect(uploaded.status).toBe(201);
+
+    const templatePreview = await request(harness.app)
+      .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+      .set(readHeaders);
+    expect(templatePreview.status).toBe(200);
+    expect(templatePreview.body.counts.audience).toBe(members.length);
+    const designedSms = blocksOf(templatePreview.body, 'announce').find(
+      (block) => block.channel === 'sms',
+    )!;
+    expect(String(designedSms.body)).toContain('/f/');
+    // 121 characters without the link, 161 with it: one to two segments.
+    expect(templatePreview.body.smsSegmentRange).toEqual({ min: 1, max: 2 });
+
+    const planPreview = await request(harness.app)
+      .get(`/v1/events/${eventId}/notification-plan/preview`)
+      .set(readHeaders);
+    expect(planPreview.status).toBe(200);
+    expect(planPreview.body.counts.audience).toBe(members.length);
+    expect(planPreview.body.smsSegmentRange).toEqual({ min: 1, max: 2 });
+  });
+
+  it('draws the labelled Sample flier placeholder where no design resolves', async () => {
+    const { eventId, templateId } = await posterEvent('Placeholder preview');
+    const uploaded = await putDesign(harness, eventId, 'announce-1', bytes);
+    expect(uploaded.status).toBe(201);
+
+    for (const preview of [
+      await request(harness.app)
+        .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+        .set(readHeaders),
+      await request(harness.app)
+        .get(`/v1/events/${eventId}/notification-plan/preview`)
+        .set(readHeaders),
+    ]) {
+      expect(preview.status).toBe(200);
+      const designedEmail = blocksOf(preview.body, 'announce').find(
+        (block) => block.channel === 'email',
+      )!;
+      const posterlessEmail = blocksOf(preview.body, 'starts').find(
+        (block) => block.channel === 'email',
+      )!;
+      expect(String(designedEmail.html)).toContain('<img src="http://localhost:3000/fliers/');
+      expect(String(posterlessEmail.html)).toContain('Sample flier');
+      expect(String(posterlessEmail.html)).toContain('plan carries no design yet');
+      expect(String(posterlessEmail.html)).not.toContain('/fliers/');
+      expect(String(posterlessEmail.html)).not.toContain('{{');
+      expect(String(posterlessEmail.body)).toContain('Sample flier');
+      expect(String(posterlessEmail.body)).not.toContain('{{');
+
+      const posterlessSms = blocksOf(preview.body, 'starts').find(
+        (block) => block.channel === 'sms',
+      )!;
+      expect(String(posterlessSms.body)).toContain('Sample flier');
+      expect(String(posterlessSms.body)).not.toContain('{{');
+
+      const derivedInbox = blocksOf(preview.body, 'starts').find(
+        (block) => block.channel === 'ussd',
+      )!;
+      expect(String(derivedInbox.body)).toContain('Sample flier');
+      expect(String(derivedInbox.body)).not.toContain('{{');
+    }
+  });
+
+  it('draws the placeholder for a marker-resolved slot too, not the default', async () => {
+    const { eventId, templateId } = await posterEvent('Marker placeholder preview');
+    expect((await putDesign(harness, eventId, 'default', bytes)).status).toBe(201);
+    expect((await putMarker(harness, eventId, 'starts-1')).status).toBe(201);
+
+    for (const preview of [
+      await request(harness.app)
+        .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+        .set(readHeaders),
+      await request(harness.app)
+        .get(`/v1/events/${eventId}/notification-plan/preview`)
+        .set(readHeaders),
+    ]) {
+      expect(preview.status).toBe(200);
+      const designedEmail = blocksOf(preview.body, 'announce').find(
+        (block) => block.channel === 'email',
+      )!;
+      const markedEmail = blocksOf(preview.body, 'starts').find(
+        (block) => block.channel === 'email',
+      )!;
+      expect(String(designedEmail.html)).toContain('<img src="http://localhost:3000/fliers/');
+      expect(String(markedEmail.html)).toContain('Sample flier');
+      expect(String(markedEmail.html)).not.toContain('/fliers/');
+      expect(String(markedEmail.html)).not.toContain('{{');
+    }
+  });
+
+  it('injects the configured reply-to into both preview emails', async () => {
+    const configured = await request(harness.app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ emailReplyTo: 'events@example.org' });
+    expect(configured.status).toBe(200);
+
+    const { eventId, templateId } = await posterEvent('Reply-to preview');
+    for (const preview of [
+      await request(harness.app)
+        .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+        .set(readHeaders),
+      await request(harness.app)
+        .get(`/v1/events/${eventId}/notification-plan/preview`)
+        .set(readHeaders),
+    ]) {
+      expect(preview.status).toBe(200);
+      const email = blocksOf(preview.body, 'announce').find((block) => block.channel === 'email')!;
+      expect(String(email.html)).toContain('mailto:events@example.org');
+    }
   });
 });
 

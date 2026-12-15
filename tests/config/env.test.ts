@@ -27,6 +27,8 @@ const productionSecrets = {
   OTP_PEPPER: 'production-otp-pepper',
   REGISTRATION_PHONE_KEY: 'production-registration-key',
   VERIFICATION_LINK_BASE: 'https://register.example.test/v',
+  // The public origin absolute flier links are minted from (N-9).
+  PUBLIC_BASE_URL: 'https://register.example.test',
   USSD_GATEWAY_SECRET: 'production-ussd-gateway-secret',
   USSD_PHONE_PEPPER: 'production-ussd-phone-pepper',
   USSD_CODE_PEPPER: 'production-ussd-code-pepper',
@@ -69,6 +71,17 @@ describe('environment', () => {
         REGISTRATION_PHONE_KEY: 'production-registration-key',
       }),
     ).toThrow(/VERIFICATION_LINK_BASE/);
+
+    // A localhost poster link would serve nobody, so production names the origin.
+    expect(() =>
+      base({
+        ...production,
+        VISITOR_PHONE_PEPPER: 'production-phone-pepper',
+        OTP_PEPPER: 'production-otp-pepper',
+        REGISTRATION_PHONE_KEY: 'production-registration-key',
+        VERIFICATION_LINK_BASE: 'https://register.example.test/v',
+      }),
+    ).toThrow(/PUBLIC_BASE_URL/);
   });
 
   it('boots production with only the required names and both subsystems off', () => {
@@ -78,6 +91,7 @@ describe('environment', () => {
       OTP_PEPPER: 'production-otp-pepper',
       REGISTRATION_PHONE_KEY: 'production-registration-key',
       VERIFICATION_LINK_BASE: 'https://register.example.test/v',
+      PUBLIC_BASE_URL: 'https://register.example.test',
     });
     expect(env.USSD_ENABLED).toBe(false);
     expect(env.PAYMENTS_ENABLED).toBe(false);
@@ -86,6 +100,7 @@ describe('environment', () => {
     expect(env.OTP_PEPPER).toBe('production-otp-pepper');
     expect(env.REGISTRATION_PHONE_KEY).toBe('production-registration-key');
     expect(env.VERIFICATION_LINK_BASE).toBe('https://register.example.test/v');
+    expect(env.PUBLIC_BASE_URL).toBe('https://register.example.test');
     // The disabled subsystems keep their development defaults; they are inert.
     expect(env.USSD_GATEWAY_SECRET).toBe(DEFAULT_USSD_GATEWAY_SECRET);
     expect(env.USSD_PHONE_PEPPER).toBe(DEFAULT_USSD_PHONE_PEPPER);
@@ -183,6 +198,7 @@ describe('environment', () => {
       OTP_PEPPER: 'production-otp-pepper',
       REGISTRATION_PHONE_KEY: 'production-registration-key',
       VERIFICATION_LINK_BASE: 'https://register.example.test/v',
+      PUBLIC_BASE_URL: 'https://register.example.test',
       PAYMENTS_ENABLED: 'true',
       PAYMENT_GATEWAY_SECRET: 'production-payment-gateway-secret',
     });
