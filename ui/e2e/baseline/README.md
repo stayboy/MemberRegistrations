@@ -12,6 +12,33 @@ stubbed gateway from `ui/e2e/fixtures.ts`, `deviceScaleFactor: 1`, the locale pi
 timezone to `UTC`, reduced motion, animations disabled and the caret hidden. It is a separate
 Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never writes images.
 
+## Agent procedure
+
+This folder is the committed picture of the built UI, and its README is a protected workflow document
+(`AGENTS.md` section 10a): edit it through the protected-document review, never by hand.
+
+When a round changes a user-visible surface:
+
+1. **Shoot.** Add a case to `ui/e2e/capture.spec.ts` for a new screen, then run `npm run ui:capture`
+   (optionally scoped with `--grep "<case>"`) against the production build.
+2. **Compare against the drawing.** Put the new capture beside the signed mock named in its table row,
+   check the shell and the screen 1:1, and record build-owned differences in the notes below. A capture
+   that moved a screen with no matching change is a regression.
+3. **Commit the PNG.** Keep only the captures this round intentionally changed; restore files that
+   moved only by encoding jitter. The round doc's `## Mock sign-off` row names the capture and the
+   drawing.
+4. **Verify.** From `ui/`, run `npx playwright test --config playwright.verify.config.ts`. It re-renders
+   the screens that have a case in `ui/e2e/capture-verify.spec.ts` and pixel-compares them against the
+   committed baselines at zero tolerance; `snapshotPathTemplate` resolves directly into this folder. A
+   new screen adds both a capture case and a verify case; until then it has no pixel gate.
+
+The verify gate is local to the shooting machine by design: the baselines are rendered on a developer
+font stack, and a cross-platform pixel compare in Linux CI would fail on font antialiasing rather than
+on the work. CI keeps to the mock meta suites under `verify` (claims, pairing, shell parity, hash
+tripwires) and the behaviour specs under `ui:e2e`. Both capture and verify suites are excluded from
+`ui:e2e` (`testIgnore: '**/capture*.spec.ts'`); `capture-verify` covers the screens it names (currently
+the eleven plans and event-detail captures), not the whole folder.
+
 | File                                         | Screen                                                                        | Viewport    | Mock reference                                                         |
 | -------------------------------------------- | ----------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
 | `shell-light.png`                            | Shell, expanded sidebar, fluent light                                         | 1440 × 900  | `v2-shell/01-shell-expanded-light.png`                                 |
@@ -176,9 +203,12 @@ regression; the monthly arm takes its anchor from the rail date and renders it.
 (`MembersPage.tsx`), but the capture suite has no case for that dialog yet, although FR-79/AC-48
 specify the surface.
 
-Two consecutive runs can differ by roughly 6–30 antialiased border/corner pixels on some cards (usually
-under 16); the content and state are stable. There is no pixel gate yet, so this folder is a review
-artifact, and any future gate must calibrate against that drift.
+Two consecutive runs can differ in PNG bytes by tiny encoding jitter (observed ±35 B on re-shoot after
+`settlePaint`), and earlier runs differed by roughly 6–30 antialiased border/corner pixels on some cards.
+The verify twin (`ui/e2e/capture-verify.spec.ts`) was calibrated at zero tolerance (`maxDiffPixels: 0`)
+on 2026-12-15: all eleven covered screens passed with no pixel movement against the committed files. If a
+future gate covers more screens or the font stack changes, recalibrate against that drift before raising
+the tolerance; the committed baselines stay the record of the build.
 
 The mock folder is git-ignored and local: the durable comparison record lives in the ticket-19 round
 doc, not here.

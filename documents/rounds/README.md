@@ -199,6 +199,9 @@ Rules:
   and they are not substitutes: a **mock re-cut** moves the drawing to the build, a **baseline re-capture**
   (`npm run ui:capture`) records the build so it can be set against the drawing, and a round that says
   "matches" without the capture is a claim with no artefact. A new screen has no baseline until its entry
-  is added to the capture spec, and that entry is part of the same round. Five defects in the MVP release
-  were invisible to code review, to `npm run verify` and to the test suite, and visible only in a
-  photograph.
+  is added to the capture spec, and that entry is part of the same round. The asserting twin
+  (`npx playwright test --config playwright.verify.config.ts` from `ui/`) pixel-compares the covered
+  screens against the committed baseline at zero tolerance after the shoot; a new screen adds its case to
+  `ui/e2e/capture-verify.spec.ts` too, and `ui/e2e/baseline/README.md` owns the procedure. Five defects
+  in the MVP release were invisible to code review, to `npm run verify` and to the test suite, and
+  visible only in a photograph.
