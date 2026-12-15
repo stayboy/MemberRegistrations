@@ -378,10 +378,14 @@ export function EventPlanPage() {
     const guardRequired =
       threshold !== undefined && smsGuardRequired(preview?.counts.sms ?? 0, threshold);
     const note = acknowledgementNote.trim();
+    const typedCount = smsTyped.trim();
+    // A refusal this client did not predict (`smsGuardRefused`) makes the typed
+    // count the acknowledgement on the retry: the server has already said the
+    // reach is above the threshold, so the preview's own answer no longer rules.
     const acknowledgement = note
       ? { note }
-      : guardRequired && smsTyped.trim()
-        ? { note: smsTyped.trim() }
+      : typedCount && (guardRequired || smsGuardRefused)
+        ? { note: typedCount }
         : null;
     try {
       const result = await reviseNotificationPlan(baseUrl, token, eventId, {
@@ -1377,7 +1381,13 @@ function ReviseDialog({
   // confirms every SMS reach, so a fallback would silently skip the guard).
   const guardReady = smsThreshold !== undefined;
   const needsSmsConfirmation = guardReady && smsGuardRequired(smsCount, smsThreshold);
-  const smsConfirmed = guardReady && smsGuardSatisfied(smsCount, smsThreshold, smsTyped);
+  // A refused guard the client did not predict needs the typed count **before**
+  // the retry, even though this client's own threshold says none is due; every
+  // other path keeps the one guard rule.
+  const smsConfirmed =
+    guardReady &&
+    smsGuardSatisfied(smsCount, smsThreshold, smsTyped) &&
+    (!guardRefused || smsTyped.trim().length > 0);
 
   return (
     <DialogShell

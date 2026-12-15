@@ -191,9 +191,10 @@ unseeded event parents in fixtures, card placement + nested `<main>`), 6 P3. Fix
   lane on base `d9bdbae` too (worker-reproduced in a throwaway worktree) and passes 4/4 in isolation
   (parent, 2026-12-15). Recorded, not chased; CI's `ui` check is the gate. §8 re-run budget untouched
   parent-side (isolated run was diagnostic).
-- **Eleventh capture moved:** `event-detail-period.png` re-shot because the period event's detail is the
-- **Period capture jitter:** `event-detail-period.png` moved again on the post-fix re-shoot (time-relative fixture rendering); committed as shot 2026-12-15 — CI capture is the arbiter.
-  same `EventDetailPage` that now mounts the AC-52 card (deviation from the ten named in Q6).
+- **Eleventh capture moved:** `event-detail-period.png` re-shot because the period event's detail is the same
+  `EventDetailPage` that now mounts the AC-52 card (deviation from the ten named in Q6).
+- **Period capture jitter:** `event-detail-period.png` moved again on the post-fix re-shoot (time-relative
+  fixture rendering); committed as shot 2026-12-15 — CI capture is the arbiter.
 - **Instances tab keeps cancelled rows** (with code + reason), where the checkpoint hid them: main's
   AC-92 text ("cancelled rows kept") governs the port; the queue still spans revisions.
 - **Beyond the expected-files list:** `ui/src/api/notification-defaults.ts` gained `smsConfirmThreshold`

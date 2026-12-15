@@ -668,10 +668,11 @@ describe('EventPlanPage', () => {
     expect(state.reviseCalls.at(-1)).not.toHaveProperty('confirmed');
   });
 
-  // P1: an unacknowledged 422 is the SMS guard's own answer - the copy says to
-  // type the count, and the field appears even when this client's preview said
-  // the reach was under the threshold.
-  it('shows the SMS-guard copy when an unacknowledged submit is refused', async () => {
+  // P1, finding 8 residual: an unacknowledged 422 is the SMS guard's own answer
+  // - the copy says to type the count, the field appears even when this client's
+  // preview said the reach was under the threshold, and the **retry** carries
+  // the typed count as its acknowledgement. Confirm waits for that field.
+  it('answers the SMS-guard refusal with the typed count on retry', async () => {
     state.plan = plan({
       status: 'not_revised',
       planId: null,
@@ -694,6 +695,21 @@ describe('EventPlanPage', () => {
     // The field is forced into the confirmation; the starts-deferral copy is not.
     expect(await screen.findByLabelText('SMS count')).toBeInTheDocument();
     expect(screen.queryByText(/The send policy would defer a starts slot/)).not.toBeInTheDocument();
+
+    // The refused state's Confirm waits for the typed count...
+    const confirm = () => within(dialog).getByRole('button', { name: /Revise ·/ });
+    expect(confirm()).toBeDisabled();
+    await userEvent.type(within(dialog).getByLabelText('SMS count'), '104');
+    expect(confirm()).toBeEnabled();
+
+    // ...and the retry sends it as the acknowledgement, with no `confirmed`.
+    state.refuseWithAcknowledgement = false;
+    await userEvent.click(confirm());
+    await waitFor(() => {
+      expect(state.reviseCalls).toHaveLength(2);
+    });
+    expect(state.reviseCalls[1]).toMatchObject({ acknowledgement: { note: '104' } });
+    expect(state.reviseCalls[1]).not.toHaveProperty('confirmed');
   });
 
   it('asks nothing for the SMS count below the threshold', async () => {
