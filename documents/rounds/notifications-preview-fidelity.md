@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — Leg R built and ACCEPTed (two passes); catalogue correction + Leg U remain                                    |
+| Status                 | OPEN — Leg R merged (#340); Leg U spec approved (`28ac0631…`), UI build next                                         |
 | Base                   | `075641d`                                                                                                            |
 | Tier                   | 2 — wire (`html`) + renderer behaviour + UI surface                                                                  |
 | Mode                   | `attended` (preview-fidelity grill, 12 questions, owner all-yes 2026-12-14)                                          |
@@ -104,6 +104,7 @@ Seat: consistent — the grill ran on the ranked `grill-flash` rung; the worker 
 ## Verification
 
 - Baseline on `075641d` before any preview code: `verify:fast` 3/4 — three load-sensitive failures (`notification-plan-materialisation` coarse-cadence, one `announce-once-migration` case, `event-audiences-migration`), isolated together with the seat tests **32/32 pass**. CI `verify` is the witness.
+- Spec amendment (FR-78 wizard gate + AC-111): pen + reviewer REWORK (mechanism coherence) -> rewrite ACCEPT at `28ac0631…`; owner approved 2026-12-15. Reviewer P3 wording fixes (`replaces Next` -> Save, entered-once phrasing, AC-111 external-save clause) land as clarifying edits with the Leg U commit.
 - Leg R attempt 1 (pre-fix build): 3/4 — fanout flier-variables and announce-migration load flakes, isolated **7/7** (13 with the marker-case addition run separately).
 - Leg R fixed tree: `verify:fast` 3/4 — single `notification-plan-materialisation` load flake, isolated **12/12**; targeted batteries green (flier 20/20 + renderer/preview suites).
 - `npm run smoke` **PASS** on the fixed bytes (re-run after the review fixes).
