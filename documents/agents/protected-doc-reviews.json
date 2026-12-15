@@ -23,14 +23,14 @@
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
-      "sha256": "aceebc0ed54682e2d02f6f1e27f49aa04ce7e956bd75373c16cb41d71e6f46c6",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
+      "sha256": "ac388b47f33507f017add51e353631f79328b025d8bb74595f0ce204323be835",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the FreeMode tier bullet carries the 2026-12-14 amendment (unpinned default worker, per-round owner confirmation, current-session reviewer accepted explicitly at open); the seat table gains the freemode-worker and FreeMode reviewer rows beside the existing protected-writer row; the seat-health paragraph gains the presentation rule - only probed-correct-that-day and free models are presented, grouped opencode, ollama-cloud, cline-pass, and a provider with none presents none. why: this file owns the seat mechanics AGENTS.md section 3 points at, applied onto current main after PR #333 conflicted. rejected: restating a pinned model id here (seats.json owns the mapping, now `default`); a docs-only rule with no validator (check-round R9 now enforces the two confirmation lines).",
+      "reason": "changes: protected-writer is windowed like the worker class - peak cline-pass first, off-peak ollama-cloud first, one DeepSeek Flash 1017 model on two providers, the other provider second; parks only when both servings fail (seat-table row, capability-classes exception, and the \"written by one seat\" paragraph reconciled after a first-review REWORK). why: owner direction 2026-12-15 that the writer seat follows window provider selection; seats.json ranking already applied under the same direction. rejected: keeping the one-rung unclocked rule (owner superseded it); \"same serving\" re-dispatch wording (reviewer P3: would over-constrain to one provider against the window flip; \"same rung, never to a different model\" stands).",
       "verdict": "accepted",
-      "attestation": "ACCEPT (no P1; two P2s fixed before this pin: the FreeMode confirmation rule renumbered R9 to end the collision with the package-introduction R8, and the round doc Git-writes model names brought to the current seats.json git-executor ranking). Parent-verified: meta tests (check-round, seat-model, seat-rule-agreement) 114/114 on the applied tree.",
-      "at": "2026-12-14T09:32:26.526Z"
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to ac388b47 (LF, trailing whitespace trimmed, BOM dropped); git diff -w confined to the seat-table row, capability-classes exception and the one-seat paragraph (table re-padding mechanical); first review REWORKED on the untouched third spot, fixed text re-reviewed ACCEPT with one P3 wording nit; seat guards green.",
+      "at": "2026-12-15T20:57:25.746Z"
     },
     {
       "path": "documents/agents/component-first.md",
