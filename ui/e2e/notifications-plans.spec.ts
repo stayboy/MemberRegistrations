@@ -22,12 +22,13 @@ test('the plans landing lists one row per active event and links the plan page',
   await expect(table).toBeVisible();
   await expect(table.getByRole('row')).toHaveCount(8);
 
-  // The chips count the fetched rows (FR-97).
+  // The chips count the fetched rows (FR-97), and every row's state is the one
+  // its plan read states.
   await expect(page.getByRole('button', { name: /^All/ })).toContainText('7');
-  await expect(page.getByRole('button', { name: /^In force/ })).toContainText('4');
-  await expect(page.getByRole('button', { name: /^Not revised/ })).toContainText('2');
+  await expect(page.getByRole('button', { name: /^In force/ })).toContainText('1');
+  await expect(page.getByRole('button', { name: /^Not revised/ })).toContainText('5');
   await expect(page.getByRole('button', { name: /^Cancelled/ })).toContainText('1');
-  await expect(page.getByText('7 of 7 in view · 4 sending')).toBeVisible();
+  await expect(page.getByText('7 of 7 in view · 1 sending')).toBeVisible();
 
   // The Event cell is the row's identity link to the plan page (P-1). The app
   // routes on the hash, so the href carries the fragment.
@@ -72,6 +73,15 @@ test('the plan page reads Waiting with its ready-to-open caption', async ({ page
   await expect(page.getByText('Waiting')).toBeVisible();
   await expect(page.getByText('Matches «Sunday reminder» - ready to open')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Revise' })).toBeEnabled();
+  // The rail's event panel is the seeded parent, not a failed read: the panel's
+  // facts and its link name the event.
+  const rail = page.getByRole('region', { name: 'Event' });
+  await expect(rail).toContainText('Main auditorium');
+  await expect(rail.getByRole('link', { name: 'Open the event' })).toHaveAttribute(
+    'href',
+    '#/events/event-live',
+  );
+  await expect(page.getByText('Live service').first()).toBeVisible();
 });
 
 test('the plan page reads Uncovered when no template matches the event', async ({ page }) => {
@@ -79,6 +89,12 @@ test('the plan page reads Uncovered when no template matches the event', async (
 
   await expect(page.getByText('Uncovered')).toBeVisible();
   await expect(page.getByText('No template matches this event')).toBeVisible();
+  const rail = page.getByRole('region', { name: 'Event' });
+  await expect(rail.getByRole('link', { name: 'Open the event' })).toHaveAttribute(
+    'href',
+    '#/events/event-ended',
+  );
+  await expect(page.getByText('Ended service').first()).toBeVisible();
 });
 
 test('the plan page reads Cancelled and never a coverage word', async ({ page }) => {

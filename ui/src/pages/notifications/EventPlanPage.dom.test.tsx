@@ -125,7 +125,21 @@ const PREVIEW: NotificationTemplatePreview = {
   sampleEventId: 'event-1',
   sampleEventTimezone: 'Africa/Accra',
   slots: [{ slotId: 'slot_announce', resolvedAt: '2026-12-24T19:00:00.000Z', occurrenceCount: 1 }],
-  blocks: [],
+  blocks: [
+    {
+      slotId: 'slot_announce',
+      kind: 'announce',
+      anchor: 'revision',
+      offsetMinutes: 0,
+      channel: 'email',
+      subject: null,
+      body: '',
+      screens: [],
+      headerMediaUrl: null,
+      html: null,
+      templateName: null,
+    },
+  ],
   counts: { audience: 132, email: 80, whatsapp: 46, sms: 104, ussd: 104 },
   smsSegmentRange: { min: 1, max: 2 },
 };
@@ -150,6 +164,7 @@ const state = vi.hoisted(() => ({
   cancelCalls: [] as string[],
   refuseWithAcknowledgement: false,
   smsThreshold: 50,
+  defaultsPending: false,
   eventStatus: 'active' as string,
   fail: false as boolean,
 }));
@@ -269,12 +284,17 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
   return {
     ...actual,
-    getNotificationDefaults: vi.fn(async () => ({
-      churchName: 'Grace Chapel',
-      whatsappTemplates: {},
-      slots: [],
-      smsConfirmThreshold: state.smsThreshold,
-    })),
+    getNotificationDefaults: vi.fn(async () => {
+      // P1: while the defaults read is in flight the SMS guard cannot be
+      // evaluated, and the confirmation waits rather than assuming a threshold.
+      if (state.defaultsPending) return new Promise(() => undefined);
+      return {
+        churchName: 'Grace Chapel',
+        whatsappTemplates: {},
+        slots: [],
+        smsConfirmThreshold: state.smsThreshold,
+      };
+    }),
   };
 });
 
@@ -369,6 +389,7 @@ describe('EventPlanPage', () => {
     state.cancelCalls = [];
     state.refuseWithAcknowledgement = false;
     state.smsThreshold = 50;
+    state.defaultsPending = false;
     state.eventStatus = 'active';
     state.fail = false;
   });
@@ -566,6 +587,50 @@ describe('EventPlanPage', () => {
     expect(within(dialog).getByRole('button', { name: /Revise ·/ })).toBeEnabled();
   });
 
+  // P1 (finding 8): N-3's guard is the **server's** acknowledgement field. A
+  // satisfied guard must reach the wire on the first submit, or the server's
+  // 422 is misreported as a starts deferral.
+  it('carries the typed count as the acknowledgement when the SMS guard applies', async () => {
+    state.plan = plan({
+      status: 'not_revised',
+      planId: null,
+      template: null,
+      revisions: [],
+      instances: [],
+    });
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Revise' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.type(within(dialog).getByLabelText('SMS count'), '104');
+    await userEvent.click(within(dialog).getByRole('button', { name: /Revise ·/ }));
+    await waitFor(() => {
+      expect(state.reviseCalls).toHaveLength(1);
+    });
+    expect(state.reviseCalls[0]).toMatchObject({ acknowledgement: { note: '104' } });
+  });
+
+  // P1: while the defaults read is in flight the threshold is unknown, so the
+  // guard cannot be called satisfied and the confirm waits.
+  it('keeps the confirmation disabled while the defaults read is pending', async () => {
+    state.plan = plan({
+      status: 'not_revised',
+      planId: null,
+      template: null,
+      revisions: [],
+      instances: [],
+    });
+    state.defaultsPending = true;
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Revise' }));
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => {
+      expect(
+        within(dialog).getByText(/The church's SMS threshold is needed to confirm/),
+      ).toBeInTheDocument();
+    });
+    expect(within(dialog).getByRole('button', { name: /Revise ·/ })).toBeDisabled();
+  });
+
   it('carries the acknowledgement the FR-46 refusal asks for', async () => {
     state.plan = plan({
       status: 'not_revised',
@@ -581,6 +646,11 @@ describe('EventPlanPage', () => {
     await userEvent.type(within(dialog).getByLabelText('SMS count'), '104');
     await userEvent.click(within(dialog).getByRole('button', { name: /Revise ·/ }));
 
+    // The first submit carried the typed count as its acknowledgement, so this
+    // refusal is FR-46's starts deferral - the note names the instant.
+    expect(
+      (await screen.findAllByText(/The send policy would defer a starts slot/)).length,
+    ).toBeGreaterThan(0);
     const note = await within(await screen.findByRole('dialog')).findByLabelText(
       'Acknowledgement note',
     );
@@ -596,6 +666,34 @@ describe('EventPlanPage', () => {
     });
     // The wire has no `confirmed` field: the SMS guard is the client's gate.
     expect(state.reviseCalls.at(-1)).not.toHaveProperty('confirmed');
+  });
+
+  // P1: an unacknowledged 422 is the SMS guard's own answer - the copy says to
+  // type the count, and the field appears even when this client's preview said
+  // the reach was under the threshold.
+  it('shows the SMS-guard copy when an unacknowledged submit is refused', async () => {
+    state.plan = plan({
+      status: 'not_revised',
+      planId: null,
+      template: null,
+      revisions: [],
+      instances: [],
+    });
+    state.smsThreshold = 500;
+    state.refuseWithAcknowledgement = true;
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Revise' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).queryByLabelText('SMS count')).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: /Revise ·/ }));
+    expect(
+      await screen.findByText(
+        'This revision reaches more SMS messages than the church confirms. Type the SMS count below and revise again.',
+      ),
+    ).toBeInTheDocument();
+    // The field is forced into the confirmation; the starts-deferral copy is not.
+    expect(await screen.findByLabelText('SMS count')).toBeInTheDocument();
+    expect(screen.queryByText(/The send policy would defer a starts slot/)).not.toBeInTheDocument();
   });
 
   it('asks nothing for the SMS count below the threshold', async () => {
@@ -714,6 +812,33 @@ describe('EventPlanPage', () => {
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Template · the frozen one')).toBeInTheDocument();
     expect(within(dialog).queryByLabelText('Template')).not.toBeInTheDocument();
+  });
+
+  // P2 (finding 11): AC-92 - a Revise while in force adds the future instances
+  // it rematerialises, named from the preview read's own slots.
+  it('names the rematerialised instances in the in-force confirmation', async () => {
+    state.plan = plan({ newerReadyRevision: 8 });
+    state.templateRevisions = [
+      {
+        revision: 8,
+        schedule: [
+          {
+            slotId: 'slot_announce',
+            kind: 'announce',
+            anchor: 'revision',
+            offsetMinutes: 0,
+          },
+        ],
+      },
+    ];
+    renderPage();
+    await userEvent.click(await screen.findByRole('button', { name: 'Revise' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Rematerialised instances')).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(`${instantText('2026-12-24T19:00:00.000Z')} announce`),
+    ).toBeInTheDocument();
+    expect(within(dialog).getByText('Sent history is untouched.')).toBeInTheDocument();
   });
 
   it('offers the ready-match picker while nothing is in force', async () => {
@@ -985,6 +1110,10 @@ describe('EventPlanPage', () => {
     expect(within(table).getByText(calendarText('2026-12-27'))).toBeInTheDocument();
     expect(within(table).getByText('cancelled - occurrence cancelled')).toBeInTheDocument();
     expect(within(table).getByText('The date moved to the 23rd.')).toBeInTheDocument();
+    // ...but it is counted nowhere: the queue's total and the summary line count
+    // the two live rows only (AC-92, AC-104).
+    expect(screen.getByText('2 in the queue · cancelled rows kept')).toBeInTheDocument();
+    expect(await screen.findByText(/^2 instances · in force since/)).toBeInTheDocument();
   });
 
   // P3-11: a cancelled plan mounts the tabs and offers no newer-ready verb.

@@ -7,6 +7,7 @@ import {
   Button,
   Dropdown,
   Input,
+  Label,
   MessageBar,
   MessageBarActions,
   MessageBarBody,
@@ -59,11 +60,13 @@ import {
   coverageLabel,
   instanceCancellationText,
   instanceStatusWord,
+  liveInstanceCount,
   planFailedCount,
   planNextSend,
   planStateLabel,
   queuedChangeNotices,
   readyMatchingTemplates,
+  rematerialisedInstances,
   scheduleDiffers,
   servedChannels,
   silentDates,
@@ -71,6 +74,7 @@ import {
   smsGuardRequired,
   smsGuardSatisfied,
   suppressionSummaryLine,
+  type RematerialisedInstance,
   type SilentDate,
 } from '../../format/notification-plans';
 import { writeFailure } from '../../format/write-errors';
@@ -226,6 +230,10 @@ export function EventPlanPage() {
   const [pickedTemplateId, setPickedTemplateId] = useState<string | null>(null);
   const [acknowledgementNote, setAcknowledgementNote] = useState('');
   const [needsAcknowledgement, setNeedsAcknowledgement] = useState(false);
+  // Forced by a `422 acknowledgement_required` on a submit that carried no
+  // acknowledgement: the SMS guard refused it, so the typed count appears even
+  // when this client's own preview said the reach was under the threshold.
+  const [smsGuardRefused, setSmsGuardRefused] = useState(false);
   const [smsTyped, setSmsTyped] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [cancelReasonError, setCancelReasonError] = useState<string | null>(null);
@@ -360,21 +368,31 @@ export function EventPlanPage() {
     if (!plan || !reviseTarget) return;
     setBusy(true);
     setActionError(null);
+    // N-3's guard is one rule (format/notification-plans.ts), and the server's
+    // rule is one field: above the threshold it refuses a revise that carries no
+    // `acknowledgement` (`422 acknowledgement_required`). So the typed count is
+    // sent as the acknowledgement on the FIRST submit - there is no `confirmed`
+    // field on this wire. An FR-46 note, when the officer typed one, takes
+    // precedence: it is the same field and the server accepts either.
+    const threshold = defaultsQuery.data?.smsConfirmThreshold;
+    const guardRequired =
+      threshold !== undefined && smsGuardRequired(preview?.counts.sms ?? 0, threshold);
+    const note = acknowledgementNote.trim();
+    const acknowledgement = note
+      ? { note }
+      : guardRequired && smsTyped.trim()
+        ? { note: smsTyped.trim() }
+        : null;
     try {
-      // N-3's guard is one rule (format/notification-plans.ts): the confirmation
-      // blocks on it, and the write carries FR-46's acknowledgement only when
-      // one is needed. The wire has no `confirmed` field - the guard is the
-      // client's own gate.
       const result = await reviseNotificationPlan(baseUrl, token, eventId, {
         templateId: reviseTarget.templateId,
-        ...(acknowledgementNote.trim()
-          ? { acknowledgement: { note: acknowledgementNote.trim() } }
-          : {}),
+        ...(acknowledgement ? { acknowledgement } : {}),
       });
       setReviseOpen(false);
       setNeedsAcknowledgement(false);
       setAcknowledgementNote('');
       setSmsTyped('');
+      setSmsGuardRefused(false);
       setNotice({
         title: 'Revision in force',
         message: `Revision ${result.revision} is in force.`,
@@ -383,12 +401,21 @@ export function EventPlanPage() {
     } catch (error) {
       const failure = writeFailure(error, 'The revision was refused');
       if (failure.code === 'acknowledgement_required') {
-        // FR-46: the send policy would defer a `starts` slot, so the officer
-        // acknowledges the instant and the revise is retried with the note.
-        setNeedsAcknowledgement(true);
-        setActionError(
-          'The send policy would defer a starts slot. Acknowledge the instant below and try again.',
-        );
+        // Two acts share one code. A submit that carried **no** acknowledgement
+        // was refused by the SMS spend guard, whose answer is the typed count;
+        // one that carried an acknowledgement is FR-46's starts deferral, whose
+        // answer is the note naming the instant.
+        if (acknowledgement) {
+          setNeedsAcknowledgement(true);
+          setActionError(
+            'The send policy would defer a starts slot. Acknowledge the instant below and try again.',
+          );
+        } else {
+          setSmsGuardRefused(true);
+          setActionError(
+            'This revision reaches more SMS messages than the church confirms. Type the SMS count below and revise again.',
+          );
+        }
       } else {
         setActionError(`${failure.title}. ${failure.message}`);
       }
@@ -527,7 +554,9 @@ export function EventPlanPage() {
       actions={[headVerb]}
     >
       <div className={styles.layout}>
-        <main className={styles.main}>
+        {/* The shell's `<main id="main-content">` is the page's only main
+            landmark, so the column is a plain div (no nested landmark). */}
+        <div className={styles.main}>
           <div className={styles.chips}>
             <Badge
               appearance="tint"
@@ -657,7 +686,7 @@ export function EventPlanPage() {
             This page authors nothing: the Applies to, the slots, the content and the designs live
             on the template; what materialises here is the frozen set.
           </p>
-        </main>
+        </div>
 
         <aside className={styles.rail}>
           <EventRailPanel event={eventQuery.data} />
@@ -697,7 +726,9 @@ export function EventPlanPage() {
         counts={preview?.counts}
         instanceCount={instanceCount}
         slotCount={preview?.slots.length ?? 0}
-        smsThreshold={defaultsQuery.data?.smsConfirmThreshold ?? 0}
+        rematerialised={rematerialisedInstances(preview)}
+        smsThreshold={defaultsQuery.data?.smsConfirmThreshold}
+        guardRefused={smsGuardRefused}
         smsTyped={smsTyped}
         onSmsTypedChange={setSmsTyped}
         needsAcknowledgement={needsAcknowledgement}
@@ -712,6 +743,7 @@ export function EventPlanPage() {
           setNeedsAcknowledgement(false);
           setAcknowledgementNote('');
           setSmsTyped('');
+          setSmsGuardRefused(false);
         }}
       />
 
@@ -747,7 +779,9 @@ function planSummaryLine(
   plan: NotificationPlan,
   formatInstant: (value: string | null | undefined) => string,
 ): string {
-  const instances = plan.instances.length;
+  // AC-92/AC-104: a cancelled instance is counted nowhere on the page - the
+  // summary counts the queue's live rows.
+  const instances = liveInstanceCount(plan.instances);
   const inForce = plan.revisions.find((revision) => revision.status === 'in_force');
   if (!inForce) return `${instances} instances · no revision in force`;
   return `${instances} instances · in force since ${formatInstant(inForce.madeInForceAt) || '—'}`;
@@ -857,7 +891,9 @@ function InstancesPanel({
       <div className={listStyles.panelHead}>
         <Text className={listStyles.panelTitle}>Instances</Text>
         <Text size={200} className={listStyles.muted}>
-          {instances.length} in the queue · cancelled rows kept
+          {/* AC-92/AC-104: a cancelled instance is not counted in the tab's
+              total, though its row stays in the grid. */}
+          {liveInstanceCount(instances)} in the queue · cancelled rows kept
         </Text>
       </div>
       {instances.length === 0 ? (
@@ -1293,7 +1329,9 @@ function ReviseDialog({
   counts,
   instanceCount,
   slotCount,
+  rematerialised,
   smsThreshold,
+  guardRefused,
   smsTyped,
   onSmsTypedChange,
   needsAcknowledgement,
@@ -1316,7 +1354,12 @@ function ReviseDialog({
     { audience: number; email: number; whatsapp: number; sms: number; ussd: number } | undefined;
   readonly instanceCount: number;
   readonly slotCount: number;
-  readonly smsThreshold: number;
+  /** The future instances the revision rematerialises (AC-92, in force only). */
+  readonly rematerialised: readonly RematerialisedInstance[];
+  /** N-3's threshold; `undefined` while the defaults read has not landed. */
+  readonly smsThreshold: number | undefined;
+  /** A `422 acknowledgement_required` on an unacknowledged submit forces the field. */
+  readonly guardRefused: boolean;
   readonly smsTyped: string;
   readonly onSmsTypedChange: (value: string) => void;
   readonly needsAcknowledgement: boolean;
@@ -1327,9 +1370,14 @@ function ReviseDialog({
   readonly onCancel: () => void;
 }) {
   const styles = useStyles();
+  const { formatInstantDate } = useDateTimeFormat();
   const smsCount = counts?.sms ?? 0;
-  const needsSmsConfirmation = smsGuardRequired(smsCount, smsThreshold);
-  const smsConfirmed = smsGuardSatisfied(smsCount, smsThreshold, smsTyped);
+  // N-3's guard reads the church's threshold, so it is **unsatisfied while that
+  // read is pending**: 0 is never assumed (a threshold of 0 means the server
+  // confirms every SMS reach, so a fallback would silently skip the guard).
+  const guardReady = smsThreshold !== undefined;
+  const needsSmsConfirmation = guardReady && smsGuardRequired(smsCount, smsThreshold);
+  const smsConfirmed = guardReady && smsGuardSatisfied(smsCount, smsThreshold, smsTyped);
 
   return (
     <DialogShell
@@ -1351,7 +1399,7 @@ function ReviseDialog({
         </Text>
         {inForce ? (
           <div className={styles.field}>
-            <Text weight="semibold">Template · the frozen one</Text>
+            <Label>Template · the frozen one</Label>
             <Text>
               {frozenTemplate
                 ? `${frozenTemplate.name} · r${frozenTemplate.revision}`
@@ -1363,7 +1411,7 @@ function ReviseDialog({
           </div>
         ) : readyTemplates.length > 1 ? (
           <div className={styles.field}>
-            <Text weight="semibold">Template · {readyTemplates.length} ready matches</Text>
+            <Label>Template · {readyTemplates.length} ready matches</Label>
             <Dropdown
               aria-label="Template"
               value={
@@ -1406,9 +1454,30 @@ function ReviseDialog({
             <span>{instanceCount} in the horizon</span>
           </div>
         ) : null}
-        {needsSmsConfirmation ? (
+        {/* AC-92: a Revise while in force adds the future instances it
+            rematerialises - the preview read's own slots, date and kind. */}
+        {inForce && rematerialised.length > 0 ? (
           <div className={styles.field}>
-            <Text weight="semibold">Type the SMS count to confirm</Text>
+            <Label>Rematerialised instances</Label>
+            <ul className={styles.cellStack}>
+              {rematerialised.map((entry) => (
+                <li key={entry.slotId}>
+                  <Text size={200}>
+                    {formatInstantDate(entry.sendAt) || entry.sendAt}
+                    {entry.kind ? ` ${slotKindWord(entry.kind)}` : ''}
+                    {entry.more > 0
+                      ? ` · +${entry.more} more date${entry.more === 1 ? '' : 's'}`
+                      : ''}
+                  </Text>
+                </li>
+              ))}
+            </ul>
+            <span className={styles.hint}>Sent history is untouched.</span>
+          </div>
+        ) : null}
+        {needsSmsConfirmation || guardRefused ? (
+          <div className={styles.field}>
+            <Label>Type the SMS count to confirm</Label>
             <Input
               aria-label="SMS count"
               value={smsTyped}
@@ -1417,13 +1486,14 @@ function ReviseDialog({
               }}
             />
             <span className={styles.hint}>
-              {smsCount} SMS messages would go out, above the {smsThreshold} the church set.
+              {smsCount} SMS messages would go out
+              {needsSmsConfirmation ? `, above the ${smsThreshold} the church set` : ''}.
             </span>
           </div>
         ) : null}
         {needsAcknowledgement ? (
           <div className={styles.field}>
-            <Text weight="semibold">Acknowledgement</Text>
+            <Label>Acknowledgement</Label>
             <Textarea
               aria-label="Acknowledgement note"
               value={acknowledgementNote}
@@ -1436,6 +1506,15 @@ function ReviseDialog({
               carries it on the revision.
             </span>
           </div>
+        ) : null}
+        {/* While the defaults read has not landed the guard cannot be checked,
+            so the officer is told why the verb waits rather than a guessed
+            threshold (0 is never assumed). */}
+        {!guardReady ? (
+          <Text size={200} className={styles.hint}>
+            The church&apos;s SMS threshold is needed to confirm the SMS count; the revision waits
+            until it loads.
+          </Text>
         ) : null}
       </div>
     </DialogShell>
@@ -1512,7 +1591,7 @@ function CancelDialog({
             } for ${notices.map((notice) => notice.date ?? 'an unnamed date').join(', ')}.`}
       </div>
       <div className={styles.field}>
-        <Text weight="semibold">Reason *</Text>
+        <Label>Reason *</Label>
         <Textarea
           aria-label="Cancellation reason"
           value={reason}

@@ -9,7 +9,7 @@ import type {
   NotificationPlanState,
   NotificationSuppression,
 } from '../api/notification-plans';
-import type { NotificationSlotKind } from '../api/notification-templates';
+import type { NotificationChannel, NotificationSlotKind } from '../api/notification-templates';
 
 /**
  * The plans surface's vocabulary and its derivations (FR-97, FR-49, N-12,
@@ -230,34 +230,44 @@ export function coverageCaption(plan: NotificationPlan): string | null {
       return null;
     case 'uncovered':
       return 'No template matches this event';
-    case 'held':
-      return plan.coverageReason
-        ? `Held - ${COVERAGE_REASON_SENTENCES[plan.coverageReason]}`
-        : 'Held';
+    case 'held': {
+      // `Held - <reason>` is FR-80's held caption. A read that carries no
+      // reason, or a code this build does not know, derives no caption at all:
+      // the vocabulary is closed, so nothing outside it is invented.
+      const sentence = plan.coverageReason
+        ? COVERAGE_REASON_SENTENCES[plan.coverageReason]
+        : undefined;
+      return sentence ? `Held - ${sentence}` : null;
+    }
     case 'waiting':
       return waitingCaption(plan);
+    default:
+      // An unrecognised coverage value is a malformed read, not a caption.
+      return null;
   }
 }
 
-function waitingCaption(plan: NotificationPlan): string {
+/**
+ * `null` whenever the read cannot name the template the caption needs: the
+ * vocabulary has no generic branch, so a malformed read reads no caption rather
+ * than a sentence this build invented.
+ */
+function waitingCaption(plan: NotificationPlan): string | null {
   const templates = plan.matchingTemplates;
   if (plan.coverageReason === 'template_archived') {
     const archived = templates.filter((template) => template.archived);
-    return archived.length === 0
-      ? 'Matches an archived template'
-      : `Matches ${quoted(archived.map((template) => template.name))} - archived`;
+    if (archived.length === 0) return null;
+    return `Matches ${quoted(archived.map((template) => template.name))} - archived`;
   }
   if (plan.coverageReason === 'template_ready_to_open') {
     const offerable = readyMatchingTemplates(templates);
-    return offerable.length === 0
-      ? 'Matches a ready template - ready to open'
-      : `Matches ${quoted(offerable.map((template) => template.name))} - ready to open`;
+    if (offerable.length === 0) return null;
+    return `Matches ${quoted(offerable.map((template) => template.name))} - ready to open`;
   }
   const unready = templates.filter((template) => !template.archived && !template.readyRevision);
   const named = unready.length > 0 ? unready : templates;
-  return named.length === 0
-    ? 'Matches a template - not ready yet'
-    : `Matches ${quoted(named.map((template) => template.name))} - not ready yet`;
+  if (named.length === 0) return null;
+  return `Matches ${quoted(named.map((template) => template.name))} - not ready yet`;
 }
 
 /** An instance's status, in the officer's words. */
@@ -375,8 +385,10 @@ export function suppressionSummaryLine(
 
 function suppressionLabel(suppression: NotificationSuppression): string {
   if (suppression.axis === 'channel' && suppression.channel) {
-    const channel = suppression.channel === 'sms' ? 'SMS' : suppression.channel;
-    return `${channel} off for this event`;
+    // The channel words as AC-52 names them: **SMS off for this event**,
+    // **Email off for this event**, **WhatsApp …**, and the inbox reads as
+    // **Inbox** (it is the USSD screen sequence, never a delivery channel).
+    return `${channelWord(suppression.channel)} off for this event`;
   }
   if (suppression.axis === 'slot' && suppression.kind) {
     const position = suppression.positionInKind ? ` ${suppression.positionInKind}` : '';
@@ -386,6 +398,18 @@ function suppressionLabel(suppression: NotificationSuppression): string {
     return `${suppressionKindWord(suppression.kind)} off for this event`;
   }
   return 'a notification control is on';
+}
+
+/** A channel as a suppression names it: Email, WhatsApp, SMS, Inbox. */
+function channelWord(channel: Exclude<NotificationChannel, 'ussd'>): string {
+  switch (channel) {
+    case 'email':
+      return 'Email';
+    case 'whatsapp':
+      return 'WhatsApp';
+    case 'sms':
+      return 'SMS';
+  }
 }
 
 /**
@@ -439,6 +463,68 @@ export function planNextSend(
 /** The plan's failure total: the failed count of its instances (AC-92). */
 export function planFailedCount(instances: readonly NotificationPlanInstance[]): number {
   return instances.reduce((total, instance) => total + instance.failedCount, 0);
+}
+
+/**
+ * The instances the plan's queue is counting: every non-cancelled row. A
+ * cancelled instance is not counted in the tab's own total or the page's
+ * summary (AC-92, AC-104), though its row stays in the grid.
+ */
+export function liveInstanceCount(instances: readonly NotificationPlanInstance[]): number {
+  return instances.filter((instance) => instance.status !== 'cancelled').length;
+}
+
+/** One instance a Revise would rematerialise, as the confirmation names it. */
+export interface RematerialisedInstance {
+  readonly slotId: string;
+  /** The slot's kind, from the preview's blocks; null when no block serves it. */
+  readonly kind: NotificationSlotKind | null;
+  /** The slot's first instant against this event, as the preview read serves it. */
+  readonly sendAt: string;
+  /** How many **further** live instants the slot carries; 0 for a single one. */
+  readonly more: number;
+}
+
+/**
+ * The future instances a Revise rematerialises, for the in-force confirmation
+ * (AC-92: "adding the future instances it rematerialises"). The preview read is
+ * the one source: its `slots[]` carries each schedule slot's first instant
+ * (`resolvedAt`) and how many live instants it has (`occurrenceCount`), and its
+ * blocks name the slot's kind. A `revision`-anchored slot resolves to null and
+ * is not listed, and nothing is invented when the read has not landed.
+ */
+export function rematerialisedInstances(
+  preview:
+    | {
+        readonly slots: readonly {
+          readonly slotId: string;
+          readonly resolvedAt: string | null;
+          readonly occurrenceCount: number | null;
+        }[];
+        readonly blocks: readonly {
+          readonly slotId: string;
+          readonly kind: NotificationSlotKind;
+        }[];
+      }
+    | undefined,
+): readonly RematerialisedInstance[] {
+  if (!preview) return [];
+  const kindBySlot = new Map<string, NotificationSlotKind>();
+  for (const block of preview.blocks) {
+    if (!kindBySlot.has(block.slotId)) kindBySlot.set(block.slotId, block.kind);
+  }
+  return preview.slots.flatMap((slot) =>
+    slot.resolvedAt
+      ? [
+          {
+            slotId: slot.slotId,
+            kind: kindBySlot.get(slot.slotId) ?? null,
+            sendAt: slot.resolvedAt,
+            more: Math.max((slot.occurrenceCount ?? 1) - 1, 0),
+          },
+        ]
+      : [],
+  );
 }
 
 /** The channel words a frozen template revision carries content for. */

@@ -39,7 +39,11 @@ import {
   rowsForPlanState,
   type PlanStateFilter,
 } from '../../format/notification-plans';
+import { useDebouncedValue } from '../../hooks/useDebouncedValue';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
+
+/** The debounce the bar's search waits before it sends `q` (P-2, `useDebouncedValue`). */
+const SEARCH_DEBOUNCE_MS = 300;
 
 const useStyles = makeStyles({
   table: {
@@ -98,17 +102,11 @@ export function PlansLandingPage() {
   const token = session?.token ?? '';
 
   const [searchText, setSearchText] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [state, setState] = useState<PlanStateFilter>('all');
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const next = searchText.trim();
-      if (next === searchQuery) return;
-      setSearchQuery(next);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [searchText, searchQuery]);
+  // The bar's search waits before it sends `q` (P-2, the shared debounce the
+  // templates landing uses); the chips then filter the rows it answered.
+  const searchQuery = useDebouncedValue(searchText.trim(), SEARCH_DEBOUNCE_MS);
 
   const plansQuery = useQuery({
     queryKey: ['notification-plans', baseUrl, searchQuery],
@@ -124,7 +122,22 @@ export function PlansLandingPage() {
   const rows = useMemo(() => plansQuery.data?.items ?? [], [plansQuery.data]);
   const counts = useMemo(() => planStateCounts(rows), [rows]);
   const visible = useMemo(() => rowsForPlanState(rows, state), [rows, state]);
-  const searching = searchText.trim().length > 0;
+  const searching = searchQuery.length > 0;
+  // AC-106: **No event matches** is the search's empty state alone. A search
+  // that does match rows, with a chip that filters them all out, names the chip
+  // instead (P3-13).
+  const emptyTitle =
+    rows.length === 0
+      ? searching
+        ? 'No event matches'
+        : 'No active events'
+      : `No ${planStateFilterLabel(state)} events`;
+  const emptyDetail =
+    rows.length === 0
+      ? searching
+        ? 'Clear the search to see every active event.'
+        : 'An event appears here once it is active.'
+      : 'Choose another filter to see the events that are here.';
 
   return (
     <PageFrame
@@ -203,19 +216,9 @@ export function PlansLandingPage() {
             </Text>
           ) : visible.length === 0 ? (
             <div className={listStyles.empty}>
-              <Text className={listStyles.emptyTitle}>
-                {searching
-                  ? 'No event matches'
-                  : rows.length > 0
-                    ? `No ${planStateFilterLabel(state)} events`
-                    : 'No active events'}
-              </Text>
+              <Text className={listStyles.emptyTitle}>{emptyTitle}</Text>
               <Text size={200} className={listStyles.muted}>
-                {searching
-                  ? 'Clear the search to see every active event.'
-                  : rows.length > 0
-                    ? 'Choose another filter to see the events that are here.'
-                    : 'An event appears here once it is active.'}
+                {emptyDetail}
               </Text>
             </div>
           ) : (

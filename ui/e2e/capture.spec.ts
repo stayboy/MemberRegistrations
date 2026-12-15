@@ -777,7 +777,7 @@ test('notifications plans', async ({ page }) => {
   await openScreen(page, '/notifications/plans', { width: 1440, height: 900, now: PLANS_DAY });
   await expect(page.getByRole('heading', { level: 1, name: 'Notification plans' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Plans' })).toBeVisible();
-  await expect(page.getByText('7 of 7 in view · 4 sending')).toBeVisible();
+  await expect(page.getByText('7 of 7 in view · 1 sending')).toBeVisible();
   await capture(page, 'notifications-plans');
 });
 

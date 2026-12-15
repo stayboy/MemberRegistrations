@@ -1756,6 +1756,46 @@ interface ParentSeed {
 
 const SUNDAY = EVENTS[0]!;
 
+/**
+ * A parent seed for one action-state event (`event-live`, `event-ended`).
+ *
+ * The End-of-session specs open these ids and the plans landing's two
+ * not-revised rows carry them, so the seed is the **same story**: the event row
+ * is the one `actionStateEvents()` builds, the date is its own, and the name is
+ * the one those specs assert. Seeded here and **not** in `PARENT_LIST_IDS`, so
+ * no events-list baseline gains a row.
+ */
+function actionStateParentSeed(id: 'event-live' | 'event-ended'): ParentSeed {
+  const event = actionStateEvents().find((candidate) => candidate.id === id)!;
+  const date = actionStateDate();
+  return {
+    id,
+    event,
+    status: 'active',
+    audience: AUDIENCE_EVERYONE,
+    startDate: date,
+    endDate: date,
+    recurrence: null,
+    occurrences: event.sessions.map((session, index) => ({
+      id: `${id}-occurrence-${index + 1}`,
+      date: session.date,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      capture: session.capture,
+      note: session.note,
+      present: session.present,
+      expected: session.expected,
+      importedRows: session.importedRows,
+      source: session.source,
+      legacyEventNo: null,
+    })),
+    offerings: [],
+    summaryOfferings: EMPTY_SUMMARY.offerings,
+    nextOccurrence: date,
+  };
+}
+
 const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
   // The series is the event parent: one row, one id, the recurrence and its summary.
   'series-1': {
@@ -1885,6 +1925,10 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
     summaryOfferings: EMPTY_SUMMARY.offerings,
     nextOccurrence: '2026-11-30',
   },
+  // The two not-revised plan states' events, and the End-of-session specs'
+  // subjects: one story each, from `actionStateEvents()`.
+  'event-live': actionStateParentSeed('event-live'),
+  'event-ended': actionStateParentSeed('event-ended'),
   // A **draft** event for the plan surfaces (round `notifications-plans-port`):
   // a revision is made in force only on a published (active) event, so AC-52's
   // draft branch needs one draft to read. Seeded here and **not** in
@@ -3939,18 +3983,15 @@ function monthlyCommunionWeekDates(
 }
 
 /**
- * Routes are matched by method + path, most specific first. The query string is
- * available to handlers but never part of the key: one fixture serves every
- * window the pages ask for, so no assertion depends on today's date.
- */
-/**
  * The plans surfaces' fixture (round `notifications-plans-port`).
  *
  * The landing's rows are the register's own: one per active event, left-joined
  * to its plan (FR-97). The plan read is keyed by event id, so one event can
  * carry the in-force plan, another the never-revised one and a third the
  * cancelled one - the three states the plan page draws, with the derived
- * coverage each one reads (FR-99).
+ * coverage each one reads (FR-99). The landing and the plan reads agree row for
+ * row: a row that reads **In force** is an event whose plan read is in force
+ * too, so the chips' counts describe the same facts the pages state.
  */
 const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
   {
@@ -3972,13 +4013,13 @@ const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
     eventName: 'Communion Week announce',
     eventCycle: 'Weekly',
     nextOccurrence: '2026-12-13',
-    state: 'in_force',
-    statusAt: '2026-11-18T09:00:00.000Z',
-    templateName: 'Communion Week announce',
-    templateDescription: 'The week’s announcement',
-    templateRevision: 2,
-    nextSendAt: '2026-12-13T08:00:00.000Z',
-    nextSendKind: 'announce',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
     audienceCount: 296,
   },
   {
@@ -3986,13 +4027,13 @@ const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
     eventName: 'Youth Night',
     eventCycle: 'Weekly',
     nextOccurrence: '2026-12-10',
-    state: 'in_force',
-    statusAt: '2026-11-21T09:00:00.000Z',
-    templateName: 'Youth Night starter',
-    templateDescription: 'The monthly Youth Night announcement',
-    templateRevision: 2,
-    nextSendAt: '2026-12-10T08:00:00.000Z',
-    nextSendKind: 'starts',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
     audienceCount: 86,
   },
   {
@@ -4000,13 +4041,13 @@ const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
     eventName: 'Carols by Candlelight',
     eventCycle: null,
     nextOccurrence: '2026-12-20',
-    state: 'in_force',
-    statusAt: '2026-12-02T09:40:00.000Z',
-    templateName: 'Carols announcement',
-    templateDescription: 'Carols by Candlelight: date, time and tickets',
-    templateRevision: 5,
-    nextSendAt: '2026-12-20T08:00:00.000Z',
-    nextSendKind: 'announce',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
     audienceCount: 412,
   },
   {
@@ -4025,9 +4066,11 @@ const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
   },
   {
     eventId: 'event-live',
-    eventName: 'Christmas Day Service',
+    // One story with `actionStateEvents()`: the id, name and date are the
+    // live-session fixture's own (the parent seed below reuses it).
+    eventName: 'Live service',
     eventCycle: null,
-    nextOccurrence: '2026-12-25',
+    nextOccurrence: actionStateDate(),
     state: 'not_revised',
     statusAt: null,
     templateName: null,
@@ -4039,9 +4082,9 @@ const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
   },
   {
     eventId: 'event-ended',
-    eventName: 'Watchnight Service',
+    eventName: 'Ended service',
     eventCycle: null,
-    nextOccurrence: '2026-12-31',
+    nextOccurrence: actionStateDate(),
     state: 'not_revised',
     statusAt: null,
     templateName: null,
@@ -4351,6 +4394,11 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
   },
 };
 
+/**
+ * Routes are matched by method + path, most specific first. The query string is
+ * available to handlers but never part of the key: one fixture serves every
+ * window the pages ask for, so no assertion depends on today's date.
+ */
 function buildRoutes(
   created: Map<string, MemberDetail>,
   createdEvents: Map<string, EventParentItem>,

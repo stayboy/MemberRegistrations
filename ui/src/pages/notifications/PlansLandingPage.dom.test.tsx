@@ -202,6 +202,23 @@ describe('PlansLandingPage', () => {
     expect(await screen.findByText('No cancelled events')).toBeInTheDocument();
   });
 
+  // AC-106, P3-13: **No event matches** belongs to the search alone. A search
+  // that does match rows, with a chip that filters them all out, names the chip.
+  it('keeps No event matches for a search that matches nothing', async () => {
+    renderPage();
+    await screen.findByRole('table', { name: 'Plans' });
+    const search = screen.getByRole('searchbox', { name: 'Search plans by event name' });
+
+    await userEvent.click(screen.getByRole('button', { name: /^Cancelled/ }));
+    await userEvent.type(search, 'carols');
+    expect(await screen.findByText('No cancelled events')).toBeInTheDocument();
+    expect(screen.queryByText('No event matches')).not.toBeInTheDocument();
+
+    await userEvent.clear(search);
+    await userEvent.type(search, 'zzz');
+    expect(await screen.findByText('No event matches')).toBeInTheDocument();
+  });
+
   it('shows a retry and claims no counts when the read fails', async () => {
     state.fail = true;
     renderPage();
