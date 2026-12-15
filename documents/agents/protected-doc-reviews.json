@@ -5,21 +5,21 @@
     "build": "0813"
   },
   "fallback": {
-    "model": "deepseek-v4.1-flash-1017",
-    "provider": "cline-pass",
-    "build": "1017"
+    "model": "deepseek-v4.1-flash:1214",
+    "provider": "ollama-cloud",
+    "build": "1214"
   },
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "16b015c5bd7c34fb2194a094fb21c9930f790e61a93363590acf698e2d3b1f4c",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-14)",
+      "sha256": "971fdad176aec6ae390e888578d1f3ccda4c267e9cc161f691e281692aac3dee",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: section 9 isolated-worktree bullet first sentence now reads a round works in its own tree - a fresh worktree per round or the session persistent slot re-pointed to the round branch (the slot verb); section 3a mandate scoped to parallel tracks and its parenthetical now states the deps-stamp rule (slot reuses its install while the stamp matches, fresh slot pays one install). why: section 9 as added by #335 read as fresh-tree-per-round and section 3a still said a fresh slot pays a full install, contradicting the guard reality settled in the deps-guard grill (Q5); the pair now agrees on both obligation scope and install cost. rejected: nothing - the section 9 remainder and the section 3a paragraph are otherwise byte-identical apart from wrapping at the paragraph width.",
+      "reason": "changes: section 3 Tier 2 now names its reviewer - code reviews on ollama-cloud/deepseek-v4.1-flash:1214 whenever the worker did not run on that model (else the next reviewer-pro rung), non-code reviews (spec reviews and section 10a protected-text reviews) are deepseek-v4-pro build 0813 only, worker seat unchanged (worker-flash, 1017 stays the worker model); section 10a seat sentence aligned (0813 only for protected text in and out of window; the window seat serves code reviews only, per Tier 2). why: the owner directed the rule on 2026-12-15 after reinstating the Ollama flash window for the reviewer role and verifying the newer 1214 build live via the API (harness catalogue lags the 2026-12-14 Ollama release); seats.json ranking and modelExceptions basis record the same move. rejected: nothing - the fallback sentence and FreeMode bullet are untouched and remain coherent (the pinned seat for protected text is now 0813 only, with fallbackReason still the escape hatch when it does not answer).",
       "verdict": "accepted",
-      "attestation": "Re-reviewed on exact bytes after the section 3a scoping amendment: ACCEPT with no findings by the outside-window pin; normalised sha256 recomputes to 16b015c5; diff confined to the two amended sentences plus paragraph reflow.",
-      "at": "2026-12-14T18:23:36.334Z"
+      "attestation": "Reviewed on exact bytes in the editor-preview-ui worktree: normalised sha256 recomputes to 971fdad1 (LF, trailing whitespace trimmed, BOM dropped); diff confined to the two hunks (Tier 2 bullet, section 10a seat sentence); outside-window pin ACCEPT with no findings; seats.json ranking (1214 first in both windows, 0813 next) and the unchanged fallback sentence verified coherent against the new text.",
+      "at": "2026-12-15T06:28:35.707Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
@@ -279,5 +279,5 @@
       "at": "2026-11-24T17:45:00Z"
     }
   ],
-  "previousWindowSeats": ["mimo-v2.6-pro"]
+  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017"]
 }

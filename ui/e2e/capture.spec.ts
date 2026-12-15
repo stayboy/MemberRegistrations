@@ -575,6 +575,43 @@ test('notification create', async ({ page }) => {
   await capture(page, 'notifications-create');
 });
 
+test('notification preview dialog', async ({ page }) => {
+  // Drawing 29: one slot on one channel, the sample event in the header's picker,
+  // the slot chooser beneath the summary and the email drawn as it sends in its
+  // sandboxed frame (FR-78, AC-85).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1286 });
+  await page.getByRole('button', { name: 'Preview' }).click();
+  const dialog = page.getByRole('dialog', { name: /Preview · revision 3/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Sample event' })).toContainText(
+    'Sunday Service',
+  );
+  const frame = dialog.frameLocator('iframe[title="The email as it sends, in a sandboxed frame"]');
+  await expect(frame.getByRole('heading', { name: 'Sunday Service' })).toBeVisible();
+  await capture(page, 'notifications-preview');
+});
+
+test('notification wizard preview step', async ({ page }) => {
+  // Drawing 39e: Save and preview from Content lands on the stored revision's
+  // own render, with the rail's Preview step current (FR-78, AC-111). The
+  // fixture's slot carries SMS in the revision while the preview read serves
+  // every channel, so the email render is reached on the pager's own Email tab.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1327 });
+  const row = page.getByRole('row').filter({ hasText: 'Reminder' }).first();
+  await row.getByRole('button', { name: /^SMS: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Save and preview' }).click();
+  await expect(dialog.getByRole('button', { name: /^Preview/ })).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+  await dialog.getByRole('tab', { name: 'Email' }).click();
+  const frame = dialog.frameLocator('iframe[title="The email as it sends, in a sandboxed frame"]');
+  await expect(frame.getByRole('heading', { name: 'Sunday Service' })).toBeVisible();
+  await capture(page, 'notifications-wizard-preview');
+});
+
 // --- Mutes & blocks ---------------------------------------------------------
 
 test('notifications mutes and blocks', async ({ page }) => {

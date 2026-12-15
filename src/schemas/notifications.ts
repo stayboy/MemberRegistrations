@@ -1442,6 +1442,11 @@ export const notificationTemplatePreviewBlockSchema = z
     headerMediaUrl: z.string().nullable(),
     /** Email's rendered HTML as it sends; null on the other channels (FR-78). */
     html: z.string().nullable(),
+    /**
+     * WhatsApp's approved template name - the block draws its name beside the
+     * ordered parameters and header; null on the other channels (FR-78).
+     */
+    templateName: z.string().nullable(),
   })
   .strict();
 

@@ -175,6 +175,16 @@ export interface NotificationTemplatePreviewBlock {
   readonly body: string;
   readonly screens: readonly string[];
   readonly headerMediaUrl: string | null;
+  /**
+   * The message as it sends, server-escaped and drawn in a sandboxed iframe:
+   * rendered HTML on Email, null on the other channels (FR-78).
+   */
+  readonly html: string | null;
+  /**
+   * The approved WhatsApp template's name, drawn beside its ordered parameters
+   * and header; null on the other channels (FR-78).
+   */
+  readonly templateName: string | null;
 }
 
 /**
@@ -267,10 +277,18 @@ export function notificationTemplateInForcePath(id: string, cursor?: string): st
   return `${path}?cursor=${encodeURIComponent(cursor)}`;
 }
 
-export function notificationTemplatePreviewPath(id: string, sampleEventId?: string): string {
+export function notificationTemplatePreviewPath(
+  id: string,
+  sampleEventId?: string,
+  revision?: number,
+): string {
   const path = `${notificationTemplatePath(id)}/preview`;
-  if (!sampleEventId) return path;
-  return `${path}?sampleEventId=${encodeURIComponent(sampleEventId)}`;
+  const params = new URLSearchParams();
+  // The sample is always sent explicitly when one is picked (FR-78); omitting it
+  // is the no-sample branch, which the read answers rather than erroring.
+  if (sampleEventId) params.set('sampleEventId', sampleEventId);
+  if (revision !== undefined) params.set('revision', String(revision));
+  return params.size === 0 ? path : `${path}?${params.toString()}`;
 }
 
 /**
@@ -427,18 +445,26 @@ export async function getNotificationTemplateInForce(
   };
 }
 
+/** What the preview read is asked for: the sample event and, in the wizard, the stored revision. */
+export interface PreviewNotificationTemplateOptions {
+  /** Sent explicitly whenever a matching event is picked (FR-78, AC-85). */
+  readonly sampleEventId?: string;
+  /** The stored revision the wizard's Preview step renders; the head by default. */
+  readonly revision?: number;
+  readonly signal?: AbortSignal;
+}
+
 /** `GET …/preview`: one block per slot per channel; writes nothing (FR-78). */
 export async function previewNotificationTemplate(
   baseUrl: string,
   sessionToken: string,
   id: string,
-  sampleEventId?: string,
-  signal?: AbortSignal,
+  options: PreviewNotificationTemplateOptions = {},
 ): Promise<NotificationTemplatePreview> {
   const result = await gatewayRequest<NotificationTemplatePreview>(
     baseUrl,
-    notificationTemplatePreviewPath(id, sampleEventId),
-    { sessionToken, signal },
+    notificationTemplatePreviewPath(id, options.sampleEventId, options.revision),
+    { sessionToken, signal: options.signal },
   );
   if (!result) throw new ApiError(500, 'The template preview response was empty.');
   return result;

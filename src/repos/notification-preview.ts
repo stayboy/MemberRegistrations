@@ -83,6 +83,11 @@ export interface PreviewBlock {
   screens: string[];
   headerMediaUrl: string | null;
   html: string | null;
+  /**
+   * The approved WhatsApp template's name; null on the other channels (FR-78:
+   * the WhatsApp block draws its name, ordered parameters and header).
+   */
+  templateName: string | null;
   design?: PreviewDesign;
 }
 
@@ -231,6 +236,7 @@ export function buildPreviewBlocks(input: {
         screens: [],
         headerMediaUrl: null,
         html: rendered.html,
+        templateName: null,
         ...tag,
       });
     }
@@ -245,6 +251,7 @@ export function buildPreviewBlocks(input: {
         screens: [],
         headerMediaUrl: null,
         html: null,
+        templateName: null,
         ...tag,
       });
     }
@@ -265,6 +272,7 @@ export function buildPreviewBlocks(input: {
         screens: rendered.screens,
         headerMediaUrl: null,
         html: null,
+        templateName: null,
         ...tag,
       });
     }
@@ -285,6 +293,7 @@ export function buildPreviewBlocks(input: {
         screens: [],
         headerMediaUrl: rendered.headerMediaUrl,
         html: null,
+        templateName: rendered.templateName,
         ...tag,
       });
     }

@@ -6,53 +6,224 @@ import {
   DialogContent,
   DialogSurface,
   DialogTitle,
+  Dropdown,
+  Field,
+  MessageBar,
+  MessageBarActions,
+  MessageBarBody,
+  MessageBarTitle,
+  Option,
   Spinner,
   Text,
 } from '@fluentui/react-components';
 import { useQuery } from '@tanstack/react-query';
-import { previewNotificationTemplate } from '../../api/notification-templates';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  previewNotificationTemplate,
+  type NotificationChannel,
+  type NotificationTemplateEvent,
+} from '../../api/notification-templates';
+import { ApiError, problemCode } from '../../api/errors';
 import { useSession } from '../../auth/SessionProvider';
-import { channelLabel, slotKindLabel } from '../../format/notifications';
+import {
+  isNoSamplePreview,
+  NO_SAMPLE_COPY,
+  previewSlotChannels,
+  previewSlotLabel,
+  previewSlotResolutionText,
+  previewSlots,
+  TemplatePreviewBlocks,
+} from '../../components/TemplatePreviewBlocks';
+import { channelLabel } from '../../format/notifications';
+import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { useTemplateStyles } from './templates-styles';
 
 /**
- * FR-78's read-only preview, opened from the editor's bare-icon utility. U1a
- * shows the blocks the read returns - one per slot per channel - and writes
- * nothing; the resolved-instant line and the sample-event picker are U1b's
- * additive read.
+ * FR-78's read-only preview, opened from the editor's bare-icon utility (and by
+ * the wizard's **Full preview** door, which presets the slot and channel).
+ *
+ * The surface draws **one slot × one channel at a time**: the slot chooser fixes
+ * the slot, the channel tabs name the channel, and the shared
+ * `TemplatePreviewBlocks` draws the pair as the message sends. The sample-event
+ * picker sits in the header over the events the page already read; the first
+ * match is selected by default and **always sent explicitly**.
+ *
+ * Two refusals have their own answer. The no-sample branch (no event matches the
+ * Applies to) is a `200` that says there is nothing to fill in. A `422` names the
+ * sample the read will not accept - the scope moved since the page read it - and
+ * the only verb is **Refresh events**: the picker resets to the refreshed first
+ * row and asks again with *that* id, never with the one that was refused.
  */
+
+/** How long the door's outline holds the block it pointed at. */
+const HIGHLIGHT_MS = 1200;
+
+export interface TemplatePreviewDialogProps {
+  readonly open: boolean;
+  readonly templateId: string;
+  /** The head revision the read carries: each revision's blocks live under their
+   * own query entry, so a preview re-opened after a save cannot serve the
+   * previous revision's cached render. */
+  readonly headRevision: number | undefined;
+  /** The events the Applies to selects, as the page already read them. */
+  readonly events: readonly NotificationTemplateEvent[];
+  /** The slot the dialog opens on (the wizard's door). */
+  readonly initialSlotId?: string | null;
+  /** The channel the dialog opens on, when the slot carries it. */
+  readonly initialChannel?: NotificationChannel | null;
+  /** The slot the door pointed at: its block is outlined briefly. */
+  readonly focusSlotId?: string | null;
+  /** Re-read the matching events after a refused sample; returns the fresh rows. */
+  onRefreshEvents(): Promise<readonly NotificationTemplateEvent[]>;
+  onClose(): void;
+}
+
 export function TemplatePreviewDialog({
   open,
   templateId,
   headRevision,
+  events,
+  initialSlotId = null,
+  initialChannel = null,
+  focusSlotId = null,
+  onRefreshEvents,
   onClose,
-}: {
-  open: boolean;
-  templateId: string;
-  /** The head revision the read carries: each revision's blocks live under their
-   * own query entry, so a preview re-opened after a save cannot serve the
-   * previous revision's cached render. */
-  headRevision: number | undefined;
-  onClose(): void;
-}) {
+}: TemplatePreviewDialogProps) {
   const styles = useTemplateStyles();
+  const format = useDateTimeFormat();
   const { baseUrl, session } = useSession();
   const token = session?.token ?? '';
 
+  const [pickedEventId, setPickedEventId] = useState<string | null>(null);
+  const [slotId, setSlotId] = useState<string | null>(() => initialSlotId ?? focusSlotId);
+  const [channel, setChannel] = useState<NotificationChannel | null>(initialChannel);
+  const [refreshing, setRefreshing] = useState(false);
+  const [highlight, setHighlight] = useState(Boolean(focusSlotId));
+  /** The scrolling body: the door's outline is brought into view inside it. */
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+
+  // The picker's default is the first match, and it travels on the request: the
+  // read is never left to choose a sample the officer cannot see.
+  const sampleEventId = pickedEventId ?? events[0]?.id ?? null;
+
   const previewQuery = useQuery({
-    queryKey: ['notification-template-preview', baseUrl, templateId, headRevision],
+    queryKey: [
+      'notification-template-preview',
+      baseUrl,
+      templateId,
+      headRevision,
+      sampleEventId ?? 'none',
+    ],
     queryFn: ({ signal }) =>
-      previewNotificationTemplate(baseUrl, token, templateId, undefined, signal),
+      previewNotificationTemplate(baseUrl, token, templateId, {
+        sampleEventId: sampleEventId ?? undefined,
+        signal,
+      }),
     enabled: open && Boolean(token && templateId),
   });
 
   const preview = previewQuery.data;
 
+  // The door's outline starts its clock only once the block it points at exists:
+  // a slow read must not spend the highlight before anything is drawn.
+  useEffect(() => {
+    if (!focusSlotId || !preview || !highlight) return;
+    const timer = window.setTimeout(() => setHighlight(false), HIGHLIGHT_MS);
+    return () => window.clearTimeout(timer);
+  }, [focusSlotId, preview, highlight]);
+
+  // The door's slot is brought into view once its block exists: the body scrolls
+  // rather than the officer hunting for the outline below the fold.
+  useEffect(() => {
+    if (!focusSlotId || !preview) return;
+    bodyRef.current
+      ?.querySelector('[data-preview-highlighted="true"]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [focusSlotId, preview]);
+
+  const slots = useMemo(() => (preview ? previewSlots(preview) : []), [preview]);
+  const activeSlotId = slotId ?? slots[0]?.slotId ?? null;
+  const activeEntry = slots.find((entry) => entry.slotId === activeSlotId);
+  const carried = preview && activeSlotId ? previewSlotChannels(preview, activeSlotId) : [];
+  // The officer's channel stands while the slot carries it; a preset channel the
+  // slot does not carry falls to the first it does, and the caption says so.
+  const activeChannel = channel && carried.includes(channel) ? channel : (carried[0] ?? null);
+  const missingChannel =
+    channel && carried.length > 0 && !carried.includes(channel) ? channel : null;
+
+  const sampleEvent = events.find((event) => event.id === sampleEventId) ?? null;
+  const sampleName = sampleEvent
+    ? [
+        sampleEvent.eventNo ? `${sampleEvent.eventNo} · ${sampleEvent.name}` : sampleEvent.name,
+        format.formatDate(sampleEvent.nextOccurrence),
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+
+  // Two failures, two answers: only a `422 validation_error` is the read refusing
+  // a sample the scope no longer selects - the one case with a way forward. A
+  // broken read (401, 404, 500, a dead network) gets its sentence and no verb.
+  const failure = previewQuery.error instanceof Error ? previewQuery.error : null;
+  const refusedSample =
+    previewQuery.error instanceof ApiError &&
+    previewQuery.error.status === 422 &&
+    problemCode(previewQuery.error) === 'validation_error'
+      ? previewQuery.error
+      : null;
+  // Branch (i) is the response itself saying it had no sample: an event the
+  // template simply carries nothing for is a different state, drawn as such.
+  const noSample = preview !== undefined && isNoSamplePreview(preview);
+
+  async function refreshEvents(): Promise<void> {
+    setRefreshing(true);
+    try {
+      const fresh = await onRefreshEvents();
+      // The refused id is dropped with the read that refused it: the picker
+      // resets to the refreshed first row, and the query key moves with it.
+      setPickedEventId(fresh[0]?.id ?? null);
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
+  const position = activeEntry ? slots.indexOf(activeEntry) + 1 : 0;
+
+  function resolvedText(): string {
+    if (!activeEntry) return '';
+    return previewSlotResolutionText(activeEntry, format);
+  }
+
   return (
     <Dialog open={open} onOpenChange={(_, data) => (data.open ? undefined : onClose())}>
-      <DialogSurface>
+      <DialogSurface className={styles.previewSurface}>
         <DialogBody>
-          <DialogTitle>
+          <DialogTitle
+            action={
+              events.length > 0 ? (
+                <div className={styles.previewPicker}>
+                  <Text size={200} className={styles.muted}>
+                    Sample event
+                  </Text>
+                  <Dropdown
+                    aria-label="Sample event"
+                    value={sampleEvent?.name ?? 'No matching event'}
+                    selectedOptions={sampleEventId ? [sampleEventId] : []}
+                    onOptionSelect={(_, data) => {
+                      setPickedEventId(data.optionValue ?? null);
+                      setSlotId(null);
+                    }}
+                  >
+                    {events.map((event) => (
+                      <Option key={event.id} value={event.id} text={event.name}>
+                        {event.name}
+                      </Option>
+                    ))}
+                  </Dropdown>
+                </div>
+              ) : undefined
+            }
+          >
             {preview ? `Preview · revision ${preview.revision}` : 'Preview'}
           </DialogTitle>
           <DialogContent>
@@ -60,35 +231,115 @@ export function TemplatePreviewDialog({
               <div className={styles.state}>
                 <Spinner label="Rendering the preview…" />
               </div>
-            ) : previewQuery.isError ? (
-              <Text size={200}>
-                {previewQuery.error instanceof Error
-                  ? previewQuery.error.message
-                  : 'The preview could not be rendered.'}
-              </Text>
-            ) : preview && preview.blocks.length === 0 ? (
-              <Text size={200} className={styles.muted}>
-                The revision carries nothing to render yet.
-              </Text>
-            ) : preview ? (
+            ) : refusedSample ? (
+              <MessageBar intent="error">
+                <MessageBarBody>
+                  <MessageBarTitle>The sample event was refused</MessageBarTitle>
+                  {refusedSample.message}
+                </MessageBarBody>
+                <MessageBarActions
+                  containerAction={
+                    <Button
+                      size="small"
+                      appearance="transparent"
+                      disabled={refreshing}
+                      onClick={() => void refreshEvents()}
+                    >
+                      Refresh events
+                    </Button>
+                  }
+                />
+              </MessageBar>
+            ) : failure ? (
+              <MessageBar intent="error">
+                <MessageBarBody>
+                  <MessageBarTitle>The preview could not be rendered</MessageBarTitle>
+                  {failure.message}
+                </MessageBarBody>
+              </MessageBar>
+            ) : preview && noSample ? (
               <div className={styles.dialogBody}>
                 <Text size={200} className={styles.muted}>
-                  {`${preview.counts.audience} recipients · SMS ${preview.counts.sms} · Email ${preview.counts.email} · WhatsApp ${preview.counts.whatsapp} · Inbox ${preview.counts.ussd} · ${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} SMS segments`}
+                  {NO_SAMPLE_COPY}
                 </Text>
-                {preview.blocks.map((block) => (
-                  <div key={`${block.slotId}-${block.channel}`} className={styles.previewBlock}>
+              </div>
+            ) : preview ? (
+              <div className={styles.dialogBody} ref={bodyRef}>
+                <Text size={200} className={styles.previewIntro}>
+                  One slot on one channel at a time, rendered as the message sends. Pick the slot,
+                  then read each channel as its members will receive it.
+                </Text>
+
+                <div className={styles.previewSummary}>
+                  <Text size={200}>{`${preview.counts.audience} recipients`}</Text>
+                  <Text size={200}>{`Email ${preview.counts.email}`}</Text>
+                  <Text size={200}>{`WhatsApp ${preview.counts.whatsapp}`}</Text>
+                  <Text size={200}>{`SMS ${preview.counts.sms}`}</Text>
+                  <Text size={200}>{`Inbox ${preview.counts.ussd}`}</Text>
+                  <Text size={200}>
+                    {`SMS ${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} segments`}
+                  </Text>
+                </div>
+
+                {preview.blocks.length === 0 ? (
+                  <Text size={200} className={styles.muted}>
+                    The revision carries nothing to render yet.
+                  </Text>
+                ) : (
+                  <>
+                    {slots.length > 1 ? (
+                      <Field label="Slot">
+                        <Dropdown
+                          aria-label="Slot"
+                          value={
+                            activeEntry ? previewSlotLabel(activeEntry, position) : 'Choose a slot'
+                          }
+                          selectedOptions={activeSlotId ? [activeSlotId] : []}
+                          onOptionSelect={(_, data) => {
+                            setSlotId(data.optionValue ?? null);
+                            setChannel(null);
+                          }}
+                        >
+                          {slots.map((entry, index) => (
+                            <Option
+                              key={entry.slotId}
+                              value={entry.slotId}
+                              text={previewSlotLabel(entry, index + 1)}
+                            >
+                              {previewSlotLabel(entry, index + 1)}
+                            </Option>
+                          ))}
+                        </Dropdown>
+                      </Field>
+                    ) : null}
+
                     <Text size={200} className={styles.muted}>
-                      {`${slotKindLabel(block.kind)} · ${channelLabel(block.channel)}`}
+                      {resolvedText()}
                     </Text>
-                    {block.subject ? <Text weight="semibold">{block.subject}</Text> : null}
-                    <Text className={styles.previewBody}>{block.body}</Text>
-                    {block.screens.length > 1 ? (
+
+                    {missingChannel ? (
                       <Text size={200} className={styles.muted}>
-                        {`${block.screens.length} handset screens`}
+                        {`This slot carries no ${channelLabel(missingChannel)} - showing ${channelLabel(activeChannel ?? 'sms')}.`}
                       </Text>
                     ) : null}
-                  </div>
-                ))}
+
+                    {!activeChannel ? (
+                      <Text size={200} className={styles.muted}>
+                        This slot carries nothing to preview yet.
+                      </Text>
+                    ) : activeSlotId ? (
+                      <TemplatePreviewBlocks
+                        preview={preview}
+                        slotId={activeSlotId}
+                        channel={activeChannel}
+                        onChannelChange={setChannel}
+                        sampleName={sampleName}
+                        headNote={`slot ${position} · revision ${preview.revision}`}
+                        highlighted={highlight}
+                      />
+                    ) : null}
+                  </>
+                )}
               </div>
             ) : null}
           </DialogContent>

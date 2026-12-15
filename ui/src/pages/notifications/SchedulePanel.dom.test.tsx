@@ -126,6 +126,25 @@ const PREVIEW: NotificationTemplatePreview = {
   smsSegmentRange: { min: 0, max: 0 },
 };
 
+/**
+ * The server derives `slotId` from the kind and its 1-based position in that kind
+ * (FR-70), so a content-only save keeps every id - the fixture must mirror that,
+ * or the wizard would lose the slot it is standing on.
+ */
+function withSlotIds(
+  schedule: readonly NotificationTemplateScheduleSlotInput[],
+): readonly NotificationTemplateScheduleSlot[] {
+  const totals = new Map<string, number>();
+  for (const entry of schedule) totals.set(entry.kind, (totals.get(entry.kind) ?? 0) + 1);
+  const positions = new Map<string, number>();
+  return schedule.map((entry) => {
+    const next = (positions.get(entry.kind) ?? 0) + 1;
+    positions.set(entry.kind, next);
+    const suffix = (totals.get(entry.kind) ?? 1) > 1 ? `_${next}` : '';
+    return { ...entry, slotId: `slot_${entry.kind}${suffix}` };
+  });
+}
+
 /** A read as the server would return it after a save: the new schedule with ids. */
 function savedDetail(
   base: NotificationTemplateDetail,
@@ -138,7 +157,7 @@ function savedDetail(
     headRevision: {
       ...head,
       revision: head.revision + 1,
-      schedule: schedule.map((entry, index) => ({ slotId: `slot_saved_${index}`, ...entry })),
+      schedule: withSlotIds(schedule),
       updatedAt: '2026-12-10T08:00:00.000Z',
     },
   };
@@ -209,6 +228,7 @@ function Harness({ initial }: { initial: NotificationTemplateDetail }) {
           state.onSaved += 1;
           setCurrent(state.saved);
         }}
+        onOpenFullPreview={() => undefined}
       />
     </DateTimeProvider>
   );
@@ -495,7 +515,7 @@ describe('SchedulePanel', () => {
 
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Save and preview' })).toBeNull();
   });
 
   it('writes the wizard’s slot and its content in one PUT', async () => {
@@ -509,14 +529,19 @@ describe('SchedulePanel', () => {
 
     await user.click(screen.getByRole('button', { name: 'SMS: Reminder: Sunday at 09:00.' }));
     await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(state.saveCalls).toHaveLength(1));
     const body = savedBody();
     expect(body.schedule).toHaveLength(3);
     expect(body.content).toEqual(CONTENT);
     expect(state.onSaved).toBe(1);
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // Save and preview writes and stays: the wizard lands on the stored revision.
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Preview/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
   });
 
   it('writes the preset the wizard chose into the saved schedule', async () => {
@@ -536,7 +561,7 @@ describe('SchedulePanel', () => {
     await screen.findByRole('dialog');
     await user.click(screen.getByRole('radio', { name: "At the event's start" }));
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     await waitFor(() => expect(state.saveCalls).toHaveLength(1));
     expect(savedBody().schedule[1]).toEqual({
@@ -558,7 +583,7 @@ describe('SchedulePanel', () => {
 
     await user.click(screen.getByRole('button', { name: 'SMS: Reminder: Sunday at 09:00.' }));
     await screen.findByRole('dialog');
-    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await user.click(screen.getByRole('button', { name: 'Save and preview' }));
 
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText('A message body is empty')).toBeVisible();

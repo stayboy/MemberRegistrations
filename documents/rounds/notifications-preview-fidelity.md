@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                      |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — Leg R built and ACCEPTed (two passes); catalogue correction + Leg U remain                                    |
+| Status                 | OPEN — Leg R merged (#340); Leg U spec approved (`28ac0631…`), UI build next                                         |
 | Base                   | `075641d`                                                                                                            |
 | Tier                   | 2 — wire (`html`) + renderer behaviour + UI surface                                                                  |
 | Mode                   | `attended` (preview-fidelity grill, 12 questions, owner all-yes 2026-12-14)                                          |
@@ -99,18 +99,36 @@ alone-in-paragraph, no email auto-attachment).
 
 Leg R review (reinstated seat `ollama-cloud/deepseek-v4.1-flash:1017`): first pass REWORK — P1 SMS segment range 422ing on the legal `{{flierUrl}}`, P2 missing Sample flier placeholder, P2 OpenAPI docs lagging. Fix round landed all three plus reply-to threading and the dead notice value, with audience-bearing tests on both previews. Confirmation pass: **ACCEPT** (P1 probe re-run clean: link counted, 121 chars + short link crosses a segment; placeholder verified preview-only with deliveries unchanged). Remaining P3s (live-vs-snapshot reply-to, builder generic cast, message-minting vs read URL split) are recorded in Deviations/backlog, none blocking.
 
-Seat: consistent — the grill ran on the ranked `grill-flash` rung; the worker override (cline1017 over the free rung) and the reviewer reinstatement (ollama flash, probed PROBE_OK) are owner-directed and recorded in Seats. Per-leg verdicts replace this line at each close.
+Leg U review (reinstated seat, via Ollama API relay after the harness catalogue lagged the 1214 release): first relay REWORK (WhatsApp template name missing, door caption bypassed, error mislabelling, no-sample keying, dev copy in UI, wizard slot copy, WhatsApp placeholder) — all fixed with failing-first tests; the follow-up full-diff relay repeated the wizard no-sample finding without locating the branch (its eval count matched the prior run verbatim in structure), so a targeted relay packet quoting the decisive lines returned **ACCEPT** with those lines cited. The :1017 session review concurred REWORK on the same set before the move.
+
+Seat: consistent — Leg U ran as `ollama-cloud/deepseek-v4.1-flash:1214` via direct API relay (parent-transported packet; dispatcher registry still lags the 2026-12-14 release), independent of the worker.
 
 ## Verification
 
 - Baseline on `075641d` before any preview code: `verify:fast` 3/4 — three load-sensitive failures (`notification-plan-materialisation` coarse-cadence, one `announce-once-migration` case, `event-audiences-migration`), isolated together with the seat tests **32/32 pass**. CI `verify` is the witness.
+- Spec amendment (FR-78 wizard gate + AC-111): pen + reviewer REWORK (mechanism coherence) -> rewrite ACCEPT at `28ac0631…`; owner approved 2026-12-15. Reviewer P3 wording fixes (`replaces Next` -> Save, entered-once phrasing, AC-111 external-save clause) land as clarifying edits with the Leg U commit (applied in this commit: replaces Save, availability wording, AC-111 external-save clause).
 - Leg R attempt 1 (pre-fix build): 3/4 — fanout flier-variables and announce-migration load flakes, isolated **7/7** (13 with the marker-case addition run separately).
 - Leg R fixed tree: `verify:fast` 3/4 — single `notification-plan-materialisation` load flake, isolated **12/12**; targeted batteries green (flier 20/20 + renderer/preview suites).
+- Leg U: `verify:fast` **4/4 PASS** pre-review; final tree 3/4 with two load flakes (`notification-plan-materialisation` coarse-cadence 59 s, `announce-once-migration` through-0043 52 s), isolated **16/16**. UI lanes green (dom 432/432 worker-run; parent targeted wizard+dialog 33/33); captures 4/4.
+- `npm run smoke` **PASS** on the final bytes (server unchanged by the no-sample UI fix).
 - `npm run smoke` **PASS** on the fixed bytes (re-run after the review fixes).
 
 gate-run 2026-12-14T23:15:58.938Z profile=fast steps=3/4 lines=29 bytes=3587
 gate-run 2026-12-14T23:49:14.138Z profile=fast steps=3/4 lines=27 bytes=2633
 gate-run 2026-12-15T00:17:15.692Z profile=fast steps=3/4 lines=27 bytes=2573
+gate-run 2026-12-15T06:47:05.033Z profile=fast steps=4/4 lines=4 bytes=736
+gate-run 2026-12-15T07:01:30.494Z profile=fast steps=3/4 lines=29 bytes=2738
+
+## Mock sign-off
+
+| Surface                                                  | Mock                                                | Capture                                            | sha256              | Signer | Date       | Verdict |
+| -------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
+| Plan - the notification preview (batch 2 re-cut)         | `mockups/notifications/29-notification-preview.png` | `ui/e2e/baseline/notifications-preview.png`        | `9877adf8b53cd8cb.` | owner  | 2026-12-12 | signed  |
+| Template editor - the wizard Preview step (batch 2, new) | `mockups/notifications/39e-wizard-preview.png`      | `ui/e2e/baseline/notifications-wizard-preview.png` | `4a181c622efd4d64.` | owner  | 2026-12-12 | signed  |
+
+Mock coverage: claimed 2 · e2e-only 0 · deferred 0 · prose 0.
+
+Captures carry the recorded drifts (summary counts, sample band detail, head-note plan-revision caption) listed in `ui/e2e/baseline/README.md`; the 29 caption re-cut is a post-merge signature step.
 
 ## Acceptance
 
@@ -125,4 +143,12 @@ gate-run 2026-12-15T00:17:15.692Z profile=fast steps=3/4 lines=27 bytes=2573
 | R7  | Short route `/f/{token}`: ≥16 hex, exactly-one-match, else 404; `GET /fliers/{token}` unchanged                        | yes      | flier suite short-route cases                                                                  | ACCEPTED |
 | R8  | Smoke + fast gate green on the final bytes; review ACCEPT on the reinstated seat                                       | yes      | smoke PASS; verify attempts recorded with flakes isolated; confirmation ACCEPT                 | ACCEPTED |
 
-Leg U acceptance rows are added at Leg U close.
+| U1 | Dialog renders one slot × one channel; picker sends first match explicitly; 422/no-match branches | yes | dialog DOM tests (default explicit, 422+Refresh, no-sample copy, named-empty state) | ACCEPTED |
+| U2 | Wizard gate: Save and preview identity `(revision, updatedAt)`, clean entry, dirty caveat + mark | yes | wizard DOM tests incl. external-save identity loss; caveat copy exact | ACCEPTED |
+| U3 | Full-preview door presets slot+channel with captioned fallback; `focusSlotId` outline honoured | yes | composed wizard→door→dialog DOM test asserts the caption itself | ACCEPTED |
+| U4 | Email drawn in sandboxed `srcDoc` iframe; CSP widens only `img-src` (probe-backed, no `frame-src`) | yes | Chromium probe recorded by worker; both previews render server html | ACCEPTED |
+| U5 | WhatsApp block names the approved template; no-header draws the Sample flier placeholder | yes | `templateName` wire field (builder+schema+snapshot) with API test; placeholder DOM tests | ACCEPTED |
+| U6 | Captures for states 29/39e generated; known caption drifts recorded for the re-cut | yes | `notifications-preview.png` + `notifications-wizard-preview.png` baselines; drifts in baseline README | ACCEPTED |
+| U7 | Wizard no-sample branch shows nothing-to-fill-in copy, never a missing-channel line | yes | targeted relay ACCEPT quoting the branch lines; DOM test asserts copy + absence | ACCEPTED |
+
+Mock 29 caption re-cut (summary/head atoms the read cannot serve) remains a post-merge signature step; captures carry those drifts in `ui/e2e/baseline/README.md`.
