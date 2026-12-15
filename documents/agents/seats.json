@@ -77,6 +77,10 @@
     "reviewer-pro": {
       "allowed": "ollama-cloud/deepseek-v4.1-flash:1214",
       "basis": "Owner reinstated the Ollama DeepSeek Flash window for the reviewer role on 2026-12-14; replaced 2026-12-15 with the newer 1214 build at the owner's direction, verified live via Ollama Cloud API probe (PROBE_OK, 2026-12-15; harness model catalogue still lags the 2026-12-14 Ollama release, so dispatcher availability follows the registry). Audit record only, not a ranked rung."
+    },
+    "worker-flash": {
+      "allowed": "opencode/muse-ember-1.1-free",
+      "basis": "Owner override for U4 (plan page + composer/flier authoring, 2026-12-15): the parent session implements in place of the ranked worker-flash rung, named by its model id opencode/muse-ember-1.1-free. Tier unchanged (AGENTS section 3 gates and review depth unaffected; the independent reviewer seat still applies). Open question posed at the U4 round open: keep this override or revert to the tier-ranked worker model (off-peak ollama-cloud/deepseek-v4.1-flash:1017; peak cline-pass/cline-pass/deepseek-v4.1-flash-1017), settled by the owner before build dispatch and recorded in the round doc. Audit record only, not a ranked rung."
     }
   },
   "notes": {
