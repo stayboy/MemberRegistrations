@@ -231,8 +231,9 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 `AGENTS.md`, `documents/agents/orchestrator-policy.md`, `documents/agents/component-first.md`,
 `documents/lessons.md`, `documents/rounds/README.md`, `.github/merge-policy.md`, every markdown file under
 `.opencode/skills/`, every `documents/mock-claims/*.json` mock-claim catalogue (owner, 2026-11-22),
-`documents/agents/parallel-ui-api.md` (owner, 2026-11-24), and every markdown file in the canonical
-orchestrator skill (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
+`documents/agents/parallel-ui-api.md` (owner, 2026-11-24), `ui/e2e/baseline/README.md` (owner,
+2026-12-15), and every markdown file in the canonical orchestrator skill
+(`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
 reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` (owner, 2026-12-15:
 protected-text reviews are 0813 only, at peak and off-peak; the peak seat serves code reviews only,
 per Tier 2). When no provider answers with the pinned seat — credit exhaustion,

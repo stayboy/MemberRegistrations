@@ -20,6 +20,7 @@ const REPO_PROTECTED = [
   'documents/lessons.md',
   'documents/rounds/README.md',
   '.github/merge-policy.md',
+  'ui/e2e/baseline/README.md',
 ];
 
 function markdownUnder(directory: string): string[] {
@@ -129,6 +130,7 @@ describe('protected documents', () => {
     expect(paths).toContain('documents/lessons.md');
     expect(paths).toContain('documents/rounds/README.md');
     expect(paths).toContain('.github/merge-policy.md');
+    expect(paths).toContain('ui/e2e/baseline/README.md');
     if (canonicalPresent) expect(paths).toContain('canonical/SKILL.md');
     for (const path of paths) {
       expect(existsSync(fileFor(path)), `${path} is protected but missing`).toBe(true);
