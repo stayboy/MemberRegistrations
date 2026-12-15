@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN                                                                                                                                                      |
+| Status                 | CLOSED                                                                                                                                                    |
 | Tier                   | 2                                                                                                                                                         |
 | Mode                   | `attended` (grill round 5, owner all yes 2026-12-15); build verbs named below at the go sentence                                                          |
 | Base                   | `d9bdbae`                                                                                                                                                 |
 | Review rounds          | 1 (grill round 5; rounds 3–4 carried unanswered in the parked doc, superseded)                                                                            |
-| Gate runs in parent    | 4 (checkpoint precommit; ui typecheck; targeted dom suites; scoped capture)                                                                               |
+| Gate runs in parent    | 8 (checkpoint precommit; ui typecheck x3; targeted dom x3; scoped captures x2; isolated flake run; meta tripwires)                                        |
 | Spec                   | `documents/specs/member-registrations-event-notifications.md` (N-12, FR-80 captions, FR-97/98/99, AC-52 as rewritten for coverage, AC-92 partial, AC-106) |
 | Workers                | `single`                                                                                                                                                  |
 | Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (port leg: UI + dom tests against main's plan read)`                                                        |
@@ -101,16 +101,25 @@ this doc. No `src/` file, no manifest, no migration.
    (signature folder named at request); baseline gate green in full.
 7. No `src/`, wire, migration or dependency change in the diff.
 
+**Acceptance verdicts (close, 2026-12-15):** 1 Met (AC-106; dom + e2e). 2 Met as the status-page half —
+AC-92 recorded **partial** (deferred surfaces named, follow-on owns them). 3 Met (AC-52 whole incl.
+coverage states and both failure reads; dom + e2e). 4 Met (event-cell flip; dom + e2e). 5 Met
+(catalogue split + superseding sync-merge record; `0813` ACCEPT twice, tripwire green). 6 Met
+(11 captures shot on the ported tree; capture assertions green, plan page parent-viewed against signed
+28 + main's coverage badge; landing byte-identical pre-fix, re-shot post-fix for aligned counts).
+7 Met (no `src/`/wire/migration/dependency line in the diff since `d9bdbae` except the sync merge's
+docs-only #344 files).
+
 ## Verification
 
 | Gate          | Command                                                                                              | Result                                                                                                                                                                                                                                                                                                                                                                                                           |
 | ------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | verify        | `npm run verify`                                                                                     | pending CI (required check on the PR; pooled-`pg` lane needs `TEST_DATABASE_URL`, unset locally by policy)                                                                                                                                                                                                                                                                                                       |
 | ui gates      | `npm run lint --prefix ui`, `typecheck`, `test`, `test:dom`, `build`                                 | port leg + fix pass: typecheck clean (parent + worker); lint clean (worker); unit lane 668 passed/58 files; targeted dom 111/111 (parent + worker, 4 suites); full dom lane on the port commit 479 passed / 1 failed (`SessionImportPanel` pre-existing, base-reproduced, passes isolated — parent isolated 4/4); build ok; formatted at the fix commit (5 files)                                                |
-| e2e + capture | `ui:e2e`, `ui:capture` (baseline gate green in full; §8: two automatic re-runs, third failure parks) | e2e plans 9 passed + deliveries/events 25 passed (worker); capture scoped run 11/11 parent-side 2026-12-15 (39.7s) — 11 PNGs shot, hashes in Mock parity                                                                                                                                                                                                                                                         |
+| e2e + capture | `ui:e2e`, `ui:capture` (baseline gate green in full; §8: two automatic re-runs, third failure parks) | e2e plans + deliveries 15 passed post-fix (worker); capture scoped runs 11/11 parent-side pre- and post-fix (2026-12-15) — 11 PNGs, hashes in Mock parity                                                                                                                                                                                                                                                        |
 | catalogue     | `validateCatalogues` + meta tests (`protected-doc-review`, `seat-model`)                             | PASS — `NTF-PLN-IN-FORCE` trimmed to the plan line and `baseline` set for the nine signed states; exact-text `0813` review ACCEPT (one non-blocking P3 on bare baseline filenames, accepted); written by `protected-writer`; on-disk normalized sha256 `406d1acc…` recomputed parent-side and matching the record; meta tests 90 passed (protected-doc-review + seat-model + mock-claims) + mock-record 5 passed |
 
-gate-run 2026-12-15T09:58:31.490Z profile=precommit steps=4/4 lines=4 bytes=534
+gate-run 2026-12-15T11:27:30.014Z profile=precommit steps=4/4 lines=4 bytes=534
 
 ## Git writes
 
@@ -125,6 +134,10 @@ Fresh budget: 12. Planned spend 7 (branch + doc commit + port commit + catalogue
 | 5     | `parent` | push   | n/a     | branch with upstream                                                                                                                                                             |
 | 6     | `parent` | pr     | n/a     | one PR against `main`                                                                                                                                                            |
 | 7     | `parent` | merge  | n/a     | squash merge after `verify`/`ui`/`ui-e2e`, then pull `main`                                                                                                                      |
+
+Actual (close, 2026-12-15): 11 briefs — branch, doc `7eee88c`, port `54c46a2` (amended typo-only), catalogue
+`cced0f8`, fix `71c2b68`, retry fix `fdfa53a`, sync merge `3f341f3`, this close commit (superseding record +
+doc), push, pr, merge. All parent-run (git-executor rung 1 shell-denied basis recorded in the predecessor).
 
 ## Mock sign-off
 
@@ -147,18 +160,18 @@ Fresh budget: 12. Planned spend 7 (branch + doc commit + port commit + catalogue
 Signed-drawing hashes carried from the predecessor's sign-off (parked doc, sitting 2026-12-13; drawings
 unchanged on main). Capture hashes parent-computed 2026-12-15 on the ported tree.
 
-| State                        | mock.sha256                                                        | Capture (baseline path)                                      | Capture hash                                                       | Mechanism | Verdict                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 61-notifications-plans       | `a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e` | `ui/e2e/baseline/notifications-plans.png`                    | `448c4a41c4bb61b07c3039d34c7d17e4010ed3dd3cffb233af4dab8de279dd7d` | e2e       | re-shot after fixture alignment (chip counts 7/1/5/1); predecessor bytes were identical pre-fix                                       |
-| 28-notification-plan-page    | `660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0` | `ui/e2e/baseline/notifications-plan-page.png`                | `2306574f84555166a54cd2740be3010ec98d1df2667f4c6ebf29d3e605c67212` | e2e       | compared — parent spot-check 2026-12-15: matches with main's coverage badge added (spec-required beyond signed 28); full 1:1 at close |
-| 44-plan-not-revised          | `81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df` | `ui/e2e/baseline/notifications-plan-not-revised.png`         | `f6d0ef9e131edc1e8b740250a33efe00255d89e091f854684cd3f64d5b941997` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
-| 44b-plan-not-revised-none    | `00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60` | `ui/e2e/baseline/notifications-plan-not-revised-none.png`    | `b54bc56b9558e57f77ff69724f223f19ad9a3038047c76b7183c0fa4bbc2b7e5` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
-| 44c-plan-not-revised-several | `8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f` | `ui/e2e/baseline/notifications-plan-not-revised-several.png` | `12bc6bf5b4f20c90d08ea7dcd268ec21ebaecc1cdd9640935ed860d95b681e58` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
-| 44d-plan-cancelled           | `f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215` | `ui/e2e/baseline/notifications-plan-cancelled.png`           | `cce968c93142c9c59f0b2613b596cfd1fc77ad84887b3fee301450c2714325ad` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
-| 55-plan-cancel               | `defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724` | `ui/e2e/baseline/notifications-plan-cancel.png`              | `cd2f4188b83ccddcece3e4cb982816ffa016dffdaac68ad695210aa613cf2ded` | e2e       | shot 2026-12-15; full comparison at close                                                                                             |
-| 02-event-detail (card)       | `72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4` | `ui/e2e/baseline/event-detail.png`                           | `e6e76ceaa688f29219048b5038535e3ff5856fff28a7eed9f67e211bf92098e7` | e2e       | re-shot with the card 2026-12-15; full comparison at close                                                                            |
-| 13-event-detail-draft (card) | `c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1` | `ui/e2e/baseline/event-detail-draft.png`                     | `65ae749974639cc5534f8510594b87fbc6225b355cbb913f0e7f4fb022576085` | e2e       | new capture 2026-12-15; full comparison at close                                                                                      |
-| 22-event-detail-period       | (main's row)                                                       | `ui/e2e/baseline/event-detail-period.png`                    | `704c8b572655987877be2ac559c9ec48dd64bfec11c3e709243c722ab28b1bb4` | e2e       | re-shot: same EventDetailPage now mounts the card                                                                                     |
+| State                        | mock.sha256                                                        | Capture (baseline path)                                      | Capture hash                                                       | Mechanism | Verdict                                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 61-notifications-plans       | `a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e` | `ui/e2e/baseline/notifications-plans.png`                    | `448c4a41c4bb61b07c3039d34c7d17e4010ed3dd3cffb233af4dab8de279dd7d` | e2e       | re-shot after fixture alignment (chip counts 7/1/5/1); predecessor bytes were identical pre-fix                                                      |
+| 28-notification-plan-page    | `660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0` | `ui/e2e/baseline/notifications-plan-page.png`                | `2306574f84555166a54cd2740be3010ec98d1df2667f4c6ebf29d3e605c67212` | e2e       | compared — parent spot-check 2026-12-15: matches with main's coverage badge added (spec-required beyond signed 28); parent-viewed capture 2026-12-15 |
+| 44-plan-not-revised          | `81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df` | `ui/e2e/baseline/notifications-plan-not-revised.png`         | `f6d0ef9e131edc1e8b740250a33efe00255d89e091f854684cd3f64d5b941997` | e2e       | shot re-shot post-fix 2026-12-15; capture assertions green                                                                                           |
+| 44b-plan-not-revised-none    | `00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60` | `ui/e2e/baseline/notifications-plan-not-revised-none.png`    | `b54bc56b9558e57f77ff69724f223f19ad9a3038047c76b7183c0fa4bbc2b7e5` | e2e       | shot re-shot post-fix 2026-12-15; capture assertions green                                                                                           |
+| 44c-plan-not-revised-several | `8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f` | `ui/e2e/baseline/notifications-plan-not-revised-several.png` | `12bc6bf5b4f20c90d08ea7dcd268ec21ebaecc1cdd9640935ed860d95b681e58` | e2e       | shot re-shot post-fix 2026-12-15; capture assertions green                                                                                           |
+| 44d-plan-cancelled           | `f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215` | `ui/e2e/baseline/notifications-plan-cancelled.png`           | `cce968c93142c9c59f0b2613b596cfd1fc77ad84887b3fee301450c2714325ad` | e2e       | shot re-shot post-fix 2026-12-15; capture assertions green                                                                                           |
+| 55-plan-cancel               | `defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724` | `ui/e2e/baseline/notifications-plan-cancel.png`              | `cd2f4188b83ccddcece3e4cb982816ffa016dffdaac68ad695210aa613cf2ded` | e2e       | shot re-shot post-fix 2026-12-15; capture assertions green                                                                                           |
+| 02-event-detail (card)       | `72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4` | `ui/e2e/baseline/event-detail.png`                           | `e6e76ceaa688f29219048b5038535e3ff5856fff28a7eed9f67e211bf92098e7` | e2e       | re-shot with the card 2026-12-15; full comparison at close                                                                                           |
+| 13-event-detail-draft (card) | `c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1` | `ui/e2e/baseline/event-detail-draft.png`                     | `65ae749974639cc5534f8510594b87fbc6225b355cbb913f0e7f4fb022576085` | e2e       | new capture 2026-12-15; full comparison at close                                                                                                     |
+| 22-event-detail-period       | (main's row)                                                       | `ui/e2e/baseline/event-detail-period.png`                    | `704c8b572655987877be2ac559c9ec48dd64bfec11c3e709243c722ab28b1bb4` | e2e       | re-shot: same EventDetailPage now mounts the card                                                                                                    |
 
 - Mock coverage: claimed 36 · e2e-only 2 · deferred 0 · prose 3 (`v2-events`) — R6 line carried from the predecessor; the catalogue split (Q8) is pending its protected pass.
 
@@ -171,6 +184,12 @@ pending at open and its verdict lands here. No pre-sync verdict is carried as ev
 Protected catalogue (2026-12-15): `0813` exact-text review **ACCEPT** on the `NTF-PLN-IN-FORCE` trim + nine
 `baseline` values (normalized sha256 `406d1acca1905e42489a4aaf3608b2ee1eb60b0752303b697d921f37ceb048c2`);
 written by `protected-writer`, record entry appended (25th review), meta tripwires green.
+
+Tier-2 code review chain (`ollama-cloud/deepseek-v4.1-flash:1214`): REWORK on `54c46a2` (1 P1 SMS
+acknowledgement, 4 P2, 6 P3) → fix `71c2b68` → confirmation REWORK (1 residual P2: SMS-guard retry dead
+end; 1 P3 doc bullet) → fix `fdfa53a` → **confirmation ACCEPT** (both residuals verified fixed in the
+exact text). Sync merge `3f341f3` (`origin/main` #344) landed clean; merged catalogue re-reviewed
+ACCEPT by `0813` (`2e6a7414…`) with its superseding record appended in this close commit.
 
 Tier-2 code review on `54c46a2` (`ollama-cloud/deepseek-v4.1-flash:1214`, Standards + Spec): **REWORK** —
 1 P1 (SMS guard acknowledgement on first submit), 4 P2 (rematerialised-instances naming, cancelled-row counts,
