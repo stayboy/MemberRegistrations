@@ -277,6 +277,28 @@
       "verdict": "accepted",
       "attestation": "Seat: consistent - fourth pass on the parallel-ui-api text, all six findings closed.",
       "at": "2026-11-24T17:45:00Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "406d1acca1905e42489a4aaf3608b2ee1eb60b0752303b697d921f37ceb048c2",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a protected-text review, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: NTF-PLN-IN-FORCE claim trimmed to the plan line only (the Send-controls/instances/deliveries clause removed — its spec quote covers the plan line only; absence of Send controls, the Deliveries tab and the Change-notices panel is already asserted by NTF-SEND-CARDS, NTF-PLN-DELIVERIES and NTF-NOTICE-HISTORY against signed state 28), and baseline set from null to the capture filename for the nine signed states 61/28/44/44b/44c/44d/55/02/13 (the pairing tool excluded null-baseline states). why: grill round 5 Q8 (owner all yes, 2026-12-15) in round notifications-plans-port — the claim contradicted the signed 28 v43 re-cut, which removed the deferred surfaces, so every parity run scored a false refute on a signed screen. rejected: a new ABSENT entry (duplicates the three existing absence claims); re-cutting 28 to restore Send controls (contradicts signed v43 and AC-92's recorded deferral).",
+      "verdict": "accepted",
+      "attestation": "0813 exact-text review ACCEPT 2026-12-15 (one non-blocking P3: bare baseline filenames mix with five full-path entries in this file; bare kept — it is the pairing-label convention mock-claims.test asserts). Parent recomputed the normalized sha256 (406d1acc…) from the draft bytes before dispatch; on-disk hash and the protected-doc meta tripwire are verified parent-side at the catalogue commit.",
+      "at": "2026-12-15T10:47:13Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "2e6a7414ff4288ef114d6e410a198bc8362699a793553fd64cf918b81bc5f334",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a protected-text review, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: sync merge of origin/main (#344, 5dfb570) into feat/notifications-plans-port unions two already-reviewed catalogue texts — the 10 leaves accepted at sha 406d1acc (NTF-PLN-IN-FORCE trim + nine baseline values) and the 2 quote edits #344 brought to main, already recorded there; no leaf beyond those two reviewed sets moves (diff-verified against both parents). why: main moved during round notifications-plans-port; the protected-doc tripwire keys the latest entry per path, so the merged bytes need their own recorded hash. rejected: none.",
+      "verdict": "accepted",
+      "attestation": "0813 re-review of the merged text ACCEPT 2026-12-15 (P3 wording correction adopted in the reason above); merged normalized sha256 2e6a7414… recomputed parent-side before dispatch and on disk at write; both parent diffs verified leaf-exact by the reviewer.",
+      "at": "2026-12-15T11:30:35.343Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017"]

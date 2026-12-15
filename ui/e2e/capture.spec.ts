@@ -341,6 +341,9 @@ test('event detail', async ({ page }) => {
   await openScreen(page, '/events/event-1', { width: 1440, height: 900 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
+  // AC-52: the notifications card sits under the identity (round
+  // `notifications-plans-port`).
+  await expect(page.getByTestId('plan-status-card')).toBeVisible();
   await capture(page, 'event-detail');
 });
 
@@ -762,4 +765,106 @@ test('member overview no notifications', async ({ page }) => {
   await expect(panel.getByText('No notifications yet')).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Inbox' })).toBeVisible();
   await capture(page, 'member-overview-no-notifications');
+});
+
+// --- Plans (round `notifications-plans-port`) --------------------------------
+
+const PLANS_DAY = '2026-12-06T12:00:00.000Z';
+
+test('notifications plans', async ({ page }) => {
+  // The landing: one row per active event, the four chips over the fetched
+  // rows and the panel's meta (drawing 61, v6).
+  await openScreen(page, '/notifications/plans', { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(page.getByRole('heading', { level: 1, name: 'Notification plans' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Plans' })).toBeVisible();
+  await expect(page.getByText('7 of 7 in view · 1 sending')).toBeVisible();
+  await capture(page, 'notifications-plans');
+});
+
+test('notification plan page', async ({ page }) => {
+  // The in-force state: the plan line, the Instances|Revisions tabs and the
+  // right rail (drawing 28, v43).
+  await openScreen(page, '/events/event-1/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications plan' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Plan instances' })).toBeVisible();
+  await capture(page, 'notifications-plan-page');
+});
+
+test('notification plan not revised', async ({ page }) => {
+  // The one-ready-match state (drawing 44): Waiting, ready to open. The event
+  // is an active one - a draft event reads the draft reason instead.
+  await openScreen(page, '/events/event-live/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText('Not revised')).toBeVisible();
+  await expect(page.getByText('Matches «Sunday reminder» - ready to open')).toBeVisible();
+  await capture(page, 'notifications-plan-not-revised');
+});
+
+test('notification plan not revised none', async ({ page }) => {
+  // The not-ready-yet state (drawing 44b).
+  await openScreen(page, '/events/event-period/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText(/not ready yet/)).toBeVisible();
+  await capture(page, 'notifications-plan-not-revised-none');
+});
+
+test('notification plan not revised several', async ({ page }) => {
+  // The several-ready-matches state, with the picker open (drawing 44c).
+  await openScreen(page, '/events/event-offerings/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await page.getByRole('button', { name: 'Revise' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture(page, 'notifications-plan-not-revised-several');
+});
+
+test('notification plan cancelled', async ({ page }) => {
+  // The cancelled shell (drawing 44d): the chip, the reason line, the history
+  // and the Instances|Revisions tabs, which the cancelled state mounts on the
+  // same shell.
+  await openScreen(page, '/events/event-cancelled/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText(/Service moved to the 23rd/).first()).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Instances' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Revisions' })).toBeVisible();
+  await capture(page, 'notifications-plan-cancelled');
+});
+
+test('notification plan cancel', async ({ page }) => {
+  // The cancel confirmation (drawing 55).
+  await openScreen(page, '/events/event-1/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await page.getByRole('button', { name: 'Cancel plan' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await capture(page, 'notifications-plan-cancel');
+});
+
+test('event detail draft with the notifications card', async ({ page }) => {
+  // The draft event's detail (drawing 13): the card reads **Not notified yet**
+  // and names the draft as the reason. `event-draft` is seeded for this state.
+  await openScreen(page, '/events/event-draft', { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(page.getByTestId('plan-status-card')).toBeVisible();
+  await expect(page.getByTestId('plan-status-card')).toContainText('Not notified yet');
+  await expect(page.getByTestId('plan-status-card')).toContainText(
+    'The event is draft, so a revision cannot be made in force',
+  );
+  await capture(page, 'event-detail-draft');
 });

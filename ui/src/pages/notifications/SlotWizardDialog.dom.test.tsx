@@ -62,6 +62,7 @@ const DEFAULTS = {
   churchName: 'Grace Chapel',
   whatsappTemplates: { announce: 'service_announce_v1', reminder: 'service_reminder_v1' },
   slots: [],
+  smsConfirmThreshold: 250,
 };
 
 type SaveDetailSpy = ReturnType<

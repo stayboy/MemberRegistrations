@@ -17,6 +17,13 @@ import {
   type EventWindowSummary,
 } from '../api/events';
 import {
+  getNotificationPlan,
+  listNotificationSuppressions,
+  type NotificationCoverage,
+  type NotificationCoverageReason,
+  type NotificationPlan,
+} from '../api/notification-plans';
+import {
   attachOffering,
   detachOffering,
   listOfferings,
@@ -222,6 +229,33 @@ vi.mock('../api/offerings', async (importOriginal) => {
   };
 });
 
+/**
+ * The notifications card's two reads (AC-52). The card is a page-local
+ * component of this page, so its cases live here: the in-force default keeps
+ * every other detail test's card quiet, and each card case sets its own read.
+ */
+const notificationState = vi.hoisted(() => ({
+  plan: null as unknown,
+  suppressions: [] as unknown[],
+  failPlan: false as boolean,
+  failSuppressions: false as boolean,
+}));
+
+vi.mock('../api/notification-plans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/notification-plans')>();
+  return {
+    ...actual,
+    getNotificationPlan: vi.fn(async () => {
+      if (notificationState.failPlan) throw new Error('The plan read failed');
+      return notificationState.plan;
+    }),
+    listNotificationSuppressions: vi.fn(async () => {
+      if (notificationState.failSuppressions) throw new Error('The suppressions read failed');
+      return { suppressions: notificationState.suppressions };
+    }),
+  };
+});
+
 vi.mock('../api/gateway', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/gateway')>();
   return {
@@ -284,10 +318,98 @@ const listPeriodsMock = vi.mocked(listEventPeriods);
 const listOfferingsMock = vi.mocked(listOfferings);
 const attachOfferingMock = vi.mocked(attachOffering);
 const detachOfferingMock = vi.mocked(detachOffering);
+const getNotificationPlanMock = vi.mocked(getNotificationPlan);
+const listNotificationSuppressionsMock = vi.mocked(listNotificationSuppressions);
+
+/** The card's default fixture: a revision in force, and therefore covered. */
+function planWith(overrides: Partial<NotificationPlan> = {}): NotificationPlan {
+  return {
+    planId: 'plan-1',
+    eventId: 'evt-1',
+    revision: 4,
+    status: 'in_force',
+    template: { id: 'template-1', revision: 7, name: 'Sunday announcement', description: '' },
+    matchingTemplates: [],
+    coverage: 'covered',
+    coverageReason: null,
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [
+      {
+        id: 'instance-1',
+        planId: 'plan-1',
+        kind: 'announce',
+        revision: 4,
+        occurrenceDate: '2026-12-06',
+        sendAt: '2026-12-05T09:00:00.000Z',
+        deliveryAt: '2026-12-05T09:00:00.000Z',
+        status: 'scheduled',
+        recipientCount: 150,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+    ],
+    designSets: [],
+    revisions: [
+      {
+        revision: 4,
+        status: 'in_force',
+        templateId: 'template-1',
+        templateRevision: 7,
+        madeInForceAt: '2026-11-18T14:00:00.000Z',
+        madeInForceBy: 'officer.one',
+        cancelledAt: null,
+        cancelledBy: null,
+        cancelReason: null,
+        acknowledgement: null,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+/** The nothing-in-force fixture, with the coverage the read derived. */
+function notRevised(
+  coverage: NotificationCoverage | null,
+  coverageReason: NotificationCoverageReason | null,
+): NotificationPlan {
+  return planWith({
+    planId: null,
+    status: 'not_revised',
+    template: null,
+    instances: [],
+    revisions: [],
+    coverage,
+    coverageReason,
+    matchingTemplates: [
+      {
+        id: 'template-1',
+        name: 'Sunday reminder',
+        description: 'Sunday service run-up',
+        archived: false,
+        readyRevision: coverageReason === 'template_ready_to_open' ? 3 : null,
+      },
+    ],
+  });
+}
 
 beforeEach(() => {
   getEventParentMock.mockReset();
   getEventParentMock.mockResolvedValue(PARENT);
+  notificationState.plan = planWith();
+  notificationState.suppressions = [];
+  notificationState.failPlan = false;
+  notificationState.failSuppressions = false;
+  getNotificationPlanMock.mockClear();
+  listNotificationSuppressionsMock.mockClear();
   updateEventParentMock.mockReset();
   updateEventParentMock.mockResolvedValue({ ...PARENT, status: 'active' });
   archiveEventParentMock.mockReset();
@@ -361,20 +483,27 @@ describe('EventDetailPage parent read', () => {
 
   /**
    * The body adopts the drawing's two columns (mock v8, owner 2026-12-08): the
-   * occurrences table leads the main column, the recurrence and offerings panels
-   * follow it as one pair of equal columns, and the summary is the 320 px rail's
-   * child rather than a row of tiles above the panels. The drawing's Notifications
-   * card is AC-52 and is not part of this build, so it is asserted absent.
+   * notifications card leads the main column, the occurrences table follows it,
+   * the recurrence and offerings panels follow as one pair of equal columns, and
+   * the summary is the 320 px rail's child rather than a row of tiles above the
+   * panels.
    */
-  it('draws the occurrences first, the pair after them and the summary in the rail', async () => {
+  it('draws the card first, the occurrences after it, the pair after them and the summary in the rail', async () => {
     renderDetail();
 
+    const card = await screen.findByTestId('plan-status-card');
     const occurrences = await screen.findByRole('region', { name: 'Event occurrences' });
     const recurrence = screen.getByRole('region', { name: 'Recurrence' });
     const offerings = screen.getByRole('region', { name: 'Active offerings' });
     const summary = screen.getByRole('region', { name: 'Event summary' });
 
-    // The table leads the column: the pair follows the occurrences in document order.
+    // AC-52: the card leads the column and the occurrences follow it.
+    expect(card).toBeVisible();
+    expect(card.compareDocumentPosition(occurrences) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+
+    // The pair follows the occurrences in document order.
     expect(
       occurrences.compareDocumentPosition(recurrence) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).not.toBe(0);
@@ -395,7 +524,12 @@ describe('EventDetailPage parent read', () => {
     expect(rail?.parentElement?.children.length).toBe(2);
     // The rail card keeps the drawing's own head over the fact list.
     expect(within(summary).getByRole('heading', { name: 'Summary' })).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Notifications' })).toBeNull();
+    // AC-52: the card is read-only - its link to the plan page is its only
+    // control.
+    expect(within(card).getByRole('link', { name: 'Open plan' })).toHaveAttribute(
+      'href',
+      '/events/evt-1/notifications',
+    );
   });
 
   it('summarises no offerings as None, shows the list’s empty state and draws no table', async () => {
@@ -1433,5 +1567,152 @@ describe('EventDetailPage period block', () => {
     const tooltip = await periodTooltip();
     expect(tooltip).toHaveTextContent('Communion Week · monthly');
     expect(tooltip).not.toHaveTextContent('whole week');
+  });
+});
+
+/**
+ * AC-52's notifications card. It is a page-local component of the detail
+ * (`PlanStatusCard`), so its cases render the detail and scope to the card.
+ */
+describe('event detail notifications card (AC-52)', () => {
+  it('names the plan, the frozen template, the next send and Covered', async () => {
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findByText('In force')).toBeVisible();
+    expect(within(card).getByText('Covered')).toBeVisible();
+    expect(within(card).getByText(/Sunday announcement · r7 frozen/)).toBeVisible();
+    expect(within(card).getByText(/next send/)).toBeVisible();
+    expect(within(card).getByRole('link', { name: 'Open plan' })).toHaveAttribute(
+      'href',
+      '/events/evt-1/notifications',
+    );
+  });
+
+  it('names a live suppression on one read-only line', async () => {
+    notificationState.suppressions = [
+      {
+        id: 'suppression-1',
+        eventId: 'evt-1',
+        axis: 'channel',
+        kind: null,
+        positionInKind: null,
+        channel: 'sms',
+        note: null,
+        createdBy: 'officer.one',
+        createdAt: '2026-11-18T14:00:00.000Z',
+        revokedBy: null,
+        revokedAt: null,
+      },
+    ];
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findByText('SMS off for this event')).toBeVisible();
+  });
+
+  it('reads Not notified yet, Waiting, with the ready-to-open caption', async () => {
+    notificationState.plan = notRevised('waiting', 'template_ready_to_open');
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findByText('Not notified yet')).toBeVisible();
+    expect(within(card).getByText('Waiting')).toBeVisible();
+    expect(within(card).getByText('Matches «Sunday reminder» - ready to open')).toBeVisible();
+  });
+
+  it('reads the not-ready-yet caption when the matching head is a draft', async () => {
+    notificationState.plan = notRevised('waiting', 'template_not_ready');
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(
+      await within(card).findByText('Matches «Sunday reminder» - not ready yet'),
+    ).toBeVisible();
+    expect(within(card).getByText('Waiting')).toBeVisible();
+  });
+
+  it('reads Uncovered when no template matches the event', async () => {
+    notificationState.plan = planWith({
+      planId: null,
+      status: 'not_revised',
+      template: null,
+      instances: [],
+      revisions: [],
+      matchingTemplates: [],
+      coverage: 'uncovered',
+      coverageReason: null,
+    });
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findByText('Uncovered')).toBeVisible();
+    expect(within(card).getByText('No template matches this event')).toBeVisible();
+  });
+
+  it('reads Held with its structural reason', async () => {
+    notificationState.plan = notRevised('held', 'duplicate_slot_time');
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findByText('Held')).toBeVisible();
+    expect(within(card).getByText('Held - a slot instant is computed twice')).toBeVisible();
+  });
+
+  it('names the event status as the reason on a draft event', async () => {
+    notificationState.plan = notRevised('waiting', 'template_ready_to_open');
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(
+      await within(card).findByText(
+        'The event is draft, so a revision cannot be made in force: publishing it opens the plan.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('reads Cancelled and never a coverage word', async () => {
+    notificationState.plan = planWith({
+      status: 'cancelled',
+      coverage: null,
+      coverageReason: null,
+      revisions: [
+        {
+          revision: 1,
+          status: 'cancelled',
+          templateId: 'template-1',
+          templateRevision: 1,
+          madeInForceAt: '2026-12-02T10:15:00.000Z',
+          madeInForceBy: 'A. Mensah',
+          cancelledAt: '2026-12-09T16:40:00.000Z',
+          cancelledBy: 'A. Mensah',
+          cancelReason: 'The service moved to the 23rd.',
+          acknowledgement: null,
+        },
+      ],
+    });
+    renderDetail();
+    const card = await screen.findByTestId('plan-status-card');
+    expect(await within(card).findAllByText('Cancelled')).not.toHaveLength(0);
+    expect(within(card).getByText(/The service moved to the 23rd\./)).toBeVisible();
+    expect(within(card).queryByText('Covered')).not.toBeInTheDocument();
+    expect(within(card).queryByText('Waiting')).not.toBeInTheDocument();
+  });
+
+  it('reads Plan unavailable when the suppressions read fails, never as no plan', async () => {
+    notificationState.failSuppressions = true;
+    renderDetail();
+    await waitFor(() => {
+      expect(screen.getByTestId('plan-status-card-state')).toHaveTextContent('Plan unavailable');
+    });
+    const card = screen.getByTestId('plan-status-card');
+    expect(within(card).queryByText('Not notified yet')).not.toBeInTheDocument();
+  });
+
+  it('reads Plan unavailable when the plan read itself fails', async () => {
+    notificationState.failPlan = true;
+    renderDetail();
+    await waitFor(() => {
+      expect(screen.getByTestId('plan-status-card-state')).toHaveTextContent('Plan unavailable');
+    });
+    const header = screen.getByTestId('plan-status-card-state');
+    // The header never claims "not revised": the register does not know.
+    expect(header).not.toHaveTextContent('not revised');
+    const card = screen.getByTestId('plan-status-card');
+    expect(within(card).queryByText('Not notified yet')).not.toBeInTheDocument();
   });
 });

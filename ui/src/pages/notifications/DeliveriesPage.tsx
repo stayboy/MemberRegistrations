@@ -860,10 +860,9 @@ export function DeliveriesPage() {
                             </Button>
                           </TableCell>
                           <TableCell>
-                            {/* The plan page's own round lands the
-                                `events/:id/notifications` door; until then
-                                the Event cell opens the event detail. */}
-                            <Link to={`/events/${encodeURIComponent(row.eventId)}`}>
+                            {/* The Event cell opens the event's plan page: the
+                                plan is what the event sends (FR-49, AC-106). */}
+                            <Link to={`/events/${encodeURIComponent(row.eventId)}/notifications`}>
                               {row.eventName}
                             </Link>
                           </TableCell>

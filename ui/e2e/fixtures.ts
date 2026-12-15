@@ -21,6 +21,11 @@ import type { ChurchOfferingSummary, PledgeItem } from '../src/api/offerings';
 import type { OfferingCount } from '../src/api/offering-counts';
 import type { ContributionItem } from '../src/api/giving';
 import type {
+  NotificationPlan,
+  NotificationPlanListRow,
+  NotificationPlanMatchingTemplate,
+} from '../src/api/notification-plans';
+import type {
   NotificationTemplateDetail,
   NotificationTemplateListRow,
   NotificationTemplatePreview,
@@ -1751,6 +1756,46 @@ interface ParentSeed {
 
 const SUNDAY = EVENTS[0]!;
 
+/**
+ * A parent seed for one action-state event (`event-live`, `event-ended`).
+ *
+ * The End-of-session specs open these ids and the plans landing's two
+ * not-revised rows carry them, so the seed is the **same story**: the event row
+ * is the one `actionStateEvents()` builds, the date is its own, and the name is
+ * the one those specs assert. Seeded here and **not** in `PARENT_LIST_IDS`, so
+ * no events-list baseline gains a row.
+ */
+function actionStateParentSeed(id: 'event-live' | 'event-ended'): ParentSeed {
+  const event = actionStateEvents().find((candidate) => candidate.id === id)!;
+  const date = actionStateDate();
+  return {
+    id,
+    event,
+    status: 'active',
+    audience: AUDIENCE_EVERYONE,
+    startDate: date,
+    endDate: date,
+    recurrence: null,
+    occurrences: event.sessions.map((session, index) => ({
+      id: `${id}-occurrence-${index + 1}`,
+      date: session.date,
+      startTime: session.startTime,
+      endTime: session.endTime,
+      status: session.status,
+      capture: session.capture,
+      note: session.note,
+      present: session.present,
+      expected: session.expected,
+      importedRows: session.importedRows,
+      source: session.source,
+      legacyEventNo: null,
+    })),
+    offerings: [],
+    summaryOfferings: EMPTY_SUMMARY.offerings,
+    nextOccurrence: date,
+  };
+}
+
 const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
   // The series is the event parent: one row, one id, the recurrence and its summary.
   'series-1': {
@@ -1879,6 +1924,27 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
     offerings: [],
     summaryOfferings: EMPTY_SUMMARY.offerings,
     nextOccurrence: '2026-11-30',
+  },
+  // The two not-revised plan states' events, and the End-of-session specs'
+  // subjects: one story each, from `actionStateEvents()`.
+  'event-live': actionStateParentSeed('event-live'),
+  'event-ended': actionStateParentSeed('event-ended'),
+  // A **draft** event for the plan surfaces (round `notifications-plans-port`):
+  // a revision is made in force only on a published (active) event, so AC-52's
+  // draft branch needs one draft to read. Seeded here and **not** in
+  // `PARENT_LIST_IDS`, so no events-list or landing baseline gains a row.
+  'event-draft': {
+    id: 'event-draft',
+    event: EVENTS[2]!,
+    status: 'draft',
+    audience: AUDIENCE_EVERYONE,
+    startDate: '2026-01-10',
+    endDate: '2026-01-11',
+    recurrence: null,
+    occurrences: RETREAT_OCCURRENCES,
+    offerings: [],
+    summaryOfferings: EMPTY_SUMMARY.offerings,
+    nextOccurrence: null,
   },
 };
 
@@ -3917,6 +3983,418 @@ function monthlyCommunionWeekDates(
 }
 
 /**
+ * The plans surfaces' fixture (round `notifications-plans-port`).
+ *
+ * The landing's rows are the register's own: one per active event, left-joined
+ * to its plan (FR-97). The plan read is keyed by event id, so one event can
+ * carry the in-force plan, another the never-revised one and a third the
+ * cancelled one - the three states the plan page draws, with the derived
+ * coverage each one reads (FR-99). The landing and the plan reads agree row for
+ * row: a row that reads **In force** is an event whose plan read is in force
+ * too, so the chips' counts describe the same facts the pages state.
+ */
+const NOTIFICATION_PLAN_ROWS: readonly NotificationPlanListRow[] = [
+  {
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    eventCycle: 'Weekly',
+    nextOccurrence: '2026-12-13',
+    state: 'in_force',
+    statusAt: '2026-11-29T09:00:00.000Z',
+    templateName: 'Sunday reminder',
+    templateDescription: 'Sunday service run-up',
+    templateRevision: 3,
+    nextSendAt: '2026-12-13T08:00:00.000Z',
+    nextSendKind: 'announce',
+    audienceCount: 318,
+  },
+  {
+    eventId: 'event-2',
+    eventName: 'Communion Week announce',
+    eventCycle: 'Weekly',
+    nextOccurrence: '2026-12-13',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 296,
+  },
+  {
+    eventId: 'event-offerings',
+    eventName: 'Youth Night',
+    eventCycle: 'Weekly',
+    nextOccurrence: '2026-12-10',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 86,
+  },
+  {
+    eventId: 'event-period',
+    eventName: 'Carols by Candlelight',
+    eventCycle: null,
+    nextOccurrence: '2026-12-20',
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 412,
+  },
+  {
+    eventId: 'event-cancelled',
+    eventName: 'Harvest Thanksgiving',
+    eventCycle: 'Period',
+    nextOccurrence: '2026-12-19',
+    state: 'cancelled',
+    statusAt: '2026-11-28T16:40:00.000Z',
+    templateName: 'Convention announcement',
+    templateDescription: 'The Convention’s dates, venue and registration',
+    templateRevision: 1,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 391,
+  },
+  {
+    eventId: 'event-live',
+    // One story with `actionStateEvents()`: the id, name and date are the
+    // live-session fixture's own (the parent seed below reuses it).
+    eventName: 'Live service',
+    eventCycle: null,
+    nextOccurrence: actionStateDate(),
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 356,
+  },
+  {
+    eventId: 'event-ended',
+    eventName: 'Ended service',
+    eventCycle: null,
+    nextOccurrence: actionStateDate(),
+    state: 'not_revised',
+    statusAt: null,
+    templateName: null,
+    templateDescription: null,
+    templateRevision: null,
+    nextSendAt: null,
+    nextSendKind: null,
+    audienceCount: 203,
+  },
+];
+
+const PLAN_MATCH_SUNDAY: NotificationPlanMatchingTemplate = {
+  id: 'template-1',
+  name: 'Sunday reminder',
+  description: 'Sunday service run-up',
+  archived: false,
+  readyRevision: 3,
+};
+
+/** The plan read per event id; the three states the page draws live here. */
+const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
+  // In force, and covered (FR-99): the sending plan.
+  'event-1': {
+    planId: 'plan-event-1',
+    eventId: 'event-1',
+    revision: 4,
+    status: 'in_force',
+    template: {
+      id: 'template-1',
+      revision: 3,
+      name: 'Sunday reminder',
+      description: 'Sunday service run-up',
+    },
+    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    coverage: 'covered',
+    coverageReason: null,
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [
+      {
+        slotId: 'slot_announce',
+        kind: 'announce',
+        anchor: 'revision',
+        offsetMinutes: 0,
+        sortOrder: 0,
+        positionInKind: 1,
+        kindCount: 1,
+      },
+      {
+        slotId: 'slot_reminder_1',
+        kind: 'reminder',
+        anchor: 'event_start',
+        offsetMinutes: -1440,
+        sortOrder: 1,
+        positionInKind: 1,
+        kindCount: 1,
+      },
+    ],
+    instances: [
+      {
+        id: 'instance-1',
+        planId: 'plan-event-1',
+        kind: 'announce',
+        revision: 4,
+        occurrenceDate: null,
+        sendAt: '2026-11-18T14:00:00.000Z',
+        deliveryAt: '2026-11-18T14:00:00.000Z',
+        status: 'sent',
+        recipientCount: 150,
+        sentCount: 143,
+        skippedCount: 7,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-2',
+        planId: 'plan-event-1',
+        kind: 'reminder',
+        revision: 4,
+        occurrenceDate: '2026-12-13',
+        sendAt: '2026-12-12T09:00:00.000Z',
+        deliveryAt: '2026-12-12T09:00:00.000Z',
+        status: 'scheduled',
+        recipientCount: 150,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-3',
+        planId: 'plan-event-1',
+        kind: 'starts',
+        revision: 4,
+        occurrenceDate: '2026-12-13',
+        sendAt: '2026-12-13T09:00:00.000Z',
+        deliveryAt: '2026-12-13T09:00:00.000Z',
+        status: 'scheduled',
+        recipientCount: 150,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+    ],
+    designSets: [{ revision: 4, designs: [] }],
+    revisions: [
+      {
+        revision: 3,
+        status: 'superseded',
+        templateId: 'template-1',
+        templateRevision: 2,
+        madeInForceAt: '2026-11-04T09:15:00.000Z',
+        madeInForceBy: 'officer.one',
+        cancelledAt: null,
+        cancelledBy: null,
+        cancelReason: null,
+        acknowledgement: null,
+      },
+      {
+        revision: 4,
+        status: 'in_force',
+        templateId: 'template-1',
+        templateRevision: 3,
+        madeInForceAt: '2026-11-18T14:00:00.000Z',
+        madeInForceBy: 'officer.one',
+        cancelledAt: null,
+        cancelledBy: null,
+        cancelReason: null,
+        acknowledgement: null,
+      },
+    ],
+  },
+  // The never-revised state with one ready match (drawing 44): waiting, ready
+  // to open. `event-live` is an active event in the register's fixtures.
+  'event-live': {
+    planId: null,
+    eventId: 'event-live',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    coverage: 'waiting',
+    coverageReason: 'template_ready_to_open',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+  // `event-2` is the detail specs' own event: it reads the same never-revised,
+  // one-ready-match state, so its detail card is honest too.
+  'event-2': {
+    planId: null,
+    eventId: 'event-2',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    coverage: 'waiting',
+    coverageReason: 'template_ready_to_open',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+  // The never-revised state on a **draft** event: waiting, ready to open, and
+  // the card names the draft as the reason nothing is in force (AC-52).
+  'event-draft': {
+    planId: null,
+    eventId: 'event-draft',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    coverage: 'waiting',
+    coverageReason: 'template_ready_to_open',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+  // The never-revised state with a matching draft head (drawing 44b): waiting,
+  // not ready yet.
+  'event-period': {
+    planId: null,
+    eventId: 'event-period',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [
+      {
+        id: 'template-6',
+        name: 'Youth night',
+        description: 'Youth reminder',
+        archived: false,
+        readyRevision: null,
+      },
+    ],
+    coverage: 'waiting',
+    coverageReason: 'template_not_ready',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+  // The never-revised state with several ready matches (drawing 44c): waiting,
+  // ready to open, and the picker names both heads.
+  'event-offerings': {
+    planId: null,
+    eventId: 'event-offerings',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [
+      PLAN_MATCH_SUNDAY,
+      {
+        id: 'template-2',
+        name: 'Communion Week announce',
+        description: 'The week’s announcement',
+        archived: false,
+        readyRevision: 2,
+      },
+    ],
+    coverage: 'waiting',
+    coverageReason: 'template_ready_to_open',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+  // The cancelled shell (drawing 44d): the plan state, never a coverage word.
+  'event-cancelled': {
+    planId: 'plan-event-cancelled',
+    eventId: 'event-cancelled',
+    revision: 1,
+    status: 'cancelled',
+    template: {
+      id: 'template-1',
+      revision: 1,
+      name: 'Sunday reminder',
+      description: 'Sunday service run-up',
+    },
+    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    coverage: null,
+    coverageReason: null,
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [{ revision: 1, designs: [] }],
+    revisions: [
+      {
+        revision: 1,
+        status: 'cancelled',
+        templateId: 'template-1',
+        templateRevision: 1,
+        madeInForceAt: '2026-12-02T10:15:00.000Z',
+        madeInForceBy: 'A. Mensah',
+        cancelledAt: '2026-12-09T16:40:00.000Z',
+        cancelledBy: 'A. Mensah',
+        cancelReason: 'Service moved to the 23rd, so the 24 Dec notifications are not needed.',
+        acknowledgement: null,
+      },
+    ],
+  },
+  // No head scope selects the event: uncovered, and no matching template.
+  'event-ended': {
+    planId: null,
+    eventId: 'event-ended',
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates: [],
+    coverage: 'uncovered',
+    coverageReason: null,
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  },
+};
+
+/**
  * Routes are matched by method + path, most specific first. The query string is
  * available to handlers but never part of the key: one fixture serves every
  * window the pages ask for, so no assertion depends on today's date.
@@ -4212,6 +4690,103 @@ function buildRoutes(
         const current = currentTemplate(id!);
         if (!current) return problem(404, `Template ${id} was not found`);
         return reply(current, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    // --- The plans surfaces (round `notifications-plans-port`) ---------------
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-plans$/,
+      handle: (call) => {
+        // The search resolves server-side; the state chips are the client's.
+        const needle = call.search.get('q')?.trim().toLowerCase();
+        const items = needle
+          ? NOTIFICATION_PLAN_ROWS.filter((row) => row.eventName.toLowerCase().includes(needle))
+          : NOTIFICATION_PLAN_ROWS;
+        return reply({ items, total: items.length });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan$/,
+      handle: (_call, [eventId]) => {
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        return reply(plan);
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/revisions$/,
+      handle: (call, [eventId]) => {
+        const body = asRecord(call.body);
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        return reply({
+          ...plan,
+          revision: plan.revision + 1,
+          status: 'in_force',
+          coverage: 'covered',
+          coverageReason: null,
+          acknowledgement:
+            typeof body.acknowledgement === 'object' && body.acknowledgement !== null
+              ? body.acknowledgement
+              : null,
+        });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/re-freeze$/,
+      handle: (_call, [eventId]) => {
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        return reply({ ...plan, revision: plan.revision + 1 });
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/cancel$/,
+      handle: (call, [eventId]) => {
+        const body = asRecord(call.body);
+        const reason = text(body.reason);
+        if (!reason.trim()) {
+          return problem(422, 'A cancellation reason is required');
+        }
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        return reply({
+          planId: plan.planId ?? 'plan-event-1',
+          revision: plan.revision,
+          status: 'cancelled',
+          cancelledAt: '2026-12-06T07:00:00.000Z',
+          cancelledInstances: 2,
+          cancelReason: reason,
+          cancelledNotices: [],
+        });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-suppressions$/,
+      handle: (_call, [eventId]) => {
+        if (eventId !== 'event-1') return reply({ suppressions: [] });
+        return reply({
+          suppressions: [
+            {
+              id: 'suppression-1',
+              eventId: 'event-1',
+              axis: 'channel',
+              kind: null,
+              positionInKind: null,
+              channel: 'sms',
+              note: null,
+              createdBy: 'officer.one',
+              createdAt: '2026-11-18T14:00:00.000Z',
+              revokedBy: null,
+              revokedAt: null,
+            },
+          ],
+        });
       },
     },
     // --- Mutes & blocks (N-12, FR-44, FR-50) --------------------------------

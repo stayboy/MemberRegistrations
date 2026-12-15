@@ -157,7 +157,7 @@
         "sha256": "72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4",
         "source": "mockups/v2-events/02-event-detail.html"
       },
-      "baseline": null,
+      "baseline": "event-detail.png",
       "coverage": "signed",
       "note": "Wave 0 of the change-notice set: the active event detail gains AC-52's Notifications summary card - In force, plan r4, next send 5 Dec 2026 09:00, the frozen pair Sunday announcement r7 and the SMS-off chip, with Open plan as its only control. Signed 2026-12-03; the earlier 2026-12-01 signature was voided by the re-cut, and the stale 1480 px frame is corrected to 1440.",
       "signed": {
@@ -292,7 +292,7 @@
         "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1",
         "source": "mockups/v2-events/13-event-detail-draft.html"
       },
-      "baseline": null,
+      "baseline": "event-detail-draft.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -502,7 +502,7 @@
         "sha256": "660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-page.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -742,7 +742,7 @@
         "sha256": "81066351f605dae17cdf3d56b2946f42c5fb03df60a7168dac808f878c0969df",
         "source": "mockups/notifications/44-plan-not-revised.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-not-revised.png",
       "coverage": "signed",
       "note": "re-cut 2026-12-13 in round notifications-plans (owner-signed): the one-ready-match not-revised state - Matches «Carols announcement» · r5 is ready, so Revise freezes it without a picker; per-channel counts Email 80 / WhatsApp 46 / SMS 104 / Inbox 104; Revise enabled, no dialog. Signed by the owner 2026-12-13.",
       "signed": {
@@ -757,7 +757,7 @@
         "sha256": "00686de3ecd6f901c58179441d6b1a2ca70746ca273f35cc366e161655d34f60",
         "source": "mockups/notifications/44b-plan-not-revised-none.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-not-revised-none.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -772,7 +772,7 @@
         "sha256": "8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f",
         "source": "mockups/notifications/44c-plan-not-revised-several.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-not-revised-several.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -787,7 +787,7 @@
         "sha256": "f8fc7b982a92e2f68838184a85c68c5b16ce1a1298eef2a98c0a611572c39215",
         "source": "mockups/notifications/44d-plan-cancelled.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-cancelled.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -972,7 +972,7 @@
         "sha256": "defd1956be2075b094108bd5e517630eecc3aedfa383b37311d7545cc273d724",
         "source": "mockups/notifications/55-plan-cancel.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plan-cancel.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -1062,7 +1062,7 @@
         "sha256": "a5e3a439af9bfe43c0f0e56399b98ff0ece1a61d606e879e186b0e6375742a9e",
         "source": "mockups/notifications/61-notification-plans.html"
       },
-      "baseline": null,
+      "baseline": "notifications-plans.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
@@ -2769,7 +2769,7 @@
       "id": "NTF-PLN-IN-FORCE",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "A revision in force carries the plan line - the frozen template and revision, the plan revision, In force since, the next send and any live suppression - and the page carries the Send controls, the instances and the deliveries.",
+      "claim": "A revision in force carries the plan line - the frozen template and revision, the plan revision, In force since, the next send and any live suppression.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",

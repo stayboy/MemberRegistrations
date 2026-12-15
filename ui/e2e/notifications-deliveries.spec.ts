@@ -27,7 +27,7 @@ test.describe('deliveries and the member notification drawer', () => {
     await expect(table.getByRole('button', { name: /Kwame Asante/ })).toBeVisible();
     await expect(table.getByRole('link', { name: 'Sunday Service' }).first()).toHaveAttribute(
       'href',
-      '#/events/event-1',
+      '#/events/event-1/notifications',
     );
     await expect(table.getByRole('button', { name: 'Replay' }).first()).toBeVisible();
     await expect(table.getByRole('button', { name: 'Retry' }).first()).toBeVisible();

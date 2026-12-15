@@ -118,6 +118,16 @@ const DeliveriesPage = lazy(() =>
     default: page,
   })),
 );
+const PlansLandingPage = lazy(() =>
+  import('../pages/notifications/PlansLandingPage').then(({ PlansLandingPage: page }) => ({
+    default: page,
+  })),
+);
+const EventPlanPage = lazy(() =>
+  import('../pages/notifications/EventPlanPage').then(({ EventPlanPage: page }) => ({
+    default: page,
+  })),
+);
 
 function placeholder(sectionId: SectionId, path: string, title?: string, description?: string) {
   const section = SECTIONS.find((candidate) => candidate.id === sectionId) ?? SECTIONS[0];
@@ -211,6 +221,9 @@ export const router = createHashRouter([
           { path: 'events/offerings', element: <OfferingsPage /> },
           { path: 'events/:id', element: <EventDetailPage /> },
           { path: 'events/:id/edit', element: <EventFormPage /> },
+          // The plan page is an **Events** route (FR-49): the event is the
+          // breadcrumb and the Notifications sub-nav does not carry it.
+          { path: 'events/:id/notifications', element: <EventPlanPage /> },
           { path: 'notifications', element: <Navigate to="/notifications/templates" replace /> },
           { path: 'notifications/templates', element: <TemplatesListPage /> },
           { path: 'notifications/templates/new', element: <TemplateEditorPage /> },
@@ -221,7 +234,7 @@ export const router = createHashRouter([
           },
           {
             path: 'notifications/plans',
-            element: placeholder('notifications', '/notifications/plans'),
+            element: <PlansLandingPage />,
           },
           {
             path: 'notifications/mutes-blocks',
