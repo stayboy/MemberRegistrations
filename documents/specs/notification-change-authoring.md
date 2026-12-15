@@ -297,7 +297,7 @@ settled and written above, and the rejected ones are recorded here.
 - **Rejected by the owner:** an audience of "only those already notified". A cancelled date's notice goes to
   everyone (above).
 - **Accepted:** one click from the cancel confirmation into the composer (navigation, not an inline composer);
-  reusing the preview dialog's shell and the frozen revision's flier; a **Recent** group of three in the reason
+  reusing the preview dialog's shell and the frozen revision's flier (the shell half superseded 2026-12-15: the composer takes its own shell per FR-83's stepper, sharing only the preview's render components - U4 grill Q11); a **Recent** group of three in the reason
   dropdown; a composer draft that survives a refresh, held client-side with the draft id. The reason dropdown is a
   **dropdown**, not a combobox with free text.
 - **Rejected by the seat, and accepted:** starting from the last notice (it carries another date's prose); a

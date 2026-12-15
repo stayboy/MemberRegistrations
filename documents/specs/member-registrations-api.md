@@ -1915,6 +1915,7 @@ gains those routes:
 | `POST`          | `/v1/events/{eventId}/notification-plan/re-freeze`           | Adopt a newer revision of the frozen template; no instance moves                                                          |
 | `POST`          | `/v1/events/{eventId}/notification-plan/cancel`              | Cancel the revision in force; future instances stop                                                                       |
 | `POST`          | `/v1/events/{eventId}/notification-plan/change`              | A one-off `change` notice, its own record and instance                                                                    |
+| `GET`           | `/v1/events/{eventId}/notification-plan/change-notices`      | The plan's change notices, newest first, with per-channel counts; no-store                                                |
 | `GET`           | `/v1/events/{eventId}/notification-plan/deliveries`          | That plan's delivery log, `?status=`, cursor-paged                                                                        |
 | `GET`           | `/fliers/{token}`                                            | The public immutable image, outside `/v1`, no bearer                                                                      |
 | `POST`          | `/v1/events/{eventId}/return-to-draft`                       | Release the activity lock; `409 plan_in_force` while a revision is in force                                               |
