@@ -11,16 +11,16 @@
 | Gate runs in parent    | 1 (baseline)                                                                                                               |
 | Spec                   | U4 amendment APPROVED at `8eea9272…`, landed `5dfb570` (#344): AC-92, FR-83, FR-53, FR-22 design panel clauses, API rows   |
 | Workers                | `single`                                                                                                                   |
-| Implementer            | worker ollama-cloud/minimax-m3.1-flash (U4a build); parent opencode/muse-ember-1.1-free (integration)                      |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (U4a build); parent opencode/muse-ember-1.1-free (integration)                |
 | Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                    |
 
 ## Seats
 
-| Seat         | Picked (local) | Period          | Class          | Candidate probed                                 | Basis                                                                                                                                                                                           |
-| ------------ | -------------- | --------------- | -------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| worker       | `2026-12-15`   | peak            | `worker-flash` | `ollama-cloud/minimax-m3.1-flash`                | Owner directed at open (2026-12-15): minimax in seat, superseding the parent-session override kept minutes earlier; ranked peak fallback rung, tier unchanged                                   |
-| reviewer     | pending        | peak + off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code-review rule (worker ran a different model); probed at close; free opencode 1214 leads at peak and off-peak alike (probed PROBE_OK 2026-12-15; rung failures disable to ollama 1214) |
-| mock-builder | pending        | —               | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned unclocked rung (seats.json, both periods); probed at the sitting                                                                                                                         |
+| Seat         | Picked (local) | Period          | Class          | Candidate probed                                 | Basis                                                                                                                                                                                                                                                                                                                        |
+| ------------ | -------------- | --------------- | -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker       | `2026-12-15`   | off-peak        | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017`          | Owner directed at open (2026-12-15): minimax in seat, superseding the parent-session override kept minutes earlier; ranked peak fallback rung, tier unchanged. Superseded the same evening at the window flip: build proceeds on the ranked off-peak lead (this row); the seats exception was removed as the lead needs none |
+| reviewer     | pending        | peak + off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code-review rule (worker ran a different model); probed at close; free opencode 1214 leads at peak and off-peak alike (probed PROBE_OK 2026-12-15; rung failures disable to ollama 1214)                                                                                                                              |
+| mock-builder | pending        | —               | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned unclocked rung (seats.json, both periods); probed at the sitting                                                                                                                                                                                                                                                      |
 
 ## Why
 
@@ -62,7 +62,9 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
   then switched by the owner to `ollama-cloud/minimax-m3.1-flash` in seat before any build code;
   `seats.json` `modelExceptions.worker-flash` is updated in the opening commit (superseding the
   `d9bdbae` parent-session entry). Tier 2 unchanged; the parent integrates and the flash:1214
-  reviewer gate stays independent of the worker.
+  reviewer gate stays independent of the worker. Superseded at the evening window flip: the build
+  proceeds on the ranked off-peak lead (ollama flash:1017) and the seats exception was removed as
+  the lead needs none.
 - **Grill seat ran off-ranking**: the U4 grill ran on `ollama-cloud/deepseek-v4.1-flash:1017`
   (off-peak preference) while `grill-flash` off-peak ranks only clinepass 1017 — recorded here; the
   frontier was presented verbatim and accepted in full.

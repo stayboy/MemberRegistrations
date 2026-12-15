@@ -85,10 +85,6 @@
     "reviewer-pro": {
       "allowed": "opencode/deepseek-v4.1-flash-free",
       "basis": "Owner reinstated the Ollama DeepSeek Flash window for the reviewer role on 2026-12-14; replaced 2026-12-15 with the newer 1214 build at the owner's direction, verified live via Ollama Cloud API probe (PROBE_OK, 2026-12-15; harness model catalogue still lags the 2026-12-14 Ollama release, so dispatcher availability follows the registry). Audit record only, not a ranked rung. Moved ahead of the ollama rung in both reviewer-pro buckets 2026-12-15 (owner: the opencode serving of 1214 is free, verified in the model catalogue at cost 0/0 and probed PROBE_OK); ollama-cloud/deepseek-v4.1-flash:1214 remains ranked second. Rung failures disable per the reviewer note."
-    },
-    "worker-flash": {
-      "allowed": "ollama-cloud/minimax-m3.1-flash",
-      "basis": "Owner direction at the U4a round open (2026-12-15): minimax in seat as the U4a worker, superseding the parent-session override recorded earlier the same day (d9bdbae, #345) before any build code was written. minimax-m3.1-flash is the ranked peak fallback rung (and off-peak second rung) of worker-flash; this record names the owner's pick for the round. Tier unchanged (AGENTS section 3); parent integrates, independent reviewer seat applies. Audit record only, not a ranked rung."
     }
   },
   "notes": {
