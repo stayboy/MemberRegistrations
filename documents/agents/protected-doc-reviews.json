@@ -12,14 +12,14 @@
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "971fdad176aec6ae390e888578d1f3ccda4c267e9cc161f691e281692aac3dee",
+      "sha256": "e2032a34499d3d6e300dfc89b093c8e6ae634766842fdd9901309c60113cc58e",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: section 3 Tier 2 now names its reviewer - code reviews on ollama-cloud/deepseek-v4.1-flash:1214 whenever the worker did not run on that model (else the next reviewer-pro rung), non-code reviews (spec reviews and section 10a protected-text reviews) are deepseek-v4-pro build 0813 only, worker seat unchanged (worker-flash, 1017 stays the worker model); section 10a seat sentence aligned (0813 only for protected text in and out of window; the window seat serves code reviews only, per Tier 2). why: the owner directed the rule on 2026-12-15 after reinstating the Ollama flash window for the reviewer role and verifying the newer 1214 build live via the API (harness catalogue lags the 2026-12-14 Ollama release); seats.json ranking and modelExceptions basis record the same move. rejected: nothing - the fallback sentence and FreeMode bullet are untouched and remain coherent (the pinned seat for protected text is now 0813 only, with fallbackReason still the escape hatch when it does not answer).",
+      "reason": "changes: window terminology replaced by peak/off-peak in three places - the section 10a seat sentence (0813 only, at peak and off-peak; the peak seat serves code reviews only), the section 17 grill-me bullet (at peak the preference flips to cline-pass; off-peak the off-peak order applies), and the section 17 worker bullet (follows peak: cline-pass at peak, ollama-cloud off-peak). why: the owner directed peak/off-peak wording on 2026-12-15 (peak = 12:00-18:00 Mon-Fri, off-peak = all other periods) to end the inside/outside-window confusion, with seats.json buckets renamed peak/offPeak and unclocked classes carrying the same ranking under both. rejected: nothing - meanings byte-preserved (the grill bullet broadens Saturday-and-Sunday to all other periods, which the peak definition already implied); this entry replaces the 971fdad1 entry from the Tier 2 rule commit rather than supplementing it.",
       "verdict": "accepted",
-      "attestation": "Reviewed on exact bytes in the editor-preview-ui worktree: normalised sha256 recomputes to 971fdad1 (LF, trailing whitespace trimmed, BOM dropped); diff confined to the two hunks (Tier 2 bullet, section 10a seat sentence); outside-window pin ACCEPT with no findings; seats.json ranking (1214 first in both windows, 0813 next) and the unchanged fallback sentence verified coherent against the new text.",
-      "at": "2026-12-15T06:28:35.707Z"
+      "attestation": "Reviewed on exact bytes in the editor-preview-ui worktree: normalised sha256 recomputes to e2032a34 (LF, trailing whitespace trimmed, BOM dropped); git diff is exactly three hunks (7+/7-); grep -i window over AGENTS.md returns zero matches; outside-window pin ACCEPT with no findings; seats.json ranking (peak clinepass/minimax, off-peak ollama1017/minimax) and the unchanged fallback sentence verified coherent.",
+      "at": "2026-12-15T08:34:21.564Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",

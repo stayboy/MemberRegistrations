@@ -15,11 +15,11 @@ const SEATS_FILE = 'documents/agents/seats.json';
 /** A bearer/password/secret/token assignment, not the words themselves. */
 const SECRET_SHAPE = /\b(bearer|password|secret|token)\b\s*[:=]\s*["']?[A-Za-z0-9_-]{16,}/i;
 
-type Seats = { classes: Record<string, { anyWindow?: readonly string[] }> };
+type Seats = { classes: Record<string, { peak?: readonly string[] }> };
 
 const seats = JSON.parse(readFileSync(join(repoRoot, SEATS_FILE), 'utf8')) as Seats;
 /** The class's unclocked ranking; the file name is the rung label, so entry `n` belongs in rung `n + 1`. */
-const GIT_RUNGS = seats.classes['git-executor'].anyWindow ?? [];
+const GIT_RUNGS = seats.classes['git-executor'].peak ?? [];
 
 function read(path: string): string {
   return readFileSync(join(repoRoot, path), 'utf8');
