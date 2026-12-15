@@ -514,17 +514,17 @@
     "29-notification-preview": {
       "mock": {
         "path": "mockups/notifications/29-notification-preview.png",
-        "sha256": "9877adf8b53cd8cbcf2e79b60ca97743e768e52c558640df207d254a06894a9f",
+        "sha256": "c3ae31d46cca2fd2ce592cd9cf36d62f326d2ce68f465b52bdf6092257b6e9ae",
         "source": "mockups/notifications/29-notification-preview.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-12",
-        "sha256": "9877adf8b53cd8cbcf2e79b60ca97743e768e52c558640df207d254a06894a9f"
+        "at": "2026-12-15",
+        "sha256": "c3ae31d46cca2fd2ce592cd9cf36d62f326d2ce68f465b52bdf6092257b6e9ae"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the exclusion bar (`22 excluded by reason …`) is **removed**, because a template preview cannot know a plan's exclusions and the count is the plan page's (U4); the header counts, the twelve per-slot block lines and the global segment range are unchanged. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the twelve-block grid becomes one slot on one channel fully rendered - sample-event picker, slot chooser, channel tabs, poster inline from the sample plan's design. Signed by the owner 2026-12-12."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the preview dialog is unchanged - the sample-event selector in its header and the twelve labelled blocks - and its backdrop is the re-cut editor: the Slots/Variables tab strip with the Variables tab a reference list (Q7a) and the rail carrying Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) as collapsed disclosures, Matching events open. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the exclusion bar (`22 excluded by reason …`) is **removed**, because a template preview cannot know a plan's exclusions and the count is the plan page's (U4); the header counts, the twelve per-slot block lines and the global segment range are unchanged. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the twelve-block grid becomes one slot on one channel fully rendered - sample-event picker, slot chooser, channel tabs, poster inline from the sample plan's design. Signed by the owner 2026-12-12. Re-cut 2026-12-15 in round notifications-preview-fidelity (caption correction + right-rail layout, owner-signed): the top controls (sample picker, slot chooser, channel toggles, recipient counts) move into a right rail; summary reads 128 recipients with SMS 0 and no reason clause; head note drops the sandboxed-iframe wording and the plan-revision claim."
     },
     "31-notification-change-notice": {
       "mock": {
@@ -2760,7 +2760,7 @@
       "id": "NTF-PRV-EXCLUDED",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The dialog states the sample’s 128 of 150 recipients, counting them rather than naming who muted or blocked.",
+      "claim": "The dialog states the sample’s 128 recipients, counting them rather than naming who muted or blocked.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"
@@ -3398,7 +3398,7 @@
       "id": "NTF-PRV-DIALOG",
       "story": "NTF-PREVIEW",
       "state": "29-notification-preview",
-      "claim": "The preview is a dialog over the template editor - it has no route of its own - with the sample-event picker in the dialog header and one slot on one channel shown at a time.",
+      "claim": "The preview is a dialog over the template editor - it has no route of its own - with the sample-event picker in the dialog’s right rail and one slot on one channel shown at a time.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
