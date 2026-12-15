@@ -147,7 +147,10 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
   },
   table: {
-    minWidth: '880px',
+    // Fits the plan page's ~830 px main column at 1440; the wrap scrolls only
+    // below the floor, so the Reason column is never cut at the drawn frame.
+    width: '100%',
+    minWidth: '720px',
     tableLayout: 'fixed',
   },
   cellStack: {

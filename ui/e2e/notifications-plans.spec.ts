@@ -57,11 +57,12 @@ test('the plan page reads the in-force plan with its instances and revisions', a
   await expect(page.getByRole('tab', { name: 'Revisions' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Plan instances' })).toBeVisible();
 
-  // The Revisions tab lists the superseded and the in-force revision.
+  // The Revisions tab lists the four seeded revisions (one cancelled, carrying
+  // its reason).
   await page.getByRole('tab', { name: 'Revisions' }).click();
   const revisions = page.getByRole('table', { name: 'Plan revisions' });
   await expect(revisions).toBeVisible();
-  await expect(revisions.getByRole('row')).toHaveCount(3);
+  await expect(revisions.getByRole('row')).toHaveCount(5);
 });
 
 // AC-109, FR-80: the nothing-in-force states carry the derived coverage with
@@ -154,18 +155,17 @@ test('the event detail card reads Not notified yet with the coverage on a draft 
   await expect(card.getByText(/The event is draft/)).toBeVisible();
 });
 
-test('the plan page carries none of the deferred surfaces', async ({ page }) => {
+test('the plan page carries the built surfaces and no composer door', async ({ page }) => {
   await open(page, '/events/event-1/notifications');
 
-  // AC-92 is recorded partial: the Send controls section, the Deliveries tab,
-  // the Change notices tab and the change-notice composer are the follow-on
-  // round's surfaces, and the built page draws none of them (the round doc
-  // cites this assertion).
+  // U4a built the Send controls panel and the five-tab strip; the change-notice
+  // composer is U4b's, so the page draws no notice verb.
   await expect(page.getByRole('tab', { name: 'Instances' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Deliveries' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Change notices' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Poster designs' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Revisions' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: 'Deliveries' })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: 'Change notices' })).toHaveCount(0);
-  await expect(page.getByText('Send controls')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Send controls' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Send a change notice/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Compose/ })).toHaveCount(0);
 });

@@ -44,7 +44,10 @@ import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 
 const useStyles = makeStyles({
   table: {
-    minWidth: '880px',
+    // Fits the plan page's ~830 px main column at 1440; the wrap scrolls only
+    // below the floor, so no column is cut at the frame the drawings use.
+    width: '100%',
+    minWidth: '720px',
     tableLayout: 'fixed',
   },
   cellStack: {

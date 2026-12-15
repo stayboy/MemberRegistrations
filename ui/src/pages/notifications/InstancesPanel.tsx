@@ -26,7 +26,12 @@ import {
 
 const useStyles = makeStyles({
   table: {
-    minWidth: '880px',
+    // The plan page's main column is ~830 px at the 1440 frame; a wider floor
+    // would hide the last column behind the wrap's scrollbar (the signed
+    // drawings show every column). The floor only keeps the columns usable
+    // below ~720 px, where the wrap scrolls instead of crushing them.
+    width: '100%',
+    minWidth: '720px',
     tableLayout: 'fixed',
   },
   cellStack: {
