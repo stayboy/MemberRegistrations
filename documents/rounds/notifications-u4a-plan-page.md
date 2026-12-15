@@ -16,11 +16,11 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Period | Class          | Candidate probed                                 | Basis                                                                                                                                                         |
-| ------------ | -------------- | ------ | -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| worker       | `2026-12-15`   | peak   | `worker-flash` | `ollama-cloud/minimax-m3.1-flash`                | Owner directed at open (2026-12-15): minimax in seat, superseding the parent-session override kept minutes earlier; ranked peak fallback rung, tier unchanged |
-| reviewer     | pending        | peak   | `reviewer-pro` | `ollama-cloud/deepseek-v4.1-flash:1214`          | Tier 2 code-review rule (worker ran a different model); probed at close                                                                                       |
-| mock-builder | pending        | —      | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned unclocked rung (seats.json, both periods); probed at the sitting                                                                                       |
+| Seat         | Picked (local) | Period          | Class          | Candidate probed                                 | Basis                                                                                                                                                                                           |
+| ------------ | -------------- | --------------- | -------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker       | `2026-12-15`   | peak            | `worker-flash` | `ollama-cloud/minimax-m3.1-flash`                | Owner directed at open (2026-12-15): minimax in seat, superseding the parent-session override kept minutes earlier; ranked peak fallback rung, tier unchanged                                   |
+| reviewer     | pending        | peak + off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code-review rule (worker ran a different model); probed at close; free opencode 1214 leads at peak and off-peak alike (probed PROBE_OK 2026-12-15; rung failures disable to ollama 1214) |
+| mock-builder | pending        | —               | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned unclocked rung (seats.json, both periods); probed at the sitting                                                                                                                         |
 
 ## Why
 

@@ -5,21 +5,21 @@
     "build": "0813"
   },
   "fallback": {
-    "model": "deepseek-v4.1-flash:1214",
-    "provider": "ollama-cloud",
+    "model": "deepseek-v4.1-flash-free",
+    "provider": "opencode",
     "build": "1214"
   },
   "reviews": [
     {
       "path": "AGENTS.md",
-      "sha256": "e2032a34499d3d6e300dfc89b093c8e6ae634766842fdd9901309c60113cc58e",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a outside-window pin, 2026-12-15)",
+      "sha256": "97c4b4e624e7a81b201e8b4f3b625666aa0f4c8205163004bbc506788ddfd99d",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: window terminology replaced by peak/off-peak in three places - the section 10a seat sentence (0813 only, at peak and off-peak; the peak seat serves code reviews only), the section 17 grill-me bullet (at peak the preference flips to cline-pass; off-peak the off-peak order applies), and the section 17 worker bullet (follows peak: cline-pass at peak, ollama-cloud off-peak). why: the owner directed peak/off-peak wording on 2026-12-15 (peak = 12:00-18:00 Mon-Fri, off-peak = all other periods) to end the inside/outside-window confusion, with seats.json buckets renamed peak/offPeak and unclocked classes carrying the same ranking under both. rejected: nothing - meanings byte-preserved (the grill bullet broadens Saturday-and-Sunday to all other periods, which the peak definition already implied); this entry replaces the 971fdad1 entry from the Tier 2 rule commit rather than supplementing it.",
+      "reason": "changes: Tier 2 code reviewer is now opencode/deepseek-v4.1-flash-free (the free OpenCode serving of DeepSeek V4.1 Flash 1214), falling to the next reviewer-pro rung (ollama-cloud 1214) when the worker ran the 1214 model or when the free rung fails (probe/dispatch failure disables it for the day); section 10a \"the peak seat\" renamed \"the code-review seat\". why: owner direction 2026-12-15 - the opencode serving is free (catalogue cost 0/0, probed PROBE_OK the same day) and leads reviewer-pro at peak and off-peak in seats.json; rung-disable covers the free pass limit. rejected: leaving the ollama serving named first (metered duplicate of the same model); provider-agnostic bare naming in AGENTS (the record guard ties the fallback model to reviewer-pro.peak[0], whose tail differs by serving, so AGENTS names the serving).",
       "verdict": "accepted",
-      "attestation": "Reviewed on exact bytes in the editor-preview-ui worktree: normalised sha256 recomputes to e2032a34 (LF, trailing whitespace trimmed, BOM dropped); git diff is exactly three hunks (7+/7-); grep -i window over AGENTS.md returns zero matches; outside-window pin ACCEPT with no findings; seats.json ranking (peak clinepass/minimax, off-peak ollama1017/minimax) and the unchanged fallback sentence verified coherent.",
-      "at": "2026-12-15T08:34:21.564Z"
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 97c4b4e6 (LF, trailing whitespace trimmed, BOM dropped); git diff is exactly two hunks (Tier 2 reviewer sentence, section 10a seat name); section 10a ACCEPT with no findings; seats.json reviewer-pro ranks the free serving first in both buckets with rung-disable recorded.",
+      "at": "2026-12-15T12:40:55.557Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
@@ -301,5 +301,5 @@
       "at": "2026-12-15T11:30:35.343Z"
     }
   ],
-  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017"]
+  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
 }
