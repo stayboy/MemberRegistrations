@@ -20,6 +20,11 @@ import { usePreviewStyles } from './template-preview-styles';
  * dialog offers the slot chooser around it, and the slot wizard's Preview step
  * fixes the slot and draws it against the stored revision.
  *
+ * The pager is its own seam (`PreviewChannelPager`): the wizard's Preview step
+ * draws it above the block as horizontal tabs, and the page dialog hosts the
+ * same tabs vertically in its right rail (drawing 29 v22), so one channel list
+ * serves both surfaces.
+ *
  * The email block is the server's own document, drawn in a sandboxed `srcDoc`
  * iframe (`sandbox=""` - no scripts, no same-origin reach) so the message cannot
  * act on the officer's session. The other channels take the read's render: SMS
@@ -142,6 +147,46 @@ function whatsappParameters(body: string): readonly string[] {
     .filter((part) => part.length > 0);
 }
 
+export interface PreviewChannelPagerProps {
+  /** The channels the drawn slot carries, in the pager's own order. */
+  readonly channels: readonly NotificationChannel[];
+  readonly channel: NotificationChannel;
+  /** A vertical stack for a rail; the wizard's pane keeps the horizontal tabs. */
+  readonly vertical?: boolean;
+  onChannelChange(channel: NotificationChannel): void;
+}
+
+/**
+ * The channel pager on its own: **one tab per channel the slot carries**, with
+ * the same names and the same selection semantics wherever it is drawn.
+ *
+ * It is a seam, not a second pager (round `preview-dialog-rail`): the page
+ * dialog moves its toggles into the right rail the signed 29 v22 drawing shows,
+ * while the wizard's Preview step keeps the horizontal tabs above the block.
+ * Both read this component, so a channel list cannot drift between them.
+ */
+export function PreviewChannelPager({
+  channels,
+  channel,
+  vertical = false,
+  onChannelChange,
+}: PreviewChannelPagerProps) {
+  return (
+    <TabList
+      selectedValue={channel}
+      onTabSelect={(_, data) => onChannelChange(data.value as NotificationChannel)}
+      aria-label="Preview channels"
+      vertical={vertical}
+    >
+      {channels.map((candidate) => (
+        <Tab key={candidate} value={candidate}>
+          {channelLabel(candidate)}
+        </Tab>
+      ))}
+    </TabList>
+  );
+}
+
 export interface TemplatePreviewBlocksProps {
   /** The read, as the API answered it. */
   readonly preview: NotificationTemplatePreview;
@@ -155,6 +200,8 @@ export interface TemplatePreviewBlocksProps {
   readonly headNote?: string | null;
   /** The Full-preview door's target: outlined briefly, reduced motion honoured. */
   readonly highlighted?: boolean;
+  /** Draw the pager above the block; the page dialog hosts it in its rail. */
+  readonly showPager?: boolean;
 }
 
 export function TemplatePreviewBlocks({
@@ -165,6 +212,7 @@ export function TemplatePreviewBlocks({
   sampleName,
   headNote,
   highlighted = false,
+  showPager = true,
 }: TemplatePreviewBlocksProps) {
   const styles = usePreviewStyles();
   const slots = useMemo(() => previewSlots(preview), [preview]);
@@ -174,17 +222,13 @@ export function TemplatePreviewBlocks({
 
   return (
     <div className={styles.root}>
-      <TabList
-        selectedValue={channel}
-        onTabSelect={(_, data) => onChannelChange(data.value as NotificationChannel)}
-        aria-label="Preview channels"
-      >
-        {channels.map((candidate) => (
-          <Tab key={candidate} value={candidate}>
-            {channelLabel(candidate)}
-          </Tab>
-        ))}
-      </TabList>
+      {showPager ? (
+        <PreviewChannelPager
+          channels={channels}
+          channel={channel}
+          onChannelChange={onChannelChange}
+        />
+      ) : null}
 
       {block ? (
         <article

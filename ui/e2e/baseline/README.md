@@ -57,7 +57,7 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `notifications-variables.png`              | The Variables reference tab, sixteen names filtered by kind            | 1440 × 1680 | `notifications/` 39d (signed 2026-12-10)                               |
 | `notifications-slot-dialog-sms.png`        | The wizard's Content step on a reminder's SMS line                     | 1440 × 1327 | `notifications/` 46 (signed 2026-12-10)                                |
 | `notifications-create.png`                 | New template: record, Applies to and the save-first note               | 1440 × 1131 | `notifications/` 45 (signed 2026-12-10)                                |
-| `notifications-preview.png`                | The page preview dialog, one slot on one channel, the sample picker    | 1440 × 1286 | `notifications/` 29 (signed, re-cut pending 2026-12-15)                |
+| `notifications-preview.png`                | The page preview dialog, one slot on one channel, filters on the rail  | 1440 × 1286 | `notifications/` 29 v22 (signed 2026-12-15)                            |
 | `notifications-wizard-preview.png`         | The wizard's Preview step on the stored revision                       | 1440 × 1327 | `notifications/` 39e (signed 2026-12-15)                               |
 | `notifications-mutes-blocks.png`           | Notifications → Mutes & blocks, one row per member and the pager       | 1440 × 960  | `notifications/` 43 (signed 2026-12-10)                                |
 | `notifications-mutes-blocks-detail.png`    | One member's live preferences and the lift verb on every row           | 1440 × 960  | `notifications/` 43d (signed 2026-12-10)                               |
@@ -88,12 +88,21 @@ as well as the announce, so its rows now read their resolved instant where they 
 single-column reference runs past the drawing's 1494 px and must not clip.
 
 The two preview captures were added by the `notifications-preview-fidelity` round (leg U). They mirror the signed
-drawings `notifications/` 29 (the page dialog) and 39e (the wizard's Preview step). Three differences are the read's,
-not the capture's, and are the Leg-U re-cut items: the summary names the sample's own audience (`120 recipients`) where
-29 draws `128 of 150`, because the read carries the matching count and no drawn total; the sample band names the event
-and its next date only, because the matching-events read carries no start time or venue; and the block head reads
-`slot N · revision R` where 29 writes the poster's resolution, because a template block carries no design tag. The
-fixture's poster is a `data:` URI where the read hands an absolute public URL, so the capture proves the frame and the
+drawings `notifications/` 29 v22 (the page dialog) and 39e (the wizard's Preview step). The `preview-dialog-rail`
+round then aligned the page dialog to 29 v22: the sample picker, slot chooser, channel toggles and recipient counts
+sit on the drawing's right rail, the render takes the main column, and the head is the title and its dismiss. Differences
+remain beyond the rail, and they are the read's and the copy's, not the capture's: the counts are the fixture read's (`120 recipients`,
+`Email 64`, `WhatsApp 88`, `SMS 120`, `Inbox 118`, `SMS 1–2 segments`) where 29 v22 draws `128 recipients`, `Email 97`,
+`WhatsApp 54`, `SMS 0`, `Inbox 128` and `SMS 1–2 segments`, because the read carries the matching count and no drawn
+total; the sample band names the event, its number and its next date only
+(`EVT-2026-001 · Sunday Service · Jan 4, 2026`), because the matching-events read carries no start time or venue where
+29 v22 adds `Sunday Service · Sun 6 Dec 2026 · 09:00–11:00 · Auditorium`; and the block head reads `slot N · revision R`
+where 29 v22 writes the poster's resolution (`slot 3 · revision 8 · the poster resolves from the sample event's
+plan`), because a template block carries no design tag; and the head title reads `Preview · revision 3` where 29 v22
+draws `Preview · Sunday announcement r8`, because the dialog titles from the record's head revision, and the block
+caption copy likewise differs from the drawing's wording. The drawing's foot also pairs its explanatory sentence with
+the Close verb; the build's foot holds the Close verb alone, copy this round did not change. The fixture's poster is a
+`data:` URI where the read hands an absolute public URL, so the capture proves the frame and the
 CSP entry without a network. `notifications-preview` opens on the record's Preview utility (the head revision);
 `notifications-wizard-preview` reaches Preview through **Save and preview**, so it renders revision 4 — the save that
 step wrote — on the reminder slot, whose email render is reached on the pager's Email tab (39e opens there directly;

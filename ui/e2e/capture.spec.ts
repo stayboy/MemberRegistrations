@@ -576,9 +576,9 @@ test('notification create', async ({ page }) => {
 });
 
 test('notification preview dialog', async ({ page }) => {
-  // Drawing 29: one slot on one channel, the sample event in the header's picker,
-  // the slot chooser beneath the summary and the email drawn as it sends in its
-  // sandboxed frame (FR-78, AC-85).
+  // Drawing 29 v22: one slot on one channel, the sample picker, slot chooser,
+  // channel toggles and recipient counts on the right rail, and the email drawn
+  // as it sends in its sandboxed frame (FR-78, AC-85).
   await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1286 });
   await page.getByRole('button', { name: 'Preview' }).click();
   const dialog = page.getByRole('dialog', { name: /Preview · revision 3/ });

@@ -16,6 +16,7 @@ import {
   Spinner,
   Text,
 } from '@fluentui/react-components';
+import { DismissRegular } from '@fluentui/react-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -28,6 +29,7 @@ import { useSession } from '../../auth/SessionProvider';
 import {
   isNoSamplePreview,
   NO_SAMPLE_COPY,
+  PreviewChannelPager,
   previewSlotChannels,
   previewSlotLabel,
   previewSlotResolutionText,
@@ -43,9 +45,12 @@ import { useTemplateStyles } from './templates-styles';
  * the wizard's **Full preview** door, which presets the slot and channel).
  *
  * The surface draws **one slot × one channel at a time**: the slot chooser fixes
- * the slot, the channel tabs name the channel, and the shared
- * `TemplatePreviewBlocks` draws the pair as the message sends. The sample-event
- * picker sits in the header over the events the page already read; the first
+ * the slot, the channel toggles name the channel, and the shared
+ * `TemplatePreviewBlocks` draws the pair as the message sends. The filtering and
+ * the counts sit on the right rail the signed 29 v22 drawing shows - the
+ * sample-event picker, the slot chooser and its resolved line, the channel
+ * toggles and the recipient counts - leaving the render the whole main column.
+ * The sample-event picker sits over the events the page already read; the first
  * match is selected by default and **always sent explicitly**.
  *
  * Two refusals have their own answer. The no-sample branch (no event matches the
@@ -194,34 +199,44 @@ export function TemplatePreviewDialog({
     return previewSlotResolutionText(activeEntry, format);
   }
 
+  // The sample-event picker's own row of the rail; it is drawn only when the
+  // page read at least one event to pick from.
+  const samplePicker =
+    events.length > 0 ? (
+      <div className={styles.previewRailSection}>
+        <Text size={200} className={styles.previewRailLabel}>
+          Sample event
+        </Text>
+        <Dropdown
+          aria-label="Sample event"
+          value={sampleEvent?.name ?? 'No matching event'}
+          selectedOptions={sampleEventId ? [sampleEventId] : []}
+          onOptionSelect={(_, data) => {
+            setPickedEventId(data.optionValue ?? null);
+            setSlotId(null);
+          }}
+        >
+          {events.map((event) => (
+            <Option key={event.id} value={event.id} text={event.name}>
+              {event.name}
+            </Option>
+          ))}
+        </Dropdown>
+      </div>
+    ) : null;
+
   return (
     <Dialog open={open} onOpenChange={(_, data) => (data.open ? undefined : onClose())}>
       <DialogSurface className={styles.previewSurface}>
         <DialogBody>
           <DialogTitle
             action={
-              events.length > 0 ? (
-                <div className={styles.previewPicker}>
-                  <Text size={200} className={styles.muted}>
-                    Sample event
-                  </Text>
-                  <Dropdown
-                    aria-label="Sample event"
-                    value={sampleEvent?.name ?? 'No matching event'}
-                    selectedOptions={sampleEventId ? [sampleEventId] : []}
-                    onOptionSelect={(_, data) => {
-                      setPickedEventId(data.optionValue ?? null);
-                      setSlotId(null);
-                    }}
-                  >
-                    {events.map((event) => (
-                      <Option key={event.id} value={event.id} text={event.name}>
-                        {event.name}
-                      </Option>
-                    ))}
-                  </Dropdown>
-                </div>
-              ) : undefined
+              <Button
+                appearance="subtle"
+                icon={<DismissRegular />}
+                aria-label="Close"
+                onClick={onClose}
+              />
             }
           >
             {preview ? `Preview · revision ${preview.revision}` : 'Preview'}
@@ -265,81 +280,121 @@ export function TemplatePreviewDialog({
               </div>
             ) : preview ? (
               <div className={styles.dialogBody} ref={bodyRef}>
-                <Text size={200} className={styles.previewIntro}>
-                  One slot on one channel at a time, rendered as the message sends. Pick the slot,
-                  then read each channel as its members will receive it.
-                </Text>
-
-                <div className={styles.previewSummary}>
-                  <Text size={200}>{`${preview.counts.audience} recipients`}</Text>
-                  <Text size={200}>{`Email ${preview.counts.email}`}</Text>
-                  <Text size={200}>{`WhatsApp ${preview.counts.whatsapp}`}</Text>
-                  <Text size={200}>{`SMS ${preview.counts.sms}`}</Text>
-                  <Text size={200}>{`Inbox ${preview.counts.ussd}`}</Text>
-                  <Text size={200}>
-                    {`SMS ${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} segments`}
-                  </Text>
-                </div>
-
-                {preview.blocks.length === 0 ? (
-                  <Text size={200} className={styles.muted}>
-                    The revision carries nothing to render yet.
-                  </Text>
-                ) : (
-                  <>
-                    {slots.length > 1 ? (
-                      <Field label="Slot">
-                        <Dropdown
-                          aria-label="Slot"
-                          value={
-                            activeEntry ? previewSlotLabel(activeEntry, position) : 'Choose a slot'
-                          }
-                          selectedOptions={activeSlotId ? [activeSlotId] : []}
-                          onOptionSelect={(_, data) => {
-                            setSlotId(data.optionValue ?? null);
-                            setChannel(null);
-                          }}
-                        >
-                          {slots.map((entry, index) => (
-                            <Option
-                              key={entry.slotId}
-                              value={entry.slotId}
-                              text={previewSlotLabel(entry, index + 1)}
-                            >
-                              {previewSlotLabel(entry, index + 1)}
-                            </Option>
-                          ))}
-                        </Dropdown>
-                      </Field>
-                    ) : null}
-
-                    <Text size={200} className={styles.muted}>
-                      {resolvedText()}
+                <div className={styles.previewLayout}>
+                  <div className={styles.previewMainColumn}>
+                    <Text size={200} className={styles.previewIntro}>
+                      One slot on one channel at a time, rendered as the message sends. Pick the
+                      slot, then read each channel as its members will receive it.
                     </Text>
 
-                    {missingChannel ? (
+                    {preview.blocks.length === 0 ? (
                       <Text size={200} className={styles.muted}>
-                        {`This slot carries no ${channelLabel(missingChannel)} - showing ${channelLabel(activeChannel ?? 'sms')}.`}
+                        The revision carries nothing to render yet.
                       </Text>
+                    ) : (
+                      <>
+                        {missingChannel ? (
+                          <Text size={200} className={styles.muted}>
+                            {`This slot carries no ${channelLabel(missingChannel)} - showing ${channelLabel(activeChannel ?? 'sms')}.`}
+                          </Text>
+                        ) : null}
+
+                        {!activeChannel ? (
+                          <Text size={200} className={styles.muted}>
+                            This slot carries nothing to preview yet.
+                          </Text>
+                        ) : activeSlotId ? (
+                          <TemplatePreviewBlocks
+                            preview={preview}
+                            slotId={activeSlotId}
+                            channel={activeChannel}
+                            onChannelChange={setChannel}
+                            sampleName={sampleName}
+                            headNote={`slot ${position} · revision ${preview.revision}`}
+                            highlighted={highlight}
+                            showPager={false}
+                          />
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+
+                  <aside className={styles.previewRail} aria-label="Preview filters and counts">
+                    {samplePicker}
+
+                    {preview.blocks.length > 0 && activeEntry ? (
+                      <div className={styles.previewRailSection}>
+                        {slots.length > 1 ? (
+                          <Field label="Slot">
+                            <Dropdown
+                              aria-label="Slot"
+                              value={
+                                activeEntry
+                                  ? previewSlotLabel(activeEntry, position)
+                                  : 'Choose a slot'
+                              }
+                              selectedOptions={activeSlotId ? [activeSlotId] : []}
+                              onOptionSelect={(_, data) => {
+                                setSlotId(data.optionValue ?? null);
+                                setChannel(null);
+                              }}
+                            >
+                              {slots.map((entry, index) => (
+                                <Option
+                                  key={entry.slotId}
+                                  value={entry.slotId}
+                                  text={previewSlotLabel(entry, index + 1)}
+                                >
+                                  {previewSlotLabel(entry, index + 1)}
+                                </Option>
+                              ))}
+                            </Dropdown>
+                          </Field>
+                        ) : (
+                          <Text size={200} className={styles.previewRailLabel}>
+                            Slot
+                          </Text>
+                        )}
+
+                        {resolvedText() ? (
+                          <Text size={200} className={styles.muted}>
+                            {resolvedText()}
+                          </Text>
+                        ) : null}
+                      </div>
                     ) : null}
 
-                    {!activeChannel ? (
-                      <Text size={200} className={styles.muted}>
-                        This slot carries nothing to preview yet.
-                      </Text>
-                    ) : activeSlotId ? (
-                      <TemplatePreviewBlocks
-                        preview={preview}
-                        slotId={activeSlotId}
-                        channel={activeChannel}
-                        onChannelChange={setChannel}
-                        sampleName={sampleName}
-                        headNote={`slot ${position} · revision ${preview.revision}`}
-                        highlighted={highlight}
-                      />
+                    {preview.blocks.length > 0 && activeChannel ? (
+                      <div className={styles.previewRailSection}>
+                        <Text size={200} className={styles.previewRailLabel}>
+                          Channel
+                        </Text>
+                        <PreviewChannelPager
+                          channels={carried}
+                          channel={activeChannel}
+                          onChannelChange={setChannel}
+                          vertical
+                        />
+                      </div>
                     ) : null}
-                  </>
-                )}
+
+                    <div className={styles.previewRailSection}>
+                      <Text size={200} className={styles.previewRailLabel}>
+                        Recipients
+                      </Text>
+                      <div className={styles.previewRailCounts}>
+                        <Text size={200}>{`${preview.counts.audience} recipients`}</Text>
+                        <Text size={200}>{`Email ${preview.counts.email}`}</Text>
+                        <Text size={200}>{`WhatsApp ${preview.counts.whatsapp}`}</Text>
+                        <Text size={200}>{`SMS ${preview.counts.sms}`}</Text>
+                        <Text size={200}>{`Inbox ${preview.counts.ussd}`}</Text>
+                        <Text size={200}>
+                          {`SMS ${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} segments`}
+                        </Text>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
               </div>
             ) : null}
           </DialogContent>
