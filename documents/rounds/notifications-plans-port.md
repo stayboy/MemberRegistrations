@@ -218,3 +218,8 @@ unseeded event parents in fixtures, card placement + nested `<main>`), 6 P3. Fix
   AC-92 text ("cancelled rows kept") governs the port; the queue still spans revisions.
 - **Beyond the expected-files list:** `ui/src/api/notification-defaults.ts` gained `smsConfirmThreshold`
   (main's API already serves it) and two dom fixtures followed the widened type.
+- **CI flake fix-forward (post-close):** PR #346 `ui-e2e` twice timed out the `events.spec.ts:116` heading
+  assertion at the 5s default under full-suite parallel load (passes locally isolated and in-file; same
+  flake recorded in the predecessor round). The assertion now carries the suite's existing 15s budget
+  (sibling precedent :128). Round brief count 13 against the fresh 12 — overrun recorded here and in the
+  fix commit, not hidden.

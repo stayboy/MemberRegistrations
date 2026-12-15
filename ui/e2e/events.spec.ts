@@ -117,7 +117,12 @@ test('the retired attendance route lands on the activity with its date', async (
   await open(page, '/imports/attendance?event=event-1&date=2026-01-04');
 
   await expect(page).toHaveURL(/\/events\/event-1\?kind=event&import=2026-01-04/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();
+  // The redirect's destination mounts under full-suite parallel load; the
+  // heading is the first wait that renders it, so it gets the suite's 15 s
+  // budget (`toBeVisible` defaults to 5 s) rather than failing on load.
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible({
+    timeout: 15_000,
+  });
 });
 
 // Reopened with the panel's mount fix: the surface no longer mounts already open with nothing
