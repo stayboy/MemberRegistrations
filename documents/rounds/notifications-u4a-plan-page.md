@@ -71,6 +71,7 @@ The composer and its doors are U4b; the publish-opening UI is its own round (bui
   Q1/Q20). U4a's tab is the list and its empty state; the page ships without a notice verb this
   round, recorded partial as AC-92 already is.
 - **Poster designs controls redesigned (owner-confirmed confusion, grill + owner Q4 modification)**: `Use no poster` vs `Remove` confused marker-vs-delete outcomes. Settled: Default panel beside the grid, per-slot inherit checkbox (disabled while an own poster is held - no tick-to-delete), Upload/Replace poster buttons, Remove poster (marker write) on own rows, no row menus. AC-92 amended before the re-cut; wire verbs unchanged.
+- **Catalogue pass writer followed the window**: the sitting catalogue edit ran on the off-peak Ollama protected-writer serving (policy `0ebf3a0`); the stopped peak ClinePass pass left no partial edits.
 - **Predecessor parked, port landed**: `notifications-plans` is PARKED at `5198aa8` (never pushed);
   its UI reached `main` via the closed `notifications-plans-port` round (#346). U4a extends that
   shell and rebuilds nothing it owns (no landing, card, Cancel/Revise/Re-freeze, `44`/`61` states).
@@ -88,6 +89,8 @@ Seat: consistent — pending the close review; the reviewer seat (flash:1214) st
 - Deps installed via the guard stamp in this worktree before the baseline.
 
 gate-run 2026-12-15T12:30:29.911Z profile=fast steps=3/4 lines=30 bytes=4263
+
+- Mock sitting signed by the owner 2026-12-15 (28 v51, 49 v8, 62 v8, 63 v6, 64 v7, 65 v7, 66 v8, 67 v3); catalogue §10a pass (states 62-67 authored, claims flipped/reworded/added) reviewed ACCEPT by 0813 and landed with its record entry. Sitting preceded this build per Q18; captures land with the build.
 
 ## Acceptance
 

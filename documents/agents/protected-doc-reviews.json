@@ -291,14 +291,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "2e6a7414ff4288ef114d6e410a198bc8362699a793553fd64cf918b81bc5f334",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a protected-text review, 2026-12-15)",
+      "sha256": "3d0a83fe5f7ae06132465a5861a43222fa1debd016d0875587ef7b0b4357ff54",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: sync merge of origin/main (#344, 5dfb570) into feat/notifications-plans-port unions two already-reviewed catalogue texts — the 10 leaves accepted at sha 406d1acc (NTF-PLN-IN-FORCE trim + nine baseline values) and the 2 quote edits #344 brought to main, already recorded there; no leaf beyond those two reviewed sets moves (diff-verified against both parents). why: main moved during round notifications-plans-port; the protected-doc tripwire keys the latest entry per path, so the merged bytes need their own recorded hash. rejected: none.",
+      "reason": "changes: U4a sitting pass - states 62-67 authored signed (owner-signed 2026-12-15), 28/49 updated to their signed hashes; NTF-SUP-* and NTF-SEND-CARDS flipped ABSENT->PRESENT; NTF-PLN-INSTANCES/NTF-PLN-DELIVERIES/NTF-NOTICE-HISTORY retired as falsified; NTF-PLN-HISTORY/RAIL/NO-AUTHORING/CANCELLED-ROW/KPI-EXCLUDES reworded; 24 claims added (NTF-PLN-GROUPS/GROUP-COLLAPSE/HORIZON, NTF-SEND-SWITCHES/SUPPRESS, NTF-NOTICE-*, NTF-PLN-TRACE, NTF-PLN-DELIVERY-NO-VERB, NTF-DEL-TREE, NTF-DSN-*); AC-69 added to the event-notifications slice with its inventory row. why: the signed U4a sitting (spec f5b647a1) draws surfaces the catalogue had no entries for and falsifies the deferred-status-page claims. rejected: padding ABSENT claims to meet the selection floor (writer declined; states 62/63/64/67 carry none - advisory probes only); NTF-DEL-TREE-COLLAPSE this pass (undrawn, no honest shape - deferred to build close).",
       "verdict": "accepted",
-      "attestation": "0813 re-review of the merged text ACCEPT 2026-12-15 (P3 wording correction adopted in the reason above); merged normalized sha256 2e6a7414… recomputed parent-side before dispatch and on disk at write; both parent diffs verified leaf-exact by the reviewer.",
-      "at": "2026-12-15T11:30:35.343Z"
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 3d0a83fe (LF, trailing whitespace trimmed, BOM dropped); all eight signed blocks match their mock hashes (owner, 2026-12-15); every changed/added quote verified verbatim in the approved spec; flips/retirements/rewordings faithful, inventory coherent under the guard; mock-claims guard 77/77; section 10a ACCEPT with two cosmetic P3s.",
+      "at": "2026-12-15T21:10:50.470Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
