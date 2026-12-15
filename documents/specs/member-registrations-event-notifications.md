@@ -144,7 +144,7 @@
 
 > **The U4 amendment is applied 2026-12-15 and PENDING the reviewer seat and the owner's re-approval.**
 > The plan page's remaining surface and the change-notice composer are built in two chained rounds - **U4a**
-> makes the page whole (Send controls, the Deliveries and Change notices tabs, the Poster designs panel) and
+> makes the page whole (Send controls, the Deliveries and Change notices tabs, the Poster designs tab - the tab form supersedes the panel form in the layout amendment below) and
 > **U4b** builds the composer and its doors - after the open `notifications-plans` round lands the page shell
 > (its row in `documents/rounds/notifications-build-plan.md` is re-baselined in the same change). Behavioural
 > with one named wire gate for U4a (owner-approved 2026-12-15): the plan-scoped deliveries read the table
@@ -154,6 +154,19 @@
 > suppressions read and the plan read. AC-104's silent-date line is a disclosure list, not a hover list
 > (clarifying). Its clauses: FR-22, FR-49, FR-53, FR-83, AC-92, AC-104 and the API table rows below. See
 > `documents/rounds/notifications-build-plan.md` (U4a/U4b rows). No approval authorises a commit.
+
+> **The U4a layout amendment is applied 2026-12-15 and PENDING the reviewer seat and the owner's re-approval.**
+> Owner layout direction from the U4a mock sitting, settled by a follow-up grill (Instances arrangement, owner
+> "all yes" 2026-12-15) and the sitting itself: the **Instances** tab groups rows one group per occurrence date
+> (plus one undated `At revise` group), headers carrying date, count, status summary, next send and failed
+> count, collapsing when terminal-and-clean; the tab strip is five tabs with **Poster designs** as a tab (not a
+> main-column panel); **Send controls** is a panel at the top of the right rail whose channel cards carry
+> **switches** - a switch opens a confirmation dialog (channel, live control it would end, note field) and the
+> suppression or revocation is effected only on confirmation; the event details the rail carried become a
+> full-width event strip between the plan line and the tabs. The design dialog's animated-refusal sentence no
+> longer claims the client sniffs nothing. Its clauses: AC-92 (grouping clause new; five tabs with Poster designs as a tab; Send-controls rail-top panel with card switches and confirmation dialogs; event strip replacing the rail event panel; animated-refusal sentence shortened; cancelled-reason quote narrowed to once-per-date when codes agree; tab-count/next-send exclusion untouched) and AC-69's horizon line
+> made concrete in the panel head. See `documents/rounds/notifications-u4a-plan-page.md`. No approval authorises
+> a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
 
@@ -1217,8 +1230,7 @@ view`); there is **no
   when `failure_digest_to` is unset, and audited with the actor so a manual send is not mistaken for the scheduled one.
 - **The event's plan page is a status page** (`#/events/:id/notifications`) with **Not revised** and **In force**
   states on one shell (a cancelled plan reads the nothing-in-force layout with its Cancelled chip and reason
-  line, Revise remaining legal) and a **Revisions** tab beside Instances in the main column, and a **right rail** carrying the event panel first,
-  then the Plan panel with the sending revision, then any cancelled-date line.
+  line, Revise remaining legal) and **Revisions** and **Poster designs** tabs beside Instances in the main column, a full-width **event strip** between the plan line and the tabs (amended in place 2026-12-15: the event details the rail carried), and a **right rail** carrying **Send controls** first, then the Plan panel with the sending revision, then any cancelled-date line.
   **Not revised**: the event's status and why the verb is blocked, the derived **coverage** state - covered, held with
   its reason, waiting or uncovered (FR-99) - the matching template under FR-80's caption vocabulary - `No template
 matches this event`, `Matches «X» - not ready yet`, `Matches «X» - archived`, `Matches «X» - ready to open`,
@@ -2832,17 +2844,14 @@ FR-80's caption vocabulary - `No template matches this event`, `Matches «X» - 
 `Matches «X» - ready to open`, `Held - <reason>` - the per-channel counts and one **Revise**; **When** a
 revision is in force, **Then** the **plan line** carries the frozen template and revision, the plan revision, "In
 force since <time>", the next send not suppressed, any live control and, only when there are failures, the failed
-count; the page carries **Send controls** - the four channel cards, the live controls list with their **Revoke**, and
-one **Add control** for the kind, slot and channel axes - and **three tabs**, **Instances**, **Deliveries** and
-**Change notices**; the Deliveries tab is a read-only trace with one bulk **Retry the N retryable failures** and a link
+count; the page carries **Send controls** as a panel at the top of the right rail - the four channel cards, each with a **switch** for its channel (on sends, off suppresses), the live controls list with their **Revoke**, and one **Add control** for the kind, slot and channel axes; a switch opens a confirmation dialog naming the channel (and any live control it would end) with a note field, and the suppression or its revocation is effected only on the dialog's confirmation, never by the switch alone - and **five tabs**, **Instances**, **Deliveries**, **Change notices**, **Poster designs** and **Revisions**; the Deliveries tab is a read-only trace with one bulk **Retry the N retryable failures** and a link
 to the Deliveries landing filtered to this event, and a delivery's own retry and replay live there and in the member
 drawer, never here, and the tab's rows ride the plan-scoped deliveries read whose rows carry `instanceId`, so one instance's failed rows assemble client-side; an instance row whose failed count is above zero carries **Retry the N failed from this
-instance**; a cancelled plan reads this same nothing-in-force layout with its **Cancelled** chip and reason line and **Revise** legal; **no instance row carries a notice verb** - a notice is a per-date act, so its verb lives on the date's
+instance**; the **Instances** tab groups its rows **one group per occurrence date**, plus one undated group for a revision-anchored instance (`At revise`) pinned first - groups sorted by date with a today divider between the last past group and the first upcoming one, rows inside a group by send instant - each group header naming the date or revise instant, its instance count, its status summary (one badge when uniform, counted states when mixed), its next send (the group's earliest scheduled send instant, omitted when none is scheduled) and, only when above zero, its failed count; a group starts collapsed when every row is terminal and none failed, expanded otherwise, the header button's accessible name carrying the same facts; the panel head names the queue count, the occurrence count (cancelled dates excluded from it), that cancelled rows are kept, and the 366 cap and 90-day horizon (AC-69); a cancelled plan reads this same nothing-in-force layout with its **Cancelled** chip and reason line and **Revise** legal; **no instance row carries a notice verb** - a notice is a per-date act, so its verb lives on the date's
 own row and on AC-104's per-date rows, never on a kind instance - and the **Change notices** tab's general door opens
 the composer with the date required; the tab lists the plan's notices newest first - the newest 50, no pager this round - each naming its date, title, timing, status with per-channel counts, reason label or the sent reason text, author and instant, over `GET /v1/events/{eventId}/notification-plan/change-notices`, with a true empty state before the first notice; the door first offers the event's future dates in a menu - a past or ended date is never offered, and the server refuses one regardless - and the chosen date opens the composer, the date never being chosen inside the band; the head carries **Cancel** as its only verb, whose confirmation states that
 **members will not be told** and names the future instances, their
-channels and any queued change notice; **Re-freeze** stays inline and is not a page verb — while in force, **Revise** sits on that same newer-ready line in place of Re-freeze only when that revision changes the plan's schedule (the two are exclusive by that schedule test; it is not the page's head verb), its confirmation restating the template and the counts as the not-revised Revise's does and adding the future instances it rematerialises, while a different template still needs Cancel first (FR-17); the **rail** carries the
-**event panel** first - its cycle, next occurrence, venue, audience, status and a link back - then a **Plan panel**
+channels and any queued change notice; **Re-freeze** stays inline and is not a page verb — while in force, **Revise** sits on that same newer-ready line in place of Re-freeze only when that revision changes the plan's schedule (the two are exclusive by that schedule test; it is not the page's head verb), its confirmation restating the template and the counts as the not-revised Revise's does and adding the future instances it rematerialises, while a different template still needs Cancel first (FR-17); a full-width **event strip** between the plan line and the tab strip carries the event's cycle, next occurrence, venue, audience, status and a link back, spread across the page in one to two rows; the **rail** carries **Send controls** first (above), then a **Plan panel**
 carrying the plan line (in force since, the frozen link, the plan revision, the next send, any live control and a
 failure count only when there are failures) and the newer-ready line with Re-freeze inline, then any cancelled-date
 line and no KPI tile grid and no per-channel recipients block; an instance row's menu
@@ -2850,13 +2859,13 @@ MAY carry **Suppress `<kind>`**, which opens the plan-wide kind control scoped t
 control the **Kind and slot controls** line adds, never a date-scoped act; when the
 frozen template has a newer **ready** revision, **one line names it with the Re-freeze verb inline**; **When** the **Revisions** tab is opened, **Then** its full-width grid lists the superseded and cancelled revisions, each cancelled one naming its
 cancel reason, author and instant; **When** a date was
-cancelled, **Then** its instance rows stay and read `cancelled - occurrence cancelled` with the reason, and the rail
+cancelled, **Then** its instance rows stay and read `cancelled - occurrence cancelled`, the reason stated once in the date's group header when its cancelled rows share one code and reason (per-row otherwise; a plan-cancelled group does not restate the plan's reason), and the rail
 carries one line for the dates no notice has named (AC-104). The **right rail** carries no KPI tile grid and no per-channel recipients block, and neither a cancelled instance nor
 its date is counted in the tab counts or the next-send line. There is **no Frozen-pair panel**, because those facts are on the plan
 line. **Revise** is a direct verb that opens one confirmation restating the template and the counts, with a
 ready-match picker when several **ready** (offerable) matches exist (`422 template_ambiguous`). The plan page carries no slot, template,
 audience authoring control; its **design set** is its own, and one **design control** (upload, replace, remove) is
-its sole authoring exception (FR-22); it presents as a **Poster designs** panel in the main column - `Default` first, then one row per scheduled slot in kind order, each row showing the resolved thumbnail, the resolution word and a row menu (**Upload/Replace**, **Use no poster**, **Remove**); **Use no poster** writes the explicit-none marker and **Remove** deletes whichever entry the key holds, returning the slot to inheritance; a write confirms against the reach read - **up to N future sends**, before it writes and only when N is above zero for a removal or no-poster - then refetches and names the new plan revision in one line; the dialog carries the no-member-data warning and the animated-refusal sentence, the server refusing animated WebP/APNG and the client claiming no sniff of its own; thumbnails resolve the read's relative `url` against the API origin; a plan-scoped preview door on the panel is deferred, its trigger being an officer unable to see the composed message with this plan's posters, the template preview showing only the sample plan's; it carries **Events** active, the **event as its breadcrumb**, the line that the
+its sole authoring exception (FR-22); it presents as the **Poster designs** tab - `Default` first, then one row per scheduled slot in kind order, each row showing the resolved thumbnail, the resolution word and a row menu (**Upload/Replace**, **Use no poster**, **Remove**); **Use no poster** writes the explicit-none marker and **Remove** deletes whichever entry the key holds, returning the slot to inheritance; a write confirms against the reach read - **up to N future sends**, before it writes and only when N is above zero for a removal or no-poster - then refetches and names the new plan revision in one line; the dialog carries the no-member-data warning and the animated-refusal sentence, animated WebP/APNG being refused by the server; thumbnails resolve the read's relative `url` against the API origin; a plan-scoped preview door on the panel is deferred, its trigger being an officer unable to see the composed message with this plan's posters, the template preview showing only the sample plan's; it carries **Events** active, the **event as its breadcrumb**, the line that the
 event owns the plan and the template owns the words and, when a revision is in force, a separate link to the frozen
 template, and it links back to its event.
 
