@@ -146,14 +146,14 @@
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
-      "sha256": "e2cbcfa7f0e4213156e35ecef24ae7d7a9b586c447277cd1e44a3d7056826608",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813)",
+      "sha256": "93d98e723f26b9405db573c05620ba6e3dc7d56fb89d55952f6f75bba91f72ee",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the reuse section gains a one-line pointer after the stepper paragraph naming ui-patterns.md P-2 as the owner of a landing filter bar's arrangement (search first with the magnifier inside the field, then the landing's own filters, one bar between the page head and the panel) while this skill keeps the bar's drawn values (chip size and fill, icon weight); the Drift checklist's Filter chips row is labelled to the same effect. why: the owner defined the filter-bar pattern and settled its home in Grill 5 round 3 (round notifications-mocks-final, 2026-12-07) - the cutter's read path never leaves this skill, so the pointer is the cutter's only route to the grammar; P-2 itself is owner-approved in ui-patterns.md. rejected: carrying the full definition in the skill (it would bind drawings but not the build, against the skill's own charter), and a pointer that restates the rule instead of citing it.",
+      "reason": "changes: Procedure step 13 added - arrangement-changing re-cuts (grouping, tab order/count, panel placement, new control kind) go through a grill-me round with the owner settling the frontier before drawing, against spec text approved for the new arrangement; settled arrangement recorded in the round doc, quote refreshes ride the same section 10a pass. why: owner direction 2026-12-15 after the U4a Instances arrangement grill, so future revisions of this nature grill first instead of drawing first. rejected: citing the grill implementation details (one Table, th scope=rowgroup headers) in the precedent - trimmed on review so the parenthetical traces only to spec-backed details (occurrence-date grouping, terminal-and-clean collapse, today divider, all in AC-92 at 318c7b6b).",
       "verdict": "accepted",
-      "attestation": "ACCEPT, findings none. The reviewer confirmed the pointer is a pointer (names P-2, assigns the skill drawn values, closes with not its grammar), that the compressed placement wording is P-2's own headline rather than a contradiction, that the drift row's check (26 px; selected #ebebeb) stays asserted, that the addition sits inside the skill's charter disclaimer, and that the diff is exactly the two hunks (the numstat deletions are prettier table padding). The reviewer noted the prior record hash (86fe682f…) and took the new digest from the parent (shell denied).",
-      "at": "2026-12-07T08:59:00.000Z"
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 93d98e72 (LF, trailing whitespace trimmed, BOM dropped); diff confined to the step-13 insertion; first review REWORKED on the precedent parenthetical, trimmed text re-reviewed ACCEPT with no findings; all three precedent details verified present in AC-92 at 318c7b6b.",
+      "at": "2026-12-15T13:47:16.029Z"
     },
     {
       "path": ".opencode/skills/component-first/SKILL.md",

@@ -102,6 +102,15 @@ weight), not its grammar.
     the reviewer sees the build beside the drawing. A mock re-cut and a baseline re-capture are not
     substitutes: one moves the drawing, the other records the build.
 
+13. **Arrangement changes go through a grill first.** A re-cut that changes how a surface
+    organises its content — grouping, tab order or count, panel placement, a new control kind — is
+    a design decision, not a drawing task: the parent runs a `grill-me` round, the owner settles the
+    frontier, and only then does the builder draw, against spec text approved for the new
+    arrangement. Record the settled arrangement in the round doc; where it falsifies catalogue
+    quotes, the quote refresh rides the same §10a pass as the sitting's claims. (Precedent: the U4a
+    Instances arrangement grill, 2026-12-15 — occurrence-date grouping, collapse iff
+    terminal-and-clean, today divider.)
+
 ## Drift checklist
 
 | Check                                                                      | Reference value (`v2-shell` roster, 1440 x 900)                                        |
