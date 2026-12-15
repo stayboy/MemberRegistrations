@@ -86,6 +86,23 @@ worker is a different model, so the split holds).
 
 Seat: consistent — pending the close review; the reviewer seat (flash:1214) stays independent of the minimax worker.
 
+## Mock sign-off
+
+| Surface                                        | Mock                                                  | Capture                                                   | sha256              | Signer | Date       | Verdict |
+| ---------------------------------------------- | ----------------------------------------------------- | --------------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
+| Plan - the notification plan page (U4a re-cut) | `mockups/notifications/28-notification-plan-page.png` | `ui/e2e/baseline/notifications-plan-page.png`             | `bfc7cdc288eba79c.` | owner  | 2026-12-15 | signed  |
+| Plan - add a send control                      | `mockups/notifications/49-suppression-dialog.png`     | `ui/e2e/baseline/notifications-plan-add-control.png`      | `f0a35b52847618c9.` | owner  | 2026-12-15 | signed  |
+| Plan - Poster designs tab                      | `mockups/notifications/62-plan-poster-designs.png`    | `ui/e2e/baseline/notifications-plan-poster-designs.png`   | `75fbba1a46f6a41c.` | owner  | 2026-12-15 | signed  |
+| Plan - design upload dialog                    | `mockups/notifications/63-plan-design-upload.png`     | `ui/e2e/baseline/notifications-plan-design-upload.png`    | `0c7825773a4fc2f3.` | owner  | 2026-12-15 | signed  |
+| Plan - design refused                          | `mockups/notifications/64-plan-design-refused.png`    | `ui/e2e/baseline/notifications-plan-design-refused.png`   | `8d905db647353d9d.` | owner  | 2026-12-15 | signed  |
+| Plan - Change notices tab                      | `mockups/notifications/65-plan-change-notices.png`    | `ui/e2e/baseline/notifications-plan-change-notices.png`   | `8d6feeee52f47dd9.` | owner  | 2026-12-15 | signed  |
+| Plan - Deliveries tab                          | `mockups/notifications/66-plan-deliveries.png`        | `ui/e2e/baseline/notifications-plan-deliveries.png`       | `da062d99b6127b0d.` | owner  | 2026-12-15 | signed  |
+| Plan - suppress channel confirmation           | `mockups/notifications/67-plan-channel-suppress.png`  | `ui/e2e/baseline/notifications-plan-channel-suppress.png` | `0dcb96a6ccdfc4df.` | owner  | 2026-12-15 | signed  |
+
+Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0.
+
+Captures for 49 and 62-67 are produced in Slice 3 against the built page (28's capture re-shot); the Revisions-tab open-grid state (68) is drawn in parallel and joins this table at its own sign-off.
+
 ## Verification
 
 - Baseline on `b513c45` before any U4a code: `verify:fast` 3/4 — the failures are the three PGlite migration files under full-suite load (`announce-once-migration`, `event-audiences-migration`, `event-parent-migration`), each isolated **pass** (4/4, 3/3, 9/9). Recorded Windows load-flake signature; CI `verify` is the witness.
@@ -93,6 +110,8 @@ Seat: consistent — pending the close review; the reviewer seat (flash:1214) st
 
 gate-run 2026-12-15T12:30:29.911Z profile=fast steps=3/4 lines=30 bytes=4263
 
+- Slice 1 (wire gate) parent spot-gate: plan-reads suites + snapshot/divergence **59 passed**; committed `24d0f9a`.
+- Slice 2a (page restructure, Send controls, grouped Instances) parent gate: targeted dom (InstancesPanel, SendControlsPanel, EventPlanPage, PlansLandingPage) **57/57 passed**.
 - Mock sitting signed by the owner 2026-12-15 (28 v51, 49 v8, 62 v8, 63 v6, 64 v7, 65 v7, 66 v8, 67 v3); catalogue §10a pass (states 62-67 authored, claims flipped/reworded/added) reviewed ACCEPT by 0813 and landed with its record entry. Sitting preceded this build per Q18; captures land with the build.
 
 ## Acceptance

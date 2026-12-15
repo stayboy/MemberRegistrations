@@ -1120,19 +1120,54 @@ describe('EventPlanPage', () => {
     renderPage();
     const table = await screen.findByRole('table', { name: 'Plan instances' });
     // The older revision's row is still live: a re-freeze moves no instance.
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
-    expect(within(table).getByText(calendarText('2026-12-20'))).toBeInTheDocument();
-    // A cancelled row stays and reads its code and its reason (AC-92, AC-104).
-    expect(within(table).getByText(calendarText('2026-12-27'))).toBeInTheDocument();
-    expect(within(table).getByText('cancelled - occurrence cancelled')).toBeInTheDocument();
-    expect(within(table).getByText('The date moved to the 23rd.')).toBeInTheDocument();
-    // ...but it is counted nowhere: the queue's total and the summary line count
-    // the two live rows only (AC-92, AC-104).
-    expect(screen.getByText('2 in the queue · cancelled rows kept')).toBeInTheDocument();
+    expect(
+      within(table).getByRole('button', { name: new RegExp(calendarText('2026-12-20')) }),
+    ).toBeInTheDocument();
+    // A cancelled group is terminal and clean, so it starts collapsed and states
+    // its one reason in the header (AC-92, the 2026-12-15 amendment).
+    expect(
+      within(table).getByRole('button', { name: new RegExp(calendarText('2026-12-27')) }),
+    ).toBeInTheDocument();
+    expect(within(table).getByText(/The date moved to the 23rd\./)).toBeInTheDocument();
+    expect(within(table).queryByText('cancelled - occurrence cancelled')).not.toBeInTheDocument();
+    // ...its row stays and is counted nowhere: the panel head counts the live
+    // rows and their dates only (AC-92, AC-104).
+    expect(
+      screen.getByText('2 in the queue · 2 occurrences · 3 rows, cancelled kept'),
+    ).toBeInTheDocument();
     expect(await screen.findByText(/^2 instances · in force since/)).toBeInTheDocument();
   });
 
-  // P3-11: a cancelled plan mounts the tabs and offers no newer-ready verb.
+  // AC-92's U4a amendment: the event details are a full-width strip between the
+  // plan line and the five tabs, and the rail carries Send controls first.
+  it('draws the event strip, the five tabs and Send controls above the Plan panel', async () => {
+    renderPage();
+    const strip = await screen.findByRole('region', { name: 'Event' });
+    expect(within(strip).getByText('Cycle')).toBeInTheDocument();
+    expect(within(strip).getByText('Main Auditorium')).toBeInTheDocument();
+    expect(within(strip).getByText('Audience')).toBeInTheDocument();
+    expect(within(strip).getByRole('link', { name: 'Open the event' })).toHaveAttribute(
+      'href',
+      '/events/event-1',
+    );
+
+    for (const name of [
+      'Instances',
+      'Deliveries',
+      'Change notices',
+      'Poster designs',
+      'Revisions',
+    ]) {
+      expect(screen.getByRole('tab', { name })).toBeInTheDocument();
+    }
+
+    const controls = screen.getByRole('region', { name: 'Send controls' });
+    const planPanel = screen.getByRole('region', { name: 'Plan' });
+    expect(
+      controls.compareDocumentPosition(planPanel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('mounts the tabs on a cancelled plan and offers no newer-ready line', async () => {
     state.plan = plan({
       status: 'cancelled',
