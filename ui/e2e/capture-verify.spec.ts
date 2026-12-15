@@ -1,0 +1,174 @@
+import type { Page } from 'playwright/test';
+import { openScreen, settlePaint } from './capture-shared';
+import { expect, seedSession, test } from './fixtures';
+
+/**
+ * The final mock assertion: the asserting twin of `capture.spec.ts` for the
+ * plans/event-detail screens. Where the capture suite writes the committed
+ * baselines under `e2e/baseline/`, this suite re-renders the same screens and
+ * pixel-compares against those committed files. Run it last, after the
+ * capture shoot and before committing, from `ui/`:
+ * `npx playwright test --config playwright.verify.config.ts`. A
+ * layout or copy change that moves a covered screen fails here instead of
+ * landing silently. When a screen changes on purpose: re-shoot with
+ * `npm run ui:capture`, compare against the signed drawing, commit the new
+ * PNG, and re-run this gate green.
+ *
+ * Run it as the final step after shooting, from `ui/`:
+ * `npx playwright test --config playwright.verify.config.ts` (its own
+ * config mirroring the capture config's pins). It is a shooting-machine
+ * gate by design — the baselines
+ * are rendered with this machine's font stack, so CI does not pixel-compare
+ * them across platforms; CI's mock assertions are the meta suites and the
+ * behaviour specs.
+ *
+ * `MAX_DIFF_PIXELS` stays at zero: calibrated 2026-12-15, all eleven screens
+ * pass at zero tolerance on the shooting machine after `settlePaint`
+ * (fonts + paint frames + finished animations). Re-shoots can differ in PNG
+ * bytes (±35 B encoding jitter observed) without moving a pixel.
+ */
+const MAX_DIFF_PIXELS = 0;
+
+async function assertBaseline(page: Page, name: string): Promise<void> {
+  await settlePaint(page);
+  await expect(page).toHaveScreenshot(`${name}.png`, {
+    animations: 'disabled',
+    caret: 'hide',
+    maxDiffPixels: MAX_DIFF_PIXELS,
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await seedSession(page);
+});
+
+const PLANS_DAY = '2026-12-06T12:00:00.000Z';
+const DELIVERIES_DAY = '2026-11-26T12:00:00.000Z';
+
+test('verify mock: event detail (02)', async ({ page }) => {
+  await openScreen(page, '/events/event-1', { width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday Service' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
+  // AC-52: the notifications card sits under the identity (round
+  // `notifications-plans-port`).
+  await expect(page.getByTestId('plan-status-card')).toBeVisible();
+  await assertBaseline(page, 'event-detail');
+});
+
+test('verify mock: event detail period (22)', async ({ page }) => {
+  await openScreen(page, '/events/event-period?from=2026-01-01&to=2026-04-30', {
+    width: 1440,
+    height: 900,
+  });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Miracle Sunday choir ministration' }),
+  ).toBeVisible();
+  const identity = page.getByTestId('event-identity');
+  await expect(identity.getByTestId('event-period-provenance')).toHaveText('Communion Week');
+  await expect(identity.getByTestId('event-period-definition')).toContainText(
+    'week of the monthly communion service',
+  );
+  await expect(identity.getByTestId('event-offerings')).toHaveText(
+    '2 (Sunday offering · Building fund)',
+  );
+  await expect(identity.locator('a')).toHaveCount(2);
+  await expect(page.getByRole('table', { name: 'Active offerings' })).toHaveCount(0);
+  await expect(page.getByRole('table', { name: 'Event occurrences' })).toBeVisible();
+  await assertBaseline(page, 'event-detail-period');
+});
+
+test('verify mock: notifications deliveries (27)', async ({ page }) => {
+  await openScreen(page, '/notifications/deliveries', {
+    width: 1440,
+    height: 960,
+    now: DELIVERIES_DAY,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Deliveries' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Deliveries' })).toBeVisible();
+  await expect(page.getByText('12 retryable · 4 terminal', { exact: true })).toBeVisible();
+  await assertBaseline(page, 'notifications-deliveries');
+});
+
+test('verify mock: notifications plans (61)', async ({ page }) => {
+  await openScreen(page, '/notifications/plans', { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(page.getByRole('heading', { level: 1, name: 'Notification plans' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Plans' })).toBeVisible();
+  await expect(page.getByText('7 of 7 in view · 1 sending')).toBeVisible();
+  await assertBaseline(page, 'notifications-plans');
+});
+
+test('verify mock: notification plan page (28)', async ({ page }) => {
+  await openScreen(page, '/events/event-1/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications plan' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Plan instances' })).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-page');
+});
+
+test('verify mock: notification plan not revised (44)', async ({ page }) => {
+  await openScreen(page, '/events/event-live/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText('Not revised')).toBeVisible();
+  await expect(page.getByText('Matches «Sunday reminder» - ready to open')).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-not-revised');
+});
+
+test('verify mock: notification plan not revised none (44b)', async ({ page }) => {
+  await openScreen(page, '/events/event-period/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText(/not ready yet/)).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-not-revised-none');
+});
+
+test('verify mock: notification plan not revised several (44c)', async ({ page }) => {
+  await openScreen(page, '/events/event-offerings/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await page.getByRole('button', { name: 'Revise' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-not-revised-several');
+});
+
+test('verify mock: notification plan cancelled (44d)', async ({ page }) => {
+  await openScreen(page, '/events/event-cancelled/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByText(/Service moved to the 23rd/).first()).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Instances' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Revisions' })).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-cancelled');
+});
+
+test('verify mock: notification plan cancel (55)', async ({ page }) => {
+  await openScreen(page, '/events/event-1/notifications', {
+    width: 1440,
+    height: 900,
+    now: PLANS_DAY,
+  });
+  await page.getByRole('button', { name: 'Cancel plan' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await assertBaseline(page, 'notifications-plan-cancel');
+});
+
+test('verify mock: event detail draft (13)', async ({ page }) => {
+  await openScreen(page, '/events/event-draft', { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(page.getByTestId('plan-status-card')).toBeVisible();
+  await expect(page.getByTestId('plan-status-card')).toContainText('Not notified yet');
+  await expect(page.getByTestId('plan-status-card')).toContainText(
+    'The event is draft, so a revision cannot be made in force',
+  );
+  await assertBaseline(page, 'event-detail-draft');
+});
