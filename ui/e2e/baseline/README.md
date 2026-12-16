@@ -186,16 +186,17 @@ through the editor's own **Save draft** (the fixture's `template-1` becomes an r
 **Publish**; the rail capture expands the published r3 row. The differences are the fixture's numbers and text, not
 the harness's:
 
-- **`notifications-template-publish-dialog`**: the drawing is `Publish r8?`, `r8 supersedes r7`, `3 at r7, 1 at r6`
-  and `until re-frozen or revised`; the capture reads `Publish r4?`, `r4 supersedes r3`, `3 at r3, 1 at r2` and
-  `until re-frozen`, because the fixture's draft and frozen schedules are identical and AC-92's schedule test picks
-  that branch. The three sections (verbatim from the fixture preview, which mirrors the drawing), the required reason
-  with its `0/500` counter and “Stored with r4…” hint, and the disabled Publish are the drawing's own.
+- **`notifications-template-publish-dialog`**: the drawing is `Publish r8?`, `r8 supersedes r7` and `3 at r7, 1 at r6`;
+  the capture reads `Publish r4?`, `r4 supersedes r3` and `3 at r3, 1 at r2`. The consequence sentence takes
+  AC-92's **Revise** branch (`until re-frozen or revised`), as the drawing does, because the fixture's saved draft
+  carries the 2-day reminder the frozen revisions do not. The three sections (verbatim from the fixture preview, which
+  mirrors the drawing), the required reason with its `0/500` counter and “Stored with r4…” hint, and the disabled
+  Publish are the drawing's own.
 - **`notifications-template-rail-expanded`**: the drawing's rail holds `r8` ready plus `r7/r6/r5` superseded under a
   `4 · r8 ready` header and the heading `What changed since r7`; the capture holds `r3` ready plus `r2/r1` superseded
-  under `3 · r3 ready` and `What the first publish set`, because the fixture's older revisions carry no publish pair.
-  The clamped reason (now a true prefix of the full reason, ending in `…`), the opened summary sections and the
-  full reason under **Why this revision?** are present.
+  under `3 · r3 ready` and `What changed since r2` — the fixture's r2 is an older publish (it carries `publishedAt`
+  and no reason), which is what anchors the heading. The clamped reason (a true prefix of the full reason, ending in
+  `…`), the opened summary sections and the full reason under **Why this revision?** are present.
 - **`notifications-template-editor`** was re-shot because the fixture head now carries its frozen publish pair; the
   rail is collapsed there, so the frame is unchanged apart from render drift.
 
