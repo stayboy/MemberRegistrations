@@ -5,6 +5,7 @@ import {
   AccordionPanel,
   Badge,
   Button,
+  mergeClasses,
   Spinner,
   Text,
 } from '@fluentui/react-components';
@@ -172,7 +173,10 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
               {detail.revisions.map((row) => {
                 const head = row.revision === detail.headRevision.revision;
                 const serving = readyRevision !== null && row.revision === readyRevision;
-                const rowClass = head ? `${styles.railRow} ${styles.railHeadRow}` : styles.railRow;
+                const rowClass = mergeClasses(
+                  styles.railRow,
+                  head ? styles.railHeadRow : undefined,
+                );
                 const revisionCell = (
                   <span className={styles.railRevision}>
                     {head ? (
@@ -222,7 +226,7 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
                 return (
                   <li
                     key={row.revision}
-                    className={`${rowClass} ${styles.railPublishedRow}`}
+                    className={mergeClasses(rowClass, styles.railPublishedRow)}
                     aria-label={`Revision r${row.revision}`}
                   >
                     <Button

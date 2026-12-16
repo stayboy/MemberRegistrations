@@ -301,15 +301,15 @@
       "at": "2026-12-15T11:30:35.343Z"
     },
     {
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T02:48:47.308Z",
+      "at": "2026-12-16T05:36:51.633Z",
       "path": "ui/e2e/baseline/README.md",
-      "sha256": "5699854aa2689c70fcdec4dee6de884318cd768097d7d56aebef7268a1e10a1d",
-      "reason": "changes: merge union resolved by hand - main's Agent procedure section (shoot/compare/commit/verify, local-only pixel gate) and table kept, this branch's U4a rows (28 updated, 49/62-68 added) and drift paragraphs spliced in; one reviewer P3 positional wording fixed (Instances Resolved/Recipients columns, no ordinals). why: PR #349 merge conflict; merged text reviewed on exact bytes before re-pinning. rejected: taking either side alone (would drop the procedure section or the U4a rows/drifts); leaving the stale fourth/fifth-column positions (folded fix per reviewer).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (hash as pinned): union sound - procedure + table intact, U4a rows viewports match capture.spec, cancelled-row five-tab wording correct against the build, drifts intact; P3 positional fix folded in post-review per reviewer note."
+      "sha256": "1e769186585eaf69b4218a4f8faf2eb81f723a6ab7549ddd74b27f51ad9a6151",
+      "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",

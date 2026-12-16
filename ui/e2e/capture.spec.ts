@@ -469,12 +469,63 @@ test('notification templates', async ({ page }) => {
 test('notification template editor', async ({ page }) => {
   // U1b-1's editor on a stored revision: the record and Applies to, then the
   // Schedule & content panel with its Slots/Variables tabs and the wizard
-  // triggers (the row's Edit verb and one line per channel).
+  // triggers (the row's Edit verb and one line per channel). Re-shot by
+  // `template-revision-description`: the fixture's head now carries its frozen
+  // publish pair (the rail is collapsed here, so the frame is unchanged).
   await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1286 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
   await expect(page.getByRole('table', { name: 'Slots' })).toBeVisible();
   await expect(page.getByRole('tab', { name: /^Variables / })).toBeVisible();
   await capture(page, 'notifications-template-editor');
+});
+
+test('notification template publish dialog', async ({ page }) => {
+  // Drawing 69 v2: Publish opens the confirmation for the saved draft - the
+  // compiled summary grouped by section, the plans that keep their frozen
+  // revision, and the required reason with Publish disabled until it is typed.
+  // The draft is made with the editor's own Save draft, so the dialog publishes
+  // only what the read served (the page's Publish verb is dirty-gated).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+  await page.getByRole('button', { name: 'Actions' }).click();
+  await page.getByRole('menuitem', { name: 'Save draft' }).click();
+  await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible();
+  await page.getByRole('button', { name: 'Publish' }).click();
+
+  const dialog = page.getByRole('dialog', { name: /^Publish r/ });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText(/supersedes r/)).toBeVisible();
+  await expect(dialog.getByText('What changed since r')).toBeVisible();
+  await expect(dialog.getByText('Weekday Sunday — added')).toBeVisible();
+  await expect(dialog.getByText(/plans keep their frozen revision until/)).toBeVisible();
+  await expect(dialog.getByLabel('Why this revision?')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await capture(page, 'notifications-template-publish-dialog');
+});
+
+test('notification template rail expanded', async ({ page }) => {
+  // Drawing 39c v6: the after-publish rail - the ready revision's reason clamped
+  // to one line, and its open disclosure with the summary compiled at publish
+  // and the full reason under "Why this revision?".
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1413 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+  await page.getByRole('button', { name: /^Revisions/ }).click();
+  await expect(
+    page.getByText('“Adds the weekly reminder run-up so the invite lands a day early.”'),
+  ).toBeVisible();
+
+  const publishedRow = page.getByRole('button', { name: /^r3/ });
+  await expect(publishedRow).toHaveAttribute('aria-expanded', 'false');
+  await publishedRow.click();
+  await expect(publishedRow).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('Applies to', { exact: true })).toHaveCount(2);
+  await expect(page.getByText('Why this revision?')).toBeVisible();
+  await expect(
+    page.getByText('Adds the weekly reminder run-up so the invite lands a day early.', {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await capture(page, 'notifications-template-rail-expanded');
 });
 
 test('notification slot wizard', async ({ page }) => {

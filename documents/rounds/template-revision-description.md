@@ -86,6 +86,7 @@ Grill-flash seats, `grill-me` loaded first; owner "all yes" 2026-12-15; fixture-
 - **Record name/description history gap not closed**: the template record's name/description have no
   history (grill Q3 cost) — out of scope here; the summary covers revision content only.
 - **Unattended close-out (owner, 2026-12-16)**: sitting re-signed by the owner after the Revise-line re-cut (16 states re-recorded; 6 live signatures voided and re-signed, 11 stale pulled forward); unattended mode auto-accepts remaining grill recommendations, with commit/push/PR/merge pre-authorised for this round. Builder note: seven older plan states (32, 55–60) have no generator in `build-notifications.mjs` — their HTML was string-patched for the line change and recorded; a future full rebuild will not reproduce them.
+- **Baseline README rows penned by the build worker (Slice C)**: the capture rows/drift paragraph were written during Slice C rather than through the protected-writer seat; the text goes through §10a review + re-pin before landing (recorded here as the provenance deviation).
 - **Mock-builder off-ranking (window rule)**: the sitting dispatches on the off-peak Ollama serving
   while `mock-builder`'s ranking still names ClinePass first in both periods — deviation recorded,
   as in U4a; the seats ranking itself is not changed by this round.
@@ -113,6 +114,7 @@ Captures are produced in Slice C against the built editor (39's existing capture
 - Baseline on merged base `aaa85c1`: `verify:fast` 3/4 — single load flake in `event-parent-migration` (isolated **9/9 pass**); a pre-merge run on the round-open tree was 4/4. CI `verify` is the witness.
 - Slice A (migration 0045 + publish summary/reason/If-Match + publish-preview) parent spot-gate: compiler/templates/preview/migration/snapshot/divergence **72 passed, 3 skipped** (pooled legs).
 - Slice B (publish dialog + Revisions rail) parent gate: PublishDialog + TemplateEditorPage dom **26/26 passed**.
+- Slice C (captures 69/39c + table/clamp fixes): capture run 3/3 (editor byte-identical, dialog + rail-expanded new); parent `verify:fast` after the clamp fix re-run below at close. `DM: clef:27b-cloud` via `scripts/round/decision-probe.mjs` (advisory): 69 PUBLISH PARTIAL 0.80, PUBLISH-LIST PARTIAL 0.52 (permuted PRESENT 0.57, unstable), PUBLISH-REASON PRESENT 0.92; 39c REVISION PRESENT 0.77 below-bar-but-correct-by-eye — structure confirmed, numeric drift is the fixture's, recorded in the baseline README.
 - Fixture-conflict re-cut signed by the owner 2026-12-16 (Revise line across 17 plan states, rail note across 12 editor states, 69/39c corrections); FR-87 consequence clarification approved at `5a11f0a9…`.
 - Deps installed via the guard stamp in this worktree before the baseline.
 
