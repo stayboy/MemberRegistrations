@@ -178,7 +178,7 @@
 > them by accepting the grill in full, 2026-12-15; the publish-preview read and its `template_not_draft` /
 > `reason_too_long` codes joined the wire gate by the Tier 2 review fix, 2026-12-16): migration `0045_template_revision_publish_summary`
 > (additive, no backfill) and the publish wire change. Its clauses: FR-87 and FR-88 amended, the publish
-> and template-read API rows. See the template-revision-description round (opens after this approval). Clarified 2026-12-16: the consequence
+> and template-read API rows. See the template-revision-description round (opens after this approval). Clarified 2026-12-16 (U4b grill): the reason dropdown carries a leading Write-it-from-scratch entry and switching modes over typed text asks first, and from scratch the inbox title is the event's name (no Title field this round). Clarified 2026-12-16: the consequence
 > sentence carries the schedule-differs branch (until revised), per the fixture-conflict grill.
 > No approval authorises a commit.
 
@@ -2287,7 +2287,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   is recomputed at open and carries no control. It MUST sit in a full-width band above the stepper, so it holds on every step (owner, 2026-12-04). It MUST open in one of two starting states: **from a reason**, with a
   **reason-template dropdown**, or **from scratch**, which edits one body and an email subject and, where the plan
   enables WhatsApp, picks the allowlisted change template, defaulted from
-  `notification_defaults.change_whatsapp`. A notice body carries **no flier resolution**: naming `flierUrl` or
+  `notification_defaults.change_whatsapp`. From scratch there is no Title field this round: the inbox title is the event's name. A notice body carries **no flier resolution**: naming `flierUrl` or
   `flierImage` in it MUST be refused `422 unknown_variable` (FR-14). The dialog MUST be a **three-step stepper** - **Why**, **Content**,
   **Review and send** - with a **vertical stepper on a left rail**, because the officer answers three different
   questions rather than scrolling one column (owner, 2026-12-04). The band above the stepper carries the context line; **Why** carries the reason template and the one
@@ -2302,7 +2302,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   filters. The comparator is the **UI round's** deliverable; the route keeps its stable order and gains no
   parameter, and no read filters by `about`. `about` is a property of the **sentence**, asserted by the officer:
   the register corroborates it through the date's stopped kinds and MUST never confirm it, block a save on it, or
-  derive it from a notice. When no non-retired reason exists, the dropdown's empty state says so and offers writing from scratch, rather than presenting an empty list as a choice. **Content** carries the switchable
+  derive it from a notice. When no non-retired reason exists, the dropdown's empty state says so and offers writing from scratch, rather than presenting an empty list as a choice. The dropdown's option list also carries a leading **Write it from scratch** entry in all states, so an officer with reasons can always escape the assisted text; choosing either a reason or scratch over typed text asks for confirmation first. **Content** carries the switchable
   pane and the per-pane takeover. **Review and send** MUST repeat every channel's **final render** read-only - so
   the officer approves what will actually be sent - then name **every** channel's count, a suppressed channel
   reading `0 - off` with its reason, the line naming what the notice does **not** touch - "the plan and every other
