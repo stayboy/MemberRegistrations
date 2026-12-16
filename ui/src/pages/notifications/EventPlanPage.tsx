@@ -27,9 +27,9 @@ import {
   makeStyles,
   tokens,
 } from '@fluentui/react-components';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { isUnauthorized } from '../../api/errors';
 import { getEventParent, type EventParentDetailItem } from '../../api/events';
 import { getNotificationDefaults } from '../../api/notification-defaults';
@@ -54,6 +54,7 @@ import { DialogShell } from '../../components/DialogShell';
 import { PageFrame } from '../../components/PageFrame';
 import { useNotificationListStyles } from '../../components/notification-list-styles';
 import { shiftUtcDate } from '../../format/date-window';
+import { isRealCalendarDate } from '../../format/event-form';
 import { utcToday } from '../../format/member-form';
 import {
   coverageCaption,
@@ -82,6 +83,7 @@ import { InstancesPanel } from './InstancesPanel';
 import { SendControlsPanel } from './SendControlsPanel';
 import { DeliveriesTab } from './DeliveriesTab';
 import { ChangeNoticesTab } from './ChangeNoticesTab';
+import { ComposeNoticeDialog } from './ComposeNoticeDialog';
 import { PosterDesignsTab } from './PosterDesignsTab';
 
 const useStyles = makeStyles({
@@ -127,6 +129,34 @@ const useStyles = makeStyles({
     alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalS,
+  },
+  // AC-104's disclosure: one date per group, content left and the date's one
+  // verb right-aligned in the Instances rows' trailing column.
+  silentGroup: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    paddingBlock: tokens.spacingVerticalS,
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    ':first-child': {
+      paddingTop: 0,
+      borderTop: 0,
+    },
+  },
+  silentHead: {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) auto',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS,
+  },
+  silentIdentity: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    minWidth: 0,
+  },
+  silentNote: {
+    margin: `${tokens.spacingVerticalXS} 0 0`,
   },
   cardTitle: {
     fontWeight: tokens.fontWeightSemibold,
@@ -259,6 +289,36 @@ export function EventPlanPage() {
   const [notice, setNotice] = useState<{ title: string; message: string } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // The composer's date: the general door's pick, AC-104's per-date verb, or a
+  // `?compose=` handoff read once on mount (FR-8a's `?import=` one-shot). The
+  // handoff is transport, not state: a malformed or past date is refused with a
+  // line and the parameter is dropped from the URL below. `composeNonce`
+  // remounts the dialog for the same date after the Why step's cancel door,
+  // restoring its saved entry.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedCompose = searchParams.get('compose');
+  const [composeDate, setComposeDate] = useState<string | null>(() =>
+    requestedCompose !== null &&
+    isRealCalendarDate(requestedCompose) &&
+    requestedCompose >= utcToday()
+      ? requestedCompose
+      : null,
+  );
+  const [composeNonce, setComposeNonce] = useState(0);
+  const [composeRefusal, setComposeRefusal] = useState<string | null>(() =>
+    requestedCompose !== null &&
+    !(isRealCalendarDate(requestedCompose) && requestedCompose >= utcToday())
+      ? 'That date has passed. A notice can only be composed for a date from today onwards.'
+      : null,
+  );
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (searchParams.get('compose') === null) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('compose');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const planQuery = useQuery({
     queryKey: ['notification-plan', baseUrl, eventId],
@@ -398,6 +458,9 @@ export function EventPlanPage() {
   // A revision is made in force only on a published (active) event, so a draft
   // event is the reason the verb is blocked (AC-52, AC-92).
   const reviseBlocked = !inForce && eventStatus !== null && eventStatus !== 'active';
+  // AC-104: the notice verb appears only while a revision is in force and the
+  // event is active, on the door and on each cancelled date's row alike.
+  const canCompose = inForce && eventStatus === 'active';
   const silent = useMemo(() => (plan ? silentDates(plan.instances, today) : []), [plan, today]);
 
   // The Instances tab is the plan's **queue**, across revisions: a re-freeze
@@ -529,6 +592,40 @@ export function EventPlanPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  /**
+   * Open the composer for one date. A fresh nonce remounts the dialog, so an
+   * open after Why's cancel door reads the saved session entry and comes back
+   * on the step and the sentence the officer left.
+   */
+  function openComposer(date: string): void {
+    setComposeRefusal(null);
+    setComposeNonce((nonce) => nonce + 1);
+    setComposeDate(date);
+  }
+
+  /**
+   * The composer's Why step cancelled the date: the composer has already saved
+   * its entry and closed. Re-read the plan (the date now carries its cancelled
+   * instance) and re-mount for the same date (FR-83, Q4).
+   */
+  async function reopenComposerAfterCancel(date: string): Promise<void> {
+    setComposeDate(null);
+    await planQuery.refetch();
+    openComposer(date);
+  }
+
+  /** The notice was sent: the list is stale and the composer has closed. */
+  function noteNoticeSent(): void {
+    void planQuery.refetch();
+    void queryClient.invalidateQueries({
+      queryKey: ['plan-change-notices', baseUrl, eventId],
+    });
+    setNotice({
+      title: 'Change notice sent',
+      message: 'It is listed on the Change notices tab.',
+    });
   }
 
   if (planQuery.isPending) {
@@ -687,6 +784,26 @@ export function EventPlanPage() {
           </MessageBar>
         ) : null}
 
+        {composeRefusal ? (
+          <MessageBar intent="warning">
+            <MessageBarBody>
+              <MessageBarTitle>No notice can be composed</MessageBarTitle>
+              {composeRefusal}
+            </MessageBarBody>
+            <MessageBarActions
+              containerAction={
+                <Button
+                  size="small"
+                  appearance="transparent"
+                  onClick={() => setComposeRefusal(null)}
+                >
+                  Dismiss
+                </Button>
+              }
+            />
+          </MessageBar>
+        ) : null}
+
         {actionError ? (
           <MessageBar intent="error">
             <MessageBarBody>
@@ -745,7 +862,16 @@ export function EventPlanPage() {
                     }}
                   />
                 ) : tab === 'change-notices' ? (
-                  <ChangeNoticesTab eventId={eventId} />
+                  <ChangeNoticesTab
+                    eventId={eventId}
+                    door={{
+                      occurrences: eventQuery.data?.occurrences ?? [],
+                      instances: queueInstances,
+                      today,
+                      canCompose,
+                      onCompose: openComposer,
+                    }}
+                  />
                 ) : tab === 'poster-designs' ? (
                   <PosterDesignsTab
                     eventId={eventId}
@@ -796,7 +922,15 @@ export function EventPlanPage() {
                 void reFreeze();
               }}
             />
-            {silent.length > 0 ? <SilentDatePanel dates={silent} formatDate={formatDate} /> : null}
+            {silent.length > 0 ? (
+              <SilentDatePanel
+                dates={silent}
+                instances={plan.instances}
+                canCompose={canCompose}
+                onCompose={openComposer}
+                formatDate={formatDate}
+              />
+            ) : null}
             {!inForce ? (
               <HistoryPanel revisions={plan.revisions} formatInstant={formatInstant} />
             ) : null}
@@ -862,6 +996,24 @@ export function EventPlanPage() {
           setCancelReasonError(null);
         }}
       />
+
+      {/* FR-83: the composer is a dialog over the plan page. Mounted per open,
+          keyed by date and nonce, so a door always reads the saved entry. */}
+      {composeDate && eventQuery.data ? (
+        <ComposeNoticeDialog
+          key={`${composeDate}:${composeNonce}`}
+          open
+          event={eventQuery.data}
+          plan={plan}
+          occurrenceDate={composeDate}
+          onClose={() => setComposeDate(null)}
+          onDateCancelled={() => {
+            const date = composeDate;
+            if (date) void reopenComposerAfterCancel(date);
+          }}
+          onNoticeSent={noteNoticeSent}
+        />
+      ) : null}
     </PageFrame>
   );
 }
@@ -1174,36 +1326,78 @@ function PlanRailPanel({
 }
 
 /**
- * AC-104's one line: the cancelled dates no notice has named. It is a
- * disclosure, never a verb - the composer lands with the follow-on round.
+ * AC-104's cancelled-dates disclosure: the dates no notice has named. The line
+ * is a disclosure, never a verb; **each date row** carries its one
+ * `Send a Change Notice`, while the date's stopped-kind rows are read-only text.
+ * The verb is drawn only while a revision is in force and the event is active;
+ * otherwise the date is listed with no verb.
  */
 function SilentDatePanel({
   dates,
+  instances,
+  canCompose,
+  onCompose,
   formatDate,
 }: {
   readonly dates: readonly SilentDate[];
+  readonly instances: readonly NotificationPlanInstance[];
+  readonly canCompose: boolean;
+  readonly onCompose: (date: string) => void;
   readonly formatDate: (value: string | null | undefined) => string;
 }) {
   const styles = useStyles();
   return (
     <section className={styles.card} aria-label="Cancelled dates">
-      <Text>
-        <b>
-          {dates.length} cancelled date{dates.length === 1 ? '' : 's'}
-        </b>{' '}
-        · no notice sent
-      </Text>
-      <Accordion collapsible>
-        {dates.map((entry) => (
-          <AccordionItem key={entry.date} value={entry.date}>
-            <AccordionHeader>{formatDate(entry.date)}</AccordionHeader>
-            <AccordionPanel>
-              <Text size={200} className={styles.detail}>
-                {entry.reason ?? 'cancelled - occurrence cancelled'}
-              </Text>
-            </AccordionPanel>
-          </AccordionItem>
-        ))}
+      <Accordion collapsible defaultOpenItems="cancelled-dates">
+        <AccordionItem value="cancelled-dates">
+          <AccordionHeader expandIconPosition="end">
+            <b>
+              {dates.length} cancelled date{dates.length === 1 ? '' : 's'}
+            </b>{' '}
+            · no notice sent
+          </AccordionHeader>
+          <AccordionPanel>
+            {dates.map((entry) => {
+              const stopped = instances.filter(
+                (instance) =>
+                  instance.occurrenceDate === entry.date && instance.status === 'cancelled',
+              );
+              const hasScheduled = instances.some(
+                (instance) =>
+                  instance.occurrenceDate === entry.date && instance.status === 'scheduled',
+              );
+              return (
+                <div key={entry.date} className={styles.silentGroup}>
+                  <div className={styles.silentHead}>
+                    <div className={styles.silentIdentity}>
+                      <Text weight="semibold">{formatDate(entry.date)}</Text>
+                      <span className={styles.detail}>
+                        cancelled · {entry.reason ?? 'occurrence cancelled'}
+                      </span>
+                    </div>
+                    {canCompose ? (
+                      <Button size="small" onClick={() => onCompose(entry.date)}>
+                        Send a Change Notice
+                      </Button>
+                    ) : null}
+                  </div>
+                  {!hasScheduled ? (
+                    <span className={styles.detail}>No scheduled notifications left.</span>
+                  ) : null}
+                  {stopped.map((instance) => (
+                    <span key={instance.id} className={styles.detail}>
+                      {slotKindWord(instance.kind)} · cancelled
+                    </span>
+                  ))}
+                </div>
+              );
+            })}
+            <p className={`${styles.detail} ${styles.silentNote}`}>
+              A cancelled date keeps its rows and still takes a notice: that is how the members who
+              were told are told again. The date is one day; the notice is one notice.
+            </p>
+          </AccordionPanel>
+        </AccordionItem>
       </Accordion>
     </section>
   );

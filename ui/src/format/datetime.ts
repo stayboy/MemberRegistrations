@@ -170,6 +170,45 @@ export function formatInstant(
 }
 
 /**
+ * An ISO instant's calendar date and wall-clock time **in a zone**, as plain
+ * sortable strings (`YYYY-MM-DD`, `HH:MM`). It is a comparison helper, not a
+ * display one: a caller that must decide whether an instant falls after a
+ * wall-clock boundary (a date's start time in the event's own zone) compares the
+ * two pairs as strings, and the officer's display preference never moves the
+ * answer. Invalid input returns null.
+ */
+export function zonedDateTime(
+  value: string | null | undefined,
+  timeZone: string,
+): { readonly date: string; readonly time: string } | null {
+  const date = parseInstant(value);
+  if (!date) return null;
+
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).formatToParts(date);
+    const part = (type: Intl.DateTimeFormatPartTypes): string =>
+      parts.find((entry) => entry.type === type)?.value ?? '';
+    const year = part('year');
+    const month = part('month');
+    const day = part('day');
+    const hour = part('hour');
+    const minute = part('minute');
+    if (!year || !month || !day || !hour || !minute) return null;
+    return { date: `${year}-${month}-${day}`, time: `${hour}:${minute}` };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The wall-clock time of an ISO instant, converted to the browser zone (or
  * `options.timeZone`). The clock cycle follows the officer's preference. This is
  * the time half of {@link formatInstant}, for a sentence that already names the

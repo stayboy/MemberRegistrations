@@ -369,6 +369,15 @@ test('Cancel on an occurrence row collects a reason and shows it in the row', as
   await dialog.getByRole('textbox', { name: 'Reason' }).fill('Public holiday');
   await dialog.getByRole('button', { name: 'Cancel date' }).click();
 
+  // AC-62: the success state names the cancelled date, states that no plan is
+  // in force for this event, and offers Close (the change-notice door only
+  // appears when a revision is in force).
+  const success = page.getByRole('dialog', { name: 'Date cancelled' });
+  await expect(success).toBeVisible();
+  await expect(
+    success.getByText('No plan is in force for this event, so there is no change notice to send.'),
+  ).toBeVisible();
+  await success.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   const january = occurrences.getByRole('row', { name: /Jan 10, 2026/ });
   await expect(january.getByText('Cancelled', { exact: true }).first()).toBeVisible();

@@ -1,3 +1,4 @@
+import type { EventOccurrenceItem } from '../api/events';
 import type {
   NotificationCoverage,
   NotificationCoverageReason,
@@ -9,6 +10,7 @@ import type {
   NotificationSuppression,
 } from '../api/notification-plans';
 import type { NotificationChannel, NotificationSlotKind } from '../api/notification-templates';
+import { shiftUtcDate } from './date-window';
 
 /**
  * The plans surface's vocabulary and its derivations (FR-97, FR-49, N-12,
@@ -316,9 +318,9 @@ function cancellationCodeWord(code: NotificationPlanInstance['cancellationCode']
 }
 
 /**
- * The plan page's silent-date line (AC-104, partial this round): the dates
- * whose instances were cancelled **with the occurrence** and that no change
- * notice has named. It is a disclosure, never a verb.
+ * The plan page's silent-date line (AC-104): the dates whose instances were
+ * cancelled **with the occurrence** and that no change notice has named. The
+ * line is a disclosure, never a verb; each date in its list owns the door.
  */
 export interface SilentDate {
   readonly date: string;
@@ -363,6 +365,69 @@ export function silentDates(
     dates.push({
       date,
       reason: cancelled.find((instance) => instance.cancellationReason)?.cancellationReason ?? null,
+    });
+  }
+  return dates.sort((left, right) => left.date.localeCompare(right.date));
+}
+
+/** The general door's window: today through the next 90 UTC days (AC-92). */
+export const NOTICE_DOOR_WINDOW_DAYS = 90;
+
+/**
+ * One date the Change notices tab's general door offers (AC-92): the event
+ * read's occurrence, from today and inside the 90-day window, with the words
+ * its row carries. A cancelled date is marked with its reason; a date the plan
+ * holds no instance for is named as carrying no notifications.
+ */
+export interface NoticeDoorDate {
+  readonly date: string;
+  readonly cancelled: boolean;
+  readonly tag: string;
+}
+
+export function noticeDoorDates(
+  occurrences: readonly EventOccurrenceItem[],
+  instances: readonly NotificationPlanInstance[],
+  today: string,
+): readonly NoticeDoorDate[] {
+  const end = shiftUtcDate(today, NOTICE_DOOR_WINDOW_DAYS);
+  if (!end) return [];
+
+  const byDate = new Map<string, NotificationPlanInstance[]>();
+  for (const instance of instances) {
+    if (!instance.occurrenceDate) continue;
+    const group = byDate.get(instance.occurrenceDate) ?? [];
+    group.push(instance);
+    byDate.set(instance.occurrenceDate, group);
+  }
+
+  const seen = new Set<string>();
+  const dates: NoticeDoorDate[] = [];
+  for (const occurrence of occurrences) {
+    // A past or an ended date is never offered; the server refuses one too.
+    if (occurrence.date < today || occurrence.date > end) continue;
+    if (seen.has(occurrence.date)) continue;
+    seen.add(occurrence.date);
+
+    if (occurrence.status === 'cancelled') {
+      dates.push({
+        date: occurrence.date,
+        cancelled: true,
+        tag: `cancelled · ${occurrence.note?.trim() || 'occurrence cancelled'}`,
+      });
+      continue;
+    }
+
+    const group = byDate.get(occurrence.date) ?? [];
+    dates.push({
+      date: occurrence.date,
+      cancelled: false,
+      tag:
+        group.length === 0
+          ? 'no notifications'
+          : group.some((instance) => instance.status === 'scheduled')
+            ? 'scheduled'
+            : 'no scheduled notifications left',
     });
   }
   return dates.sort((left, right) => left.date.localeCompare(right.date));

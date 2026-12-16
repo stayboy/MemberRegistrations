@@ -1,8 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
+import type { NotificationChangeDraftInput } from '../../api/notification-change';
 import { cancelNotificationPlan } from '../../api/notification-plans';
 import type {
   NotificationPlan,
@@ -158,15 +159,20 @@ const FROZEN_CONTENT: NotificationTemplateContent = {
 
 const state = vi.hoisted(() => ({
   plan: null as NotificationPlan | null,
+  planReads: 0,
   suppressions: [] as unknown[],
   templateRevisions: [] as Array<{ revision: number; schedule: unknown[] }>,
   reviseCalls: [] as unknown[],
   cancelCalls: [] as string[],
+  cancelOccurrenceInputs: [] as unknown[][],
+  composeInputs: [] as unknown[],
   refuseWithAcknowledgement: false,
   smsThreshold: 50,
   defaultsPending: false,
   eventStatus: 'active' as string,
   eventPending: false,
+  occurrenceDate: '2026-12-24',
+  cancelledOccurrenceDate: null as string | null,
   fail: false as boolean,
 }));
 
@@ -175,6 +181,7 @@ vi.mock('../../api/notification-plans', async (importOriginal) => {
   return {
     ...actual,
     getNotificationPlan: vi.fn(async () => {
+      state.planReads += 1;
       if (state.fail) throw new Error('The gateway refused the read');
       return state.plan!;
     }),
@@ -314,10 +321,65 @@ vi.mock('../../api/notification-plan-tabs', async (importOriginal) => {
   };
 });
 
+vi.mock('../../api/notification-change', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-change')>();
+  return {
+    ...actual,
+    // The composer's Why step reads the live reason catalogue; this suite is
+    // about the doors, so the empty catalogue is enough to mount it.
+    listChangeReasons: vi.fn(async () => ({ reasons: [] })),
+    // A remounted composer replays its saved entry's draft write (FR-83), so the
+    // door's "reopening" is observable as that replay. The stub answers it.
+    composeNoticeDraft: vi.fn(async (...args: unknown[]) => {
+      const input = args[3] as NotificationChangeDraftInput;
+      state.composeInputs.push(input);
+      const body = input.content?.body ?? '';
+      const subject = input.content?.email?.subject ?? 'Carols by Candlelight';
+      return {
+        draftId: input.draftId,
+        composeEtag: `"etag-${state.composeInputs.length}"`,
+        document: {
+          sms: { text: body },
+          inbox: { text: body },
+          email: { subject, text: body },
+        },
+        title: 'Carols by Candlelight',
+        sample: {
+          recipient: 'Sample recipient' as const,
+          sms: { body, encoding: 'gsm7' as const, length: body.length, segments: 1 },
+          inbox: { body, screens: [body, '1 Open event\n2 Mute this event\n9 Back'], budget: 4 },
+          email: { subject, text: body },
+          whatsapp: null,
+        },
+      };
+    }),
+  };
+});
+
 vi.mock('../../api/events', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/events')>();
   return {
     ...actual,
+    // The composer's Why door runs the occurrence cancel; the answer flips the
+    // plan the next read returns, which is the fact Next is gated on.
+    cancelEventOccurrence: vi.fn(async (...args: unknown[]) => {
+      state.cancelOccurrenceInputs.push(args);
+      const date = args[3] as string;
+      state.plan = plan({
+        instances: [
+          ...(state.plan?.instances ?? []),
+          instance({
+            id: 'cancelled-instance',
+            kind: 'reminder',
+            status: 'cancelled',
+            cancellationCode: 'occurrence_cancelled',
+            cancellationReason: 'Roofing work',
+            occurrenceDate: date,
+          }),
+        ],
+      });
+      return {};
+    }),
     getEventParent: vi.fn(async () => {
       // Opt-in: the event read stays in flight, so the strip's loading state is
       // the one under test.
@@ -337,8 +399,8 @@ vi.mock('../../api/events', async (importOriginal) => {
         description: null,
         venueType: 'auditorium',
         venueName: 'Main Auditorium',
-        startDate: '2026-12-24',
-        endDate: '2026-12-24',
+        startDate: state.occurrenceDate,
+        endDate: state.occurrenceDate,
         startTime: '19:00',
         endTime: '21:00',
         tracksMembers: true,
@@ -348,13 +410,26 @@ vi.mock('../../api/events', async (importOriginal) => {
         occurrences: [
           {
             id: 'occurrence-1',
-            date: '2026-12-24',
+            date: state.occurrenceDate,
             startTime: '19:00',
             endTime: '21:00',
             status: 'scheduled',
             note: null,
             venueType: 'auditorium',
           },
+          ...(state.cancelledOccurrenceDate
+            ? [
+                {
+                  id: 'occurrence-2',
+                  date: state.cancelledOccurrenceDate,
+                  startTime: '19:00',
+                  endTime: '21:00',
+                  status: 'cancelled',
+                  note: 'Roofing work',
+                  venueType: 'auditorium',
+                },
+              ]
+            : []),
         ],
         offerings: [],
         stats: { count: 0, rows: [] },
@@ -387,33 +462,60 @@ vi.mock('../../api/gateway', async (importOriginal) => {
   };
 });
 
-function renderPage(): void {
+/** The page's current query string, so a one-shot parameter can be proved stripped. */
+function LocationProbe() {
+  const location = useLocation();
+  return <span data-testid="location-search">{location.search}</span>;
+}
+
+function renderPage(entry = '/events/event-1/notifications'): void {
   renderWithProviders(
-    <MemoryRouter initialEntries={['/events/event-1/notifications']}>
+    <MemoryRouter initialEntries={[entry]}>
       <ThemeProvider>
         <DateTimeProvider>
           <Routes>
             <Route path="/events/:id/notifications" element={<EventPlanPage />} />
           </Routes>
+          <LocationProbe />
         </DateTimeProvider>
       </ThemeProvider>
     </MemoryRouter>,
   );
 }
 
+/**
+ * The composer's dialog as the page mounts it. Opening it follows a query-cache
+ * read, and the lane's one-second default is too tight for that mount once the
+ * composer's own suite has run in the same worker (measured 1.4 s), so every open
+ * here waits on a stated budget rather than the default.
+ */
+async function findComposer(): Promise<HTMLElement> {
+  return screen.findByRole(
+    'dialog',
+    { name: 'Send a change notice - Carols by Candlelight' },
+    { timeout: 5000 },
+  );
+}
+
 describe('EventPlanPage', () => {
   beforeEach(() => {
     state.plan = plan();
+    state.planReads = 0;
     state.suppressions = [];
     state.templateRevisions = [];
     state.reviseCalls = [];
     state.cancelCalls = [];
+    state.cancelOccurrenceInputs = [];
+    state.composeInputs = [];
     state.refuseWithAcknowledgement = false;
     state.smsThreshold = 50;
     state.defaultsPending = false;
     state.eventStatus = 'active';
     state.eventPending = false;
+    state.occurrenceDate = daysFromToday(8);
+    state.cancelledOccurrenceDate = null;
     state.fail = false;
+    window.sessionStorage.clear();
   });
 
   it('reads Not revised with the coverage and the per-channel counts', async () => {
@@ -991,6 +1093,168 @@ describe('EventPlanPage', () => {
     expect(within(panel).queryByText(calendarText(suppressedDate))).not.toBeInTheDocument();
   });
 
+  it('carries one notice verb on the cancelled date row and none on its stopped kind rows', async () => {
+    const user = userEvent.setup();
+    const date = daysFromToday(3);
+    const secondDate = daysFromToday(4);
+    state.plan = plan({
+      instances: [
+        instance({ id: 'sent-1', status: 'sent', occurrenceDate: null }),
+        instance({
+          id: 'reminder',
+          kind: 'reminder',
+          status: 'cancelled',
+          cancellationCode: 'occurrence_cancelled',
+          cancellationReason: 'Roofing work',
+          occurrenceDate: date,
+        }),
+        instance({
+          id: 'starts',
+          kind: 'starts',
+          status: 'cancelled',
+          cancellationCode: 'occurrence_cancelled',
+          cancellationReason: 'Roofing work',
+          occurrenceDate: date,
+        }),
+        instance({
+          id: 'second-date',
+          kind: 'announce',
+          status: 'cancelled',
+          cancellationCode: 'occurrence_cancelled',
+          cancellationReason: 'The hall is closed.',
+          occurrenceDate: secondDate,
+        }),
+      ],
+    });
+    renderPage();
+
+    const panel = await screen.findByRole('region', { name: 'Cancelled dates' });
+    // The stopped-kind rows are read-only text on the date's own row only.
+    expect(within(panel).getByText('reminder · cancelled')).toBeInTheDocument();
+    expect(within(panel).getByText('starts · cancelled')).toBeInTheDocument();
+    expect(
+      within(panel).getAllByText('No scheduled notifications left.').length,
+    ).toBeGreaterThanOrEqual(1);
+    const verbs = within(panel).getAllByRole('button', { name: 'Send a Change Notice' });
+    expect(verbs).toHaveLength(2);
+
+    await user.click(verbs[0]!);
+    const dialog = await findComposer();
+    expect(within(dialog).getAllByText(calendarText(date)).length).toBeGreaterThan(0);
+  });
+
+  it('counts a cancelled date with no notice verb when no revision is in force', async () => {
+    const date = daysFromToday(3);
+    state.plan = plan({
+      status: 'cancelled',
+      instances: [
+        instance({ id: 'sent-1', status: 'sent', occurrenceDate: null }),
+        instance({
+          id: 'occurrence-cancelled',
+          status: 'cancelled',
+          cancellationCode: 'occurrence_cancelled',
+          cancellationReason: 'Roofing work',
+          occurrenceDate: date,
+        }),
+      ],
+    });
+    renderPage();
+
+    const panel = await screen.findByRole('region', { name: 'Cancelled dates' });
+    expect(within(panel).getByText('1 cancelled date')).toBeInTheDocument();
+    expect(within(panel).queryByRole('button', { name: 'Send a Change Notice' })).toBeNull();
+  });
+
+  it('offers the event dates from today in the change-notices door and opens the composer for the pick', async () => {
+    const user = userEvent.setup();
+    const scheduledDate = state.occurrenceDate;
+    const cancelledDate = daysFromToday(3);
+    state.cancelledOccurrenceDate = cancelledDate;
+    state.plan = plan({
+      instances: [
+        instance({ id: 'sent-1', status: 'sent', occurrenceDate: null }),
+        instance({ id: 'scheduled-1', status: 'scheduled', occurrenceDate: scheduledDate }),
+      ],
+    });
+    renderPage();
+    await screen.findByRole('tab', { name: 'Change notices' });
+
+    await user.click(screen.getByRole('tab', { name: 'Change notices' }));
+    await user.click(await screen.findByRole('button', { name: 'Add notice' }));
+    const menu = await screen.findByRole('menu');
+    const cancelled = within(menu)
+      .getByText(calendarText(cancelledDate))
+      .closest('[role="menuitem"]') as HTMLElement;
+    expect(within(cancelled).getByText('cancelled · Roofing work')).toBeInTheDocument();
+
+    await user.click(cancelled);
+    const dialog = await findComposer();
+    expect(within(dialog).getAllByText(calendarText(cancelledDate)).length).toBeGreaterThan(0);
+  });
+
+  // P2: the Why door's contract lives at the page, not only in the composer's
+  // `onDateCancelled`: the composer closes, the page re-reads the plan, and the
+  // date remounts with the cancellation fact its Next is gated on.
+  it('reopens the composer for the cancelled date, with Next enabled, after the Why door', async () => {
+    const user = userEvent.setup();
+    const date = state.occurrenceDate;
+    renderPage();
+    await screen.findByRole('tab', { name: 'Change notices' });
+    await user.click(screen.getByRole('tab', { name: 'Change notices' }));
+    await user.click(await screen.findByRole('button', { name: 'Add notice' }));
+    const menu = await screen.findByRole('menu');
+    await user.click(
+      within(menu).getByText(calendarText(date)).closest('[role="menuitem"]') as HTMLElement,
+    );
+
+    const dialog = await findComposer();
+    // The date still stands, so the door is drawn and Next is gated.
+    expect(within(dialog).getByRole('button', { name: 'Next' })).toBeDisabled();
+    // Typed text makes the saved entry composable: the remount the door causes
+    // replays that entry's draft write, which is what a *re-mount* does and a
+    // re-render of the same instance cannot.
+    await user.type(within(dialog).getByLabelText('The notice'), 'Sunday Service is cancelled.');
+    const readsBefore = state.planReads;
+
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel this date…' }));
+    const cancelTitle = await screen.findByText('Cancel this date');
+    const cancel = cancelTitle.closest('.fui-DialogSurface') as HTMLElement;
+    // The nested dialog is Fluent's; the class locates it without an animated name.
+    await user.type(within(cancel).getAllByRole('textbox', { hidden: true })[0]!, 'Roofing work');
+    await user.click(within(cancel).getByText('Cancel date').closest('button') as HTMLElement);
+
+    // The plan is re-read once, and the composer re-mounts for the same date.
+    await waitFor(() => expect(state.planReads).toBe(readsBefore + 1));
+    await waitFor(() => expect(state.composeInputs).toHaveLength(1));
+    const reopened = await findComposer();
+    expect(within(reopened).getAllByText(calendarText(date)).length).toBeGreaterThan(0);
+    expect(within(reopened).getByRole('button', { name: 'Next' })).toBeEnabled();
+    expect(within(reopened).queryByText('Next needs the date cancelled first.')).toBeNull();
+  });
+
+  it('opens the composer from ?compose= and strips the parameter from the URL', async () => {
+    const date = daysFromToday(7);
+    renderPage(`/events/event-1/notifications?compose=${date}`);
+
+    expect(await findComposer()).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('');
+    });
+  });
+
+  it('refuses and strips a deep-linked compose date in the past', async () => {
+    renderPage(`/events/event-1/notifications?compose=${daysFromToday(-3)}`);
+
+    await screen.findByRole('tab', { name: 'Instances' });
+    expect(
+      screen.queryByRole('dialog', { name: 'Send a change notice - Carols by Candlelight' }),
+    ).toBeNull();
+    expect(screen.getByText(/That date has passed/)).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('');
+    });
+  });
+
   // P2-4: the next send on the plan line and in the rail, the failures only
   // when there are any.
   it('names the next send on the plan line and in the Plan panel', async () => {
@@ -1202,7 +1466,7 @@ describe('EventPlanPage', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'Deliveries' }));
     expect(await screen.findByText('No delivery yet')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Change notices' }));
-    expect(await screen.findByText('No change notice yet')).toBeInTheDocument();
+    expect(await screen.findByText('No notice has been sent for this plan')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('tab', { name: 'Poster designs' }));
     expect(await screen.findByText('No scheduled slot')).toBeInTheDocument();
   });

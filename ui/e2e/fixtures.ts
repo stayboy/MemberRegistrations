@@ -22,10 +22,12 @@ import type { OfferingCount } from '../src/api/offering-counts';
 import type { ContributionItem } from '../src/api/giving';
 import type {
   NotificationPlan,
+  NotificationPlanInstance,
   NotificationPlanListRow,
   NotificationPlanMatchingTemplate,
 } from '../src/api/notification-plans';
 import type { NotificationDeliveryRow } from '../src/api/notification-deliveries';
+import type { NotificationChangeReason } from '../src/api/notification-change';
 import type {
   NotificationTemplateDetail,
   NotificationTemplateListRow,
@@ -1798,6 +1800,72 @@ function actionStateParentSeed(id: 'event-live' | 'event-ended'): ParentSeed {
   };
 }
 
+/**
+ * The composer captures' own event (round `notifications-u4b-composer`): the
+ * drawings' Sunday Service, weekly through January, with the 13 Dec date
+ * cancelled and the band's 09:00–11:30 window. It is a **separate parent** so the
+ * existing event-1 baselines (the detail, the plan page, the attendance specs)
+ * never move for a composer capture. Seeded here and **not** in
+ * `PARENT_LIST_IDS`, so no list baseline gains a row.
+ */
+const COMPOSE_EVENT: EventItem = {
+  ...SUNDAY,
+  id: 'event-compose',
+  eventNo: 'EVT-2026-101',
+  startDate: '2026-12-06',
+  endDate: '2027-01-10',
+  startTime: '09:00',
+  endTime: '11:30',
+  venueName: null,
+  sessions: [],
+  offerings: [],
+  stats: EMPTY_OFFERING_STATS,
+};
+
+const COMPOSE_DATES = [
+  '2026-12-06',
+  '2026-12-13',
+  '2026-12-20',
+  '2026-12-27',
+  '2027-01-03',
+  '2027-01-10',
+] as const;
+
+/**
+ * The weekly dates the door offers. 13 Dec is the drawings' cancelled date; the
+ * rest stand. The 27 Dec plan rows are stopped by a **kind** suppression (the
+ * state drawing 59's Why step needs: stopped rows, the date itself standing).
+ */
+const COMPOSE_OCCURRENCES: readonly EventOccurrenceItem[] = COMPOSE_DATES.map((date) =>
+  occurrence('event-compose', {
+    date,
+    startTime: '09:00',
+    endTime: '11:30',
+    status: date === '2026-12-13' ? 'cancelled' : 'scheduled',
+    present: 0,
+    expected: 0,
+    importedRows: 0,
+    source: 'none',
+    note: date === '2026-12-13' ? 'roofing work' : null,
+  }),
+);
+
+function composeParentSeed(id: 'event-compose' | 'event-compose-empty'): ParentSeed {
+  return {
+    id,
+    event: { ...COMPOSE_EVENT, id },
+    status: 'active',
+    audience: AUDIENCE_EVERYONE,
+    startDate: '2026-12-06',
+    endDate: '2027-01-10',
+    recurrence: null,
+    occurrences: COMPOSE_OCCURRENCES,
+    offerings: [],
+    summaryOfferings: EMPTY_SUMMARY.offerings,
+    nextOccurrence: '2026-12-06',
+  };
+}
+
 const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
   // The series is the event parent: one row, one id, the recurrence and its summary.
   'series-1': {
@@ -1948,6 +2016,10 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
     summaryOfferings: EMPTY_SUMMARY.offerings,
     nextOccurrence: null,
   },
+  // The composer captures' subjects: one in-force plan carrying the drawings'
+  // notices (65/70), the other with none (74, the empty tab with its door).
+  'event-compose': composeParentSeed('event-compose'),
+  'event-compose-empty': composeParentSeed('event-compose-empty'),
 };
 
 /** The list is one row per parent; the legacy instance id is served on the detail only. */
@@ -2637,6 +2709,13 @@ function notificationTemplateDetail(
 
 /** The `If-Match` token the fixture's detail read advertises. */
 const NOTIFICATION_TEMPLATE_ETAG = '"e2e-template-3"';
+
+/**
+ * The composer captures' own subjects: the plan page's frozen counts read names
+ * them as a sample, and the preview's numbers are this fixture's own for every
+ * sample it serves.
+ */
+const COMPOSE_SAMPLE_IDS: readonly string[] = ['event-compose', 'event-compose-empty'];
 
 const NOTIFICATION_TEMPLATE_EVENTS = {
   items: [
@@ -3978,6 +4057,246 @@ const PLAN_POSTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" he
 </svg>`;
 
 // ---------------------------------------------------------------------------
+// The change-notice composer (round `notifications-u4b-composer`; FR-83)
+// ---------------------------------------------------------------------------
+
+/**
+ * The reason catalogue the composer's dropdown orders. The drawings' four live
+ * labels, each with the channel-complete content a reason carries, plus one
+ * retired row the UI must never offer. `about` is the officer's assertion: the
+ * weather reason is about the reminder the date stopped (so it leads FR-83's
+ * order), the venue and leader reasons are about the date, and the holiday one
+ * about the plan - which is also the order the signed 31 draws.
+ */
+const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } = {
+  reasons: [
+    {
+      id: 'reason-weather',
+      label: 'Cancellation - weather (roofing work)',
+      about: 'starts',
+      content: {
+        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+        whatsapp: {
+          template: 'service_cancelled_v1',
+          parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
+        },
+      },
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-10T10:00:00.000Z',
+    },
+    {
+      // Drawing 57's review: the same complete render as the weather reason, but a
+      // reason the officer asserts is about the **date**, so no reach warning.
+      id: 'reason-venue',
+      label: 'Cancellation - venue unavailable',
+      about: 'date',
+      content: {
+        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+        whatsapp: {
+          template: 'service_cancelled_v1',
+          parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
+        },
+      },
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-08T10:00:00.000Z',
+    },
+    {
+      id: 'reason-leader',
+      label: 'Cancellation - leader unavailable',
+      about: 'date',
+      content: {
+        body: 'Our leader is unavailable: {{reason}}',
+        email: { subject: 'A change to 13 Dec' },
+      },
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-02T10:00:00.000Z',
+    },
+    {
+      id: 'reason-holiday',
+      label: 'Public holiday',
+      about: 'plan',
+      content: {
+        body: 'The church is closed for the public holiday: {{reason}}',
+        email: { subject: 'Public holiday closure' },
+      },
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-11-25T10:00:00.000Z',
+    },
+    {
+      id: 'reason-retired',
+      label: 'Cancellation - flooding (retired)',
+      about: 'date',
+      content: { body: 'Flooding: {{reason}}' },
+      retiredAt: '2026-11-15T10:00:00.000Z',
+      createdBy: 'A. Mensah',
+      createdAt: '2026-10-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-11-15T10:00:00.000Z',
+    },
+  ],
+};
+
+/** The sample recipient's values: the closed variables a notice's render fills. */
+const COMPOSE_SAMPLE_VALUES: Readonly<Record<string, string>> = {
+  firstName: 'Ada',
+  fullName: 'Ada Mensah',
+  memberNo: 'M-1001',
+  eventName: 'Sunday Service',
+  eventDate: '13 Dec 2026',
+  startTime: '09:00',
+  endTime: '11:30',
+  venue: 'Auditorium',
+  periodName: '',
+  churchName: 'Grace Chapel',
+  weekday: 'Sunday',
+  occurrenceDate: '13 Dec 2026',
+};
+
+/** The sample recipient's atoms filled; an unknown name is left as written. */
+function interpolateSample(value: string): string {
+  return value.replace(
+    /\{\{([A-Za-z0-9_]+)\}\}/g,
+    (_match, name: string) => COMPOSE_SAMPLE_VALUES[name] ?? `{{${name}}}`,
+  );
+}
+
+/**
+ * The document the send carries substitutes **only** `{{reason}}`; the member
+ * atoms stay unrendered until fan-out (FR-16, FR-83), exactly as the server's
+ * `document()` does.
+ */
+function substituteReason(value: string, sentence: string): string {
+  return value.split('{{reason}}').join(sentence);
+}
+
+/** The pane's render: the document with the sample recipient's values filled. */
+function renderComposeText(value: string, sentence: string): string {
+  return interpolateSample(substituteReason(value, sentence));
+}
+
+/**
+ * The draft write's answer: validate, answer the **document** the send carries
+ * (atoms intact) and the **sample** the panes draw (that document interpolated
+ * for the labelled sample recipient), store nothing (FR-16, FR-83).
+ */
+function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
+  const record = asRecord(input);
+  const reasonId = optionalText(record.reasonId);
+  const reason = reasonId
+    ? (CHANGE_REASONS_FIXTURE.reasons.find((candidate) => candidate.id === reasonId) ?? null)
+    : null;
+  if (reasonId && !reason) {
+    return codedProblem(422, 'reason_not_found', 'The reason has been retired');
+  }
+  const sentence = text(record.reason).trim();
+  if (reason && sentence.length === 0) {
+    return codedProblem(422, 'reason_empty', 'The reason sentence is empty');
+  }
+  if (sentence.includes('{{')) {
+    return codedProblem(422, 'reason_not_plain', 'The reason sentence must not contain {{');
+  }
+
+  const authored = asRecord(record.content);
+  const authoredEmail = asRecord(authored.email);
+  const authoredWhatsapp = asRecord(authored.whatsapp);
+  const source = reason?.content ?? null;
+
+  const bodySource = optionalText(authored.body) ?? source?.body ?? '';
+  if (!bodySource.trim()) return codedProblem(422, 'body_empty', 'The notice body is empty');
+  // The document keeps its atoms; the sample fills them (FR-16, FR-83).
+  const documentBody = substituteReason(bodySource, sentence);
+  const body = renderComposeText(bodySource, sentence);
+
+  const subjectSource =
+    optionalText(authoredEmail.subject) ?? source?.email?.subject ?? 'Sunday Service';
+  const emailBodySource = optionalText(authoredEmail.body) ?? source?.email?.body ?? bodySource;
+  const documentSubject = substituteReason(subjectSource, sentence);
+  const documentEmailText = substituteReason(emailBodySource, sentence);
+  const subject = renderComposeText(subjectSource, sentence);
+  const emailText = renderComposeText(emailBodySource, sentence);
+
+  const boundTemplate = optionalText(authoredWhatsapp.template);
+  const binding: { template: string; parameterMap: Readonly<Record<string, unknown>> } | null =
+    boundTemplate !== null
+      ? { template: boundTemplate, parameterMap: asRecord(authoredWhatsapp.parameterMap) }
+      : (source?.whatsapp ?? null);
+
+  let documentWhatsapp: { template: string; parameters: string[] } | null = null;
+  if (binding && binding.template.trim()) {
+    const entries = Object.entries(binding.parameterMap).map(([name, slot]) => ({
+      name,
+      slot: Number(slot),
+    }));
+    const highest = entries.reduce((top, entry) => Math.max(top, entry.slot), 0);
+    if (highest === 0) {
+      return codedProblem(422, 'whatsapp_parameter_missing', 'The binding names no parameter');
+    }
+    const parameters: string[] = [];
+    for (let slot = 1; slot <= highest; slot += 1) {
+      const entry = entries.find((candidate) => candidate.slot === slot);
+      if (!entry) {
+        return codedProblem(422, 'whatsapp_parameter_gap', `The binding leaves slot ${slot} empty`);
+      }
+      // As the server's `parameters()`: the sentence is prose, every other name
+      // stays an atom in the document.
+      parameters.push(entry.name === 'reason' ? sentence : `{{${entry.name}}}`);
+    }
+    documentWhatsapp = { template: binding.template, parameters };
+  }
+  const whatsapp = documentWhatsapp
+    ? {
+        template: documentWhatsapp.template,
+        parameters: documentWhatsapp.parameters.map(interpolateSample),
+      }
+    : null;
+
+  return reply({
+    draftId: text(record.draftId),
+    composeEtag: `"e2e-compose-${etag}"`,
+    document: {
+      sms: { text: documentBody },
+      inbox: { text: documentBody },
+      email: { subject: documentSubject, text: documentEmailText },
+      ...(documentWhatsapp ? { whatsapp: documentWhatsapp } : {}),
+    },
+    title: reason?.label ?? 'Sunday Service',
+    sample: {
+      recipient: 'Sample recipient',
+      sms: { body, encoding: 'gsm7', length: body.length, segments: 1 },
+      inbox: { body, screens: [body, '1 Open event\n2 Mute this event\n9 Back'], budget: 4 },
+      email: { subject, text: emailText },
+      whatsapp,
+    },
+  });
+}
+
+/**
+ * The capture's own knobs for the composer states: the empty reason catalogue
+ * (72) and the one-shot stale send (73). They are per test - the fixture state
+ * is the same plan and event for every other case.
+ */
+interface ComposeStubState {
+  emptyReasons: boolean;
+  staleSend: boolean;
+  etag: number;
+  lastSend: unknown;
+}
+
+// ---------------------------------------------------------------------------
 // The stubbed gateway
 // ---------------------------------------------------------------------------
 
@@ -4413,6 +4732,182 @@ const PLAN_MATCH_SUNDAY: NotificationPlanMatchingTemplate = {
 };
 
 /** The plan read per event id; the three states the page draws live here. */
+/**
+ * The composer captures' own plan (round `notifications-u4b-composer`): the
+ * drawings' story on the COMPOSE_EVENT parent. 13 Dec carries the announce that
+ * already sent and the reminder/starts pair the occurrence cancel stopped; 6 and
+ * 20 Dec are scheduled (the plan's next send is 5 Dec 09:00, the drawings' own
+ * instant, and so lies before the 13 Dec start); 27 Dec's pair is stopped by a
+ * **kind** suppression, which gives drawing 59 its stopped rows on a date that
+ * still stands.
+ */
+const COMPOSE_SLOTS: NotificationPlan['slots'] = [
+  {
+    slotId: 'slot_announce',
+    kind: 'announce',
+    anchor: 'revision',
+    offsetMinutes: 0,
+    sortOrder: 0,
+    positionInKind: 1,
+    kindCount: 1,
+    designKey: 'announce-1',
+    designResolution: 'own',
+  },
+  {
+    slotId: 'slot_reminder_1',
+    kind: 'reminder',
+    anchor: 'occurrence_start',
+    offsetMinutes: -1440,
+    sortOrder: 1,
+    positionInKind: 1,
+    kindCount: 1,
+    designKey: 'reminder-1',
+    designResolution: 'plan_default',
+  },
+  {
+    slotId: 'slot_starts_1',
+    kind: 'starts',
+    anchor: 'occurrence_start',
+    offsetMinutes: -30,
+    sortOrder: 2,
+    positionInKind: 1,
+    kindCount: 1,
+    designKey: 'starts-1',
+    designResolution: 'explicit_none',
+  },
+];
+
+// The rail's tag and the door's row read the instance's note; the drawings write
+// the short "roofing work" there (drawing 71), not the register's full sentence.
+const COMPOSE_ROOFING = 'roofing work';
+
+function composeInstance(
+  id: string,
+  kind: 'announce' | 'reminder' | 'starts',
+  fields: {
+    readonly date: string | null;
+    readonly sendAt: string;
+    readonly status: NotificationPlanInstance['status'];
+    readonly cancellationCode?: NotificationPlanInstance['cancellationCode'];
+    readonly cancellationReason?: string;
+  },
+): NotificationPlanInstance {
+  return {
+    id,
+    planId: 'plan-event-compose',
+    kind,
+    revision: 4,
+    occurrenceDate: fields.date,
+    sendAt: fields.sendAt,
+    deliveryAt: fields.status === 'scheduled' ? null : fields.sendAt,
+    status: fields.status,
+    recipientCount: 120,
+    sentCount: fields.status === 'sent' ? 118 : 0,
+    skippedCount: 0,
+    failedCount: fields.status === 'sent' ? 2 : 0,
+    inboxSkipped: false,
+    noticeId: null,
+    cancellationCode: fields.cancellationCode ?? null,
+    cancellationReason: fields.cancellationReason ?? null,
+    cancelledAt: fields.cancellationCode ? '2026-12-05T10:00:00.000Z' : null,
+    cancelledBy: fields.cancellationCode ? 'A. Mensah' : null,
+  };
+}
+
+const COMPOSE_PLAN: NotificationPlan = {
+  planId: 'plan-event-compose',
+  eventId: 'event-compose',
+  revision: 4,
+  status: 'in_force',
+  template: {
+    id: 'template-1',
+    revision: 3,
+    name: 'Sunday reminder',
+    description: 'Sunday service run-up',
+  },
+  matchingTemplates: [PLAN_MATCH_SUNDAY],
+  coverage: 'covered',
+  coverageReason: null,
+  newerReadyRevision: null,
+  acknowledgement: null,
+  slots: COMPOSE_SLOTS,
+  instances: [
+    composeInstance('compose-announce-13', 'announce', {
+      date: '2026-12-13',
+      sendAt: '2026-12-12T09:00:00.000Z',
+      status: 'sent',
+    }),
+    composeInstance('compose-reminder-13', 'reminder', {
+      date: '2026-12-13',
+      sendAt: '2026-12-12T09:00:00.000Z',
+      status: 'cancelled',
+      cancellationCode: 'occurrence_cancelled',
+      cancellationReason: COMPOSE_ROOFING,
+    }),
+    composeInstance('compose-starts-13', 'starts', {
+      date: '2026-12-13',
+      sendAt: '2026-12-13T08:30:00.000Z',
+      status: 'cancelled',
+      cancellationCode: 'occurrence_cancelled',
+      cancellationReason: COMPOSE_ROOFING,
+    }),
+    composeInstance('compose-reminder-06', 'reminder', {
+      date: '2026-12-06',
+      sendAt: '2026-12-05T09:00:00.000Z',
+      status: 'scheduled',
+    }),
+    composeInstance('compose-starts-06', 'starts', {
+      date: '2026-12-06',
+      sendAt: '2026-12-06T08:30:00.000Z',
+      status: 'scheduled',
+    }),
+    composeInstance('compose-reminder-20', 'reminder', {
+      date: '2026-12-20',
+      sendAt: '2026-12-19T09:00:00.000Z',
+      status: 'scheduled',
+    }),
+    composeInstance('compose-starts-20', 'starts', {
+      date: '2026-12-20',
+      sendAt: '2026-12-20T08:30:00.000Z',
+      status: 'scheduled',
+    }),
+    composeInstance('compose-announce-27', 'announce', {
+      date: '2026-12-27',
+      sendAt: '2026-12-26T09:00:00.000Z',
+      status: 'sent',
+    }),
+    composeInstance('compose-reminder-27', 'reminder', {
+      date: '2026-12-27',
+      sendAt: '2026-12-26T09:00:00.000Z',
+      status: 'cancelled',
+      cancellationCode: 'kind_suppressed',
+      cancellationReason: 'Reminders are off for this event.',
+    }),
+    composeInstance('compose-starts-27', 'starts', {
+      date: '2026-12-27',
+      sendAt: '2026-12-27T08:30:00.000Z',
+      status: 'cancelled',
+      cancellationCode: 'kind_suppressed',
+      cancellationReason: 'Starts are off for this event.',
+    }),
+  ],
+  designSets: [],
+  revisions: [
+    {
+      revision: 4,
+      status: 'in_force',
+      templateId: 'template-1',
+      templateRevision: 3,
+      madeInForceAt: '2026-11-18T14:00:00.000Z',
+      madeInForceBy: 'A. Mensah',
+      cancelledAt: null,
+      cancelledBy: null,
+      cancelReason: null,
+      acknowledgement: null,
+    },
+  ],
+};
+
 const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
   // In force, and covered (FR-99): the sending plan. The slots, instances and
   // design set mirror the U4a drawings' own plan (28, 62, 66): one announce at
@@ -4765,6 +5260,15 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
     designSets: [],
     revisions: [],
   },
+  // The composer captures' plans: the drawings' story on the compose parent, and
+  // the same plan with no notices sent (drawing 74's empty tab, whose door is
+  // live because a revision is in force on an active event).
+  'event-compose': COMPOSE_PLAN,
+  'event-compose-empty': {
+    ...COMPOSE_PLAN,
+    planId: 'plan-event-compose-empty',
+    eventId: 'event-compose-empty',
+  },
   // The never-revised state on a **draft** event: waiting, ready to open, and
   // the card names the draft as the reason nothing is in force (AC-52).
   'event-draft': {
@@ -4905,6 +5409,7 @@ function buildRoutes(
   recordEventCreate: (body: unknown) => void,
   recordEventPatch: (body: unknown) => void,
   recordWrite: EventWriteRecorder,
+  composeState: ComposeStubState,
 ): readonly RouteEntry[] {
   // The action-state events exist for the capture-state tests; they are opt-in so a
   // session dated today cannot win another surface's "next session" selection.
@@ -5229,9 +5734,13 @@ function buildRoutes(
         if (!current) return problem(404, `Template ${id} was not found`);
         const sampleEventId = call.search.get('sampleEventId') ?? undefined;
         // A named sample the scope does not select is refused by name (FR-78).
+        // The composer's own capture subjects are known parents, so the plan
+        // page's frozen counts read answers for them too; the preview payload's
+        // numbers are this fixture's own.
         if (
           sampleEventId &&
-          !NOTIFICATION_TEMPLATE_EVENTS.items.some((event) => event.id === sampleEventId)
+          !NOTIFICATION_TEMPLATE_EVENTS.items.some((event) => event.id === sampleEventId) &&
+          !COMPOSE_SAMPLE_IDS.includes(sampleEventId)
         ) {
           return codedProblem(
             422,
@@ -5307,8 +5816,49 @@ function buildRoutes(
       method: 'GET',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/change-notices$/,
       handle: (_call, [eventId]) => {
-        if (eventId !== 'event-1') return reply({ notices: [] });
+        if (eventId !== 'event-1' && eventId !== 'event-compose') return reply({ notices: [] });
         return reply(PLAN_CHANGE_NOTICES_FIXTURE);
+      },
+    },
+    // The composer's reason catalogue (drawing 31's dropdown; 72's empty state).
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-change-reasons$/,
+      handle: () => reply(composeState.emptyReasons ? { reasons: [] } : CHANGE_REASONS_FIXTURE),
+    },
+    // The draft write: validate, render with the sample recipient, store nothing
+    // (FR-83). The etag moves per write, so a stale review's re-PUT answers fresh.
+    {
+      method: 'PUT',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/change-notice-draft$/,
+      handle: (call) => {
+        composeState.etag += 1;
+        return composeDraftAnswer(call.body, composeState.etag);
+      },
+    },
+    // The send: idempotent on the draft id. A capture can make the next send
+    // answer `409 compose_stale`, which is drawing 73's state.
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/change$/,
+      handle: (call, [eventId]) => {
+        if (composeState.staleSend) {
+          composeState.staleSend = false;
+          return codedProblem(
+            409,
+            'compose_stale',
+            'A rendered fact moved since this notice was composed; compose it again',
+          );
+        }
+        composeState.lastSend = call.body;
+        return reply(
+          {
+            noticeId: `notice-${String(eventId)}-1`,
+            created: true,
+            instance: { id: `instance-${String(eventId)}-1`, status: 'fanning_out' },
+          },
+          201,
+        );
       },
     },
     {
@@ -5401,12 +5951,18 @@ function buildRoutes(
       method: 'GET',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-suppressions$/,
       handle: (_call, [eventId]) => {
-        if (eventId !== 'event-1') return reply({ suppressions: [] });
+        if (
+          eventId !== 'event-1' &&
+          eventId !== 'event-compose' &&
+          eventId !== 'event-compose-empty'
+        ) {
+          return reply({ suppressions: [] });
+        }
         return reply({
           suppressions: [
             {
-              id: 'suppression-1',
-              eventId: 'event-1',
+              id: `suppression-sms-${String(eventId)}`,
+              eventId: String(eventId),
               axis: 'channel',
               kind: null,
               positionInKind: null,
@@ -6856,6 +7412,17 @@ class GatewayStub {
    * that owns the surface states the wire itself (FR-36, FR-37).
    */
   importReply: ((commit: ImportCommit) => ImportStubReply) | null = null;
+  /**
+   * The composer's capture states (round `notifications-u4b-composer`): the empty
+   * reason catalogue (drawing 72) and the one-shot `409 compose_stale` send
+   * (drawing 73). Per test; every other route keeps the one fixture state.
+   */
+  readonly compose: ComposeStubState = {
+    emptyReasons: false,
+    staleSend: false,
+    etag: 0,
+    lastSend: null,
+  };
   private readonly routes: readonly RouteEntry[] = buildRoutes(
     this.created,
     this.createdEvents,
@@ -6877,7 +7444,18 @@ class GatewayStub {
       else if (kind === 'exception') this.lastException = write;
       else this.lastExceptionDelete = write;
     },
+    this.compose,
   );
+
+  /** The next reasons read answers the empty catalogue (drawing 72). */
+  withoutReasons(): void {
+    this.compose.emptyReasons = true;
+  }
+
+  /** The next send answers `409 compose_stale`, as a moved fact does (drawing 73). */
+  staleNextSend(): void {
+    this.compose.staleSend = true;
+  }
   private readonly unmatched: string[] = [];
 
   /**

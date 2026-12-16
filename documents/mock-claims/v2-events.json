@@ -530,7 +530,7 @@
     "31-notification-change-notice": {
       "mock": {
         "path": "mockups/notifications/31-notification-change-notice.png",
-        "sha256": "4443575fdf6ba746557f1040fb52b3e3aa251d74bad0052b2afd5611ed6477be",
+        "sha256": "8e43ee8187d197db17062332b977daea3d49f90203ffcfba0f29ca912ad2f5fb",
         "source": "mockups/notifications/31-notification-change-notice.html"
       },
       "baseline": null,
@@ -538,9 +538,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "4443575fdf6ba746557f1040fb52b3e3aa251d74bad0052b2afd5611ed6477be"
+        "sha256": "8e43ee8187d197db17062332b977daea3d49f90203ffcfba0f29ca912ad2f5fb"
       },
-      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Why step reads what changed, the foot's close verb is Close, and no cancel door is drawn on the post-cancel state; the embedded plan table is rebuilt from 28 - Status column, the 13 Dec pair cancelled with occurrence_cancelled and its reason, 5 Dec next send. Re-cut v25 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Why step reads what changed, the foot's close verb is Close, and no cancel door is drawn on the post-cancel state; the embedded plan table is rebuilt from 28 - Status column, the 13 Dec pair cancelled with occurrence_cancelled and its reason, 5 Dec next send. Re-cut v25 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v27 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, backdrop only): the composer now stands over the U4a plan page - the event strip, the rail's Send controls then Plan then the cancelled-date line, and the five-tab strip with Change notices selected over the grouped Instances - replacing the retired plain page it used to sit on; the dialog is otherwise the previous cut's. Signed by the owner 2026-12-16."
     },
     "33-notifications-unmute": {
       "mock": {
@@ -885,7 +885,7 @@
     "32-notification-change-notice-scratch": {
       "mock": {
         "path": "mockups/notifications/32-notification-change-notice-scratch.png",
-        "sha256": "6e1e7b925b1161e95f9e792e52d27234299890d9dec44193ef6550fec3bd3656",
+        "sha256": "72f2a04fdf495badbcef084221c2ea5eabe777f1af4b2a80980894f7e8b6627c",
         "source": "mockups/notifications/32-notification-change-notice-scratch.html"
       },
       "baseline": null,
@@ -893,9 +893,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "6e1e7b925b1161e95f9e792e52d27234299890d9dec44193ef6550fec3bd3656"
+        "sha256": "72f2a04fdf495badbcef084221c2ea5eabe777f1af4b2a80980894f7e8b6627c"
       },
-      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the scratch composer carries 13 Dec in its subject and body, the rebuilt plan base, Close and what changed. Re-cut v12 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the scratch composer carries 13 Dec in its subject and body, the rebuilt plan base, Close and what changed. Re-cut v12 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v14 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, grill Q4c): the Why step draws the reason-template combobox open - Write it from scratch leads the list with its caption No reason template - you write the notice yourself, the five reason templates sit beneath it and the switch warning sits under the field; the backdrop is now the U4a plan page, and the scratch Email subject, the one-body notice and the From-scratch banner are the previous cut's. Signed by the owner 2026-12-16."
     },
     "50-change-reasons": {
       "mock": {
@@ -990,7 +990,7 @@
     "56-notification-change-notice-content": {
       "mock": {
         "path": "mockups/notifications/56-notification-change-notice-content.png",
-        "sha256": "75a90d21cbc49a3714e5a5ad5a1f0706af4b6fbf87d0687d577c39905202ecc8",
+        "sha256": "08586b8167744c9be1df946f33b9c459468c00c77d54c6183590d40238550635",
         "source": "mockups/notifications/56-notification-change-notice-content.html"
       },
       "baseline": null,
@@ -998,14 +998,14 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "75a90d21cbc49a3714e5a5ad5a1f0706af4b6fbf87d0687d577c39905202ecc8"
+        "sha256": "08586b8167744c9be1df946f33b9c459468c00c77d54c6183590d40238550635"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the Content step is a numbered channel pager - page 1 of 4, SMS, marked off · suppressed - with the actual render for Sun 13 Dec 2026 beneath its fields and the pane's Next channel: Inbox; the three-step rail and the dialog foot keep the only step verbs. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (SMS selected, off suppressed) and the page numbering is removed; markers, render, Next-channel walk, rail and foot unchanged. Signed by the owner 2026-12-11. Re-cut v11 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the Content step is a numbered channel pager - page 1 of 4, SMS, marked off · suppressed - with the actual render for Sun 13 Dec 2026 beneath its fields and the pane's Next channel: Inbox; the three-step rail and the dialog foot keep the only step verbs. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (SMS selected, off suppressed) and the page numbering is removed; markers, render, Next-channel walk, rail and foot unchanged. Signed by the owner 2026-12-11. Re-cut v11 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v13 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, grill Q3b): the takeover line leaves the suppressed page - an off page carries its state, its note and the render only, so the pane runs from the channel pager to the suppressed note and the next-channel line - and the backdrop is now the U4a plan page. Signed by the owner 2026-12-16."
     },
     "57-notification-change-notice-send": {
       "mock": {
         "path": "mockups/notifications/57-notification-change-notice-send.png",
-        "sha256": "b710dcefed6c987aa7ac0068e5c78010ba1059785a6a694a9b3218cc27a4d057",
+        "sha256": "4d4def12abd0762e24cd83f40eabbb870dc599402a31088b60edc0eda9218299",
         "source": "mockups/notifications/57-notification-change-notice-send.html"
       },
       "baseline": null,
@@ -1013,14 +1013,14 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "b710dcefed6c987aa7ac0068e5c78010ba1059785a6a694a9b3218cc27a4d057"
+        "sha256": "4d4def12abd0762e24cd83f40eabbb870dc599402a31088b60edc0eda9218299"
       },
-      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Review carries the untouched line above When, the rebuilt plan base, 13 Dec renders, Close and what changed; the counts are unchanged. Re-cut v8 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the Review carries the untouched line above When, the rebuilt plan base, 13 Dec renders, Close and what changed; the counts are unchanged. Re-cut v8 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v10 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, backdrop only): the composer now stands over the U4a plan page - the event strip, the rail's Send controls then Plan then the cancelled-date line, and the five-tab strip with Change notices selected over the grouped Instances - replacing the retired plain page it used to sit on; the dialog is otherwise the previous cut's. Signed by the owner 2026-12-16."
     },
     "58-notification-change-notice-whatsapp": {
       "mock": {
         "path": "mockups/notifications/58-notification-change-notice-whatsapp.png",
-        "sha256": "3a9818a3b2f87fbc1be12e2a2b473857be3397b63992e9fefd776bc3cd012504",
+        "sha256": "c51065ff6b11f64d4fe688ae8a75c52fb46d04a20242ff84897e3cfcc810aeeb",
         "source": "mockups/notifications/58-notification-change-notice-whatsapp.html"
       },
       "baseline": null,
@@ -1028,14 +1028,14 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "3a9818a3b2f87fbc1be12e2a2b473857be3397b63992e9fefd776bc3cd012504"
+        "sha256": "c51065ff6b11f64d4fe688ae8a75c52fb46d04a20242ff84897e3cfcc810aeeb"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the channel pager lands on page 4 of 4, WhatsApp, marked ready - the approved template and its ordered parameters, the actual render for Sun 13 Dec 2026 beneath them, and Next: Review and send in the pane. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (WhatsApp selected, ready) and the page numbering is removed; markers, template and parameters, render, Next walk, rail and foot unchanged. Signed by the owner 2026-12-11. Re-cut v9 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (amended FR-83; Grill 3 Q2): the channel pager lands on page 4 of 4, WhatsApp, marked ready - the approved template and its ordered parameters, the actual render for Sun 13 Dec 2026 beneath them, and Next: Review and send in the pane. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round channel-pager-reversal (owner-directed reversal of the 2026-12-07 numbering): the pager buttons are named by channel (WhatsApp selected, ready) and the page numbering is removed; markers, template and parameters, render, Next walk, rail and foot unchanged. Signed by the owner 2026-12-11. Re-cut v9 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v11 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, backdrop only): the composer now stands over the U4a plan page - the event strip, the rail's Send controls then Plan then the cancelled-date line, and the five-tab strip with Change notices selected over the grouped Instances - replacing the retired plain page it used to sit on; the channel pager's row styling went with the plain page, so it is restored and the pager sits on its own line with its title at the right, and the dialog is otherwise the previous cut's. Signed by the owner 2026-12-16."
     },
     "59-notification-change-notice-why-before-cancel": {
       "mock": {
         "path": "mockups/notifications/59-notification-change-notice-why-before-cancel.png",
-        "sha256": "676771e637d665f797294084483d4522c2405bbf31b7a04cfafc3622a1e1498f",
+        "sha256": "1cd29ede13b502d1cf1f3d357e28631d4c6b142bbda1c3557916c510481470fe",
         "source": "mockups/notifications/59-notification-change-notice-why-before-cancel.html"
       },
       "baseline": null,
@@ -1043,14 +1043,14 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "676771e637d665f797294084483d4522c2405bbf31b7a04cfafc3622a1e1498f"
+        "sha256": "1cd29ede13b502d1cf1f3d357e28631d4c6b142bbda1c3557916c510481470fe"
       },
-      "note": "New 2026-12-05 in round notifications-mocks-about: the pre-cancel Why step - already sent: announce with reminder and starts still scheduled, the one door Cancel this date..., Next disabled and the hint that Next needs the date cancelled first. Re-cut v2 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "New 2026-12-05 in round notifications-mocks-about: the pre-cancel Why step - already sent: announce with reminder and starts still scheduled, the one door Cancel this date..., Next disabled and the hint that Next needs the date cancelled first. Re-cut v2 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, dialog; C9): the context band now matches the backdrop it stands on - already sent: announce, stopped: reminder, starts - because 13 Dec is a cancelled date in the Instances group behind it, replacing the old band that read still scheduled beside a cancelled group; nothing else in the Why step moves, and the page beneath is the U4a plan page. Signed by the owner 2026-12-16."
     },
     "60-notification-change-notice-review-kind": {
       "mock": {
         "path": "mockups/notifications/60-notification-change-notice-review-kind.png",
-        "sha256": "31f7cda33c3f31b16fda35fb16840804d571c8a4f7e2943fa035f90a43de77a7",
+        "sha256": "bbb2f022e48cfcad42e2c874b4f100d447656a021824de28757785eae6efb9bc",
         "source": "mockups/notifications/60-notification-change-notice-review-kind.html"
       },
       "baseline": null,
@@ -1058,9 +1058,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "31f7cda33c3f31b16fda35fb16840804d571c8a4f7e2943fa035f90a43de77a7"
+        "sha256": "bbb2f022e48cfcad42e2c874b4f100d447656a021824de28757785eae6efb9bc"
       },
-      "note": "New 2026-12-05 in round notifications-mocks-about: the kind-about notice Review - the starts-about reason with the warning that the notice reaches everyone on 13 Dec 2026, the untouched line, the rebuilt base and Close. Re-cut v2 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "New 2026-12-05 in round notifications-mocks-about: the kind-about notice Review - the starts-about reason with the warning that the notice reaches everyone on 13 Dec 2026, the untouched line, the rebuilt base and Close. Re-cut v2 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, backdrop only): the composer now stands over the U4a plan page - the event strip, the rail's Send controls then Plan then the cancelled-date line, and the five-tab strip with Change notices selected over the grouped Instances - replacing the retired plain page it used to sit on; the dialog is otherwise the previous cut's. Signed by the owner 2026-12-16."
     },
     "61-notification-plans": {
       "mock": {
@@ -1185,7 +1185,7 @@
     "65-plan-change-notices": {
       "mock": {
         "path": "mockups/notifications/65-plan-change-notices.png",
-        "sha256": "b4a968888ba6168d0e9a53c3aefad4769407634ea5de5407d24c99b798c96099",
+        "sha256": "97a883ab4cfa1a98aebcff9cff6a3f7335312b0563752eae8aa6c2bae1d462b4",
         "source": "mockups/notifications/65-plan-change-notices.html"
       },
       "baseline": null,
@@ -1193,9 +1193,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "b4a968888ba6168d0e9a53c3aefad4769407634ea5de5407d24c99b798c96099"
+        "sha256": "97a883ab4cfa1a98aebcff9cff6a3f7335312b0563752eae8aa6c2bae1d462b4"
       },
-      "note": "New 2026-12-15 v7 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Change notices tab - the plan's notices newest first, each naming its date, title, timing, status with per-channel counts, reason label, author and instant, and no notice verb on a row. Signed by the owner 2026-12-15. Re-cut v8 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16."
+      "note": "New 2026-12-15 v7 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Change notices tab - the plan's notices newest first, each naming its date, title, timing, status with per-channel counts, reason label, author and instant, and no notice verb on a row. Signed by the owner 2026-12-15. Re-cut v8 2026-12-16 in round template-revision-description (owner-signed, fixture-conflict grill option (a)): the newer-ready line offers Revise in place of Re-freeze because r8 adds the 2-day Reminder and so changes the schedule; adopting it writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Signed by the owner 2026-12-16. Re-cut v9 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting, grill Q5): the panel head gains the general door - Add notice, a menu button at the trailing edge above the two sent notices - because a notice is opened from a future date rather than only from a cancelled row; the grid, its counts, its footnote and the U4a backdrop are the previous cut's. Signed by the owner 2026-12-16."
     },
     "66-plan-deliveries": {
       "mock": {
@@ -1256,6 +1256,81 @@
         "sha256": "c7917d5a7202562bb40ef4108e9d3a5866abdfaf3a291b0249ded62063ed159c"
       },
       "note": "New 2026-12-16 v2 in round template-revision-description (owner-signed, FR-87): the publish confirmation over the editor - titled for r8, naming r7 as the revision it supersedes, the compiled summary grouped by Applies to, Schedule and Messages, the consequence naming the 4 plans in force (3 at r7, 1 at r6) and that they keep their frozen revision until re-frozen or revised, and the required Why this revision? with its counter keeping Publish disabled until it is typed. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the confirmation carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the dialog itself is unchanged. Signed by the owner 2026-12-16."
+    },
+    "70-plan-notice-door": {
+      "mock": {
+        "path": "mockups/notifications/70-plan-notice-door.png",
+        "sha256": "006037a1caceb3ed5f919bd5ae68a203a49d046d766fdbe08629735f73894c2b",
+        "source": "mockups/notifications/70-plan-notice-door.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "006037a1caceb3ed5f919bd5ae68a203a49d046d766fdbe08629735f73894c2b"
+      },
+      "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; AC-92, grill Q5): the Change notices tab with the general door open - Add notice carries a menu of the event's dates from today inside the 90-day window, to 2 Mar 2027: 13 Dec 2026 marked cancelled · roofing work, 20 Dec 2026 scheduled, then 27 Dec, 3 Jan and 10 Jan with no notifications. Signed by the owner 2026-12-16."
+    },
+    "71-plan-cancelled-dates": {
+      "mock": {
+        "path": "mockups/notifications/71-plan-cancelled-dates.png",
+        "sha256": "86fbd9f5ddf9717c415e536156f522dec7ccdbef32919a82cbd251b116c40309",
+        "source": "mockups/notifications/71-plan-cancelled-dates.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "86fbd9f5ddf9717c415e536156f522dec7ccdbef32919a82cbd251b116c40309"
+      },
+      "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; AC-104, grill Q5): the rail's cancelled-date line opens as a disclosure - Cancelled dates · 1 date · no notice sent - over the Sun 13 Dec 2026 group (roofing work), which says no scheduled notifications are left because the reminder and the start are stopped, and whose reminder and starts rows each carry Send a change notice; the page is 28's. Signed by the owner 2026-12-16. Re-cut v2 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting; the §10a reviewer's P2): the drawing now carries one Send a Change Notice per date - a right-aligned primary at the date group's foot, Title Case per P-4 - and the stopped-kind rows (reminder, starts) are read-only, so the verb is one per date and never one per row, which supersedes the earlier note's 'each carry'; the group still says no scheduled notifications are left, and the page is 1440x1393. Signed by the owner 2026-12-16. Re-cut v3 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting; AC-104 read again at the sitting): AC-104 mandates the verb on both the date row and each stopped-kind row, so the drawing now carries three `btn small` outline row-actions - one on the date line and one on each stopped-kind row (reminder, starts) - sharing one right-aligned action column (x≈1399), and the date line wraps because the button owns the trailing edge; this supersedes both the v1 note's left-flushed links and the v2 note's 'one per date'; the group still says no scheduled notifications are left, and the page is 1440x1382. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting; the one-verb-per-date ruling): the drawing now carries **one** `Send a Change Notice`, on the date row only - a `btn small` outline right-aligned to the Instances action column (x≈1400) - and the stopped-kind rows (`reminder · cancelled`, `starts · cancelled`) are read-only, so the verb is one per date and never one per row; this supersedes the v3 note's three-verb reading, which was the parent's and wrong. The group still says no scheduled notifications are left, and the page is 1440x1362. Signed by the owner 2026-12-16."
+    },
+    "72-plan-notice-reasons-empty": {
+      "mock": {
+        "path": "mockups/notifications/72-plan-notice-reasons-empty.png",
+        "sha256": "05e7de1df903ca9d4b5f57c7c47d95eb68db457e8147650c58aca8b50f090fdf",
+        "source": "mockups/notifications/72-plan-notice-reasons-empty.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "05e7de1df903ca9d4b5f57c7c47d95eb68db457e8147650c58aca8b50f090fdf"
+      },
+      "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; grill Q4): the composer's Why step where no reason template fits the date - the combobox offers Write it from scratch alone, captioned No reason template - you write the notice yourself, with the line No reason template fits this date: every live reason is about a kind 13 Dec did not stop, and the scratch subject and body open beneath it. Signed by the owner 2026-12-16. Vocabulary note (2026-12-16, the §10a reviewer's P3, note only): the drawn line's 'every live reason' names the spec's non-retired set - FR-83's term is non-retired, and 'live' here is the mock's copy, not a second class of reason; the drawing itself is unchanged. Re-cut v3 2026-12-16 in round notifications-u4b-composer (owner-signed, U4b sitting; the foot grammar and the empty-state copy): the dialog foot follows mock 46's two-group pattern - Cancel pinned left, a spacer, then Previous (disabled on this first step) and Next primary rightmost - not the single right-flushed group, and the empty-state copy reads every non-retired reason is about a kind 13 Dec did not stop, which retires the earlier note's 'live' wording; the page is 1440x1147, and the combobox entry, the caption, the scratch subject and body and the rest are unchanged. Signed by the owner 2026-12-16."
+    },
+    "73-plan-notice-stale-review": {
+      "mock": {
+        "path": "mockups/notifications/73-plan-notice-stale-review.png",
+        "sha256": "0f2fb856eaa944b9fb47c1d324af23a2e13a3c04f352bbebb97275433bb1ff2e",
+        "source": "mockups/notifications/73-plan-notice-stale-review.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "0f2fb856eaa944b9fb47c1d324af23a2e13a3c04f352bbebb97275433bb1ff2e"
+      },
+      "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; grill Q6): the Review and send step after the draft moved - the stale banner says the draft changed after this step read it and the counts are the earlier draft's, and the foot demotes Send notice to a plain button with Review again as the primary, so sending takes a second press after a re-read. Signed by the owner 2026-12-16."
+    },
+    "74-plan-change-notices-empty": {
+      "mock": {
+        "path": "mockups/notifications/74-plan-change-notices-empty.png",
+        "sha256": "0109603d5d730a49b4954f765f4e491d828890edd61406336fab7882af0b7104",
+        "source": "mockups/notifications/74-plan-change-notices-empty.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "0109603d5d730a49b4954f765f4e491d828890edd61406336fab7882af0b7104"
+      },
+      "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; AC-92, grill Q5): the Change notices tab with nothing sent yet - the head reads none sent · nothing yet, the door is present, and the body is the empty state: no notice has been sent for this plan, a notice is authored for one date, and a cancelled date is offered too. Signed by the owner 2026-12-16."
     }
   },
   "inventory": [
@@ -1385,6 +1460,7 @@
             "NTF-COMPOSER-INHERIT",
             "NTF-SCRATCH-BODY",
             "NTF-SCRATCH-WHATSAPP",
+            "NTF-SCRATCH-ENTRY",
             "NTF-COMPOSER-CONTEXT",
             "NTF-COMPOSER-TIMING",
             "NTF-COMPOSER-TAKEOVER",
@@ -1394,6 +1470,8 @@
             "NTF-COMPOSER-SEND-OFF",
             "NTF-COMPOSER-GATE",
             "NTF-COMPOSER-WARN",
+            "NTF-REASONS-EMPTY",
+            "NTF-REVIEW-STALE",
             "NTF-PLANS-LIST",
             "NTF-DSN-TOOLKIT",
             "NTF-EDT-PUBLISH",
@@ -1570,7 +1648,7 @@
           "file": "documents/specs/member-registrations-event-notifications.md",
           "id": "AC-104",
           "disposition": "claimed",
-          "entry": "NTF-RAIL-PROMPT"
+          "entry": "NTF-RAIL-DISCLOSURE"
         },
         {
           "file": "documents/specs/member-registrations-events-offerings.md",
@@ -4006,7 +4084,7 @@
     {
       "id": "NTF-COMPOSER-TAKEOVER",
       "story": "NTF-PLAN",
-      "state": "56-notification-change-notice-content",
+      "state": "58-notification-change-notice-whatsapp",
       "claim": "The composer offers Write this channel myself, taking the shown channel over as a scratch body that a later reason edit will not reach.",
       "expect": "PRESENT",
       "class": "spec-required",
@@ -4475,7 +4553,7 @@
       "id": "NTF-NOTICE-NO-VERB",
       "story": "NTF-PLAN",
       "state": "65-plan-change-notices",
-      "claim": "A notice verb inside the Change notices tab; a notice is a per-date act, so its verb lives on the date.",
+      "claim": "The grid itself carries no verb: no notice row offers one, because a notice is a per-date act and its verb lives on the rail's cancelled-date disclosure rather than on a notice row.",
       "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -4484,7 +4562,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "a notice is a per-date act, so its verb lives on the date's"
+        "quote": "a notice is a per-date act, so its verb lives on the date's\nown row and on AC-104's per-date rows, never on a kind instance"
       },
       "control": "spec"
     },
@@ -4673,6 +4751,140 @@
         "quote": "1-500 characters and refused `422 reason_required` when blank"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-DOOR",
+      "story": "NTF-PLAN",
+      "state": "65-plan-change-notices",
+      "claim": "The Change notices panel head carries one general door, Add notice, above the list.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the **Change notices** tab's general door opens"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-DOOR-MENU",
+      "story": "NTF-PLAN",
+      "state": "70-plan-notice-door",
+      "claim": "Add notice opens the event's dates from today within 90 days, a cancelled date marked with its reason and dates that carry no notifications named as such.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the door first offers the event's future dates in a menu"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-RAIL-DISCLOSURE",
+      "story": "NTF-PLAN",
+      "state": "71-plan-cancelled-dates",
+      "claim": "The rail's cancelled-date line opens to the date group - its reason, the fact that no scheduled notifications are left, and **one** Send a Change Notice on the date's own row, right-aligned in the action column; the date's stopped-kind rows carry no verb, because no instance row carries a notice verb.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92", "AC-104"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "**no instance row carries a notice verb** - a notice is a per-date act, so its verb lives on the date's\nown row and on AC-104's per-date rows, never on a kind instance"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASONS-EMPTY",
+      "story": "NTF-PLAN",
+      "state": "72-plan-notice-reasons-empty",
+      "claim": "When no non-retired reason fits the date, the reason combobox offers Write it from scratch alone and says so; the scratch subject and body are the path.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "the dropdown's empty state says so and offers writing from scratch"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-COMPOSER-FOOT",
+      "story": "NTF-PLAN",
+      "state": "72-plan-notice-reasons-empty",
+      "claim": "The two-group foot - the dialog's own verb pinned left, a spacer, then Previous and Next at the right edge with Next primary rightmost - is the Why and Content steps; the Review step reads Send notice, or Review again when the draft moved, and Content navigates by its Next channel link rather than by a foot verb.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-REVIEW-STALE",
+      "story": "NTF-PLAN",
+      "state": "73-plan-notice-stale-review",
+      "claim": "A review whose draft moved carries a stale banner stating the counts are the earlier draft's, and Send notice is demoted beneath Review again so sending needs a second press after the re-read.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "asks for review again rather than discarding them"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-EMPTY",
+      "story": "NTF-PLAN",
+      "state": "74-plan-change-notices-empty",
+      "claim": "With nothing sent, the tab reads none sent · nothing yet, keeps the door, and states that a notice is authored for one date.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "with a true empty state before the first notice"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SCRATCH-ENTRY",
+      "story": "NTF-PLAN",
+      "state": "32-notification-change-notice-scratch",
+      "claim": "The reason-template combobox leads with Write it from scratch, captioned No reason template - you write the notice yourself, and switching back to a reason template asks before it replaces the typed text.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "carries a leading **Write it from scratch** entry in all states"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SUPPRESS-NO-TAKEOVER",
+      "story": "NTF-PLAN",
+      "state": "56-notification-change-notice-content",
+      "claim": "A suppressed channel's page carries no Write this channel myself takeover line: an off page is its state, its note and the render only, because there is nothing to take over while the channel is off.",
+      "expect": "ABSENT",
+      "class": "mock-only",
+      "assert": "image"
     }
   ]
 }

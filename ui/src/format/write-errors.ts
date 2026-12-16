@@ -38,6 +38,21 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   preference_not_live: 'That preference has already ended',
   invalid_mute_narrowing: 'Only an event mute can name which alerts',
   invalid_kinds: 'Choose at least one alert to mute',
+  // The change-notice composer's refusals (FR-83).
+  reason_empty: 'The reason sentence is empty',
+  reason_not_plain: 'The sentence cannot carry {{',
+  reason_too_long: 'The notice is too long for a channel',
+  reason_not_found: 'That reason template is no longer offered',
+  body_empty: 'The notice body is empty',
+  compose_stale: 'A fact moved since this notice was composed',
+  plan_not_in_force: 'The notice needs a plan in force',
+  occurrence_not_found: 'This event has no date like that',
+  occurrence_ended: 'That date has already ended',
+  // The change notice's send-only refusals (FR-19, FR-83).
+  notice_conflict: 'The notice could not be written',
+  plan_send_after_occurrence: 'The plan sends after this date starts',
+  plan_send_none: 'The plan has no next send',
+  whatsapp_template_retired: 'The WhatsApp template is no longer approved',
 };
 
 export interface WriteFailure {
