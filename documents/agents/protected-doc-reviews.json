@@ -301,15 +301,16 @@
       "at": "2026-12-15T11:30:35.343Z"
     },
     {
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
+      "reviewedBy": "reviewer-pro seat fallback (opencode/deepseek-v4.1-flash-free, window seat, 2026-12-16)",
+      "model": "deepseek-v4.1-flash-free",
+      "build": "1214",
       "verdict": "accepted",
-      "at": "2026-12-16T05:58:17.093Z",
+      "at": "2026-12-16T13:19:24.817Z",
       "path": "ui/e2e/baseline/README.md",
-      "sha256": "32831e84bae0024bf0472b770aedc436c8f6ae64c76697524cd29a3d8e78216b",
+      "sha256": "cd6e67b52f3f43f6d64bab902beb5bfaefb29bb32ee1797af94bb95072a395a4",
       "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures."
+      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures. Slice C drift fix and capture rows re-reviewed ACCEPT on exact bytes (cd6e67b5): stale capture re-shot at 2200 with both timing options drawn whole, banner pinned flexShrink 0, enumeration and 65 caption differences corrected.",
+      "fallbackReason": "Pinned 0813 provider (ollama-cloud) hit its session usage limit during this review; reviewed by the reviewer-pro window seat (free opencode 1214) per the established fallback pattern."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",

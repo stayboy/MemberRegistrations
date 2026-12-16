@@ -114,6 +114,8 @@ Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only 
   composer + preview dialog + slot wizard dom **58/58** in the parent run (worker reports composer 24/24 and the
   three suites 120/120 together); `ChannelRender` extracted at the preview renderers' second call site.
 
+- Slice 5 (captures for the thirteen signed states + stale-banner shrink fix): parent `verify:fast` **4/4 PASS** (gate-run 2026-12-16T13:23:56.013Z); captures driven through the real UI, one writer per baseline, README rows/drifts reviewed §10a ACCEPT (fallback) and re-pinned.
+
 gate-run 2026-12-16T07:41:24.925Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance

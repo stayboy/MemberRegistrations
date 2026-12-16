@@ -175,6 +175,15 @@ const useStyles = makeStyles({
     maxHeight: '56vh',
     overflowY: 'auto',
   },
+  /**
+   * A banner is a flex child of that capped, scrolling pane. Without this it is
+   * shrunk below its own content once the pane overflows, and Fluent leaves the
+   * bar's body `overflow: visible`, so the text spills over the step beneath it
+   * (capture 73: the stale review). The pane scrolls; the banner keeps its height.
+   */
+  banner: {
+    flexShrink: 0,
+  },
   field: {
     display: 'flex',
     flexDirection: 'column',
@@ -952,7 +961,7 @@ export function ComposeNoticeDialog({
 
               <div className={styles.pane}>
                 {failure ? (
-                  <MessageBar intent="error">
+                  <MessageBar intent="error" className={styles.banner}>
                     <MessageBarBody>
                       <MessageBarTitle>{failure.title}</MessageBarTitle>
                       {failure.message}
@@ -991,7 +1000,7 @@ export function ComposeNoticeDialog({
                         ))}
                       </Dropdown>
                       {reasonsQuery.isError ? (
-                        <MessageBar intent="warning">
+                        <MessageBar intent="warning" className={styles.banner}>
                           <MessageBarBody>
                             <MessageBarTitle>
                               The reason templates could not be read
@@ -1160,7 +1169,7 @@ export function ComposeNoticeDialog({
                 ) : step === 'review' ? (
                   <>
                     {stale ? (
-                      <MessageBar intent="info">
+                      <MessageBar intent="info" className={styles.banner}>
                         <MessageBarBody>
                           <MessageBarTitle>This review is stale</MessageBarTitle>
                           The draft changed after this step read it — what is counted below is the
@@ -1186,7 +1195,7 @@ export function ComposeNoticeDialog({
                     )}
 
                     {sendFailure ? (
-                      <MessageBar intent="error">
+                      <MessageBar intent="error" className={styles.banner}>
                         <MessageBarBody>
                           <MessageBarTitle>{sendFailure.title}</MessageBarTitle>
                           {sendFailure.message}

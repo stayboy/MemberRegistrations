@@ -447,6 +447,18 @@ function footChildren(dialog: HTMLElement): string[] {
   );
 }
 
+/**
+ * The computed `flex-shrink` of the message bar holding `title`. Every banner in
+ * the dialog is a flex child of the `56vh` pane; one that can shrink is squeezed
+ * below its own body when the pane overflows and spills over the step beneath it
+ * (capture 73), so the dialog pins all four to `0`.
+ */
+function bannerShrink(title: string): string {
+  const banner = screen.getByText(title).closest('.fui-MessageBar');
+  expect(banner).not.toBeNull();
+  return getComputedStyle(banner as Element).flexShrink;
+}
+
 function seedEntry(overrides: Record<string, unknown> = {}): void {
   window.sessionStorage.setItem(
     composeDraftKey('event-1', DATE),
@@ -1115,6 +1127,9 @@ describe('ComposeNoticeDialog - Review and send', () => {
     expect(state.sendCalls).toBe(1);
     expect(await screen.findByText('This review is stale')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Review again' })).toBeInTheDocument();
+    // The banner is a flex child of the capped, scrolling pane (capture 73): it
+    // must keep its height, or its body spills over the render beneath it.
+    expect(bannerShrink('This review is stale')).toBe('0');
 
     const refreshed = state.draftResults[state.draftResults.length - 1]!;
     await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
@@ -1158,6 +1173,8 @@ describe('ComposeNoticeDialog - Review and send', () => {
 
     expect(await screen.findByLabelText('Reason for the change')).toBeInTheDocument();
     expect(screen.getByText('That reason template is no longer offered')).toBeInTheDocument();
+    // The refusal banner shares the pane's flex child rule with the stale one.
+    expect(bannerShrink('That reason template is no longer offered')).toBe('0');
   });
 
   it('routes a WhatsApp refusal to its page', async () => {
