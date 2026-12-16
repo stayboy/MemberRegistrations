@@ -5,14 +5,14 @@
 | Status                 | OPEN — owner "all yes" to the U4b grill (2026-12-16) and "keep running that" (U4 task); spec clarifications pending approval                              |
 | Base                   | `bf02f57`                                                                                                                                                 |
 | Tier                   | 2 — new dialog surface with two wire writes, five mount points, session-storage draft module, mock refresh + catalogue pass; no migration, no wire change |
-| Mode                   | `attended` (U4b grill accepted in full; revisions-tab redesign parked to backlog, not this round)                                                         |
+| Mode                   | `unattended (auto-accept recommendations)` — owner "go unattended" 2026-12-16; gates unchanged                                                            |
 | Worktree               | `notifications-u4b-composer` (this session) — sole checkout of `feat/notifications-u4b-composer` at open                                                  |
 | Review rounds          | 0 build reviews yet; U4 grill (composer settlements) + U4b residual grill (8 questions, accepted) precede                                                 |
 | Gate runs in parent    | 1 (baseline)                                                                                                                                              |
 | Spec                   | FR-83 + AC-92 as amended through `ba356484…`; two clarifying sentences pending approval at `4c2fc48f…` (scratch entry, scratch inbox title)               |
 | Workers                | `single`                                                                                                                                                  |
 | Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (build); parent opencode/muse-ember-1.1-free (integration)                                                   |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                    |
+| Verbs this round needs | `branch`, `commit`, `push`, `pr`, `merge` (pre-authorised by unattended, 2026-12-16)                                                                      |
 
 ## Seats
 
@@ -24,16 +24,17 @@
 
 ## Grill
 
-| #   | Question           | Settled                                                                                                                                                                                                                                                          |
-| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Mock refresh scope | Re-cut 31/32/56–60 backdrops to current page; re-cut 65 with door (list + empty); new 70 door-menu, 71 AC-104 expanded, 72 reasons-empty Why, 73 compose_stale re-review; no restored-draft state                                                                |
-| Q2  | Send step          | Counts from page-held reads (Inbox = `counts.ussd`); `now` preselected, `with_plan` shows plan-level next send, disabled-with-reason at/after start; warning above counts, untouched line below; stale re-PUTs same draftId + second press, 422s mapped per page |
-| Q3  | Content step       | Takeover takes the shared body (SMS ⇒ Inbox too); no takeover on `off` pages; scratch subject required, no Title field (inbox title = event name); WhatsApp via allowlist + ordered parameter names, no preselection; counters = sample counts                   |
-| Q4  | Why step           | Reasons client-filtered non-retired, FR-83 comparator on stopped kinds; scratch entry always in dropdown, switching over typed text asks first; door = existing CancelOccurrenceDialog prefilled, reopens composer cancelled; Next gated on asserted fact        |
-| Q5  | Doors              | General door from event-read occurrences (today-or-later, cancelled marked); AC-104 verb on disclosure + cancelled rows only; cancel-success handoff via `?compose=` consumed on mount                                                                           |
-| Q6  | Draft persistence  | `sessionStorage` key `notification-compose:{eventId}:{date}`; entries only (draftId from open); restore re-composes; clear only on successful send; sweep past dates                                                                                             |
-| Q7  | Wire check         | No migration, no wire gate: draft PUT, send POST, reasons, preview counts, suppressions, plan/event reads all exist; C1/C4/C6 covered by Q2/Q3 recommendations                                                                                                   |
-| Q8  | Tier + sequencing  | Tier 2, serial single worker; slices shell+Why → Content → Review/send → doors → captures; sitting first                                                                                                                                                         |
+U4b residual grill (`grill-me` seat, paid fallback rung; owner "all yes" 2026-12-16). The composer
+contract itself was settled by the U4 grill; this round asked only what that contract left open.
+
+1. **Mock refresh scope.** Recommendation: re-cut 31/32/56–60 onto the current page base and re-cut 65 with the door, then add 70 (door menu), 71 (cancelled-dates disclosure), 72 (reasons-empty Why), 73 (stale review) and 74 (empty tab); no restored-draft state. Cost: eleven drawings, seven signatures voided to `target`, one §10a pass, one owner re-sign sitting. Chosen.
+2. **Send step mechanics.** Recommendation: counts from what the page already holds (audience, Inbox from `counts.ussd`, others their own), `now` preselected and `with_plan` showing the plan-level next send disabled with its reason at/after the occurrence start, warning above the counts and the untouched line below, refusals mapped per page with `compose_stale` re-PUTting the same draft and requiring a second press. Cost: the shown instant can differ from the server-served one (C1) — an honest `nextSendAt` read would be a named wire gate. Chosen.
+3. **Content step mechanics.** Recommendation: a takeover takes the **shared body** (SMS ⇒ Inbox too), no takeover on an `off` page, the scratch email subject required with no Title field, WhatsApp by allowlist + ordered parameter names with no preselection, counters read from the draft sample with the caps as ceilings. Cost: the takeover claim narrows to the shared body, FR-83 prefill stays unmet (backlogged), and the "live range" is drawn as the sample count (C4). Chosen.
+4. **Why step mechanics.** Recommendation: reasons filtered client-side to non-retired and ordered by FR-83 comparing the date's stopped kinds; a leading `Write it from scratch` entry in all states with a confirm when switching over typed text; the door opens the existing cancel dialog prefilled and reopens the composer cancelled; Next gated on the asserted fact. Cost: the scratch entry needed a spec clause (landed at `4c2fc48f…`), the cancel dialog needed an additive prop, and the gate is client-side where C2/C3 leave the server unable to enforce it. Chosen.
+5. **Doors.** Recommendation: the general door is a menu in the Change notices panel head built from the event read's occurrences (today or later, cancelled dates included and marked); AC-104's verb sits on the date's own row only (`AC-92` forbids it on a kind instance); the cancel handoff builds the success state and carries `?compose=` consumed on mount. Cost: the menu inherits the ±90-day read window, the client is the only guard on an ended date, and the handoff needs a router test. Chosen — the per-date verb was re-affirmed against AC-92 after a §10a REWORK of the first per-row reading.
+6. **Draft persistence.** Recommendation: `sessionStorage` keyed by event and date carrying entries only (draftId minted at open), restore re-composing under the same id, clear only on a successful send, and a mount-time sweep of past dates. Cost: the restore is silent, which can surprise; the alternative is one quiet line and a claim. Chosen.
+7. **Wire check.** Recommendation: no migration and no wire gate — the draft PUT, send POST, reasons list, preview counts, suppressions and plan/event reads all exist; the three gaps (C1, C4, C6) are covered by the Q2/Q3 choices. Cost: those gaps stay recorded as divergences this round does not repair. Chosen.
+8. **Tier and sequencing.** Recommendation: Tier 2, serial single worker, slices shell+Why → Content → Review/send → doors → captures, sitting first. Cost: serial is slower but the slices share `EventPlanPage`/`ChangeNoticesTab`/the compose module, so a parallel split is not eligible. Chosen.
 
 ## Why
 
@@ -67,6 +68,10 @@ U4a left the plan page without a notice verb by design. U4b builds the composer 
   occurrence-status read (or a plan-read field) to cover it — named, not silently accepted.
 - **Scratch email subject is client-blocked** (field marked, no write issued) rather than left to the server's
   derived title; the wire falls back when absent, so this is a UI rule, not a contract.
+- **Unattended close-out (owner, 2026-12-16):** the round runs to its PR on auto-accepted recommendations;
+  commit → push → PR → CI → squash merge are pre-authorised, and the completion report replaces the
+  owner seeing the change set. The 71 per-date/per-row question was settled by AC-92 before this mode
+  began (drawing v4, one verb on the date row).
 - **Mock-builder off-ranking (window rule)**: sitting dispatches on the off-peak Ollama serving while `mock-builder`'s ranking still names ClinePass first in both periods — deviation recorded, as in U4a.
 
 ## Review
