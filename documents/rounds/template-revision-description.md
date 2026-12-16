@@ -96,7 +96,9 @@ Grill-flash seats, `grill-me` loaded first; owner "all yes" 2026-12-15; fixture-
 Pending build. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (worker ran
 flash:1017, a different model).
 
-Seat: consistent — pending the close review; the reviewer seat (free flash:1214) stays independent of the worker.
+Seat: consistent — ran as opencode/deepseek-v4.1-flash-free (Tier 2 free 1214 lead); worker ran a different model, so the split holds.
+
+Verdict: **ACCEPT** (re-review after fix batch `fdbcef7` + spec `709af1a`): both P1s closed (publishedAt rail predicate; preview row + codes spec'd and owner-approved), P2s closed (shared schedule test; fixture branch aligned, captures re-shot), P3 batch done except four cosmetic/latent items recorded to backlog.
 
 ## Mock sign-off
 
@@ -123,4 +125,4 @@ gate-run 2026-12-16T04:19:50.182Z profile=fast steps=3/4 lines=25 bytes=1989
 
 ## Acceptance
 
-Pending.
+Parent accepts: publish now compiles a frozen change summary beside a required officer reason (migration `0045`, publish wire with `If-Match`, preview read spec'd at `ba356484…`), shown in the confirmation dialog and read back on the Revisions rail; Tier 2 review ACCEPT after the fix batch (4 P3s to backlog). Unattended close-out: commit → push → PR → CI → squash merge under the owner's 2026-12-16 unattended authorisation.
