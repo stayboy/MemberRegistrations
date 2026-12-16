@@ -48,6 +48,49 @@ vi.mock('../api/audiences', async (importOriginal) => {
   return { ...actual, listAudiences: vi.fn(), createAudience: vi.fn() };
 });
 
+/**
+ * The pick dialog's plan read (FR-98). Only the refusal path opens it; the
+ * default two-match read lets the combined-refusal test pick one, and no other
+ * case on this surface mounts the query for long enough to read it.
+ */
+vi.mock('../api/notification-plans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/notification-plans')>();
+  return {
+    ...actual,
+    getNotificationPlan: vi.fn(async (_baseUrl: string, _token: string, eventId: string) => ({
+      planId: null,
+      eventId,
+      revision: 1,
+      status: 'not_revised',
+      template: null,
+      matchingTemplates: [
+        {
+          id: 'template-1',
+          name: 'Sunday announcement',
+          description: 'The weekly Sunday invite, every channel',
+          archived: false,
+          readyRevision: 8,
+        },
+        {
+          id: 'template-2',
+          name: 'Evening welcome',
+          description: 'A shorter invite to the evening gathering, email and SMS',
+          archived: false,
+          readyRevision: 3,
+        },
+      ],
+      coverage: null,
+      coverageReason: null,
+      newerReadyRevision: null,
+      acknowledgement: null,
+      slots: [],
+      instances: [],
+      designSets: [],
+      revisions: [],
+    })),
+  };
+});
+
 vi.mock('../api/gateway', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/gateway')>();
   return {
@@ -681,6 +724,51 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     expect(updateMock).toHaveBeenCalledWith(expect.any(String), 'dom-lane-session', 'created-1', {
       status: 'active',
     });
+  });
+
+  it('carries the pick and the typed note together from the create surface', async () => {
+    // P1 on the second call site: the form shares the detail's door, so a create
+    // publish that refuses twice must also send both carriers on the last retry.
+    const sentence =
+      'This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement';
+    updateMock
+      .mockRejectedValueOnce(
+        new ApiError(422, 'Several templates match this event; name one with templateId', {
+          code: 'template_ambiguous',
+        }),
+      )
+      .mockRejectedValueOnce(new ApiError(422, sentence, { code: 'acknowledgement_required' }))
+      .mockResolvedValueOnce({ ...DRAFT, status: 'active', openedPlan: OPENED_PLAN });
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    const pick = await screen.findByRole('dialog', { name: 'Several templates match this event' });
+    await user.click(await within(pick).findByRole('combobox', { name: 'Template' }));
+    await user.click(await screen.findByRole('option', { name: /Sunday announcement/ }));
+    await user.click(within(pick).getByRole('button', { name: 'Publish' }));
+
+    const ack = await screen.findByRole('dialog', { name: 'Type the count to confirm' });
+    await user.type(within(ack).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
+    await user.click(within(ack).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(3));
+    expect(updateMock.mock.calls[0]?.[3]).toEqual({ status: 'active' });
+    expect(updateMock.mock.calls[1]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-1',
+    });
+    expect(updateMock.mock.calls[2]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-1',
+      acknowledgement: { note: '128' },
+    });
+    // The create is not repeated, and the opened summary is handed to the detail.
+    expect(createMock).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('opened Sunday announcement r8')).toBeVisible();
   });
 
   it('leaves the operator on the created draft when publishing fails, and re-offers Publish', async () => {

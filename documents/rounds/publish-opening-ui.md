@@ -73,7 +73,7 @@ Folder: `C:\Users\skwar\source\repos\memberregistrations\mockups\v2-events\` (44
 
 Mock coverage: claimed 37 · e2e-only 2 · deferred 2 · prose 2.
 
-Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface, 8 pinned states, 6 claims (5 spec-required AC-56, caption mock-only), `EVE-PUBLISH` story; inventory AC-56 claimed, AC-62 **deferred** → backlog row `AC-62 publish door unwitnessed`. One P3 noted: 30/31 note omits the `v2` marker (left as reviewed so the hash holds). Parity ledger gained the five rows (not implemented, test `-`); guards 88/88 green with the record re-pin.
+Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface, 8 pinned states, 6 claims (5 spec-required AC-56, caption mock-only), `EVE-PUBLISH` story; inventory AC-56 claimed, AC-62 **deferred** → backlog row `AC-62 publish door unwitnessed`. One P3 noted: 30/31 note omits the `v2` marker (left as reviewed so the hash holds). Parity ledger gained the five rows (test `-`); the round-1 rework closed them to `implemented` with their DOM witnesses (see Review). Guards 88/88 green with the record re-pin.
 
 ## Deviations
 
@@ -86,15 +86,45 @@ Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface
 - **44-family hit list from the grep**: the only `44*` state carrying the false sentence is `44c` (v2); the card note also appeared in `13`, `13b`, `13c` — all re-cut. `44`, `44b`, `44d` untouched.
 - **Typed count framed as an arbitrary confirmation token** (owner 2026-12-16): AC-56 clause + drawing 29 copy now state the number is a check the officer has read the reach, not a figure to verify. The server's check (non-blank typed value) is unchanged.
 - **Activate→Publish rename** (owner 2026-12-16): UI spec FR-42b/FR-42e/AC-56/AC-62 and notifications spec current-tense mentions renamed; backend `status: active` unchanged; historical changelog/quotations untouched.
-- **AC-62 deferred** in the catalogue (not claimed): its clause ends with "disabled" which trips the image-assert absence guard for image entries, and no test yet witnesses the detail Publish door; backlog row `AC-62 publish door unwitnessed` anchors it. The build's tests may claim it in a later catalogue pass once witnessed.
+- **AC-62 deferred** in the catalogue (not claimed): its occurrence-Cancel clause ends with that control `disabled` with the reason shown, and the word trips the catalogue's image-assert absence guard for any image entry citing it — that wording, not a missing witness, is the surviving reason. The detail Publish primary, the door's pick/typed-check follow-through (including one retry carrying both carriers), the held/opened/refused banners and the held read's Retry are now witnessed by DOM tests, the e2e events spec and captures 28–32; backlog row `AC-62 publish door unwitnessed` anchors the wording. The next catalogue pass may claim AC-62 against these witnesses once the guard and the spec wording reconcile.
+- **P3 items deferred** (round-1 review): `EventPlanPage.tsx`'s Revise non-in-force sentence over-claims on cancelled and held plans (it keys on `!inForce` alone); UI spec FR-42b/AC-56 still say "saved but not activated" after the Publish rename (a spec amendment, needing the 0813 review and owner approval, §1); `src/repos/events.ts`'s 409 `event_draft` detail still says "activate it before cancelling an occurrence", and the DOM test mocks "A draft event cannot be cancelled", which the server never sends; the detail's arrival-state drop has no direct test. Backlog row `Publish door deferred P3s (Tier 2 round 1)` carries the list.
 - **P3 not fixed in the catalogue text** (0813 finding): 30/31 notes omit the `v2` marker; changing notes would move the reviewed hash, so left as reviewed and noted here.
 - **Build drifts recorded this round** (also in the baseline README): the pick dialog's facts line is omitted (the plan read carries no per-channel counts and the door issues no preview read); the 44c Revise copy names the fact without the published date (the plan read carries no published instant); the 30/31 card keeps the AC-52 note rather than the drawings' own note; the refusal is code title + API detail + composed repair sentence where 32 draws one paragraph; the acknowledgement label falls back to "Type the count to confirm" when the refusal names no reach (FR-46 starts deferral); the form's pick/ack backdrops are not separately captured (detail drawings only); the server `event_draft` message is unchanged (no wire change).
 
 ## Review
 
-Pending build. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (rung-disable to ollama 1214 on failure).
+Round 1 review returned **REWORK**; the fix batch below answers it. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (rung-disable to ollama 1214 on failure).
 
-Seat: consistent — pending the close review; the reviewer seat stays independent of the worker.
+### Tier 2 round 1 — REWORK
+
+Verdict: REWORK. The blocking finding was the door's carrier handling: an event with two
+offerable matches **and** a reach over the threshold refused twice, and each retry dropped the
+other answer, so pick → `acknowledgement_required` → acknowledge (no `templateId`) →
+`template_ambiguous` looped forever.
+
+- **P1 (blocking) fixed** — `PublishDoor.tsx` accumulates the chosen `templateId` and the typed
+  note; every retry sends the merged body — `status: 'active'` plus whichever carriers it holds,
+  shaped `{ ...(templateId ? { templateId } : {}), ...(note ? { acknowledgement: { note } } : {}) }`.
+  A fresh publish, a settled publish or a cancelled dialog clears the accumulated carriers.
+  Witnessed by new DOM tests on the detail
+  (`carries the pick and the typed note together when the refusals answer in sequence`) and on the
+  create surface (`carries the pick and the typed note together from the create surface`), and by
+  the e2e test `the pick and the typed acknowledgement travel together when both are required`,
+  whose last recorded PATCH carries both carriers. The e2e fixture gained the
+  `ambiguous-acknowledgement` scenario (two matches plus the typed guard; its refusal sentence's
+  reach follows the resolved template, so the pick's 96 is what the typed check asks for).
+- **P2 fixed** — parity ledger rows `28`–`32` now read `implemented` with their DOM gating tests;
+  backlog `AC-62 publish door unwitnessed` and this doc's AC-62 bullet now state the surviving
+  reason (the catalogue's image-assert absence guard on the word "disabled"), not a missing witness.
+- **P3 fixed** — a held publish whose post-publish plan read fails now renders `Retry` in the
+  warning and refetches; a DOM test proves the control and the sentence that lands after it.
+- **Deferred** — the P3 list in the Deviations bullet above (Revise copy, spec wording, the 409
+  detail string, the arrival-state test) to backlog row `Publish door deferred P3s (Tier 2 round 1)`.
+
+Re-review pending; the parent records the round-2 verdict.
+
+Seat: consistent — the reviewer seat stayed independent of the worker in round 1; the round-2
+re-review follows the same rule.
 
 ## Verification
 
@@ -116,6 +146,10 @@ Seat: consistent — pending the close review; the reviewer seat stays independe
   - Capture-verify local state: the five new cases and 13/44c pass at zero tolerance; three pre-existing screens outside this diff fail by tiny diffs (`notifications-plans` 24 px, `notification-plan-not-revised` 11 px, `notification-plan-cancel` 672 px one-word re-wrap) — not re-shot (README keep-only-intentional rule); recorded for the next touch of those screens.
 
 - **Merge with main/U4b (`3294b73`)**: conflicts resolved by union in the protected catalogue (3-way per key: 85 states, 211 entries, 9 surfaces, 13 stories, 9 inventory blocks) and baseline README (95 rows, both prose blocks), plus `EventDetailPage.tsx`/tests, `write-errors.ts`, `fixtures.ts`, `capture.spec.ts`, `backlog.md`, `protected-doc-reviews.json`. §10a merge-union ACCEPTs on catalogue `50f46adf…` and README `96e7ecb9…`, records re-pinned; merge commit `b6477ac`. Parent gates at merge: meta 88/88, targeted DOM 205/205, full e2e 148/148, pre-commit 4/4.
+
+- **Round-1 fix batch (Tier 2 REWORK)**: worker DOM `EventDetailPage` + `EventFormPage` **126/126**; UI typecheck clean; UI prettier clean on the touched files; root meta `events-implementation` **4/4** and `mock-claims` **77/77** (81/81); e2e `events.spec.ts` + `notifications-plans.spec.ts` **31/31** (30 before, plus the new combined-refusal case); publish-door capture-verify **5/5** at `maxDiffPixels: 0` — no baseline moved, because the P1 fix changes no rendered output for the five captures.
+  - One transient DOM failure on the first run of the new form test (the typed-check field was not found although the dialog was); the test passed on every re-run (two pair runs and two form-only runs at 126/126 and 51/51), so it is recorded as a first-run flake rather than a real failure.
+  - The combined-refusal body is asserted at all three steps: `{ status: 'active' }`, then `{ status: 'active', templateId }`, then `{ status: 'active', templateId, acknowledgement: { note } }` — in the detail DOM test, the form DOM test and `gateway.lastEventPatch` in e2e.
 
 gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 

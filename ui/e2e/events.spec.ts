@@ -382,6 +382,41 @@ test('the draft detail publishes through the pick when two templates match', asy
   expect(gateway.lastEventPatch).toEqual({ status: 'active', templateId: 'template-welcome' });
 });
 
+test('the pick and the typed acknowledgement travel together when both are required', async ({
+  page,
+  gateway,
+}) => {
+  // P1/FR-98: the server resolves the template before the acknowledgement check,
+  // so two matches AND a reach over the threshold refuse twice. The last retry
+  // must carry the pick and the note: dropping either loops the door forever.
+  gateway.publishDoor = 'ambiguous-acknowledgement';
+  await open(page, '/events/event-publish-door');
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  const pick = page.getByRole('dialog', { name: 'Several templates match this event' });
+  await expect(pick).toBeVisible();
+  await pick.getByRole('combobox', { name: 'Template' }).click();
+  await page.getByRole('option', { name: /Evening welcome/ }).click();
+  await pick.getByRole('button', { name: 'Publish' }).click();
+
+  // The pick's retry answers `acknowledgement_required`; the typed check opens
+  // and the pick is still held - the body that produced it carried the pick alone.
+  const ack = page.getByRole('dialog', { name: 'Type the count to confirm' });
+  await expect(ack).toBeVisible();
+  expect(gateway.lastEventPatch).toEqual({ status: 'active', templateId: 'template-welcome' });
+
+  await ack.getByRole('textbox', { name: 'Type 96 to confirm' }).fill('96');
+  await ack.getByRole('button', { name: 'Publish' }).click();
+
+  await expect(page.getByTestId('publish-outcome')).toContainText('Plan opened');
+  await expect(page.getByTestId('publish-outcome')).toContainText('Evening welcome · r3');
+  expect(gateway.lastEventPatch).toEqual({
+    status: 'active',
+    templateId: 'template-welcome',
+    acknowledgement: { note: '96' },
+  });
+});
+
 test('a held publish warns, names the coverage reason and claims no plan', async ({
   page,
   gateway,

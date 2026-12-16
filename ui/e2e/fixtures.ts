@@ -4815,8 +4815,14 @@ const PLAN_MATCH_SUNDAY: NotificationPlanMatchingTemplate = {
  * (drawings 28-32). Only `event-publish-door` reads the knob; every other event
  * keeps the plan its own fixture carries, so the default (`opened`) only moves
  * the events whose test asked for another state.
+ *
+ * `ambiguous-acknowledgement` is the combined refusal: two offerable matches
+ * **and** a reach over the threshold, so the server answers
+ * `template_ambiguous`, then `acknowledgement_required` on the pick's retry
+ * (the template resolves first), and only a body carrying both settles.
  */
-export type PublishDoorScenario = 'opened' | 'ambiguous' | 'acknowledgement' | 'held' | 'no_match';
+export type PublishDoorScenario =
+  'opened' | 'ambiguous' | 'ambiguous-acknowledgement' | 'acknowledgement' | 'held' | 'no_match';
 
 /** Drawing 28's two offerable matches, as the plan read lists them to the pick. */
 const PLAN_MATCH_ANNOUNCEMENT: NotificationPlanMatchingTemplate = {
@@ -4874,8 +4880,9 @@ const OPENED_PLAN_FACTS: Readonly<
 };
 
 /** The `422 acknowledgement_required` sentence the door shows (drawing 29). */
-const ACKNOWLEDGEMENT_SENTENCE =
-  'This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement';
+function acknowledgementSentence(reach: number): string {
+  return `This act reaches ${reach} SMS messages, above the 100 the church confirms; carry an acknowledgement`;
+}
 
 /** The instant a publish's announce resolves at, for the plan read that follows it. */
 const PUBLISH_OPENED_AT = '2026-12-06T17:30:00.000Z';
@@ -4889,7 +4896,7 @@ function publishDoorPlan(eventId: string, scenario: PublishDoorScenario): Notifi
   const matchingTemplates =
     scenario === 'no_match'
       ? []
-      : scenario === 'ambiguous'
+      : scenario === 'ambiguous' || scenario === 'ambiguous-acknowledgement'
         ? [PLAN_MATCH_ANNOUNCEMENT, PLAN_MATCH_WELCOME]
         : [PLAN_MATCH_ANNOUNCEMENT];
   return {
@@ -5060,13 +5067,14 @@ function publishAnswer(
   }
 
   // The SMS spend guard (N-3): the door's own sentence names the reach and the
-  // threshold, and the typed acknowledgement is what settles the retry.
+  // threshold, and the typed acknowledgement is what settles the retry. The
+  // combined scenario requires it too, after the template has resolved.
   const typed = text(asRecord(body.acknowledgement).note).trim();
-  if (scenario === 'acknowledgement' && !typed) {
+  if ((scenario === 'acknowledgement' || scenario === 'ambiguous-acknowledgement') && !typed) {
     return {
       kind: 'refused',
       code: 'acknowledgement_required',
-      detail: ACKNOWLEDGEMENT_SENTENCE,
+      detail: acknowledgementSentence(OPENED_PLAN_FACTS[chosen.id]?.smsReach ?? 128),
     };
   }
 

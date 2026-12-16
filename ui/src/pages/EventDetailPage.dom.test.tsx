@@ -952,6 +952,97 @@ describe('EventDetailPage write verbs', () => {
     );
   });
 
+  it('carries the pick and the typed note together when the refusals answer in sequence', async () => {
+    // P1: the server resolves the template before the acknowledgement check, so
+    // one event can refuse twice. Each retry must send every carrier accumulated
+    // so far, or picking then acknowledging would loop forever.
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    notificationState.plan = ambiguousPlan();
+    const sentence =
+      'This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement';
+    updateEventParentMock
+      .mockRejectedValueOnce(
+        new ApiError(422, 'Several templates match this event; name one with templateId', {
+          code: 'template_ambiguous',
+        }),
+      )
+      .mockRejectedValueOnce(new ApiError(422, sentence, { code: 'acknowledgement_required' }))
+      .mockResolvedValueOnce({
+        ...PARENT,
+        status: 'active',
+        openedPlan: {
+          templateId: 'template-2',
+          templateName: 'Evening welcome',
+          templateRevision: 3,
+          revision: 1,
+          instanceCount: 3,
+          smsReach: 96,
+        },
+      });
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+
+    const pick = await screen.findByRole('dialog', {
+      name: 'Several templates match this event',
+    });
+    await user.click(await within(pick).findByRole('combobox', { name: 'Template' }));
+    await user.click(await screen.findByRole('option', { name: /Evening welcome/ }));
+    await user.click(within(pick).getByRole('button', { name: 'Publish' }));
+
+    // The pick's retry answers `acknowledgement_required`: the typed check opens.
+    const ack = await screen.findByRole('dialog', { name: 'Type the count to confirm' });
+    await user.type(within(ack).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
+    await user.click(within(ack).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(updateEventParentMock).toHaveBeenCalledTimes(3));
+    // The immediate attempt carries status alone, the pick retry adds the pick,
+    // and the acknowledgement retry keeps the pick while adding the note.
+    expect(updateEventParentMock.mock.calls[0]?.[3]).toEqual({ status: 'active' });
+    expect(updateEventParentMock.mock.calls[1]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-2',
+    });
+    expect(updateEventParentMock.mock.calls[2]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-2',
+      acknowledgement: { note: '128' },
+    });
+    // A combined retry settles: the banner claims the plan the pick froze.
+    expect(await screen.findByText('Plan opened')).toBeVisible();
+    expect(screen.getByText(/Evening welcome · r3 · plan revision r1/)).toBeVisible();
+  });
+
+  it('offers Retry when the held read fails, and refetches on the click', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    const user = userEvent.setup();
+    renderDetail();
+    // Settle the card's own read before the post-publish read is made to fail.
+    const card = await screen.findByTestId('plan-status-card');
+    await within(card).findByText('In force');
+
+    notificationState.failPlan = true;
+    const readsBefore = getNotificationPlanMock.mock.calls.length;
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+    // Both the card and the banner can say it; the door's own words are the banner's.
+    const banner = await screen.findByTestId('publish-outcome');
+    expect(await within(banner).findByText(/The plan could not be read/)).toBeVisible();
+    const retry = within(banner).getByRole('button', { name: 'Retry' });
+
+    notificationState.failPlan = false;
+    notificationState.plan = notRevised('held', 'cadence_too_coarse');
+    await user.click(retry);
+
+    expect(
+      await screen.findByText(/Held — the cadence is too coarse for a starts slot/),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(getNotificationPlanMock.mock.calls.length).toBeGreaterThan(readsBefore),
+    );
+  });
+
   it('warns of a held publish with the coverage reason and claims no plan', async () => {
     getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
     updateEventParentMock.mockResolvedValueOnce({

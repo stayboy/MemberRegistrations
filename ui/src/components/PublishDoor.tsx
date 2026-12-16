@@ -48,6 +48,15 @@ import { DialogShell } from './DialogShell';
  *   sentence (the reach and the threshold); the retry carries
  *   `acknowledgement: { note }` only when the field is non-blank.
  *
+ * The server resolves the template **before** it checks the acknowledgement, so
+ * one event can refuse with both in sequence: a pick whose retry then answers
+ * `acknowledgement_required`. Each answer is therefore **accumulated** in the
+ * controller and every retry sends both carriers it holds - the pick the officer
+ * chose and the note they typed - rather than the answer that opened the last
+ * dialog. A refusal never silently drops the other carrier, or the two dialogs
+ * would loop; a reset (`publish`), a settled publish or a cancelled dialog clears
+ * the carrier that dialog owns.
+ *
  * The other FR-98 refusals banner on the acting surface under their own title,
  * with the repair pointer their code carries. A `200` whose `openedPlan` is
  * null published the event **held**: the plan read is refetched and the warning
@@ -139,6 +148,13 @@ export function usePublishDoor(
   // The gate the state cannot give: two presses in the same tick would both read
   // the pre-render `busy`, so the immediate attempt is guarded by a ref too.
   const inFlight = useRef(false);
+  // The answers a refusal asked for, kept across retries: the pick and the typed
+  // note are two carriers of one request, and the server refuses them in sequence
+  // (template first), so a retry must send whatever has been accumulated so far.
+  const carriers = useRef<{ templateId: string | null; note: string }>({
+    templateId: null,
+    note: '',
+  });
   const [target, setTarget] = useState<{
     readonly id: string;
     readonly name: string | null;
@@ -183,6 +199,8 @@ export function usePublishDoor(
         setOutcome({ kind: 'held' });
         current.onHeld?.();
       }
+      // The publish settled: nothing is left to carry into a later request.
+      carriers.current = { templateId: null, note: '' };
     } catch (error) {
       if (isUnauthorized(error)) {
         void signOut();
@@ -190,7 +208,9 @@ export function usePublishDoor(
       }
       const code = problemCode(error);
       if (code === 'template_ambiguous') {
+        // The server named no template, so no pick can be carried forward.
         setPickedId(null);
+        carriers.current = { ...carriers.current, templateId: null };
         setPickOpen(true);
         return;
       }
@@ -208,34 +228,50 @@ export function usePublishDoor(
   function publish(id: string, next: PublishCallbacks = {}): void {
     if (inFlight.current) return;
     callbacks.current = next;
+    carriers.current = { templateId: null, note: '' };
     setTarget({ id, name: next.eventName?.trim() ? next.eventName : null });
     setOutcome(null);
     setPickOpen(false);
+    setPickedId(null);
     setAcknowledgement(null);
     void attempt(id, { status: 'active' }, next);
   }
 
-  function retry(input: UpdateEventParentInput): void {
+  /** The merged retry: both accumulated carriers travel together (FR-98). */
+  function retry(): void {
     const id = target?.id ?? options.eventId ?? '';
     if (!id) return;
+    const { templateId, note } = carriers.current;
+    const input: UpdateEventParentInput = {
+      status: 'active',
+      ...(templateId ? { templateId } : {}),
+      ...(note ? { acknowledgement: { note } } : {}),
+    };
     void attempt(id, input, callbacks.current);
   }
 
   function confirmPick(): void {
     if (!pickedId || inFlight.current) return;
+    carriers.current = { ...carriers.current, templateId: pickedId };
     setPickOpen(false);
-    retry({ status: 'active', templateId: pickedId });
+    retry();
   }
 
   function confirmAcknowledgement(): void {
     const note = acknowledgement?.value.trim() ?? '';
     if (!note || inFlight.current) return;
+    carriers.current = { ...carriers.current, note };
     setAcknowledgement(null);
-    retry({ status: 'active', acknowledgement: { note } });
+    retry();
   }
 
   const offerable = readyMatchingTemplates(planQuery.data?.matchingTemplates ?? []);
   const reach = acknowledgement ? reachOf(acknowledgement.message) : null;
+
+  /** Abandoning either dialog abandons the flow: no carrier outlives a cancel. */
+  function cancelFlow(): void {
+    carriers.current = { templateId: null, note: '' };
+  }
 
   return {
     publish,
@@ -262,7 +298,11 @@ export function usePublishDoor(
       pickedId,
       choose: setPickedId,
       confirm: confirmPick,
-      cancel: () => setPickOpen(false),
+      cancel: () => {
+        setPickOpen(false);
+        setPickedId(null);
+        cancelFlow();
+      },
       retry: () => {
         void planQuery.refetch();
       },
@@ -276,7 +316,10 @@ export function usePublishDoor(
       change: (value: string) =>
         setAcknowledgement((current) => (current ? { ...current, value } : current)),
       confirm: confirmAcknowledgement,
-      cancel: () => setAcknowledgement(null),
+      cancel: () => {
+        setAcknowledgement(null);
+        cancelFlow();
+      },
     },
   };
 }
@@ -307,8 +350,8 @@ function heldSentence(reason: NotificationCoverageReason | null): string {
 /**
  * The outcome banner a door renders on its acting surface: the refusal under its
  * own code title with the repair pointer, the held warning naming the coverage
- * reason and claiming no plan, or the opened banner naming the four facts and
- * linking to the plan page.
+ * reason and claiming no plan (with a `Retry` when the post-publish read failed),
+ * or the opened banner naming the four facts and linking to the plan page.
  */
 export function PublishOutcomeBanner({
   door,
@@ -361,7 +404,14 @@ export function PublishOutcomeBanner({
               ? 'The event is published; nothing is in force and nothing was sent. The plan could not be read, so this page cannot name why nothing opened.'
               : heldSentence(door.held.reason)}
         </MessageBarBody>
-        <MessageBarActions containerAction={dismiss}>{planLink}</MessageBarActions>
+        <MessageBarActions containerAction={dismiss}>
+          {door.held.failed ? (
+            <Button size="small" appearance="transparent" onClick={door.held.retry}>
+              Retry
+            </Button>
+          ) : null}
+          {planLink}
+        </MessageBarActions>
       </MessageBar>
     );
   }
