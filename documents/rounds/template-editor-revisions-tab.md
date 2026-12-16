@@ -29,7 +29,7 @@ the seat-health rule, and the paid rung behind it served: `grill-flash` on
 `ollama-cloud/deepseek-v4.1-flash:1017`, `reviewer-pro` on `ollama-cloud/deepseek-v4.1-flash:1214`.
 Replacement at round close is the standing decision; a second consecutive day makes it the owner's.
 
-## Grill
+**Seat health update (peak probe, 2026-12-16 12:13):** opencode/deepseek-v4.1-flash-free answered PROBE_OK at the peak flip and is re-enabled as the first rung for eviewer-pro and grill-flash; the morning disable was same-day only.\n\n## Grill
 
 First round (the revisions-tab arrangement, `grill-me` seat, owner answered with two overrides):
 
