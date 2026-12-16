@@ -1233,6 +1233,7 @@ export function ComposeNoticeDialog({
                 date={occurrenceDate}
                 dateLabel={facts.dateLabel}
                 initialNote={reason}
+                planInForce={plan.status === 'in_force'}
                 onClose={() => setCancelOpen(false)}
                 onCancelled={() => {
                   setCancelOpen(false);

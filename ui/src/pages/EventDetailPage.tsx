@@ -263,6 +263,17 @@ export function EventDetailPage() {
   // shape, so this page reads no catalogue: one request, and no second source
   // that could disagree with it (owner, 2026-11-27). The form still fetches the
   // catalogue, because it needs the whole list to choose from.
+  //
+  // AC-62's cancel-success handoff needs the plan's state. This is the same key
+  // and function the Notifications card below uses, so it shares that read
+  // rather than issuing a second request.
+  const planQuery = useQuery({
+    queryKey: ['notification-plan', baseUrl, id],
+    queryFn: ({ signal }) => getNotificationPlan(baseUrl, token, id, signal),
+    enabled: Boolean(token) && id.length > 0,
+  });
+  const planInForce = planQuery.data?.status === 'in_force';
+
   const activateMutation = useMutation({
     mutationFn: () => updateEventParent(baseUrl, token, id, { status: 'active' }),
   });
@@ -1181,9 +1192,11 @@ export function EventDetailPage() {
           eventId={event?.id ?? id}
           date={cancelTarget.date}
           dateLabel={formatDate(cancelTarget.date)}
+          planInForce={planInForce}
           onClose={() => setCancelTarget(null)}
           onCancelled={() => {
-            setCancelTarget(null);
+            // AC-62: the dialog stays mounted so its success state is seen; the
+            // event read moves, the target does not.
             invalidateEvent();
           }}
         />

@@ -108,6 +108,7 @@ Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only 
 - Deps installed via the guard stamp in this worktree before the baseline.
 
 - Slice 1 (dialog shell + Why step) parent gate: composer + EventDetailPage dom **78/78** (worker node lane 686).
+- Slice 4 (doors: Add notice menu, AC-104 rail disclosure, cancel-success handoff via ?compose=) parent gate: composer + plan page + tab + event detail dom **148/148 passed** (worker full DOM 593, node 701).
 - Slice 3 (Review and send: four renders, counts/off grammar, reach warning, timing control, send with refusal routing and the stale second-press) parent gate: composer + preview + wizard + event detail dom **134/134**.
 - Slice 2 (Content step: named pager, four channel pages, takeover, WhatsApp pane, counters) parent gate:
   composer + preview dialog + slot wizard dom **58/58** in the parent run (worker reports composer 24/24 and the

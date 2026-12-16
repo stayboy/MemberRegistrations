@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
 import type { EventParentDetailItem } from '../../api/events';
@@ -408,19 +409,21 @@ function renderDialog(
   const onDateCancelled = vi.fn();
   const onNoticeSent = vi.fn();
   renderWithProviders(
-    <ThemeProvider>
-      <DateTimeProvider>
-        <ComposeNoticeDialog
-          open
-          event={options.event ?? event()}
-          plan={options.plan ?? cancelledPlan()}
-          occurrenceDate={DATE}
-          onClose={onClose}
-          onDateCancelled={onDateCancelled}
-          onNoticeSent={onNoticeSent}
-        />
-      </DateTimeProvider>
-    </ThemeProvider>,
+    <MemoryRouter>
+      <ThemeProvider>
+        <DateTimeProvider>
+          <ComposeNoticeDialog
+            open
+            event={options.event ?? event()}
+            plan={options.plan ?? cancelledPlan()}
+            occurrenceDate={DATE}
+            onClose={onClose}
+            onDateCancelled={onDateCancelled}
+            onNoticeSent={onNoticeSent}
+          />
+        </DateTimeProvider>
+      </ThemeProvider>
+    </MemoryRouter>,
   );
   return { onClose, onDateCancelled, onNoticeSent };
 }
