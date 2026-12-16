@@ -984,15 +984,27 @@ describe('EventDetailPage write verbs', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
 
-    const pick = await screen.findByRole('dialog', {
-      name: 'Several templates match this event',
-    });
-    await user.click(await within(pick).findByRole('combobox', { name: 'Template' }));
-    await user.click(await screen.findByRole('option', { name: /Evening welcome/ }));
-    await user.click(within(pick).getByRole('button', { name: 'Publish' }));
+    const pick = await screen.findByRole(
+      'dialog',
+      { name: 'Several templates match this event' },
+      { timeout: 5000 },
+    );
+    await user.click(
+      await within(pick).findByRole('combobox', { name: 'Template' }, { timeout: 5000 }),
+    );
+    await user.click(
+      await screen.findByRole('option', { name: /Evening welcome/ }, { timeout: 5000 }),
+    );
+    const pickPublish = within(pick).getByRole('button', { name: 'Publish' });
+    await waitFor(() => expect(pickPublish).toBeEnabled(), { timeout: 5000 });
+    await user.click(pickPublish);
 
     // The pick's retry answers `acknowledgement_required`: the typed check opens.
-    const ack = await screen.findByRole('dialog', { name: 'Type the count to confirm' });
+    const ack = await screen.findByRole(
+      'dialog',
+      { name: 'Type the count to confirm' },
+      { timeout: 5000 },
+    );
     await user.type(within(ack).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
     await user.click(within(ack).getByRole('button', { name: 'Publish' }));
 
@@ -1010,7 +1022,7 @@ describe('EventDetailPage write verbs', () => {
       acknowledgement: { note: '128' },
     });
     // A combined retry settles: the banner claims the plan the pick froze.
-    expect(await screen.findByText('Plan opened')).toBeVisible();
+    expect(await screen.findByText('Plan opened', {}, { timeout: 5000 })).toBeVisible();
     expect(screen.getByText(/Evening welcome · r3 · plan revision r1/)).toBeVisible();
   });
 

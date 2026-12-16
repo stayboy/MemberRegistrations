@@ -746,12 +746,27 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
     await user.click(screen.getByRole('button', { name: 'Save and publish' }));
 
-    const pick = await screen.findByRole('dialog', { name: 'Several templates match this event' });
-    await user.click(await within(pick).findByRole('combobox', { name: 'Template' }));
-    await user.click(await screen.findByRole('option', { name: /Sunday announcement/ }));
-    await user.click(within(pick).getByRole('button', { name: 'Publish' }));
+    // The DOM lane runs many files in one process; give the two dialogs a load budget.
+    const pick = await screen.findByRole(
+      'dialog',
+      { name: 'Several templates match this event' },
+      { timeout: 5000 },
+    );
+    await user.click(
+      await within(pick).findByRole('combobox', { name: 'Template' }, { timeout: 5000 }),
+    );
+    await user.click(
+      await screen.findByRole('option', { name: /Sunday announcement/ }, { timeout: 5000 }),
+    );
+    const pickPublish = within(pick).getByRole('button', { name: 'Publish' });
+    await waitFor(() => expect(pickPublish).toBeEnabled(), { timeout: 5000 });
+    await user.click(pickPublish);
 
-    const ack = await screen.findByRole('dialog', { name: 'Type the count to confirm' });
+    const ack = await screen.findByRole(
+      'dialog',
+      { name: 'Type the count to confirm' },
+      { timeout: 5000 },
+    );
     await user.type(within(ack).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
     await user.click(within(ack).getByRole('button', { name: 'Publish' }));
 
@@ -768,7 +783,9 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     });
     // The create is not repeated, and the opened summary is handed to the detail.
     expect(createMock).toHaveBeenCalledTimes(1);
-    expect(await screen.findByText('opened Sunday announcement r8')).toBeVisible();
+    expect(
+      await screen.findByText('opened Sunday announcement r8', {}, { timeout: 5000 }),
+    ).toBeVisible();
   });
 
   it('leaves the operator on the created draft when publishing fails, and re-offers Publish', async () => {

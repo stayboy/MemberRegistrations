@@ -439,109 +439,117 @@ export function PublishDoorDialogs({ door }: { readonly door: PublishDoor }) {
   const styles = useDoorStyles();
   const { pick, acknowledgement } = door;
   const pickedTemplate = pick.options.find((template) => template.id === pick.pickedId) ?? null;
+  // Only the active dialog is mounted: the pick hands straight to the typed
+  // check on the combined refusal, and two Fluent modals swapping in one commit
+  // can leave the incoming surface aria-hidden under its predecessor's focus
+  // trap. Mounting one at a time keeps the swap deterministic for assistive tech.
   return (
     <>
-      <DialogShell
-        open={pick.open}
-        title="Several templates match this event"
-        confirmLabel="Publish"
-        confirmDisabled={!pick.pickedId}
-        closeBlocked={door.busy}
-        onConfirm={pick.confirm}
-        onCancel={pick.cancel}
-        contentClassName={styles.body}
-      >
-        <Text>
-          {pick.eventName
-            ? `${pick.eventName} — nothing is in force yet. The template you name is the one the plan freezes.`
-            : 'Nothing is in force yet. The template you name is the one the plan freezes.'}
-        </Text>
+      {pick.open ? (
+        <DialogShell
+          open
+          title="Several templates match this event"
+          confirmLabel="Publish"
+          confirmDisabled={!pick.pickedId}
+          closeBlocked={door.busy}
+          onConfirm={pick.confirm}
+          onCancel={pick.cancel}
+          contentClassName={styles.body}
+        >
+          <Text>
+            {pick.eventName
+              ? `${pick.eventName} — nothing is in force yet. The template you name is the one the plan freezes.`
+              : 'Nothing is in force yet. The template you name is the one the plan freezes.'}
+          </Text>
 
-        {pick.pending ? (
-          <Spinner size="tiny" label="Reading the plan…" />
-        ) : pick.failed ? (
-          <MessageBar intent="error">
-            <MessageBarBody>
-              <MessageBarTitle>The plan could not be read</MessageBarTitle>
-              The offerable templates cannot be listed, so no pick can be made.
-            </MessageBarBody>
-            <MessageBarActions
-              containerAction={
-                <Button size="small" appearance="transparent" onClick={pick.retry}>
-                  Retry
-                </Button>
-              }
+          {pick.pending ? (
+            <Spinner size="tiny" label="Reading the plan…" />
+          ) : pick.failed ? (
+            <MessageBar intent="error">
+              <MessageBarBody>
+                <MessageBarTitle>The plan could not be read</MessageBarTitle>
+                The offerable templates cannot be listed, so no pick can be made.
+              </MessageBarBody>
+              <MessageBarActions
+                containerAction={
+                  <Button size="small" appearance="transparent" onClick={pick.retry}>
+                    Retry
+                  </Button>
+                }
+              />
+            </MessageBar>
+          ) : pick.options.length === 0 ? (
+            <MessageBar intent="warning">
+              <MessageBarBody>
+                <MessageBarTitle>No template is ready to pick</MessageBarTitle>
+                The plan read names no offerable template. Re-read it before publishing.
+              </MessageBarBody>
+              <MessageBarActions
+                containerAction={
+                  <Button size="small" appearance="transparent" onClick={pick.retry}>
+                    Retry
+                  </Button>
+                }
+              />
+            </MessageBar>
+          ) : (
+            <Field label="Template">
+              <Dropdown
+                aria-label="Template"
+                placeholder="Choose a template"
+                value={pickedTemplate ? templateLabel(pickedTemplate) : ''}
+                selectedOptions={pick.pickedId ? [pick.pickedId] : []}
+                onOptionSelect={(_, data) => {
+                  if (data.optionValue) pick.choose(data.optionValue);
+                }}
+              >
+                {pick.options.map((template) => (
+                  <Option key={template.id} value={template.id} text={templateLabel(template)}>
+                    <div className={styles.option}>
+                      <Text className={styles.optionLabel}>{templateLabel(template)}</Text>
+                      {template.description.trim() ? (
+                        <Text size={200} className={styles.optionDescription}>
+                          {template.description}
+                        </Text>
+                      ) : null}
+                    </div>
+                  </Option>
+                ))}
+              </Dropdown>
+            </Field>
+          )}
+
+          <Text size={200} className={styles.hint}>
+            Naming one resolves the match refusals — no_matching_template, template_not_ready and
+            template_archived — because the plan freezes the revision the pick names (FR-98).
+          </Text>
+        </DialogShell>
+      ) : null}
+
+      {acknowledgement.open ? (
+        <DialogShell
+          open
+          title="Type the count to confirm"
+          confirmLabel="Publish"
+          confirmDisabled={acknowledgement.value.trim().length === 0}
+          closeBlocked={door.busy}
+          onConfirm={acknowledgement.confirm}
+          onCancel={acknowledgement.cancel}
+          contentClassName={styles.body}
+        >
+          <Text>{acknowledgement.message}</Text>
+          <Field label={acknowledgement.label}>
+            <Input
+              aria-label={acknowledgement.label}
+              value={acknowledgement.value}
+              onChange={(_, data) => acknowledgement.change(data.value)}
             />
-          </MessageBar>
-        ) : pick.options.length === 0 ? (
-          <MessageBar intent="warning">
-            <MessageBarBody>
-              <MessageBarTitle>No template is ready to pick</MessageBarTitle>
-              The plan read names no offerable template. Re-read it before publishing.
-            </MessageBarBody>
-            <MessageBarActions
-              containerAction={
-                <Button size="small" appearance="transparent" onClick={pick.retry}>
-                  Retry
-                </Button>
-              }
-            />
-          </MessageBar>
-        ) : (
-          <Field label="Template">
-            <Dropdown
-              aria-label="Template"
-              placeholder="Choose a template"
-              value={pickedTemplate ? templateLabel(pickedTemplate) : ''}
-              selectedOptions={pick.pickedId ? [pick.pickedId] : []}
-              onOptionSelect={(_, data) => {
-                if (data.optionValue) pick.choose(data.optionValue);
-              }}
-            >
-              {pick.options.map((template) => (
-                <Option key={template.id} value={template.id} text={templateLabel(template)}>
-                  <div className={styles.option}>
-                    <Text className={styles.optionLabel}>{templateLabel(template)}</Text>
-                    {template.description.trim() ? (
-                      <Text size={200} className={styles.optionDescription}>
-                        {template.description}
-                      </Text>
-                    ) : null}
-                  </div>
-                </Option>
-              ))}
-            </Dropdown>
           </Field>
-        )}
-
-        <Text size={200} className={styles.hint}>
-          Naming one resolves the match refusals — no_matching_template, template_not_ready and
-          template_archived — because the plan freezes the revision the pick names (FR-98).
-        </Text>
-      </DialogShell>
-
-      <DialogShell
-        open={acknowledgement.open}
-        title="Type the count to confirm"
-        confirmLabel="Publish"
-        confirmDisabled={acknowledgement.value.trim().length === 0}
-        closeBlocked={door.busy}
-        onConfirm={acknowledgement.confirm}
-        onCancel={acknowledgement.cancel}
-        contentClassName={styles.body}
-      >
-        <Text>{acknowledgement.message}</Text>
-        <Field label={acknowledgement.label}>
-          <Input
-            aria-label={acknowledgement.label}
-            value={acknowledgement.value}
-            onChange={(_, data) => acknowledgement.change(data.value)}
-          />
-        </Field>
-        <Text size={200} className={styles.hint}>
-          {acknowledgement.hint}
-        </Text>
-      </DialogShell>
+          <Text size={200} className={styles.hint}>
+            {acknowledgement.hint}
+          </Text>
+        </DialogShell>
+      ) : null}
     </>
   );
 }

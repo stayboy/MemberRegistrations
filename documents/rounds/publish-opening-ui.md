@@ -159,6 +159,8 @@ lead usage-limited), independent of the worker `ollama-cloud/deepseek-v4.1-flash
   - One transient DOM failure on the first run of the new form test (the typed-check field was not found although the dialog was); the test passed on every re-run (two pair runs and two form-only runs at 126/126 and 51/51), so it is recorded as a first-run flake rather than a real failure.
   - The combined-refusal body is asserted at all three steps: `{ status: 'active' }`, then `{ status: 'active', templateId }`, then `{ status: 'active', templateId, acknowledgement: { note } }` — in the detail DOM test, the form DOM test and `gateway.lastEventPatch` in e2e.
 
+- **Post-review CI stabilization (ui job):** the new combined-refusal DOM tests flaked under the full DOM lane: when the pick hands straight to the typed check, both Fluent `DialogShell`s stayed mounted for one commit and Fluent's modalizer could mark the incoming surface `aria-hidden`, so the dialog was in the DOM but unreachable by role. `PublishDoorDialogs` now mounts only the active dialog (pick or acknowledgement), which removes the swap race for assistive tech too; the two combined tests also carry a 5s load budget and wait for the pick's Publish to enable before clicking. Three consecutive DOM pair runs 126/126 after the fix. Parent `verify:fast` 4/4; CI re-run green.
+
 gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 
 ## Acceptance
