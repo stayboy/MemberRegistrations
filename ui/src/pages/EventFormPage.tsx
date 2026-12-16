@@ -25,7 +25,7 @@ import {
 import { AddRegular } from '@fluentui/react-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError, isUnauthorized } from '../api/errors';
 import {
   createEventParent,
@@ -40,9 +40,15 @@ import {
   type EventScheduleWriteInput,
   type UpdateEventParentInput,
 } from '../api/events';
+import type { NotificationOpenedPlan } from '../api/notification-plans';
 import { useSession } from '../auth/SessionProvider';
 import { AudienceSetPicker } from '../components/AudienceSetPicker';
 import { PageFrame } from '../components/PageFrame';
+import {
+  PublishDoorDialogs,
+  PublishOutcomeBanner,
+  usePublishDoor,
+} from '../components/PublishDoor';
 import { ScheduleBuilder } from '../components/ScheduleBuilder';
 import { SchedulePreview } from '../components/SchedulePreview';
 import { dateInZone } from '../format/capture';
@@ -92,6 +98,15 @@ const useStyles = makeStyles({
     '@media (max-width: 960px)': {
       gridTemplateColumns: 'minmax(0, 1fr)',
     },
+  },
+  // The form's fields are one fieldset so a created draft that failed its publish
+  // is no longer editable on this surface (its Publish retry publishes what the
+  // create wrote). The group draws no frame of its own.
+  formFields: {
+    border: 'none',
+    margin: 0,
+    padding: 0,
+    minWidth: 0,
   },
   main: {
     display: 'flex',
@@ -231,12 +246,6 @@ const useStyles = makeStyles({
     justifyContent: 'center',
     padding: tokens.spacingVerticalXXL,
   },
-  bannerActions: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    paddingTop: tokens.spacingVerticalS,
-  },
 });
 
 function errorMessage(error: unknown): string {
@@ -260,13 +269,17 @@ function plural(count: number, one: string, many: string): string {
   return `${count} ${count === 1 ? one : many}`;
 }
 
-/** The `state` the create hands its edit view when activation failed (FR-42b). */
-interface EventFormLocationState {
-  readonly notActivated?: boolean;
-  readonly activationError?: string;
+/**
+ * The router state the create door hands the event detail when a publish opens
+ * the plan or holds (FR-98, AC-56). The detail shows the same banner on arrival
+ * and drops the state.
+ */
+export interface EventDetailHandover {
+  readonly openedPlan?: NotificationOpenedPlan;
+  readonly held?: boolean;
 }
 
-type CommitMode = 'draft' | 'activate' | 'update';
+type CommitMode = 'draft' | 'publish' | 'update';
 
 /**
  * Events → New event / Edit event (FR-42, FR-42a, FR-42b, FR-42f, AC-56,
@@ -287,7 +300,6 @@ export function EventFormPage() {
   const styles = useStyles();
   const eventStyles = useEventStyles();
   const navigate = useNavigate();
-  const location = useLocation();
   const queryClient = useQueryClient();
   const { id } = useParams<{ id?: string }>();
   const isEdit = Boolean(id);
@@ -301,11 +313,14 @@ export function EventFormPage() {
   const [formFailure, setFormFailure] = useState<WriteFailure | null>(null);
   const [scheduleNotice, setScheduleNotice] = useState<string | null>(null);
   const [seededFor, setSeededFor] = useState<string | null>(null);
-  const [activationError, setActivationError] = useState<string | null>(null);
+  /** The event the create minted; set before its publish runs, so a retry cannot create a second. */
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const [preview, setPreview] = useState<EventPreview | undefined>(undefined);
 
-  const locationState = (location.state ?? null) as EventFormLocationState | null;
-  const notActivated = isEdit && locationState?.notActivated === true;
+  // The publish door (FR-42b, FR-98): the form's **Save and publish** and its
+  // re-offered **Publish** both run it. The create surface knows its event id only
+  // after the create answers, so the door is handed it per press.
+  const door = usePublishDoor();
 
   const parentQuery = useQuery({
     queryKey: ['events', baseUrl, 'detail', id, 'form'],
@@ -352,16 +367,9 @@ export function EventFormPage() {
     mutationFn: (input: EventScheduleWriteInput) =>
       writeEventSchedule(baseUrl, token, id ?? '', input),
   });
-  const activateMutation = useMutation({
-    mutationFn: (eventId: string) =>
-      updateEventParent(baseUrl, token, eventId, { status: 'active' }),
-  });
 
   const isSaving =
-    createMutation.isPending ||
-    updateMutation.isPending ||
-    scheduleMutation.isPending ||
-    activateMutation.isPending;
+    createMutation.isPending || updateMutation.isPending || scheduleMutation.isPending || door.busy;
 
   function invalidateEvents(): void {
     void queryClient.invalidateQueries({ queryKey: ['events', baseUrl] });
@@ -507,7 +515,7 @@ export function EventFormPage() {
   }
 
   function submit(mode: CommitMode): void {
-    if (isSaving) return;
+    if (isSaving || createdId) return;
 
     const nextErrors = validateEventForm(
       values,
@@ -518,7 +526,6 @@ export function EventFormPage() {
 
     setFormFailure(null);
     setScheduleNotice(null);
-    setActivationError(null);
 
     if (mode === 'update') {
       // FR-42h: the rule is sent only when it changed, and only when the write
@@ -577,49 +584,36 @@ export function EventFormPage() {
           return;
         }
 
-        // FR-42b/AC-56: activation is its own PATCH. A failure leaves the
-        // operator on the created event, says the draft was saved, and
-        // re-offers Activate — it never reports the create as failed.
-        activateMutation.mutate(created.id, {
-          onSuccess: () => {
-            invalidateEvents();
-            navigate(`/events/${encodeURIComponent(created.id)}`);
-          },
-          onError: (error: unknown) => {
-            invalidateEvents();
-            if (isUnauthorized(error)) {
-              void signOut();
-              return;
-            }
-            navigate(`/events/${encodeURIComponent(created.id)}/edit`, {
-              replace: true,
-              state: {
-                notActivated: true,
-                activationError: errorMessage(error),
-              } satisfies EventFormLocationState,
-            });
-          },
-        });
+        // FR-42b/AC-56: publishing is its own PATCH. The minted id is recorded
+        // first, so a retry publishes this draft and can never create a second
+        // event. A refusal leaves the operator here with the created draft, a
+        // warning that it was saved but not published, and Publish re-offered.
+        setCreatedId(created.id);
+        publishCreated(created.id);
       },
       onError: onRequestError,
     });
   }
 
-  function activateDraft(): void {
-    if (!id || isSaving) return;
-    setActivationError(null);
-
-    activateMutation.mutate(id, {
-      onSuccess: () => {
-        invalidateEvents();
-        navigate(`/events/${encodeURIComponent(id)}`);
+  /**
+   * The form's publish door (FR-42b, FR-98). A successful opening hands its
+   * summary to the detail in router state; a held publish hands the held flag,
+   * so the detail draws the warning and its card names the coverage reason. The
+   * request itself is the shared door's - the form composes no PATCH of its own.
+   */
+  function publishCreated(eventId: string): void {
+    setFormFailure(null);
+    door.publish(eventId, {
+      eventName: values.name.trim(),
+      onOpened: (plan) => {
+        navigate(`/events/${encodeURIComponent(eventId)}`, {
+          state: { openedPlan: plan } satisfies EventDetailHandover,
+        });
       },
-      onError: (error: unknown) => {
-        if (isUnauthorized(error)) {
-          void signOut();
-          return;
-        }
-        setActivationError(errorMessage(error));
+      onHeld: () => {
+        navigate(`/events/${encodeURIComponent(eventId)}`, {
+          state: { held: true } satisfies EventDetailHandover,
+        });
       },
     });
   }
@@ -678,7 +672,6 @@ export function EventFormPage() {
   const periods = periodsQuery.data ?? [];
   const selectedPeriod = periods.find((period) => period.id === values.schedule.periodId);
   const firstResolvedDate = preview?.occurrences[0]?.date;
-  const activationMessage = activationError ?? locationState?.activationError ?? null;
 
   // The catalogue's shape for the chosen period, or null when there is no row:
   // the line then makes no span claim (round `detail-grammar`, Q4).
@@ -791,20 +784,40 @@ export function EventFormPage() {
       description={description}
       controls={
         <>
-          <Button appearance="secondary" onClick={cancel} disabled={isSaving}>
-            Cancel
-          </Button>
+          {createdId ? (
+            <Button
+              appearance="secondary"
+              onClick={() => navigate(`/events/${encodeURIComponent(createdId)}`)}
+              disabled={isSaving}
+            >
+              Open event
+            </Button>
+          ) : (
+            <Button appearance="secondary" onClick={cancel} disabled={isSaving}>
+              Cancel
+            </Button>
+          )}
           {isEdit ? (
             <Button appearance="primary" onClick={() => submit('update')} disabled={isSaving}>
               Save changes
+            </Button>
+          ) : createdId ? (
+            // The create is done: the only remaining act on this surface is the
+            // publish door's retry, so no second event can be created (AC-56).
+            <Button
+              appearance="primary"
+              onClick={() => publishCreated(createdId)}
+              disabled={isSaving}
+            >
+              Publish
             </Button>
           ) : (
             <>
               <Button appearance="secondary" onClick={() => submit('draft')} disabled={isSaving}>
                 Save draft
               </Button>
-              <Button appearance="primary" onClick={() => submit('activate')} disabled={isSaving}>
-                Save and activate
+              <Button appearance="primary" onClick={() => submit('publish')} disabled={isSaving}>
+                Save and publish
               </Button>
             </>
           )}
@@ -812,32 +825,29 @@ export function EventFormPage() {
       }
     >
       <div className={eventStyles.page}>
-        {notActivated ? (
+        {/* FR-42b/AC-56: the created draft is kept when its publish was refused;
+            the form says it was saved but not published, never that the create
+            failed, and offers the door's retry. */}
+        {createdId && !door.busy && door.outcome?.kind !== 'opened' ? (
           <MessageBar intent="warning">
             <MessageBarBody>
-              <MessageBarTitle>Saved as a draft but not activated</MessageBarTitle>
-              The event was created. Activation failed
-              {activationMessage ? `: ${activationMessage}` : '.'} You can activate it here, or from
-              the event detail.
-              <div className={styles.bannerActions}>
-                <Button
-                  appearance="primary"
-                  size="small"
-                  onClick={activateDraft}
-                  disabled={isSaving}
-                >
-                  Activate
-                </Button>
-              </div>
-            </MessageBarBody>{' '}
+              <MessageBarTitle>Saved as a draft but not published</MessageBarTitle>
+              The event was created. It is still a draft, so nothing has been sent. Publish it here,
+              or open the event and publish from the detail.
+            </MessageBarBody>
           </MessageBar>
         ) : null}
+
+        {/* The publish door's outcome: the code's own title with its repair
+            pointer, or the held warning. An opened publish leaves this surface. */}
+        <PublishOutcomeBanner door={door} />
 
         <form
           className={styles.form}
           onSubmit={(event) => {
             event.preventDefault();
-            submit(isEdit ? 'update' : 'activate');
+            if (createdId) return;
+            submit(isEdit ? 'update' : 'publish');
           }}
           noValidate
         >
@@ -861,504 +871,517 @@ export function EventFormPage() {
             </MessageBar>
           ) : null}
 
-          <div className={styles.columns}>
-            <div className={styles.main} role="group" aria-label="Event details">
-              <section className={styles.section} aria-labelledby="event-identity-heading">
-                <div className={styles.sectionHeader}>
-                  <h2 id="event-identity-heading" className={styles.sectionTitle}>
-                    Identity
-                  </h2>
-                  <Text size={200} className={styles.helper}>
-                    {isEdit
-                      ? 'The event number is minted by the server and never changes.'
-                      : 'The event number is minted by the server when you save, and never changes.'}
-                  </Text>
-                </div>
+          <fieldset className={styles.formFields} disabled={createdId !== null}>
+            <div className={styles.columns}>
+              <div className={styles.main} role="group" aria-label="Event details">
+                <section className={styles.section} aria-labelledby="event-identity-heading">
+                  <div className={styles.sectionHeader}>
+                    <h2 id="event-identity-heading" className={styles.sectionTitle}>
+                      Identity
+                    </h2>
+                    <Text size={200} className={styles.helper}>
+                      {isEdit
+                        ? 'The event number is minted by the server and never changes.'
+                        : 'The event number is minted by the server when you save, and never changes.'}
+                    </Text>
+                  </div>
 
-                {isEdit ? (
-                  <Field label="Event number">
+                  {isEdit ? (
+                    <Field label="Event number">
+                      <Input
+                        value={values.eventNo}
+                        readOnly
+                        className={mergeClasses(styles.readOnlyField, 'ef-readonly')}
+                      />
+                    </Field>
+                  ) : null}
+
+                  <Field
+                    label="Name"
+                    required
+                    validationState={errors.name ? 'error' : 'none'}
+                    validationMessage={errors.name}
+                  >
                     <Input
-                      value={values.eventNo}
-                      readOnly
-                      className={mergeClasses(styles.readOnlyField, 'ef-readonly')}
+                      value={values.name}
+                      maxLength={200}
+                      onChange={(_, data) => setField('name', data.value)}
                     />
                   </Field>
-                ) : null}
 
-                <Field
-                  label="Name"
-                  required
-                  validationState={errors.name ? 'error' : 'none'}
-                  validationMessage={errors.name}
-                >
-                  <Input
-                    value={values.name}
-                    maxLength={200}
-                    onChange={(_, data) => setField('name', data.value)}
+                  <AudienceSetPicker
+                    value={values.audienceIds}
+                    onChange={(audienceIds) => setField('audienceIds', audienceIds)}
+                    countAt={countAt}
+                    validationState={errors.audienceIds ? 'error' : 'none'}
+                    validationMessage={errors.audienceIds}
                   />
-                </Field>
 
-                <AudienceSetPicker
-                  value={values.audienceIds}
-                  onChange={(audienceIds) => setField('audienceIds', audienceIds)}
-                  countAt={countAt}
-                  validationState={errors.audienceIds ? 'error' : 'none'}
-                  validationMessage={errors.audienceIds}
-                />
+                  <Field
+                    label="Description (optional)"
+                    validationState={errors.description ? 'error' : 'none'}
+                    validationMessage={errors.description}
+                  >
+                    <Textarea
+                      value={values.description}
+                      maxLength={2000}
+                      rows={3}
+                      resize="vertical"
+                      onChange={(_, data) => setField('description', data.value)}
+                    />
+                  </Field>
 
-                <Field
-                  label="Description (optional)"
-                  validationState={errors.description ? 'error' : 'none'}
-                  validationMessage={errors.description}
-                >
-                  <Textarea
-                    value={values.description}
-                    maxLength={2000}
-                    rows={3}
-                    resize="vertical"
-                    onChange={(_, data) => setField('description', data.value)}
-                  />
-                </Field>
+                  <p className={styles.cycle}>{cycleLine}</p>
+                </section>
 
-                <p className={styles.cycle}>{cycleLine}</p>
-              </section>
-
-              <section className={styles.section} aria-labelledby="event-dates-heading">
-                <div className={styles.sectionHeader}>
-                  <div className={styles.sectionTitleRow}>
-                    <h2 id="event-dates-heading" className={styles.sectionTitle}>
-                      Dates
-                    </h2>
-                    {isEdit ? null : (
-                      <Switch
-                        checked={values.repeats}
-                        onChange={(_, data) => setField('repeats', data.checked)}
-                        label="Repeats"
-                      />
+                <section className={styles.section} aria-labelledby="event-dates-heading">
+                  <div className={styles.sectionHeader}>
+                    <div className={styles.sectionTitleRow}>
+                      <h2 id="event-dates-heading" className={styles.sectionTitle}>
+                        Dates
+                      </h2>
+                      {isEdit ? null : (
+                        <Switch
+                          checked={values.repeats}
+                          onChange={(_, data) => setField('repeats', data.checked)}
+                          label="Repeats"
+                        />
+                      )}
+                    </div>
+                    {isEdit ? (
+                      datesHelper ? (
+                        <Text size={200} className={styles.helper}>
+                          {datesHelper}
+                        </Text>
+                      ) : null
+                    ) : (
+                      <Text size={200} className={styles.helper}>
+                        {values.repeats
+                          ? 'The API generates the first window from this rule, or resolves the period’s dates. The weekday or day comes from the start date in When and where.'
+                          : 'One row per date, and nothing else. Each date is unique; the API derives the event’s range from them.'}
+                      </Text>
                     )}
                   </div>
+
                   {isEdit ? (
-                    datesHelper ? (
-                      <Text size={200} className={styles.helper}>
-                        {datesHelper}
-                      </Text>
-                    ) : null
-                  ) : (
-                    <Text size={200} className={styles.helper}>
-                      {values.repeats
-                        ? 'The API generates the first window from this rule, or resolves the period’s dates. The weekday or day comes from the start date in When and where.'
-                        : 'One row per date, and nothing else. Each date is unique; the API derives the event’s range from them.'}
-                    </Text>
-                  )}
-                </div>
+                    <>
+                      {scheduleLocked ? (
+                        <MessageBar intent="warning">
+                          <MessageBarBody>
+                            <MessageBarTitle>The schedule cannot change</MessageBarTitle>
+                            {lockSentence ? `${lockSentence} ` : ''}The name, description, audience
+                            and times still save; a schedule write here is refused{' '}
+                            <strong>409 recurrence_locked</strong>.
+                          </MessageBarBody>
+                        </MessageBar>
+                      ) : null}
 
-                {isEdit ? (
-                  <>
-                    {scheduleLocked ? (
-                      <MessageBar intent="warning">
-                        <MessageBarBody>
-                          <MessageBarTitle>The schedule cannot change</MessageBarTitle>
-                          {lockSentence ? `${lockSentence} ` : ''}The name, description, audience
-                          and times still save; a schedule write here is refused{' '}
-                          <strong>409 recurrence_locked</strong>.
-                        </MessageBarBody>
-                      </MessageBar>
-                    ) : null}
-
-                    {scheduleEditable ? (
-                      parentPeriod && parentPeriod.frequency === null ? (
-                        <>
-                          <div className={styles.cycleRepairRow}>
-                            <Field
-                              label="Cycle month"
-                              required
-                              validationState={errors.cycleMonth ? 'error' : 'none'}
-                              validationMessage={errors.cycleMonth}
-                            >
-                              <Input
-                                type="month"
-                                min={cycleMinMonth}
-                                value={values.schedule.cycleMonth}
-                                onChange={(_, data) => patchSchedule({ cycleMonth: data.value })}
+                      {scheduleEditable ? (
+                        parentPeriod && parentPeriod.frequency === null ? (
+                          <>
+                            <div className={styles.cycleRepairRow}>
+                              <Field
+                                label="Cycle month"
+                                required
+                                validationState={errors.cycleMonth ? 'error' : 'none'}
+                                validationMessage={errors.cycleMonth}
+                              >
+                                <Input
+                                  type="month"
+                                  min={cycleMinMonth}
+                                  value={values.schedule.cycleMonth}
+                                  onChange={(_, data) => patchSchedule({ cycleMonth: data.value })}
+                                />
+                              </Field>
+                              <SchedulePreview
+                                input={previewInput}
+                                context={scheduleContext}
+                                onPreview={setPreview}
+                                inline
                               />
-                            </Field>
+                            </div>
+                            <Text size={200} className={styles.helper}>
+                              Changing the month replaces {cycleRepairNoun} in force; nothing dated
+                              today or earlier is touched.
+                            </Text>
+                          </>
+                        ) : (
+                          <>
+                            <ScheduleBuilder
+                              value={values.schedule}
+                              onChange={patchSchedule}
+                              effectiveFrom={values.effectiveFrom}
+                              endsOn={values.endsOn}
+                              onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
+                              errors={errors}
+                              periods={periods}
+                              periodsLoading={periodsQuery.isPending}
+                              periodsError={periodsQuery.isError}
+                              fixedArm={parentPeriod ? 'period' : 'rule'}
+                            />
+                            <Text size={200} className={styles.helper}>
+                              {parentPeriod
+                                ? 'Saving a changed period replaces the dates it generated and regenerates the calendar to match.'
+                                : `Saving a changed rule replaces the dates from ${
+                                    schedule ? formatDate(schedule.effectiveFrom) : 'its start date'
+                                  } and regenerates the calendar to match.`}{' '}
+                              Nothing dated today or earlier is touched; an unchanged schedule sends
+                              no write.
+                            </Text>
                             <SchedulePreview
                               input={previewInput}
                               context={scheduleContext}
                               onPreview={setPreview}
-                              inline
                             />
-                          </div>
-                          <Text size={200} className={styles.helper}>
-                            Changing the month replaces {cycleRepairNoun} in force; nothing dated
-                            today or earlier is touched.
-                          </Text>
-                        </>
+                          </>
+                        )
                       ) : (
                         <>
-                          <ScheduleBuilder
-                            value={values.schedule}
-                            onChange={patchSchedule}
-                            effectiveFrom={values.effectiveFrom}
-                            endsOn={values.endsOn}
-                            onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
-                            errors={errors}
-                            periods={periods}
-                            periodsLoading={periodsQuery.isPending}
-                            periodsError={periodsQuery.isError}
-                            fixedArm={parentPeriod ? 'period' : 'rule'}
-                          />
-                          <Text size={200} className={styles.helper}>
-                            {parentPeriod
-                              ? 'Saving a changed period replaces the dates it generated and regenerates the calendar to match.'
-                              : `Saving a changed rule replaces the dates from ${
-                                  schedule ? formatDate(schedule.effectiveFrom) : 'its start date'
-                                } and regenerates the calendar to match.`}{' '}
-                            Nothing dated today or earlier is touched; an unchanged schedule sends
-                            no write.
-                          </Text>
-                          <SchedulePreview
-                            input={previewInput}
-                            context={scheduleContext}
-                            onPreview={setPreview}
-                          />
-                        </>
-                      )
-                    ) : (
-                      <>
-                        <div className={styles.readOnlyRows}>
-                          <div className={styles.readOnlyRow}>
-                            <Text className={styles.label}>Repeats</Text>
-                            <Text>
-                              {parentPeriod
-                                ? parentPeriod.name
-                                : parent?.recurrence
-                                  ? storedCadence
-                                    ? cadenceLabel(storedCadence)
-                                    : "A schedule outside the form's vocabulary"
-                                  : 'Standalone event'}
+                          <div className={styles.readOnlyRows}>
+                            <div className={styles.readOnlyRow}>
+                              <Text className={styles.label}>Repeats</Text>
+                              <Text>
+                                {parentPeriod
+                                  ? parentPeriod.name
+                                  : parent?.recurrence
+                                    ? storedCadence
+                                      ? cadenceLabel(storedCadence)
+                                      : "A schedule outside the form's vocabulary"
+                                    : 'Standalone event'}
+                              </Text>
+                            </div>
+                            {schedule ? (
+                              <>
+                                <div className={styles.readOnlyRow}>
+                                  <Text className={styles.label}>Schedule</Text>
+                                  <Text>{storedRule ?? schedule.rrule}</Text>
+                                </div>
+                                <div className={styles.readOnlyRow}>
+                                  <Text className={styles.label}>From</Text>
+                                  <Text>{formatDate(schedule.effectiveFrom)}</Text>
+                                </div>
+                                <div className={styles.readOnlyRow}>
+                                  <Text className={styles.label}>Ends on</Text>
+                                  <Text>
+                                    {schedule.endsOn ? formatDate(schedule.endsOn) : 'No end date'}
+                                  </Text>
+                                </div>
+                              </>
+                            ) : null}
+                          </div>
+                          {!scheduleLocked && parent?.recurrence && !storedRuleInVocabulary ? (
+                            <Text size={200} className={styles.helper}>
+                              The stored rule sits outside the form’s vocabulary, so it is shown
+                              from its stored string rather than edited.
                             </Text>
-                          </div>
-                          {schedule ? (
-                            <>
-                              <div className={styles.readOnlyRow}>
-                                <Text className={styles.label}>Schedule</Text>
-                                <Text>{storedRule ?? schedule.rrule}</Text>
-                              </div>
-                              <div className={styles.readOnlyRow}>
-                                <Text className={styles.label}>From</Text>
-                                <Text>{formatDate(schedule.effectiveFrom)}</Text>
-                              </div>
-                              <div className={styles.readOnlyRow}>
-                                <Text className={styles.label}>Ends on</Text>
-                                <Text>
-                                  {schedule.endsOn ? formatDate(schedule.endsOn) : 'No end date'}
-                                </Text>
-                              </div>
-                            </>
                           ) : null}
-                        </div>
-                        {!scheduleLocked && parent?.recurrence && !storedRuleInVocabulary ? (
-                          <Text size={200} className={styles.helper}>
-                            The stored rule sits outside the form’s vocabulary, so it is shown from
-                            its stored string rather than edited.
-                          </Text>
-                        ) : null}
-                        {storedScheduleLine ? (
-                          // No Preview control here: the officer cannot change this rule, so
-                          // there is no authored rule to resolve (FR-42b, FR-42h).
-                          <Text size={200} className={styles.helper}>
-                            {storedScheduleLine}
-                          </Text>
-                        ) : null}
-                        {values.repeats ? null : (
-                          // FR-42b (owner, 2026-11-25): a standalone event's edit form shows its
-                          // date rows **read-only** - the edit carries no occurrence write and a
-                          // date is changed from the event detail. The create keeps its editable
-                          // rows; here the stored date and times are drawn as values.
-                          <div className={eventStyles.tableWrap}>
-                            <Table size="small" aria-label="Event dates">
-                              <TableHeader>
-                                <TableRow>
-                                  <TableHeaderCell>Date</TableHeaderCell>
-                                  <TableHeaderCell>Start time</TableHeaderCell>
-                                  <TableHeaderCell>End time</TableHeaderCell>
-                                </TableRow>
-                              </TableHeader>
-                              <TableBody>
-                                {(parent?.occurrences ?? []).map((occurrence, index) => (
-                                  <TableRow key={index}>
-                                    <TableCell>
-                                      <Text>{formatDate(occurrence.date)}</Text>
-                                    </TableCell>
-                                    <TableCell>
-                                      <Text>
-                                        {occurrence.startTime
-                                          ? formatTime(occurrence.startTime)
-                                          : '—'}
-                                      </Text>
-                                    </TableCell>
-                                    <TableCell>
-                                      <Text>
-                                        {occurrence.endTime ? formatTime(occurrence.endTime) : '—'}
-                                      </Text>
-                                    </TableCell>
+                          {storedScheduleLine ? (
+                            // No Preview control here: the officer cannot change this rule, so
+                            // there is no authored rule to resolve (FR-42b, FR-42h).
+                            <Text size={200} className={styles.helper}>
+                              {storedScheduleLine}
+                            </Text>
+                          ) : null}
+                          {values.repeats ? null : (
+                            // FR-42b (owner, 2026-11-25): a standalone event's edit form shows its
+                            // date rows **read-only** - the edit carries no occurrence write and a
+                            // date is changed from the event detail. The create keeps its editable
+                            // rows; here the stored date and times are drawn as values.
+                            <div className={eventStyles.tableWrap}>
+                              <Table size="small" aria-label="Event dates">
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHeaderCell>Date</TableHeaderCell>
+                                    <TableHeaderCell>Start time</TableHeaderCell>
+                                    <TableHeaderCell>End time</TableHeaderCell>
                                   </TableRow>
-                                ))}
-                              </TableBody>
-                            </Table>
-                          </div>
-                        )}
-                      </>
-                    )}
-                  </>
-                ) : values.repeats ? (
-                  <>
-                    <ScheduleBuilder
-                      value={values.schedule}
-                      onChange={patchSchedule}
-                      effectiveFrom={values.effectiveFrom}
-                      endsOn={values.endsOn}
-                      onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
-                      errors={errors}
-                      periods={periods}
-                      periodsLoading={periodsQuery.isPending}
-                      periodsError={periodsQuery.isError}
-                    />
-                    <SchedulePreview
-                      input={previewInput}
-                      context={scheduleContext}
-                      onPreview={setPreview}
-                    />
-                  </>
-                ) : (
-                  <>
-                    {errors.occurrences ? (
-                      <Text size={200} role="alert" className={styles.error}>
-                        {errors.occurrences}
+                                </TableHeader>
+                                <TableBody>
+                                  {(parent?.occurrences ?? []).map((occurrence, index) => (
+                                    <TableRow key={index}>
+                                      <TableCell>
+                                        <Text>{formatDate(occurrence.date)}</Text>
+                                      </TableCell>
+                                      <TableCell>
+                                        <Text>
+                                          {occurrence.startTime
+                                            ? formatTime(occurrence.startTime)
+                                            : '—'}
+                                        </Text>
+                                      </TableCell>
+                                      <TableCell>
+                                        <Text>
+                                          {occurrence.endTime
+                                            ? formatTime(occurrence.endTime)
+                                            : '—'}
+                                        </Text>
+                                      </TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </>
+                  ) : values.repeats ? (
+                    <>
+                      <ScheduleBuilder
+                        value={values.schedule}
+                        onChange={patchSchedule}
+                        effectiveFrom={values.effectiveFrom}
+                        endsOn={values.endsOn}
+                        onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
+                        errors={errors}
+                        periods={periods}
+                        periodsLoading={periodsQuery.isPending}
+                        periodsError={periodsQuery.isError}
+                      />
+                      <SchedulePreview
+                        input={previewInput}
+                        context={scheduleContext}
+                        onPreview={setPreview}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      {errors.occurrences ? (
+                        <Text size={200} role="alert" className={styles.error}>
+                          {errors.occurrences}
+                        </Text>
+                      ) : null}
+
+                      <div className={eventStyles.tableWrap}>
+                        <Table
+                          className={styles.occurrencesTable}
+                          size="small"
+                          aria-label="Event dates"
+                        >
+                          <TableHeader>
+                            <TableRow>
+                              <TableHeaderCell>Date</TableHeaderCell>
+                              <TableHeaderCell>Start time</TableHeaderCell>
+                              <TableHeaderCell>End time</TableHeaderCell>
+                              <TableHeaderCell>
+                                <span className={styles.visuallyHidden}>Row actions</span>
+                              </TableHeaderCell>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {values.occurrences.map((row, index) => {
+                              const dateError = errors[occurrenceErrorKey(index, 'date')];
+                              const startError = errors[occurrenceErrorKey(index, 'startTime')];
+                              const endError = errors[occurrenceErrorKey(index, 'endTime')];
+
+                              return (
+                                <TableRow key={index}>
+                                  <TableCell>
+                                    <Input
+                                      type="date"
+                                      aria-label={`Occurrence ${index + 1} date`}
+                                      value={row.date}
+                                      onChange={(_, data) =>
+                                        setOccurrence(index, 'date', data.value)
+                                      }
+                                    />
+                                    {dateError ? (
+                                      <Text size={200} role="alert" className={styles.error}>
+                                        {dateError}
+                                      </Text>
+                                    ) : null}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Input
+                                      type="time"
+                                      aria-label={`Occurrence ${index + 1} start time`}
+                                      value={row.startTime}
+                                      onChange={(_, data) =>
+                                        setOccurrence(index, 'startTime', data.value)
+                                      }
+                                    />
+                                    {startError ? (
+                                      <Text size={200} role="alert" className={styles.error}>
+                                        {startError}
+                                      </Text>
+                                    ) : null}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Input
+                                      type="time"
+                                      aria-label={`Occurrence ${index + 1} end time`}
+                                      value={row.endTime}
+                                      onChange={(_, data) =>
+                                        setOccurrence(index, 'endTime', data.value)
+                                      }
+                                    />
+                                    {endError ? (
+                                      <Text size={200} role="alert" className={styles.error}>
+                                        {endError}
+                                      </Text>
+                                    ) : null}
+                                  </TableCell>
+                                  <TableCell>
+                                    <Button
+                                      appearance="transparent"
+                                      className={styles.removeButton}
+                                      aria-label={`Remove occurrence ${index + 1}`}
+                                      onClick={() => removeOccurrence(index)}
+                                    >
+                                      Remove
+                                    </Button>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
+                      </div>
+
+                      <div>
+                        <Button
+                          icon={<AddRegular />}
+                          appearance="secondary"
+                          onClick={addOccurrence}
+                        >
+                          Add date
+                        </Button>
+                      </div>
+                    </>
+                  )}
+                </section>
+
+                <section className={styles.section} aria-labelledby="event-tracking-heading">
+                  <div className={styles.sectionHeader}>
+                    <h2 id="event-tracking-heading" className={styles.sectionTitle}>
+                      Tracking
+                    </h2>
+                  </div>
+
+                  <Switch
+                    checked={values.tracksMembers}
+                    disabled={isEdit}
+                    onChange={(_, data) => setField('tracksMembers', data.checked)}
+                    label="Members tracking"
+                  />
+                  <Text size={200} className={styles.helper}>
+                    {isEdit
+                      ? 'Members tracking is read-only here: flipping it changes whether future attendance is counted, and that decision is not offered as an edit.'
+                      : 'Off records a headcount only.'}
+                  </Text>
+                </section>
+              </div>
+
+              <aside className={styles.rail} aria-labelledby="event-when-heading">
+                <h2 id="event-when-heading" className={styles.sectionTitle}>
+                  When and where
+                </h2>
+
+                <div className={styles.startBlock}>
+                  {railStart.editable ? (
+                    <Field
+                      label="Starts on"
+                      required
+                      hint={railStart.hint}
+                      validationState={errors.effectiveFrom ? 'error' : 'none'}
+                      validationMessage={errors.effectiveFrom}
+                    >
+                      <Input
+                        type="date"
+                        value={values.effectiveFrom}
+                        onChange={(_, data) => setStartDate(data.value)}
+                      />
+                    </Field>
+                  ) : (
+                    <>
+                      <Text size={200} className={styles.label}>
+                        Starts
                       </Text>
-                    ) : null}
-
-                    <div className={eventStyles.tableWrap}>
-                      <Table
-                        className={styles.occurrencesTable}
-                        size="small"
-                        aria-label="Event dates"
-                      >
-                        <TableHeader>
-                          <TableRow>
-                            <TableHeaderCell>Date</TableHeaderCell>
-                            <TableHeaderCell>Start time</TableHeaderCell>
-                            <TableHeaderCell>End time</TableHeaderCell>
-                            <TableHeaderCell>
-                              <span className={styles.visuallyHidden}>Row actions</span>
-                            </TableHeaderCell>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {values.occurrences.map((row, index) => {
-                            const dateError = errors[occurrenceErrorKey(index, 'date')];
-                            const startError = errors[occurrenceErrorKey(index, 'startTime')];
-                            const endError = errors[occurrenceErrorKey(index, 'endTime')];
-
-                            return (
-                              <TableRow key={index}>
-                                <TableCell>
-                                  <Input
-                                    type="date"
-                                    aria-label={`Occurrence ${index + 1} date`}
-                                    value={row.date}
-                                    onChange={(_, data) => setOccurrence(index, 'date', data.value)}
-                                  />
-                                  {dateError ? (
-                                    <Text size={200} role="alert" className={styles.error}>
-                                      {dateError}
-                                    </Text>
-                                  ) : null}
-                                </TableCell>
-                                <TableCell>
-                                  <Input
-                                    type="time"
-                                    aria-label={`Occurrence ${index + 1} start time`}
-                                    value={row.startTime}
-                                    onChange={(_, data) =>
-                                      setOccurrence(index, 'startTime', data.value)
-                                    }
-                                  />
-                                  {startError ? (
-                                    <Text size={200} role="alert" className={styles.error}>
-                                      {startError}
-                                    </Text>
-                                  ) : null}
-                                </TableCell>
-                                <TableCell>
-                                  <Input
-                                    type="time"
-                                    aria-label={`Occurrence ${index + 1} end time`}
-                                    value={row.endTime}
-                                    onChange={(_, data) =>
-                                      setOccurrence(index, 'endTime', data.value)
-                                    }
-                                  />
-                                  {endError ? (
-                                    <Text size={200} role="alert" className={styles.error}>
-                                      {endError}
-                                    </Text>
-                                  ) : null}
-                                </TableCell>
-                                <TableCell>
-                                  <Button
-                                    appearance="transparent"
-                                    className={styles.removeButton}
-                                    aria-label={`Remove occurrence ${index + 1}`}
-                                    onClick={() => removeOccurrence(index)}
-                                  >
-                                    Remove
-                                  </Button>
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                        </TableBody>
-                      </Table>
-                    </div>
-
-                    <div>
-                      <Button icon={<AddRegular />} appearance="secondary" onClick={addOccurrence}>
-                        Add date
-                      </Button>
-                    </div>
-                  </>
-                )}
-              </section>
-
-              <section className={styles.section} aria-labelledby="event-tracking-heading">
-                <div className={styles.sectionHeader}>
-                  <h2 id="event-tracking-heading" className={styles.sectionTitle}>
-                    Tracking
-                  </h2>
+                      <Text className={styles.startValue}>{railStart.value}</Text>
+                      <Text size={200} className={styles.helper}>
+                        {railStart.hint}
+                      </Text>
+                    </>
+                  )}
                 </div>
 
-                <Switch
-                  checked={values.tracksMembers}
-                  disabled={isEdit}
-                  onChange={(_, data) => setField('tracksMembers', data.checked)}
-                  label="Members tracking"
-                />
-                <Text size={200} className={styles.helper}>
-                  {isEdit
-                    ? 'Members tracking is read-only here: flipping it changes whether future attendance is counted, and that decision is not offered as an edit.'
-                    : 'Off records a headcount only.'}
-                </Text>
-              </section>
-            </div>
-
-            <aside className={styles.rail} aria-labelledby="event-when-heading">
-              <h2 id="event-when-heading" className={styles.sectionTitle}>
-                When and where
-              </h2>
-
-              <div className={styles.startBlock}>
-                {railStart.editable ? (
+                <div className={styles.railGrid}>
                   <Field
-                    label="Starts on"
+                    label="Start time"
                     required
-                    hint={railStart.hint}
-                    validationState={errors.effectiveFrom ? 'error' : 'none'}
-                    validationMessage={errors.effectiveFrom}
+                    validationState={errors.startTime ? 'error' : 'none'}
+                    validationMessage={errors.startTime}
                   >
                     <Input
-                      type="date"
-                      value={values.effectiveFrom}
-                      onChange={(_, data) => setStartDate(data.value)}
+                      type="time"
+                      value={values.startTime}
+                      onChange={(_, data) => setField('startTime', data.value)}
                     />
                   </Field>
-                ) : (
-                  <>
-                    <Text size={200} className={styles.label}>
-                      Starts
-                    </Text>
-                    <Text className={styles.startValue}>{railStart.value}</Text>
-                    <Text size={200} className={styles.helper}>
-                      {railStart.hint}
-                    </Text>
-                  </>
-                )}
-              </div>
 
-              <div className={styles.railGrid}>
-                <Field
-                  label="Start time"
-                  required
-                  validationState={errors.startTime ? 'error' : 'none'}
-                  validationMessage={errors.startTime}
-                >
-                  <Input
-                    type="time"
-                    value={values.startTime}
-                    onChange={(_, data) => setField('startTime', data.value)}
-                  />
-                </Field>
-
-                <Field
-                  label="End time (optional)"
-                  validationState={errors.endTime ? 'error' : 'none'}
-                  validationMessage={errors.endTime}
-                >
-                  <Input
-                    type="time"
-                    value={values.endTime}
-                    onChange={(_, data) => setField('endTime', data.value)}
-                  />
-                </Field>
-
-                <Field
-                  label="Venue type"
-                  required
-                  validationState={errors.venueType ? 'error' : 'none'}
-                  validationMessage={errors.venueType}
-                >
-                  <Dropdown
-                    aria-label="Venue type"
-                    value={
-                      EVENT_VENUE_OPTIONS.find((option) => option.value === values.venueType)
-                        ?.label ?? 'Auditorium'
-                    }
-                    selectedOptions={[values.venueType]}
-                    onOptionSelect={(_, data) =>
-                      setField('venueType', asVenueType(data.optionValue))
-                    }
+                  <Field
+                    label="End time (optional)"
+                    validationState={errors.endTime ? 'error' : 'none'}
+                    validationMessage={errors.endTime}
                   >
-                    {EVENT_VENUE_OPTIONS.map((option) => (
-                      <Option key={option.value} value={option.value}>
-                        {option.label}
-                      </Option>
-                    ))}
-                  </Dropdown>
-                </Field>
+                    <Input
+                      type="time"
+                      value={values.endTime}
+                      onChange={(_, data) => setField('endTime', data.value)}
+                    />
+                  </Field>
 
-                <Field
-                  label="Venue name (optional)"
-                  validationState={errors.venueName ? 'error' : 'none'}
-                  validationMessage={errors.venueName}
-                >
-                  <Input
-                    value={values.venueName}
-                    maxLength={200}
-                    onChange={(_, data) => setField('venueName', data.value)}
-                  />
-                </Field>
-              </div>
+                  <Field
+                    label="Venue type"
+                    required
+                    validationState={errors.venueType ? 'error' : 'none'}
+                    validationMessage={errors.venueType}
+                  >
+                    <Dropdown
+                      aria-label="Venue type"
+                      value={
+                        EVENT_VENUE_OPTIONS.find((option) => option.value === values.venueType)
+                          ?.label ?? 'Auditorium'
+                      }
+                      selectedOptions={[values.venueType]}
+                      onOptionSelect={(_, data) =>
+                        setField('venueType', asVenueType(data.optionValue))
+                      }
+                    >
+                      {EVENT_VENUE_OPTIONS.map((option) => (
+                        <Option key={option.value} value={option.value}>
+                          {option.label}
+                        </Option>
+                      ))}
+                    </Dropdown>
+                  </Field>
 
-              <Text size={200} className={styles.helper}>
-                {values.repeats
-                  ? 'The times apply to every date. A blank end time leaves the session open-ended.'
-                  : 'The times apply to every date that leaves them blank; a date row can set its own. A blank end time leaves that session open-ended.'}
-              </Text>
-            </aside>
-          </div>
+                  <Field
+                    label="Venue name (optional)"
+                    validationState={errors.venueName ? 'error' : 'none'}
+                    validationMessage={errors.venueName}
+                  >
+                    <Input
+                      value={values.venueName}
+                      maxLength={200}
+                      onChange={(_, data) => setField('venueName', data.value)}
+                    />
+                  </Field>
+                </div>
+
+                <Text size={200} className={styles.helper}>
+                  {values.repeats
+                    ? 'The times apply to every date. A blank end time leaves the session open-ended.'
+                    : 'The times apply to every date that leaves them blank; a date row can set its own. A blank end time leaves that session open-ended.'}
+                </Text>
+              </aside>
+            </div>
+          </fieldset>
         </form>
       </div>
+
+      {/* FR-98/AC-56: the two refusal dialogs the publish door owns. */}
+      <PublishDoorDialogs door={door} />
     </PageFrame>
   );
 }

@@ -21,6 +21,7 @@ import {
   listNotificationSuppressions,
   type NotificationCoverage,
   type NotificationCoverageReason,
+  type NotificationOpenedPlan,
   type NotificationPlan,
 } from '../api/notification-plans';
 import {
@@ -401,6 +402,45 @@ function notRevised(
   });
 }
 
+/** The summary a publish carries when its opening succeeds (FR-98). */
+const OPENED_PLAN: NotificationOpenedPlan = {
+  templateId: 'template-1',
+  templateName: 'Sunday announcement',
+  templateRevision: 8,
+  revision: 1,
+  instanceCount: 7,
+  smsReach: 128,
+};
+
+/** The `422 template_ambiguous` read: two offerable matches, so the pick has no default. */
+function ambiguousPlan(): NotificationPlan {
+  return planWith({
+    planId: null,
+    status: 'not_revised',
+    template: null,
+    instances: [],
+    revisions: [],
+    coverage: null,
+    coverageReason: null,
+    matchingTemplates: [
+      {
+        id: 'template-1',
+        name: 'Sunday announcement',
+        description: 'The weekly Sunday invite, every channel',
+        archived: false,
+        readyRevision: 8,
+      },
+      {
+        id: 'template-2',
+        name: 'Evening welcome',
+        description: 'A shorter invite to the evening gathering, email and SMS',
+        archived: false,
+        readyRevision: 3,
+      },
+    ],
+  });
+}
+
 beforeEach(() => {
   getEventParentMock.mockReset();
   getEventParentMock.mockResolvedValue(PARENT);
@@ -411,7 +451,7 @@ beforeEach(() => {
   getNotificationPlanMock.mockClear();
   listNotificationSuppressionsMock.mockClear();
   updateEventParentMock.mockReset();
-  updateEventParentMock.mockResolvedValue({ ...PARENT, status: 'active' });
+  updateEventParentMock.mockResolvedValue({ ...PARENT, status: 'active', openedPlan: null });
   archiveEventParentMock.mockReset();
   archiveEventParentMock.mockResolvedValue({ ...PARENT, status: 'archived' });
   cancelOccurrenceMock.mockReset();
@@ -441,11 +481,16 @@ beforeEach(() => {
   detachOfferingMock.mockResolvedValue(undefined);
 });
 
-function renderDetail(importDate?: string): void {
+function renderDetail(
+  importDate?: string,
+  state: { readonly openedPlan?: NotificationOpenedPlan; readonly held?: boolean } | null = null,
+): void {
   const params = new URLSearchParams({ from: '2026-10-01', to: '2026-12-31' });
   if (importDate) params.set('import', importDate);
   renderWithProviders(
-    <MemoryRouter initialEntries={[`/events/evt-1?${params.toString()}`]}>
+    <MemoryRouter
+      initialEntries={[{ pathname: '/events/evt-1', search: `?${params.toString()}`, state }]}
+    >
       <ThemeProvider>
         <DateTimeProvider>
           <Routes>
@@ -650,7 +695,7 @@ describe('EventDetailPage write verbs', () => {
 
     // Refresh is the bare utility; the verbs are behind the one Actions menu.
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Activate' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
 
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     const menu = screen.getByRole('menu');
@@ -659,14 +704,14 @@ describe('EventDetailPage write verbs', () => {
     expect(screen.queryByRole('menuitem', { name: 'Restore' })).toBeNull();
   });
 
-  it('makes Activate primary and disables Archive and the row Cancel on a draft', async () => {
+  it('makes Publish primary and disables Archive and the row Cancel on a draft', async () => {
     getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
     const user = userEvent.setup();
     renderDetail();
     await screen.findByText('Draft', { exact: true });
 
     // MR-1: a primary verb renders visibly beside the menu.
-    expect(screen.getByRole('button', { name: 'Activate' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     const menu = screen.getByRole('menu');
     expect(within(menu).getByRole('menuitem', { name: 'Edit' })).toBeVisible();
@@ -679,7 +724,7 @@ describe('EventDetailPage write verbs', () => {
     const cancel = screen.getByRole('button', { name: 'Cancel Nov 29, 2026' });
     expect(cancel).toBeDisabled();
     expect(
-      screen.getAllByText('Activate the event before cancelling a date').length,
+      screen.getAllByText('Publish the event before cancelling a date').length,
     ).toBeGreaterThan(0);
   });
 
@@ -690,7 +735,7 @@ describe('EventDetailPage write verbs', () => {
     expect(await screen.findByText('This event is archived')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Refresh' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Activate' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Cancel / })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add schedule version' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Add exception' })).toBeNull();
@@ -725,7 +770,7 @@ describe('EventDetailPage write verbs', () => {
 
   it('keeps the cancellation reason and shows a 409 event_draft in the dialog', async () => {
     cancelOccurrenceMock.mockRejectedValueOnce(
-      new ApiError(409, 'Activate the event before cancelling a date', { code: 'event_draft' }),
+      new ApiError(409, 'A draft event cannot be cancelled', { code: 'event_draft' }),
     );
     const user = userEvent.setup();
     renderDetail();
@@ -740,7 +785,7 @@ describe('EventDetailPage write verbs', () => {
     expect(within(dialog).getByRole('textbox', { name: 'Reason' })).toHaveValue('Public holiday');
   });
 
-  it('shows a refused activation as a page banner', async () => {
+  it('shows a refused publish as a page banner, carrying status alone', async () => {
     getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
     updateEventParentMock.mockRejectedValueOnce(
       new ApiError(409, 'The status move was refused', { code: 'status' }),
@@ -748,9 +793,11 @@ describe('EventDetailPage write verbs', () => {
     const user = userEvent.setup();
     renderDetail();
 
-    await user.click(await screen.findByRole('button', { name: 'Activate' }));
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
 
     expect(await screen.findByText('The API refused this status change')).toBeVisible();
+    // The immediate attempt carries only the status: no pick and no typed
+    // acknowledgement until a refusal asks for one (FR-98, AC-56).
     expect(updateEventParentMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.anything(),
@@ -780,6 +827,162 @@ describe('EventDetailPage write verbs', () => {
       expect.anything(),
       'evt-1',
     );
+  });
+
+  it('opens the pick on 422 template_ambiguous with no default, and retries with the pick', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    notificationState.plan = ambiguousPlan();
+    updateEventParentMock.mockRejectedValueOnce(
+      new ApiError(422, 'Several templates match this event; name one with templateId', {
+        code: 'template_ambiguous',
+      }),
+    );
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Several templates match this event',
+    });
+
+    // Q4/AC-56: no default selection, so the primary stays unavailable until a pick.
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+    // The hint names the match refusals the pick resolves.
+    expect(within(dialog).getByText(/no_matching_template/)).toBeVisible();
+
+    const dropdown = await within(dialog).findByRole('combobox', { name: 'Template' });
+    await user.click(dropdown);
+    await user.click(await screen.findByRole('option', { name: /Evening welcome/ }));
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeEnabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(updateEventParentMock).toHaveBeenCalledTimes(2));
+    expect(updateEventParentMock).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.anything(),
+      'evt-1',
+      { status: 'active', templateId: 'template-2' },
+    );
+  });
+
+  it('opens the typed check on 422 acknowledgement_required and retries with the note', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    const sentence =
+      'This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement';
+    updateEventParentMock.mockRejectedValueOnce(
+      new ApiError(422, sentence, { code: 'acknowledgement_required' }),
+    );
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Type the count to confirm' });
+
+    // The refusal's own sentence (reach and threshold), and the number framed as
+    // an arbitrary token to type back (AC-56).
+    expect(within(dialog).getByText(sentence)).toBeVisible();
+    expect(within(dialog).getByText(/arbitrary check/)).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Publish' })).toBeDisabled();
+
+    await user.type(within(dialog).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
+    await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(updateEventParentMock).toHaveBeenCalledTimes(2));
+    expect(updateEventParentMock).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.anything(),
+      'evt-1',
+      { status: 'active', acknowledgement: { note: '128' } },
+    );
+  });
+
+  it('warns of a held publish with the coverage reason and claims no plan', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    updateEventParentMock.mockResolvedValueOnce({
+      ...PARENT,
+      status: 'active',
+      openedPlan: null,
+    });
+    const user = userEvent.setup();
+    renderDetail();
+    await screen.findByText('Draft', { exact: true });
+
+    // The read after the publish is the one that names the hold.
+    notificationState.plan = notRevised('held', 'cadence_too_coarse');
+    const readsBefore = getNotificationPlanMock.mock.calls.length;
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText('The event is active, but no plan opened')).toBeVisible();
+    expect(
+      await screen.findByText(/Held — the cadence is too coarse for a starts slot/),
+    ).toBeVisible();
+    expect(screen.getByText(/nothing is in force and nothing was sent/)).toBeVisible();
+    await waitFor(() =>
+      expect(getNotificationPlanMock.mock.calls.length).toBeGreaterThan(readsBefore),
+    );
+    // The banner claims no plan, and no opened banner is drawn.
+    expect(screen.queryByText('Plan opened')).toBeNull();
+  });
+
+  it('banners the opened plan facts with a link to the plan page', async () => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    updateEventParentMock.mockResolvedValueOnce({
+      ...PARENT,
+      status: 'active',
+      openedPlan: OPENED_PLAN,
+    });
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText('Plan opened')).toBeVisible();
+    expect(
+      screen.getByText(
+        /Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages/,
+      ),
+    ).toBeVisible();
+    const banner = screen.getByTestId('publish-outcome');
+    expect(within(banner).getByRole('link', { name: 'Open plan' })).toBeVisible();
+  });
+
+  it('banners a handed-over opened plan on arrival', async () => {
+    renderDetail(undefined, { openedPlan: OPENED_PLAN });
+
+    expect(await screen.findByText('Plan opened')).toBeVisible();
+    expect(
+      screen.getByText(
+        /Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages/,
+      ),
+    ).toBeVisible();
+  });
+
+  it.each([
+    [
+      'no_matching_template',
+      'No matching template',
+      /author a ready template whose Applies to selects it/,
+    ],
+    ['template_not_ready', 'No template is ready', /no published revision/],
+    ['template_archived', 'The matching template is archived', /replace the archived template/],
+    [
+      'event_has_no_future_occurrence',
+      'No future occurrence to notify',
+      /add a future date to its schedule or recurrence/,
+    ],
+  ])('titles the %s refusal on this surface', async (code, title, sentence) => {
+    getEventParentMock.mockResolvedValue({ ...PARENT, status: 'draft' });
+    updateEventParentMock.mockRejectedValueOnce(new ApiError(422, 'The API sentence', { code }));
+    const user = userEvent.setup();
+    renderDetail();
+
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+
+    expect(await screen.findByText(title)).toBeVisible();
+    expect(screen.getByText(sentence)).toBeVisible();
+    // Only the template codes repair on another surface (drawing 32).
+    const elsewhere = code !== 'event_has_no_future_occurrence';
+    expect(screen.queryByRole('link', { name: 'Open templates' }) !== null).toBe(elsewhere);
   });
 
   it('appends a schedule version built from the cadence, never a typed RRULE', async () => {

@@ -38,6 +38,58 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   preference_not_live: 'That preference has already ended',
   invalid_mute_narrowing: 'Only an event mute can name which alerts',
   invalid_kinds: 'Choose at least one alert to mute',
+  // The publish door's six refusals (FR-98, AC-56). The two that ask for a
+  // dialog never reach a banner - `template_ambiguous` opens the pick and
+  // `acknowledgement_required` the typed check - but both carry a title so a
+  // surface that shows the code anyway says the same sentence everywhere.
+  no_matching_template: 'No matching template',
+  template_not_ready: 'No template is ready',
+  template_archived: 'The matching template is archived',
+  template_ambiguous: 'Several templates match this event',
+  acknowledgement_required: 'Type the count to confirm',
+  event_has_no_future_occurrence: 'No future occurrence to notify',
+};
+
+/**
+ * A repair that lives on another surface: the sentence names where, the link
+ * takes the officer there. Only the codes whose cause cannot be fixed on the
+ * acting surface carry one - a missing, unready or archived template is repaired
+ * on Templates, never on the event (drawing `32-publish-refused`).
+ */
+export interface WriteRepair {
+  /** The sentence the banner appends after the API's own detail. */
+  readonly sentence: string;
+  /** The action's label, e.g. `Open templates`, when the repair is elsewhere. */
+  readonly label?: string;
+  /** The in-app destination the label opens. */
+  readonly to?: string;
+}
+
+const CODE_REPAIRS: Readonly<Record<string, WriteRepair>> = {
+  no_matching_template: {
+    label: 'Open templates',
+    to: '/notifications/templates',
+    sentence:
+      'The event stays a draft — author a ready template whose Applies to selects it; the repair lives on Templates, not here.',
+  },
+  template_not_ready: {
+    label: 'Open templates',
+    to: '/notifications/templates',
+    sentence:
+      'The event stays a draft — the matching template has no published revision; publish one on Templates, then publish the event.',
+  },
+  template_archived: {
+    label: 'Open templates',
+    to: '/notifications/templates',
+    sentence:
+      'The event stays a draft — replace the archived template on Templates, then publish the event.',
+  },
+  // The event's own dates are the repair, and this build has no separate
+  // occurrence screen: the sentence names the cause and invents no destination.
+  event_has_no_future_occurrence: {
+    sentence:
+      'The event stays a draft — add a future date to its schedule or recurrence, then publish again.',
+  },
 };
 
 export interface WriteFailure {
@@ -47,6 +99,8 @@ export interface WriteFailure {
   readonly message: string;
   /** The problem+json code, when the API named one; absent for a transport failure. */
   readonly code?: string;
+  /** The repair on another surface, when the code has one. */
+  readonly repair?: WriteRepair;
 }
 
 /** `fallbackTitle` names what the operator was doing when no code is recognised. */
@@ -60,5 +114,7 @@ export function writeFailure(error: unknown, fallbackTitle: string): WriteFailur
 
   // Absent rather than `undefined` when there is no code, so an exact-equality
   // assertion on a transport failure still matches the two-field shape.
-  return code ? { title, message, code } : { title, message };
+  if (!code) return { title, message };
+  const repair = CODE_REPAIRS[code];
+  return repair ? { title, message, code, repair } : { title, message, code };
 }

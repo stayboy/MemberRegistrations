@@ -59,17 +59,19 @@ FR-98 landed the backend opening semantics (#332) but the doors never wired them
 
 Folder: `C:\Users\skwar\source\repos\memberregistrations\mockups\v2-events\` (44c is in `mockups\notifications\`). Signed 2026-12-16 (owner "sign"), after the sitting's two follow-ups (Publish rename, arbitrary-token framing on 29).
 
-| State                                                     | Version | sha256 (full)                                                      | Changed                                                                                           |
-| --------------------------------------------------------- | ------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `13-event-detail-draft`                                   | v11     | `56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4` | false activation sentence corrected; caption line added; Activate→Publish                         |
-| `13b-event-detail-offerings-empty`                        | v3      | `afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a` | same card correction + rename                                                                     |
-| `13c-attach-offering-picker`                              | v3      | `ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8` | same card correction + rename                                                                     |
-| `28-publish-pick-dialog`                                  | v5      | `e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1` | new: 422 template_ambiguous pick, no default, Publish unavailable                                 |
-| `29-publish-acknowledgement`                              | v5      | `d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07` | new: typed count framed as arbitrary token ("Type 128 to confirm" + hint)                         |
-| `30-publish-held`                                         | v2      | `8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1` | new: held warning + Held card                                                                     |
-| `31-publish-opened`                                       | v2      | `e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0` | new: openedPlan banner + Covered card                                                             |
-| `32-publish-refused`                                      | v4      | `dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7` | new: refusal banner under its own title + repair pointer                                          |
-| `44c-plan-not-revised-several` (`mockups/notifications/`) | v2      | `a4796430bfeac61c45d3e58a4a525cffe01d156e2448b9f3b152039be7053edd` | false activation sentence replaced (publish opened no plan; Revise makes first revision in force) |
+| State                                                    | Version | Signed | sha256 (full)                                                      | Changed                                                                                           |
+| -------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `mockups/v2-events/13-event-detail-draft.png`            | v11     | signed | `56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4` | false activation sentence corrected; caption line added; Activate→Publish                         |
+| `mockups/v2-events/13b-event-detail-offerings-empty.png` | v3      | signed | `afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a` | same card correction + rename                                                                     |
+| `mockups/v2-events/13c-attach-offering-picker.png`       | v3      | signed | `ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8` | same card correction + rename                                                                     |
+| `mockups/v2-events/28-publish-pick-dialog.png`           | v5      | signed | `e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1` | new: 422 template_ambiguous pick, no default, Publish unavailable                                 |
+| `mockups/v2-events/29-publish-acknowledgement.png`       | v5      | signed | `d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07` | new: typed count framed as arbitrary token ("Type 128 to confirm" + hint)                         |
+| `mockups/v2-events/30-publish-held.png`                  | v2      | signed | `8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1` | new: held warning + Held card                                                                     |
+| `mockups/v2-events/31-publish-opened.png`                | v2      | signed | `e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0` | new: openedPlan banner + Covered card                                                             |
+| `mockups/v2-events/32-publish-refused.png`               | v4      | signed | `dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7` | new: refusal banner under its own title + repair pointer                                          |
+| `mockups/notifications/44c-plan-not-revised-several.png` | v2      | signed | `a4796430bfeac61c45d3e58a4a525cffe01d156e2448b9f3b152039be7053edd` | false activation sentence replaced (publish opened no plan; Revise makes first revision in force) |
+
+Mock coverage: claimed 37 · e2e-only 2 · deferred 2 · prose 2.
 
 Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface, 8 pinned states, 6 claims (5 spec-required AC-56, caption mock-only), `EVE-PUBLISH` story; inventory AC-56 claimed, AC-62 **deferred** → backlog row `AC-62 publish door unwitnessed`. One P3 noted: 30/31 note omits the `v2` marker (left as reviewed so the hash holds). Parity ledger gained the five rows (not implemented, test `-`); guards 88/88 green with the record re-pin.
 
@@ -97,6 +99,14 @@ Seat: consistent — pending the close review; the reviewer seat stays independe
 
 - Baseline on `d44db9b`: parent `verify:fast` **4/4 PASS**.
 - Deps installed via the guard stamp in this worktree before the baseline.
+
+- **Slice 1** (client API types, FR-98 per-code copy, shared `PublishDoor` component, both doors renamed to Publish / Save and publish, Q14 tests): worker DOM `EventDetailPage` 71, `EventFormPage` 50, api+format 37; parent `verify:fast` **4/4 PASS** (gate-run 2026-12-16T19:56:43.431Z).
+  - Recorded drift: drawing 28's pick facts line (counts) is omitted — the plan read carries no per-channel counts (the preview read is not issued by the door).
+  - Create-path held lands on the detail with `{ held: true }` (drawing 30 is the detail surface); the form does not paint the held warning.
+  - Ack label `Type N to confirm` is derived from the sentence's reach number; the FR-46 starts-deferral trigger carries no number and falls back to `Type the count to confirm`.
+  - Refusal copy for `template_not_ready`, `template_archived`, `event_has_no_future_occurrence` and the non-cadence held clause is composed (only `no_matching_template` is drawn in 32).
+  - Server `event_draft` message string remains unchanged (no wire change); client `DRAFT_CANCEL_REASON` reads "Publish the event before cancelling a date".
+  - Form refusal keeps the form mounted on the created draft with fields disabled and controls `Open event` / `Publish` (no duplicate create).
 
 gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 

@@ -29,13 +29,18 @@ import {
 } from '@fluentui/react-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Fragment, useEffect, useState, type ComponentProps } from 'react';
-import { Link as RouterLink, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  Link as RouterLink,
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 import { isUnauthorized } from '../api/errors';
 import {
   archiveEventParent,
   getEventParent,
   removeEventRecurrenceException,
-  updateEventParent,
   type EventOccurrenceItem,
   type EventOfferingItem,
   type EventParentStatus,
@@ -43,13 +48,23 @@ import {
   type EventRecurrenceSchedule,
   type EventVenueType,
 } from '../api/events';
-import { getNotificationPlan, listNotificationSuppressions } from '../api/notification-plans';
+import {
+  getNotificationPlan,
+  listNotificationSuppressions,
+  type NotificationOpenedPlan,
+} from '../api/notification-plans';
 import { useSession } from '../auth/SessionProvider';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { DateWindowControl, useDateWindow } from '../components/DateWindowControl';
 import { InfoTooltip } from '../components/InfoTooltip';
 import { PageFrame } from '../components/PageFrame';
 import type { PageAction } from '../components/PageActions';
+import {
+  PublishDoorDialogs,
+  PublishOutcomeBanner,
+  usePublishDoor,
+  type PublishOutcome,
+} from '../components/PublishDoor';
 import { SessionHeadcount } from '../components/SessionHeadcount';
 import { SessionImportPanel } from '../components/SessionImportPanel';
 import { occurrenceFrom, type Occurrence } from '../features/attendance-import/AttendanceWorkspace';
@@ -87,7 +102,7 @@ import { useEventStyles } from './events-styles';
 type BadgeColor = ComponentProps<typeof Badge>['color'];
 
 /** AC-62: a draft cannot cancel a date, and the row says why rather than hiding it. */
-export const DRAFT_CANCEL_REASON = 'Activate the event before cancelling a date';
+export const DRAFT_CANCEL_REASON = 'Publish the event before cancelling a date';
 
 /**
  * The named period's mechanics (owner, 2026-11-26): the card prints the name and
@@ -205,12 +220,14 @@ function resolvedRule(
  * here.
  *
  * The page's write verbs follow the parent's state (AC-62): **Edit** and, on a
- * draft, **Activate** and a disabled **Archive**, or **Archive** on an active
+ * draft, **Publish** and a disabled **Archive**, or **Archive** on an active
  * parent, sit in the one `Actions` menu with `Refresh` as the bare utility to its
- * left. An occurrence's **Cancel** is a row control; **Add schedule version** and
- * **Add exception** are the recurrence grid's panel-head verbs. An archived parent
- * offers no write verb and no **Restore** - archiving is terminal - and the page
- * says it is read-only.
+ * left. **Publish** is the page's primary action and runs the publish door
+ * (FR-98) - an immediate attempt, with the pick and typed-check dialogs only on
+ * refusal, and the held or opened outcome banner on this surface. An occurrence's
+ * **Cancel** is a row control; **Add schedule version** and **Add exception** are
+ * the recurrence grid's panel-head verbs. An archived parent offers no write verb
+ * and no **Restore** - archiving is terminal - and the page says it is read-only.
  *
  * The roster figure is the API's transitional `expected` count, labelled Roster
  * and never merged with present or coloured here. The status and next occurrence
@@ -225,6 +242,7 @@ function resolvedRule(
 export function EventDetailPage() {
   const styles = useEventStyles();
   const navigate = useNavigate();
+  const location = useLocation();
   const { id = '' } = useParams<{ id: string }>();
   const { baseUrl, session, signOut } = useSession();
   const { formatDate, formatTime, formatRange } = useDateTimeFormat();
@@ -234,6 +252,22 @@ export function EventDetailPage() {
   const [importFor, setImportFor] = useState<Occurrence | null>(null);
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  // A publish the create door ran hands its summary here in router state (AC-56):
+  // the detail shows the same opened (or held) banner on arrival and drops the
+  // state, so a refresh does not announce a second publish.
+  const handed = (location.state ?? null) as {
+    readonly openedPlan?: NotificationOpenedPlan;
+    readonly held?: boolean;
+  } | null;
+  const [arrival] = useState<PublishOutcome | null>(() =>
+    handed?.openedPlan
+      ? { kind: 'opened', plan: handed.openedPlan }
+      : handed?.held
+        ? { kind: 'held' }
+        : null,
+  );
+
   // FR-42e: the page's own confirm targets and the acting surface's failures.
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [actionFailure, setActionFailure] = useState<WriteFailure | null>(null);
@@ -263,9 +297,10 @@ export function EventDetailPage() {
   // shape, so this page reads no catalogue: one request, and no second source
   // that could disagree with it (owner, 2026-11-27). The form still fetches the
   // catalogue, because it needs the whole list to choose from.
-  const activateMutation = useMutation({
-    mutationFn: () => updateEventParent(baseUrl, token, id, { status: 'active' }),
-  });
+  // The publish door (FR-98): the immediate attempt, the pick and typed-check
+  // dialogs on refusal, and the held/opened outcome banner on this surface.
+  const door = usePublishDoor({ eventId: id, initialOutcome: arrival });
+
   const archiveMutation = useMutation({
     mutationFn: () => archiveEventParent(baseUrl, token, id),
   });
@@ -277,6 +312,13 @@ export function EventDetailPage() {
     if (isUnauthorized(eventQuery.error)) void signOut();
   }, [eventQuery.error, signOut]);
 
+  // The handed-over banner has shown; drop the state so a refresh or a back
+  // navigation does not announce the same publish again.
+  useEffect(() => {
+    if (!handed) return;
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+  }, [handed, location.pathname, location.search, navigate]);
+
   const event = eventQuery.data;
   const occurrences = event?.occurrences ?? [];
   const schedules = [...(event?.recurrence?.schedules ?? [])].sort((left, right) =>
@@ -286,7 +328,7 @@ export function EventDetailPage() {
   const recurrenceRows = recurrenceRowsOf(schedules, exceptions);
   const archived = event?.status === 'archived';
   const draft = event?.status === 'draft';
-  const actionBusy = activateMutation.isPending || archiveMutation.isPending;
+  const actionBusy = door.busy || archiveMutation.isPending;
 
   // The pair is two equal columns only while both panels are drawn. A period event
   // has no recurrence and an archived event has no offerings list, so one survivor
@@ -329,13 +371,15 @@ export function EventDetailPage() {
     set(writeFailure(error, fallbackTitle));
   }
 
-  function activate(): void {
-    if (actionBusy) return;
+  function publish(): void {
+    if (actionBusy || !event) return;
     setActionFailure(null);
-    activateMutation.mutate(undefined, {
-      onSuccess: () => invalidateEvent(),
-      onError: (error: unknown) =>
-        reportFailure(error, 'The event was not activated', setActionFailure),
+    // FR-98: the immediate attempt. Publish invalidates the event reads; the
+    // door itself re-reads the plan when the publish held.
+    door.publish(event.id, {
+      eventName: event.name,
+      onOpened: invalidateEvent,
+      onHeld: invalidateEvent,
     });
   }
 
@@ -371,7 +415,7 @@ export function EventDetailPage() {
   }
 
   // FR-42e/AC-62: the verbs follow the parent's state. An archived parent offers
-  // none, a draft offers Activate as primary with Archive unavailable, and an
+  // none, a draft offers Publish as primary with Archive unavailable, and an
   // active parent offers Archive. `Refresh` is the bare utility and never an item.
   const actions: PageAction[] = [];
   if (event && !archived) {
@@ -385,13 +429,13 @@ export function EventDetailPage() {
     });
     if (draft) {
       actions.push({
-        id: 'activate',
+        id: 'publish',
         kind: 'verb',
-        label: 'Activate',
+        label: 'Publish',
         icon: <CheckmarkCircleRegular />,
         primary: true,
         disabled: actionBusy,
-        onSelect: activate,
+        onSelect: publish,
       });
     }
     actions.push({
@@ -491,6 +535,10 @@ export function EventDetailPage() {
             </MessageBarBody>
           </MessageBar>
         ) : null}
+
+        {/* FR-98/AC-56: the publish door's outcome - the refusal under its own
+            title with its repair pointer, the held warning, or the opened facts. */}
+        <PublishOutcomeBanner door={door} />
 
         {eventQuery.isPending ? (
           <div className={styles.state}>
@@ -1240,6 +1288,9 @@ export function EventDetailPage() {
           }}
         />
       ) : null}
+
+      {/* FR-98/AC-56: the two refusal dialogs the publish door owns. */}
+      <PublishDoorDialogs door={door} />
 
       <ConfirmDialog
         open={archiveOpen}
