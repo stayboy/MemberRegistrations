@@ -591,35 +591,4 @@ describe('SchedulePanel', () => {
     expect(await within(dialog).findByText('A message body is empty')).toBeVisible();
     expect(state.onSaved).toBe(0);
   });
-
-  it('counts the body names the revision’s kinds can use', async () => {
-    const user = userEvent.setup();
-    renderPanel();
-    await screen.findByText('resolves at the revise instant');
-
-    expect(screen.getByRole('tab', { name: 'Slots 3' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Variables 16' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: 'Variables 16' }));
-
-    expect(await screen.findByText('{{firstName}}')).toBeVisible();
-    expect(screen.getByText('{{reminderNumber}}')).toBeVisible();
-    expect(screen.getByText('{{reminderCount}}')).toBeVisible();
-    // The reference names the flier's own variable in its caption alone.
-    expect(screen.getByText(/flierUrl/)).toBeVisible();
-  });
-
-  it('hides the reminder counters without a reminder slot', async () => {
-    const user = userEvent.setup();
-    renderPanel(detail([slot('slot_announce', 'announce', 'revision', 0)]));
-    await screen.findByText('resolves at the revise instant');
-
-    expect(screen.getByRole('tab', { name: 'Variables 14' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('tab', { name: 'Variables 14' }));
-
-    expect(await screen.findByText('{{firstName}}')).toBeVisible();
-    expect(screen.queryByText('{{reminderNumber}}')).toBeNull();
-    expect(screen.queryByText('{{reminderCount}}')).toBeNull();
-  });
 });

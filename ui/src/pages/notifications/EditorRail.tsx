@@ -4,56 +4,32 @@ import {
   AccordionItem,
   AccordionPanel,
   Badge,
-  Button,
-  mergeClasses,
   Spinner,
   Text,
+  type BadgeProps,
 } from '@fluentui/react-components';
-import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons';
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import type { ComponentProps } from 'react';
-import {
-  getNotificationTemplateInForce,
-  type NotificationTemplateDetail,
-  type NotificationTemplateInForceRow,
-  type NotificationTemplateRevision,
-  type NotificationTemplateRevisionState,
+import type {
+  NotificationTemplateEvent,
+  NotificationTemplateInForceList,
+  NotificationTemplateInForceRow,
 } from '../../api/notification-templates';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { useTemplateStyles } from './templates-styles';
 
-type BadgeColor = ComponentProps<typeof Badge>['color'];
+type BadgeColor = NonNullable<BadgeProps['color']>;
 
-/**
- * Notifications → Templates → the record's right rail (FR-76, FR-82; drawings
- * 39 and 39c). Two count-headed **disclosures**, both folded on arrival:
- *
- * - **Revisions** reads the detail read's own `revisions` - the head bold with
- *   its instant, the ready revision marked `serving`, the rest date-only - so a
- *   save adds no read.
- * - **In force** asks `GET …/in-force`: the events whose plan revision is in
- *   force from this template, grouped by the frozen revision, newest first. The
- *   server page is at most 100, so a `nextCursor` makes the header say `100+`
- *   and the body say the rest are on Plans; the header's `at rN` counts only the
- *   rows this page carries at the ready revision, never a total it was not sent.
- *
- * The prose under each list is the drawing's own: it says what a save does and
- * what a frozen plan holds. It is a disclosure's footnote, not a hint, because
- * both facts are the ones an officer misreads (a draft is not in force; a plan
- * keeps the revision it froze until Re-freeze).
- */
-export interface EditorRailProps {
-  readonly detail: NotificationTemplateDetail;
-  readonly baseUrl: string;
-  readonly token: string;
+function eventStatusColor(status: NotificationTemplateEvent['status']): BadgeColor {
+  if (status === 'active') return 'success';
+  if (status === 'archived') return 'subtle';
+  return 'informative';
 }
 
-function revisionColor(state: NotificationTemplateRevisionState): BadgeColor {
-  if (state === 'ready') return 'success';
-  if (state === 'superseded') return 'subtle';
-  return 'informative';
+/** The event's own status word; a template state is a different vocabulary. */
+function eventStatusText(status: NotificationTemplateEvent['status']): string {
+  if (status === 'active') return 'Active';
+  if (status === 'archived') return 'Archived';
+  return 'Draft';
 }
 
 interface FrozenGroup {
@@ -74,81 +50,58 @@ function frozenGroups(rows: readonly NotificationTemplateInForceRow[]): FrozenGr
     .map(([revision, groupRows]) => ({ revision, rows: groupRows }));
 }
 
-function revisionDate(row: NotificationTemplateRevision): string {
-  return row.publishedAt ?? row.updatedAt;
+/** The scope's matching events, as the page's read answered them. */
+export interface EditorRailMatching {
+  readonly items: readonly NotificationTemplateEvent[];
+  readonly pending: boolean;
+  readonly error: boolean;
 }
 
-/** The stored summary's blocks: a section title and its `- ` lines. */
-export interface StoredSummaryBlock {
-  readonly title: string;
-  readonly lines: readonly string[];
+/** The in-force read, as the page's one read answered it. */
+export interface EditorRailInForce {
+  readonly read: NotificationTemplateInForceList | null;
+  readonly pending: boolean;
+  readonly error: boolean;
+}
+
+export interface EditorRailProps {
+  /** The revision new plans offer; null while nothing is ready. */
+  readonly readyRevision: number | null;
+  readonly matching: EditorRailMatching;
+  readonly inForce: EditorRailInForce;
 }
 
 /**
- * Split the frozen summary text back into its sections (FR-87). The text is the
- * stored form: a title line followed by `- ` lines, blocks separated by a blank
- * line; a no-change summary is one line with no bullets and reads as a note.
+ * Notifications → Templates → the record's right rail (FR-76, FR-82; drawings
+ * 39 and 39f). Two panels, both driven by the page's reads:
+ *
+ * - **Matching events** is the scope's read-only preview: the events the
+ *   Applies to selects, with each event's own status. It is a visible panel,
+ *   not a disclosure - the officer reads it against the scope above it.
+ * - **In force** is a count-headed **disclosure**, folded on arrival: the
+ *   events whose plan revision is in force from this template, grouped by the
+ *   frozen revision, newest first. The server page is at most 100, so a
+ *   `nextCursor` makes the header say `100+` and the body say the rest are on
+ *   Plans; the header's `at rN` counts only the rows this page carries at the
+ *   ready revision, never a total it was not sent.
+ *
+ * The Revisions disclosure this rail used to carry is gone (grill Q1/Q5): the
+ * history is a pane of the editor's own strip, where a four-column ledger with
+ * a clamped reason fits, and the save footnote moved to the panes' feet.
  */
-export function storedSummaryBlocks(text: string): {
-  readonly blocks: readonly StoredSummaryBlock[];
-  readonly note: string | null;
-} {
-  const parts = text
-    .split(/\n\s*\n/)
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
-  const blocks: StoredSummaryBlock[] = [];
-  for (const part of parts) {
-    const lines = part
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-    const title = lines[0] ?? '';
-    const bullets = lines
-      .slice(1)
-      .filter((line) => line.startsWith('- '))
-      .map((line) => line.slice(2));
-    if (bullets.length === 0 && lines.length === 1) {
-      return { blocks: [], note: title };
-    }
-    blocks.push({ title, lines: bullets });
-  }
-  return { blocks, note: null };
-}
-
-export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
+export function EditorRail({ readyRevision, matching, inForce }: EditorRailProps) {
   const styles = useTemplateStyles();
-  const { formatInstant, formatInstantDate } = useDateTimeFormat();
-  const [expandedRevisions, setExpandedRevisions] = useState<ReadonlySet<number>>(
-    () => new Set<number>(),
-  );
+  const { formatInstantDate } = useDateTimeFormat();
 
-  function toggleRevision(revision: number): void {
-    setExpandedRevisions((current) => {
-      const next = new Set(current);
-      if (next.has(revision)) next.delete(revision);
-      else next.add(revision);
-      return next;
-    });
-  }
-
-  const inForceQuery = useQuery({
-    queryKey: ['notification-template-in-force', baseUrl, detail.id],
-    queryFn: ({ signal }) =>
-      getNotificationTemplateInForce(baseUrl, token, detail.id, undefined, signal),
-  });
-
-  const readyRevision = detail.readyRevision?.revision ?? null;
-  const inForce = inForceQuery.data;
-  const total = inForce?.total ?? 0;
-  const truncated = Boolean(inForce?.nextCursor);
-  const atReady = (inForce?.items ?? []).filter(
+  const total = inForce.read?.total ?? 0;
+  const truncated = Boolean(inForce.read?.nextCursor);
+  const atReady = (inForce.read?.items ?? []).filter(
     (row) => readyRevision !== null && row.revision === readyRevision,
   ).length;
 
-  const inForceNote = inForceQuery.isPending
+  const inForceNote = inForce.pending
     ? 'reading plans…'
-    : inForceQuery.isError
+    : inForce.error
       ? 'plans could not be read'
       : total === 0
         ? '0 plans'
@@ -157,210 +110,101 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
           }`;
 
   return (
-    <Accordion className={styles.rail} multiple collapsible>
-      <AccordionItem value="revisions">
-        <AccordionHeader expandIconPosition="end">
-          <span className={styles.railHeader}>
-            <Text className={styles.railTitle}>Revisions</Text>
-            <Text size={200} className={styles.railHeaderNote}>
-              {`${detail.revisionCount} · r${detail.headRevision.revision} ${detail.headRevision.state}`}
-            </Text>
-          </span>
-        </AccordionHeader>
-        <AccordionPanel>
-          <div className={styles.railBody}>
-            <ul className={styles.railRows}>
-              {detail.revisions.map((row) => {
-                const head = row.revision === detail.headRevision.revision;
-                const serving = readyRevision !== null && row.revision === readyRevision;
-                const rowClass = mergeClasses(
-                  styles.railRow,
-                  head ? styles.railHeadRow : undefined,
-                );
-                const revisionCell = (
-                  <span className={styles.railRevision}>
-                    {head ? (
-                      <strong>{`r${row.revision}`}</strong>
-                    ) : (
-                      <span>{`r${row.revision}`}</span>
-                    )}
-                    <Badge appearance="tint" size="small" color={revisionColor(row.state)}>
-                      {row.state}
-                    </Badge>
-                    {serving ? (
-                      <Text size={200} className={styles.railServing}>
-                        serving
-                      </Text>
-                    ) : null}
-                  </span>
-                );
-                const metaCell = (
-                  <Text size={200} className={styles.railRowMeta}>
-                    {head ? formatInstant(revisionDate(row)) : formatInstantDate(revisionDate(row))}
-                  </Text>
-                );
+    <div className={styles.rail}>
+      <section className={styles.section} aria-label="Matching events">
+        <div className={styles.sectionHead}>
+          <Text className={styles.sectionTitle}>Matching events</Text>
+          <Text size={200} className={styles.muted}>
+            Read-only: matching is the scope, never a plan in force.
+          </Text>
+        </div>
+        {matching.pending ? (
+          <Spinner size="tiny" label="Reading the matching events…" />
+        ) : matching.error ? (
+          <Text size={200} className={styles.muted}>
+            The matching events could not be read.
+          </Text>
+        ) : matching.items.length === 0 ? (
+          <Text size={200} className={styles.muted}>
+            No event matches this Applies to yet.
+          </Text>
+        ) : (
+          <ul className={styles.matches}>
+            {matching.items.map((event) => (
+              <li key={event.id} className={styles.matchRow}>
+                <Text>{`${event.eventNo ? `${event.eventNo} · ` : ''}${event.name}`}</Text>
+                <Badge appearance="tint" color={eventStatusColor(event.status)} size="small">
+                  {eventStatusText(event.status)}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-                // A revision published with a reason expands to the summary and
-                // the reason the publish froze (FR-87); a row published before
-                // 0045 (or a draft) renders exactly as it always has.
-                if (row.publishReason === null) {
-                  return (
-                    <li key={row.revision} className={rowClass}>
-                      {revisionCell}
-                      {metaCell}
-                    </li>
-                  );
-                }
-
-                const expanded = expandedRevisions.has(row.revision);
-                const panelId = `revision-summary-${row.revision}`;
-                // A revision published before 0045 carries no reason (the column
-                // stays null): it still anchors the heading, because the compiler
-                // diffed against that revision's content.
-                const previousPublished = detail.revisions
-                  .filter(
-                    (candidate) =>
-                      candidate.revision < row.revision && candidate.publishedAt !== null,
-                  )
-                  .sort((left, right) => right.revision - left.revision)[0];
-                const summary = row.publishSummary
-                  ? storedSummaryBlocks(row.publishSummary)
-                  : { blocks: [], note: null };
-                return (
-                  <li
-                    key={row.revision}
-                    className={mergeClasses(rowClass, styles.railPublishedRow)}
-                    aria-label={`Revision r${row.revision}`}
-                  >
-                    <Button
-                      appearance="transparent"
-                      className={styles.railRowToggle}
-                      icon={expanded ? <ChevronDownRegular /> : <ChevronRightRegular />}
-                      aria-expanded={expanded}
-                      aria-controls={panelId}
-                      onClick={() => toggleRevision(row.revision)}
-                    >
-                      {revisionCell}
-                      {metaCell}
-                    </Button>
-                    <Text size={200} className={styles.railReason} title={row.publishReason}>
-                      {`“${row.publishReason}”`}
-                    </Text>
-                    {expanded ? (
-                      <div id={panelId} className={styles.railSummary}>
-                        <Text size={200} weight="semibold">
-                          {previousPublished
-                            ? `What changed since r${previousPublished.revision}`
-                            : 'What the first publish set'}
-                        </Text>
-                        {summary.note ? (
-                          <Text size={200} className={styles.railNote}>
-                            {summary.note}
-                          </Text>
-                        ) : (
-                          summary.blocks.map((block) => (
-                            <div key={block.title} className={styles.railSummaryBlock}>
-                              <Text size={200} className={styles.railSummaryTitle}>
-                                {block.title}
-                              </Text>
-                              <ul className={styles.railSummaryLines}>
-                                {block.lines.map((line, index) => (
-                                  <li key={index}>
-                                    <Text size={200}>{line}</Text>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-                          ))
-                        )}
-                        <Text size={200} weight="semibold">
-                          Why this revision?
-                        </Text>
-                        <Text size={200} className={styles.railNote}>
-                          {row.publishReason}
+      <Accordion multiple collapsible>
+        <AccordionItem value="in-force">
+          <AccordionHeader expandIconPosition="end">
+            <span className={styles.railHeader}>
+              <Text className={styles.railTitle}>In force</Text>
+              <Text size={200} className={styles.railHeaderNote}>
+                {inForceNote}
+              </Text>
+            </span>
+          </AccordionHeader>
+          <AccordionPanel>
+            <div className={styles.railBody}>
+              {inForce.pending ? (
+                <Spinner size="tiny" label="Reading the plans in force…" />
+              ) : inForce.error ? (
+                <Text size={200} className={styles.railError}>
+                  The plans in force could not be read.
+                </Text>
+              ) : total === 0 ? (
+                <Text size={200} className={styles.railNote}>
+                  In force on no event.
+                </Text>
+              ) : (
+                <>
+                  {frozenGroups(inForce.read?.items ?? []).map((group) => (
+                    <div key={group.revision} className={styles.railGroup}>
+                      <div className={styles.railGroupCap}>
+                        <Text size={200} weight="semibold">{`Frozen at r${group.revision}`}</Text>
+                        <Text size={200} className={styles.railRowMeta}>
+                          {group.rows.length === 1 ? '1 event' : `${group.rows.length} events`}
                         </Text>
                       </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-            <Text size={200} className={styles.railNote}>
-              A save writes a draft <b>beside</b> the ready revision, which keeps serving until the
-              draft is published. A template holds at most one draft: a second save before{' '}
-              <b>Publish</b> overwrites
-              {detail.headRevision.state === 'draft'
-                ? ` r${detail.headRevision.revision} in place at the same revision number.`
-                : ' the draft in place at the same revision number.'}{' '}
-              Every save carries the revision&rsquo;s <code>If-Match</code> - a stale token answers{' '}
-              <code>409 template_revision_stale</code>, an absent one{' '}
-              <code>422 if_match_required</code>.
-            </Text>
-          </div>
-        </AccordionPanel>
-      </AccordionItem>
-
-      <AccordionItem value="in-force">
-        <AccordionHeader expandIconPosition="end">
-          <span className={styles.railHeader}>
-            <Text className={styles.railTitle}>In force</Text>
-            <Text size={200} className={styles.railHeaderNote}>
-              {inForceNote}
-            </Text>
-          </span>
-        </AccordionHeader>
-        <AccordionPanel>
-          <div className={styles.railBody}>
-            {inForceQuery.isPending ? (
-              <Spinner size="tiny" label="Reading the plans in force…" />
-            ) : inForceQuery.isError ? (
-              <Text size={200} className={styles.railError}>
-                The plans in force could not be read.
-              </Text>
-            ) : total === 0 ? (
-              <Text size={200} className={styles.railNote}>
-                In force on no event.
-              </Text>
-            ) : (
-              <>
-                {frozenGroups(inForce?.items ?? []).map((group) => (
-                  <div key={group.revision} className={styles.railGroup}>
-                    <div className={styles.railGroupCap}>
-                      <Text size={200} weight="semibold">{`Frozen at r${group.revision}`}</Text>
-                      <Text size={200} className={styles.railRowMeta}>
-                        {group.rows.length === 1 ? '1 event' : `${group.rows.length} events`}
-                      </Text>
+                      <ul className={styles.railRows}>
+                        {group.rows.map((row) => (
+                          <li key={row.eventId} className={styles.railRow}>
+                            <Link to={`/events/${encodeURIComponent(row.eventId)}`}>
+                              {row.eventName}
+                            </Link>
+                            <Text size={200} className={styles.railRowMeta}>
+                              {`${row.eventStatus} · in force ${formatInstantDate(row.inForceSince)}`}
+                            </Text>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
-                    <ul className={styles.railRows}>
-                      {group.rows.map((row) => (
-                        <li key={row.eventId} className={styles.railRow}>
-                          <Link to={`/events/${encodeURIComponent(row.eventId)}`}>
-                            {row.eventName}
-                          </Link>
-                          <Text size={200} className={styles.railRowMeta}>
-                            {`${row.eventStatus} · in force ${formatInstantDate(row.inForceSince)}`}
-                          </Text>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-                <Text size={200} className={styles.railNote}>
-                  Grouped by the <b>ready</b> revision each plan froze, newest first. A plan keeps
-                  the ready revision it froze even after a newer one is published; <b>Re-freeze</b>{' '}
-                  is what adopts the newer ready revision, and it is offered on the plan status
-                  page.
-                </Text>
-                {truncated ? (
+                  ))}
                   <Text size={200} className={styles.railNote}>
-                    {`Showing the first ${total} plans — the rest are on Plans.`}
+                    Grouped by the <b>ready</b> revision each plan froze, newest first. A plan keeps
+                    the ready revision it froze even after a newer one is published;{' '}
+                    <b>Re-freeze</b> is what adopts the newer ready revision, and it is offered on
+                    the plan status page.
                   </Text>
-                ) : null}
-              </>
-            )}
-          </div>
-        </AccordionPanel>
-      </AccordionItem>
-    </Accordion>
+                  {truncated ? (
+                    <Text size={200} className={styles.railNote}>
+                      {`Showing the first ${total} plans — the rest are on Plans.`}
+                    </Text>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </AccordionPanel>
+        </AccordionItem>
+      </Accordion>
+    </div>
   );
 }

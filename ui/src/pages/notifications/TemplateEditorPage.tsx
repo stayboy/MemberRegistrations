@@ -8,6 +8,8 @@ import {
   MessageBarBody,
   MessageBarTitle,
   Spinner,
+  Tab,
+  TabList,
   Text,
   Textarea,
 } from '@fluentui/react-components';
@@ -20,13 +22,14 @@ import {
   SendRegular,
 } from '@fluentui/react-icons';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { isUnauthorized, problemCode } from '../../api/errors';
 import {
   archiveNotificationTemplate,
   createNotificationTemplate,
   getNotificationTemplate,
+  getNotificationTemplateInForce,
   listNotificationTemplateEvents,
   saveNotificationTemplate,
   type NotificationChannel,
@@ -38,16 +41,26 @@ import { getNotificationDefaults } from '../../api/notification-defaults';
 import { useSession } from '../../auth/SessionProvider';
 import { PageFrame } from '../../components/PageFrame';
 import type { PageAction } from '../../components/PageActions';
+import { inForceCountsByRevision } from '../../format/notification-in-force';
 import { scopeSideLabel, scopeTargetLabel, scopeTargetTypeLabel } from '../../format/notifications';
+import {
+  notificationVariableCount,
+  notificationVariableGroups,
+} from '../../format/notification-variables';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import { EditorRail } from './EditorRail';
 import { PublishDialog } from './PublishDialog';
+import { RevisionHistoryPanel } from './RevisionHistoryPanel';
 import { ScopeTargetDialog } from './ScopeTargetDialog';
 import { SchedulePanel } from './SchedulePanel';
+import { TemplatePlanLine } from './TemplatePlanLine';
 import { TemplatePreviewDialog } from './TemplatePreviewDialog';
+import { TemplateSaveFootnote } from './TemplateSaveFootnote';
+import { VariablesPanel } from './VariablesPanel';
 import { useTemplateStyles } from './templates-styles';
 
-type BadgeColor = ComponentProps<typeof Badge>['color'];
+/** The editor's strip: three peer panes of comparable weight (grill round 2, Q1). */
+type EditorPane = 'schedule' | 'variables' | 'revisions';
 
 interface FormState {
   readonly name: string;
@@ -72,19 +85,6 @@ const EMPTY_FORM: FormState = {
 /** The seed's identity: a new revision, a state flip or a newer edit reseeds the form. */
 function seedKey(detail: NotificationTemplateDetail): string {
   return `${detail.id}:${detail.headRevision.revision}:${detail.headRevision.state}:${detail.updatedAt}`;
-}
-
-function eventStatusColor(status: 'draft' | 'active' | 'archived'): BadgeColor {
-  if (status === 'active') return 'success';
-  if (status === 'archived') return 'subtle';
-  return 'informative';
-}
-
-/** The event's own status word; a template state is a different vocabulary. */
-function eventStatusText(status: 'draft' | 'active' | 'archived'): string {
-  if (status === 'active') return 'Active';
-  if (status === 'archived') return 'Archived';
-  return 'Draft';
 }
 
 /**
@@ -113,6 +113,14 @@ class DefaultsReadError extends Error {
  * The head follows FR-9a: `Publish` is a visible primary verb and only while
  * the head is a **draft**, `Save draft` and `Archive` sit in the `Actions`
  * menu, and `Preview` is a bare-icon utility before the run.
+ *
+ * The record and its **Applies to** sit above the editor's own page-level strip
+ * (drawings 39/39f): **Schedule**, **Content Variables** and **Revisions** are
+ * three peer panes of comparable weight, each framed by one card under the
+ * strip, with the rail holding Matching events and In force beside them. The
+ * plan line under the title says which revision serves and how many plans hold
+ * which revision, and it is drawn from the same in-force read the Revisions
+ * card counts.
  *
  * The save carries the `If-Match` token of the read it was authored from and
  * the **whole** revision - the contract's update replaces `scope`, `schedule`
@@ -146,6 +154,8 @@ export function TemplateEditorPage() {
   const [preview, setPreview] = useState<PreviewOpen | null>(null);
   /** The publish confirmation: mounted per open, only for the saved draft head. */
   const [publishOpen, setPublishOpen] = useState(false);
+  /** The strip's active pane; Schedule on arrival, as the drawing opens. */
+  const [pane, setPane] = useState<EditorPane>('schedule');
 
   const detailQuery = useQuery({
     queryKey: ['notification-template', baseUrl, templateId],
@@ -189,6 +199,25 @@ export function TemplateEditorPage() {
     queryFn: ({ signal }) => listNotificationTemplateEvents(baseUrl, token, templateId!, signal),
     enabled: Boolean(token && templateId),
   });
+
+  /**
+   * The plans in force (FR-82): **one** read feeds all three of the page's
+   * consumers - the plan line's frozen clause, the Revisions card's `frozen by`
+   * line and the rail's In force disclosure - so no two of them can disagree.
+   */
+  const inForceQuery = useQuery({
+    queryKey: ['notification-template-in-force', baseUrl, templateId],
+    queryFn: ({ signal }) =>
+      getNotificationTemplateInForce(baseUrl, token, templateId!, undefined, signal),
+    enabled: Boolean(token && templateId),
+  });
+
+  // Counted per revision, and **null** unless the read landed: the plan line and
+  // the Revisions card both draw nothing from an unread or failed list rather
+  // than a zero they cannot prove.
+  const inForceCountByRevision = inForceQuery.isSuccess
+    ? inForceCountsByRevision(inForceQuery.data?.items ?? [])
+    : null;
 
   const name = form.name.trim();
   const description = form.description.trim();
@@ -417,6 +446,16 @@ export function TemplateEditorPage() {
 
   const title = isNew ? 'New template' : (detail?.name ?? 'Template');
 
+  // The strip's counts and the variables card's head: the slots the head
+  // revision carries, the body names those kinds can use, and the revision
+  // history the read returned (the pane shows exactly those rows).
+  const schedule = detail?.headRevision.schedule ?? [];
+  const kinds = [...new Set(schedule.map((slot) => slot.kind))];
+  const variableCount = notificationVariableCount(kinds);
+  const variableGroupCount = notificationVariableGroups(kinds).length;
+  const revisionCount = detail?.revisions.length ?? 0;
+  const variablesMeta = `${variableCount} ${variableCount === 1 ? 'name' : 'names'} · ${variableGroupCount} ${variableGroupCount === 1 ? 'group' : 'groups'}`;
+
   return (
     <PageFrame
       sectionId="notifications"
@@ -500,158 +539,191 @@ export function TemplateEditorPage() {
         ) : null}
 
         {isNew || detail ? (
-          <div className={isNew ? styles.mainColumn : styles.editor}>
-            <div className={styles.mainColumn}>
-              <section className={styles.section} aria-label="Template record">
-                <div className={styles.fields}>
-                  <Field
-                    label="Name"
-                    required
-                    validationState={touched.name && nameError ? 'error' : 'none'}
-                    validationMessage={touched.name ? (nameError ?? undefined) : undefined}
-                    hint="Unique across the library, 1-120 characters."
-                  >
-                    <Input
-                      value={form.name}
-                      maxLength={120}
-                      onBlur={() => setTouched((current) => ({ ...current, name: true }))}
-                      onChange={(_, data) => setForm({ ...form, name: data.value })}
-                    />
-                  </Field>
-                  <Field
-                    label="Description"
-                    required
-                    validationState={touched.description && descriptionError ? 'error' : 'none'}
-                    validationMessage={
-                      touched.description ? (descriptionError ?? undefined) : undefined
-                    }
-                    hint={`${description.length}/60 characters.`}
-                  >
-                    <Textarea
-                      value={form.description}
-                      maxLength={60}
-                      resize="vertical"
-                      onBlur={() => setTouched((current) => ({ ...current, description: true }))}
-                      onChange={(_, data) => setForm({ ...form, description: data.value })}
-                    />
-                  </Field>
-                </div>
-              </section>
-
-              <section className={styles.section} aria-label="Applies to">
-                <div className={styles.sectionHead}>
-                  <Text className={styles.sectionTitle}>Applies to</Text>
-                  <div>
-                    <Button
-                      size="small"
-                      icon={<AddRegular />}
-                      onClick={() => setScopeSide('include')}
+          <div className={isNew ? styles.form : styles.record}>
+            {!isNew && detail ? (
+              <TemplatePlanLine detail={detail} inForceCountByRevision={inForceCountByRevision} />
+            ) : null}
+            <div className={isNew ? styles.mainColumn : styles.editor}>
+              <div className={styles.mainColumn}>
+                <section className={styles.section} aria-label="Template record">
+                  <div className={styles.fields}>
+                    <Field
+                      label="Name"
+                      required
+                      validationState={touched.name && nameError ? 'error' : 'none'}
+                      validationMessage={touched.name ? (nameError ?? undefined) : undefined}
+                      hint="Unique across the library, 1-120 characters."
                     >
-                      Add include
-                    </Button>{' '}
-                    <Button
-                      size="small"
-                      icon={<AddRegular />}
-                      onClick={() => setScopeSide('exclude')}
+                      <Input
+                        value={form.name}
+                        maxLength={120}
+                        onBlur={() => setTouched((current) => ({ ...current, name: true }))}
+                        onChange={(_, data) => setForm({ ...form, name: data.value })}
+                      />
+                    </Field>
+                    <Field
+                      label="Description"
+                      required
+                      validationState={touched.description && descriptionError ? 'error' : 'none'}
+                      validationMessage={
+                        touched.description ? (descriptionError ?? undefined) : undefined
+                      }
+                      hint={`${description.length}/60 characters.`}
                     >
-                      Add except
-                    </Button>
+                      <Textarea
+                        value={form.description}
+                        maxLength={60}
+                        resize="vertical"
+                        onBlur={() => setTouched((current) => ({ ...current, description: true }))}
+                        onChange={(_, data) => setForm({ ...form, description: data.value })}
+                      />
+                    </Field>
                   </div>
-                </div>
+                </section>
 
-                {scopeRows.length === 0 ? (
-                  <Text size={200} className={styles.muted}>
-                    Global: no include row, so this template applies to every event. It never
-                    filters the event&apos;s own audience.
-                  </Text>
-                ) : (
-                  <ul className={styles.scopeList}>
-                    {scopeRows.map((row) => (
-                      <li
-                        key={`${row.side}-${row.target.type}-${row.target.id}`}
-                        className={styles.scopeRow}
-                      >
-                        <span className={styles.sideMark}>{scopeSideLabel(row.side)}</span>
-                        <Text className={styles.scopeTarget}>
-                          {`${scopeTargetTypeLabel(row.target.type)}: ${scopeTargetLabel(row.target)}`}
-                        </Text>
-                        <Button
-                          size="small"
-                          appearance="subtle"
-                          icon={<DeleteRegular />}
-                          aria-label={`Remove ${scopeTargetLabel(row.target)} from Applies to`}
-                          onClick={() => removeTarget(row.side, row.index)}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-
-              {isNew ? null : (
-                <section className={styles.section} aria-label="Matching events">
+                <section className={styles.section} aria-label="Applies to">
                   <div className={styles.sectionHead}>
-                    <Text className={styles.sectionTitle}>Matching events</Text>
-                    <Text size={200} className={styles.muted}>
-                      Read-only: matching is the scope, never a plan in force.
-                    </Text>
+                    <Text className={styles.sectionTitle}>Applies to</Text>
+                    <div>
+                      <Button
+                        size="small"
+                        icon={<AddRegular />}
+                        onClick={() => setScopeSide('include')}
+                      >
+                        Add include
+                      </Button>{' '}
+                      <Button
+                        size="small"
+                        icon={<AddRegular />}
+                        onClick={() => setScopeSide('exclude')}
+                      >
+                        Add except
+                      </Button>
+                    </div>
                   </div>
-                  {matchingQuery.isPending ? (
-                    <Spinner size="tiny" label="Reading the matching events…" />
-                  ) : matchingQuery.isError ? (
+
+                  {scopeRows.length === 0 ? (
                     <Text size={200} className={styles.muted}>
-                      The matching events could not be read.
-                    </Text>
-                  ) : (matchingQuery.data?.items.length ?? 0) === 0 ? (
-                    <Text size={200} className={styles.muted}>
-                      No event matches this Applies to yet.
+                      Global: no include row, so this template applies to every event. It never
+                      filters the event&apos;s own audience.
                     </Text>
                   ) : (
-                    <ul className={styles.matches}>
-                      {matchingQuery.data?.items.map((event) => (
-                        <li key={event.id} className={styles.matchRow}>
-                          <Text>{`${event.eventNo ? `${event.eventNo} · ` : ''}${event.name}`}</Text>
-                          <Badge
-                            appearance="tint"
-                            color={eventStatusColor(event.status)}
+                    <ul className={styles.scopeList}>
+                      {scopeRows.map((row) => (
+                        <li
+                          key={`${row.side}-${row.target.type}-${row.target.id}`}
+                          className={styles.scopeRow}
+                        >
+                          <span className={styles.sideMark}>{scopeSideLabel(row.side)}</span>
+                          <Text className={styles.scopeTarget}>
+                            {`${scopeTargetTypeLabel(row.target.type)}: ${scopeTargetLabel(row.target)}`}
+                          </Text>
+                          <Button
                             size="small"
-                          >
-                            {eventStatusText(event.status)}
-                          </Badge>
+                            appearance="subtle"
+                            icon={<DeleteRegular />}
+                            aria-label={`Remove ${scopeTargetLabel(row.target)} from Applies to`}
+                            onClick={() => removeTarget(row.side, row.index)}
+                          />
                         </li>
                       ))}
                     </ul>
                   )}
                 </section>
-              )}
 
-              {isNew ? (
-                <section className={styles.section} aria-label="Schedule and content">
-                  <Text className={styles.sectionTitle}>Schedule &amp; content</Text>
-                  <div className={styles.note}>
-                    <Text className={styles.noteTitle}>Save the draft first</Text>
-                    <Text size={200}>
-                      Slots and matching events hang off the saved revision, so there is nothing to
-                      add before its first save. Saving opens the record here, where its slots,
-                      their offsets and their content live (FR-76).
-                    </Text>
-                  </div>
-                </section>
-              ) : detail ? (
-                <SchedulePanel
-                  templateId={detail.id}
-                  detail={detail}
-                  etag={etag ?? ''}
-                  draft={{ name: form.name, description: form.description, scope: form.scope }}
-                  events={matchingQuery.data?.items ?? []}
-                  onSaved={() => detailQuery.refetch()}
-                  onOpenFullPreview={(target) => setPreview({ ...target, focus: true })}
+                {isNew ? (
+                  <section className={styles.section} aria-label="Schedule and content">
+                    <Text className={styles.sectionTitle}>Schedule &amp; content</Text>
+                    <div className={styles.note}>
+                      <Text className={styles.noteTitle}>Save the draft first</Text>
+                      <Text size={200}>
+                        Slots and matching events hang off the saved revision, so there is nothing
+                        to add before its first save. Saving opens the record here, where its slots,
+                        their offsets and their content live (FR-76).
+                      </Text>
+                    </div>
+                  </section>
+                ) : detail ? (
+                  <>
+                    {/* The strip is the page's, not a panel's (grill round 2, Q1): three
+                      peer panes of comparable weight, each framed by one card under it. */}
+                    <TabList
+                      selectedValue={pane}
+                      onTabSelect={(_, data) => setPane(data.value as EditorPane)}
+                      aria-label="Schedule, content and revisions"
+                    >
+                      <Tab value="schedule" id="tab-schedule">
+                        Schedule <span className={styles.tabCount}>{schedule.length}</span>
+                      </Tab>
+                      <Tab value="variables" id="tab-variables">
+                        Content Variables <span className={styles.tabCount}>{variableCount}</span>
+                      </Tab>
+                      <Tab value="revisions" id="tab-revisions">
+                        Revisions <span className={styles.tabCount}>{revisionCount}</span>
+                      </Tab>
+                    </TabList>
+
+                    {pane === 'schedule' ? (
+                      <div role="tabpanel" id="pane-schedule" aria-labelledby="tab-schedule">
+                        <SchedulePanel
+                          templateId={detail.id}
+                          detail={detail}
+                          etag={etag ?? ''}
+                          draft={{
+                            name: form.name,
+                            description: form.description,
+                            scope: form.scope,
+                          }}
+                          events={matchingQuery.data?.items ?? []}
+                          onSaved={() => detailQuery.refetch()}
+                          onOpenFullPreview={(target) => setPreview({ ...target, focus: true })}
+                        />
+                      </div>
+                    ) : null}
+
+                    {pane === 'variables' ? (
+                      <div role="tabpanel" id="pane-variables" aria-labelledby="tab-variables">
+                        <section className={styles.paneCard} aria-label="Content Variables">
+                          <div className={styles.sectionHead}>
+                            <Text size={200} className={styles.muted}>
+                              {variablesMeta}
+                            </Text>
+                          </div>
+                          <VariablesPanel kinds={kinds} />
+                          <TemplateSaveFootnote head={detail.headRevision} />
+                        </section>
+                      </div>
+                    ) : null}
+
+                    {pane === 'revisions' ? (
+                      <div role="tabpanel" id="pane-revisions" aria-labelledby="tab-revisions">
+                        <RevisionHistoryPanel
+                          revisions={detail.revisions}
+                          headRevision={detail.headRevision}
+                          readyRevision={detail.readyRevision}
+                          inForceCountByRevision={inForceCountByRevision}
+                        />
+                      </div>
+                    ) : null}
+                  </>
+                ) : null}
+              </div>
+              {isNew || !detail ? null : (
+                <EditorRail
+                  readyRevision={detail.readyRevision?.revision ?? null}
+                  matching={{
+                    items: matchingQuery.data?.items ?? [],
+                    pending: matchingQuery.isPending,
+                    error: matchingQuery.isError,
+                  }}
+                  inForce={{
+                    read: inForceQuery.data ?? null,
+                    pending: inForceQuery.isPending,
+                    error: inForceQuery.isError,
+                  }}
                 />
-              ) : null}
+              )}
             </div>
-            {isNew || !detail ? null : (
-              <EditorRail detail={detail} baseUrl={baseUrl} token={token} />
-            )}
           </div>
         ) : null}
       </div>

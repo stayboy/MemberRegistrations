@@ -283,8 +283,8 @@ function eventItem(id: string, name: string, startDate: string): EventItem {
 
 const SCOPE_EVENT = eventItem('evt-carols', 'Carols by Candlelight', '2026-12-24');
 
-function renderEditor(id: string | null): void {
-  renderWithProviders(
+function renderEditor(id: string | null) {
+  return renderWithProviders(
     <MemoryRouter
       initialEntries={[id ? `/notifications/templates/${id}` : '/notifications/templates/new']}
     >
@@ -455,78 +455,122 @@ describe('TemplateEditorPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('clamps a published revision’s reason and expands to its summary and full reason', async () => {
-    const head = revision({ state: 'ready' });
-    const older = revision({
-      revision: 2,
-      state: 'superseded',
-      publishedAt: '2026-11-26T09:00:00.000Z',
-      updatedAt: '2026-11-26T09:00:00.000Z',
-      publishReason: 'The earlier reason.',
-      publishSummary:
-        'Applies to\n- Weekday Sunday — added\n\nSchedule\n- Reminder, 1 day before each occurrence — added',
-    });
-    state.current = detail({ headRevision: head, readyRevision: head, revisions: [head, older] });
-    const user = userEvent.setup();
-    renderEditor('template-1');
-
-    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
-    expect(screen.getByText('“The earlier reason.”')).toBeVisible();
-
-    const toggle = screen.getByRole('button', { name: /^r2/ });
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText('What the first publish set')).toBeVisible();
-    // The page's own Applies-to section also carries the title; the expanded
-    // summary adds one more, and its line is unique to it.
-    expect(screen.getAllByText('Applies to').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Weekday Sunday — added')).toBeVisible();
-    expect(screen.getByText('Why this revision?')).toBeVisible();
-    expect(screen.getByText('The earlier reason.')).toBeVisible();
-  });
-
-  it('anchors the summary heading on a revision published before reasons existed', async () => {
-    // A pre-0045 publish keeps publishedAt but never a reason: the rail must
-    // still name it as the revision the compiler diffed against (FR-87).
+  it('draws the page-level strip with the three Title Case counts and switches panes', async () => {
     const head = revision({
-      state: 'ready',
-      publishSummary: 'Applies to\n- Weekday Sunday - added',
-      publishReason: 'The newer reason.',
+      revision: 4,
+      state: 'draft',
+      publishedAt: null,
+      updatedAt: '2026-12-01T10:40:00.000Z',
+      schedule: [
+        { slotId: 'slot_announce', kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+        {
+          slotId: 'slot_reminder',
+          kind: 'reminder',
+          anchor: 'occurrence_start',
+          offsetMinutes: -1440,
+        },
+      ],
     });
-    const legacy = revision({
-      revision: 2,
-      state: 'superseded',
-      publishedAt: '2026-11-26T09:00:00.000Z',
-      updatedAt: '2026-11-26T09:00:00.000Z',
-    });
+    const ready = revision({ revision: 3, state: 'ready' });
+    const superseded = revision({ revision: 2, state: 'superseded' });
     state.current = detail({
+      revisionCount: 4,
       headRevision: head,
-      readyRevision: head,
-      revisions: [head, legacy],
+      readyRevision: ready,
+      revisions: [head, ready, superseded],
     });
     const user = userEvent.setup();
     renderEditor('template-1');
 
-    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
-    const toggle = screen.getByRole('button', { name: /^r3/ });
-    await user.click(toggle);
-    expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(await screen.findByText('What changed since r2')).toBeVisible();
-    // The legacy row keeps the plain shape: no disclosure, no reason line.
-    expect(screen.queryByRole('button', { name: /^r2/ })).toBeNull();
+    // The strip is the page's, and Schedule is the pane it opens on: the tab's
+    // label is the cased phrase and the count follows it (P-4).
+    const scheduleTab = await screen.findByRole('tab', { name: 'Schedule 2' });
+    expect(scheduleTab).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Content Variables 16' })).toBeVisible();
+    expect(screen.getByRole('tab', { name: 'Revisions 3' })).toBeVisible();
+
+    const schedulePane = screen.getByRole('tabpanel', { name: 'Schedule 2' });
+    expect(within(schedulePane).getByText('2 of 20 slots · 2 kinds · 0 inherit')).toBeVisible();
+    expect(within(schedulePane).getByRole('button', { name: 'Add a slot' })).toBeVisible();
+    expect(within(schedulePane).getByRole('table', { name: 'Slots' })).toBeVisible();
+    // The rail's save footnote moved to the pane's foot.
+    expect(within(schedulePane).getByText(/A save writes a draft/)).toBeVisible();
+
+    // Content Variables is the whole reference in a card of its own, not a
+    // second tab inside the schedule panel.
+    await user.click(screen.getByRole('tab', { name: 'Content Variables 16' }));
+    const variablesPane = await screen.findByRole('tabpanel', { name: 'Content Variables 16' });
+    expect(within(variablesPane).getByText('16 names · 2 groups')).toBeVisible();
+    expect(within(variablesPane).getByText('{{firstName}}')).toBeVisible();
+    expect(within(variablesPane).getByText('{{reminderNumber}}')).toBeVisible();
+    expect(within(variablesPane).getByText('{{reminderCount}}')).toBeVisible();
+    // The reference names the flier's own variable in its caption alone.
+    expect(within(variablesPane).getByText(/flierUrl/)).toBeVisible();
+
+    await user.click(screen.getByRole('tab', { name: 'Revisions 3' }));
+    const revisionsPane = await screen.findByRole('tabpanel', { name: 'Revisions 3' });
+    expect(within(revisionsPane).getByText('3 revisions · newest first')).toBeVisible();
+    expect(
+      within(revisionsPane).getByRole('table', {
+        name: "The template's revisions, newest first",
+      }),
+    ).toBeVisible();
+
+    // The plan line under the title states the draft/serving pair.
+    expect(screen.getByText('r4 · draft')).toBeVisible();
+    expect(screen.getByText('r3 · ready is serving until r4 is published')).toBeVisible();
   });
 
-  it('leaves a revision without a publish reason exactly as before', async () => {
+  it('leaves Matching events and In force in the rail, with no Revisions disclosure', async () => {
+    renderEditor('template-1');
+    await screen.findByRole('textbox', { name: 'Name' });
+
+    // The history is a pane now: the rail carries no disclosure for it.
+    expect(screen.queryByRole('button', { name: /^Revisions/ })).toBeNull();
+    // Both rail panels remain; matching events is the read-only preview.
+    expect(screen.getByRole('region', { name: 'Matching events' })).toBeVisible();
+    expect(await screen.findByText('No event matches this Applies to yet.')).toBeVisible();
+    expect(screen.getByRole('button', { name: /^In force/ })).toBeVisible();
+  });
+
+  it('states the frozen plan count on the Revisions card, and nothing on a failed read', async () => {
+    state.inForce = {
+      items: [
+        {
+          eventId: 'event-1',
+          eventName: 'Sunday Service',
+          eventStatus: 'active',
+          revision: 3,
+          inForceSince: '2026-11-18T09:00:00.000Z',
+        },
+        {
+          eventId: 'event-2',
+          eventName: 'Youth Night',
+          eventStatus: 'active',
+          revision: 2,
+          inForceSince: '2026-11-21T09:00:00.000Z',
+        },
+      ],
+      total: 2,
+      olderRevisionCount: 1,
+    };
     const user = userEvent.setup();
+    const view = renderEditor('template-1');
+
+    await user.click(await screen.findByRole('tab', { name: 'Revisions 1' }));
+    expect(await screen.findByText('frozen by 2 plans')).toBeVisible();
+    // The plan line counts the same read.
+    expect(screen.getByText('2 plans frozen: 1 at r3, 1 still at r2')).toBeVisible();
+    view.unmount();
+
+    state.inForceError = new ApiError(500, 'The in-force read failed.');
     renderEditor('template-1');
 
-    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
-    // The head carries no publish pair, so its row is the plain row: no
-    // disclosure button, no reason line.
-    expect(screen.queryByRole('button', { name: /^r3/ })).toBeNull();
-    expect(screen.getByText('r3')).toBeVisible();
-    expect(screen.queryByText(/^“/)).toBeNull();
+    await user.click(await screen.findByRole('tab', { name: 'Revisions 1' }));
+    expect(await screen.findByText('1 revision · newest first')).toBeVisible();
+    // A failed read never becomes a zero.
+    expect(screen.queryByText(/^frozen by/)).toBeNull();
+    expect(screen.queryByText(/plans frozen/)).toBeNull();
   });
 
   it('opens the two-pane picker on Event, with Tag present, disabled and explained', async () => {
@@ -623,7 +667,7 @@ describe('TemplateEditorPage', () => {
     expect(state.createCalls).toHaveLength(0);
   });
 
-  it('folds the rail, then lists every revision with the head and the serving row', async () => {
+  it('draws the Revisions pane from the page read: order, head instant, serving row', async () => {
     const head = revision({
       revision: 4,
       state: 'draft',
@@ -652,33 +696,28 @@ describe('TemplateEditorPage', () => {
     const user = userEvent.setup();
     renderEditor('template-1');
 
-    const revisions = await screen.findByRole('button', { name: /^Revisions/ });
-    expect(revisions).toHaveTextContent('Revisions3 · r4 draft');
-    expect(revisions).toHaveAttribute('aria-expanded', 'false');
-    // Both disclosures arrive folded: no revision row and no in-force row paints.
-    expect(screen.getByRole('button', { name: /^In force/ })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    );
+    // The rail arrives with In force folded; the history is one pane away.
+    const inForce = await screen.findByRole('button', { name: /^In force/ });
+    expect(inForce).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('serving')).toBeNull();
-    expect(screen.queryByText('r2')).toBeNull();
 
-    await user.click(revisions);
+    await user.click(await screen.findByRole('tab', { name: 'Revisions 3' }));
 
-    const headRow = screen.getByText('r4').closest('li');
+    const pane = await screen.findByRole('tabpanel', { name: 'Revisions 3' });
+    const headRow = within(pane).getByText('r4').closest('tr');
     expect(headRow).not.toBeNull();
     // The head is the emphasised row and carries the instant, not just the day.
-    expect(screen.getByText('r4').tagName).toBe('STRONG');
+    expect(within(pane).getByText('r4').tagName).toBe('STRONG');
     expect(headRow).toHaveTextContent('draft');
     expect(within(headRow!).getByText(/\d{1,2}:\d{2}/)).toBeVisible();
 
-    const servingRow = screen.getByText('serving').closest('li');
+    const servingRow = within(pane).getByText('serving').closest('tr');
     expect(servingRow).toHaveTextContent('r3');
     expect(servingRow).toHaveTextContent('ready');
     // Every other row is date-only.
     expect(within(servingRow!).queryByText(/\d{1,2}:\d{2}/)).toBeNull();
 
-    const supersededRow = screen.getByText('r2').closest('li');
+    const supersededRow = within(pane).getByText('r2').closest('tr');
     expect(supersededRow).toHaveTextContent('superseded');
     expect(within(supersededRow!).queryByText('serving')).toBeNull();
   });
@@ -803,6 +842,8 @@ describe('TemplateEditorPage', () => {
     renderEditor(null);
 
     await screen.findByRole('heading', { level: 1, name: 'New template' });
+    // No strip and no rail before the first save: there is nothing to panes.
+    expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Revisions/ })).toBeNull();
     expect(screen.queryByRole('button', { name: /^In force/ })).toBeNull();
     expect(
