@@ -30,6 +30,7 @@ import type {
   NotificationTemplateDetail,
   NotificationTemplateListRow,
   NotificationTemplatePreview,
+  NotificationTemplatePublishSummarySection,
   NotificationTemplateRevision,
 } from '../src/api/notification-templates';
 import type { Headcount } from '../src/api/ussd';
@@ -2492,6 +2493,32 @@ const NOTIFICATION_TEMPLATE_ROWS: readonly NotificationTemplateListRow[] = [
   },
 ];
 
+/** The frozen summary the fixture's publish writes (drawing 69's own text). */
+const PUBLISH_SUMMARY_SECTIONS: readonly NotificationTemplatePublishSummarySection[] = [
+  {
+    id: 'applies-to',
+    title: 'Applies to',
+    lines: ['Weekday Sunday — added'],
+  },
+  {
+    id: 'schedule',
+    title: 'Schedule',
+    lines: [
+      'Reminder, 2 days before each occurrence — added',
+      'Reminder messages now owned by the 2-day slot',
+    ],
+  },
+  {
+    id: 'messages',
+    title: 'Messages',
+    lines: ['Reminder, 1 day before each occurrence — message changed through the first Reminder'],
+  },
+];
+
+const PUBLISH_SUMMARY_TEXT = PUBLISH_SUMMARY_SECTIONS.map(
+  (section) => `${section.title}\n${section.lines.map((line) => `- ${line}`).join('\n')}`,
+).join('\n\n');
+
 function notificationTemplateRevision(
   overrides: Partial<NotificationTemplateRevision> = {},
 ): NotificationTemplateRevision {
@@ -2523,6 +2550,8 @@ function notificationTemplateRevision(
     updatedAt: '2026-12-05T10:20:00.000Z',
     publishedBy: 'officer_ada',
     publishedAt: '2026-12-05T10:20:00.000Z',
+    publishSummary: null,
+    publishReason: null,
     frozenAt: null,
     ...overrides,
   };
@@ -2531,7 +2560,12 @@ function notificationTemplateRevision(
 function notificationTemplateDetail(
   overrides: Partial<NotificationTemplateDetail> = {},
 ): NotificationTemplateDetail {
-  const head = notificationTemplateRevision();
+  // The ready head carries the frozen publish pair so the editor rail's clamped
+  // reason and its expanded summary/reason are reachable (FR-87, drawing 39c).
+  const head = notificationTemplateRevision({
+    publishSummary: PUBLISH_SUMMARY_TEXT,
+    publishReason: 'Adds the weekly reminder run-up so the invite lands a day early.',
+  });
   const second = notificationTemplateRevision({
     revision: 2,
     state: 'superseded',
@@ -5005,19 +5039,36 @@ function buildRoutes(
         }
         const body = asRecord(call.body);
         const nextRevision = current.headRevision.revision + 1;
+        // The save adds the draft's 2-day reminder: the frozen revisions keep the
+        // older schedule, so the publish consequence takes AC-92's Revise branch.
+        const draft = notificationTemplateRevision({
+          ...current.headRevision,
+          revision: nextRevision,
+          state: 'draft',
+          scope: body.scope as NotificationTemplateDetail['headRevision']['scope'],
+          schedule: [
+            ...current.headRevision.schedule,
+            {
+              slotId: 'slot_reminder_2',
+              kind: 'reminder',
+              anchor: 'event_start',
+              offsetMinutes: -2880,
+            },
+          ],
+          content: body.content as NotificationTemplateDetail['headRevision']['content'],
+          publishedBy: null,
+          publishedAt: null,
+          publishSummary: null,
+          publishReason: null,
+        });
         const saved = notificationTemplateDetail({
           ...current,
           name: text(body.name) || current.name,
           description: text(body.description) || current.description,
           revisionCount: nextRevision,
           updatedAt: FIXED_INSTANT,
-          headRevision: notificationTemplateRevision({
-            ...current.headRevision,
-            revision: nextRevision,
-            state: 'draft',
-            scope: body.scope as NotificationTemplateDetail['headRevision']['scope'],
-            content: body.content as NotificationTemplateDetail['headRevision']['content'],
-          }),
+          headRevision: draft,
+          revisions: [draft, ...current.revisions],
         });
         templateState.set(saved.id, saved);
         return reply(saved, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
@@ -5026,16 +5077,84 @@ function buildRoutes(
     {
       method: 'POST',
       pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/publish$/,
-      handle: (_call, [id]) => {
+      handle: (call, [id]) => {
         const current = currentTemplate(id!);
         if (!current) return problem(404, `Template ${id} was not found`);
+        // A head already ready is the idempotent repeat: the carried reason and
+        // token are ignored (FR-87).
+        if (current.headRevision.state === 'ready') {
+          return reply(current, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+        }
+        const body = asRecord(call.body);
+        const reason = text(body.publishReason).trim();
+        if (!reason) return codedProblem(422, 'reason_required', 'publishReason is required');
+        if (reason.length > 500) {
+          return codedProblem(422, 'reason_too_long', 'publishReason is too long');
+        }
+        const ifMatch = call.headers['if-match'] ?? '';
+        if (!ifMatch) {
+          return codedProblem(422, 'if_match_required', 'If-Match is required to publish');
+        }
+        if (ifMatch !== NOTIFICATION_TEMPLATE_ETAG) {
+          return codedProblem(409, 'template_revision_stale', 'The draft moved');
+        }
+        const ready = {
+          ...current.headRevision,
+          state: 'ready' as const,
+          publishSummary: PUBLISH_SUMMARY_TEXT,
+          publishReason: reason,
+          publishedBy: 'officer-1',
+          publishedAt: FIXED_INSTANT,
+        };
         const published = notificationTemplateDetail({
           ...current,
-          headRevision: { ...current.headRevision, state: 'ready' },
-          readyRevision: { ...current.headRevision, state: 'ready' },
+          updatedAt: FIXED_INSTANT,
+          headRevision: ready,
+          readyRevision: ready,
+          revisions: current.revisions.map((row) =>
+            row.revision === ready.revision
+              ? ready
+              : row.state === 'ready'
+                ? { ...row, state: 'superseded' as const }
+                : row,
+          ),
         });
         templateState.set(published.id, published);
         return reply(published, 200, { ETag: NOTIFICATION_TEMPLATE_ETAG });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/notification-templates\/([^/]+)\/publish-preview$/,
+      handle: (_call, [id]) => {
+        const current = currentTemplate(id!);
+        if (!current) return problem(404, `Template ${id} was not found`);
+        if (current.headRevision.state !== 'draft') {
+          return codedProblem(
+            409,
+            'template_not_draft',
+            'The head revision is not a draft; there is nothing to publish',
+          );
+        }
+        const counts =
+          id === 'template-1'
+            ? [
+                { revision: 3, count: 3 },
+                { revision: 2, count: 1 },
+              ]
+            : [];
+        return reply({
+          templateId: id,
+          draftRevision: current.headRevision.revision,
+          baselineRevision: current.readyRevision?.revision ?? null,
+          unchanged: false,
+          summary: PUBLISH_SUMMARY_TEXT,
+          sections: PUBLISH_SUMMARY_SECTIONS,
+          inForce: {
+            total: counts.reduce((total, entry) => total + entry.count, 0),
+            byRevision: counts,
+          },
+        });
       },
     },
     {

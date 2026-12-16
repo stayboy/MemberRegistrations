@@ -90,6 +90,28 @@ function saveTemplate(id: string, input: unknown, ifMatch?: string) {
   return call.send(input as object);
 }
 
+/** The head revision's `If-Match` token, as the detail read advertises it. */
+async function headEtag(id: string): Promise<string> {
+  const read = await readTemplate(id);
+  return String(read.headers.etag);
+}
+
+/**
+ * Publish with the wire's required reason and `If-Match` (FR-87). The helpers
+ * default the token to the current head, so a test that is not about the token
+ * reads its subject.
+ */
+async function publishTemplate(
+  id: string,
+  options: { reason?: string; ifMatch?: string | null; body?: unknown } = {},
+) {
+  const call = request(app).post(`/v1/notification-templates/${id}/publish`).set(writeHeaders);
+  const ifMatch = options.ifMatch === undefined ? await headEtag(id) : options.ifMatch;
+  if (ifMatch !== null) call.set('If-Match', ifMatch);
+  const body = options.body ?? { publishReason: options.reason ?? 'The officer’s reason' };
+  return call.send(body as object);
+}
+
 function tinyPng(): Buffer {
   return Buffer.concat([
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
@@ -229,9 +251,7 @@ describe('GET /v1/notification-templates', () => {
     const draft = await request(app).get('/v1/notification-templates?state=draft').set(readHeaders);
     expect(draft.body.total).toBe(3);
 
-    const published = await request(app)
-      .post(`/v1/notification-templates/${virtualTemplateId}/publish`)
-      .set(writeHeaders);
+    const published = await publishTemplate(virtualTemplateId);
     expect(published.status).toBe(200);
 
     const ready = await request(app).get('/v1/notification-templates?state=ready').set(readHeaders);
@@ -454,9 +474,7 @@ describe('PUT /v1/notification-templates/{id}', () => {
   });
 
   it('saves the next draft beside the ready revision, then overwrites it in place', async () => {
-    const published = await request(app)
-      .post(`/v1/notification-templates/${templateId}/publish`)
-      .set(writeHeaders);
+    const published = await publishTemplate(templateId);
     expect(published.status).toBe(200);
     expect(published.body.readyRevision.revision).toBe(1);
     const readyEtag = published.headers.etag;
@@ -565,7 +583,7 @@ describe('PUT /v1/notification-templates/{id}', () => {
 });
 
 describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
-  it('flips the draft to ready, supersedes the previous ready and is idempotent', async () => {
+  it('flips the draft to ready with a frozen summary and reason, and repeats idempotently', async () => {
     const created = await createTemplate({
       name: 'Publish probe',
       description: 'The publish lifecycle',
@@ -577,20 +595,26 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
     });
     const id = created.body.id;
 
-    const first = await request(app)
-      .post(`/v1/notification-templates/${id}/publish`)
-      .set(writeHeaders);
+    const first = await publishTemplate(id, { reason: 'The first publish' });
     expect(first.status).toBe(200);
     expect(first.body.headRevision.state).toBe('ready');
     expect(first.body.headRevision.publishedAt).not.toBeNull();
+    expect(first.body.headRevision.publishReason).toBe('The first publish');
+    expect(first.body.headRevision.publishSummary).toContain('Applies to');
     expect(first.body.readyRevision.revision).toBe(1);
 
-    // A second publish of the same ready head changes nothing.
-    const again = await request(app)
-      .post(`/v1/notification-templates/${id}/publish`)
-      .set(writeHeaders);
+    // A repeat publish ignores both the carried reason and the token: no body,
+    // no If-Match, and the stored values stay the first writer's.
+    const storedSummary = first.body.headRevision.publishSummary;
+    const storedAt = first.body.headRevision.publishedAt;
+    const again = await publishTemplate(id, {
+      reason: 'A different reason that must not be stored',
+      ifMatch: null,
+    });
     expect(again.status).toBe(200);
-    expect(again.body.headRevision.publishedAt).toBe(first.body.headRevision.publishedAt);
+    expect(again.body.headRevision.publishedAt).toBe(storedAt);
+    expect(again.body.headRevision.publishSummary).toBe(storedSummary);
+    expect(again.body.headRevision.publishReason).toBe('The first publish');
 
     const saved = await saveTemplate(
       id,
@@ -615,15 +639,96 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
     expect(saved.status).toBe(200);
     expect(saved.body.revisionCount).toBe(2);
 
-    const secondPublish = await request(app)
-      .post(`/v1/notification-templates/${id}/publish`)
-      .set(writeHeaders);
+    const secondPublish = await publishTemplate(id, {
+      reason: 'The announcement now says tomorrow',
+    });
     expect(secondPublish.status).toBe(200);
     expect(secondPublish.body.readyRevision.revision).toBe(2);
+    expect(secondPublish.body.headRevision.publishReason).toBe(
+      'The announcement now says tomorrow',
+    );
+    expect(secondPublish.body.headRevision.publishSummary).toContain(
+      'SMS message and inbox message changed',
+    );
+    // The superseded revision keeps its own frozen summary and reason.
     const previous = secondPublish.body.revisions.find(
       (row: { revision: number }) => row.revision === 1,
     );
     expect(previous.state).toBe('superseded');
+    expect(previous.publishSummary).toBe(storedSummary);
+    expect(previous.publishReason).toBe('The first publish');
+  });
+
+  it('refuses a missing or blank publish reason and writes nothing', async () => {
+    const created = await createTemplate({
+      name: 'Blank reason probe',
+      description: 'A publish without its why',
+    });
+    const id = created.body.id;
+
+    const missing = await publishTemplate(id, { ifMatch: undefined, body: {} });
+    expect(missing.status).toBe(422);
+    expect(missing.body.code).toBe('reason_required');
+
+    const blank = await publishTemplate(id, { body: { publishReason: '   ' } });
+    expect(blank.status).toBe(422);
+    expect(blank.body.code).toBe('reason_required');
+
+    const before = await readTemplate(id);
+    expect(before.body.headRevision.state).toBe('draft');
+    expect(before.body.headRevision.publishedAt).toBeNull();
+    expect(before.body.headRevision.publishSummary).toBeNull();
+    expect(before.body.headRevision.publishReason).toBeNull();
+  });
+
+  it('stores the publish reason trimmed', async () => {
+    const created = await createTemplate({
+      name: 'Trimmed reason probe',
+      description: 'Whitespace around the why',
+    });
+    const response = await publishTemplate(created.body.id, {
+      body: { publishReason: '  Why r1 is ready now  ' },
+    });
+    expect(response.status).toBe(200);
+    expect(response.body.headRevision.publishReason).toBe('Why r1 is ready now');
+  });
+
+  it('refuses an overlong publish reason and writes nothing', async () => {
+    const created = await createTemplate({
+      name: 'Long reason probe',
+      description: 'A publish reason over the cap',
+    });
+    const response = await publishTemplate(created.body.id, {
+      body: { publishReason: 'a'.repeat(501) },
+    });
+    expect(response.status).toBe(422);
+    expect(response.body.code).toBe('reason_too_long');
+    const before = await readTemplate(created.body.id);
+    expect(before.body.headRevision.state).toBe('draft');
+  });
+
+  it('refuses an absent or stale If-Match on publish and writes nothing', async () => {
+    const created = await createTemplate({
+      name: 'Publish token probe',
+      description: 'The publish token check',
+    });
+    const id = created.body.id;
+
+    const absent = await publishTemplate(id, { ifMatch: null });
+    expect(absent.status).toBe(422);
+    expect(absent.body.code).toBe('if_match_required');
+
+    const stale = await publishTemplate(id, {
+      ifMatch: 'r1.0000000000000000000000000000000000000000000000000000000000000000',
+    });
+    expect(stale.status).toBe(409);
+    expect(stale.body.code).toBe('template_revision_stale');
+
+    const before = await readTemplate(id);
+    expect(before.body.headRevision.state).toBe('draft');
+    expect(before.body.headRevision.publishedAt).toBeNull();
+    expect(before.body.headRevision.publishSummary).toBeNull();
+    expect(before.body.headRevision.publishReason).toBeNull();
   });
 
   it('refuses a publish with no slots (template_schedule_empty)', async () => {
@@ -633,9 +738,7 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
       schedule: [],
       content: { kinds: {} },
     });
-    const response = await request(app)
-      .post(`/v1/notification-templates/${created.body.id}/publish`)
-      .set(writeHeaders);
+    const response = await publishTemplate(created.body.id);
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('template_schedule_empty');
   });
@@ -646,24 +749,27 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
       description: 'No body',
       content: { kinds: {} },
     });
-    const response = await request(app)
-      .post(`/v1/notification-templates/${created.body.id}/publish`)
-      .set(writeHeaders);
+    const response = await publishTemplate(created.body.id);
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('no_content');
   });
 
-  it('refuses an empty body at publish (template_empty)', async () => {
+  it('refuses an empty body at publish (template_empty) and persists nothing', async () => {
     const created = await createTemplate({
       name: 'Empty body probe',
       description: 'Whitespace body',
       content: { kinds: { announce: { sms: { bodyText: '   ' } } } },
     });
-    const response = await request(app)
-      .post(`/v1/notification-templates/${created.body.id}/publish`)
-      .set(writeHeaders);
+    const id = created.body.id;
+    const response = await publishTemplate(id);
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('template_empty');
+
+    const before = await readTemplate(id);
+    expect(before.body.headRevision.state).toBe('draft');
+    expect(before.body.headRevision.publishedAt).toBeNull();
+    expect(before.body.headRevision.publishSummary).toBeNull();
+    expect(before.body.headRevision.publishReason).toBeNull();
   });
 
   it('refuses a target whose entity does not exist at publish (unknown_target)', async () => {
@@ -672,11 +778,99 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
       description: 'A missing event',
       scope: scope([{ type: 'event', id: '00000000-0000-4000-8000-000000000000' }]),
     });
-    const response = await request(app)
-      .post(`/v1/notification-templates/${created.body.id}/publish`)
-      .set(writeHeaders);
+    const response = await publishTemplate(created.body.id);
     expect(response.status).toBe(422);
     expect(response.body.code).toBe('unknown_target');
+  });
+
+  it('reads the compiled summary and the in-force counts before publishing', async () => {
+    const created = await createTemplate({
+      name: 'Publish preview probe',
+      description: 'The publish preview',
+      schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+      content: { kinds: { announce: ANN } },
+    });
+    const id = created.body.id;
+    const first = await publishTemplate(id, { reason: 'The first publish' });
+    expect(first.status).toBe(200);
+
+    const saved = await saveTemplate(
+      id,
+      {
+        scope: scope([{ type: 'weekday', id: 'SUN', label: 'Sunday' }]),
+        schedule: [
+          { kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+          { kind: 'reminder', anchor: 'occurrence_start', offsetMinutes: -1440 },
+        ],
+        content: {
+          kinds: {
+            announce: {
+              sms: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+              ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
+            },
+            reminder: REMINDER,
+          },
+        },
+      },
+      first.headers.etag,
+    );
+    expect(saved.status).toBe(200);
+
+    const preview = await request(app)
+      .get(`/v1/notification-templates/${id}/publish-preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    expect(preview.headers['cache-control']).toBe('no-store');
+    expect(preview.body).toMatchObject({
+      templateId: id,
+      draftRevision: 2,
+      baselineRevision: 1,
+      unchanged: false,
+      inForce: { total: 0, byRevision: [] },
+    });
+    expect(preview.body.sections.map((section: { id: string }) => section.id)).toEqual([
+      'applies-to',
+      'schedule',
+      'messages',
+    ]);
+    expect(preview.body.sections).toContainEqual({
+      id: 'applies-to',
+      title: 'Applies to',
+      lines: ['Weekday Sunday — added'],
+    });
+    expect(preview.body.summary).toContain('Reminder, 1 day before each occurrence — added');
+
+    const unauthorized = await request(app).get(`/v1/notification-templates/${id}/publish-preview`);
+    expect(unauthorized.status).toBe(401);
+
+    const missing = await request(app)
+      .get('/v1/notification-templates/00000000-0000-4000-8000-000000000000/publish-preview')
+      .set(readHeaders);
+    expect(missing.status).toBe(404);
+
+    // With the head already ready there is nothing to publish.
+    const published = await publishTemplate(id, { reason: 'Publish it' });
+    expect(published.status).toBe(200);
+    const after = await request(app)
+      .get(`/v1/notification-templates/${id}/publish-preview`)
+      .set(readHeaders);
+    expect(after.status).toBe(409);
+    expect(after.body.code).toBe('template_not_draft');
+  });
+
+  it('reads an unchanged summary on a first publish preview', async () => {
+    const created = await createTemplate({
+      name: 'First preview probe',
+      description: 'A template never published',
+    });
+    const id = created.body.id;
+    const preview = await request(app)
+      .get(`/v1/notification-templates/${id}/publish-preview`)
+      .set(readHeaders);
+    expect(preview.status).toBe(200);
+    expect(preview.body.baselineRevision).toBeNull();
+    expect(preview.body.draftRevision).toBe(1);
+    expect(preview.body.summary).toContain('Every event — included');
   });
 
   it('archives idempotently with no un-archive', async () => {
@@ -1334,9 +1528,7 @@ describe('the flier verbs', () => {
   });
 
   it('still publishes a ready revision and carries no flier anywhere', async () => {
-    const published = await request(app)
-      .post(`/v1/notification-templates/${templateId}/publish`)
-      .set(writeHeaders);
+    const published = await publishTemplate(templateId);
     expect(published.status).toBe(200);
     expect(published.body.readyRevision.revision).toBe(1);
     expect(published.body.headRevision).toMatchObject({ revision: 1, state: 'ready' });
@@ -1348,9 +1540,7 @@ describe('the flier verbs', () => {
       description: 'A ready head with no flier',
     });
     const id = created.body.id;
-    const published = await request(app)
-      .post(`/v1/notification-templates/${id}/publish`)
-      .set(writeHeaders);
+    const published = await publishTemplate(id);
     expect(published.status).toBe(200);
     const before = await readTemplate(id);
     expect(before.body.revisionCount).toBe(1);

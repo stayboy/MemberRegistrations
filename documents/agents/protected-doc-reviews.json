@@ -301,15 +301,15 @@
       "at": "2026-12-15T11:30:35.343Z"
     },
     {
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T02:48:47.308Z",
+      "at": "2026-12-16T05:58:17.093Z",
       "path": "ui/e2e/baseline/README.md",
-      "sha256": "5699854aa2689c70fcdec4dee6de884318cd768097d7d56aebef7268a1e10a1d",
-      "reason": "changes: merge union resolved by hand - main's Agent procedure section (shoot/compare/commit/verify, local-only pixel gate) and table kept, this branch's U4a rows (28 updated, 49/62-68 added) and drift paragraphs spliced in; one reviewer P3 positional wording fixed (Instances Resolved/Recipients columns, no ordinals). why: PR #349 merge conflict; merged text reviewed on exact bytes before re-pinning. rejected: taking either side alone (would drop the procedure section or the U4a rows/drifts); leaving the stale fourth/fifth-column positions (folded fix per reviewer).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (hash as pinned): union sound - procedure + table intact, U4a rows viewports match capture.spec, cancelled-row five-tab wording correct against the build, drifts intact; P3 positional fix folded in post-review per reviewer note."
+      "sha256": "32831e84bae0024bf0472b770aedc436c8f6ae64c76697524cd29a3d8e78216b",
+      "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
@@ -390,14 +390,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "942564c495e26e30775eca8d21441eb500483f615d8c0e43ad80ac4fb860dbe1",
+      "sha256": "88fa2def7adf533173a0546acefe85407e0bb52c589778bd6c8fba2e62ca36ba",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: state 68-plan-revisions authored signed (owner-signed 2026-12-15; the Revisions-tab open grid, previously spec+build only with no mock state) plus five claims (NTF-PLN-REVISIONS spec-required AC-92 verbatim; COLS/CANCEL/HISTORY/INFORCE mock-only). Pure +68/-0 addition. why: owner directed the grid be designed and pinned now (2026-12-15) rather than evidenced only by the build capture. rejected: evidencing the grid by build capture alone (owner directed the design pinned now); padding ABSENT claims to meet the selection floor (writer declined, reviewer endorsed).",
+      "reason": "changes: fixture-conflict re-cut pass - 16 state entries re-pinned to owner-re-signed hashes (69 authored), NTF-PLN-REFREEZE retired for NTF-PLN-REVISE, NTF-PLN-NEWER/NTF-EDT-IN-FORCE/NTF-EDT-REVISION reworded, NTF-EDT-PUBLISH* added, AC-84 inventory row deferred with backlog link (NTF-PLN-CANCEL citation restored to AC-91 only). why: owner signed the Revise-line re-cut 2026-12-16 (option (a) of the fixture-conflict grill); first review REWORKED the AC-84 re-point as fabricated, fixed to deferred+backlog and re-reviewed ACCEPT. rejected: keeping AC-84 claimed via NTF-PLN-CANCEL (asserts neither per-event isolation nor archive/re-freeze clauses); padding ABSENT claims for the selection floor.",
       "verdict": "accepted",
-      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 942564c4 (LF, trailing whitespace trimmed, BOM dropped); signed block equals on-disk PNG hash 605bbf89; AC-92 quote verbatim incl. bold markers and line break; claims honest to the drawing (oldest-first r1-r4, r4 in force last, no row verb); section 10a ACCEPT with no findings; mock-claims guard 77/77.",
-      "at": "2026-12-15T22:31:03.801Z"
+      "attestation": "Reviewed on exact bytes in the template-revision-description worktree: normalised sha256 recomputes to 88fa2def (LF, trailing whitespace trimmed, BOM dropped); all 16 touched PNG hashes == signed blocks; quotes verbatim incl. NEWER moved quote and PUBLISH consequence branch; AC-84 deferred resolves to its backlog row; mock-claims guard 77/77; section 10a ACCEPT after one REWORK round.",
+      "at": "2026-12-16T04:56:15.222Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

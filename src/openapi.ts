@@ -238,6 +238,8 @@ import {
   notificationTemplateListSchema,
   notificationTemplatePreviewBlockSchema,
   notificationTemplatePreviewSchema,
+  notificationTemplatePublishInputSchema,
+  notificationTemplatePublishPreviewSchema,
   notificationTemplateRecordSchema,
   notificationTemplateRevisionSchema,
   notificationTemplateScheduleSlotInputSchema,
@@ -1175,6 +1177,9 @@ const notificationTemplateRevisionExample = {
   updatedAt: '2026-12-05T10:20:00.000Z',
   publishedBy: 'officer_ada',
   publishedAt: '2026-12-05T10:20:00.000Z',
+  publishSummary:
+    'Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added',
+  publishReason: 'Adds the weekly reminder run-up so the invite lands a day early.',
   frozenAt: null,
 };
 
@@ -1198,6 +1203,8 @@ const notificationTemplateDetailExample = {
       revision: 2,
       state: 'superseded',
       publishedAt: '2026-12-03T09:30:00.000Z',
+      publishSummary: null,
+      publishReason: null,
       frozenAt: '2026-12-04T08:00:00.000Z',
     },
     {
@@ -1205,6 +1212,8 @@ const notificationTemplateDetailExample = {
       revision: 1,
       state: 'superseded',
       publishedAt: '2026-12-01T10:00:00.000Z',
+      publishSummary: null,
+      publishReason: null,
     },
   ],
 };
@@ -1721,6 +1730,11 @@ export function buildOpenApiDocument(): Record<string, unknown> {
           'output',
         ),
         NotificationTemplatePreview: toSchema(notificationTemplatePreviewSchema, 'output'),
+        NotificationTemplatePublish: toSchema(notificationTemplatePublishInputSchema, 'input'),
+        NotificationTemplatePublishPreview: toSchema(
+          notificationTemplatePublishPreviewSchema,
+          'output',
+        ),
         NotificationPlanPreviewBlock: toSchema(notificationPlanPreviewBlockSchema, 'output'),
         NotificationPlanPreview: toSchema(notificationPlanPreviewSchema, 'output'),
       },
@@ -6341,12 +6355,18 @@ export function buildOpenApiDocument(): Record<string, unknown> {
       },
 
       '/v1/notification-templates/{id}/publish': {
-        parameters: [idParam('id')],
+        parameters: [idParam('id'), ifMatchHeader],
         post: {
           summary: 'Publish the draft revision',
           description:
-            'Flips the head draft to **ready** and the ready revision it replaces to `superseded`; when the head is already ready it is idempotent `200` and changes nothing. Publish refuses incompleteness: `422 no_content` when a scheduled kind carries no body on any content channel, `422 template_empty` for an empty body anywhere in the revision, `422 template_schedule_empty` when the revision carries no slots (publish requires 1-20), and `422 unknown_target` naming the type and id of an include or exclude target that does not exist. A `change` body is refused `422 body_not_allowed` at save and here. Returns the full detail; materialisation and re-freeze take the newest ready revision and ignore a draft.',
+            'Flips the head draft to **ready** and the ready revision it replaces to `superseded`. The call carries the officer’s required `publishReason` (trimmed 1-500; `422 reason_required` when missing or blank, `422 reason_too_long` over 500) and the head revision’s `If-Match` token (`422 if_match_required` absent, `409 template_revision_stale` stale), both checked before anything is written. In the same transaction the server compiles a **change summary** against the ready revision the draft supersedes - **Applies to**, **Schedule**, **Messages**, over the resolved per-slot content, with a slot that did not exist in the baseline reported under Schedule only and inherited-content changes named through the owning first slot - and stores it frozen as `publishSummary` beside `publishReason` on the revision. A publish whose resolved content is identical still succeeds, its summary naming that nothing changed. A refused publish writes nothing. When the head is already ready the call is idempotent `200` and changes nothing, ignoring the carried reason and token. Publish also refuses incompleteness: `422 no_content` when a scheduled kind carries no body on any content channel, `422 template_empty` for an empty body anywhere in the revision, `422 template_schedule_empty` when the revision carries no slots (publish requires 1-20), and `422 unknown_target` naming the type and id of an include or exclude target that does not exist. Returns the full detail; materialisation and re-freeze take the newest ready revision and ignore a draft.',
           parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': { schema: ref('NotificationTemplatePublish') },
+            },
+          },
           responses: {
             200: {
               description: 'The template with the published revision as its head and newest ready.',
@@ -6364,7 +6384,28 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             },
             401: unauthorized,
             404: notFound,
+            409: problem('The draft moved past the token in `If-Match` (template_revision_stale).'),
             422: validation,
+          },
+        },
+      },
+
+      '/v1/notification-templates/{id}/publish-preview': {
+        parameters: [idParam('id')],
+        get: {
+          summary: 'Read the publish summary the draft would freeze',
+          description:
+            'The compiled change summary for the head draft against the newest **ready** revision it would supersede: the same grouped sections and rendered text the publish transaction stores (`Applies to`, `Schedule`, `Messages`; `unchanged` and a no-change `summary` when nothing moved; a first publish lists what the template sets). It also carries the in-force plan counts by frozen template revision (`inForce.total` and `inForce.byRevision[]`) for the confirmation’s consequence line. Writes nothing; the head must be a draft, else `409 template_not_draft`. A missing template is a 404; `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The compiled summary and the in-force plan counts.',
+              content: {
+                'application/json': { schema: ref('NotificationTemplatePublishPreview') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: problem('The head revision is not a draft (template_not_draft).'),
           },
         },
       },

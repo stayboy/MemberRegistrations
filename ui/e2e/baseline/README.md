@@ -81,6 +81,8 @@ the eleven plans and event-detail captures), not the whole folder.
 | `acceptance.png`                             | Public acceptance page, the entry form                                                                     | 1440 × 900  | `v2-shell/24-member-acceptance.png`                                    |
 | `notifications-templates.png`                | Notifications → Templates, the P-2 bar over the P-1 grid                                                   | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)                                |
 | `notifications-template-editor.png`          | Template editor for the fixture: record, Applies to, slots                                                 | 1440 × 1286 | `notifications/` 39 (signed 2026-12-10)                                |
+| `notifications-template-publish-dialog.png`  | The publish confirmation over the editor: grouped summary, consequence, required reason                    | 1440 × 900  | `notifications/` 69 v2 (signed 2026-12-16)                             |
+| `notifications-template-rail-expanded.png`   | The editor rail after publish: clamped reason and the expanded summary/reason                              | 1440 × 1413 | `notifications/` 39c v6 (signed 2026-12-16)                            |
 | `notifications-slot-wizard.png`              | The slot wizard's Message step, opened from Add a slot                                                     | 1440 × 1327 | `notifications/` 39b (signed 2026-12-10)                               |
 | `notifications-variables.png`                | The Variables reference tab, sixteen names filtered by kind                                                | 1440 × 1680 | `notifications/` 39d (signed 2026-12-10)                               |
 | `notifications-slot-dialog-sms.png`          | The wizard's Content step on a reminder's SMS line                                                         | 1440 × 1327 | `notifications/` 46 (signed 2026-12-10)                                |
@@ -178,6 +180,25 @@ so `39b`'s rail is not drawn there. The preview leg gave the fixture's preview r
 as well as the announce, so its rows now read their resolved instant where they read `the instant is not resolved yet`.
 `notifications-variables` uses a taller viewport than `39d` because the
 single-column reference runs past the drawing's 1494 px and must not clip.
+
+The two publish captures were added by the `template-revision-description` round (Slice C). The dialog is opened
+through the editor's own **Save draft** (the fixture's `template-1` becomes an r4 draft beside the ready r3) and then
+**Publish**; the rail capture expands the published r3 row. The differences are the fixture's numbers and text, not
+the harness's:
+
+- **`notifications-template-publish-dialog`**: the drawing is `Publish r8?`, `r8 supersedes r7` and `3 at r7, 1 at r6`;
+  the capture reads `Publish r4?`, `r4 supersedes r3` and `3 at r3, 1 at r2`. The consequence sentence takes
+  AC-92's **Revise** branch (`until re-frozen or revised`), as the drawing does, because the fixture's saved draft
+  carries the 2-day reminder the frozen revisions do not. The three sections (verbatim from the fixture preview, which
+  mirrors the drawing), the required reason with its `0/500` counter and “Stored with r4…” hint, and the disabled
+  Publish are the drawing's own.
+- **`notifications-template-rail-expanded`**: the drawing's rail holds `r8` ready plus `r7/r6/r5` superseded under a
+  `4 · r8 ready` header and the heading `What changed since r7`; the capture holds `r3` ready plus `r2/r1` superseded
+  under `3 · r3 ready` and `What changed since r2` — the fixture's r2 is an older publish (it carries `publishedAt`
+  and no reason), which is what anchors the heading. The clamped reason (a true prefix of the full reason, ending in
+  `…`), the opened summary sections and the full reason under **Why this revision?** are present.
+- **`notifications-template-editor`** was re-shot because the fixture head now carries its frozen publish pair; the
+  rail is collapsed there, so the frame is unchanged apart from render drift.
 
 The two preview captures were added by the `notifications-preview-fidelity` round (leg U). They mirror the signed
 drawings `notifications/` 29 v22 (the page dialog) and 39e (the wizard's Preview step). The `preview-dialog-rail`

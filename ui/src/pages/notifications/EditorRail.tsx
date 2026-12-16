@@ -4,10 +4,14 @@ import {
   AccordionItem,
   AccordionPanel,
   Badge,
+  Button,
+  mergeClasses,
   Spinner,
   Text,
 } from '@fluentui/react-components';
+import { ChevronDownRegular, ChevronRightRegular } from '@fluentui/react-icons';
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ComponentProps } from 'react';
 import {
@@ -74,9 +78,59 @@ function revisionDate(row: NotificationTemplateRevision): string {
   return row.publishedAt ?? row.updatedAt;
 }
 
+/** The stored summary's blocks: a section title and its `- ` lines. */
+export interface StoredSummaryBlock {
+  readonly title: string;
+  readonly lines: readonly string[];
+}
+
+/**
+ * Split the frozen summary text back into its sections (FR-87). The text is the
+ * stored form: a title line followed by `- ` lines, blocks separated by a blank
+ * line; a no-change summary is one line with no bullets and reads as a note.
+ */
+export function storedSummaryBlocks(text: string): {
+  readonly blocks: readonly StoredSummaryBlock[];
+  readonly note: string | null;
+} {
+  const parts = text
+    .split(/\n\s*\n/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+  const blocks: StoredSummaryBlock[] = [];
+  for (const part of parts) {
+    const lines = part
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+    const title = lines[0] ?? '';
+    const bullets = lines
+      .slice(1)
+      .filter((line) => line.startsWith('- '))
+      .map((line) => line.slice(2));
+    if (bullets.length === 0 && lines.length === 1) {
+      return { blocks: [], note: title };
+    }
+    blocks.push({ title, lines: bullets });
+  }
+  return { blocks, note: null };
+}
+
 export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
   const styles = useTemplateStyles();
   const { formatInstant, formatInstantDate } = useDateTimeFormat();
+  const [expandedRevisions, setExpandedRevisions] = useState<ReadonlySet<number>>(
+    () => new Set<number>(),
+  );
+
+  function toggleRevision(revision: number): void {
+    setExpandedRevisions((current) => {
+      const next = new Set(current);
+      if (next.has(revision)) next.delete(revision);
+      else next.add(revision);
+      return next;
+    });
+  }
 
   const inForceQuery = useQuery({
     queryKey: ['notification-template-in-force', baseUrl, detail.id],
@@ -119,31 +173,114 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
               {detail.revisions.map((row) => {
                 const head = row.revision === detail.headRevision.revision;
                 const serving = readyRevision !== null && row.revision === readyRevision;
+                const rowClass = mergeClasses(
+                  styles.railRow,
+                  head ? styles.railHeadRow : undefined,
+                );
+                const revisionCell = (
+                  <span className={styles.railRevision}>
+                    {head ? (
+                      <strong>{`r${row.revision}`}</strong>
+                    ) : (
+                      <span>{`r${row.revision}`}</span>
+                    )}
+                    <Badge appearance="tint" size="small" color={revisionColor(row.state)}>
+                      {row.state}
+                    </Badge>
+                    {serving ? (
+                      <Text size={200} className={styles.railServing}>
+                        serving
+                      </Text>
+                    ) : null}
+                  </span>
+                );
+                const metaCell = (
+                  <Text size={200} className={styles.railRowMeta}>
+                    {head ? formatInstant(revisionDate(row)) : formatInstantDate(revisionDate(row))}
+                  </Text>
+                );
+
+                // A revision published with a reason expands to the summary and
+                // the reason the publish froze (FR-87); a row published before
+                // 0045 (or a draft) renders exactly as it always has.
+                if (row.publishReason === null) {
+                  return (
+                    <li key={row.revision} className={rowClass}>
+                      {revisionCell}
+                      {metaCell}
+                    </li>
+                  );
+                }
+
+                const expanded = expandedRevisions.has(row.revision);
+                const panelId = `revision-summary-${row.revision}`;
+                // A revision published before 0045 carries no reason (the column
+                // stays null): it still anchors the heading, because the compiler
+                // diffed against that revision's content.
+                const previousPublished = detail.revisions
+                  .filter(
+                    (candidate) =>
+                      candidate.revision < row.revision && candidate.publishedAt !== null,
+                  )
+                  .sort((left, right) => right.revision - left.revision)[0];
+                const summary = row.publishSummary
+                  ? storedSummaryBlocks(row.publishSummary)
+                  : { blocks: [], note: null };
                 return (
                   <li
                     key={row.revision}
-                    className={head ? `${styles.railRow} ${styles.railHeadRow}` : styles.railRow}
+                    className={mergeClasses(rowClass, styles.railPublishedRow)}
+                    aria-label={`Revision r${row.revision}`}
                   >
-                    <span className={styles.railRevision}>
-                      {head ? (
-                        <strong>{`r${row.revision}`}</strong>
-                      ) : (
-                        <span>{`r${row.revision}`}</span>
-                      )}
-                      <Badge appearance="tint" size="small" color={revisionColor(row.state)}>
-                        {row.state}
-                      </Badge>
-                      {serving ? (
-                        <Text size={200} className={styles.railServing}>
-                          serving
-                        </Text>
-                      ) : null}
-                    </span>
-                    <Text size={200} className={styles.railRowMeta}>
-                      {head
-                        ? formatInstant(revisionDate(row))
-                        : formatInstantDate(revisionDate(row))}
+                    <Button
+                      appearance="transparent"
+                      className={styles.railRowToggle}
+                      icon={expanded ? <ChevronDownRegular /> : <ChevronRightRegular />}
+                      aria-expanded={expanded}
+                      aria-controls={panelId}
+                      onClick={() => toggleRevision(row.revision)}
+                    >
+                      {revisionCell}
+                      {metaCell}
+                    </Button>
+                    <Text size={200} className={styles.railReason} title={row.publishReason}>
+                      {`“${row.publishReason}”`}
                     </Text>
+                    {expanded ? (
+                      <div id={panelId} className={styles.railSummary}>
+                        <Text size={200} weight="semibold">
+                          {previousPublished
+                            ? `What changed since r${previousPublished.revision}`
+                            : 'What the first publish set'}
+                        </Text>
+                        {summary.note ? (
+                          <Text size={200} className={styles.railNote}>
+                            {summary.note}
+                          </Text>
+                        ) : (
+                          summary.blocks.map((block) => (
+                            <div key={block.title} className={styles.railSummaryBlock}>
+                              <Text size={200} className={styles.railSummaryTitle}>
+                                {block.title}
+                              </Text>
+                              <ul className={styles.railSummaryLines}>
+                                {block.lines.map((line, index) => (
+                                  <li key={index}>
+                                    <Text size={200}>{line}</Text>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))
+                        )}
+                        <Text size={200} weight="semibold">
+                          Why this revision?
+                        </Text>
+                        <Text size={200} className={styles.railNote}>
+                          {row.publishReason}
+                        </Text>
+                      </div>
+                    ) : null}
                   </li>
                 );
               })}

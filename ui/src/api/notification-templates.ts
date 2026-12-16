@@ -100,6 +100,10 @@ export interface NotificationTemplateRevision {
   readonly updatedAt: string;
   readonly publishedBy: string | null;
   readonly publishedAt: string | null;
+  /** The frozen compiled change summary; null until published (FR-87). */
+  readonly publishSummary: string | null;
+  /** The officer's publish reason; null until published. */
+  readonly publishReason: string | null;
   readonly frozenAt: string | null;
 }
 
@@ -379,13 +383,79 @@ export async function publishNotificationTemplate(
   baseUrl: string,
   sessionToken: string,
   id: string,
+  input: PublishNotificationTemplateInput,
+  ifMatch: string,
 ): Promise<NotificationTemplateDetail> {
   const result = await gatewayRequest<NotificationTemplateDetail>(
     baseUrl,
     notificationTemplatePublishPath(id),
-    { method: 'POST', sessionToken },
+    {
+      method: 'POST',
+      sessionToken,
+      body: input,
+      headers: ifMatch ? { 'If-Match': ifMatch } : undefined,
+    },
   );
   if (!result) throw new ApiError(500, 'The published template response was empty.');
+  return result;
+}
+
+/** The publish body: the officer's required reason, trimmed 1-500 (FR-87). */
+export interface PublishNotificationTemplateInput {
+  readonly publishReason: string;
+}
+
+/** One section of the compiled publish summary, in reading order. */
+export type NotificationTemplatePublishSectionId = 'applies-to' | 'schedule' | 'messages';
+
+export interface NotificationTemplatePublishSummarySection {
+  readonly id: NotificationTemplatePublishSectionId;
+  readonly title: string;
+  readonly lines: readonly string[];
+}
+
+/** One frozen template revision still serving a plan, and how many hold it. */
+export interface NotificationTemplatePublishPlanCount {
+  readonly revision: number;
+  readonly count: number;
+}
+
+/**
+ * `GET …/publish-preview` (FR-87): the compiled summary for the head draft
+ * against the ready revision it would supersede, and the in-force plan counts
+ * the confirmation's consequence line states by revision.
+ */
+export interface NotificationTemplatePublishPreview {
+  readonly templateId: string;
+  readonly draftRevision: number;
+  readonly baselineRevision: number | null;
+  readonly unchanged: boolean;
+  /** The text the publish transaction stores frozen. */
+  readonly summary: string;
+  readonly sections: readonly NotificationTemplatePublishSummarySection[];
+  readonly inForce: {
+    readonly total: number;
+    readonly byRevision: readonly NotificationTemplatePublishPlanCount[];
+  };
+}
+
+export function notificationTemplatePublishPreviewPath(id: string): string {
+  return `${notificationTemplatePath(id)}/publish-preview`;
+}
+
+/** `GET …/publish-preview`: what the draft publish would freeze (FR-87). */
+export async function getNotificationTemplatePublishPreview(
+  baseUrl: string,
+  sessionToken: string,
+  id: string,
+  signal?: AbortSignal,
+): Promise<NotificationTemplatePublishPreview> {
+  const result = await gatewayRequest<NotificationTemplatePublishPreview>(
+    baseUrl,
+    notificationTemplatePublishPreviewPath(id),
+    { sessionToken, signal },
+  );
+  if (!result) throw new ApiError(500, 'The publish preview response was empty.');
   return result;
 }
 

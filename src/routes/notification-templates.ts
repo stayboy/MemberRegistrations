@@ -5,6 +5,7 @@ import { ValidationError } from '../errors/domain-errors.js';
 import {
   notificationTemplateCreateSchema,
   notificationTemplateListQuerySchema,
+  notificationTemplatePublishInputSchema,
   notificationTemplateUpdateSchema,
 } from '../schemas/notifications.js';
 import type { NotificationTemplateRepository } from '../repos/notification-templates.js';
@@ -46,7 +47,35 @@ function parseTemplateRecordInput<T>(schema: z.ZodType<T>, body: unknown): T {
 }
 
 /**
- * The template library's twelve handlers
+ * FR-87's publish reason: required, trimmed 1-500, and refused with its own code
+ * rather than the generic validation error. A body that is not exactly
+ * `{ publishReason }` stays a generic validation error, because the fault is the
+ * extra key, not the missing reason.
+ */
+function parsePublishReason(body: unknown): string {
+  const parsed = notificationTemplatePublishInputSchema.safeParse(body);
+  if (!parsed.success) {
+    const candidate =
+      body !== null && typeof body === 'object'
+        ? (body as Record<string, unknown>).publishReason
+        : undefined;
+    if (typeof candidate !== 'string') {
+      throw new ValidationError('publishReason is required', 'reason_required');
+    }
+    throw parsed.error;
+  }
+  const reason = parsed.data.publishReason.trim();
+  if (reason.length === 0) {
+    throw new ValidationError('publishReason must not be blank', 'reason_required');
+  }
+  if (reason.length > 500) {
+    throw new ValidationError('publishReason must be 500 characters or fewer', 'reason_too_long');
+  }
+  return reason;
+}
+
+/**
+ * The template library's thirteen handlers
  * (member-registrations-event-notifications.md N-15, FR-64-FR-89).
  *
  * The contract is PR1's schemas; this file owns only the wiring, the actor, the
@@ -86,7 +115,23 @@ export function notificationTemplatesRouter(repo: NotificationTemplateRepository
 
   router.post('/:id/publish', async (req, res) => {
     const id = idSchema.parse(req.params.id);
-    sendDetail(res, await repo.publish(id, actorOf(req)));
+    // FR-87's repeat-publish exemption: the head is already ready, so the call
+    // answers idempotent 200 and ignores both the reason and the token. The
+    // state is read first so an absent body is not a refusal on a repeat.
+    const current = await repo.read(id);
+    if (current.headRevision.state === 'ready') {
+      sendDetail(res, current);
+      return;
+    }
+    const reason = parsePublishReason(req.body);
+    sendDetail(res, await repo.publish(id, actorOf(req), reason, req.header('if-match')));
+  });
+
+  router.get('/:id/publish-preview', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const preview = await repo.publishPreview(id);
+    noStore(res);
+    res.json(preview);
   });
 
   router.post('/:id/archive', async (req, res) => {

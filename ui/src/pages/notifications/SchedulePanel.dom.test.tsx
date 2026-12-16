@@ -80,6 +80,8 @@ function revision(
     updatedAt: '2026-12-09T10:20:00.000Z',
     publishedBy: null,
     publishedAt: null,
+    publishSummary: null,
+    publishReason: null,
     frozenAt: null,
   };
 }

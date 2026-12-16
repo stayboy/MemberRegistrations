@@ -142,6 +142,30 @@ async function runMigrationChecks(db: Db): Promise<void> {
     ),
   ).rejects.toThrow(/notification_template_revisions_one_draft/);
 
+  // 0045: the publish summary and reason, and the two checks that keep them a
+  // publish stamp: a blank reason is refused, and a value without `published_at`
+  // is refused (a legacy published row with neither is legal).
+  const revisionColumns = (await columns(db, 'notification_template_revisions')).map(
+    (column) => column.name,
+  );
+  expect(revisionColumns).toContain('publish_summary');
+  expect(revisionColumns).toContain('publish_reason');
+  await expect(
+    db.query(
+      `update notification_template_revisions set publish_reason = '   '
+        where template_id = $1 and revision = 1`,
+      [templateId],
+    ),
+  ).rejects.toThrow(/notification_template_revisions_publish_reason_check/);
+  await expect(
+    db.query(
+      `update notification_template_revisions
+          set publish_reason = 'Why this revision', publish_summary = 'What changed'
+        where template_id = $1 and revision = 2`,
+      [templateId],
+    ),
+  ).rejects.toThrow(/notification_template_revisions_publish_stamp_check/);
+
   // 0043: the flier is plan-owned again (third shape). A legacy template row
   // holds its token with all plan keys NULL; the old template uniqueness is gone.
   const flierColumns = (await columns(db, 'event_fliers')).map((column) => column.name);

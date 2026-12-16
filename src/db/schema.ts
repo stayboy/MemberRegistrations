@@ -1033,6 +1033,9 @@ export const notificationTemplateRevisions = pgTable(
     publishedBy: text('published_by'),
     publishedAt: timestamp('published_at', { withTimezone: true }),
     frozenAt: timestamp('frozen_at', { withTimezone: true }),
+    /** The frozen compiled change summary and the officer's reason (0045, FR-87). */
+    publishSummary: text('publish_summary'),
+    publishReason: text('publish_reason'),
   },
   (table) => [
     foreignKey({
@@ -1053,6 +1056,14 @@ export const notificationTemplateRevisions = pgTable(
     check(
       'notification_template_revisions_published_check',
       sql`${table.state} = 'draft' or ${table.publishedAt} is not null`,
+    ),
+    check(
+      'notification_template_revisions_publish_reason_check',
+      sql`${table.publishReason} is null or length(btrim(${table.publishReason})) between 1 and 500`,
+    ),
+    check(
+      'notification_template_revisions_publish_stamp_check',
+      sql`(${table.publishSummary} is null and ${table.publishReason} is null) or ${table.publishedAt} is not null`,
     ),
     uniqueIndex('notification_template_revisions_one_draft')
       .on(table.templateId)
