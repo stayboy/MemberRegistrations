@@ -40,6 +40,8 @@ function revision(
     updatedAt: '2026-12-05T10:20:00.000Z',
     publishedBy: 'officer_ada',
     publishedAt: '2026-12-05T10:20:00.000Z',
+    publishSummary: null,
+    publishReason: null,
     frozenAt: null,
     ...overrides,
   };
@@ -65,6 +67,34 @@ function detail(overrides: Partial<NotificationTemplateDetail> = {}): Notificati
   };
 }
 
+/** The publish preview the dialog reads for the fixture draft. */
+function publishPreview(overrides: Record<string, unknown> = {}) {
+  return {
+    templateId: 'template-1',
+    draftRevision: 3,
+    baselineRevision: 2,
+    unchanged: false,
+    summary:
+      'Applies to\n- Weekday Sunday — added\n\nSchedule\n- Reminder, 2 days before each occurrence — added',
+    sections: [
+      { id: 'applies-to', title: 'Applies to', lines: ['Weekday Sunday — added'] },
+      {
+        id: 'schedule',
+        title: 'Schedule',
+        lines: ['Reminder, 2 days before each occurrence — added'],
+      },
+    ],
+    inForce: {
+      total: 4,
+      byRevision: [
+        { revision: 2, count: 3 },
+        { revision: 1, count: 1 },
+      ],
+    },
+    ...overrides,
+  };
+}
+
 const state = vi.hoisted(() => ({
   current: null as unknown as NotificationTemplateDetail,
   etag: '"etag-3"' as string | null,
@@ -76,6 +106,11 @@ const state = vi.hoisted(() => ({
   defaultsSlots: [] as { kind: string; anchor: string; offsetMinutes: number }[],
   defaultsError: null as unknown,
   publishCalls: 0,
+  publishArgs: [] as unknown[][],
+  publishError: null as unknown,
+  preview: null as unknown,
+  previewError: null as unknown,
+  previewCalls: 0,
   saveError: null as unknown,
   /** The rail's in-force read; null keeps the honest empty state. */
   inForce: null as {
@@ -130,9 +165,24 @@ vi.mock('../../api/notification-templates', async (importOriginal) => {
       state.createCalls.push(args);
       return state.current;
     }),
-    publishNotificationTemplate: vi.fn(async () => {
+    publishNotificationTemplate: vi.fn(async (...args: unknown[]) => {
       state.publishCalls += 1;
+      state.publishArgs.push(args);
+      if (state.publishError) {
+        const failure = state.publishError;
+        state.publishError = null;
+        throw failure;
+      }
       return state.current;
+    }),
+    getNotificationTemplatePublishPreview: vi.fn(async () => {
+      state.previewCalls += 1;
+      if (state.previewError) {
+        const failure = state.previewError;
+        state.previewError = null;
+        throw failure;
+      }
+      return state.preview;
     }),
     archiveNotificationTemplate: vi.fn(async () => state.current),
     previewNotificationTemplate: vi.fn(async () => ({
@@ -261,6 +311,11 @@ describe('TemplateEditorPage', () => {
     state.defaultsSlots = DEFAULT_SLOTS.map((slot) => ({ ...slot }));
     state.defaultsError = null;
     state.publishCalls = 0;
+    state.publishArgs = [];
+    state.publishError = null;
+    state.preview = publishPreview();
+    state.previewError = null;
+    state.previewCalls = 0;
     state.saveError = null;
     state.inForce = null;
     state.inForceError = null;
@@ -359,15 +414,88 @@ describe('TemplateEditorPage', () => {
     expect(state.reads).toBeGreaterThan(1);
   });
 
-  it('renders Publish only on a draft head, and publishes it', async () => {
-    state.current = detail({ headRevision: revision({ state: 'draft' }) });
+  it('renders Publish only on a draft head, and publishes through the dialog', async () => {
+    const draft = revision({ state: 'draft' });
+    const ready = revision({ revision: 2 });
+    state.current = detail({
+      headRevision: draft,
+      readyRevision: ready,
+      revisions: [draft, ready],
+    });
     const user = userEvent.setup();
     renderEditor('template-1');
 
-    const publish = await screen.findByRole('button', { name: 'Publish' });
-    await user.click(publish);
+    const verb = await screen.findByRole('button', { name: 'Publish' });
+    await user.click(verb);
 
-    await waitFor(() => expect(state.publishCalls).toBe(1));
+    // The dialog reads the compiled summary: the sections and the consequence
+    // counts, with the no-plans branch never shown here.
+    const dialog = await screen.findByRole('dialog', { name: 'Publish r3?' });
+    expect(await within(dialog).findByText('Schedule')).toBeVisible();
+    expect(
+      within(dialog).getByText(
+        '4 plans keep their frozen revision until re-frozen: 3 at r2, 1 at r1.',
+      ),
+    ).toBeVisible();
+
+    const confirm = within(dialog).getByRole('button', { name: 'Publish' });
+    expect(confirm).toBeDisabled();
+
+    // Whitespace is blank; a real reason enables the verb, and the wire carries
+    // the trimmed reason with the read's If-Match token.
+    await user.type(within(dialog).getByLabelText('Why this revision?'), '   ');
+    expect(confirm).toBeDisabled();
+    await user.type(within(dialog).getByLabelText('Why this revision?'), 'A reason for r3   ');
+    expect(confirm).toBeEnabled();
+    await user.click(confirm);
+
+    await waitFor(() => expect(state.publishArgs).toHaveLength(1));
+    expect(state.publishArgs[0]![3]).toEqual({ publishReason: 'A reason for r3' });
+    expect(state.publishArgs[0]![4]).toBe('"etag-3"');
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('clamps a published revision’s reason and expands to its summary and full reason', async () => {
+    const head = revision({ state: 'ready' });
+    const older = revision({
+      revision: 2,
+      state: 'superseded',
+      publishedAt: '2026-11-26T09:00:00.000Z',
+      updatedAt: '2026-11-26T09:00:00.000Z',
+      publishReason: 'The earlier reason.',
+      publishSummary:
+        'Applies to\n- Weekday Sunday — added\n\nSchedule\n- Reminder, 1 day before each occurrence — added',
+    });
+    state.current = detail({ headRevision: head, readyRevision: head, revisions: [head, older] });
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
+    expect(screen.getByText('“The earlier reason.”')).toBeVisible();
+
+    const toggle = screen.getByRole('button', { name: /^r2/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByText('What the first publish set')).toBeVisible();
+    // The page's own Applies-to section also carries the title; the expanded
+    // summary adds one more, and its line is unique to it.
+    expect(screen.getAllByText('Applies to').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Weekday Sunday — added')).toBeVisible();
+    expect(screen.getByText('Why this revision?')).toBeVisible();
+    expect(screen.getByText('The earlier reason.')).toBeVisible();
+  });
+
+  it('leaves a revision without a publish reason exactly as before', async () => {
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
+    // The head carries no publish pair, so its row is the plain row: no
+    // disclosure button, no reason line.
+    expect(screen.queryByRole('button', { name: /^r3/ })).toBeNull();
+    expect(screen.getByText('r3')).toBeVisible();
+    expect(screen.queryByText(/^“/)).toBeNull();
   });
 
   it('opens the two-pane picker on Event, with Tag present, disabled and explained', async () => {

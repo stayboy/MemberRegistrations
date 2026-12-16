@@ -28,7 +28,6 @@ import {
   createNotificationTemplate,
   getNotificationTemplate,
   listNotificationTemplateEvents,
-  publishNotificationTemplate,
   saveNotificationTemplate,
   type NotificationChannel,
   type NotificationScopeTarget,
@@ -42,6 +41,7 @@ import type { PageAction } from '../../components/PageActions';
 import { scopeSideLabel, scopeTargetLabel, scopeTargetTypeLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import { EditorRail } from './EditorRail';
+import { PublishDialog } from './PublishDialog';
 import { ScopeTargetDialog } from './ScopeTargetDialog';
 import { SchedulePanel } from './SchedulePanel';
 import { TemplatePreviewDialog } from './TemplatePreviewDialog';
@@ -144,6 +144,8 @@ export function TemplateEditorPage() {
   // The preview dialog's opening: the head by default, or the pair the wizard's
   // Full preview door handed over (FR-78).
   const [preview, setPreview] = useState<PreviewOpen | null>(null);
+  /** The publish confirmation: mounted per open, only for the saved draft head. */
+  const [publishOpen, setPublishOpen] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: ['notification-template', baseUrl, templateId],
@@ -297,17 +299,6 @@ export function TemplateEditorPage() {
     },
   });
 
-  const publish = useMutation({
-    mutationFn: () => publishNotificationTemplate(baseUrl, token, templateId!),
-    onSuccess: async () => {
-      setFailure(null);
-      await detailQuery.refetch();
-    },
-    onError: (error) => {
-      setFailure(writeFailure(error, 'The template could not be published'));
-    },
-  });
-
   const archive = useMutation({
     mutationFn: () => archiveNotificationTemplate(baseUrl, token, templateId!),
     onSuccess: async () => {
@@ -336,7 +327,8 @@ export function TemplateEditorPage() {
   function submitPublish(): void {
     setTouched({ name: true, description: true });
     if (!valid || dirty) return;
-    publish.mutate();
+    setFailure(null);
+    setPublishOpen(true);
   }
 
   const verbs: PageAction[] = [];
@@ -359,7 +351,7 @@ export function TemplateEditorPage() {
         icon: <SendRegular />,
         onSelect: submitPublish,
         // Publish flips the *saved* draft; unsaved edits would be silently left out.
-        disabled: publish.isPending || dirty,
+        disabled: dirty,
       });
     }
     verbs.push({
@@ -674,6 +666,28 @@ export function TemplateEditorPage() {
           existing={form.scope[scopeSide]}
           onClose={() => setScopeSide(null)}
           onAdd={addTarget}
+        />
+      ) : null}
+
+      {/* Mounted per opening: the reason and the refresh state reset with it. The
+          dialog publishes only the saved head the page read (its `If-Match`). */}
+      {publishOpen && detail && etag ? (
+        <PublishDialog
+          templateId={detail.id}
+          templateName={detail.name}
+          detail={detail}
+          headRevision={detail.headRevision}
+          etag={etag}
+          baseUrl={baseUrl}
+          token={token}
+          onClose={() => setPublishOpen(false)}
+          onPublished={() => {
+            void detailQuery.refetch();
+          }}
+          onRefreshDraft={async () => {
+            const result = await detailQuery.refetch();
+            return result.data?.etag ?? null;
+          }}
         />
       ) : null}
 

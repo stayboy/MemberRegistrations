@@ -61,6 +61,8 @@ function detailAt(identity: { revision: number; updatedAt: string }): Notificati
     updatedAt: identity.updatedAt,
     publishedBy: null,
     publishedAt: null,
+    publishSummary: null,
+    publishReason: null,
     frozenAt: null,
   };
   return {

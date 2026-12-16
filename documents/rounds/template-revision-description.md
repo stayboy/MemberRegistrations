@@ -97,10 +97,22 @@ flash:1017, a different model).
 
 Seat: consistent — pending the close review; the reviewer seat (free flash:1214) stays independent of the worker.
 
+## Mock sign-off
+
+| Surface                                   | Mock                                                   | Capture                                                     | sha256              | Signer | Date       | Verdict |
+| ----------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
+| Template editor - publish confirmation    | `mockups/notifications/69-template-publish-dialog.png` | `ui/e2e/baseline/notifications-template-publish-dialog.png` | `d6dbc102e2ce6536.` | owner  | 2026-12-16 | signed  |
+| Template editor - revisions rail expanded | `mockups/notifications/39c-rail-expanded.png`          | `ui/e2e/baseline/notifications-template-rail-expanded.png`  | `fa6c1df98fbfe431.` | owner  | 2026-12-16 | signed  |
+
+Mock coverage: claimed 2 · e2e-only 0 · deferred 0 · prose 0.
+
+Captures are produced in Slice C against the built editor (39's existing capture re-shot with them).
+
 ## Verification
 
 - Baseline on merged base `aaa85c1`: `verify:fast` 3/4 — single load flake in `event-parent-migration` (isolated **9/9 pass**); a pre-merge run on the round-open tree was 4/4. CI `verify` is the witness.
 - Slice A (migration 0045 + publish summary/reason/If-Match + publish-preview) parent spot-gate: compiler/templates/preview/migration/snapshot/divergence **72 passed, 3 skipped** (pooled legs).
+- Slice B (publish dialog + Revisions rail) parent gate: PublishDialog + TemplateEditorPage dom **26/26 passed**.
 - Fixture-conflict re-cut signed by the owner 2026-12-16 (Revise line across 17 plan states, rail note across 12 editor states, 69/39c corrections); FR-87 consequence clarification approved at `5a11f0a9…`.
 - Deps installed via the guard stamp in this worktree before the baseline.
 

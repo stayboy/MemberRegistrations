@@ -134,6 +134,55 @@ export const useTemplateStyles = makeStyles({
   railError: {
     color: tokens.colorNeutralForeground3,
   },
+  // A published revision's row is a disclosure (FR-87): the clamped reason sits
+  // under the meta, and expanding shows the frozen summary and the full reason.
+  railPublishedRow: {
+    alignItems: 'stretch',
+    flexDirection: 'column',
+    gap: '2px',
+  },
+  railRowToggle: {
+    width: '100%',
+    height: 'auto',
+    padding: 0,
+    justifyContent: 'space-between',
+    textAlign: 'left',
+    fontWeight: tokens.fontWeightRegular,
+  },
+  railReason: {
+    display: 'block',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    minWidth: 0,
+    color: tokens.colorNeutralForeground3,
+  },
+  railSummary: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXS,
+    paddingInlineStart: tokens.spacingHorizontalS,
+    paddingBlock: tokens.spacingVerticalXS,
+    borderInlineStartWidth: tokens.strokeWidthThin,
+    borderInlineStartStyle: 'solid',
+    borderInlineStartColor: tokens.colorNeutralStroke2,
+  },
+  railSummaryBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+  },
+  railSummaryTitle: {
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  railSummaryLines: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    margin: 0,
+    padding: 0,
+    listStyleType: 'none',
+  },
   railGroup: {
     display: 'flex',
     flexDirection: 'column',
