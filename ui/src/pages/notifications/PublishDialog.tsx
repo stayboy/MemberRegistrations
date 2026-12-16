@@ -19,9 +19,9 @@ import {
   type NotificationTemplateDetail,
   type NotificationTemplatePublishPreview,
   type NotificationTemplateRevision,
-  type NotificationTemplateScheduleSlot,
 } from '../../api/notification-templates';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
+import { schedulesDiffer } from '../../format/notification-plans';
 import { DialogShell } from '../../components/DialogShell';
 
 const useStyles = makeStyles({
@@ -81,26 +81,11 @@ const useStyles = makeStyles({
   },
 });
 
-/** The two schedules' slot instants differ, by kind and offset (AC-92's test). */
-function schedulesDiffer(
-  left: readonly NotificationTemplateScheduleSlot[],
-  right: readonly NotificationTemplateScheduleSlot[],
-): boolean {
-  if (left.length !== right.length) return true;
-  return left.some((slot, index) => {
-    const other = right[index]!;
-    return (
-      slot.kind !== other.kind ||
-      slot.anchor !== other.anchor ||
-      slot.offsetMinutes !== other.offsetMinutes
-    );
-  });
-}
-
 /**
  * The consequence sentence (FR-87, AC-92's schedule-differs branch): the plans
  * that keep their frozen revision, counted by the revision they froze, and
  * whether Re-freeze alone adopts this publish or a Revise is needed as well.
+ * The schedule test is `schedulesDiffer`'s - the same one EventPlanPage uses.
  */
 export function publishConsequenceLine(
   preview: NotificationTemplatePublishPreview,
@@ -196,9 +181,23 @@ export function PublishDialog({
         setRefreshing(true);
         try {
           const fresh = await onRefreshDraft();
-          if (fresh) setCurrentEtag(fresh);
-          setStaleNotice(true);
-          setFailure(null);
+          if (fresh) {
+            setCurrentEtag(fresh);
+            setStaleNotice(true);
+            setFailure(null);
+          } else {
+            // The forced re-read answered nothing: no fresh token arrived, so the
+            // dialog names that instead of claiming a refresh it did not get.
+            setStaleNotice(false);
+            setFailure({
+              title: 'The draft could not be re-read',
+              message:
+                'The draft changed since this dialog opened and the fresh read failed. Close the dialog and open it again.',
+            });
+          }
+        } catch (refreshError) {
+          setStaleNotice(false);
+          setFailure(writeFailure(refreshError, 'The draft could not be re-read'));
         } finally {
           setRefreshing(false);
         }
@@ -285,8 +284,8 @@ export function PublishDialog({
                 <div key={section.id} className={styles.changeRow}>
                   <Text className={styles.sectionTitle}>{section.title}</Text>
                   <ul className={styles.changeLines}>
-                    {section.lines.map((line) => (
-                      <li key={line}>
+                    {section.lines.map((line, index) => (
+                      <li key={index}>
                         <Text size={200}>{line}</Text>
                       </li>
                     ))}

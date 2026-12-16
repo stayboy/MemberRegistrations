@@ -65,7 +65,7 @@ import {
   queuedChangeNotices,
   readyMatchingTemplates,
   rematerialisedInstances,
-  scheduleDiffers,
+  schedulesDiffer,
   servedChannels,
   silentDates,
   slotKindWord,
@@ -380,7 +380,7 @@ export function EventPlanPage() {
       : null;
 
   const scheduleChanged =
-    plan && newerRevision ? scheduleDiffers(plan.slots, newerRevision.schedule) : false;
+    plan && newerRevision ? schedulesDiffer(plan.slots, newerRevision.schedule) : false;
 
   // The frozen revision, for the cancel confirmation's channel words (AC-92).
   // A revision in force keeps its template, so the frozen pair names it - never

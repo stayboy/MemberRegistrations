@@ -681,6 +681,18 @@ describe('POST /v1/notification-templates/{id}/publish and /archive', () => {
     expect(before.body.headRevision.publishReason).toBeNull();
   });
 
+  it('stores the publish reason trimmed', async () => {
+    const created = await createTemplate({
+      name: 'Trimmed reason probe',
+      description: 'Whitespace around the why',
+    });
+    const response = await publishTemplate(created.body.id, {
+      body: { publishReason: '  Why r1 is ready now  ' },
+    });
+    expect(response.status).toBe(200);
+    expect(response.body.headRevision.publishReason).toBe('Why r1 is ready now');
+  });
+
   it('refuses an overlong publish reason and writes nothing', async () => {
     const created = await createTemplate({
       name: 'Long reason probe',

@@ -5,7 +5,6 @@ import type {
   NotificationPlanInstance,
   NotificationPlanListRow,
   NotificationPlanMatchingTemplate,
-  NotificationPlanSlot,
   NotificationPlanState,
   NotificationSuppression,
 } from '../api/notification-plans';
@@ -607,23 +606,27 @@ export function queuedChangeNotices(
     .map((instance) => ({ date: instance.occurrenceDate }));
 }
 
+/** The four fields a schedule comparison reads: identity plus the instant. */
+export interface ScheduleSlotShape {
+  readonly slotId: string;
+  readonly kind: NotificationSlotKind;
+  readonly anchor: string;
+  readonly offsetMinutes: number;
+}
+
 /**
- * FR-17's schedule test: a newer ready revision is a **Revise** only when its
- * schedule differs from the plan's own slots. An identical schedule stays a
- * Re-freeze, which moves no instance.
+ * AC-92's schedule test, shared by its two callers: a plan's Revise decision
+ * (FR-17) and the publish confirmation's consequence sentence (FR-87). A slot
+ * deleted and re-added at the same instant moves only its `slotId`, which the
+ * server's revise path compares, so the identity term belongs here too.
  */
-export function scheduleDiffers(
-  planSlots: readonly NotificationPlanSlot[],
-  templateSlots: readonly {
-    readonly slotId: string;
-    readonly kind: NotificationSlotKind;
-    readonly anchor: string;
-    readonly offsetMinutes: number;
-  }[],
+export function schedulesDiffer(
+  left: readonly ScheduleSlotShape[],
+  right: readonly ScheduleSlotShape[],
 ): boolean {
-  if (planSlots.length !== templateSlots.length) return true;
-  return planSlots.some((slot, index) => {
-    const candidate = templateSlots[index]!;
+  if (left.length !== right.length) return true;
+  return left.some((slot, index) => {
+    const candidate = right[index]!;
     return (
       slot.slotId !== candidate.slotId ||
       slot.kind !== candidate.kind ||

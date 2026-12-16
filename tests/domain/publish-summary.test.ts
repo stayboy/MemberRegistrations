@@ -176,6 +176,25 @@ describe('compilePublishSummary', () => {
     ]);
   });
 
+  it('reports an added slot and a removed slot separately, never as a retime', () => {
+    // The retime pairing is per kind and only pairs a kind's leftovers with each
+    // other; a kind that gains a slot while another loses one reads as an
+    // addition plus a removal - the case no other test carries in one summary.
+    const baseline = revision(2, [REMINDER_1D], {
+      kinds: { reminder: SMS_INBOX('Reminder: the service starts soon.') },
+    });
+    const draft = revision(3, [ANNOUNCE], {
+      kinds: { announce: SMS_INBOX('The service is on.') },
+    });
+
+    const schedule = sectionLines(compilePublishSummary(baseline, draft), 'schedule');
+    expect(schedule).toEqual([
+      'Announce, when the template is revised — added',
+      'Reminder, 1 day before each occurrence — removed',
+    ]);
+    expect(schedule.join('\n')).not.toContain('retimed');
+  });
+
   it('diffs Applies to by target identity: a label-only rename is not a line', () => {
     const scopeWith = (label: string) => ({
       include: [{ type: 'event' as const, id: '00000000-0000-4000-8000-000000000001', label }],

@@ -214,10 +214,13 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
 
                 const expanded = expandedRevisions.has(row.revision);
                 const panelId = `revision-summary-${row.revision}`;
+                // A revision published before 0045 carries no reason (the column
+                // stays null): it still anchors the heading, because the compiler
+                // diffed against that revision's content.
                 const previousPublished = detail.revisions
                   .filter(
                     (candidate) =>
-                      candidate.revision < row.revision && candidate.publishReason !== null,
+                      candidate.revision < row.revision && candidate.publishedAt !== null,
                   )
                   .sort((left, right) => right.revision - left.revision)[0];
                 const summary = row.publishSummary
@@ -261,8 +264,8 @@ export function EditorRail({ detail, baseUrl, token }: EditorRailProps) {
                                 {block.title}
                               </Text>
                               <ul className={styles.railSummaryLines}>
-                                {block.lines.map((line) => (
-                                  <li key={line}>
+                                {block.lines.map((line, index) => (
+                                  <li key={index}>
                                     <Text size={200}>{line}</Text>
                                   </li>
                                 ))}

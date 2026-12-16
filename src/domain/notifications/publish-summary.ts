@@ -250,12 +250,10 @@ function scheduleLines(baseline: PublishSummaryRevision, draft: PublishSummaryRe
       // retimed first slot stays the owner (its retime line says so), while a new
       // first slot or a removed old owner moves the content.
       const ownerEntry = matching.entries.find(
-        (entry) => entry.state !== 'added' && entry.draft.slotId === draftOwner.slotId,
+        (entry): entry is Extract<MatchEntry, { readonly state: 'same' | 'retimed' }> =>
+          entry.state !== 'added' && entry.draft.slotId === draftOwner.slotId,
       );
-      const moved =
-        ownerEntry === undefined ||
-        ownerEntry.state === 'added' ||
-        ownerEntry.base.slotId !== baseOwner.slotId;
+      const moved = ownerEntry === undefined || ownerEntry.base.slotId !== baseOwner.slotId;
       if (moved) {
         lines.push(
           `${KIND_LABELS[kind]} messages now owned by the ${shortSlotPhrase(draftOwner)} slot`,

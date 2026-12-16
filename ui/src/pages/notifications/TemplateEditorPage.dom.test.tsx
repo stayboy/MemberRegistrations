@@ -486,6 +486,37 @@ describe('TemplateEditorPage', () => {
     expect(screen.getByText('The earlier reason.')).toBeVisible();
   });
 
+  it('anchors the summary heading on a revision published before reasons existed', async () => {
+    // A pre-0045 publish keeps publishedAt but never a reason: the rail must
+    // still name it as the revision the compiler diffed against (FR-87).
+    const head = revision({
+      state: 'ready',
+      publishSummary: 'Applies to\n- Weekday Sunday - added',
+      publishReason: 'The newer reason.',
+    });
+    const legacy = revision({
+      revision: 2,
+      state: 'superseded',
+      publishedAt: '2026-11-26T09:00:00.000Z',
+      updatedAt: '2026-11-26T09:00:00.000Z',
+    });
+    state.current = detail({
+      headRevision: head,
+      readyRevision: head,
+      revisions: [head, legacy],
+    });
+    const user = userEvent.setup();
+    renderEditor('template-1');
+
+    await user.click(await screen.findByRole('button', { name: /Revisions/ }));
+    const toggle = screen.getByRole('button', { name: /^r3/ });
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(await screen.findByText('What changed since r2')).toBeVisible();
+    // The legacy row keeps the plain shape: no disclosure, no reason line.
+    expect(screen.queryByRole('button', { name: /^r2/ })).toBeNull();
+  });
+
   it('leaves a revision without a publish reason exactly as before', async () => {
     const user = userEvent.setup();
     renderEditor('template-1');

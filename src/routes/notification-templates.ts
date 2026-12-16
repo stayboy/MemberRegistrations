@@ -75,7 +75,7 @@ function parsePublishReason(body: unknown): string {
 }
 
 /**
- * The template library's twelve handlers
+ * The template library's thirteen handlers
  * (member-registrations-event-notifications.md N-15, FR-64-FR-89).
  *
  * The contract is PR1's schemas; this file owns only the wiring, the actor, the

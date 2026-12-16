@@ -7,10 +7,11 @@ import { problemCode } from '../api/errors';
  * own `detail`, which is the operator-facing sentence.
  *
  * `reason_required` is listed because the API owns the rule even though the
- * dialog also validates it locally; the other codes are the ones the event
- * detail's verbs can return - including the Active offerings list's two
- * refusals, `event_not_active` (the event does not accept new attachments) and
- * `offering_already_attached`.
+ * dialogs also validate it locally (a cancellation's reason and a publish's
+ * "Why this revision?"); its title stays neutral because both surfaces read it.
+ * The other codes are the ones the event detail's verbs can return - including
+ * the Active offerings list's two refusals, `event_not_active` (the event does
+ * not accept new attachments) and `offering_already_attached`.
  */
 const CODE_TITLES: Readonly<Record<string, string>> = {
   event_draft: 'The event is still a draft',
@@ -19,7 +20,7 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   recurrence: 'This event has no recurrence to change',
   recurrence_locked: 'The schedule cannot change',
   status: 'The API refused this status change',
-  reason_required: 'A cancellation reason is required',
+  reason_required: 'A reason is required',
   // The notification template's own refusals (FR-64, FR-70, FR-87, FR-88, FR-89).
   template_name_in_use: 'That name is already in use',
   template_revision_stale: 'The draft moved since you opened it',

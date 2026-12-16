@@ -1177,6 +1177,9 @@ const notificationTemplateRevisionExample = {
   updatedAt: '2026-12-05T10:20:00.000Z',
   publishedBy: 'officer_ada',
   publishedAt: '2026-12-05T10:20:00.000Z',
+  publishSummary:
+    'Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added',
+  publishReason: 'Adds the weekly reminder run-up so the invite lands a day early.',
   frozenAt: null,
 };
 
@@ -1200,6 +1203,8 @@ const notificationTemplateDetailExample = {
       revision: 2,
       state: 'superseded',
       publishedAt: '2026-12-03T09:30:00.000Z',
+      publishSummary: null,
+      publishReason: null,
       frozenAt: '2026-12-04T08:00:00.000Z',
     },
     {
@@ -1207,6 +1212,8 @@ const notificationTemplateDetailExample = {
       revision: 1,
       state: 'superseded',
       publishedAt: '2026-12-01T10:00:00.000Z',
+      publishSummary: null,
+      publishReason: null,
     },
   ],
 };
@@ -6355,7 +6362,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             'Flips the head draft to **ready** and the ready revision it replaces to `superseded`. The call carries the officer’s required `publishReason` (trimmed 1-500; `422 reason_required` when missing or blank, `422 reason_too_long` over 500) and the head revision’s `If-Match` token (`422 if_match_required` absent, `409 template_revision_stale` stale), both checked before anything is written. In the same transaction the server compiles a **change summary** against the ready revision the draft supersedes - **Applies to**, **Schedule**, **Messages**, over the resolved per-slot content, with a slot that did not exist in the baseline reported under Schedule only and inherited-content changes named through the owning first slot - and stores it frozen as `publishSummary` beside `publishReason` on the revision. A publish whose resolved content is identical still succeeds, its summary naming that nothing changed. A refused publish writes nothing. When the head is already ready the call is idempotent `200` and changes nothing, ignoring the carried reason and token. Publish also refuses incompleteness: `422 no_content` when a scheduled kind carries no body on any content channel, `422 template_empty` for an empty body anywhere in the revision, `422 template_schedule_empty` when the revision carries no slots (publish requires 1-20), and `422 unknown_target` naming the type and id of an include or exclude target that does not exist. Returns the full detail; materialisation and re-freeze take the newest ready revision and ignore a draft.',
           parameters: [actorHeader],
           requestBody: {
-            required: false,
+            required: true,
             content: {
               'application/json': { schema: ref('NotificationTemplatePublish') },
             },

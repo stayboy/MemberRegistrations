@@ -136,7 +136,7 @@ function preview(
 
 const onClose = vi.fn();
 const onPublished = vi.fn();
-const onRefreshDraft = vi.fn(async () => state.refreshedEtag);
+const onRefreshDraft = vi.fn(async (): Promise<string | null> => state.refreshedEtag);
 
 function renderDialog(withDetail: NotificationTemplateDetail = detail()): void {
   renderWithProviders(
@@ -217,6 +217,47 @@ describe('PublishDialog', () => {
     expect(
       await within(dialog).findByText(
         '1 plan keeps its frozen revision until re-frozen or revised: 1 at r2.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('takes the revised branch when only a slot id moved', async () => {
+    // A delete-and-re-add at the same instant moves only the slot id, which the
+    // server's revise path compares; the shared schedule test does too (FR-87,
+    // AC-92), so the dialog must not promise a plain Re-freeze.
+    const frozen = revision({
+      revision: 2,
+      state: 'ready',
+      schedule: [
+        { slotId: 'slot_announce_v2', kind: 'announce', anchor: 'revision', offsetMinutes: 0 },
+      ],
+    });
+    state.preview = preview({
+      inForce: { total: 1, byRevision: [{ revision: 2, count: 1 }] },
+    });
+    renderDialog(detail({ revisions: [revision(), frozen] }));
+    const dialog = await screen.findByRole('dialog', { name: 'Publish r3?' });
+    expect(
+      await within(dialog).findByText(
+        '1 plan keeps its frozen revision until re-frozen or revised: 1 at r2.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('keeps the re-frozen branch when a frozen row is present with the same schedule', async () => {
+    const frozen = revision({
+      revision: 2,
+      state: 'superseded',
+      publishedAt: '2026-11-26T09:00:00.000Z',
+    });
+    state.preview = preview({
+      inForce: { total: 2, byRevision: [{ revision: 2, count: 2 }] },
+    });
+    renderDialog(detail({ revisions: [revision(), frozen] }));
+    const dialog = await screen.findByRole('dialog', { name: 'Publish r3?' });
+    expect(
+      await within(dialog).findByText(
+        '2 plans keep their frozen revision until re-frozen: 2 at r2.',
       ),
     ).toBeVisible();
   });
@@ -327,6 +368,24 @@ describe('PublishDialog', () => {
     await waitFor(() => expect(state.publishArgs).toHaveLength(2));
     expect(state.publishArgs[1]![4]).toBe('"etag-4"');
     expect(state.publishArgs[1]![3]).toEqual({ publishReason: 'A reason that survives' });
+  });
+
+  it('names a failed re-read instead of claiming a refreshed summary, keeping the reason', async () => {
+    state.publishError = new ApiError(409, 'The draft moved past the token in If-Match', {
+      status: 409,
+      code: 'template_revision_stale',
+    });
+    onRefreshDraft.mockImplementationOnce(async () => null);
+    renderDialog();
+    const dialog = await screen.findByRole('dialog', { name: 'Publish r3?' });
+    const reason = within(dialog).getByLabelText('Why this revision?');
+    await userEvent.type(reason, 'A reason that must survive');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+    expect(await within(dialog).findByText('The draft could not be re-read')).toBeVisible();
+    expect(within(dialog).queryByText(/The summary and the token were refreshed/)).toBeNull();
+    expect(reason).toHaveValue('A reason that must survive');
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('shows a retryable error state when the preview read fails, with Publish disabled', async () => {

@@ -518,6 +518,7 @@ test('notification template rail expanded', async ({ page }) => {
   await expect(publishedRow).toHaveAttribute('aria-expanded', 'false');
   await publishedRow.click();
   await expect(publishedRow).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByText('What changed since r2')).toBeVisible();
   await expect(page.getByText('Applies to', { exact: true })).toHaveCount(2);
   await expect(page.getByText('Why this revision?')).toBeVisible();
   await expect(

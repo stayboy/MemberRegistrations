@@ -37809,6 +37809,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "readyRevision": {
@@ -37912,6 +37914,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "revisions": [
@@ -38016,6 +38020,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-05T10:20:00.000Z",
+                          "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                          "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                           "frozenAt": null
                         },
                         {
@@ -38119,6 +38125,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-03T09:30:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": "2026-12-04T08:00:00.000Z"
                         },
                         {
@@ -38222,6 +38230,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-01T10:00:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": null
                         }
                       ]
@@ -38401,6 +38411,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "readyRevision": {
@@ -38504,6 +38516,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "revisions": [
@@ -38608,6 +38622,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-05T10:20:00.000Z",
+                          "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                          "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                           "frozenAt": null
                         },
                         {
@@ -38711,6 +38727,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-03T09:30:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": "2026-12-04T08:00:00.000Z"
                         },
                         {
@@ -38814,6 +38832,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-01T10:00:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": null
                         }
                       ]
@@ -38999,6 +39019,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "readyRevision": {
@@ -39102,6 +39124,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "revisions": [
@@ -39206,6 +39230,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-05T10:20:00.000Z",
+                          "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                          "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                           "frozenAt": null
                         },
                         {
@@ -39309,6 +39335,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-03T09:30:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": "2026-12-04T08:00:00.000Z"
                         },
                         {
@@ -39412,6 +39440,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-01T10:00:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": null
                         }
                       ]
@@ -39497,7 +39527,7 @@
           }
         ],
         "requestBody": {
-          "required": false,
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
@@ -39629,6 +39659,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "readyRevision": {
@@ -39732,6 +39764,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "revisions": [
@@ -39836,6 +39870,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-05T10:20:00.000Z",
+                          "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                          "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                           "frozenAt": null
                         },
                         {
@@ -39939,6 +39975,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-03T09:30:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": "2026-12-04T08:00:00.000Z"
                         },
                         {
@@ -40042,6 +40080,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-01T10:00:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": null
                         }
                       ]
@@ -40299,6 +40339,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "readyRevision": {
@@ -40402,6 +40444,8 @@
                         "updatedAt": "2026-12-05T10:20:00.000Z",
                         "publishedBy": "officer_ada",
                         "publishedAt": "2026-12-05T10:20:00.000Z",
+                        "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                        "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                         "frozenAt": null
                       },
                       "revisions": [
@@ -40506,6 +40550,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-05T10:20:00.000Z",
+                          "publishSummary": "Applies to\n- Weekday Sunday - added\n\nSchedule\n- Reminder, 2 days before each occurrence - added",
+                          "publishReason": "Adds the weekly reminder run-up so the invite lands a day early.",
                           "frozenAt": null
                         },
                         {
@@ -40609,6 +40655,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-03T09:30:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": "2026-12-04T08:00:00.000Z"
                         },
                         {
@@ -40712,6 +40760,8 @@
                           "updatedAt": "2026-12-05T10:20:00.000Z",
                           "publishedBy": "officer_ada",
                           "publishedAt": "2026-12-01T10:00:00.000Z",
+                          "publishSummary": null,
+                          "publishReason": null,
                           "frozenAt": null
                         }
                       ]

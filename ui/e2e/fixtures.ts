@@ -5039,11 +5039,22 @@ function buildRoutes(
         }
         const body = asRecord(call.body);
         const nextRevision = current.headRevision.revision + 1;
+        // The save adds the draft's 2-day reminder: the frozen revisions keep the
+        // older schedule, so the publish consequence takes AC-92's Revise branch.
         const draft = notificationTemplateRevision({
           ...current.headRevision,
           revision: nextRevision,
           state: 'draft',
           scope: body.scope as NotificationTemplateDetail['headRevision']['scope'],
+          schedule: [
+            ...current.headRevision.schedule,
+            {
+              slotId: 'slot_reminder_2',
+              kind: 'reminder',
+              anchor: 'event_start',
+              offsetMinutes: -2880,
+            },
+          ],
           content: body.content as NotificationTemplateDetail['headRevision']['content'],
           publishedBy: null,
           publishedAt: null,
