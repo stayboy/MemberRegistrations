@@ -5,14 +5,14 @@
 | Status                 | OPEN — owner "begin" (2026-12-16) after the spec amendment merged (#350); mock sitting first, then migration + wire + UI   |
 | Base                   | `aaa85c1` (merge of main `8c24fc9` at open)                                                                                |
 | Tier                   | 2 — additive migration, publish wire change, new dialog + rail display; reviewer gate independent                          |
-| Mode                   | `attended` (14-question grill accepted in full, owner "all yes" 2026-12-15; spec re-approved at `1d164c56…`)               |
+| Mode                   | `unattended (auto-accept recommendations)` — owner "go unattended" 2026-12-16 for this round; gates unchanged              |
 | Worktree               | `template-revision-description` (this session) — sole checkout of `feat/template-revision-description` at open             |
 | Review rounds          | 0 build reviews yet; description grill (14 questions, accepted) + spec reviews (REWORK then ACCEPT, 0813) precede          |
 | Gate runs in parent    | 1 (baseline)                                                                                                               |
 | Spec                   | Template-revision description amendment APPROVED at `1d164c56…`, landed `94e301b` (#350): FR-87/FR-88, publish + read rows |
 | Workers                | `single`                                                                                                                   |
 | Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (build); parent opencode/muse-ember-1.1-free (integration)                    |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate words                                                    |
+| Verbs this round needs | `branch`, `commit`, `push`, `pr`, `merge` (pre-authorised by unattended, 2026-12-16)                                       |
 
 ## Seats
 
@@ -27,6 +27,33 @@
 Publishing a template revision today records only who/when. The officer who published must type **why**,
 and the system compiles **what changed**, both frozen on the revision and read back on the template's
 Revisions rail — the PR-description pattern for template history (grill Q1–Q14, owner-accepted).
+
+## Grill
+
+Grill-flash seats, `grill-me` loaded first; owner "all yes" 2026-12-15; fixture-conflict grill same day, owner "all yes" 2026-12-16.
+
+1. **Baseline for the compiled diff.** Recommendation: the ready revision being superseded (named in the summary, e.g. "since r7"), not `revision − 1`. Cost: baseline unaddressable by number in the payload; a test must pin the overwritten-in-place case.
+2. **Diff unit.** Recommendation: resolved per-slot/per-channel content (FR-70 inheritance), structural moves named separately — never stored JSONB. Cost: a resolver domain function with real test surface (insert-first-slot case).
+3. **Sections.** Recommendation: Applies to · Schedule · Messages only; Variables (derived) and record name/description excluded. Cost: the section enum becomes contract; record name/description history gap remains open (noted, out of scope).
+4. **Line wording.** Recommendation: slots named by kind + anchor in officer words, field-level payload lines, derived `bodyText` suppressed, no word-diff. Cost: a second vocabulary to hold in step with the editor; wording frozen at publish.
+5. **Pre-publish surface.** Recommendation: Publish opens a confirmation dialog (grouped compiled list + reason + consequence line) publishing the saved head only; page Publish stays disabled while dirty. Cost: one extra click, one new mock state, focus-trap tests.
+6. **Reason requirement.** Recommendation: required, trimmed 1–500, `422 reason_required` when blank (Cancel-reason precedent). Cost: friction on trivial fixes.
+7. **Degenerate cases.** Recommendation: first publish lists what the template sets; empty-diff publish succeeds and is named as no-change, reason still required. Cost: history can contain no-op revisions; audit rests on the reason.
+8. **Storage.** Recommendation: server compiles and stores the summary frozen in the publish transaction, read-only; the officer reason is a separate column. Cost: frozen wording cannot be improved retroactively.
+9. **Consequence line.** Recommendation: the dialog states in-force plans keep their frozen revision (counted snapshot from the in-force read). Cost: one more read that can lag or fail, captioned as a snapshot.
+10. **Refusal and repeat.** Recommendation: a refused publish stores nothing and keeps the typed reason in the open dialog (client-side); a repeat publish ignores carried reason and token. Cost: long reasons retyped after close; the API must accept-and-ignore explicitly.
+11. **Publish token.** Recommendation: Publish gains `If-Match` (`409 template_revision_stale` / `422 if_match_required`), repeat exempt. Cost: a second wire change; stale handling must re-read the draft in the dialog.
+12. **Wire and migration.** Recommendation: body `{ publishReason }`; nullable `publishSummary`/`publishReason`; additive migration `0045`, no backfill. Cost: two hard gates (migration + wire) the round must name.
+13. **Naming.** Recommendation: `publishSummary`/`publishReason`, UI label "Why this revision?"; never bare `reason` (change-notice entity, cancel stamp) or `description` (record field). Cost: clunky column names; copy review against three existing uses.
+14. **Presentation and tier.** Recommendation: Revisions rail only (clamped reason line, expanded summary + reason); Tier 2. Cost: the reason sits one click deep; the full review pass applies.
+15. **Fixture conflict — which r8 (F-Q1).** Recommendation: (a) four slots — r8 adds the 2-day Reminder, the plan page offers Revise; the added slot is not the Start (F1) and hiding the Schedule section alone (b) is incoherent because the addition is itself schedule (F2). Cost: 29 drawing files, 6 live signatures voided and 11 stale pulled forward, an owner re-sign sitting.
+16. **69 compiled lines (F-Q2).** Recommendation: Schedule — "Reminder, 2 days before each occurrence — added" plus the ownership-move line; Messages — only "Reminder, 1 day before each occurrence — message changed through the first Reminder". Cost: none beyond the 69 re-cut.
+17. **28 replacement line and 68 (F-Q3).** Recommendation: Revise wording (writes plan revision r5, rematerialises future instances, sent history untouched); 68 unchanged for coherence (drawn pre-adoption; an adoption drawing is a larger optional change). Cost: one sentence across 8 plan-page files; 6 signatures if the adoption drawing were taken.
+18. **FR-87 consequence sentence (F-Q4).** Recommendation: clarifying branch — "until re-frozen — or, when the newer ready revision's schedule differs, until revised (AC-92's schedule test decides which)". Cost: a §2 review + re-approval cycle for one sentence.
+19. **Unchanged-section omission (F-Q5).** Recommendation: lapses under (a) — the fixture demonstrates all three sections, so no omission sentence is needed. Cost: zero under (a); a spec sentence plus re-approval if (b′) were ever revived.
+20. **Schedule-section evidence (F-Q6).** Recommendation: (a) provides the drawing free; unit coverage in the build tests carries the behaviour. Cost: none beyond (a); under (b′) a backlog row admitting no visual evidence.
+21. **Sequencing and re-sign (F-Q7).** Recommendation: one pass — spec line, drawings, catalogue signed→target moves — then one owner re-sign sitting; §10a review over the claim edits. Cost: the round cannot close on the mock gate until that sitting; the review cycle runs over the claim edits.
+22. **39c rail note (F-Q8).** Recommendation: two-verb wording in the same re-cut ("Revise is what adopts r8 — its schedule differs, so Re-freeze does not apply"). Cost: one sentence in a state already being redrawn.
 
 ## Plan
 
@@ -58,6 +85,7 @@ Revisions rail — the PR-description pattern for template history (grill Q1–Q
   migration (`0045`) and publish wire change at spec approval (`94e301b`); recorded here per §17.
 - **Record name/description history gap not closed**: the template record's name/description have no
   history (grill Q3 cost) — out of scope here; the summary covers revision content only.
+- **Unattended close-out (owner, 2026-12-16)**: sitting re-signed by the owner after the Revise-line re-cut (16 states re-recorded; 6 live signatures voided and re-signed, 11 stale pulled forward); unattended mode auto-accepts remaining grill recommendations, with commit/push/PR/merge pre-authorised for this round. Builder note: seven older plan states (32, 55–60) have no generator in `build-notifications.mjs` — their HTML was string-patched for the line change and recorded; a future full rebuild will not reproduce them.
 - **Mock-builder off-ranking (window rule)**: the sitting dispatches on the off-peak Ollama serving
   while `mock-builder`'s ranking still names ClinePass first in both periods — deviation recorded,
   as in U4a; the seats ranking itself is not changed by this round.
@@ -72,6 +100,7 @@ Seat: consistent — pending the close review; the reviewer seat (free flash:121
 ## Verification
 
 - Baseline on merged base `aaa85c1`: `verify:fast` 3/4 — single load flake in `event-parent-migration` (isolated **9/9 pass**); a pre-merge run on the round-open tree was 4/4. CI `verify` is the witness.
+- Fixture-conflict re-cut signed by the owner 2026-12-16 (Revise line across 17 plan states, rail note across 12 editor states, 69/39c corrections); FR-87 consequence clarification approved at `5a11f0a9…`.
 - Deps installed via the guard stamp in this worktree before the baseline.
 
 gate-run 2026-12-16T04:19:50.182Z profile=fast steps=3/4 lines=25 bytes=1989
