@@ -115,6 +115,8 @@ Seat: consistent — pending the close review; the reviewer seat stays independe
   - Slice-2 production fixes carried in the round: `EventPlanPage.tsx` Revise dialog copy (Q10 — the slice-1 code missed the activation-sent-nothing sentence; now names the publish that opened no plan and the announce the revise sends), and `PublishDoor.tsx` outcome `MessageBar`s use `layout="multiline"` so the long held reason is not clipped.
   - Capture-verify local state: the five new cases and 13/44c pass at zero tolerance; three pre-existing screens outside this diff fail by tiny diffs (`notifications-plans` 24 px, `notification-plan-not-revised` 11 px, `notification-plan-cancel` 672 px one-word re-wrap) — not re-shot (README keep-only-intentional rule); recorded for the next touch of those screens.
 
+- **Merge with main/U4b (`3294b73`)**: conflicts resolved by union in the protected catalogue (3-way per key: 85 states, 211 entries, 9 surfaces, 13 stories, 9 inventory blocks) and baseline README (95 rows, both prose blocks), plus `EventDetailPage.tsx`/tests, `write-errors.ts`, `fixtures.ts`, `capture.spec.ts`, `backlog.md`, `protected-doc-reviews.json`. §10a merge-union ACCEPTs on catalogue `50f46adf…` and README `96e7ecb9…`, records re-pinned; merge commit `b6477ac`. Parent gates at merge: meta 88/88, targeted DOM 205/205, full e2e 148/148, pre-commit 4/4.
+
 gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 
 ## Acceptance
