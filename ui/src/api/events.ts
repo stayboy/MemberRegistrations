@@ -1,6 +1,7 @@
 import { ApiError } from './errors';
 import { gatewayRequest, gatewayRequestWithMeta } from './gateway';
 import type { Gender } from './members';
+import type { NotificationOpenedPlan } from './notification-plans';
 import type { SeriesSummaryDto } from './series';
 
 /**
@@ -400,7 +401,12 @@ export type CreateEventParentPayload = CreateEventParentInput;
 /**
  * Mirrors `updateEventParentSchema`: the same parent fields without the
  * recurrence or period, all optional. `eventNo` is immutable and refused by
- * name; `status` is the activate/archive move. `audienceIds` replaces the set.
+ * name; `status` is the publish/archive move. `audienceIds` replaces the set.
+ *
+ * `templateId` and `acknowledgement` are the publish door's two optional
+ * carriers (FR-98): the pick a `422 template_ambiguous` retry names, and the
+ * typed check a `422 acknowledgement_required` retry carries. Both are read
+ * only on an activating save.
  */
 export interface UpdateEventParentInput {
   readonly name?: string;
@@ -413,12 +419,26 @@ export interface UpdateEventParentInput {
   readonly endTime?: string | null;
   readonly tracksMembers?: boolean;
   readonly status?: EventParentStatus;
+  /** The offerable template a `422 template_ambiguous` retry picks (FR-98). */
+  readonly templateId?: string;
+  /** The typed check an `422 acknowledgement_required` retry carries (N-3). */
+  readonly acknowledgement?: { readonly note: string };
 }
 
 /** The detail body plus the `ETag` header; the API sends the event itself. */
 export interface EventDetail {
   readonly event: EventItem;
   readonly etag: string | null;
+}
+
+/**
+ * Mirrors `eventParentPatchSchema`: the PATCH answer is the parent plus the
+ * summary of a plan the activation opened (FR-98). `openedPlan` is null when
+ * the save opened nothing - a non-activating edit, a plan already in force, a
+ * cancelled plan, or a publish held.
+ */
+export interface EventParentPatch extends EventParentItem {
+  readonly openedPlan: NotificationOpenedPlan | null;
 }
 
 /** Mirrors `EventAttendanceRow`; there is no absence record. */
@@ -535,16 +555,17 @@ export async function createEventParent(
 
 /**
  * `PATCH /v1/events/:id`: the parent's partial update. The form sends the
- * identity fields; activation is `{ status: 'active' }` alone (FR-42b). The API
- * answers `200` with the parent.
+ * identity fields; publishing is `{ status: 'active' }` plus the pick or the
+ * typed acknowledgement only when a refusal asks for one (FR-42b, FR-98). The
+ * API answers `200` with the parent and the plan summary the publish opened.
  */
 export async function updateEventParent(
   baseUrl: string,
   sessionToken: string,
   eventId: string,
   input: UpdateEventParentInput,
-): Promise<EventParentItem> {
-  const result = await gatewayRequest<EventParentItem>(baseUrl, eventDetailPath(eventId), {
+): Promise<EventParentPatch> {
+  const result = await gatewayRequest<EventParentPatch>(baseUrl, eventDetailPath(eventId), {
     method: 'PATCH',
     sessionToken,
     body: input,

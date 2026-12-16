@@ -363,12 +363,41 @@ describe('updateEventParent', () => {
     expect(updated.status).toBe('active');
   });
 
-  it('sends status alone for the activate move', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ ...PARENT, status: 'active' }, 200));
+  it('sends status alone for the publish move', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ ...PARENT, status: 'active', openedPlan: null }, 200),
+    );
 
     await updateEventParent(BASE, TOKEN, 'event-parent-1', { status: 'active' });
 
     expect(JSON.parse(String(requestOptions(0).body))).toEqual({ status: 'active' });
+  });
+
+  it('carries the pick or the typed acknowledgement, and answers the opened plan', async () => {
+    const openedPlan = {
+      templateId: 'template-1',
+      templateName: 'Sunday announcement',
+      templateRevision: 8,
+      revision: 1,
+      instanceCount: 7,
+      smsReach: 128,
+    };
+    fetchMock.mockResolvedValue(jsonResponse({ ...PARENT, status: 'active', openedPlan }, 200));
+
+    const answered = await updateEventParent(BASE, TOKEN, 'event-parent-1', {
+      status: 'active',
+      templateId: 'template-2',
+      acknowledgement: { note: '128' },
+    });
+
+    // FR-98: the door's two carriers ride flat beside the status, and the answer
+    // carries the four facts the banner names.
+    expect(JSON.parse(String(requestOptions(0).body))).toEqual({
+      status: 'active',
+      templateId: 'template-2',
+      acknowledgement: { note: '128' },
+    });
+    expect(answered.openedPlan).toEqual(openedPlan);
   });
 });
 

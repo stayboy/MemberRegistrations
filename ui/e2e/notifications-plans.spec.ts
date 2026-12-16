@@ -151,7 +151,7 @@ test('the event detail card reads Not notified yet with the coverage on a draft 
   await expect(card).toBeVisible();
   await expect(card.getByText('Not notified yet')).toBeVisible();
   await expect(card.getByText('Waiting')).toBeVisible();
-  await expect(card.getByText('Matches «Sunday reminder» - ready to open')).toBeVisible();
+  await expect(card.getByText('Matches «Sunday announcement» - ready to open')).toBeVisible();
   await expect(card.getByText(/The event is draft/)).toBeVisible();
 });
 

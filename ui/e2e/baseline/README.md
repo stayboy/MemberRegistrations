@@ -37,7 +37,7 @@ font stack, and a cross-platform pixel compare in Linux CI would fail on font an
 on the work. CI keeps to the mock meta suites under `verify` (claims, pairing, shell parity, hash
 tripwires) and the behaviour specs under `ui:e2e`. Both capture and verify suites are excluded from
 `ui:e2e` (`testIgnore: '**/capture*.spec.ts'`); `capture-verify` covers the screens it names (currently
-the eleven plans and event-detail captures), not the whole folder.
+the sixteen plans and event-detail captures), not the whole folder.
 
 | File                                          | Screen                                                                                                     | Viewport    | Mock reference                                                         |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
@@ -59,7 +59,12 @@ the eleven plans and event-detail captures), not the whole folder.
 | `events-new-period-four-days.png`             | The same form, four days chosen, the resolved dates listed                                                 | 1440 × 1259 | `v2-events/24-event-create-period-four-days.png`                       |
 | `event-edit.png`                              | The same form in edit mode, read-only fields                                                               | 1440 × 1123 | `v2-events/16-event-edit.png`                                          |
 | `event-detail.png`                            | Event detail, sessions table and the notifications card                                                    | 1440 × 900  | `v2-events/02-event-detail.png`                                        |
-| `event-detail-draft.png`                      | The draft event's detail, the notifications card                                                           | 1440 x 900  | `v2-events/13-event-detail-draft.png`                                  |
+| `event-detail-draft.png`                      | The draft event's detail, the notifications card, Publish primary                                          | 1440 x 900  | `v2-events/` 13 v11 (signed 2026-12-16)                                |
+| `event-publish-pick-dialog.png`               | The draft detail, the publish pick: two ready matches, no default, Publish unavailable                     | 1440 × 900  | `v2-events/` 28 v5 (signed 2026-12-16)                                 |
+| `event-publish-acknowledgement.png`           | The draft detail, the typed check: the API's reach sentence, Type 128, the empty field and the hint        | 1440 × 900  | `v2-events/` 29 v5 (signed 2026-12-16)                                 |
+| `event-publish-held.png`                      | The detail after a held publish: the Held warning and the card's Held coverage                             | 1440 × 900  | `v2-events/` 30 v2 (signed 2026-12-16)                                 |
+| `event-publish-opened.png`                    | The detail after an opening: the Plan opened banner with its four facts and the Covered card               | 1440 × 900  | `v2-events/` 31 v2 (signed 2026-12-16)                                 |
+| `event-publish-refused.png`                   | The draft detail after a `no_matching_template` refusal, with the repair pointer on Templates              | 1440 × 900  | `v2-events/` 32 v4 (signed 2026-12-16)                                 |
 | `event-detail-period.png`                     | Event detail of a period event, the line inside the identity card                                          | 1440 x 900  | `v2-events/22-event-detail-period.png`                                 |
 | `event-headcount-dialog.png`                  | Event detail, the headcount capture dialog                                                                 | 1440 x 900  | `v2-events/06-record-headcount-dialog.png`                             |
 | `event-import-panel.png`                      | Event detail, the attendance import panel                                                                  | 1440 x 900  | `v2-events/07-import-attendance-panel.png`                             |
@@ -111,7 +116,7 @@ the eleven plans and event-detail captures), not the whole folder.
 | `notifications-plan-page.png`                 | The event's plan page in force: the plan line, event strip, Send controls, five tabs and grouped Instances | 1440 × 900  | `notifications/` 28 v51 (signed 2026-12-15)                            |
 | `notifications-plan-not-revised.png`          | The never-revised state, one ready match and its counts                                                    | 1440 × 900  | `notifications/` 44 v7 (signed 2026-12-13)                             |
 | `notifications-plan-not-revised-none.png`     | The never-revised state, no ready match                                                                    | 1440 × 900  | `notifications/` 44b (signed 2026-12-13)                               |
-| `notifications-plan-not-revised-several.png`  | The never-revised state, the ready-match picker open                                                       | 1440 × 900  | `notifications/` 44c (signed 2026-12-13)                               |
+| `notifications-plan-not-revised-several.png`  | The never-revised state, the ready-match picker open                                                       | 1440 × 900  | `notifications/` 44c v2 (signed 2026-12-16)                            |
 | `notifications-plan-cancelled.png`            | The cancelled shell: the chip, the reason line and the five-tab strip                                      | 1440 × 900  | `notifications/` 44d (signed 2026-12-13)                               |
 | `notifications-plan-cancel.png`               | The cancel confirmation over the plan page                                                                 | 1440 × 900  | `notifications/` 55 (signed 2026-12-05)                                |
 | `notifications-member-inbox.png`              | The member drawer's Inbox tab over the Deliveries grid                                                     | 1440 × 960  | `notifications/` 34 (signed 2026-12-11)                                |
@@ -185,6 +190,44 @@ differences the captures record are the fixture's and the read's, not the harnes
   and draws no audience denominator, which the signed `65` does not draw either.
 - **The revisions' Template column** names `template r<n> · <id prefix>` because the plan read's revision rows
   carry no template name where `68` names the template and its revision.
+
+The six event-detail captures were re-shot by `publish-opening-ui` (2026-12-16): `event-detail-draft`
+against drawing 13 v11 (the head's primary verb is **Publish**, and the card's match line is the signed
+**Sunday announcement**), and the five publish-door states 28 v5, 29 v5, 30 v2, 31 v2 and 32 v4 as
+`event-publish-*`. Each is driven from the seeded `Sunday Evening Service` draft by pressing the
+detail's own **Publish**: the pick's list is opened once to prove both matches and closed again so the
+dialog's foot reads, the acknowledgement is shot with the field empty, and the held, opened and
+refused banners are the door's own outcomes. `notifications-plan-not-revised-several` was re-shot
+against 44c v2: the Revise confirmation no longer claims activation sent nothing and a revision is the
+only send trigger; it names the publish that opened no plan and the announce this Revise sends at the
+revise instant. The seven `events-new*` captures were re-shot for the form's **Save and publish** verb
+(the same rename). Drawings 13b and 13c have no capture case: the suite has no offerings-empty or
+attach-picker baseline for the detail.
+
+- **The pick dialog's facts line is omitted** (28 draws `This event's own audience - 128 of 150`, the
+  four channel counts and the "nothing sends before the plan is in force" sentence): the plan read
+  carries no per-channel counts and the door issues no preview read, so the build states no number it
+  cannot serve. The match-refusal hint and the no-default rule are the drawing's own.
+- **The held warning is the Fluent multiline bar** (30 draws a single-line MessageBar): `layout="multiline"`
+  keeps the long held sentence inside the column; the auto layout had kept the shorter pending sentence
+  on one line and clipped the reason. The card uses the AC-52 branch (`The event is active, so no
+revision is in force and nobody is notified`) and the `Held` coverage badge where 30 draws its own note.
+- **The opened banner's four facts are the fixture's and the drawing's**: `Sunday announcement · r8 ·
+plan revision r1 · 7 instances · 128 SMS messages` is 31's own wording; the card reads `since Dec 6,
+2026, 05:30 PM - next send Dec 6, 2026` and `Sunday announcement · r8 frozen` where 31 draws
+  `2 Dec 2026, 10:05` and `5 Dec 2026, 09:00`, and keeps the AC-52 note rather than 31's note.
+- **The refusal is the code title + the API's detail + the composed repair sentence** (32 draws one
+  composed paragraph under its title): `No matching template`, `No template matches this event`, then
+  the repair pointer. Only `no_matching_template` is drawn; the copy for `template_not_ready`,
+  `template_archived`, `event_has_no_future_occurrence` and the non-cadence held clause is composed.
+- **The acknowledgement label falls back when the refusal names no reach**: the reach case (29) reads
+  `Type 128 to confirm`; the FR-46 starts-deferral refusal carries no number, so that dialog reads
+  `Type the count to confirm`. The hint and the empty field are 29's own.
+- **The form's refusal keeps the create surface mounted** on the created draft (fields disabled,
+  `Open event` / `Publish`), never a second create; this round's publish captures are detail surfaces
+  because the sitting drew the detail door.
+- **The server's `event_draft` message string is unchanged** (no wire change); the client's
+  `DRAFT_CANCEL_REASON` reads "Publish the event before cancelling a date".
 
 The thirteen change-notice captures were added by the `notifications-u4b-composer` round against the signed
 2026-12-16 sitting (`31` v27, `32` v14, `56` v13, `57` v10, `58` v11, `59` v4, `60` v4, `65` v9, `70`, `71` v4,

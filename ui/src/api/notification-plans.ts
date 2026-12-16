@@ -56,6 +56,20 @@ export interface NotificationAcknowledgement {
   readonly note: string;
 }
 
+/**
+ * Mirrors `notificationOpenedPlanSchema` (FR-98): the summary a publish carries
+ * when its activating save opened the plan - the frozen template, plan revision
+ * 1, the instances it materialised and the SMS reach the act committed.
+ */
+export interface NotificationOpenedPlan {
+  readonly templateId: string;
+  readonly templateName: string;
+  readonly templateRevision: number;
+  readonly revision: number;
+  readonly instanceCount: number;
+  readonly smsReach: number;
+}
+
 /** One landing row: one active event, left-joined to its plan (FR-97). */
 export interface NotificationPlanListRow {
   readonly eventId: string;

@@ -112,6 +112,40 @@ describe('writeFailure', () => {
     });
   });
 
+  it('titles the publish door’s six refusal codes and their repair pointers', () => {
+    const titles: readonly [string, string][] = [
+      ['no_matching_template', 'No matching template'],
+      ['template_not_ready', 'No template is ready'],
+      ['template_archived', 'The matching template is archived'],
+      ['template_ambiguous', 'Several templates match this event'],
+      ['acknowledgement_required', 'Type the count to confirm'],
+      ['event_has_no_future_occurrence', 'No future occurrence to notify'],
+    ];
+    for (const [code, title] of titles) {
+      expect(writeFailure(new ApiError(422, 'server detail', { code }), 'Fallback')).toMatchObject({
+        title,
+        message: 'server detail',
+        code,
+      });
+    }
+
+    // The three template failures repair on Templates; the event's own fact has
+    // no other surface, so it names the cause without a destination (drawing 32).
+    for (const code of ['no_matching_template', 'template_not_ready', 'template_archived']) {
+      const failure = writeFailure(new ApiError(422, 'server detail', { code }), 'Fallback');
+      expect(failure.repair).toMatchObject({
+        label: 'Open templates',
+        to: '/notifications/templates',
+      });
+    }
+    const noOccurrence = writeFailure(
+      new ApiError(422, 'server detail', { code: 'event_has_no_future_occurrence' }),
+      'Fallback',
+    );
+    expect(noOccurrence.repair?.to).toBeUndefined();
+    expect(noOccurrence.repair?.sentence).toMatch(/add a future date/);
+  });
+
   it('keeps the surface title for an uncoded or unrecognised failure', () => {
     expect(
       writeFailure(new ApiError(422, 'The date is invalid'), 'The date was not cancelled'),

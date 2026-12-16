@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAudience, listAudiences, type AudienceItem } from '../api/audiences';
 import { ApiError } from '../api/errors';
@@ -21,7 +21,7 @@ import { createEmptySchedule } from '../format/event-form';
 import { DATE_TIME_STORAGE_KEY, DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
-import { EventFormPage } from './EventFormPage';
+import { EventFormPage, type EventDetailHandover } from './EventFormPage';
 
 /**
  * FR-42a/FR-42b/FR-42c/FR-42f, AC-8/AC-56/AC-57/AC-60/AC-63/AC-63a: the create
@@ -46,6 +46,49 @@ vi.mock('../api/events', async (importOriginal) => {
 vi.mock('../api/audiences', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/audiences')>();
   return { ...actual, listAudiences: vi.fn(), createAudience: vi.fn() };
+});
+
+/**
+ * The pick dialog's plan read (FR-98). Only the refusal path opens it; the
+ * default two-match read lets the combined-refusal test pick one, and no other
+ * case on this surface mounts the query for long enough to read it.
+ */
+vi.mock('../api/notification-plans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../api/notification-plans')>();
+  return {
+    ...actual,
+    getNotificationPlan: vi.fn(async (_baseUrl: string, _token: string, eventId: string) => ({
+      planId: null,
+      eventId,
+      revision: 1,
+      status: 'not_revised',
+      template: null,
+      matchingTemplates: [
+        {
+          id: 'template-1',
+          name: 'Sunday announcement',
+          description: 'The weekly Sunday invite, every channel',
+          archived: false,
+          readyRevision: 8,
+        },
+        {
+          id: 'template-2',
+          name: 'Evening welcome',
+          description: 'A shorter invite to the evening gathering, email and SMS',
+          archived: false,
+          readyRevision: 3,
+        },
+      ],
+      coverage: null,
+      coverageReason: null,
+      newerReadyRevision: null,
+      acknowledgement: null,
+      slots: [],
+      instances: [],
+      designSets: [],
+      revisions: [],
+    })),
+  };
 });
 
 vi.mock('../api/gateway', async (importOriginal) => {
@@ -178,6 +221,16 @@ function previewOf(dates: readonly string[]): EventPreview {
     ],
   };
 }
+
+/** The summary a successful publish hands the detail (FR-98, AC-56). */
+const OPENED_PLAN = {
+  templateId: 'template-1',
+  templateName: 'Sunday announcement',
+  templateRevision: 8,
+  revision: 1,
+  instanceCount: 7,
+  smsReach: 128,
+} as const;
 
 const DRAFT: EventParentDetailItem = {
   id: 'created-1',
@@ -439,7 +492,7 @@ beforeEach(() => {
   createMock.mockReset();
   createMock.mockResolvedValue(DRAFT);
   updateMock.mockReset();
-  updateMock.mockResolvedValue({ ...DRAFT, status: 'active' });
+  updateMock.mockResolvedValue({ ...DRAFT, status: 'active', openedPlan: null });
   getParentMock.mockReset();
   getParentMock.mockResolvedValue(RECURRING);
   listAudiencesMock.mockReset();
@@ -461,6 +514,22 @@ afterEach(() => {
   window.localStorage.removeItem(DATE_TIME_STORAGE_KEY);
 });
 
+/** The detail the create opens, reading the router state the door handed over. */
+function CreatedDetailProbe() {
+  const location = useLocation();
+  const state = (location.state ?? null) as EventDetailHandover | null;
+  return (
+    <>
+      <h1>Created event detail</h1>
+      {state?.openedPlan ? (
+        <p>{`opened ${state.openedPlan.templateName} r${state.openedPlan.templateRevision}`}</p>
+      ) : state?.held ? (
+        <p>held</p>
+      ) : null}
+    </>
+  );
+}
+
 function renderCreate(): void {
   renderWithProviders(
     <MemoryRouter initialEntries={['/events/new']}>
@@ -468,7 +537,7 @@ function renderCreate(): void {
         <DateTimeProvider>
           <Routes>
             <Route path="/events/new" element={<EventFormPage />} />
-            <Route path="/events/:id" element={<h1>Created event detail</h1>} />
+            <Route path="/events/:id" element={<CreatedDetailProbe />} />
             <Route path="/events/:id/edit" element={<EventFormPage />} />
           </Routes>
         </DateTimeProvider>
@@ -560,7 +629,7 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
 
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Save draft' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Save and activate' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Save and publish' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Actions' })).toBeNull();
 
     expect(screen.getByRole('switch', { name: 'Repeats' })).not.toBeChecked();
@@ -619,13 +688,13 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     expect(updateMock).not.toHaveBeenCalled();
   });
 
-  it('Save and activate creates the draft and then PATCHes status alone', async () => {
+  it('Save and publish creates the draft and then publishes it with status alone', async () => {
     const user = userEvent.setup();
     renderCreate();
     await waitForDefaultAudience();
 
     await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
-    await user.click(screen.getByRole('button', { name: 'Save and activate' }));
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Created event detail' }),
@@ -635,10 +704,91 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     expect(updateMock).toHaveBeenCalledTimes(1);
     const [, , eventId, patch] = updateMock.mock.calls[0] ?? [];
     expect(eventId).toBe('created-1');
+    // The immediate attempt carries only the status: no pick, no typed check.
     expect(patch).toEqual({ status: 'active' });
+    // Nothing opened, so no summary is handed over and the create does not
+    // report itself as saved-but-not-published (a held publish is its own test).
+    expect(screen.queryByText(/^opened /)).toBeNull();
   });
 
-  it('leaves the operator on the created draft when activation fails, and re-offers Activate', async () => {
+  it('hands the opened plan summary to the detail it opens', async () => {
+    updateMock.mockResolvedValueOnce({ ...DRAFT, status: 'active', openedPlan: OPENED_PLAN });
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    expect(await screen.findByText('opened Sunday announcement r8')).toBeVisible();
+    expect(updateMock).toHaveBeenCalledWith(expect.any(String), 'dom-lane-session', 'created-1', {
+      status: 'active',
+    });
+  });
+
+  it('carries the pick and the typed note together from the create surface', async () => {
+    // P1 on the second call site: the form shares the detail's door, so a create
+    // publish that refuses twice must also send both carriers on the last retry.
+    const sentence =
+      'This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement';
+    updateMock
+      .mockRejectedValueOnce(
+        new ApiError(422, 'Several templates match this event; name one with templateId', {
+          code: 'template_ambiguous',
+        }),
+      )
+      .mockRejectedValueOnce(new ApiError(422, sentence, { code: 'acknowledgement_required' }))
+      .mockResolvedValueOnce({ ...DRAFT, status: 'active', openedPlan: OPENED_PLAN });
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    // The DOM lane runs many files in one process; give the two dialogs a load budget.
+    const pick = await screen.findByRole(
+      'dialog',
+      { name: 'Several templates match this event' },
+      { timeout: 5000 },
+    );
+    await user.click(
+      await within(pick).findByRole('combobox', { name: 'Template' }, { timeout: 5000 }),
+    );
+    await user.click(
+      await screen.findByRole('option', { name: /Sunday announcement/ }, { timeout: 5000 }),
+    );
+    const pickPublish = within(pick).getByRole('button', { name: 'Publish' });
+    await waitFor(() => expect(pickPublish).toBeEnabled(), { timeout: 5000 });
+    await user.click(pickPublish);
+
+    const ack = await screen.findByRole(
+      'dialog',
+      { name: 'Type the count to confirm' },
+      { timeout: 5000 },
+    );
+    await user.type(within(ack).getByRole('textbox', { name: 'Type 128 to confirm' }), '128');
+    await user.click(within(ack).getByRole('button', { name: 'Publish' }));
+
+    await waitFor(() => expect(updateMock).toHaveBeenCalledTimes(3));
+    expect(updateMock.mock.calls[0]?.[3]).toEqual({ status: 'active' });
+    expect(updateMock.mock.calls[1]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-1',
+    });
+    expect(updateMock.mock.calls[2]?.[3]).toEqual({
+      status: 'active',
+      templateId: 'template-1',
+      acknowledgement: { note: '128' },
+    });
+    // The create is not repeated, and the opened summary is handed to the detail.
+    expect(createMock).toHaveBeenCalledTimes(1);
+    expect(
+      await screen.findByText('opened Sunday announcement r8', {}, { timeout: 5000 }),
+    ).toBeVisible();
+  });
+
+  it('leaves the operator on the created draft when publishing fails, and re-offers Publish', async () => {
     updateMock.mockRejectedValueOnce(
       new ApiError(409, 'A parent status move the route refuses', { code: 'status' }),
     );
@@ -647,25 +797,77 @@ describe('EventFormPage create - layout and controls (FR-42b, AC-8)', () => {
     await waitForDefaultAudience();
 
     await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
-    await user.click(screen.getByRole('button', { name: 'Save and activate' }));
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
 
-    expect(await screen.findByText('Saved as a draft but not activated')).toBeVisible();
-    expect(screen.getByRole('heading', { level: 1, name: 'Edit event' })).toBeVisible();
+    expect(await screen.findByText('Saved as a draft but not published')).toBeVisible();
+    // The create surface keeps the created draft: it never reports the create as
+    // failed, and the minted event is not created a second time.
+    expect(screen.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
     expect(createMock).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('The event was not saved')).toBeNull();
 
-    updateMock.mockResolvedValueOnce({ ...DRAFT, status: 'active' });
-    await user.click(screen.getByRole('button', { name: 'Activate' }));
+    updateMock.mockResolvedValueOnce({ ...DRAFT, status: 'active', openedPlan: null });
+    await user.click(screen.getByRole('button', { name: 'Publish' }));
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Created event detail' }),
     ).toBeVisible();
+    expect(createMock).toHaveBeenCalledTimes(1);
     expect(updateMock).toHaveBeenLastCalledWith(
       expect.any(String),
       'dom-lane-session',
       'created-1',
       { status: 'active' },
     );
+  });
+
+  it('titles a match refusal on the create surface and points the repair at Templates', async () => {
+    updateMock.mockRejectedValueOnce(
+      new ApiError(422, 'No template matches this event', { code: 'no_matching_template' }),
+    );
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    expect(await screen.findByText('No matching template')).toBeVisible();
+    expect(screen.getByText(/author a ready template whose Applies to selects it/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open templates' })).toBeVisible();
+    expect(screen.getByText('Saved as a draft but not published')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible();
+  });
+
+  it.each([
+    ['template_not_ready', 'No template is ready'],
+    ['template_archived', 'The matching template is archived'],
+    ['event_has_no_future_occurrence', 'No future occurrence to notify'],
+  ])('titles the %s refusal on the create surface', async (code, title) => {
+    updateMock.mockRejectedValueOnce(new ApiError(422, 'The API sentence', { code }));
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    expect(await screen.findByText(title)).toBeVisible();
+    expect(screen.getByText('Saved as a draft but not published')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Publish' })).toBeVisible();
+  });
+
+  it('hands a held publish to the detail rather than claiming a plan', async () => {
+    updateMock.mockResolvedValueOnce({ ...DRAFT, status: 'active', openedPlan: null });
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Strategic Conference');
+    await user.click(screen.getByRole('button', { name: 'Save and publish' }));
+
+    expect(await screen.findByText('held')).toBeVisible();
+    expect(screen.queryByText('Plan opened')).toBeNull();
   });
 
   it('reports a create 409 as a banner, because there is no number field to bind it to', async () => {

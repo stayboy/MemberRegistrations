@@ -21,6 +21,7 @@ import type { ChurchOfferingSummary, PledgeItem } from '../src/api/offerings';
 import type { OfferingCount } from '../src/api/offering-counts';
 import type { ContributionItem } from '../src/api/giving';
 import type {
+  NotificationOpenedPlan,
   NotificationPlan,
   NotificationPlanInstance,
   NotificationPlanListRow,
@@ -1801,6 +1802,68 @@ function actionStateParentSeed(id: 'event-live' | 'event-ended'): ParentSeed {
 }
 
 /**
+ * The publish door's own draft (drawings 28-32): **Sunday Evening Service**, the
+ * one event whose Publish the captured states press. It is a local event record,
+ * not an `EVENTS` row, and the seed is absent from `PARENT_LIST_IDS`, so no list
+ * or landing baseline gains a row; only the five door captures and the door's
+ * e2e tests open it. Its three dates are the December Sundays the drawings tell.
+ */
+const PUBLISH_DOOR_EVENT_ID = 'event-publish-door';
+
+const PUBLISH_DOOR_EVENT: EventItem = {
+  ...EVENTS[0]!,
+  id: PUBLISH_DOOR_EVENT_ID,
+  eventNo: 'EVT-2026-032',
+  name: 'Sunday Evening Service',
+  seriesId: null,
+  ministry: null,
+  timezone: 'Africa/Accra',
+  startDate: '2026-12-06',
+  endDate: '2026-12-20',
+  startTime: '17:30',
+  endTime: '19:30',
+  venueType: 'auditorium',
+  venueName: 'Main auditorium',
+  description: 'A second Sunday gathering for the whole church.',
+  status: 'draft',
+  source: 'manual',
+  sessions: [],
+  offerings: EVENTS[0]!.offerings.slice(0, 2),
+};
+
+const PUBLISH_DOOR_OCCURRENCES: readonly EventOccurrenceItem[] = [
+  occurrence(PUBLISH_DOOR_EVENT_ID, {
+    date: '2026-12-06',
+    startTime: '17:30',
+    endTime: '19:30',
+    status: 'scheduled',
+    present: 0,
+    expected: 128,
+    importedRows: 0,
+    source: 'none',
+  }),
+  occurrence(PUBLISH_DOOR_EVENT_ID, {
+    date: '2026-12-13',
+    startTime: '17:30',
+    endTime: '19:30',
+    status: 'scheduled',
+    present: 0,
+    expected: 128,
+    importedRows: 0,
+    source: 'none',
+  }),
+  occurrence(PUBLISH_DOOR_EVENT_ID, {
+    date: '2026-12-20',
+    startTime: '17:30',
+    endTime: '19:30',
+    status: 'scheduled',
+    present: 0,
+    expected: 128,
+    importedRows: 0,
+    source: 'none',
+  }),
+];
+/**
  * The composer captures' own event (round `notifications-u4b-composer`): the
  * drawings' Sunday Service, weekly through January, with the 13 Dec date
  * cancelled and the band's 09:00–11:30 window. It is a **separate parent** so the
@@ -2015,6 +2078,22 @@ const PARENT_SEEDS: Readonly<Record<string, ParentSeed>> = {
     offerings: [],
     summaryOfferings: EMPTY_SUMMARY.offerings,
     nextOccurrence: null,
+  },
+  // The publish door's draft (drawings 28-32). Seeded here and **not** in
+  // `PARENT_LIST_IDS`, so no list or landing baseline gains the row; its plan
+  // read is the one `publishDoorPlan()` builds, driven by the `publishDoor` knob.
+  'event-publish-door': {
+    id: PUBLISH_DOOR_EVENT_ID,
+    event: PUBLISH_DOOR_EVENT,
+    status: 'draft',
+    audience: AUDIENCE_EVERYONE,
+    startDate: '2026-12-06',
+    endDate: '2026-12-20',
+    recurrence: null,
+    occurrences: PUBLISH_DOOR_OCCURRENCES,
+    offerings: EVENTS[0]!.offerings.slice(0, 2),
+    summaryOfferings: { ...EMPTY_SUMMARY.offerings, attachedCount: 2 },
+    nextOccurrence: '2026-12-06',
   },
   // The composer captures' subjects: one in-force plan carrying the drawings'
   // notices (65/70), the other with none (74, the empty tab with its door).
@@ -4731,6 +4810,294 @@ const PLAN_MATCH_SUNDAY: NotificationPlanMatchingTemplate = {
   readyRevision: 3,
 };
 
+/**
+ * What the seeded **publish-door** draft does when its Publish is pressed
+ * (drawings 28-32). Only `event-publish-door` reads the knob; every other event
+ * keeps the plan its own fixture carries, so the default (`opened`) only moves
+ * the events whose test asked for another state.
+ *
+ * `ambiguous-acknowledgement` is the combined refusal: two offerable matches
+ * **and** a reach over the threshold, so the server answers
+ * `template_ambiguous`, then `acknowledgement_required` on the pick's retry
+ * (the template resolves first), and only a body carrying both settles.
+ */
+export type PublishDoorScenario =
+  'opened' | 'ambiguous' | 'ambiguous-acknowledgement' | 'acknowledgement' | 'held' | 'no_match';
+
+/** Drawing 28's two offerable matches, as the plan read lists them to the pick. */
+const PLAN_MATCH_ANNOUNCEMENT: NotificationPlanMatchingTemplate = {
+  id: 'template-announcement',
+  name: 'Sunday announcement',
+  description: 'The weekly Sunday invite, every channel',
+  archived: false,
+  readyRevision: 8,
+};
+
+const PLAN_MATCH_WELCOME: NotificationPlanMatchingTemplate = {
+  id: 'template-welcome',
+  name: 'Evening welcome',
+  description: 'A shorter invite to the evening gathering, email and SMS',
+  archived: false,
+  readyRevision: 3,
+};
+
+/** The four opened-plan facts each offerable template carries (FR-98). */
+const OPENED_PLAN_FACTS: Readonly<
+  Record<
+    string,
+    {
+      readonly templateRevision: number;
+      readonly instanceCount: number;
+      readonly smsReach: number;
+      readonly description: string;
+    }
+  >
+> = {
+  'template-announcement': {
+    templateRevision: 8,
+    instanceCount: 7,
+    smsReach: 128,
+    description: PLAN_MATCH_ANNOUNCEMENT.description,
+  },
+  'template-welcome': {
+    templateRevision: 3,
+    instanceCount: 3,
+    smsReach: 96,
+    description: PLAN_MATCH_WELCOME.description,
+  },
+  'template-1': {
+    templateRevision: 3,
+    instanceCount: 3,
+    smsReach: 96,
+    description: PLAN_MATCH_SUNDAY.description,
+  },
+  'template-2': {
+    templateRevision: 2,
+    instanceCount: 2,
+    smsReach: 48,
+    description: 'The week’s announcement',
+  },
+};
+
+/** The `422 acknowledgement_required` sentence the door shows (drawing 29). */
+function acknowledgementSentence(reach: number): string {
+  return `This act reaches ${reach} SMS messages, above the 100 the church confirms; carry an acknowledgement`;
+}
+
+/** The instant a publish's announce resolves at, for the plan read that follows it. */
+const PUBLISH_OPENED_AT = '2026-12-06T17:30:00.000Z';
+
+/**
+ * The publish-door draft's plan read, per scenario: one offerable match, two
+ * (the pick), or none (the refusal). A created event has no seeded read, so the
+ * create path reads the same **one-offerable** shape through `openablePlan`.
+ */
+function publishDoorPlan(eventId: string, scenario: PublishDoorScenario): NotificationPlan {
+  const matchingTemplates =
+    scenario === 'no_match'
+      ? []
+      : scenario === 'ambiguous' || scenario === 'ambiguous-acknowledgement'
+        ? [PLAN_MATCH_ANNOUNCEMENT, PLAN_MATCH_WELCOME]
+        : [PLAN_MATCH_ANNOUNCEMENT];
+  return {
+    planId: null,
+    eventId,
+    revision: 1,
+    status: 'not_revised',
+    template: null,
+    matchingTemplates,
+    coverage: scenario === 'no_match' ? 'uncovered' : 'waiting',
+    coverageReason: scenario === 'no_match' ? null : 'template_ready_to_open',
+    newerReadyRevision: null,
+    acknowledgement: null,
+    slots: [],
+    instances: [],
+    designSets: [],
+    revisions: [],
+  };
+}
+
+/** A created event's plan read before its publish: the same one ready match. */
+function openablePlan(eventId: string): NotificationPlan {
+  return publishDoorPlan(eventId, 'opened');
+}
+
+/** The read after an opening (FR-98, drawing 31): revision 1 in force. */
+function openedPlanRead(
+  base: NotificationPlan,
+  chosen: NotificationPlanMatchingTemplate,
+): NotificationPlan {
+  const facts = OPENED_PLAN_FACTS[chosen.id];
+  const templateRevision = chosen.readyRevision ?? facts?.templateRevision ?? 1;
+  return {
+    ...base,
+    planId: `plan-${base.eventId}`,
+    revision: 1,
+    status: 'in_force',
+    template: {
+      id: chosen.id,
+      revision: templateRevision,
+      name: chosen.name,
+      description: facts?.description ?? chosen.description,
+    },
+    coverage: 'covered',
+    coverageReason: null,
+    acknowledgement: null,
+    instances: [
+      {
+        id: `${base.eventId}-instance-1`,
+        planId: `plan-${base.eventId}`,
+        kind: 'announce',
+        revision: 1,
+        occurrenceDate: null,
+        sendAt: PUBLISH_OPENED_AT,
+        deliveryAt: PUBLISH_OPENED_AT,
+        status: 'scheduled',
+        recipientCount: 128,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+    ],
+    revisions: [
+      {
+        revision: 1,
+        status: 'in_force',
+        templateId: chosen.id,
+        templateRevision,
+        madeInForceAt: PUBLISH_OPENED_AT,
+        madeInForceBy: 'E. Boateng',
+        cancelledAt: null,
+        cancelledBy: null,
+        cancelReason: null,
+        acknowledgement: null,
+      },
+    ],
+  };
+}
+
+/** The read after a held publish (drawing 30): active, no plan, coverage held. */
+function heldPlanRead(base: NotificationPlan): NotificationPlan {
+  return { ...base, coverage: 'held', coverageReason: 'cadence_too_coarse' };
+}
+
+type PublishAnswer =
+  | { readonly kind: 'refused'; readonly code: string; readonly detail: string }
+  | {
+      readonly kind: 'settled';
+      readonly openedPlan: NotificationOpenedPlan | null;
+      readonly plan: NotificationPlan;
+    };
+
+/**
+ * FR-98's opening, as the wire answers it: the match failures refuse first, then
+ * the typed acknowledgement, then the structural fault that publishes **held**;
+ * anything else opens revision 1. The pick's retry names a `templateId`, and the
+ * acknowledge retry carries `acknowledgement`, so both dialogs settle here.
+ */
+function publishAnswer(
+  body: Record<string, unknown>,
+  base: NotificationPlan,
+  scenario: PublishDoorScenario,
+): PublishAnswer {
+  const requested = optionalText(body.templateId);
+  let chosen: NotificationPlanMatchingTemplate;
+  if (requested) {
+    const named = base.matchingTemplates.find((template) => template.id === requested);
+    if (!named) {
+      return {
+        kind: 'refused',
+        code: 'no_matching_template',
+        detail: `Template ${requested} does not select this event`,
+      };
+    }
+    if (named.archived) {
+      return {
+        kind: 'refused',
+        code: 'template_archived',
+        detail: `Template ${requested} is archived`,
+      };
+    }
+    if (named.readyRevision === null) {
+      return {
+        kind: 'refused',
+        code: 'template_not_ready',
+        detail: `Template ${requested} has no ready revision`,
+      };
+    }
+    chosen = named;
+  } else {
+    if (base.matchingTemplates.length === 0) {
+      return {
+        kind: 'refused',
+        code: 'no_matching_template',
+        detail: 'No template matches this event',
+      };
+    }
+    const ready = base.matchingTemplates.filter((template) => template.readyRevision !== null);
+    if (ready.length === 0) {
+      return {
+        kind: 'refused',
+        code: 'template_not_ready',
+        detail: 'No matching template has a ready revision',
+      };
+    }
+    const offerable = ready.filter((template) => !template.archived);
+    if (offerable.length === 0) {
+      return {
+        kind: 'refused',
+        code: 'template_archived',
+        detail: 'Every matching template with a ready revision is archived',
+      };
+    }
+    if (offerable.length > 1) {
+      return {
+        kind: 'refused',
+        code: 'template_ambiguous',
+        detail: 'Several templates match this event; name one with templateId',
+      };
+    }
+    chosen = offerable[0]!;
+  }
+
+  // The SMS spend guard (N-3): the door's own sentence names the reach and the
+  // threshold, and the typed acknowledgement is what settles the retry. The
+  // combined scenario requires it too, after the template has resolved.
+  const typed = text(asRecord(body.acknowledgement).note).trim();
+  if ((scenario === 'acknowledgement' || scenario === 'ambiguous-acknowledgement') && !typed) {
+    return {
+      kind: 'refused',
+      code: 'acknowledgement_required',
+      detail: acknowledgementSentence(OPENED_PLAN_FACTS[chosen.id]?.smsReach ?? 128),
+    };
+  }
+
+  if (scenario === 'held') {
+    return { kind: 'settled', openedPlan: null, plan: heldPlanRead(base) };
+  }
+
+  const facts = OPENED_PLAN_FACTS[chosen.id];
+  const templateRevision = chosen.readyRevision ?? facts?.templateRevision ?? 1;
+  return {
+    kind: 'settled',
+    openedPlan: {
+      templateId: chosen.id,
+      templateName: chosen.name,
+      templateRevision,
+      revision: 1,
+      instanceCount: facts?.instanceCount ?? 0,
+      smsReach: facts?.smsReach ?? 0,
+    },
+    plan: openedPlanRead(base, chosen),
+  };
+}
+
 /** The plan read per event id; the three states the page draws live here. */
 /**
  * The composer captures' own plan (round `notifications-u4b-composer`): the
@@ -5270,14 +5637,16 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
     eventId: 'event-compose-empty',
   },
   // The never-revised state on a **draft** event: waiting, ready to open, and
-  // the card names the draft as the reason nothing is in force (AC-52).
+  // the card names the draft as the reason nothing is in force (AC-52). The
+  // match is drawing 13 v11's own **Sunday announcement**, so the card's
+  // "Matches ... - ready to open" caption is the signed one.
   'event-draft': {
     planId: null,
     eventId: 'event-draft',
     revision: 1,
     status: 'not_revised',
     template: null,
-    matchingTemplates: [PLAN_MATCH_SUNDAY],
+    matchingTemplates: [PLAN_MATCH_ANNOUNCEMENT],
     coverage: 'waiting',
     coverageReason: 'template_ready_to_open',
     newerReadyRevision: null,
@@ -5406,6 +5775,7 @@ function buildRoutes(
   actionStatesEnabled: () => boolean,
   importReplyFor: (commit: ImportCommit) => ImportStubReply | null,
   simulateMintCollision: () => boolean,
+  publishDoorScenario: () => PublishDoorScenario,
   recordEventCreate: (body: unknown) => void,
   recordEventPatch: (body: unknown) => void,
   recordWrite: EventWriteRecorder,
@@ -5417,6 +5787,12 @@ function buildRoutes(
     actionStatesEnabled() ? [...EVENTS, ...actionStateEvents()] : EVENTS;
 
   const pledgeState = new Map<string, PledgeItem>(PLEDGES.map((pledge) => [pledge.id, pledge]));
+  /**
+   * The plan read a publish settled: the publish door writes it (revision 1 in
+   * force, or held with its reason) and every later read of that event serves it.
+   * The keys are the card's and the door's one query key, so one read answers both.
+   */
+  const planOverrides = new Map<string, NotificationPlan>();
   const contributionState = new Map<string, ContributionItem>(
     CONTRIBUTIONS.map((contribution) => [contribution.id, contribution]),
   );
@@ -5799,7 +6175,11 @@ function buildRoutes(
       method: 'GET',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan$/,
       handle: (_call, [eventId]) => {
-        const plan = NOTIFICATION_PLANS[eventId!];
+        const plan =
+          planOverrides.get(eventId!) ??
+          (eventId === PUBLISH_DOOR_EVENT_ID
+            ? publishDoorPlan(eventId!, publishDoorScenario())
+            : NOTIFICATION_PLANS[eventId!]);
         if (!plan) return problem(404, `Event ${eventId} was not found`);
         return reply(plan);
       },
@@ -6638,8 +7018,30 @@ function buildRoutes(
           status: status === null ? current.status : (status as EventParentStatus),
         };
 
+        // FR-98: publishing a draft runs the opening after the status write. A
+        // refusal leaves the event a draft and writes no plan, exactly as the
+        // server's transaction rolls back; a held publish stores active with no
+        // plan row, and an opening stores the read its banner and card show.
+        if (status === 'active' && current.status === 'draft') {
+          const scenario = eventId === PUBLISH_DOOR_EVENT_ID ? publishDoorScenario() : 'opened';
+          const base =
+            planOverrides.get(eventId!) ??
+            (eventId === PUBLISH_DOOR_EVENT_ID
+              ? publishDoorPlan(eventId!, scenario)
+              : (NOTIFICATION_PLANS[eventId!] ?? openablePlan(eventId!)));
+          const answered = publishAnswer(body, base, scenario);
+          if (answered.kind === 'refused') {
+            return codedProblem(422, answered.code, answered.detail);
+          }
+          storeParent({ ...updated, status: 'active' });
+          planOverrides.set(eventId!, answered.plan);
+          return reply({ ...updated, status: 'active', openedPlan: answered.openedPlan }, 200, {
+            ETag: '"e2e-event-parent"',
+          });
+        }
+
         storeParent(updated);
-        return reply(updated, 200, { ETag: '"e2e-event-parent"' });
+        return reply({ ...updated, openedPlan: null }, 200, { ETag: '"e2e-event-parent"' });
       },
     },
     {
@@ -7407,6 +7809,11 @@ class GatewayStub {
    */
   simulateMintCollision = false;
   /**
+   * Opt-in: which FR-98 state the seeded `event-publish-door` draft's Publish
+   * produces (drawings 28-32). Unset, its one ready match opens the plan.
+   */
+  publishDoor: PublishDoorScenario = 'opened';
+  /**
    * Opt-in: the reply the confirmed import POSTs give. Unset, the stub accepts the rows and reports
    * one batch. The behavioural ACs assert the summary and the `422 import_failed` body, so the test
    * that owns the surface states the wire itself (FR-36, FR-37).
@@ -7430,6 +7837,7 @@ class GatewayStub {
     () => this.includeActionStates,
     (commit) => this.importReply?.(commit) ?? null,
     () => this.simulateMintCollision,
+    () => this.publishDoor,
     (body) => {
       this.lastEventCreate = body;
     },

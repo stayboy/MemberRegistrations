@@ -569,7 +569,7 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
   reversal on 2026-11-25. UI FR-42e is the text that must follow, and it is named in the sibling section.
 - **`Return to draft` is the release** (owner, 2026-11-25). An audited `POST /v1/events/{id}/return-to-draft` returns
   an active event to draft so it can be corrected; it answers `409 plan_in_force` while a revision is in force, so the
-  officer cancels the plan first and nothing can be scheduled from an event being edited. `Save and activate`
+  officer cancels the plan first and nothing can be scheduled from an event being edited. `Save and publish`
   publishes the event again, and the next notification revision is a new one.
 
 ### N-2. Slots and resolution
@@ -3306,7 +3306,7 @@ same change, rather than leaving two texts that disagree (AGENTS.md §1).
   FR-39 now locks the schedule of an `active` event and answers `409 event_locked`. The later text must name the
   notifications lock, or the guard must be retired in its favour.
 - **`member-registrations-ui.md`** — FR-42e and AC-62 give the activity detail its write verbs; they gain
-  **Activate**, **Return to draft** and the Notifications panel, and the 2026-11-23 "archived is terminal" ruling is
+  **Publish**, **Return to draft** and the Notifications panel, and the 2026-11-23 "archived is terminal" ruling is
   untouched by this round. Its navigation map gains the **Notifications** top-level item, immediately after **Events**,
   with the **Templates · Deliveries · Plans · Mutes & blocks · Reasons · Defaults** submenu and the event plan route
   `#/events/:id/notifications`, the template editor, and the Admin defaults page FR-31 now owns as the

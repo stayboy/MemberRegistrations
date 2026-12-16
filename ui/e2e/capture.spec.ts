@@ -1094,15 +1094,120 @@ test('notification plan channel suppress', async ({ page }) => {
 });
 
 test('event detail draft with the notifications card', async ({ page }) => {
-  // The draft event's detail (drawing 13): the card reads **Not notified yet**
-  // and names the draft as the reason. `event-draft` is seeded for this state.
+  // The draft event's detail (drawing 13 v11): the card reads **Not notified
+  // yet**, names the draft as the reason and matches the signed **Sunday
+  // announcement**; the head's primary verb is **Publish** (the rename this
+  // round). `event-draft` is seeded for this state.
   await openScreen(page, '/events/event-draft', { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible();
   await expect(page.getByTestId('plan-status-card')).toBeVisible();
   await expect(page.getByTestId('plan-status-card')).toContainText('Not notified yet');
   await expect(page.getByTestId('plan-status-card')).toContainText(
     'The event is draft, so a revision cannot be made in force',
   );
+  await expect(page.getByTestId('plan-status-card')).toContainText(
+    'Matches «Sunday announcement» - ready to open',
+  );
   await capture(page, 'event-detail-draft');
+});
+
+// --- The publish door's five refused/held/opened states (28-32) ------------
+
+/** The door's own draft, over a window that holds its three December dates. */
+const PUBLISH_DOOR_ROUTE = '/events/event-publish-door?from=2026-12-01&to=2026-12-31';
+
+async function openPublishDoor(page: Page): Promise<void> {
+  await openScreen(page, PUBLISH_DOOR_ROUTE, { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sunday Evening Service' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Publish' }).click();
+}
+
+test('event publish pick dialog', async ({ page, gateway }) => {
+  // Drawing 28 v5: `422 template_ambiguous` opens the pick over the draft, no
+  // default selection, the primary unavailable until one is named. The list is
+  // opened once so both offerable matches are proven reachable, then closed so
+  // the dialog's foot reads in the shot.
+  gateway.publishDoor = 'ambiguous';
+  await openPublishDoor(page);
+
+  const dialog = page.getByRole('dialog', { name: 'Several templates match this event' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await expect(dialog.getByText(/no_matching_template/)).toBeVisible();
+  await dialog.getByRole('combobox', { name: 'Template' }).click();
+  await expect(page.getByRole('option', { name: /Evening welcome/ })).toBeVisible();
+  // The portal list overlays the dialog's own foot; close it again so the shot
+  // proves the state that matters - no default, and Publish unavailable.
+  await dialog.getByRole('combobox', { name: 'Template' }).click();
+  await expect(page.getByRole('option', { name: /Evening welcome/ })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await capture(page, 'event-publish-pick-dialog');
+});
+
+test('event publish acknowledgement', async ({ page, gateway }) => {
+  // Drawing 29 v5: the typed check over the draft - the API's own reach/threshold
+  // sentence, the count framed as an arbitrary confirmation token, the empty
+  // field and Publish unavailable until something is typed.
+  gateway.publishDoor = 'acknowledgement';
+  await openPublishDoor(page);
+
+  const dialog = page.getByRole('dialog', { name: 'Type the count to confirm' });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByTestId('plan-status-card')).toContainText(
+    'Matches «Sunday announcement» - ready to open',
+  );
+  await expect(dialog).toContainText(
+    'This act reaches 128 SMS messages, above the 100 the church confirms',
+  );
+  await expect(dialog.getByRole('textbox', { name: 'Type 128 to confirm' })).toHaveValue('');
+  await expect(dialog.getByText(/arbitrary check that you’ve read the reach/)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await capture(page, 'event-publish-acknowledgement');
+});
+
+test('event publish held', async ({ page, gateway }) => {
+  // Drawing 30 v2: the structural fault publishes the event active with no plan
+  // row; the warning names the coverage reason, and the card reads Held.
+  gateway.publishDoor = 'held';
+  await openPublishDoor(page);
+
+  const banner = page.getByTestId('publish-outcome');
+  await expect(banner).toContainText('The event is active, but no plan opened');
+  await expect(banner).toContainText('Held — the cadence is too coarse for a starts slot');
+  await expect(page.getByTestId('plan-status-card')).toContainText('Held');
+  await expect(page.getByRole('button', { name: 'Publish' })).toHaveCount(0);
+  await capture(page, 'event-publish-held');
+});
+
+test('event publish opened', async ({ page, gateway }) => {
+  // Drawing 31 v2: the publish opened revision 1; the banner carries the four
+  // facts and links to the plan, and the card reads In force / Covered.
+  gateway.publishDoor = 'opened';
+  await openPublishDoor(page);
+
+  const banner = page.getByTestId('publish-outcome');
+  await expect(banner).toContainText('Plan opened');
+  await expect(banner).toContainText(
+    'Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages',
+  );
+  await expect(banner.getByRole('link', { name: 'Open plan' })).toBeVisible();
+  await expect(page.getByTestId('plan-status-card')).toContainText('In force');
+  await capture(page, 'event-publish-opened');
+});
+
+test('event publish refused', async ({ page, gateway }) => {
+  // Drawing 32 v4: `422 no_matching_template` banners under its own title with
+  // the repair pointer to Templates; the event stays a draft and Publish remains.
+  gateway.publishDoor = 'no_match';
+  await openPublishDoor(page);
+
+  const banner = page.getByTestId('publish-outcome');
+  await expect(banner).toContainText('No matching template');
+  await expect(banner.getByRole('link', { name: 'Open templates' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible();
+  await capture(page, 'event-publish-refused');
 });
 
 // --- The change-notice composer (round `notifications-u4b-composer`) --------

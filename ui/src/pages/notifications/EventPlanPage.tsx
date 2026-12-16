@@ -1540,8 +1540,10 @@ function ReviseDialog({
         <Text size={200}>
           A revision copies the ready revision&apos;s slots against this event&apos;s occurrences
           and freezes the pair. Recipients are this event&apos;s own audience at each
-          instance&apos;s date - the template contributes no audience. Activation sent nothing: a
-          revision is the only send trigger.
+          instance&apos;s date - the template contributes no audience.{' '}
+          {inForce
+            ? 'Sent history is untouched; the revision replaces the future instances.'
+            : 'Publishing opened no plan - no ready template matched then. Revise makes the first revision in force, and its announce sends at the revise instant.'}
         </Text>
         {inForce ? (
           <div className={styles.field}>
