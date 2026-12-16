@@ -432,10 +432,11 @@ reintroduce them silently.
   automatically, so the next round starts without a second wait. The owner may still run a round
   attended by saying so. The consent is this rule, never the owner's silence.
 - **Grill-me seat (owner, 2026-11-07).** Every `grill-me` session runs on the `grill-flash` class
-  (mapping: `documents/agents/seats.json`) — ollama-cloud's candidate first, the cline-pass provider as
-  its fallback. At peak (12:00-18:00 local on Monday to Friday) the provider preference flips: the
-  cline-pass provider is tried first (owner, 2026-11-11); all other periods are off-peak, so
-  the off-peak order applies. Peak moves **the grill-me, reviewer and worker classes**; every
+  (mapping: `documents/agents/seats.json`) — `opencode/deepseek-v4.1-flash-free` — the free OpenCode
+  serving of DeepSeek V4.1 Flash 1214 — first in both periods (owner, 2026-12-15), with the paid window
+  order behind it (peak: cline-pass first among the paid; off-peak: ollama-cloud first among the paid); a
+  rung that fails a probe or dispatch is disabled for the day and the next rung serves. Peak moves
+  **the grill-me, reviewer and worker classes**; every
   other class is unclocked (owner, 2026-11-13).
 - **Worker seat (owner, 2026-11-13).** The implementer — at every tier since 2026-11-16 — runs on the
   `worker-flash` class (mapping: `documents/agents/seats.json`) and follows peak like the classes

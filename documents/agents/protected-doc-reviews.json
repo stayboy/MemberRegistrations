@@ -360,22 +360,22 @@
       "model": "deepseek-v4-pro",
       "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T02:48:47.308Z",
+      "at": "2026-12-16T04:01:52.441Z",
       "path": "AGENTS.md",
-      "sha256": "bc173378547413d78df35f6a6394c34037a3fcc4b58887cf92cac14b92b02bde",
-      "reason": "changes: merge union with origin/main (#347/#348) - this branch's Tier 2 free-reviewer sentence + section 10a code-review-seat rename combined with main's baseline-README protection entry in the section 10a list. why: PR #349 branch merged current main; merged text reviewed on exact bytes before re-pinning. rejected: taking either side alone (would drop the other side's reviewed changes); re-reviewing only the delta (merged sentences interact - seat naming vs protected list).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (bc173378): hash recomputes; both sides survive intact (Tier 2 free 1214 lead + rung-disable; baseline README in protected list, capture-verify local-only); no duplicated/contradictory seat sentences."
+      "sha256": "dbb0e07c0a27279c97e793f033cbf418db2000ca7418ff4cbea0d02cca6db18a",
+      "reason": "changes: section 17 Grill-me bullet now leads with opencode/deepseek-v4.1-flash-free (free 1214 serving, probed PROBE_OK 2026-12-15) first in both periods, paid window order behind it (peak cline-pass, off-peak ollama-cloud), a failed rung disabled for the day. why: owner direction 2026-12-15 placing the free 1214 ahead of the paid grill models; seats.json grill-flash already ranked so. rejected: keeping the paid window flip as the lead (free serving exists at zero catalogue cost and leads reviewer-pro the same way).",
+      "attestation": "Section 10a ACCEPT on exact bytes (dbb0e07c): hash recomputes; diff confined to the Grill-me bullet; coherent with Tier 2 free-lead reviewer rule (same model, worker-independence untouched) and the unchanged worker-seat window text."
     },
     {
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T02:48:47.308Z",
+      "at": "2026-12-16T04:01:52.441Z",
       "path": "documents/agents/orchestrator-policy.md",
-      "sha256": "2c9bce88b7527a8699498083e814156eb8bb2f3019dc1c8d47617f7f8064a4f7",
-      "reason": "changes: merge union with origin/main - this branch's protected-writer window provider selection (seat-table row, capability exception, one-seat paragraph) combined with main's baseline-README protection addition. why: PR #349 merge; merged text reviewed on exact bytes before re-pinning. rejected: either side alone; treating the seat-health sentence as contradicted (fallback within ranking is not replacement, reviewer-confirmed coherent).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (2c9bce88): hash recomputes; both sides survive; writer-window and baseline-protection touch disjoint concerns; seat-health paragraph coherent with two-servings model."
+      "sha256": "1f8e95ac14848240f03a18a7c1aca39398c6205a88deccbbd79be56c3b3ce51d",
+      "reason": "changes: grill-flash seat-table row and seat-health paragraph now lead with the free opencode 1214 serving in both periods, paid rungs windowed behind it, failed rung disabled for the day. why: owner direction 2026-12-15 matching AGENTS section 17 and seats.json grill-flash ranking. rejected: leaving the seat-health window sentence standing (contradicted the new ranking - caught on writer grep sweep, fixed in this pass).",
+      "attestation": "Section 10a ACCEPT on exact bytes (1f8e95ac): hash recomputes; diff confined to the grill row + seat-health sentence; no remaining old-order assertion; rung-disable phrasing agrees with seats.json grill-flash note and buckets."
     },
     {
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
