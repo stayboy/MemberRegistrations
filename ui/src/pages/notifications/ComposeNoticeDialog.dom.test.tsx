@@ -154,48 +154,98 @@ const REASON_BINDING = {
 };
 
 /**
- * The draft write's answer: the same id, a render built from the input (the
- * reason's content, or the officer's overrides), and the two-screen inbox the
- * counter test reads. The etag moves with the compose count, so a re-compose
- * after a stale review answers a fresh one.
+ * The reason's content, as `src/schemas/notifications.ts` stores it: the atoms
+ * stay **unrendered** in the document the draft write returns, and only the
+ * sample interpolates them (FR-16, FR-83). The first-name atom is what proves
+ * a takeover copies the document rather than a real member's render.
+ */
+const REASON_BODY = 'Dear {{firstName}}, the session is cancelled: {{reason}}';
+const REASON_SUBJECT = 'Sunday Service, {{eventDate}} - cancelled';
+
+/** The synthetic sample recipient's values, mirroring the server's first member. */
+const SAMPLE_VALUES: Readonly<Record<string, string>> = {
+  firstName: 'Ada',
+  fullName: 'Ada Mensah',
+  memberNo: 'M-1001',
+  eventName: 'Sunday Service',
+  eventDate: '13 Dec 2026',
+  venue: 'Main Auditorium',
+};
+
+/** The sample's render: every known atom filled, an unknown one left as written. */
+function interpolateSample(value: string): string {
+  return value.replace(
+    /\{\{([A-Za-z0-9_]+)\}\}/g,
+    (match, name: string) => SAMPLE_VALUES[name] ?? match,
+  );
+}
+
+/**
+ * The draft write's answer: the same id, the **document** the send carries (the
+ * reason's text with only `{{reason}}` substituted, atoms intact) and the
+ * **sample** the panes draw (that document interpolated for the sample
+ * recipient). The etag moves with the compose count, so a re-compose after a
+ * stale review answers a fresh one.
  */
 function draftResult(
   input: NotificationChangeDraftInput,
   composeCalls: number,
 ): NotificationChangeDraftResult {
-  const body = input.reasonId
-    ? `The session is cancelled: ${input.reason ?? ''}`
-    : (input.content?.body ?? '');
-  const subject = input.content?.email?.subject ?? 'Sunday Service';
-  const whatsapp =
-    input.content?.whatsapp && input.content.whatsapp.template.trim()
+  const sentence = input.reason ?? '';
+  const substitute = (value: string): string => value.split('{{reason}}').join(sentence);
+
+  const bodySource = input.content?.body ?? (input.reasonId ? REASON_BODY : '');
+  const documentBody = substitute(bodySource);
+  const sampleBody = interpolateSample(documentBody);
+
+  const subjectSource =
+    input.content?.email?.subject ?? (input.reasonId ? REASON_SUBJECT : 'Sunday Service');
+  const emailBodySource = input.content?.email?.body ?? bodySource;
+  const documentSubject = substitute(subjectSource);
+  const documentEmailText = substitute(emailBodySource);
+
+  const documentWhatsapp = input.content?.whatsapp?.template.trim()
+    ? {
+        template: input.content.whatsapp.template,
+        parameters: Object.entries(input.content.whatsapp.parameterMap)
+          .sort((left, right) => left[1] - right[1])
+          .map(([name]) => (name === 'reason' ? sentence : `{{${name}}}`)),
+      }
+    : input.reasonId
       ? {
-          template: input.content.whatsapp.template,
-          parameters: Object.entries(input.content.whatsapp.parameterMap)
-            .sort((left, right) => left[1] - right[1])
-            .map(([name]) => name),
+          template: REASON_BINDING.template,
+          parameters: ['{{eventName}}', '{{eventDate}}', sentence],
         }
-      : input.reasonId
-        ? {
-            template: REASON_BINDING.template,
-            parameters: ['Sunday Service', '13 Dec 2026', input.reason ?? ''],
-          }
-        : null;
+      : null;
+
   return {
     draftId: input.draftId,
     composeEtag: `etag-${composeCalls}`,
     document: {
-      sms: { text: body },
-      inbox: { text: body },
-      email: { subject, text: body },
+      sms: { text: documentBody },
+      inbox: { text: documentBody },
+      email: { subject: documentSubject, text: documentEmailText },
+      ...(documentWhatsapp ? { whatsapp: documentWhatsapp } : {}),
     },
     title: input.reasonId ? 'Cancellation - weather' : 'Sunday Service',
     sample: {
       recipient: 'Sample recipient',
-      sms: { body, encoding: 'gsm7', length: body.length, segments: 1 },
-      inbox: { body, screens: [body, '1 Open event\n2 Mute this event\n9 Back'], budget: 4 },
-      email: { subject, text: body },
-      whatsapp,
+      sms: { body: sampleBody, encoding: 'gsm7', length: sampleBody.length, segments: 1 },
+      inbox: {
+        body: sampleBody,
+        screens: [sampleBody, '1 Open event\n2 Mute this event\n9 Back'],
+        budget: 4,
+      },
+      email: {
+        subject: interpolateSample(documentSubject),
+        text: interpolateSample(documentEmailText),
+      },
+      whatsapp: documentWhatsapp
+        ? {
+            template: documentWhatsapp.template,
+            parameters: documentWhatsapp.parameters.map(interpolateSample),
+          }
+        : null,
     },
   };
 }
@@ -205,7 +255,11 @@ function reason(overrides: Partial<NotificationChangeReason> = {}): Notification
     id: 'reason-1',
     label: 'Cancellation - weather',
     about: 'reminder',
-    content: { body: 'The session is cancelled: {{reason}}', whatsapp: REASON_BINDING },
+    content: {
+      body: REASON_BODY,
+      email: { subject: REASON_SUBJECT },
+      whatsapp: REASON_BINDING,
+    },
     retiredAt: null,
     createdBy: 'officer_ada',
     createdAt: '2026-12-01T09:00:00.000Z',
@@ -663,9 +717,10 @@ describe('ComposeNoticeDialog - the reason list', () => {
 
     const listbox = await openReasonDropdown();
     expect(within(listbox).getAllByRole('option')).toHaveLength(1);
+    // Drawing 72's own sentence, verbatim (including its `non-retired` wording).
     expect(
       screen.getByText(
-        `No reason template fits this date: every live reason is about a kind ${dateText(DATE)} did not stop.`,
+        `No reason template fits this date: every non-retired reason is about a kind ${dateText(DATE)} did not stop.`,
       ),
     ).toBeInTheDocument();
   });
@@ -696,6 +751,58 @@ describe('ComposeNoticeDialog - switching modes', () => {
 
     expect(await screen.findByLabelText('Email subject')).toBeInTheDocument();
     expect(screen.queryByLabelText('Reason for the change')).not.toBeInTheDocument();
+  });
+
+  // P2: a takeover is typed text too. `applySelection` drops every authored
+  // override, so a switch to another reason must ask before it does (FR-83).
+  it('asks before a reason switch replaces a taken-over channel, and keeps it when told to', async () => {
+    state.reasons = [
+      reason(),
+      reason({
+        id: 'reason-2',
+        label: 'Cancellation - venue',
+        about: 'date',
+        updatedAt: '2026-12-02T09:00:00.000Z',
+      }),
+    ];
+    renderDialog();
+    await toContentFromReason();
+
+    await selectChannel('SMS');
+    await userEvent.click(screen.getByRole('button', { name: 'Write this channel myself' }));
+    await userEvent.clear(screen.getByLabelText('SMS body'));
+    await userEvent.type(screen.getByLabelText('SMS body'), 'Sunday Service is cancelled.');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    const listbox = await openReasonDropdown();
+    await userEvent.click(within(listbox).getByRole('option', { name: 'Cancellation - venue' }));
+
+    const confirm = await screen.findByRole(
+      'dialog',
+      { name: 'Replace the typed notice?' },
+      { timeout: 5000 },
+    );
+    expect(
+      within(confirm).getByText(/Choosing a reason template replaces the notice you typed/),
+    ).toBeInTheDocument();
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Keep typing' }));
+    // Nothing was replaced: the taken-over body is still the draft's.
+    expect(readComposeDraft(window.sessionStorage, 'event-1', DATE)?.content).toMatchObject({
+      body: 'Sunday Service is cancelled.',
+    });
+
+    const again = await openReasonDropdown();
+    await userEvent.click(within(again).getByRole('option', { name: 'Cancellation - venue' }));
+    const askedAgain = await screen.findByRole(
+      'dialog',
+      { name: 'Replace the typed notice?' },
+      { timeout: 5000 },
+    );
+    await userEvent.click(within(askedAgain).getByRole('button', { name: 'Replace the text' }));
+
+    // The switch clears the overrides; the reason template now supplies the text.
+    expect(readComposeDraft(window.sessionStorage, 'event-1', DATE)?.content).toBeNull();
+    expect(readComposeDraft(window.sessionStorage, 'event-1', DATE)?.reasonId).toBe('reason-2');
   });
 });
 
@@ -891,22 +998,61 @@ describe('ComposeNoticeDialog - the Content step', () => {
     expect(screen.getByText('ready')).toBeInTheDocument();
   });
 
-  it('takes the shared body over from either page and marks SMS and Inbox own', async () => {
+  it('takes the shared body over from the document, never the interpolated sample', async () => {
     renderDialog();
     await toContentFromReason();
+    // The draft write answers two renders: the document (atoms intact, what the
+    // send carries) and the sample (interpolated for one real audience member,
+    // what the pane draws). A takeover must copy the document.
+    const document = state.draftResults[state.draftResults.length - 1]!.document;
+    expect(document.sms.text).toContain('{{firstName}}');
 
     await selectChannel('Inbox');
     expect(screen.getByText('ready')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Write this channel myself' }));
-    expect(await screen.findByLabelText('Inbox body')).toBeInTheDocument();
+    const inbox = await screen.findByLabelText('Inbox body');
+    // The render beneath still shows the named sample; the field is the document.
+    expect(
+      screen.getAllByText(/Dear Ada, the session is cancelled: Roofing work\./).length,
+    ).toBeGreaterThan(0);
+    expect(inbox).toHaveValue(document.sms.text);
     expect(screen.getByText('own')).toBeInTheDocument();
 
-    // The takeover copies the rendered body; editing it here changes SMS too.
-    await userEvent.clear(screen.getByLabelText('Inbox body'));
-    await userEvent.type(screen.getByLabelText('Inbox body'), 'Sunday Service is cancelled.');
     await selectChannel('SMS');
     expect(screen.getByText('own')).toBeInTheDocument();
-    expect(screen.getByLabelText('SMS body')).toHaveValue('Sunday Service is cancelled.');
+    expect(screen.getByLabelText('SMS body')).toHaveValue(document.sms.text);
+
+    // The stored entry carries the atom, and none of the sample person's facts.
+    const stored = window.sessionStorage.getItem(composeDraftKey('event-1', DATE)) ?? '';
+    expect(stored).toContain('{{firstName}}');
+    expect(stored).not.toContain('Dear Ada');
+    expect(stored).not.toContain('M-1001');
+
+    // One body: an edit here is what both pages send.
+    await userEvent.clear(screen.getByLabelText('SMS body'));
+    await userEvent.type(screen.getByLabelText('SMS body'), 'Sunday Service is cancelled.');
+    await selectChannel('Inbox');
+    expect(screen.getByLabelText('Inbox body')).toHaveValue('Sunday Service is cancelled.');
+  });
+
+  it('takes the email over from the document: its subject and body keep the atoms', async () => {
+    renderDialog();
+    await toContentFromReason();
+    const document = state.draftResults[state.draftResults.length - 1]!.document;
+    expect(document.email.subject).toContain('{{eventDate}}');
+
+    await selectChannel('Email');
+    expect(screen.getAllByText(/Sunday Service, 13 Dec 2026 - cancelled/).length).toBeGreaterThan(
+      0,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Write this channel myself' }));
+
+    expect(await screen.findByLabelText('Email subject')).toHaveValue(document.email.subject);
+    expect(screen.getByLabelText('Email body')).toHaveValue(document.email.text);
+
+    const stored = window.sessionStorage.getItem(composeDraftKey('event-1', DATE)) ?? '';
+    expect(stored).toContain('{{eventDate}}');
+    expect(stored).not.toContain('13 Dec 2026');
   });
 
   it('requires the email subject before a page walks, and writes nothing', async () => {
@@ -1035,6 +1181,22 @@ describe('ComposeNoticeDialog - Review and send', () => {
     expect(screen.getByText('The plan and every other date are untouched.')).toBeInTheDocument();
   });
 
+  // P3: a taken-over channel reads `own` on Review too, never a `ready` its
+  // officer-written words did not earn.
+  it('draws the own marker on Review for the channels taken over', async () => {
+    renderDialog();
+    await toContentFromReason();
+    await selectChannel('SMS');
+    await userEvent.click(screen.getByRole('button', { name: 'Write this channel myself' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    await screen.findByText('The final render, read-only: this is what the officer approves.');
+    // SMS and the inbox share the one body, so both read own; email and
+    // WhatsApp still render from the reason.
+    expect(screen.getAllByText('own')).toHaveLength(2);
+    expect(screen.getAllByText('ready')).toHaveLength(2);
+  });
+
   it('warns above the counts that a kind or plan reason reaches everyone, and not for a date', async () => {
     renderDialog();
     await toReviewFromReason();
@@ -1068,7 +1230,7 @@ describe('ComposeNoticeDialog - Review and send', () => {
 
     expect(screen.getByRole('radio', { name: /Send with the plan/ })).toBeDisabled();
     expect(
-      screen.getByText('The plan’s next send falls at or after the start of this date.'),
+      screen.getByText('The plan’s next send falls after the start of this date.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: /Send now/ })).toBeChecked();
   });
@@ -1138,6 +1300,37 @@ describe('ComposeNoticeDialog - Review and send', () => {
     expect(state.sendInputs[1]).toMatchObject({
       composeEtag: refreshed.composeEtag,
       document: shown.document,
+    });
+  });
+
+  // P2: a stale review is the *step's* banner. Leaving Review re-composes, and
+  // the fresh result must not come back carrying the older held refresh - or the
+  // officer's "Review again" would adopt a draft older than the screen.
+  it('clears a stale review when the step is re-composed after Back', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(409, 'A rendered fact moved since this notice was composed', {
+      code: 'compose_stale',
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await screen.findByText('This review is stale');
+
+    const composesBefore = state.composeInputs.length;
+    await userEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    await screen.findByText('What each channel sends');
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    await screen.findByText('The final render, read-only: this is what the officer approves.');
+    expect(screen.queryByText('This review is stale')).not.toBeInTheDocument();
+    expect(state.composeInputs.length).toBe(composesBefore + 1);
+
+    // The send carries the newest document and etag, not the older held one.
+    const newest = state.draftResults[state.draftResults.length - 1]!;
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await waitFor(() => expect(state.sendInputs).toHaveLength(2));
+    expect(state.sendInputs[1]).toMatchObject({
+      composeEtag: newest.composeEtag,
+      document: newest.document,
     });
   });
 

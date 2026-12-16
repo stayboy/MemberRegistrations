@@ -239,9 +239,9 @@ describe('the scratch entry', () => {
     expect(alone[0]?.label).toBe(SCRATCH_LABEL);
   });
 
-  it('says so when no live reason exists', () => {
+  it('says so when no live reason exists, in the signed drawing’s words', () => {
     expect(noReasonNotice('Sun 13 Dec 2026')).toBe(
-      'No reason template fits this date: every live reason is about a kind Sun 13 Dec 2026 did not stop.',
+      'No reason template fits this date: every non-retired reason is about a kind Sun 13 Dec 2026 did not stop.',
     );
   });
 });
@@ -443,7 +443,7 @@ describe('the Review and send step (FR-83; drawings 57, 60, 73)', () => {
     );
   });
 
-  it('offers the plan timing only before the date’s start, in the event’s zone', () => {
+  it('offers the plan timing up to the date’s start, in the event’s zone', () => {
     expect(
       withPlanAvailability({
         nextSendAt: '2026-12-13T08:59:00.000Z',
@@ -452,9 +452,19 @@ describe('the Review and send step (FR-83; drawings 57, 60, 73)', () => {
         timeZone: 'Africa/Accra',
       }),
     ).toEqual({ available: true, reason: null });
+    // The server refuses only a send **strictly after** the start
+    // (`notification-change-notices.ts`), so an instant at the start is offered.
     expect(
       withPlanAvailability({
         nextSendAt: '2026-12-13T09:00:00.000Z',
+        occurrenceDate: '2026-12-13',
+        startTime: '09:00',
+        timeZone: 'Africa/Accra',
+      }),
+    ).toEqual({ available: true, reason: null });
+    expect(
+      withPlanAvailability({
+        nextSendAt: '2026-12-13T09:01:00.000Z',
         occurrenceDate: '2026-12-13',
         startTime: '09:00',
         timeZone: 'Africa/Accra',

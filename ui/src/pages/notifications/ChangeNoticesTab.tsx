@@ -181,8 +181,18 @@ export function ChangeNoticesTab({
           <Text className={listStyles.emptyTitle}>No notice has been sent for this plan</Text>
           <Text size={200} className={listStyles.muted}>
             A notice is authored for <b>one date</b>, and a date only needs one when something about
-            it changed. Open <b>Add notice</b> to pick a future date - a cancelled one is offered
-            too, because telling members a date is off is the commonest notice of all.
+            it changed.{' '}
+            {door.canCompose ? (
+              <>
+                Open <b>Add notice</b> to pick a future date - a cancelled one is offered too,
+                because telling members a date is off is the commonest notice of all.
+              </>
+            ) : (
+              <>
+                A revision must be in force on an active event before a notice can be composed, so
+                there is no date to offer yet.
+              </>
+            )}
           </Text>
         </div>
       ) : (

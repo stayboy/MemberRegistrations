@@ -507,11 +507,20 @@ export function ComposeNoticeDialog({
     [baseUrl, token, event.id],
   );
 
+  /**
+   * Every fresh compose is the step's own read, so the two send surfaces that a
+   * stale review raised go with it: a re-compose after Back must not keep a
+   * banner about an etag the step no longer holds (FR-83). `reviewAgain` adopts
+   * a held refresh through here too, which is why it clears rather than adopts
+   * the older result.
+   */
   const applyComposed = useCallback((result: NotificationChangeDraftResult) => {
     setComposed(result);
     setTitle(result.title);
     setFailure(null);
     setFieldErrors({});
+    setStale(null);
+    setSendFailure(null);
   }, []);
 
   const applyRefusal = useCallback((error: unknown) => {
@@ -668,10 +677,13 @@ export function ComposeNoticeDialog({
   }
 
   /**
-   * **Write this channel myself** (FR-83; drawing 58): the channel's current
-   * render becomes the draft's own words, so a later reason edit cannot reach it.
-   * SMS and the inbox share one body, so either takeover writes that body and
-   * both pages read it as `own`.
+   * **Write this channel myself** (FR-83; drawing 58): the channel's *document*
+   * text becomes the draft's own words, so a later reason edit cannot reach it.
+   * The document is the one the send carries - `{{atoms}}` still unrendered -
+   * and the `sample` beside it is interpolated for the first audience member;
+   * copying the sample would seed one real member's first name, full name and
+   * member number into a notice every member receives. SMS and the inbox share
+   * one body, so either takeover writes that body and both pages read it as `own`.
    */
   function takeover(channel: NotificationChannel): void {
     if (!composed) return;
@@ -679,13 +691,13 @@ export function ComposeNoticeDialog({
     setFieldErrors({});
 
     if (channel === 'sms' || channel === 'ussd') {
-      setContent((current) => ({ ...current, body: composed.sample.sms.body }));
+      setContent((current) => ({ ...current, body: composed.document.sms.text }));
       return;
     }
     if (channel === 'email') {
       setContent((current) => ({
         ...current,
-        email: { subject: composed.sample.email.subject, body: composed.sample.email.text },
+        email: { subject: composed.document.email.subject, body: composed.document.email.text },
       }));
       return;
     }
@@ -854,22 +866,31 @@ export function ComposeNoticeDialog({
   /** Adopt the refreshed draft a stale review held, then send it deliberately. */
   function reviewAgain(): void {
     if (!stale) return;
+    // `applyComposed` clears the held refresh with the banner it raised; the
+    // explicit clear keeps the intent readable beside it.
     applyComposed(stale);
     setStale(null);
-    setSendFailure(null);
   }
 
   /**
-   * Choosing a reason or scratch over typed text asks first (FR-83): the fields
-   * the other mode owns are replaced, never silently merged.
+   * Choosing a reason or scratch over typed text asks first (FR-83): *a switch
+   * to a reason MUST ask before it replaces typed text*. `applySelection`
+   * replaces the mode's own fields and drops every authored override, so the
+   * question is asked whenever the pick would lose text the officer wrote - the
+   * sentence when leaving a reason for scratch, and the taken-over body, email
+   * or WhatsApp binding on any switch (a channel taken over counts as typed text
+   * whether the switch crosses modes or not).
    */
   function selectOption(value: string): void {
     if (value === selectedValue) return;
-    const crossesMode = (value === SCRATCH_OPTION_VALUE) !== isScratch;
-    const typed = isScratch
-      ? (content.body ?? '').trim().length > 0 || (content.email?.subject ?? '').trim().length > 0
-      : reason.trim().length > 0;
-    if (crossesMode && typed) {
+    const losesAuthored =
+      (content.body ?? '').trim().length > 0 ||
+      (content.email?.subject ?? '').trim().length > 0 ||
+      (content.email?.body ?? '').trim().length > 0 ||
+      (content.whatsapp?.template ?? '').trim().length > 0 ||
+      Object.keys(content.whatsapp?.parameterMap ?? {}).length > 0;
+    const losesSentence = !isScratch && value === SCRATCH_OPTION_VALUE && reason.trim().length > 0;
+    if (losesAuthored || losesSentence) {
       setPendingSwitch(value);
       return;
     }
@@ -1182,6 +1203,7 @@ export function ComposeNoticeDialog({
                     {composed ? (
                       <ComposeReviewStep
                         sample={composed.sample}
+                        states={states}
                         counts={reviewCounts}
                         suppressions={suppressionByChannel}
                         warning={reviewWarning}

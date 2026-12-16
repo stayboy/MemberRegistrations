@@ -241,10 +241,18 @@ describe('ChangeNoticesTab', () => {
     expect(value.onCompose).toHaveBeenCalledWith('2026-12-20');
   });
 
-  it('draws no door while no revision is in force', async () => {
+  it('draws no door while no revision is in force, and does not send the officer to one', async () => {
     renderTab({ canCompose: false, occurrences: [occurrence()] });
     await screen.findByText('No notice has been sent for this plan');
     expect(screen.queryByRole('button', { name: 'Add notice' })).not.toBeInTheDocument();
+    // The door renders nothing without a revision in force, so the empty state
+    // must not tell the officer to open it.
+    expect(screen.queryByText(/Open .*Add notice/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /A revision must be in force on an active event before a notice can be composed/,
+      ),
+    ).toBeInTheDocument();
   });
 
   it('surfaces a failed read', async () => {

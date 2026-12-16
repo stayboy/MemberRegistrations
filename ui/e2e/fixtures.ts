@@ -4125,18 +4125,33 @@ const COMPOSE_SAMPLE_VALUES: Readonly<Record<string, string>> = {
   occurrenceDate: '13 Dec 2026',
 };
 
-/** `{{reason}}` first (the sentence is opaque), then the sample's own values. */
-function renderComposeText(value: string, sentence: string): string {
-  return value
-    .split('{{reason}}')
-    .join(sentence)
-    .replace(
-      /\{\{([A-Za-z0-9_]+)\}\}/g,
-      (_match, name: string) => COMPOSE_SAMPLE_VALUES[name] ?? `{{${name}}}`,
-    );
+/** The sample recipient's atoms filled; an unknown name is left as written. */
+function interpolateSample(value: string): string {
+  return value.replace(
+    /\{\{([A-Za-z0-9_]+)\}\}/g,
+    (_match, name: string) => COMPOSE_SAMPLE_VALUES[name] ?? `{{${name}}}`,
+  );
 }
 
-/** The draft write's answer: validate, render with the sample, store nothing. */
+/**
+ * The document the send carries substitutes **only** `{{reason}}`; the member
+ * atoms stay unrendered until fan-out (FR-16, FR-83), exactly as the server's
+ * `document()` does.
+ */
+function substituteReason(value: string, sentence: string): string {
+  return value.split('{{reason}}').join(sentence);
+}
+
+/** The pane's render: the document with the sample recipient's values filled. */
+function renderComposeText(value: string, sentence: string): string {
+  return interpolateSample(substituteReason(value, sentence));
+}
+
+/**
+ * The draft write's answer: validate, answer the **document** the send carries
+ * (atoms intact) and the **sample** the panes draw (that document interpolated
+ * for the labelled sample recipient), store nothing (FR-16, FR-83).
+ */
 function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
   const record = asRecord(input);
   const reasonId = optionalText(record.reasonId);
@@ -4161,11 +4176,15 @@ function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
 
   const bodySource = optionalText(authored.body) ?? source?.body ?? '';
   if (!bodySource.trim()) return codedProblem(422, 'body_empty', 'The notice body is empty');
+  // The document keeps its atoms; the sample fills them (FR-16, FR-83).
+  const documentBody = substituteReason(bodySource, sentence);
   const body = renderComposeText(bodySource, sentence);
 
   const subjectSource =
     optionalText(authoredEmail.subject) ?? source?.email?.subject ?? 'Sunday Service';
   const emailBodySource = optionalText(authoredEmail.body) ?? source?.email?.body ?? bodySource;
+  const documentSubject = substituteReason(subjectSource, sentence);
+  const documentEmailText = substituteReason(emailBodySource, sentence);
   const subject = renderComposeText(subjectSource, sentence);
   const emailText = renderComposeText(emailBodySource, sentence);
 
@@ -4175,7 +4194,7 @@ function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
       ? { template: boundTemplate, parameterMap: asRecord(authoredWhatsapp.parameterMap) }
       : (source?.whatsapp ?? null);
 
-  let whatsapp: { template: string; parameters: string[] } | null = null;
+  let documentWhatsapp: { template: string; parameters: string[] } | null = null;
   if (binding && binding.template.trim()) {
     const entries = Object.entries(binding.parameterMap).map(([name, slot]) => ({
       name,
@@ -4191,23 +4210,27 @@ function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
       if (!entry) {
         return codedProblem(422, 'whatsapp_parameter_gap', `The binding leaves slot ${slot} empty`);
       }
-      parameters.push(
-        entry.name === 'reason'
-          ? sentence
-          : (COMPOSE_SAMPLE_VALUES[entry.name] ?? `{{${entry.name}}}`),
-      );
+      // As the server's `parameters()`: the sentence is prose, every other name
+      // stays an atom in the document.
+      parameters.push(entry.name === 'reason' ? sentence : `{{${entry.name}}}`);
     }
-    whatsapp = { template: binding.template, parameters };
+    documentWhatsapp = { template: binding.template, parameters };
   }
+  const whatsapp = documentWhatsapp
+    ? {
+        template: documentWhatsapp.template,
+        parameters: documentWhatsapp.parameters.map(interpolateSample),
+      }
+    : null;
 
   return reply({
     draftId: text(record.draftId),
     composeEtag: `"e2e-compose-${etag}"`,
     document: {
-      sms: { text: body },
-      inbox: { text: body },
-      email: { subject, text: emailText },
-      ...(whatsapp ? { whatsapp } : {}),
+      sms: { text: documentBody },
+      inbox: { text: documentBody },
+      email: { subject: documentSubject, text: documentEmailText },
+      ...(documentWhatsapp ? { whatsapp: documentWhatsapp } : {}),
     },
     title: reason?.label ?? 'Sunday Service',
     sample: {

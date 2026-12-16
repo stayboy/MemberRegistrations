@@ -117,9 +117,15 @@ export function reasonOptions(
  * The dropdown's empty-state sentence (drawing 72): with no live reason the list
  * says so rather than presenting an empty list as a choice. The date is the
  * officer's own style, so the sentence never hard-codes "13 Dec".
+ *
+ * The wording is the signed drawing's, verbatim: it says **non-retired**, since a
+ * retired reason is not offered. The drawn clause is a little odd when the
+ * catalogue is empty - there is then no non-retired reason for "every" to range
+ * over - but mock parity wins here; a future mock re-cut may address that case,
+ * and the sentence stays one until the owner signs it.
  */
 export function noReasonNotice(dateLabel: string): string {
-  return `No reason template fits this date: every live reason is about a kind ${dateLabel} did not stop.`;
+  return `No reason template fits this date: every non-retired reason is about a kind ${dateLabel} did not stop.`;
 }
 
 /** The foot's hint while Next is unavailable (drawing 59). */
@@ -429,9 +435,8 @@ export const UNTOUCHED_LINE = 'The plan and every other date are untouched.';
 /** The send-with-the-plan label when the plan has no next send to wait for. */
 export const PLAN_NO_NEXT_SEND = 'The plan has no next send to wait for.';
 
-/** The reason `with_plan` is unavailable once its instant reaches the start. */
-export const PLAN_SEND_AFTER_START =
-  'The plan’s next send falls at or after the start of this date.';
+/** The reason `with_plan` is unavailable once its instant passes the start. */
+export const PLAN_SEND_AFTER_START = 'The plan’s next send falls after the start of this date.';
 
 export const TIMING_NOW_LABEL =
   'Send now - queued immediately, delivered on the next worker tick (within 15 minutes)';
@@ -518,6 +523,10 @@ export interface WithPlanAvailability {
  * next send must fall before this date's start. The comparison is made in the
  * event's zone at a minute's precision, so the officer's display preference
  * never moves the answer.
+ *
+ * The boundary is the server's own (`src/repos/notification-change-notices.ts`
+ * refuses only a send **strictly after** the start), so an instant exactly at
+ * the start is offerable here and sendable there.
  */
 export function withPlanAvailability(args: {
   readonly nextSendAt: string | null;
@@ -531,9 +540,9 @@ export function withPlanAvailability(args: {
   const send = zonedDateTime(args.nextSendAt, args.timeZone);
   if (!send) return { available: false, reason: PLAN_NO_NEXT_SEND };
   const start = args.startTime.slice(0, 5);
-  const atOrAfter =
-    send.date > args.occurrenceDate || (send.date === args.occurrenceDate && send.time >= start);
-  return atOrAfter
+  const afterStart =
+    send.date > args.occurrenceDate || (send.date === args.occurrenceDate && send.time > start);
+  return afterStart
     ? { available: false, reason: PLAN_SEND_AFTER_START }
     : { available: true, reason: null };
 }

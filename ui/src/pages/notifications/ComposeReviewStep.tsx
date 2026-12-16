@@ -26,6 +26,7 @@ import {
   smsCounterText,
   suppressedCountGrammar,
   timingWithPlanLabel,
+  type ComposeChannelState,
   type ComposeTiming,
   type ReviewCounts,
   type WithPlanAvailability,
@@ -88,6 +89,12 @@ const useStyles = makeStyles({
 export interface ComposeReviewStepProps {
   /** The draft write's last render, with the synthetic sample recipient. */
   readonly sample: NoticeSample;
+  /**
+   * Every channel's state marker, so a taken-over channel reads `own` here as it
+   * did on its Content page: review repeats the same marker, never a `ready`
+   * the officer's own words did not earn (FR-83).
+   */
+  readonly states: Readonly<Record<NotificationChannel, ComposeChannelState>>;
   /** The plan's page-held reach read; null while it is still being read. */
   readonly counts: ReviewCounts | null;
   /** The live channel control behind an `off` channel; the inbox never has one. */
@@ -112,6 +119,7 @@ export interface ComposeReviewStepProps {
  */
 export function ComposeReviewStep({
   sample,
+  states,
   counts,
   suppressions,
   warning,
@@ -203,9 +211,15 @@ export function ComposeReviewStep({
               <Badge
                 appearance="tint"
                 size="small"
-                color={suppressions[channel] ? 'subtle' : 'success'}
+                color={
+                  states[channel] === 'off'
+                    ? 'subtle'
+                    : states[channel] === 'own'
+                      ? 'informative'
+                      : 'success'
+                }
               >
-                {suppressions[channel] ? CHANNEL_STATE_WORDS.off : CHANNEL_STATE_WORDS.ready}
+                {CHANNEL_STATE_WORDS[states[channel]]}
               </Badge>
             </div>
             {renderFor(channel)}

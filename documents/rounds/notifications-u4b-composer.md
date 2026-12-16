@@ -76,9 +76,18 @@ U4a left the plan page without a notice verb by design. U4b builds the composer 
 
 ## Review
 
-Pending build. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (rung-disable to ollama 1214 on free failure).
+**Tier 2 round 1 — REWORK** (free lead `opencode/deepseek-v4.1-flash-free`, 2026-12-16). One P1, three P2s, twelve P3s.
 
-Seat: consistent — pending the close review; the reviewer seat stays independent of the worker.
+- **P1 (blocking) — takeover copied the interpolated sample.** `takeover()` in `ComposeNoticeDialog.tsx` copied `composed.sample.sms.body` / `composed.sample.email.*`, which the server interpolates with the first audience member's real `firstName`/`fullName`/`memberNo`, baking one member's personal values into everyone's notice and into `sessionStorage` (FR-83/FR-16). The gate could not see it because both DOM mock `draftResult` and e2e fixture `composeDraftAnswer` made `sample` equal `document`. **Fixed:** copies `composed.document.*`; both fixtures now split `document` (atoms intact, only `{{reason}}` substituted) from `sample` (fully interpolated); tests assert the authored text carries the atoms and stored draft holds no sample values.
+- **P2 — confirm-on-switch ignored taken-over text.** `selectOption` only counted typed reason sentences; a reason switch or switch to scratch silently replaced taken-over text. **Fixed:** any authored override asks before a switch; test keeps/replaces through the dialog.
+- **P2 — `stale`/`sendFailure` survived leaving Review.** Back-then-forward from a stale review kept the banner and could send the older etag. **Fixed:** `applyComposed` clears `stale` and `sendFailure`; test proves the newer etag/document is sent.
+- **P2 — Why-door reopen contract untested at page level.** **Fixed:** page-level DOM test proves cancel via the Why door → plan re-read once → composer remounts for the same date → Next enabled (proved by restore replay; the closed intermediate frame is not snapshotted).
+- **Four P3s fixed:** `noReasonNotice` align to signed drawing 72 copy (non-retired; single sentence as drawn); `ChangeNoticesTab` empty-state copy only names Add notice when `canCompose`; `ComposeReviewStep` draws the `own` marker; `withPlanAvailability` boundary aligned to the server's strict `>`.
+- **Remaining P3s (backlog):** `unknown_variable` field routing / malformed `?compose=` message; empty email body snaps to shared body; WhatsApp picker offers reminder-only names; render-phase `setTiming('now')`; Label vs Field spacing on Why; CancelOccurrenceDialog split wording.
+- **Capture impact:** `notifications-compose-reasons-empty.png` re-shot to the drawing-72 copy (the previous baseline showed the drifted "live reason" wording). No other baseline moves (sample equals document for the current fixture stories).
+  Re-review pending (same reviewer session, fix batch diff).
+
+Seat: consistent — reviewer `opencode/deepseek-v4.1-flash-free` independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`; verdict recorded above.
 
 ## Mock sign-off
 
@@ -116,8 +125,10 @@ Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only 
 
 - Slice 5 (captures for the thirteen signed states + stale-banner shrink fix): parent `verify:fast` **4/4 PASS** (gate-run 2026-12-16T13:23:56.013Z); captures driven through the real UI, one writer per baseline, README rows/drifts reviewed §10a ACCEPT (fallback) and re-pinned.
 
+- **Tier 2 fix batch** (after round-1 REWORK): worker node lane 701, full DOM lane 598, `notifications-plans.spec.ts` 9/9, and parent `verify:fast` **4/4 PASS** (gate-run 2026-12-16T19:51:29.317Z). `notifications-compose-reasons-empty.png` re-shot alone (capture suite, own build/preview, `-g` filter) to the signed drawing-72 copy; no other baseline moved.
+
 gate-run 2026-12-16T07:41:24.925Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance
 
-Pending.
+Pending — Tier 2 re-review of the fix batch.
