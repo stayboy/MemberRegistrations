@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { EventOccurrenceItem } from '../api/events';
 import type {
   NotificationPlan,
   NotificationPlanInstance,
@@ -8,6 +9,7 @@ import type {
 import {
   coverageCaption,
   liveInstanceCount,
+  noticeDoorDates,
   rematerialisedInstances,
   suppressionSummaryLine,
 } from './notification-plans';
@@ -65,6 +67,25 @@ function instance(overrides: Partial<NotificationPlanInstance> = {}): Notificati
     cancellationReason: null,
     cancelledAt: null,
     cancelledBy: null,
+    ...overrides,
+  };
+}
+
+function occurrence(overrides: Partial<EventOccurrenceItem> = {}): EventOccurrenceItem {
+  return {
+    id: 'occurrence-1',
+    date: '2026-12-20',
+    startTime: '09:00',
+    endTime: '11:00',
+    status: 'scheduled',
+    venueType: 'auditorium',
+    capture: null,
+    note: null,
+    present: 0,
+    expected: 0,
+    importedRows: 0,
+    source: 'none',
+    legacyEventNo: null,
     ...overrides,
   };
 }
@@ -238,5 +259,52 @@ describe('rematerialisedInstances', () => {
 
   it('lists nothing before the preview read lands', () => {
     expect(rematerialisedInstances(undefined)).toEqual([]);
+  });
+});
+
+describe('noticeDoorDates', () => {
+  it('offers only today-or-later dates inside the 90-day window', () => {
+    expect(
+      noticeDoorDates(
+        [
+          occurrence({ id: 'past', date: '2026-12-15' }),
+          occurrence({ id: 'today', date: '2026-12-16' }),
+          occurrence({ id: 'inside', date: '2027-03-15' }),
+          occurrence({ id: 'beyond', date: '2027-03-17' }),
+        ],
+        [],
+        '2026-12-16',
+      ).map((entry) => entry.date),
+    ).toEqual(['2026-12-16', '2027-03-15']);
+  });
+
+  it('marks a cancelled date with its reason and names a date carrying no notification', () => {
+    const entries = noticeDoorDates(
+      [
+        occurrence({
+          id: 'cancelled',
+          date: '2026-12-20',
+          status: 'cancelled',
+          note: 'Roofing work',
+        }),
+        occurrence({ id: 'scheduled', date: '2026-12-27' }),
+        occurrence({ id: 'silent', date: '2027-01-03' }),
+      ],
+      [
+        instance({ occurrenceDate: '2026-12-27', status: 'scheduled' }),
+        instance({
+          occurrenceDate: '2026-12-20',
+          status: 'cancelled',
+          cancellationCode: 'occurrence_cancelled',
+        }),
+      ],
+      '2026-12-16',
+    );
+
+    expect(entries).toEqual([
+      { date: '2026-12-20', cancelled: true, tag: 'cancelled · Roofing work' },
+      { date: '2026-12-27', cancelled: false, tag: 'scheduled' },
+      { date: '2027-01-03', cancelled: false, tag: 'no notifications' },
+    ]);
   });
 });

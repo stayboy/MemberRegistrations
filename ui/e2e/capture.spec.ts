@@ -1056,17 +1056,6 @@ test('notification plan design refused', async ({ page }) => {
   await capture(page, 'notifications-plan-design-refused');
 });
 
-test('notification plan change notices', async ({ page }) => {
-  // Drawing 65: the plan's notices newest first, each with its timing, status
-  // with per-channel counts, reason, author and instant (AC-92).
-  await openPlanPage(page, 1200);
-  await page.getByRole('tab', { name: 'Change notices' }).click();
-  const panel = page.getByRole('region', { name: 'Change notices' });
-  await expect(panel.getByText('2 notices · newest first')).toBeVisible();
-  await expect(panel.getByText('Email 97 · WhatsApp 54 · SMS 0 · Inbox 128').first()).toBeVisible();
-  await capture(page, 'notifications-plan-change-notices');
-});
-
 test('notification plan deliveries', async ({ page }) => {
   // Drawing 66: the plan's delivery trace, one branch per instance, the branch
   // retry verbs and the bulk retry over the loaded retryable set (AC-92).
@@ -1219,4 +1208,257 @@ test('event publish refused', async ({ page, gateway }) => {
   await expect(banner.getByRole('link', { name: 'Open templates' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Publish' })).toBeVisible();
   await capture(page, 'event-publish-refused');
+});
+
+// --- The change-notice composer (round `notifications-u4b-composer`) --------
+
+/**
+ * The composer captures stand on their own event and plan (`event-compose`), so
+ * the event-1 baselines never move for them. The day is the plans day: the
+ * handoff's `?compose=` is accepted for a date from today, and the dialog strips
+ * the parameter on mount.
+ */
+const COMPOSE_DAY = '2026-12-06T12:00:00.000Z';
+const ROOFING = 'Roofing work is still under way, so the auditorium is not ready.';
+
+async function openComposer(
+  page: Page,
+  date: string,
+  options: { readonly height?: number } = {},
+): Promise<void> {
+  await openScreen(page, `/events/event-compose/notifications?compose=${date}`, {
+    width: 1440,
+    height: options.height ?? 900,
+    now: COMPOSE_DAY,
+  });
+  await expect(
+    page.getByRole('dialog', { name: 'Send a change notice - Sunday Service' }),
+  ).toBeVisible();
+  // Transport, not state: the handoff is consumed and dropped from the URL.
+  await expect(page).not.toHaveURL(/compose=/);
+}
+
+/** Why → Content on the composer's first page (SMS). */
+async function toContent(page: Page, sentence = ROOFING): Promise<void> {
+  await page.getByLabel('Reason for the change').fill(sentence);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.getByText('What each channel sends', { exact: true })).toBeVisible();
+}
+
+/** Content → Review through the dialog foot's own Next. */
+async function toReview(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(
+    page.getByText('The final render, read-only: this is what the officer approves.'),
+  ).toBeVisible();
+}
+
+test('notification compose why', async ({ page }) => {
+  // Drawing 31 v27: the Why step from the leading reason, the band's split, the
+  // one sentence and the door while the date stands.
+  await openComposer(page, '2026-12-13');
+  await page.getByLabel('Reason for the change').fill(ROOFING);
+  await expect(page.getByText('already sent: announce')).toBeVisible();
+  await expect(page.getByText('stopped: reminder, starts')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeEnabled();
+  await capture(page, 'notifications-compose-why');
+});
+
+test('notification compose scratch', async ({ page }) => {
+  // Drawing 32 v14: scratch, with the dropdown open on its leading entry and its
+  // caption, the one body and the email subject beneath.
+  await openComposer(page, '2026-12-13');
+  await page.getByRole('combobox', { name: 'Reason template' }).click();
+  await page.getByRole('option', { name: /Write it from scratch/ }).click();
+  await expect(page.getByLabel('Email subject')).toBeVisible();
+  await page.getByLabel('Email subject').fill('Sunday Service on 13 Dec is cancelled');
+  await page
+    .getByLabel('The notice')
+    .fill(
+      'Sunday Service on 13 Dec is cancelled. Roofing work is still under way, so the auditorium is not ready. Grace Chapel.',
+    );
+  await page.getByRole('combobox', { name: 'Reason template' }).click();
+  const menu = page.getByRole('listbox');
+  await expect(menu.getByRole('option').first()).toContainText('Write it from scratch');
+  await expect(menu.getByText('No reason template - you write the notice yourself')).toBeVisible();
+  await capture(page, 'notifications-compose-scratch');
+});
+
+test('notification compose content', async ({ page }) => {
+  // Drawing 56 v13: Content on the suppressed SMS page - its state, its note and
+  // the render for this date, with no takeover line.
+  await openComposer(page, '2026-12-13');
+  await toContent(page);
+  await expect(page.getByRole('tab', { name: 'SMS' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('off · suppressed')).toBeVisible();
+  await expect(page.getByText('SMS is off for this event - 0 will send.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Write this channel myself' })).toHaveCount(0);
+  await expect(page.getByText('Sample recipient · 1 segment · the cap is 3')).toBeVisible();
+  await capture(page, 'notifications-compose-content');
+});
+
+test('notification compose whatsapp', async ({ page }) => {
+  // Drawing 58 v11: the WhatsApp page from the reason - its bound template and
+  // ordered parameters, the actual render beneath and Next: Review and send.
+  // The taller viewport is the drawing's: the pane's render footer and Next sit
+  // below the 900px fold otherwise, and the capture would clip them.
+  await openComposer(page, '2026-12-13', { height: 1250 });
+  await toContent(page);
+  await page.getByRole('tab', { name: 'WhatsApp' }).click();
+  await expect(page.getByText('service_cancelled_v1').first()).toBeVisible();
+  await expect(page.getByText('Parameter 1')).toBeVisible();
+  await expect(page.getByText('Parameter 3')).toBeVisible();
+  await expect(
+    page.getByText('Sample recipient · approved template, parameters filled'),
+  ).toBeVisible();
+  await expect(page.getByText('Next: Review and send')).toBeVisible();
+  await capture(page, 'notifications-compose-whatsapp');
+});
+
+test('notification compose review', async ({ page }) => {
+  // Drawing 57 v10: Review and send from a **date** reason, so no reach warning -
+  // every channel's render, the counts with SMS `0 - off`, the untouched line and
+  // the two timings.
+  await openComposer(page, '2026-12-13', { height: 1900 });
+  await page.getByRole('combobox', { name: 'Reason template' }).click();
+  await page.getByRole('option', { name: 'Cancellation - venue unavailable' }).click();
+  await toContent(page);
+  await toReview(page);
+  await expect(page.getByText('SMS 0 - off')).toBeVisible();
+  await expect(page.getByText('The plan and every other date are untouched.')).toBeVisible();
+  await expect(page.getByText(/This notice reaches everyone on/)).toHaveCount(0);
+  await capture(page, 'notifications-compose-review');
+});
+
+test('notification compose review kind', async ({ page }) => {
+  // Drawing 60 v4: the same Review from a reason whose `about` is a kind, so the
+  // reach warning sits above the counts.
+  await openComposer(page, '2026-12-13', { height: 1900 });
+  await toContent(page);
+  await toReview(page);
+  await expect(page.getByText(/This notice reaches everyone on/)).toBeVisible();
+  await expect(page.getByText(/about the start notification/)).toBeVisible();
+  await capture(page, 'notifications-compose-review-kind');
+});
+
+test('notification compose why cancel', async ({ page }) => {
+  // Drawing 59 v4: Why on a date that still stands - the band's split, the one
+  // door, and Next unavailable until the date is cancelled.
+  await openComposer(page, '2026-12-27');
+  await page.getByLabel('Reason for the change').fill(ROOFING);
+  await expect(page.getByText('already sent: announce')).toBeVisible();
+  await expect(page.getByText('stopped: reminder, starts')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Cancel this date…' })).toBeVisible();
+  await expect(page.getByText('Next needs the date cancelled first.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled();
+  await capture(page, 'notifications-compose-why-cancel');
+});
+
+test('notification compose reasons empty', async ({ page, gateway }) => {
+  // Drawing 72 v3: no live reason. The scratch entry alone, the message that no
+  // non-retired reason fits the date, and the scratch fields as the drawing has
+  // them written (the officer types them: there is no template to prefill from).
+  // The taller viewport gives the open listbox its room, so the "no reason fits"
+  // row is not clipped by the field's own position near the dialog's foot.
+  gateway.withoutReasons();
+  await openComposer(page, '2026-12-13', { height: 1250 });
+  await page.getByRole('combobox', { name: 'Reason template' }).click();
+  await page.getByRole('option', { name: /Write it from scratch/ }).click();
+  await page.getByLabel('Email subject').fill('Sunday Service on 13 Dec is cancelled');
+  await page
+    .getByLabel('The notice')
+    .fill(
+      'Sunday Service on 13 Dec is cancelled. Roofing work is still under way, so the auditorium is not ready. Grace Chapel.',
+    );
+  await page.getByRole('combobox', { name: 'Reason template' }).click();
+  const menu = page.getByRole('listbox');
+  await expect(menu.getByRole('option')).toHaveCount(1);
+  await expect(page.getByText(/No reason template fits this date/)).toBeVisible();
+  await capture(page, 'notifications-compose-reasons-empty');
+});
+
+test('notification compose stale', async ({ page, gateway }) => {
+  // Drawing 73: a send refused `409 compose_stale`. The dialog re-composes the
+  // same draft and holds the refresh, so the earlier draft stays on screen, the
+  // banner says so, and the foot demotes Send notice behind Review again. The
+  // pane caps at `56vh`: at 2000 that is 1120 px against 1156 px of content, so
+  // the second timing row fell 34 px past the edge; at 2200 the cap (1232 px)
+  // clears the content and both timings are drawn (2 px of scroll remain).
+  await openComposer(page, '2026-12-13', { height: 2200 });
+  await toContent(page);
+  await toReview(page);
+  gateway.staleNextSend();
+  await page.getByRole('button', { name: 'Send notice' }).click();
+  await expect(page.getByText('This review is stale')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Send notice' })).toBeVisible();
+  await capture(page, 'notifications-compose-stale');
+});
+
+test('notification plan change notices with the door', async ({ page }) => {
+  // Drawing 65 v9 re-shot: the notices list, the general door in the panel head,
+  // and the caption naming the date still without a notice. This case replaces
+  // the former event-1 capture of the same file (one writer per baseline) and
+  // carries the drawings' own story, so 70 and 74 share its subject.
+  await openScreen(page, '/events/event-compose/notifications', {
+    width: 1440,
+    height: 1200,
+    now: COMPOSE_DAY,
+  });
+  await page.getByRole('tab', { name: 'Change notices' }).click();
+  const panel = page.getByRole('region', { name: 'Change notices' });
+  await expect(panel.getByText('2 notices · newest first')).toBeVisible();
+  await expect(panel.getByText(/The newest 50, no pager this round/)).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Add notice' })).toBeVisible();
+  await capture(page, 'notifications-plan-change-notices');
+});
+
+test('notification plan notice door', async ({ page }) => {
+  // Drawing 70: the general door's menu open on the Change notices tab, one row
+  // per date with its state trailing.
+  await openScreen(page, '/events/event-compose/notifications', {
+    width: 1440,
+    height: 900,
+    now: COMPOSE_DAY,
+  });
+  await page.getByRole('tab', { name: 'Change notices' }).click();
+  await page.getByRole('button', { name: 'Add notice' }).click();
+  const menu = page.getByRole('menu');
+  await expect(menu.getByText(/From today, within 90 days/)).toBeVisible();
+  await expect(menu.getByRole('menuitem').first()).toBeVisible();
+  await expect(menu.getByText(/cancelled · roofing work/)).toBeVisible();
+  await capture(page, 'notifications-plan-notice-door');
+});
+
+test('notification plan cancelled dates', async ({ page }) => {
+  // Drawing 71 v4: the rail's cancelled-dates disclosure on the Instances tab -
+  // the date, its read-only stopped rows and its one Send a Change Notice verb.
+  await openScreen(page, '/events/event-compose/notifications', {
+    width: 1440,
+    height: 1425,
+    now: COMPOSE_DAY,
+  });
+  const panel = page.getByRole('region', { name: 'Cancelled dates' });
+  await expect(panel.getByText('1 cancelled date')).toBeVisible();
+  await expect(panel.getByText(/cancelled · roofing work/)).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Send a Change Notice' })).toBeVisible();
+  await expect(panel.getByText('reminder · cancelled')).toBeVisible();
+  await expect(panel.getByText('starts · cancelled')).toBeVisible();
+  await capture(page, 'notifications-plan-cancelled-dates');
+});
+
+test('notification plan change notices empty with the door', async ({ page }) => {
+  // Drawing 74: an in-force plan with no notice yet - the empty state and the
+  // live door. `event-compose-empty` is the same plan and parent with no notices.
+  await openScreen(page, '/events/event-compose-empty/notifications', {
+    width: 1440,
+    height: 900,
+    now: COMPOSE_DAY,
+  });
+  await page.getByRole('tab', { name: 'Change notices' }).click();
+  const panel = page.getByRole('region', { name: 'Change notices' });
+  await expect(panel.getByText('0 notices · newest first')).toBeVisible();
+  await expect(panel.getByText('No notice has been sent for this plan')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Add notice' })).toBeVisible();
+  await capture(page, 'notifications-plan-change-notices-empty');
 });

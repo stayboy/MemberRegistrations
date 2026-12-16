@@ -431,6 +431,50 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT: hash recomputes (ab2471b6); 83 rows = 78 prior + 5, no duplicates, every PNG exists; coverage sentence matches capture-verify 16 baselines; all six v2-events pins match catalogue and drawings; prose drift claims cross-checked against PublishDoor.tsx, write-errors.ts, EventDetailPage.tsx, EventFormPage.tsx, EventPlanPage.tsx and capture specs; protected-writer seat applied the edit under ui prettier config. P1 (44c README claim not backed by catalogue) resolved by the companion catalogue entry at 01cb52d9.",
       "at": "2026-12-16T20:46:16.155Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "eef8d1acdbcf500c240c5a9f8fa6c7f1b282d2f3a4555459067fa2202afa7050",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor revisions-tab pass) into feat/notifications-u4b-composer - kept main newer 69-template-publish-dialog note (v4 re-cut addendum) followed by HEAD U4b states 70-74 and their NTF-COMPOSER-*/NTF-NOTICE-PER-DATE/NTF-REASONS-EMPTY/NTF-REVIEW-STALE/NTF-PLANS-LIST/NTF-DSN-TOOLKIT claims; main re-pinned 39/39d/39f/40/42/46/47/48/69 states and NTF-EDT-* claims retained; union of both independent additions. why: PR #356 merge needed conflicts solved on the protected catalogue; both sides independently edited adjacent regions from the bf02f57 base. rejected: either side alone (would drop the other round signed states/claims); taking HEAD note for 69 (main v4 note is newer and carries the re-cut addendum).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (eef8d1ac): hash recomputes; valid JSON, 80 states, 205 entry ids, no duplicates; both parents additions survive; 69 signed sha matches disk; all 46 AC-104/AC-92/AC-88 quotes verbatim in the auto-merged notifications spec; no conflict markers. Parent guards mock-claims + events-implementation 81/81 green.",
+      "at": "2026-12-16T20:04:59.319Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "427ad0d289b2e457f61c467bdc390be0f22a59c2f6fee53938e330e013b949b0",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor re-cut captures table/prose) into feat/notifications-u4b-composer - table is the union of HEAD 86 and main 78 rows into 90 (HEAD newer 65 v9 row kept; main newer template-editor/revisions/variables/publish-dialog/slot-dialog rows kept; retired notifications-template-rail-expanded.png row not re-added; HEAD door 70/71/74 and nine compose rows added); prose union with U4b thirteen change-notice captures block before main notification-editor re-cut block; obsolete five-editor paragraph dropped. why: PR #356 merge needed the conflict solved on the protected baseline README; both sides independently rewrote the table. rejected: either side alone (would drop the other round rows); keeping the retired rail-expanded row; keeping the obsolete five-editor paragraph.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (427ad0d2): hash recomputes; 90 rows no duplicates; only row lost is the retired rail-expanded (deliberate); each prose block appears exactly once in intended order; no conflict markers. Parent protected-doc guard green after record. Re-confirmed ACCEPT after formatting under the ui workspace prettier config (whitespace/table padding only, 90 rows identical).",
+      "at": "2026-12-16T20:04:59.319Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "50f46adf2630e9f62fd9fb41ee66916e88cd6347cf5e9fe44266468debbb5a09",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (U4b merged, 3294b73) into feat/publish-opening-ui - three-way per-key union of the base catalogue (d44db9b) with publish-opening additions (event-detail surface, 13 v11, 13b/13c v3, 28-32, 44c v2, NTF-REV-OPENED-PLAN, retired NTF-REV-NO-SEND, six NTF-EVD-PUBLISH claims, EVE-PUBLISH story, event-detail inventory) and main/U4b additions (states 70-74, eight NTF-NOTICE/COMPOSER/SCRATCH/SUPPRESS/REVIEW claims, notifications-templates prose inventory row, AC-104 NTF-RAIL-DISCLOSURE row). why: PR merge needed both rounds protected catalogue edits kept; both texts were separately accepted (fc63e34c/01cb52d9 and eef8d1ac) before the merge. rejected: either side alone (would drop the other round signed states/claims); taking ours inventory only (would lose U4b prose rows - caught by the mock-claims guard).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (50f46adf): hash recomputes; 85 states, 211 entries, 9 surfaces, 13 stories, 9 inventory blocks; no duplicate ids or conflict markers; both sides intact; 44c pin a4796430 matches PNG; quotes verbatim against auto-merged spec. Parent guards mock-claims 77/77 + events-implementation 4/4 green; full e2e 148/148.",
+      "at": "2026-12-16T20:56:42.266Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "96e7ecb97444f1ab3e4620c35fa57693aff4ad2c3cebd02e46733d758d31553c",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (U4b merged) into feat/publish-opening-ui - table union: main/U4b 90 rows (compose/notice rows + template-editor re-cut rows + 65 v9) plus publish-opening five new publish-door rows after event-detail-draft and the two newer rows (event-detail-draft Publish primary 13 v11; notifications-plan-not-revised-several 44c v2), 95 rows total; prose keeps both blocks (six event-detail captures + seven drift bullets; thirteen change-notice captures + drift bullets); coverage sentence sixteen. why: PR merge needed both rounds protected README edits kept; both texts were separately accepted (ab2471b6 and 427ad0d2) before the merge. rejected: either side alone (would drop the other round rows/prose).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (96e7ecb9): hash recomputes; 95 rows, no duplicates, every PNG exists; mock references match the merged catalogue and on-disk drawings; both prose blocks and coverage sentence intact; no conflict markers; ui prettier clean. Full e2e 148/148 on the merged tree.",
+      "at": "2026-12-16T20:56:42.266Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

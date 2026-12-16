@@ -178,8 +178,17 @@
 > them by accepting the grill in full, 2026-12-15; the publish-preview read and its `template_not_draft` /
 > `reason_too_long` codes joined the wire gate by the Tier 2 review fix, 2026-12-16): migration `0045_template_revision_publish_summary`
 > (additive, no backfill) and the publish wire change. Its clauses: FR-87 and FR-88 amended, the publish
-> and template-read API rows. See the template-revision-description round (opens after this approval). Clarified 2026-12-16: the consequence
+> and template-read API rows. See the template-revision-description round (opens after this approval). Clarified 2026-12-16 (U4b grill): the reason dropdown carries a leading Write-it-from-scratch entry and switching modes over typed text asks first, and from scratch the inbox title is the event's name (no Title field this round). Clarified 2026-12-16: the consequence
 > sentence carries the schedule-differs branch (until revised), per the fixture-conflict grill.
+> No approval authorises a commit.
+
+> **The AC-104 verb-placement clarification is applied 2026-12-16 and PENDING the reviewer seat and the owner's re-approval.**
+> AC-104 said a cancelled date's rows "carry the same Send a change notice verb", which reads as a per-kind-row
+> mandate against AC-92's "never on a kind instance" — the ambiguity produced a wrong per-row drawing in the U4b
+> sitting before the owner ruled one verb per date. The clause now says the date's own row carries the one verb and
+> no kind instance under a date carries one, and the date row's drawn text drops the instance-level phrase (those
+> rows read `cancelled`, not `cancelled - occurrence cancelled`; the richer code stays the instance-row reading in
+> AC-92 and its claims). Wording only: no behaviour changes, and AC-92 is untouched.
 > No approval authorises a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
@@ -2287,7 +2296,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   is recomputed at open and carries no control. It MUST sit in a full-width band above the stepper, so it holds on every step (owner, 2026-12-04). It MUST open in one of two starting states: **from a reason**, with a
   **reason-template dropdown**, or **from scratch**, which edits one body and an email subject and, where the plan
   enables WhatsApp, picks the allowlisted change template, defaulted from
-  `notification_defaults.change_whatsapp`. A notice body carries **no flier resolution**: naming `flierUrl` or
+  `notification_defaults.change_whatsapp`. From scratch there is no Title field this round: the inbox title is the event's name. A notice body carries **no flier resolution**: naming `flierUrl` or
   `flierImage` in it MUST be refused `422 unknown_variable` (FR-14). The dialog MUST be a **three-step stepper** - **Why**, **Content**,
   **Review and send** - with a **vertical stepper on a left rail**, because the officer answers three different
   questions rather than scrolling one column (owner, 2026-12-04). The band above the stepper carries the context line; **Why** carries the reason template and the one
@@ -2302,7 +2311,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   filters. The comparator is the **UI round's** deliverable; the route keeps its stable order and gains no
   parameter, and no read filters by `about`. `about` is a property of the **sentence**, asserted by the officer:
   the register corroborates it through the date's stopped kinds and MUST never confirm it, block a save on it, or
-  derive it from a notice. When no non-retired reason exists, the dropdown's empty state says so and offers writing from scratch, rather than presenting an empty list as a choice. **Content** carries the switchable
+  derive it from a notice. When no non-retired reason exists, the dropdown's empty state says so and offers writing from scratch, rather than presenting an empty list as a choice. The dropdown's option list also carries a leading **Write it from scratch** entry in all states, so an officer with reasons can always escape the assisted text; choosing either a reason or scratch over typed text asks for confirmation first. **Content** carries the switchable
   pane and the per-pane takeover. **Review and send** MUST repeat every channel's **final render** read-only - so
   the officer approves what will actually be sent - then name **every** channel's count, a suppressed channel
   reading `0 - off` with its reason, the line naming what the notice does **not** touch - "the plan and every other
@@ -3000,9 +3009,9 @@ instances do not return until a further revision is made. (FR-5, FR-96)
 `scheduled`**, shown only when the plan has **at least one instance in `sent` ever** - a date added after the
 announcement still counts - whether or not
 a `scheduled` instance remained at cancellation; the verb appears only while a **revision is in force and the event is
-active**, otherwise the date is counted with no verb; the line is a **disclosure, never a verb**, and each date in its disclosure list carries **Send a change notice**, which opens the composer with that date; those rows read
-`cancelled - occurrence cancelled` with the reason beneath, carry the same **Send a change notice** verb, and are
-absent from the tab counts and the next-send line; a date with no scheduled instance left reads "no scheduled
+active**, otherwise the date is counted with no verb; the line is a **disclosure, never a verb**, and each date in its disclosure list carries **Send a change notice**, which opens the composer with that date; those date rows read
+`cancelled` with the reason beneath and carry that one verb, and no kind instance under a date carries a
+verb (AC-92); all are absent from the tab counts and the next-send line; a date with no scheduled instance left reads "no scheduled
 notifications left" beside it; **And** a **separate** cancelled-count line counts the dates; **When** a notice for
 that date reaches `sent`, or the date passes, **Then** the line clears. (FR-93, FR-96)
 

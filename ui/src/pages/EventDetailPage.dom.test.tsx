@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/errors';
 import {
@@ -481,6 +481,17 @@ beforeEach(() => {
   detachOfferingMock.mockResolvedValue(undefined);
 });
 
+/** The plan route's location, so the AC-62 handoff can be proved by its URL. */
+function PlanLocationProbe() {
+  const location = useLocation();
+  return (
+    <span data-testid="plan-location">
+      {location.pathname}
+      {location.search}
+    </span>
+  );
+}
+
 function renderDetail(
   importDate?: string,
   state: { readonly openedPlan?: NotificationOpenedPlan; readonly held?: boolean } | null = null,
@@ -495,6 +506,7 @@ function renderDetail(
         <DateTimeProvider>
           <Routes>
             <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/events/:id/notifications" element={<PlanLocationProbe />} />
           </Routes>
         </DateTimeProvider>
       </ThemeProvider>
@@ -766,6 +778,50 @@ describe('EventDetailPage write verbs', () => {
     expect(eventId).toBe('evt-1');
     expect(date).toBe('2026-11-29');
     expect(input).toEqual({ note: 'Public holiday' });
+  });
+
+  it('swaps the cancel dialog to a success state that hands off to the compose door', async () => {
+    const user = userEvent.setup();
+    renderDetail();
+    await screen.findByRole('table', { name: 'Event occurrences' });
+
+    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Public holiday');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
+
+    // AC-62: the form is replaced by the confirmation, which shows the
+    // register's note and offers the notice handoff while a plan is in force.
+    const success = await screen.findByRole('dialog', { name: 'Date cancelled' });
+    expect(within(success).getByText(/Members were not told/)).toBeVisible();
+    expect(within(success).getByText('Reason: Public holiday')).toBeVisible();
+    expect(within(success).getByText(/not used in the notice/)).toBeVisible();
+
+    await user.click(within(success).getByRole('button', { name: 'Send a change notice' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('plan-location')).toHaveTextContent(
+        '/events/evt-1/notifications?compose=2026-11-29',
+      );
+    });
+  });
+
+  it('says no plan is in force in the cancel success state and offers only Close', async () => {
+    notificationState.plan = notRevised('waiting', 'template_ready_to_open');
+    const user = userEvent.setup();
+    renderDetail();
+    await screen.findByRole('table', { name: 'Event occurrences' });
+
+    await user.click(screen.getByRole('button', { name: 'Cancel Nov 29, 2026' }));
+    const dialog = screen.getByRole('dialog', { name: 'Cancel this date' });
+    await user.type(within(dialog).getByRole('textbox', { name: 'Reason' }), 'Public holiday');
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel date' }));
+
+    const success = await screen.findByRole('dialog', { name: 'Date cancelled' });
+    expect(
+      within(success).getByText(/No plan is in force for this event, so there is no change notice/),
+    ).toBeVisible();
+    expect(within(success).queryByRole('button', { name: 'Send a change notice' })).toBeNull();
+    expect(within(success).getByRole('button', { name: 'Close' })).toBeVisible();
   });
 
   it('keeps the cancellation reason and shows a 409 event_draft in the dialog', async () => {

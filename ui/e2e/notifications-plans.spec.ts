@@ -155,17 +155,20 @@ test('the event detail card reads Not notified yet with the coverage on a draft 
   await expect(card.getByText(/The event is draft/)).toBeVisible();
 });
 
-test('the plan page carries the built surfaces and no composer door', async ({ page }) => {
+test('the plan page carries the built surfaces and the change-notices door', async ({ page }) => {
   await open(page, '/events/event-1/notifications');
 
-  // U4a built the Send controls panel and the five-tab strip; the change-notice
-  // composer is U4b's, so the page draws no notice verb.
+  // U4a built the Send controls panel and the five-tab strip; U4b's general
+  // door is a menu in the Change notices panel head, so the page draws the
+  // door and no composer until it is used.
   await expect(page.getByRole('tab', { name: 'Instances' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Deliveries' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Change notices' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Poster designs' })).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Revisions' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Send controls' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Send a change notice/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /^Compose/ })).toHaveCount(0);
+
+  await page.getByRole('tab', { name: 'Change notices' }).click();
+  await expect(page.getByRole('button', { name: 'Add notice' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
