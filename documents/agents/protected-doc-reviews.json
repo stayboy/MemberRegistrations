@@ -409,6 +409,28 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact bytes (fc63e34c): normalised sha256 recomputes; all eight pins match their PNGs on disk; five spec-required quotes and the EVE-PUBLISH story quote verbatim in AC-56/AC-62 at UI spec 35dd7344 (em dashes included); caption honestly mock-only and matches the 13 drawing; inventory AC-56 claimed and AC-62 deferred (backlog title exact); diff confined to the surface, re-pins, five new states, six entries, inventory and story. One non-blocking P3: 30/31 note omits the v2 version marker (pins and claims correct) - left as reviewed so the hash holds. Parent guards mock-claims + events-implementation 81/81 green with the parity ledger rows for 28-32.",
       "at": "2026-12-16T19:21:09.926Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "01cb52d9bbfc0202cf6e94dfcc8f5c56c7753f8c9d846b42abf713e4eb2342b2",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: publish-opening sitting 44c completion - 44c-plan-not-revised-several re-pinned to v2 (sha256 a4796430, signed 2026-12-16; drawing re-cut after the Publish rename and sentence correction) with the v2 re-cut note appended; NTF-REV-NO-SEND retired (it asserted the false activation-sent-nothing sentence on state 44 which does not draw the confirmation) and NTF-REV-OPENED-PLAN added on 44c (mock-only image: the Revise confirmation says the event was published on 2 Dec 2026 when no ready template matched, publishing opened no plan, Revise makes the first revision in force and its announce sends at the revise instant). Preceded by the event-detail surface authoring accepted at fc63e34c (13 v11, 13b/13c v3, 28-32 authored, six NTF-EVD-PUBLISH claims, AC-56 claimed / AC-62 deferred to backlog row AC-62 publish door unwitnessed). why: owner-signed sitting 2026-12-16; the 44c re-cut was recorded in history.json but missed by the catalogue pass, caught by the 0813 README review. rejected: leaving NTF-REV-NO-SEND live (asserts a sentence the drawing and code no longer carry); keeping 44c at v1 (stale pin).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT after one REWORK: 44c v2 pin matches the on-disk PNG (a4796430); NTF-REV-NO-SEND zero occurrences; NTF-REV-OPENED-PLAN placed after NTF-REV-PICK with accurate claim; inventory unaffected; diff confined to the 44c state and the one claim slot; hash recomputes. Parent guards mock-claims 77/77 + events-implementation 4/4 green.",
+      "at": "2026-12-16T20:46:16.155Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "ab2471b64e13bca89ded97d662f1a4f75715a2b44b38302bbe14a672dae8dec6",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: publish-opening-ui slice 2 - coverage sentence eleven -> sixteen; event-detail-draft row updated (Publish primary, v2-events/ 13 v11 signed 2026-12-16); five new rows for the publish-door captures (event-publish-pick-dialog 28 v5, -acknowledgement 29 v5, -held 30 v2, -opened 31 v2, -refused 32 v4, all signed 2026-12-16); notifications-plan-not-revised-several mock ref 44c v2 signed 2026-12-16; new prose block \"The six event-detail captures...\" with seven drift bullets (pick facts line omitted, held multiline bar + AC-52 card note, opened fixture dates vs 31, refusal composition, ack label fallback, form refusal stays mounted, event_draft string unchanged / DRAFT_CANCEL_REASON reads Publish). why: the five new signed publish-door states needed baselines and the 13/44c captions changed with the re-cuts; drift bullets record what the captures honestly differ from drawings 28-32. rejected: editing the README without the 44c catalogue fix (re-review P1: the README signed claim must be backed by the catalogue); listing 13b/13c rows (no capture case/baseline exists).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT: hash recomputes (ab2471b6); 83 rows = 78 prior + 5, no duplicates, every PNG exists; coverage sentence matches capture-verify 16 baselines; all six v2-events pins match catalogue and drawings; prose drift claims cross-checked against PublishDoor.tsx, write-errors.ts, EventDetailPage.tsx, EventFormPage.tsx, EventPlanPage.tsx and capture specs; protected-writer seat applied the edit under ui prettier config. P1 (44c README claim not backed by catalogue) resolved by the companion catalogue entry at 01cb52d9.",
+      "at": "2026-12-16T20:46:16.155Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

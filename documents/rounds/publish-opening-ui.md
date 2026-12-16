@@ -88,6 +88,7 @@ Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface
 - **Activate→Publish rename** (owner 2026-12-16): UI spec FR-42b/FR-42e/AC-56/AC-62 and notifications spec current-tense mentions renamed; backend `status: active` unchanged; historical changelog/quotations untouched.
 - **AC-62 deferred** in the catalogue (not claimed): its clause ends with "disabled" which trips the image-assert absence guard for image entries, and no test yet witnesses the detail Publish door; backlog row `AC-62 publish door unwitnessed` anchors it. The build's tests may claim it in a later catalogue pass once witnessed.
 - **P3 not fixed in the catalogue text** (0813 finding): 30/31 notes omit the `v2` marker; changing notes would move the reviewed hash, so left as reviewed and noted here.
+- **Build drifts recorded this round** (also in the baseline README): the pick dialog's facts line is omitted (the plan read carries no per-channel counts and the door issues no preview read); the 44c Revise copy names the fact without the published date (the plan read carries no published instant); the 30/31 card keeps the AC-52 note rather than the drawings' own note; the refusal is code title + API detail + composed repair sentence where 32 draws one paragraph; the acknowledgement label falls back to "Type the count to confirm" when the refusal names no reach (FR-46 starts deferral); the form's pick/ack backdrops are not separately captured (detail drawings only); the server `event_draft` message is unchanged (no wire change).
 
 ## Review
 
@@ -107,6 +108,12 @@ Seat: consistent — pending the close review; the reviewer seat stays independe
   - Refusal copy for `template_not_ready`, `template_archived`, `event_has_no_future_occurrence` and the non-cadence held clause is composed (only `no_matching_template` is drawn in 32).
   - Server `event_draft` message string remains unchanged (no wire change); client `DRAFT_CANCEL_REASON` reads "Publish the event before cancelling a date".
   - Form refusal keeps the form mounted on the created draft with fields disabled and controls `Open event` / `Publish` (no duplicate create).
+
+- **Slice 2** (e2e fixtures `publishDoor` scenario knobs, events/capture/verify specs, README rows/drifts, captures): worker full e2e 148/148, `events.spec.ts` + `notifications-plans.spec.ts` 30/30, affected capture run 14/14, new publish-door capture-verify cases at `maxDiffPixels: 0`, UI node 670, UI DOM 574; parent `verify:fast` 4/4.
+  - Re-shot baselines (9): `event-detail-draft.png` (Publish primary + Sunday announcement caption), `notifications-plan-not-revised-several.png` (44c v2 sentence), `events-new*.png` (7, Save and publish rename).
+  - Added baselines (5): `event-publish-pick-dialog.png`, `event-publish-acknowledgement.png`, `event-publish-held.png`, `event-publish-opened.png`, `event-publish-refused.png`.
+  - Slice-2 production fixes carried in the round: `EventPlanPage.tsx` Revise dialog copy (Q10 — the slice-1 code missed the activation-sent-nothing sentence; now names the publish that opened no plan and the announce the revise sends), and `PublishDoor.tsx` outcome `MessageBar`s use `layout="multiline"` so the long held reason is not clipped.
+  - Capture-verify local state: the five new cases and 13/44c pass at zero tolerance; three pre-existing screens outside this diff fail by tiny diffs (`notifications-plans` 24 px, `notification-plan-not-revised` 11 px, `notification-plan-cancel` 672 px one-word re-wrap) — not re-shot (README keep-only-intentional rule); recorded for the next touch of those screens.
 
 gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 

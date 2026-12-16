@@ -172,3 +172,58 @@ test('verify mock: event detail draft (13)', async ({ page }) => {
   );
   await assertBaseline(page, 'event-detail-draft');
 });
+
+/** The seeded publish-door draft over a window that holds its three dates (28-32). */
+const PUBLISH_DOOR_ROUTE = '/events/event-publish-door?from=2026-12-01&to=2026-12-31';
+
+async function openPublishDoor(page: Page): Promise<void> {
+  await openScreen(page, PUBLISH_DOOR_ROUTE, { width: 1440, height: 900, now: PLANS_DAY });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sunday Evening Service' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Publish' }).click();
+}
+
+test('verify mock: event publish pick dialog (28)', async ({ page, gateway }) => {
+  gateway.publishDoor = 'ambiguous';
+  await openPublishDoor(page);
+  const dialog = page.getByRole('dialog', { name: 'Several templates match this event' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await assertBaseline(page, 'event-publish-pick-dialog');
+});
+
+test('verify mock: event publish acknowledgement (29)', async ({ page, gateway }) => {
+  gateway.publishDoor = 'acknowledgement';
+  await openPublishDoor(page);
+  const dialog = page.getByRole('dialog', { name: 'Type the count to confirm' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Type 128 to confirm' })).toHaveValue('');
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await assertBaseline(page, 'event-publish-acknowledgement');
+});
+
+test('verify mock: event publish held (30)', async ({ page, gateway }) => {
+  gateway.publishDoor = 'held';
+  await openPublishDoor(page);
+  const banner = page.getByTestId('publish-outcome');
+  await expect(banner).toContainText('Held — the cadence is too coarse for a starts slot');
+  await assertBaseline(page, 'event-publish-held');
+});
+
+test('verify mock: event publish opened (31)', async ({ page, gateway }) => {
+  gateway.publishDoor = 'opened';
+  await openPublishDoor(page);
+  const banner = page.getByTestId('publish-outcome');
+  await expect(banner).toContainText(
+    'Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages',
+  );
+  await assertBaseline(page, 'event-publish-opened');
+});
+
+test('verify mock: event publish refused (32)', async ({ page, gateway }) => {
+  gateway.publishDoor = 'no_match';
+  await openPublishDoor(page);
+  await expect(page.getByTestId('publish-outcome')).toContainText('No matching template');
+  await assertBaseline(page, 'event-publish-refused');
+});

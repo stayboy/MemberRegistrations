@@ -585,6 +585,12 @@ describe('EventPlanPage', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Revise' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/this event's audience · 132/)).toBeInTheDocument();
+    // FR-98: publishing opens the plan, so the confirmation must not repeat the
+    // retired claim that activation sent nothing and a revision is the only send
+    // trigger; it names the publish that opened no plan and this Revise's announce.
+    expect(
+      within(dialog).getByText(/Publishing opened no plan - no ready template matched then/),
+    ).toBeInTheDocument();
     // N-3: the SMS count is above the threshold, so the officer types it.
     expect(within(dialog).getByLabelText('SMS count')).toBeInTheDocument();
   });

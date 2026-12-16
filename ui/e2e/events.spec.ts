@@ -192,7 +192,7 @@ test('the events list offers New event as its single visible verb', async ({ pag
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
 });
 
-test('the New event form creates a parent event and activates it', async ({ page, gateway }) => {
+test('the New event form creates a parent event and publishes it', async ({ page, gateway }) => {
   await open(page, '/events');
   await page.getByRole('button', { name: 'New event' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'New event' })).toBeVisible();
@@ -220,10 +220,17 @@ test('the New event form creates a parent event and activates it', async ({ page
   await expect(chosen.getByText('Everyone', { exact: true })).toBeVisible();
   await expect(chosen.getByText('Primary · 96 members')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Save and activate' }).click();
+  await page.getByRole('button', { name: 'Save and publish' }).click();
 
   await expect(page).toHaveURL(/\/events\/created-EVT-2026-\d+$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Strategic Conference' })).toBeVisible();
+
+  // FR-98/AC-56: the same publish opened the plan, and the detail arrival shows
+  // the summary the create door handed over - it is not re-fetched or guessed.
+  const opened = page.getByTestId('publish-outcome');
+  await expect(opened).toContainText('Plan opened');
+  await expect(opened).toContainText('Sunday announcement · r8 · plan revision r1');
+  await expect(opened.getByRole('link', { name: 'Open plan' })).toBeVisible();
 
   // AC-56: the recorded wire carries the parent fields, the ordered audience set
   // and one occurrence, and never the retired, API-derived or minted ones.
@@ -251,7 +258,7 @@ test('the New event form creates a parent event and activates it', async ({ page
   ]) {
     expect(body).not.toHaveProperty(key);
   }
-  // Save and activate is a second request carrying status alone (FR-42b).
+  // Save and publish is a second request carrying status alone (FR-42b).
   expect(gateway.lastEventPatch).toEqual({ status: 'active' });
 });
 
@@ -331,7 +338,7 @@ test('Archive makes the event read-only and removes every write verb', async ({
   await openActions(page);
   const menu = page.getByRole('menu');
   await expect(menu.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
-  await expect(menu.getByRole('menuitem', { name: 'Activate' })).toHaveCount(0);
+  await expect(menu.getByRole('menuitem', { name: 'Publish' })).toHaveCount(0);
   await menu.getByRole('menuitem', { name: 'Archive' }).click();
 
   const dialog = page.getByRole('dialog');
@@ -349,6 +356,51 @@ test('Archive makes the event read-only and removes every write verb', async ({
   await expect(page.getByRole('button', { name: 'Add exception' })).toHaveCount(0);
 
   expect(gateway.lastEventArchive).toEqual({ eventId: 'event-1' });
+});
+
+test('the draft detail publishes through the pick when two templates match', async ({
+  page,
+  gateway,
+}) => {
+  // FR-98/AC-56: two offerable matches answer `422 template_ambiguous`; the pick
+  // opens with no default, and the retry carries the chosen `templateId`.
+  gateway.publishDoor = 'ambiguous';
+  await open(page, '/events/event-publish-door');
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Several templates match this event' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Publish' })).toBeDisabled();
+  await expect(dialog.getByText(/no_matching_template/)).toBeVisible();
+
+  await dialog.getByRole('combobox', { name: 'Template' }).click();
+  await page.getByRole('option', { name: /Evening welcome/ }).click();
+  await dialog.getByRole('button', { name: 'Publish' }).click();
+
+  await expect(page.getByTestId('publish-outcome')).toContainText('Plan opened');
+  await expect(page.getByTestId('publish-outcome')).toContainText('Evening welcome · r3');
+  expect(gateway.lastEventPatch).toEqual({ status: 'active', templateId: 'template-welcome' });
+});
+
+test('a held publish warns, names the coverage reason and claims no plan', async ({
+  page,
+  gateway,
+}) => {
+  // FR-98/FR-99: a structural fault publishes the event active with no plan row;
+  // the door re-reads the plan and the warning names the derived hold.
+  gateway.publishDoor = 'held';
+  await open(page, '/events/event-publish-door');
+
+  await page.getByRole('button', { name: 'Publish' }).click();
+
+  const held = page.getByTestId('publish-outcome');
+  await expect(held).toContainText('The event is active, but no plan opened');
+  await expect(held).toContainText('Held — the cadence is too coarse for a starts slot');
+  await expect(held).toContainText('nothing is in force and nothing was sent');
+  await expect(page.getByText('Plan opened', { exact: true })).toHaveCount(0);
+  // Active now, so the draft's Publish verb is gone; Open plan stays the card's.
+  await expect(page.getByRole('button', { name: 'Publish' })).toHaveCount(0);
+  await expect(page.getByTestId('plan-status-card')).toContainText('Held');
 });
 
 test('Cancel on an occurrence row collects a reason and shows it in the row', async ({

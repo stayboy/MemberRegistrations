@@ -781,17 +781,17 @@
     "44c-plan-not-revised-several": {
       "mock": {
         "path": "mockups/notifications/44c-plan-not-revised-several.png",
-        "sha256": "8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f",
+        "sha256": "a4796430bfeac61c45d3e58a4a525cffe01d156e2448b9f3b152039be7053edd",
         "source": "mockups/notifications/44c-plan-not-revised-several.html"
       },
       "baseline": "notifications-plan-not-revised-several.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "8d26be1bce15cdce4646e48e59c454175a0e315a8cce15c2a75bcd0727c45b0f"
+        "at": "2026-12-16",
+        "sha256": "a4796430bfeac61c45d3e58a4a525cffe01d156e2448b9f3b152039be7053edd"
       },
-      "note": "new 2026-12-13 in round notifications-plans (owner-signed): the several-ready-matches not-revised state - Revise enabled and its confirmation open with the ready-match picker (422 template_ambiguous without a pick). Signed by the owner 2026-12-13."
+      "note": "new 2026-12-13 in round notifications-plans (owner-signed): the several-ready-matches not-revised state - Revise enabled and its confirmation open with the ready-match picker (422 template_ambiguous without a pick). Signed by the owner 2026-12-13. Re-cut v2 2026-12-16 in round publish-opening-ui (owner-signed, publish/Publish rename and sentence correction): the Revise confirmation no longer claims activation sent nothing; it names the publish that opened no plan and that Revise makes the first revision in force, whose announce sends at the revise instant. Signed by the owner 2026-12-16."
     },
     "44d-plan-cancelled": {
       "mock": {
@@ -3317,10 +3317,10 @@
       "control": "spec"
     },
     {
-      "id": "NTF-REV-NO-SEND",
+      "id": "NTF-REV-OPENED-PLAN",
       "story": "NTF-PLAN",
-      "state": "44-plan-not-revised",
-      "claim": "The confirmation says the event was published and activation sent nothing, and that a revision is the only send trigger.",
+      "state": "44c-plan-not-revised-several",
+      "claim": "The Revise confirmation says the event was published on 2 Dec 2026, when no ready template matched it, so publishing opened no plan; Revise makes the first revision in force, and its announce sends at the revise instant.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

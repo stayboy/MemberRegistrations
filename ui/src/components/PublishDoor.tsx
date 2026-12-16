@@ -335,7 +335,7 @@ export function PublishOutcomeBanner({
     const { failure } = outcome;
     const repair = failure.repair;
     return (
-      <MessageBar intent="error" data-testid="publish-outcome">
+      <MessageBar intent="error" layout="multiline" data-testid="publish-outcome">
         <MessageBarBody>
           <MessageBarTitle>{failure.title}</MessageBarTitle>
           {failure.message}
@@ -352,7 +352,7 @@ export function PublishOutcomeBanner({
 
   if (outcome.kind === 'held') {
     return (
-      <MessageBar intent="warning" data-testid="publish-outcome">
+      <MessageBar intent="warning" layout="multiline" data-testid="publish-outcome">
         <MessageBarBody>
           <MessageBarTitle>The event is active, but no plan opened</MessageBarTitle>
           {door.held.pending
@@ -370,7 +370,7 @@ export function PublishOutcomeBanner({
   const instances = `${plan.instanceCount} instance${plan.instanceCount === 1 ? '' : 's'}`;
   const sms = `${plan.smsReach} SMS message${plan.smsReach === 1 ? '' : 's'}`;
   return (
-    <MessageBar intent="success" data-testid="publish-outcome">
+    <MessageBar intent="success" layout="multiline" data-testid="publish-outcome">
       <MessageBarBody>
         <MessageBarTitle>Plan opened</MessageBarTitle>
         {`${plan.templateName} · r${plan.templateRevision} · plan revision r${plan.revision} · ${instances} · ${sms}. The announce went at this instant; the reminder and start follow their offsets.`}
