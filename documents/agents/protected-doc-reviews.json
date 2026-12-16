@@ -398,6 +398,17 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact bytes (21dadd3d): hash recomputes; all nine signed blocks match their PNGs; 39c deletion clean (no state or claim references it); quotes verbatim; two P3s noted (29 backdrop residue out of scope; FR-87 still names the rail - parent reconciles).",
       "at": "2026-12-16T09:33:36.047Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "fc63e34cc72cd9243023c35f50c7ed93fbe3f9e64b1673d0b626b67357ee1f3b",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: publish-opening sitting - new event-detail surface (/events/:id, acsMatch publish door), eight signed state pins in mockups/v2-events/ (13 v11 re-pinned after the false activation-sentence correction and Publish rename; 13b v3 and 13c v3 authored; 28-publish-pick-dialog v5, 29-publish-acknowledgement v5, 30-publish-held v2, 31-publish-opened v2, 32-publish-refused v4 authored), six claims (NTF-EVD-PUBLISH-PICK/ACK/HELD/OPENED/REFUSED spec-required on AC-56; NTF-EVD-PUBLISH-CAPTION mock-only), EVE-PUBLISH story; inventory AC-56 claimed (PICK) and AC-62 deferred to backlog row AC-62 publish door unwitnessed. also 44c v2 in mockups/notifications/ re-cut separately outside this catalogue file. why: owner-signed sitting 2026-12-16 wiring the FR-98 publish door (UI spec ad10ae2a then 35dd7344 after the Publish rename and arbitrary-token framing; commit cb67744) into both event doors - the drawing 13 family and 44c carried the false activation-send-nothing sentence and the old Activate verb, and the refusal dialogs had no drawings. rejected: keeping Activate as the verb (owner renamed to Publish 2026-12-16); pinning AC-62 claimed without a witnessing test (its clause carries disabled, tripping the image-assert absence guard, so deferred with a backlog anchor); keeping the typed count explained as a figure to verify (framed as an arbitrary confirmation token).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact bytes (fc63e34c): normalised sha256 recomputes; all eight pins match their PNGs on disk; five spec-required quotes and the EVE-PUBLISH story quote verbatim in AC-56/AC-62 at UI spec 35dd7344 (em dashes included); caption honestly mock-only and matches the 13 drawing; inventory AC-56 claimed and AC-62 deferred (backlog title exact); diff confined to the surface, re-pins, five new states, six entries, inventory and story. One non-blocking P3: 30/31 note omits the v2 version marker (pins and claims correct) - left as reviewed so the hash holds. Parent guards mock-claims + events-implementation 81/81 green with the parity ledger rows for 28-32.",
+      "at": "2026-12-16T19:21:09.926Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

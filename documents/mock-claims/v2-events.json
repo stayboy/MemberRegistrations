@@ -133,6 +133,17 @@
         "A cancelled occurrence stops that date",
         "the plan detail names the horizon"
       ]
+    },
+    {
+      "id": "event-detail",
+      "route": "/events/:id",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["publish door"]
     }
   ],
   "states": {
@@ -290,47 +301,47 @@
     "13-event-detail-draft": {
       "mock": {
         "path": "mockups/v2-events/13-event-detail-draft.png",
-        "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1",
+        "sha256": "56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4",
         "source": "mockups/v2-events/13-event-detail-draft.html"
       },
       "baseline": "event-detail-draft.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-08",
-        "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1"
+        "at": "2026-12-16",
+        "sha256": "56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4"
       },
-      "note": "re-cut 2026-12-08 in round event-detail-offerings-attach: the exception row now carries its reason - `Venue flooded` in place of `this date is skipped` - the grid's `From` header now reads `Date`, and the exception row gains a trailing `Remove` in an unheaded fifth cell; Active offerings shows two attached rows (Sunday offering with Tithe, and Building fund with Building and Expired), so the identity count reads 2 (Sunday offering · Building fund) and the rail 2. The page keeps the rail and the Recurrence-beside-offerings pair, and the Notifications summary card is unchanged - Not notified yet, the draft named as the reason, one line of explanation, and the Open plan link as its only control, with no authoring verb (AC-52). Signed 2026-12-08."
+      "note": "re-cut 2026-12-08 in round event-detail-offerings-attach: the exception row now carries its reason - `Venue flooded` in place of `this date is skipped` - the grid's `From` header now reads `Date`, and the exception row gains a trailing `Remove` in an unheaded fifth cell; Active offerings shows two attached rows (Sunday offering with Tithe, and Building fund with Building and Expired), so the identity count reads 2 (Sunday offering · Building fund) and the rail 2. The page keeps the rail and the Recurrence-beside-offerings pair, and the Notifications summary card is unchanged - Not notified yet, the draft named as the reason, one line of explanation, and the Open plan link as its only control, with no authoring verb (AC-52). Signed 2026-12-08. Re-cut v11 2026-12-16 in round publish-opening-ui (owner-signed): the publishing verb is renamed Publish - the head's primary action reads Publish in place of Activate, and the Notifications card's caption line states that publishing opens the plan, that Publish makes the revision in force against this event's occurrences and its announce sends at that instant, and that nobody is told before that act. Signed by the owner 2026-12-16."
     },
     "13b-event-detail-offerings-empty": {
       "mock": {
         "path": "mockups/v2-events/13b-event-detail-offerings-empty.png",
-        "sha256": "bfa119c44863d550de253d62511fd0b6199e71a1dbaff6f9a06479b944449880",
+        "sha256": "afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a",
         "source": "mockups/v2-events/13b-event-detail-offerings-empty.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-08",
-        "sha256": "bfa119c44863d550de253d62511fd0b6199e71a1dbaff6f9a06479b944449880"
+        "at": "2026-12-16",
+        "sha256": "afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a"
       },
-      "note": "new 2026-12-08 in round event-detail-offerings-attach: the draft detail before any offering is attached - the identity count reads None, the rail 0, and Active offerings draws its empty state with the Attach offering verb in its head. Otherwise the state is unchanged from 13. Signed 2026-12-08."
+      "note": "new 2026-12-08 in round event-detail-offerings-attach: the draft detail before any offering is attached - the identity count reads None, the rail 0, and Active offerings draws its empty state with the Attach offering verb in its head. Otherwise the state is unchanged from 13. Signed 2026-12-08. Re-cut v3 2026-12-16 in round publish-opening-ui (owner-signed): the header verb reads Publish, and the empty Active offerings panel keeps its No offerings attached line with Attach an offering to this event before recording giving beside the panel's Attach offering verb. Signed by the owner 2026-12-16."
     },
     "13c-attach-offering-picker": {
       "mock": {
         "path": "mockups/v2-events/13c-attach-offering-picker.png",
-        "sha256": "2b59295078056ff96a4f08063a741d5b6c2904ff0a472695d5ae2d4ec6094eb1",
+        "sha256": "ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8",
         "source": "mockups/v2-events/13c-attach-offering-picker.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-08",
-        "sha256": "2b59295078056ff96a4f08063a741d5b6c2904ff0a472695d5ae2d4ec6094eb1"
+        "at": "2026-12-16",
+        "sha256": "ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8"
       },
-      "note": "new 2026-12-08 in round event-detail-offerings-attach: the Attach offering picker over the draft detail - three definitions, one greyed with `Terms ended 3 Nov 2026`, `Cancel`, and the primary verb disabled until a selection. Signed 2026-12-08."
+      "note": "new 2026-12-08 in round event-detail-offerings-attach: the Attach offering picker over the draft detail - three definitions, one greyed with `Terms ended 3 Nov 2026`, `Cancel`, and the primary verb disabled until a selection. Signed 2026-12-08. Re-cut v3 2026-12-16 in round publish-opening-ui (owner-signed): the picker is unchanged but for the header verb, which reads Publish. Signed by the owner 2026-12-16."
     },
     "14-event-detail-archived": {
       "mock": {
@@ -1256,6 +1267,81 @@
         "sha256": "c7917d5a7202562bb40ef4108e9d3a5866abdfaf3a291b0249ded62063ed159c"
       },
       "note": "New 2026-12-16 v2 in round template-revision-description (owner-signed, FR-87): the publish confirmation over the editor - titled for r8, naming r7 as the revision it supersedes, the compiled summary grouped by Applies to, Schedule and Messages, the consequence naming the 4 plans in force (3 at r7, 1 at r6) and that they keep their frozen revision until re-frozen or revised, and the required Why this revision? with its counter keeping Publish disabled until it is typed. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the confirmation carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the dialog itself is unchanged. Signed by the owner 2026-12-16."
+    },
+    "28-publish-pick-dialog": {
+      "mock": {
+        "path": "mockups/v2-events/28-publish-pick-dialog.png",
+        "sha256": "e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1",
+        "source": "mockups/v2-events/28-publish-pick-dialog.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1"
+      },
+      "note": "New 2026-12-16 v5 in round publish-opening-ui (owner-signed, AC-56): the pick dialog over the draft detail - Several templates match this event, the Fluent Dropdown drawn open over Sunday announcement · r8 · ready and Evening welcome · r3 · ready with no default selection, its Publish disabled until a pick, and the hint naming no_matching_template, template_not_ready and template_archived. Signed by the owner 2026-12-16."
+    },
+    "29-publish-acknowledgement": {
+      "mock": {
+        "path": "mockups/v2-events/29-publish-acknowledgement.png",
+        "sha256": "d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07",
+        "source": "mockups/v2-events/29-publish-acknowledgement.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07"
+      },
+      "note": "New 2026-12-16 v5 in round publish-opening-ui (owner-signed, AC-56): the typed-count dialog over the draft detail - Type the count to confirm, the refusal's own reach sentence (128 SMS above the 100 the church confirms), the input labelled Type 128 to confirm with the hint framing the number as an arbitrary check that the officer has read the reach rather than a figure to work out, and Publish disabled. Signed by the owner 2026-12-16."
+    },
+    "30-publish-held": {
+      "mock": {
+        "path": "mockups/v2-events/30-publish-held.png",
+        "sha256": "8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1",
+        "source": "mockups/v2-events/30-publish-held.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1"
+      },
+      "note": "New 2026-12-16 in round publish-opening-ui (owner-signed, AC-56): the held publish over the active detail - the warning banner The event is active, but no plan opened with the cadence reason and the line that nothing is in force and nothing was sent, Open plan and Dismiss; the card reads Held (active · no plan opened) and the status Active. Signed by the owner 2026-12-16."
+    },
+    "31-publish-opened": {
+      "mock": {
+        "path": "mockups/v2-events/31-publish-opened.png",
+        "sha256": "e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0",
+        "source": "mockups/v2-events/31-publish-opened.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0"
+      },
+      "note": "New 2026-12-16 in round publish-opening-ui (owner-signed, AC-56): the opened publish over the active detail - the success banner Plan opened carrying Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages, Open plan and Dismiss; the card reads Covered (active · plan r1) with r8 frozen and plan r1. Signed by the owner 2026-12-16."
+    },
+    "32-publish-refused": {
+      "mock": {
+        "path": "mockups/v2-events/32-publish-refused.png",
+        "sha256": "dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7",
+        "source": "mockups/v2-events/32-publish-refused.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7"
+      },
+      "note": "New 2026-12-16 v4 in round publish-opening-ui (owner-signed, AC-56): the refused publish over the draft detail - the error banner No matching template with the sentence that the event stays a draft and the repair pointer Open templates, beside Dismiss; the head keeps its Publish primary and the status reads Draft. Signed by the owner 2026-12-16."
     }
   },
   "inventory": [
@@ -1586,6 +1672,23 @@
           "entry": "CANCEL-COUNT"
         }
       ]
+    },
+    {
+      "surface": "event-detail",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "id": "AC-56",
+          "disposition": "claimed",
+          "entry": "NTF-EVD-PUBLISH-PICK"
+        },
+        {
+          "file": "documents/specs/member-registrations-ui.md",
+          "id": "AC-62",
+          "disposition": "deferred",
+          "backlog": "AC-62 publish door unwitnessed"
+        }
+      ]
     }
   ],
   "stories": [
@@ -1719,6 +1822,17 @@
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "Functional Requirements",
         "quote": "from one section of the event's notification plan page labelled **Send controls**"
+      }
+    },
+    {
+      "id": "EVE-PUBLISH",
+      "as": "an events officer",
+      "iWant": "to publish a saved draft event and see what the act opened",
+      "soThat": "members are told only once a plan is in force",
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-62",
+        "quote": "**Publish** is the primary action beside the `Actions` menu"
       }
     }
   ],
@@ -4673,6 +4787,100 @@
         "quote": "1-500 characters and refused `422 reason_required` when blank"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-PICK",
+      "story": "EVE-PUBLISH",
+      "state": "28-publish-pick-dialog",
+      "claim": "422 template_ambiguous opens a Fluent Dropdown of the offerable matches with no default selection, each option name · rN · ready with its description; the primary stays unavailable until a pick; the hint names no_matching_template, template_not_ready and template_archived.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "a Fluent `Dropdown` of the offerable matches from the plan read, **no default selection**"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-ACK",
+      "story": "EVE-PUBLISH",
+      "state": "29-publish-acknowledgement",
+      "claim": "The typed-count dialog shows the refusal's own sentence - this act reaches 128 SMS messages, above the 100 the church confirms - presents the number as an arbitrary confirmation token to type back — a check the officer has read the reach, not a figure to verify — and keeps Publish disabled until the count is typed.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "presents the number as an arbitrary confirmation token to type back"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-HELD",
+      "story": "EVE-PUBLISH",
+      "state": "30-publish-held",
+      "claim": "The held publish warns on the active detail - The event is active, but no plan opened, with the reason that the cadence is too coarse for a starts slot and that nothing is in force and nothing was sent - and offers Open plan and Dismiss while the card reads Held and the status stays Active.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "a held publish (active, `openedPlan: null`) warns here with the coverage reason sentence and claims no plan"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-OPENED",
+      "story": "EVE-PUBLISH",
+      "state": "31-publish-opened",
+      "claim": "A successful opening banners the openedPlan facts - Sunday announcement · r8 · plan revision r1 · 7 instances · 128 SMS messages - with Open plan and Dismiss, and the card reads Covered with plan r1.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "a successful opening banners the `openedPlan` facts (template, revision, instance count, SMS reach) with a link to the plan page"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-REFUSED",
+      "story": "EVE-PUBLISH",
+      "state": "32-publish-refused",
+      "claim": "A refusal banners under its own title - No matching template - with the sentence that the event stays a draft and the repair pointer Open templates, beside Dismiss; the head still carries Publish and the status reads Draft.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-56"],
+      "spec": {
+        "file": "documents/specs/member-registrations-ui.md",
+        "anchor": "AC-56",
+        "quote": "banner on this surface under their own titles, each with a repair pointer where the repair lives elsewhere"
+      },
+      "assert": "image",
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EVD-PUBLISH-CAPTION",
+      "story": "EVE-PUBLISH",
+      "state": "13-event-detail-draft",
+      "claim": "The Notifications card's caption line states the act - publishing opens the plan, Publish makes the revision in force against this event's occurrences, its announce sends at that instant, the reminder and start follow their offsets, and nobody is told before that act - under a head that carries Publish as its primary beside the Actions menu.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
     }
   ]
 }

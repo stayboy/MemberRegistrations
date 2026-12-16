@@ -1,18 +1,18 @@
 # Round — publish-opening-ui (wire FR-98 into the event form and detail doors)
 
-|                        |                                                                                                                                                    |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "go on to next" (2026-12-16); UI-spec amendment merged (#355); mock sitting first                                                     |
-| Base                   | `d44db9b`                                                                                                                                          |
-| Tier                   | 2 — multi-file UI behaviour + mock re-cuts + protected-catalogue pass; no migration, no wire change                                                |
-| Mode                   | `attended` (16-question grill accepted in full, owner "all yes" 2026-12-15; UI spec approved at `ad10ae2a…`, landed #355)                          |
-| Worktree               | `publish-opening-ui` (this session) — sole checkout of `feat/publish-opening-ui` at open                                                           |
-| Review rounds          | 0 build reviews yet; publish-opening grill (16 questions, accepted) + UI-spec reviews (ACCEPT ×2) precede                                          |
-| Gate runs in parent    | 1 (baseline)                                                                                                                                       |
-| Spec                   | UI spec publish door APPROVED at `ad10ae2a…` (FR-42b, AC-56, AC-62, FR-42e coverage line; landed `d44db9b` #355); notifications FR-98/99 unchanged |
-| Workers                | `single`                                                                                                                                           |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build, peak lead); parent opencode/muse-ember-1.1-free (integration)                        |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                             |
+|                        |                                                                                                                                                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — owner "go on to next" (2026-12-16); UI-spec amendment merged (#355); mock sitting SIGNED 2026-12-16, catalogue committed; build slices next                                                                                                                                          |
+| Base                   | `d44db9b`                                                                                                                                                                                                                                                                                   |
+| Tier                   | 2 — multi-file UI behaviour + mock re-cuts + protected-catalogue pass; no migration, no wire change                                                                                                                                                                                         |
+| Mode                   | `attended` (16-question grill accepted in full, owner "all yes" 2026-12-15; UI spec approved at `ad10ae2a…` landed #355, then renamed Publish + arbitrary-token framing approved at `35dd7344…`/`129dbceb…` in `cb67744`)                                                                   |
+| Worktree               | `publish-opening-ui` (this session) — sole checkout of `feat/publish-opening-ui` at open                                                                                                                                                                                                    |
+| Review rounds          | 0 build reviews yet; publish-opening grill (16 questions, accepted) + UI-spec reviews (ACCEPT ×2) precede                                                                                                                                                                                   |
+| Gate runs in parent    | 1 (baseline)                                                                                                                                                                                                                                                                                |
+| Spec                   | UI spec publish door APPROVED at `ad10ae2a…` (FR-42b, AC-56, AC-62, FR-42e coverage line; landed `d44db9b` #355); owner rename Activate→Publish + arbitrary-token framing approved at `35dd7344…` (UI) / `129dbceb…` (notifications), committed `cb67744`; notifications FR-98/99 unchanged |
+| Workers                | `single`                                                                                                                                                                                                                                                                                    |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build, peak lead); parent opencode/muse-ember-1.1-free (integration)                                                                                                                                                                 |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                                                                                                      |
 
 ## Seats
 
@@ -55,12 +55,37 @@ FR-98 landed the backend opening semantics (#332) but the doors never wired them
 4. **Tests/captures**: dom tests per grill Q14 (including rewriting the two status-alone tests); captures for every signed state this round draws.
 5. **Gates**: parent `verify:fast` + `verify`, Tier 2 review on free flash:1214 (rung-disable to ollama 1214 on failure); commit/PR on the owner's words.
 
+## Mock sign-off
+
+Folder: `C:\Users\skwar\source\repos\memberregistrations\mockups\v2-events\` (44c is in `mockups\notifications\`). Signed 2026-12-16 (owner "sign"), after the sitting's two follow-ups (Publish rename, arbitrary-token framing on 29).
+
+| State                                                     | Version | sha256 (full)                                                      | Changed                                                                                           |
+| --------------------------------------------------------- | ------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| `13-event-detail-draft`                                   | v11     | `56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4` | false activation sentence corrected; caption line added; Activate→Publish                         |
+| `13b-event-detail-offerings-empty`                        | v3      | `afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a` | same card correction + rename                                                                     |
+| `13c-attach-offering-picker`                              | v3      | `ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8` | same card correction + rename                                                                     |
+| `28-publish-pick-dialog`                                  | v5      | `e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1` | new: 422 template_ambiguous pick, no default, Publish unavailable                                 |
+| `29-publish-acknowledgement`                              | v5      | `d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07` | new: typed count framed as arbitrary token ("Type 128 to confirm" + hint)                         |
+| `30-publish-held`                                         | v2      | `8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1` | new: held warning + Held card                                                                     |
+| `31-publish-opened`                                       | v2      | `e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0` | new: openedPlan banner + Covered card                                                             |
+| `32-publish-refused`                                      | v4      | `dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7` | new: refusal banner under its own title + repair pointer                                          |
+| `44c-plan-not-revised-several` (`mockups/notifications/`) | v2      | `a4796430bfeac61c45d3e58a4a525cffe01d156e2448b9f3b152039be7053edd` | false activation sentence replaced (publish opened no plan; Revise makes first revision in force) |
+
+Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface, 8 pinned states, 6 claims (5 spec-required AC-56, caption mock-only), `EVE-PUBLISH` story; inventory AC-56 claimed, AC-62 **deferred** → backlog row `AC-62 publish door unwitnessed`. One P3 noted: 30/31 note omits the `v2` marker (left as reviewed so the hash holds). Parity ledger gained the five rows (not implemented, test `-`); guards 88/88 green with the record re-pin.
+
 ## Deviations
 
 - **Series unarchive (AC-110) out of scope** with a backlog line (Q1): no UI series writes exist today, and no drawing/spec clause covers the surface; the API door stays API-only.
 - **Pre-act reach read backlogged** (Q6/Q16): the typed count is learnable only from the refusal today; trigger = the first officer who asks for the number before publishing.
 - **Plan-page guard mismatch backlogged** (Q7): `EventPlanPage`'s Revise guard compares preview `counts.sms` against the threshold while the server compares `smsReach`; untouched here so the mismatch stays visible to the reviewer rather than silently inherited.
 - **Seat health (2026-12-16)**: the free rung answered a morning probe, then failed three times with `Free usage limit reached` (two grill dispatches, one re-probe), and answered `PROBE_OK` again at the 12:13 peak flip — disabled mid-day, re-enabled at peak. The worker seat therefore runs its paid peak lead; the reviewer lead stands.
+- **New drawings live in `mockups/v2-events/` (28–32), not `mockups/notifications/`** (builder's call, accepted): the door is the event-detail page, which only the v2-events set draws; one source per page. Catalogue surface `event-detail` follows the set.
+- **Form doors not drawn**: the sitting drew the event-detail surface only (Q11's list). The pick/ack dialogs are surface-independent; their form-door backdrops are evidenced by build captures, not a separate drawing.
+- **44-family hit list from the grep**: the only `44*` state carrying the false sentence is `44c` (v2); the card note also appeared in `13`, `13b`, `13c` — all re-cut. `44`, `44b`, `44d` untouched.
+- **Typed count framed as an arbitrary confirmation token** (owner 2026-12-16): AC-56 clause + drawing 29 copy now state the number is a check the officer has read the reach, not a figure to verify. The server's check (non-blank typed value) is unchanged.
+- **Activate→Publish rename** (owner 2026-12-16): UI spec FR-42b/FR-42e/AC-56/AC-62 and notifications spec current-tense mentions renamed; backend `status: active` unchanged; historical changelog/quotations untouched.
+- **AC-62 deferred** in the catalogue (not claimed): its clause ends with "disabled" which trips the image-assert absence guard for image entries, and no test yet witnesses the detail Publish door; backlog row `AC-62 publish door unwitnessed` anchors it. The build's tests may claim it in a later catalogue pass once witnessed.
+- **P3 not fixed in the catalogue text** (0813 finding): 30/31 notes omit the `v2` marker; changing notes would move the reviewed hash, so left as reviewed and noted here.
 
 ## Review
 
