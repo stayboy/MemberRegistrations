@@ -390,14 +390,14 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "88fa2def7adf533173a0546acefe85407e0bb52c589778bd6c8fba2e62ca36ba",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "sha256": "21dadd3d195b8fa86ebc69864489c9a591a0036271fe17695aeceee9860c9aef",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: fixture-conflict re-cut pass - 16 state entries re-pinned to owner-re-signed hashes (69 authored), NTF-PLN-REFREEZE retired for NTF-PLN-REVISE, NTF-PLN-NEWER/NTF-EDT-IN-FORCE/NTF-EDT-REVISION reworded, NTF-EDT-PUBLISH* added, AC-84 inventory row deferred with backlog link (NTF-PLN-CANCEL citation restored to AC-91 only). why: owner signed the Revise-line re-cut 2026-12-16 (option (a) of the fixture-conflict grill); first review REWORKED the AC-84 re-point as fabricated, fixed to deferred+backlog and re-reviewed ACCEPT. rejected: keeping AC-84 claimed via NTF-PLN-CANCEL (asserts neither per-event isolation nor archive/re-freeze clauses); padding ABSENT claims for the selection floor.",
+      "reason": "changes: template-editor family pass for the page-level strip arrangement - nine states re-pinned signed (39 v26, 39f v3 authored new, 39d v5, 40 v23, 42 v18, 46 v10, 47 v8, 48 v8, 69 v4), 39c-rail-expanded state entry deleted (retired), NTF-EDT-TABS/-REVISION-DESC/-VARIABLES-PANE added, NTF-EDT-REVISION/-IN-FORCE/-PALETTE re-anchored. why: owner-signed sitting after the two arrangement grills (page-level strip, card under it, rail without Revisions). rejected: keeping the rail-disclosure claims (the disclosure no longer exists); pinning the strip arrangement in a behavioural spec clause (FR-76 leaves the inner arrangement to the UI).",
       "verdict": "accepted",
-      "attestation": "Reviewed on exact bytes in the template-revision-description worktree: normalised sha256 recomputes to 88fa2def (LF, trailing whitespace trimmed, BOM dropped); all 16 touched PNG hashes == signed blocks; quotes verbatim incl. NEWER moved quote and PUBLISH consequence branch; AC-84 deferred resolves to its backlog row; mock-claims guard 77/77; section 10a ACCEPT after one REWORK round.",
-      "at": "2026-12-16T04:56:15.222Z"
+      "attestation": "Section 10a ACCEPT on exact bytes (21dadd3d): hash recomputes; all nine signed blocks match their PNGs; 39c deletion clean (no state or claim references it); quotes verbatim; two P3s noted (29 backdrop residue out of scope; FR-87 still names the rail - parent reconciles).",
+      "at": "2026-12-16T09:33:36.047Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

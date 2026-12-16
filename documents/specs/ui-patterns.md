@@ -250,3 +250,44 @@ that touches one of them for behaviour migrates it onto `DialogShell` in the sam
 add to the list — that last clause is a reviewer obligation until a meta test can prove it. A dialog that genuinely
 cannot compose the shell records why in its round doc, at the same bar AGENTS §16 sets for replacing a Fluent
 component.
+---
+
+## P-4 — Labels and headings are Title Case
+
+**Status:** **current** — owner ruling 2026-12-16 (accepted with the template-editor page-level tab strip).
+**Provenance:** grill round `template-editor-revisions-tab` Q1/Q2 (2026-12-16); owner: "always titlelize for such headings".
+
+**The rule.** Every officer-facing label in the product's chrome is **Title Case** — tab labels, panel and section
+headings, dialog titles, column headers, menu items and button verbs. Counts follow the label after a space and are
+never part of the cased phrase: `Revisions 4`, `Content Variables 16`, `Schedule 4`.
+
+**Variants.**
+
+- A heading that reads as a sentence, with a verb or a clause, stays sentence case — Title Case is for the short
+  noun-phrase labels above, not for a sentence the page happens to set large.
+- Field labels and help text are sentence case; a `Label` above an input is a field label, not a heading.
+- Acronyms and product names keep their own casing (`SMS`, `WhatsApp`, `Fluent`); do not "fix" them to title case.
+- Never all-caps, never a trailing colon on a heading.
+
+**Fluent composition.** The casing is a property of the string, not of a component: `TabList`/`Tab`, `DialogTitle`,
+`TableHeaderCell`, `Menu` items and `Button` keep their own Fluent shape and take the cased text. No wrapper, no CSS
+`text-transform` — the string itself is cased, so it survives screen readers, tests and the mock drawings unchanged.
+
+**Anti-patterns.**
+
+- CSS `text-transform: capitalize` (or `uppercase`) standing in for a cased string — the accessible name keeps the
+  uncased text, so a reader hears one thing and sees another;
+- sentence case on a tab or panel head (`Schedule and contents`), which is the shape this pattern replaces;
+- a count welded into the cased phrase (`Slots 4` as the cased string) — case the label, append the count.
+
+**Instances.**
+
+| surface                                                                                          | FR / AC      | claim                   |
+| ------------------------------------------------------------------------------------------------ | ------------ | ----------------------- |
+| template editor page-level tab strip                                                             | FR-76, FR-87 | `NTF-EDT-TABS`          |
+| template editor Revisions pane                                                                   | FR-87        | `NTF-EDT-REVISION`      |
+| plan page tab strip (`Instances`, `Deliveries`, `Change Notices`, `Poster Designs`, `Revisions`) | AC-92        | `NTF-PLN-GROUPS` family |
+
+**Known gap.** The existing drawings and build predate the ruling and carry sentence-case labels in places
+(`Change notices`, `Poster designs`, `Mute or block`); a surface this round touches is cased in the same change, and
+every other one is cased by the round that next touches it — a reviewer obligation, the same bar P-1 sets.
