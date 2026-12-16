@@ -96,29 +96,67 @@ vi.mock('../../api/events', async (importOriginal) => {
   };
 });
 
-/** The draft write's answer: the same id, one render, the sample recipient. */
+vi.mock('../../api/notification-defaults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
+  return {
+    ...actual,
+    getNotificationDefaults: vi.fn(async () => ({
+      churchName: 'Grace Chapel',
+      whatsappTemplates: {
+        announce: 'service_cancelled_v1',
+        reminder: 'service_moved_v2',
+      },
+      slots: [],
+      smsConfirmThreshold: 50,
+    })),
+  };
+});
+
+/** The reason's own WhatsApp binding, which the server carries into a render. */
+const REASON_BINDING = {
+  template: 'service_cancelled_v1',
+  parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
+};
+
+/**
+ * The draft write's answer: the same id, a render built from the input (the
+ * reason's content, or the officer's overrides), and the two-screen inbox the
+ * counter test reads.
+ */
 function draftResult(input: NotificationChangeDraftInput): NotificationChangeDraftResult {
   const body = input.reasonId
     ? `The session is cancelled: ${input.reason ?? ''}`
     : (input.content?.body ?? '');
+  const subject = input.content?.email?.subject ?? 'Sunday Service';
+  const whatsapp =
+    input.content?.whatsapp && input.content.whatsapp.template.trim()
+      ? {
+          template: input.content.whatsapp.template,
+          parameters: Object.entries(input.content.whatsapp.parameterMap)
+            .sort((left, right) => left[1] - right[1])
+            .map(([name]) => name),
+        }
+      : input.reasonId
+        ? {
+            template: REASON_BINDING.template,
+            parameters: ['Sunday Service', '13 Dec 2026', input.reason ?? ''],
+          }
+        : null;
   return {
     draftId: input.draftId,
     composeEtag: 'etag-1',
     document: {
       sms: { text: body },
       inbox: { text: body },
-      email: {
-        subject: input.content?.email?.subject ?? 'Sunday Service',
-        text: body,
-      },
+      email: { subject, text: body },
     },
     title: input.reasonId ? 'Cancellation - weather' : 'Sunday Service',
     sample: {
       recipient: 'Sample recipient',
       sms: { body, encoding: 'gsm7', length: body.length, segments: 1 },
-      inbox: { body, screens: [body], budget: 4 },
-      email: { subject: 'Sunday Service', text: body },
-      whatsapp: null,
+      inbox: { body, screens: [body, '1 Open event\n2 Mute this event\n9 Back'], budget: 4 },
+      email: { subject, text: body },
+      whatsapp,
     },
   };
 }
@@ -128,13 +166,30 @@ function reason(overrides: Partial<NotificationChangeReason> = {}): Notification
     id: 'reason-1',
     label: 'Cancellation - weather',
     about: 'reminder',
-    content: { body: 'The session is cancelled: {{reason}}' },
+    content: { body: 'The session is cancelled: {{reason}}', whatsapp: REASON_BINDING },
     retiredAt: null,
     createdBy: 'officer_ada',
     createdAt: '2026-12-01T09:00:00.000Z',
     updatedBy: 'officer_ada',
     updatedAt: '2026-12-03T09:00:00.000Z',
     ...overrides,
+  };
+}
+
+/** A live channel control, as the plan page's suppression read returns it. */
+function channelControl(channel: 'sms' | 'email' | 'whatsapp'): NotificationSuppression {
+  return {
+    id: `suppression-${channel}`,
+    eventId: 'event-1',
+    axis: 'channel',
+    kind: null,
+    positionInKind: null,
+    channel,
+    note: 'SMS budget this month',
+    createdBy: 'officer_ada',
+    createdAt: '2026-12-02T14:02:00.000Z',
+    revokedBy: null,
+    revokedAt: null,
   };
 }
 
@@ -350,6 +405,30 @@ function seedEntry(overrides: Record<string, unknown> = {}): void {
   );
 }
 
+/** Why → Content on the assisted path: one sentence, then Next. */
+async function toContentFromReason(): Promise<void> {
+  await userEvent.type(await screen.findByLabelText('Reason for the change'), 'Roofing work.');
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('What each channel sends');
+}
+
+/** Why → Content from scratch: the one body and the email subject, then Next. */
+async function toContentFromScratch(): Promise<void> {
+  const listbox = await openReasonDropdown();
+  await userEvent.click(within(listbox).getByRole('option', { name: /Write it from scratch/ }));
+  await userEvent.type(
+    await screen.findByLabelText('Email subject'),
+    'Sunday Service on 13 Dec is cancelled',
+  );
+  await userEvent.type(screen.getByLabelText('The notice'), 'Sunday Service is cancelled.');
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('What each channel sends');
+}
+
+async function selectChannel(name: string): Promise<void> {
+  await userEvent.click(screen.getByRole('tab', { name }));
+}
+
 beforeEach(() => {
   state.reasons = [reason()];
   state.reasonsError = null;
@@ -544,7 +623,9 @@ describe('ComposeNoticeDialog - the one draft write', () => {
       reason: 'Roofing work.',
     });
     expect(state.composeInputs[0]).not.toHaveProperty('content');
-    expect(await screen.findByText(/Content · SMS/)).toBeInTheDocument();
+    // The Content step opens on its first page with the reason's render.
+    expect(await screen.findByText('What each channel sends')).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'SMS' })).toHaveAttribute('aria-selected', 'true');
   });
 
   it('sends the one body and the email subject from scratch, and no reason', async () => {
@@ -607,7 +688,11 @@ describe('ComposeNoticeDialog - the saved draft', () => {
       reasonId: 'reason-1',
       reason: 'Roofing work.',
     });
-    expect(await screen.findByText(/Content · Email/)).toBeInTheDocument();
+    // The saved page comes back selected.
+    expect(await screen.findByRole('tab', { name: 'Email' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
   });
 
   it('keeps the entries when the restore is refused and shows it on the offending field', async () => {
@@ -681,5 +766,155 @@ describe('ComposeNoticeDialog - the one door', () => {
     renderDialog();
     expect(await screen.findByRole('button', { name: 'Next' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel this date…' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ComposeNoticeDialog - the Content step', () => {
+  it('walks the named pager and states each page’s marker', async () => {
+    state.suppressions = [channelControl('sms')];
+    renderDialog();
+    await toContentFromReason();
+
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toHaveLength(4);
+    const tabs = screen.getAllByRole('tab');
+    ['SMS', 'Inbox', 'Email', 'WhatsApp'].forEach((name, at) => {
+      expect(tabs[at]).toHaveAccessibleName(name);
+    });
+    // SMS is suppressed: its own state, its note, its render - and no takeover.
+    expect(screen.getByText('off · suppressed')).toBeInTheDocument();
+    expect(screen.getByText('SMS is off for this event - 0 will send.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'The control is live: turn SMS back on in Send controls, or revoke the suppression there. The inbox keeps the SMS body, and every other channel still sends.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Write this channel myself' }),
+    ).not.toBeInTheDocument();
+
+    await selectChannel('Email');
+    expect(screen.getByText('ready')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Write this channel myself' })).toBeInTheDocument();
+
+    await selectChannel('WhatsApp');
+    expect(screen.getByText('ready')).toBeInTheDocument();
+  });
+
+  it('takes the shared body over from either page and marks SMS and Inbox own', async () => {
+    renderDialog();
+    await toContentFromReason();
+
+    await selectChannel('Inbox');
+    expect(screen.getByText('ready')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Write this channel myself' }));
+    expect(await screen.findByLabelText('Inbox body')).toBeInTheDocument();
+    expect(screen.getByText('own')).toBeInTheDocument();
+
+    // The takeover copies the rendered body; editing it here changes SMS too.
+    await userEvent.clear(screen.getByLabelText('Inbox body'));
+    await userEvent.type(screen.getByLabelText('Inbox body'), 'Sunday Service is cancelled.');
+    await selectChannel('SMS');
+    expect(screen.getByText('own')).toBeInTheDocument();
+    expect(screen.getByLabelText('SMS body')).toHaveValue('Sunday Service is cancelled.');
+  });
+
+  it('requires the email subject before a page walks, and writes nothing', async () => {
+    renderDialog();
+    await toContentFromScratch();
+    const before = state.composeCalls;
+
+    await selectChannel('Email');
+    await userEvent.clear(screen.getByLabelText('Email subject'));
+    await userEvent.click(screen.getByRole('button', { name: 'Next channel: WhatsApp' }));
+
+    expect(await screen.findByText('An email subject is required.')).toBeInTheDocument();
+    expect(state.composeCalls).toBe(before);
+    expect(screen.getByRole('tab', { name: 'Email' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('offers the allowlist with nothing preselected and ordered parameter names', async () => {
+    renderDialog();
+    await toContentFromScratch();
+    await selectChannel('WhatsApp');
+
+    const picker = screen.getByRole('combobox', { name: 'WhatsApp template' });
+    expect(picker).toHaveTextContent('Choose an approved template');
+    expect(screen.queryByText('service_cancelled_v1')).not.toBeInTheDocument();
+
+    await userEvent.click(picker);
+    expect(
+      screen
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+        .sort(),
+    ).toEqual(['service_cancelled_v1', 'service_moved_v2']);
+    await userEvent.click(screen.getByRole('option', { name: 'service_cancelled_v1' }));
+    expect(picker).toHaveTextContent('service_cancelled_v1');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Add a parameter' }));
+    // From scratch the notice has no sentence, so `reason` is not offered.
+    expect(screen.getByRole('combobox', { name: 'Parameter 1' })).toHaveTextContent('firstName');
+    await userEvent.click(screen.getByRole('button', { name: 'Add a parameter' }));
+    expect(screen.getByRole('combobox', { name: 'Parameter 2' })).toHaveTextContent('fullName');
+  });
+
+  it('states the sample’s counters with the caps and no range', async () => {
+    renderDialog();
+    await toContentFromReason();
+
+    expect(screen.getByText('Sample recipient · 1 segment · the cap is 3')).toBeInTheDocument();
+
+    await selectChannel('Inbox');
+    expect(screen.getByText('Sample recipient · 2 screens · the cap is 4')).toBeInTheDocument();
+  });
+
+  it('reads Next: Review and send on the last channel', async () => {
+    renderDialog();
+    await toContentFromReason();
+    await selectChannel('WhatsApp');
+
+    expect(screen.getByRole('button', { name: 'Next: Review and send' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Next channel:/ })).not.toBeInTheDocument();
+  });
+
+  it('re-issues the same draft id and carries the extended content shape', async () => {
+    renderDialog();
+    await toContentFromScratch();
+    const draftId = state.composeInputs[0]?.draftId;
+    expect(draftId).toEqual(expect.stringMatching(/^[0-9a-f-]{36}$/i));
+
+    // A body edit on SMS goes into the shared body.
+    await userEvent.clear(screen.getByLabelText('SMS body'));
+    await userEvent.type(
+      screen.getByLabelText('SMS body'),
+      'Sunday Service is cancelled. Bring a coat.',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Next channel: Inbox' }));
+
+    await waitFor(() => expect(state.composeInputs).toHaveLength(2));
+    expect(state.composeInputs[1]).toMatchObject({
+      draftId,
+      occurrenceDate: DATE,
+      content: {
+        body: 'Sunday Service is cancelled. Bring a coat.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+      },
+    });
+    expect(state.composeInputs[1]).not.toHaveProperty('reasonId');
+
+    // The WhatsApp binding is sent as the template and its ordered name map.
+    await selectChannel('WhatsApp');
+    await userEvent.click(screen.getByRole('combobox', { name: 'WhatsApp template' }));
+    await userEvent.click(screen.getByRole('option', { name: 'service_moved_v2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add a parameter' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Next: Review and send' }));
+
+    await waitFor(() => expect(state.composeInputs).toHaveLength(3));
+    expect(state.composeInputs[2]).toMatchObject({
+      draftId,
+      content: {
+        whatsapp: { template: 'service_moved_v2', parameterMap: { firstName: 1 } },
+      },
+    });
   });
 });

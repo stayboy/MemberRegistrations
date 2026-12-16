@@ -69,13 +69,33 @@ describe('the compose draft key', () => {
 });
 
 describe('the compose draft entry', () => {
-  it('round-trips through the storage', () => {
+  it('round-trips the whole authored content through the storage', () => {
     const storage = new MemoryStorage();
-    const saved = entry({ reasonId: 'reason-1', reason: 'Roofing work.', title: 'Weather' });
+    const saved = entry({
+      step: 'content',
+      page: 'whatsapp',
+      reasonId: 'reason-1',
+      reason: 'Roofing work.',
+      title: 'Weather',
+      content: {
+        body: 'Sunday Service is cancelled.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled', body: 'The email text.' },
+        whatsapp: { template: 'service_cancelled_v1', parameterMap: { reason: 1, eventName: 2 } },
+      },
+    });
     saveComposeDraft(storage, 'event-1', saved);
 
     expect(readComposeDraft(storage, 'event-1', '2026-12-13')).toEqual(saved);
     expect(readComposeDraft(storage, 'event-2', '2026-12-13')).toBeNull();
+  });
+
+  it('drops a v1 entry rather than reading its old content shape', () => {
+    const storage = new MemoryStorage();
+    storage.setItem(
+      composeDraftKey('event-1', '2026-12-13'),
+      JSON.stringify({ ...entry(), v: 1, content: { body: 'x', subject: 'y' } }),
+    );
+    expect(readComposeDraft(storage, 'event-1', '2026-12-13')).toBeNull();
   });
 
   it('ignores an unreadable, versionless or mismatched entry', () => {
@@ -92,6 +112,15 @@ describe('the compose draft entry', () => {
     storage.setItem(
       composeDraftKey('event-1', '2026-12-13'),
       JSON.stringify(entry({ occurrenceDate: '2026-12-20' })),
+    );
+    expect(readComposeDraft(storage, 'event-1', '2026-12-13')).toBeNull();
+
+    storage.setItem(
+      composeDraftKey('event-1', '2026-12-13'),
+      JSON.stringify({
+        ...entry(),
+        content: { whatsapp: { template: 't', parameterMap: { reason: 0 } } },
+      }),
     );
     expect(readComposeDraft(storage, 'event-1', '2026-12-13')).toBeNull();
   });

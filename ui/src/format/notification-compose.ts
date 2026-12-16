@@ -6,6 +6,7 @@ import type {
 } from '../api/notification-change';
 import type { NotificationPlan, NotificationSuppression } from '../api/notification-plans';
 import { venueLabel } from './events';
+import { NOTIFICATION_BODY_VARIABLE_NAMES } from './notification-variables';
 import { slotKindWord, suppressionValue } from './notification-plans';
 
 /**
@@ -162,7 +163,7 @@ export function noticeBodyProblem(value: string): string | null {
 }
 
 /** The field a refusal lands on, so the banner is never the only answer. */
-export type ComposeField = 'reason' | 'body' | 'subject' | 'form';
+export type ComposeField = 'reason' | 'body' | 'subject' | 'whatsapp' | 'form';
 
 /**
  * The draft write's refusals, by the field that owns them. A code the composer
@@ -181,7 +182,7 @@ export function refusalField(code: string | undefined): ComposeField {
     case 'whatsapp_parameter_missing':
     case 'whatsapp_parameter_gap':
     case 'whatsapp_parameter_empty':
-      return 'form';
+      return 'whatsapp';
     default:
       return 'form';
   }
@@ -294,3 +295,121 @@ export function sentSplitText(facts: ComposeDateFacts): readonly string[] {
 /** The band's scheduled-notice sentence (FR-83: the stop will cancel it). */
 export const SCHEDULED_NOTICE_TEXT =
   'a notice is scheduled for this date · cancelling the date stops it';
+
+// -- the Content step (FR-83; drawings 56, 58) -------------------------------
+
+/**
+ * A channel page's state marker: `ready` rendered from the reason template,
+ * `off` suppressed for this event, `own` carrying the officer's own words -
+ * either a draft written from scratch or a channel taken over (FR-83).
+ */
+export type ComposeChannelState = 'ready' | 'off' | 'own';
+
+export const CHANNEL_STATE_WORDS: Readonly<Record<ComposeChannelState, string>> = {
+  ready: 'ready',
+  off: 'off · suppressed',
+  own: 'own',
+};
+
+export interface ComposeChannelStateFacts {
+  /** The channel is suppressed live for the event (the inbox never is). */
+  readonly suppressed: boolean;
+  /** The draft carries this channel's own facts (scratch, or taken over). */
+  readonly own: boolean;
+}
+
+/** The marker a channel page carries: off wins over own, own over ready. */
+export function composeChannelState(facts: ComposeChannelStateFacts): ComposeChannelState {
+  if (facts.suppressed) return 'off';
+  return facts.own ? 'own' : 'ready';
+}
+
+/**
+ * The caps a notice's body is measured against - the server's ceilings
+ * (`SMS_MAX_SEGMENTS` 3, `INBOX_MAX_SCREENS` 4), stated as ceilings. A notice
+ * claims **no range** (C4): its counters are the draft result's sample counts.
+ */
+export const SMS_SEGMENT_CAP = 3;
+export const INBOX_SCREEN_CAP = 4;
+
+export const SAMPLE_RECIPIENT = 'Sample recipient';
+
+/** `Sample recipient · 1 segment · the cap is 3`. */
+export function smsCounterText(segments: number): string {
+  return `${SAMPLE_RECIPIENT} · ${segments} segment${segments === 1 ? '' : 's'} · the cap is ${SMS_SEGMENT_CAP}`;
+}
+
+/** `Sample recipient · 2 screens · the cap is 4`. */
+export function inboxCounterText(screens: number): string {
+  return `${SAMPLE_RECIPIENT} · ${screens} screen${screens === 1 ? '' : 's'} · the cap is ${INBOX_SCREEN_CAP}`;
+}
+
+/** The WhatsApp render's caption (drawing 58). */
+export const WHATSAPP_SAMPLE_CAPTION = 'Sample recipient · approved template, parameters filled';
+
+/** The render block's per-date fact: the sample writes nothing (drawing 56). */
+export const WRITES_NOTHING = 'writes nothing';
+
+/** The Content step's sub-head, beside "What each channel sends" (drawing 56). */
+export const CONTENT_SUBHEAD = "one body · this event's values";
+
+/** The takeover control and its sentence (drawing 58; FR-83). */
+export const TAKEOVER_LABEL = 'Write this channel myself';
+export const TAKEOVER_LINE =
+  'takes the shown channel over as a scratch body; a later reason edit will not reach it.';
+
+/**
+ * The parameter names a notice's WhatsApp binding may carry: the closed body
+ * variables plus `reason`, the one prose value a notice adds (FR-83). The server
+ * accepts exactly this set in a notice's name-to-slot map.
+ */
+export const NOTICE_WHATSAPP_PARAMETER_NAMES: readonly string[] = [
+  'reason',
+  ...NOTIFICATION_BODY_VARIABLE_NAMES,
+];
+
+/**
+ * What stops a taken-over WhatsApp binding from being sent: a chosen template
+ * with no parameter (the server refuses `whatsapp_parameter_missing`). A blank
+ * template is not an error - the notice simply does not send on WhatsApp - and a
+ * binding whose names are all filled is the server's own check.
+ */
+export function whatsappBindingProblem(template: string, parameters: number): string | null {
+  if (template.trim().length === 0) return null;
+  if (parameters === 0)
+    return 'Choose at least one parameter; a template with none cannot be sent.';
+  return null;
+}
+
+/** The suppressed page's own line: `SMS is off for this event - 0 will send.` */
+export function suppressionLine(channelLabelText: string): string {
+  return `${channelLabelText} is off for this event - 0 will send.`;
+}
+
+/**
+ * The suppressed page's explanation (drawing 56): the control is live, so the
+ * page neither toggles it nor pretends the channel will send. SMS keeps its own
+ * clause - the inbox still receives the shared body.
+ */
+export function suppressionExplanation(channel: NotificationChannel): string {
+  if (channel === 'sms') {
+    return 'The control is live: turn SMS back on in Send controls, or revoke the suppression there. The inbox keeps the SMS body, and every other channel still sends.';
+  }
+  return `The control is live: turn ${COMPOSE_PAGE_LABELS[channel]} back on in Send controls, or revoke the suppression there. Every other channel still sends.`;
+}
+
+/** The render's own note while a channel is off; SMS names the inbox's copy. */
+export function suppressedRenderNote(channel: NotificationChannel): string {
+  if (channel === 'sms') {
+    return 'Suppressed: 0 will send while SMS is off; the inbox still receives this body.';
+  }
+  return `Suppressed: 0 will send while ${COMPOSE_PAGE_LABELS[channel]} is off.`;
+}
+
+/** The WhatsApp page's line when nothing is bound: the notice skips the channel. */
+export const NO_WHATSAPP_BINDING =
+  'No WhatsApp template is bound, so this notice will not send on WhatsApp.';
+
+/** The Email page's note while it renders from the reason (drawing 56). */
+export const EMAIL_INHERITS_NOTE =
+  'Inherits the body - its own subject - shell, signature and reply-to injected';

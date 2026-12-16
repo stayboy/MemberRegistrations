@@ -1,3 +1,8 @@
+import type {
+  NotificationChangeAuthoredContent,
+  NotificationChangeAuthoredEmail,
+  NotificationChangeAuthoredWhatsapp,
+} from '../api/notification-change';
 import type { NotificationChannel } from '../api/notification-templates';
 import { COMPOSE_PAGE_ORDER } from './notification-compose';
 import type { ComposeStep } from './notification-compose';
@@ -11,16 +16,16 @@ import type { ComposeStep } from './notification-compose';
  *
  * One entry per `(event, date)`, versioned so a shape change drops a stale entry
  * instead of reading it as this one. A past date's entry is swept on mount.
+ *
+ * **v2** stores the draft's authored **content** as the draft write's own shape
+ * (`NotificationChangeAuthoredContent`): the shared SMS + inbox body, the email's
+ * subject and optional deviating body, and the WhatsApp binding. v1 held only
+ * `{body, subject}` and never left this branch, so a v1 entry is dropped rather
+ * than migrated.
  */
 
-export const COMPOSE_DRAFT_VERSION = 1;
+export const COMPOSE_DRAFT_VERSION = 2;
 export const COMPOSE_DRAFT_PREFIX = 'notification-compose:';
-
-/** The authored fields the officer typed, kept per mode. */
-export interface ComposeDraftContent {
-  readonly body: string;
-  readonly subject: string;
-}
 
 export interface ComposeDraftEntry {
   readonly v: typeof COMPOSE_DRAFT_VERSION;
@@ -33,8 +38,12 @@ export interface ComposeDraftEntry {
   readonly reason: string;
   /** The inbox title the last compose returned; empty before the first compose. */
   readonly title: string;
-  /** Null from a reason, whose text is the reason's own. */
-  readonly content: ComposeDraftContent | null;
+  /**
+   * The authored overrides, in the draft write's shape. Null from a reason until
+   * a channel is taken over; from scratch it carries the body and subject the
+   * Why step took.
+   */
+  readonly content: NotificationChangeAuthoredContent | null;
   readonly savedAt: string;
 }
 
@@ -51,6 +60,51 @@ export function newComposeDraftId(): string {
   return crypto.randomUUID();
 }
 
+function authoredFrom(value: unknown): NotificationChangeAuthoredContent | null | undefined {
+  if (value === null) return null;
+  if (value === undefined) return null;
+  if (typeof value !== 'object') return undefined;
+
+  const record = value as Record<string, unknown>;
+  const content: {
+    body?: string;
+    email?: NotificationChangeAuthoredEmail;
+    whatsapp?: NotificationChangeAuthoredWhatsapp;
+  } = {};
+
+  if (record.body !== undefined) {
+    if (typeof record.body !== 'string') return undefined;
+    content.body = record.body;
+  }
+
+  if (record.email !== undefined) {
+    if (record.email === null || typeof record.email !== 'object') return undefined;
+    const email = record.email as Record<string, unknown>;
+    if (typeof email.subject !== 'string') return undefined;
+    if (email.body !== undefined && typeof email.body !== 'string') return undefined;
+    content.email =
+      email.body !== undefined
+        ? { subject: email.subject, body: email.body }
+        : { subject: email.subject };
+  }
+
+  if (record.whatsapp !== undefined) {
+    if (record.whatsapp === null || typeof record.whatsapp !== 'object') return undefined;
+    const whatsapp = record.whatsapp as Record<string, unknown>;
+    if (typeof whatsapp.template !== 'string') return undefined;
+    const map = whatsapp.parameterMap;
+    if (map === null || typeof map !== 'object') return undefined;
+    const parameterMap: Record<string, number> = {};
+    for (const [name, slot] of Object.entries(map as Record<string, unknown>)) {
+      if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 1) return undefined;
+      parameterMap[name] = slot;
+    }
+    content.whatsapp = { template: whatsapp.template, parameterMap };
+  }
+
+  return content;
+}
+
 function entryFrom(parsed: unknown, occurrenceDate: string): ComposeDraftEntry | null {
   if (parsed === null || typeof parsed !== 'object') return null;
   const record = parsed as Record<string, unknown>;
@@ -61,14 +115,8 @@ function entryFrom(parsed: unknown, occurrenceDate: string): ComposeDraftEntry |
   if (!isPage(record.page)) return null;
   if (record.reasonId !== null && typeof record.reasonId !== 'string') return null;
   if (typeof record.reason !== 'string' || typeof record.title !== 'string') return null;
-  const content = record.content;
-  let authored: ComposeDraftContent | null = null;
-  if (content !== null && content !== undefined) {
-    if (typeof content !== 'object') return null;
-    const fields = content as Record<string, unknown>;
-    if (typeof fields.body !== 'string' || typeof fields.subject !== 'string') return null;
-    authored = { body: fields.body, subject: fields.subject };
-  }
+  const content = authoredFrom(record.content);
+  if (content === undefined) return null;
   if (typeof record.savedAt !== 'string') return null;
 
   return {
@@ -80,7 +128,7 @@ function entryFrom(parsed: unknown, occurrenceDate: string): ComposeDraftEntry |
     reasonId: record.reasonId,
     reason: record.reason,
     title: record.title,
-    content: authored,
+    content,
     savedAt: record.savedAt,
   };
 }

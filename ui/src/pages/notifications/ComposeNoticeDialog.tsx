@@ -25,18 +25,28 @@ import { useQuery } from '@tanstack/react-query';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { EventParentDetailItem } from '../../api/events';
 import {
+  getNotificationDefaults,
+  whatsappTemplateAllowlist,
+} from '../../api/notification-defaults';
+import {
   composeNoticeDraft,
   listChangeReasons,
+  type NotificationChangeAuthoredContent,
+  type NotificationChangeAuthoredEmail,
   type NotificationChangeDraftInput,
   type NotificationChangeDraftResult,
 } from '../../api/notification-change';
 import type { NotificationChannel } from '../../api/notification-templates';
-import { listNotificationSuppressions, type NotificationPlan } from '../../api/notification-plans';
+import {
+  listNotificationSuppressions,
+  type NotificationPlan,
+  type NotificationSuppression,
+} from '../../api/notification-plans';
 import { useSession } from '../../auth/SessionProvider';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { utcToday } from '../../format/member-form';
 import {
-  COMPOSE_PAGE_LABELS,
+  COMPOSE_PAGE_ORDER,
   COMPOSE_STEPS,
   NEEDS_CANCELLATION,
   SCHEDULED_NOTICE_TEXT,
@@ -45,6 +55,7 @@ import {
   SENTENCE_MAX_LENGTH,
   SUBJECT_MAX_LENGTH,
   BODY_MAX_LENGTH,
+  composeChannelState,
   composeDateFacts,
   emailSubjectProblem,
   noReasonNotice,
@@ -53,6 +64,8 @@ import {
   reasonSentenceProblem,
   refusalField,
   sentSplitText,
+  whatsappBindingProblem,
+  type ComposeChannelState,
   type ComposeStep,
 } from '../../format/notification-compose';
 import {
@@ -64,8 +77,10 @@ import {
   type ComposeDraftEntry,
 } from '../../format/notification-compose-draft';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
+import { whatsappParameterNames } from '../../format/notification-whatsapp';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { CancelOccurrenceDialog } from '../CancelOccurrenceDialog';
+import { ComposeContentStep } from './ComposeContentStep';
 
 const useStyles = makeStyles({
   body: {
@@ -272,8 +287,8 @@ export function ComposeNoticeDialog({
 
   const [draftId] = useState<string>(() => restored?.draftId ?? newComposeDraftId());
   const [step, setStep] = useState<ComposeStep>(restored?.step ?? 'why');
-  // The Content pager's page is restored with the step; Slice 2 renders it.
-  const [page] = useState<NotificationChannel>(restored?.page ?? 'sms');
+  // The Content pager's page, restored with the step.
+  const [page, setPage] = useState<NotificationChannel>(restored?.page ?? 'sms');
   /**
    * The officer's pick: a reason id, the scratch sentinel, or null for "not
    * chosen yet". Unpicked, the dialog starts **from a reason** - the first in
@@ -284,8 +299,15 @@ export function ComposeNoticeDialog({
     restored ? (restored.reasonId ?? SCRATCH_OPTION_VALUE) : null,
   );
   const [reason, setReason] = useState(restored?.reason ?? '');
-  const [body, setBody] = useState(restored?.content?.body ?? '');
-  const [subject, setSubject] = useState(restored?.content?.subject ?? '');
+  /**
+   * The draft's authored overrides, in the draft write's own shape: the shared
+   * SMS + inbox body, the email's subject and deviating body, the WhatsApp
+   * binding. From scratch the Why step fills the body and subject; from a reason
+   * it stays empty until a channel is taken over on Content.
+   */
+  const [content, setContent] = useState<NotificationChangeAuthoredContent>(
+    restored?.content ?? {},
+  );
   const [title, setTitle] = useState(restored?.title ?? '');
   const [composed, setComposed] = useState<NotificationChangeDraftResult | null>(null);
   // A saved, composable entry means the restore below is about to issue its one
@@ -298,6 +320,7 @@ export function ComposeNoticeDialog({
     readonly reason?: string;
     readonly body?: string;
     readonly subject?: string;
+    readonly whatsapp?: string;
   }>({});
   const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -313,6 +336,13 @@ export function ComposeNoticeDialog({
   const suppressionsQuery = useQuery({
     queryKey: ['notification-suppressions', baseUrl, event.id],
     queryFn: ({ signal }) => listNotificationSuppressions(baseUrl, token, event.id, signal),
+    enabled: Boolean(token),
+  });
+
+  // The WhatsApp page's allowlist: the church's approved template names.
+  const defaultsQuery = useQuery({
+    queryKey: ['notification-defaults', baseUrl],
+    queryFn: ({ signal }) => getNotificationDefaults(baseUrl, token, signal),
     enabled: Boolean(token),
   });
 
@@ -354,6 +384,51 @@ export function ComposeNoticeDialog({
       )
       ?.cancellationReason?.trim() ?? null;
 
+  // Each channel page's live control (the inbox is never suppressed - it is not
+  // a delivery channel) and its state marker (FR-83; drawings 56, 58).
+  const liveSuppressions = suppressionsQuery.data?.suppressions ?? [];
+  const suppressionByChannel: Readonly<
+    Record<NotificationChannel, NotificationSuppression | null>
+  > = {
+    sms: channelSuppression('sms'),
+    ussd: null,
+    email: channelSuppression('email'),
+    whatsapp: channelSuppression('whatsapp'),
+  };
+  const scratchOwn = activeReasonId === null;
+  const states: Readonly<Record<NotificationChannel, ComposeChannelState>> = {
+    sms: composeChannelState({
+      suppressed: suppressionByChannel.sms !== null,
+      own: scratchOwn || content.body !== undefined,
+    }),
+    ussd: composeChannelState({
+      suppressed: false,
+      own: scratchOwn || content.body !== undefined,
+    }),
+    email: composeChannelState({
+      suppressed: suppressionByChannel.email !== null,
+      own: scratchOwn || content.email !== undefined,
+    }),
+    whatsapp: composeChannelState({
+      suppressed: suppressionByChannel.whatsapp !== null,
+      own: scratchOwn || content.whatsapp !== undefined,
+    }),
+  };
+  const dateLine = [facts.dateLabel, facts.timeLabel, facts.venue].filter(Boolean).join(' · ');
+
+  function channelSuppression(
+    channel: Exclude<NotificationChannel, 'ussd'>,
+  ): NotificationSuppression | null {
+    return (
+      liveSuppressions.find(
+        (suppression) =>
+          suppression.revokedAt === null &&
+          suppression.axis === 'channel' &&
+          suppression.channel === channel,
+      ) ?? null
+    );
+  }
+
   const runCompose = useCallback(
     (input: NotificationChangeDraftInput) => composeNoticeDraft(baseUrl, token, event.id, input),
     [baseUrl, token, event.id],
@@ -377,7 +452,9 @@ export function ComposeNoticeDialog({
           ? { body: written.message }
           : field === 'subject'
             ? { subject: written.message }
-            : {},
+            : field === 'whatsapp'
+              ? { whatsapp: written.message }
+              : {},
     );
   }, []);
 
@@ -415,10 +492,10 @@ export function ComposeNoticeDialog({
       reasonId: activeReasonId,
       reason,
       title,
-      content: activeReasonId === null ? { body, subject } : null,
+      content: payloadFromContent(content) ?? null,
       savedAt: new Date().toISOString(),
     });
-  }, [draftId, event.id, occurrenceDate, step, page, activeReasonId, reason, body, subject, title]);
+  }, [draftId, event.id, occurrenceDate, step, page, activeReasonId, reason, content, title]);
 
   function whyProblems(): {
     readonly reason?: string;
@@ -430,22 +507,52 @@ export function ComposeNoticeDialog({
       return problem ? { reason: problem } : {};
     }
     const problems: { body?: string; subject?: string } = {};
-    const bodyProblem = noticeBodyProblem(body);
+    const bodyProblem = noticeBodyProblem(content.body ?? '');
     if (bodyProblem) problems.body = bodyProblem;
-    const subjectProblem = emailSubjectProblem(subject);
+    const subjectProblem = emailSubjectProblem(content.email?.subject ?? '');
     if (subjectProblem) problems.subject = subjectProblem;
     return problems;
   }
 
-  function draftInputFromState(): NotificationChangeDraftInput {
-    if (activeReasonId !== null) {
-      return { draftId, occurrenceDate, reasonId: activeReasonId, reason: reason.trim() };
+  /**
+   * The Content step's own checks, made before the draft write so the officer
+   * sees the fault on the field rather than the API's 422: the shared body, the
+   * email subject, and a binding that names a template but no parameter.
+   */
+  function contentProblems(): {
+    readonly body?: string;
+    readonly subject?: string;
+    readonly whatsapp?: string;
+  } {
+    const problems: { body?: string; subject?: string; whatsapp?: string } = {};
+    if (content.body !== undefined) {
+      const bodyProblem = noticeBodyProblem(content.body);
+      if (bodyProblem) problems.body = bodyProblem;
     }
-    return {
-      draftId,
-      occurrenceDate,
-      content: { body, email: { subject: subject.trim() } },
-    };
+    if (content.email) {
+      const subjectProblem = emailSubjectProblem(content.email.subject);
+      if (subjectProblem) problems.subject = subjectProblem;
+    }
+    if (content.whatsapp) {
+      const named = whatsappParameterNames(content.whatsapp.parameterMap).length;
+      const bindingProblem = whatsappBindingProblem(content.whatsapp.template, named);
+      if (bindingProblem) problems.whatsapp = bindingProblem;
+    }
+    return problems;
+  }
+
+  function draftInputFromState(): NotificationChangeDraftInput {
+    const authored = payloadFromContent(content);
+    if (activeReasonId !== null) {
+      return {
+        draftId,
+        occurrenceDate,
+        reasonId: activeReasonId,
+        reason: reason.trim(),
+        ...(authored ? { content: authored } : {}),
+      };
+    }
+    return { draftId, occurrenceDate, content: authored ?? {} };
   }
 
   /**
@@ -481,14 +588,99 @@ export function ComposeNoticeDialog({
     setFieldErrors({});
     setComposed(null);
     setSelection(value);
-    if (value === SCRATCH_OPTION_VALUE) {
-      // The sentence is the assisted path's one text; the scratch fields take
-      // over, and the confirmation said the typed text is not kept.
-      setReason('');
-    } else {
-      setBody('');
-      setSubject('');
+    // The fields the other mode owns are replaced, never merged: the scratch
+    // draft's own body and subject go with its mode (FR-83's confirmation).
+    setContent({});
+    if (value === SCRATCH_OPTION_VALUE) setReason('');
+  }
+
+  /**
+   * **Write this channel myself** (FR-83; drawing 58): the channel's current
+   * render becomes the draft's own words, so a later reason edit cannot reach it.
+   * SMS and the inbox share one body, so either takeover writes that body and
+   * both pages read it as `own`.
+   */
+  function takeover(channel: NotificationChannel): void {
+    if (!composed) return;
+    setFailure(null);
+    setFieldErrors({});
+
+    if (channel === 'sms' || channel === 'ussd') {
+      setContent((current) => ({ ...current, body: composed.sample.sms.body }));
+      return;
     }
+    if (channel === 'email') {
+      setContent((current) => ({
+        ...current,
+        email: { subject: composed.sample.email.subject, body: composed.sample.email.text },
+      }));
+      return;
+    }
+    // WhatsApp's binding is a template name and its ordered map, never prose:
+    // the reason's own binding if it had one, otherwise an empty picker.
+    const reasonBinding = reasons.find((candidate) => candidate.id === activeReasonId)?.content
+      .whatsapp;
+    setContent((current) => ({
+      ...current,
+      whatsapp: current.whatsapp ?? reasonBinding ?? { template: '', parameterMap: {} },
+    }));
+  }
+
+  /** One field's edit clears the error it was showing; the draft keeps the rest. */
+  function editContent(
+    change: (current: NotificationChangeAuthoredContent) => NotificationChangeAuthoredContent,
+  ): void {
+    setContent(change);
+    setFieldErrors((current) => ({
+      ...current,
+      body: undefined,
+      subject: undefined,
+      whatsapp: undefined,
+    }));
+  }
+
+  /**
+   * A Content step's forward verb - the pane's Next channel or the foot's Next -
+   * checks the fields, re-issues the draft write with the same `draftId`, and only
+   * then moves. A refusal stays on the page with the banner and the field.
+   */
+  async function composeAndMove(move: () => void): Promise<void> {
+    if (composing) return;
+
+    const problems = contentProblems();
+    if (Object.keys(problems).length > 0) {
+      setFieldErrors((current) => ({ ...current, ...problems }));
+      if (problems.body) setPage('sms');
+      else if (problems.subject) setPage('email');
+      else if (problems.whatsapp) setPage('whatsapp');
+      return;
+    }
+
+    setComposing(true);
+    setFailure(null);
+    try {
+      applyComposed(await runCompose(draftInputFromState()));
+      move();
+    } catch (error) {
+      applyRefusal(error);
+    } finally {
+      setComposing(false);
+    }
+  }
+
+  /** The pager's forward walk: the next channel, or Review and send on the last. */
+  function nextChannel(): void {
+    void composeAndMove(() => {
+      const at = COMPOSE_PAGE_ORDER.indexOf(page);
+      const next = COMPOSE_PAGE_ORDER[at + 1];
+      if (next) setPage(next);
+      else setStep('review');
+    });
+  }
+
+  /** The foot's Next on Content keeps the step verbs' meaning: enter Review. */
+  function leaveContent(): void {
+    void composeAndMove(() => setStep('review'));
   }
 
   /**
@@ -499,7 +691,7 @@ export function ComposeNoticeDialog({
     if (value === selectedValue) return;
     const crossesMode = (value === SCRATCH_OPTION_VALUE) !== isScratch;
     const typed = isScratch
-      ? body.trim().length > 0 || subject.trim().length > 0
+      ? (content.body ?? '').trim().length > 0 || (content.email?.subject ?? '').trim().length > 0
       : reason.trim().length > 0;
     if (crossesMode && typed) {
       setPendingSwitch(value);
@@ -668,11 +860,16 @@ export function ComposeNoticeDialog({
                           <Label>Email subject</Label>
                           <Input
                             aria-label="Email subject"
-                            value={subject}
+                            value={content.email?.subject ?? ''}
                             maxLength={SUBJECT_MAX_LENGTH}
                             onChange={(_, data) => {
-                              setSubject(data.value);
-                              setFieldErrors((current) => ({ ...current, subject: undefined }));
+                              editContent((current) => ({
+                                ...current,
+                                email: {
+                                  ...(current.email ?? { subject: '' }),
+                                  subject: data.value,
+                                },
+                              }));
                             }}
                           />
                           {fieldErrors.subject ? (
@@ -684,13 +881,12 @@ export function ComposeNoticeDialog({
                           <Label>The notice</Label>
                           <Textarea
                             aria-label="The notice"
-                            value={body}
+                            value={content.body ?? ''}
                             rows={4}
                             maxLength={BODY_MAX_LENGTH}
                             resize="vertical"
                             onChange={(_, data) => {
-                              setBody(data.value);
-                              setFieldErrors((current) => ({ ...current, body: undefined }));
+                              editContent((current) => ({ ...current, body: data.value }));
                             }}
                           />
                           {fieldErrors.body ? (
@@ -749,9 +945,46 @@ export function ComposeNoticeDialog({
                     ) : null}
                   </>
                 ) : step === 'content' ? (
-                  <Text size={200} className={styles.placeholder}>
-                    {`Content · ${COMPOSE_PAGE_LABELS[page]}. The channel pages and their takeover land in the next slice.`}
-                  </Text>
+                  composed ? (
+                    <ComposeContentStep
+                      page={page}
+                      sample={composed.sample}
+                      dateLine={dateLine}
+                      states={states}
+                      suppressions={suppressionByChannel}
+                      content={content}
+                      whatsappAllowlist={whatsappTemplateAllowlist(defaultsQuery.data)}
+                      includeReasonParameter={activeReasonId !== null}
+                      fieldErrors={fieldErrors}
+                      busy={composing}
+                      onPageChange={setPage}
+                      onNextChannel={nextChannel}
+                      onTakeover={takeover}
+                      onBodyChange={(text) => {
+                        editContent((current) => ({ ...current, body: text }));
+                      }}
+                      onSubjectChange={(text) => {
+                        editContent((current) => ({
+                          ...current,
+                          email: { ...(current.email ?? { subject: '' }), subject: text },
+                        }));
+                      }}
+                      onEmailBodyChange={(text) => {
+                        editContent((current) => ({
+                          ...current,
+                          email:
+                            text === ''
+                              ? { subject: current.email?.subject ?? '' }
+                              : { subject: current.email?.subject ?? '', body: text },
+                        }));
+                      }}
+                      onWhatsappChange={(binding) => {
+                        editContent((current) => ({ ...current, whatsapp: binding }));
+                      }}
+                    />
+                  ) : (
+                    <Spinner size="tiny" label="Composing the notice…" />
+                  )
                 ) : (
                   <Text size={200} className={styles.placeholder}>
                     {`Review and send${composed ? ` · ${title}` : ''}. The counts, the timing and the send verb land in the next slice.`}
@@ -809,7 +1042,7 @@ export function ComposeNoticeDialog({
               appearance="primary"
               onClick={() => {
                 if (step === 'why') void leaveWhy();
-                else if (step === 'content') setStep('review');
+                else if (step === 'content') leaveContent();
               }}
               disabled={primaryDisabled}
             >
@@ -828,22 +1061,54 @@ function hasComposableText(entry: ComposeDraftEntry): boolean {
   return (entry.content?.body ?? '').trim().length > 0;
 }
 
+/**
+ * The content the draft write carries: the same shape the entry stores, scrubbed
+ * of the facts a write cannot accept - a blank subject is not sent (the server
+ * falls back to the title), and a WhatsApp binding with no template is dropped
+ * (an untaken picker is not a binding). `undefined` when nothing is authored, so
+ * a reason-only notice sends no `content` at all.
+ */
+function payloadFromContent(
+  content: NotificationChangeAuthoredContent,
+): NotificationChangeAuthoredContent | undefined {
+  const authored: {
+    body?: string;
+    email?: NotificationChangeAuthoredEmail;
+    whatsapp?: { template: string; parameterMap: Record<string, number> };
+  } = {};
+
+  if (content.body !== undefined) authored.body = content.body;
+  if (content.email && content.email.subject.trim().length > 0) {
+    authored.email =
+      content.email.body !== undefined
+        ? { subject: content.email.subject.trim(), body: content.email.body }
+        : { subject: content.email.subject.trim() };
+  }
+  if (content.whatsapp && content.whatsapp.template.trim().length > 0) {
+    authored.whatsapp = {
+      template: content.whatsapp.template.trim(),
+      parameterMap: { ...content.whatsapp.parameterMap },
+    };
+  }
+
+  return Object.keys(authored).length > 0 ? authored : undefined;
+}
+
 /** The restore's draft write: same id, same facts, fresh document and etag. */
 function draftInputFromEntry(entry: ComposeDraftEntry): NotificationChangeDraftInput {
+  const authored = entry.content ? payloadFromContent(entry.content) : undefined;
   if (entry.reasonId !== null) {
     return {
       draftId: entry.draftId,
       occurrenceDate: entry.occurrenceDate,
       reasonId: entry.reasonId,
       reason: entry.reason.trim(),
+      ...(authored ? { content: authored } : {}),
     };
   }
   return {
     draftId: entry.draftId,
     occurrenceDate: entry.occurrenceDate,
-    content: {
-      body: entry.content?.body ?? '',
-      email: { subject: (entry.content?.subject ?? '').trim() },
-    },
+    content: authored ?? {},
   };
 }

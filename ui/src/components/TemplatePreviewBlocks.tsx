@@ -8,6 +8,12 @@ import type {
 } from '../api/notification-templates';
 import { channelLabel, slotKindLabel } from '../format/notifications';
 import { offsetInWords } from '../format/notification-offset';
+import {
+  ChannelRender,
+  inboxScreens,
+  PREVIEW_CHANNEL_ORDER,
+  whatsappParameters,
+} from './ChannelRender';
 import { usePreviewStyles } from './template-preview-styles';
 
 /**
@@ -33,12 +39,7 @@ import { usePreviewStyles } from './template-preview-styles';
  */
 
 /** The channel order the pager draws, as the signed previews show it. */
-export const PREVIEW_CHANNEL_ORDER: readonly NotificationChannel[] = [
-  'email',
-  'sms',
-  'whatsapp',
-  'ussd',
-];
+export { PREVIEW_CHANNEL_ORDER };
 
 /** One schedule slot, as the preview read describes it. */
 export interface PreviewSlotEntry {
@@ -132,19 +133,6 @@ export const NO_SAMPLE_COPY = 'There is nothing to fill in yet — no event matc
 
 function recipientsFor(preview: NotificationTemplatePreview, channel: NotificationChannel): number {
   return preview.counts[channel];
-}
-
-/**
- * The WhatsApp parameter list. The read joins the ordered values with ` · ` and
- * carries no list of its own, so this splits the joined body: a value that itself
- * contains ` · ` would split into two rows. Keep the joined render until the read
- * carries the parameters as their own field.
- */
-function whatsappParameters(body: string): readonly string[] {
-  return body
-    .split(' · ')
-    .map((part) => part.trim())
-    .filter((part) => part.length > 0);
 }
 
 export interface PreviewChannelPagerProps {
@@ -251,13 +239,49 @@ export function TemplatePreviewBlocks({
           </div>
 
           {channel === 'email' ? (
-            <EmailBlock block={block} />
+            <ChannelRender
+              channel="email"
+              body={block.body}
+              subject={block.subject}
+              html={block.html}
+            />
           ) : channel === 'sms' ? (
-            <SmsBlock block={block} preview={preview} />
+            <ChannelRender
+              channel="sms"
+              body={block.body}
+              caption={
+                <Text className={styles.caption}>
+                  {`${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} SMS segments - measured over the audience's shortest and longest names`}
+                </Text>
+              }
+            />
           ) : channel === 'ussd' ? (
-            <InboxBlock block={block} />
+            <ChannelRender
+              channel="ussd"
+              body={block.body}
+              screens={block.screens}
+              caption={
+                <Text className={styles.caption}>
+                  {`${inboxScreens(block.screens, block.body).length} handset screen${
+                    inboxScreens(block.screens, block.body).length === 1 ? '' : 's'
+                  } - the inbox body is the SMS body unless the slot owns one`}
+                </Text>
+              }
+            />
           ) : (
-            <WhatsappBlock block={block} />
+            <ChannelRender
+              channel="whatsapp"
+              body={block.body}
+              templateName={block.templateName}
+              parameters={whatsappParameters(block.body)}
+              headerMediaUrl={block.headerMediaUrl}
+              caption={
+                <Text className={styles.caption}>
+                  The approved template&apos;s parameters in order - the provider sets the final
+                  spacing.
+                </Text>
+              }
+            />
           )}
 
           <Text className={styles.caption}>
@@ -270,111 +294,6 @@ export function TemplatePreviewBlocks({
         </Text>
       )}
     </div>
-  );
-}
-
-function EmailBlock({ block }: { readonly block: NotificationTemplatePreviewBlock }) {
-  const styles = usePreviewStyles();
-  return (
-    <>
-      {block.subject ? (
-        <Text className={styles.subject}>
-          <span className={styles.caption}>Subject</span>
-          {block.subject}
-        </Text>
-      ) : null}
-      {block.html ? (
-        <iframe
-          className={styles.emailFrame}
-          // A sandbox with no tokens: no scripts, no forms, no same-origin reach
-          // into the officer's session (FR-78). The document is the server's.
-          sandbox=""
-          srcDoc={block.html}
-          title="The email as it sends, in a sandboxed frame"
-        />
-      ) : (
-        <Text className={styles.bodyText}>{block.body}</Text>
-      )}
-    </>
-  );
-}
-
-function SmsBlock({
-  block,
-  preview,
-}: {
-  readonly block: NotificationTemplatePreviewBlock;
-  readonly preview: NotificationTemplatePreview;
-}) {
-  const styles = usePreviewStyles();
-  const range = preview.smsSegmentRange;
-  return (
-    <>
-      <Text className={styles.bodyText}>{block.body}</Text>
-      <Text className={styles.caption}>
-        {`${range.min}–${range.max} SMS segments - measured over the audience's shortest and longest names`}
-      </Text>
-    </>
-  );
-}
-
-function InboxBlock({ block }: { readonly block: NotificationTemplatePreviewBlock }) {
-  const styles = usePreviewStyles();
-  const screens = block.screens.length > 0 ? block.screens : [block.body];
-  return (
-    <>
-      <ul className={styles.screens} aria-label="Handset screens">
-        {screens.map((screen, index) => (
-          <li key={`${index}-${screen.slice(0, 12)}`} className={styles.screen}>
-            <span className={styles.screenIndex}>{`Screen ${index + 1} of ${screens.length}`}</span>
-            {screen}
-          </li>
-        ))}
-      </ul>
-      <Text className={styles.caption}>
-        {`${screens.length} handset screen${screens.length === 1 ? '' : 's'} - the inbox body is the SMS body unless the slot owns one`}
-      </Text>
-    </>
-  );
-}
-
-function WhatsappBlock({ block }: { readonly block: NotificationTemplatePreviewBlock }) {
-  const styles = usePreviewStyles();
-  const parameters = whatsappParameters(block.body);
-  return (
-    <>
-      {block.templateName ? (
-        <>
-          <Text className={styles.caption}>Template</Text>
-          <Text className={styles.whatsappName}>{block.templateName}</Text>
-        </>
-      ) : null}
-      {block.headerMediaUrl ? (
-        <img
-          className={styles.headerMedia}
-          src={block.headerMediaUrl}
-          alt="The plan's poster, drawn as the WhatsApp header"
-        />
-      ) : (
-        // The labelled stand-in the read's own email block draws when no design
-        // resolves: a label and a caption, never a URL and never the token.
-        <div className={styles.sampleFlier}>
-          <span className={styles.sampleFlierLabel}>Sample flier</span>
-          <Text className={styles.caption}>This event&apos;s plan carries no design yet.</Text>
-        </div>
-      )}
-      <ul className={styles.parameters} aria-label="WhatsApp parameters">
-        {parameters.map((parameter, index) => (
-          <li key={`${index}-${parameter.slice(0, 12)}`} className={styles.parameter}>
-            <span className={styles.parameterSlot}>{`${index + 1}.`}</span>
-            {parameter}
-          </li>
-        ))}
-      </ul>
-      <Text className={styles.caption}>
-        The approved template&apos;s parameters in order - the provider sets the final spacing.
-      </Text>
-    </>
   );
 }
 

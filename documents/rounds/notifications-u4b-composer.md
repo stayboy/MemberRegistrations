@@ -107,6 +107,11 @@ Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only 
 - Baseline on `bf02f57` (+ spec clarifications uncommitted): parent `verify:fast` **4/4 PASS**.
 - Deps installed via the guard stamp in this worktree before the baseline.
 
+- Slice 1 (dialog shell + Why step) parent gate: composer + EventDetailPage dom **78/78** (worker node lane 686).
+- Slice 2 (Content step: named pager, four channel pages, takeover, WhatsApp pane, counters) parent gate:
+  composer + preview dialog + slot wizard dom **58/58** in the parent run (worker reports composer 24/24 and the
+  three suites 120/120 together); `ChannelRender` extracted at the preview renderers' second call site.
+
 gate-run 2026-12-16T07:41:24.925Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance

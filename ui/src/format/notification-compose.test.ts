@@ -20,6 +20,15 @@ import {
   SCRATCH_OPTION_VALUE,
   refusalField,
   SCHEDULED_NOTICE_TEXT,
+  CHANNEL_STATE_WORDS,
+  NOTICE_WHATSAPP_PARAMETER_NAMES,
+  composeChannelState,
+  inboxCounterText,
+  smsCounterText,
+  suppressedRenderNote,
+  suppressionExplanation,
+  suppressionLine,
+  whatsappBindingProblem,
 } from './notification-compose';
 
 /**
@@ -250,7 +259,47 @@ describe('the one sentence (FR-83)', () => {
     expect(refusalField('reason_not_plain')).toBe('reason');
     expect(refusalField('reason_not_found')).toBe('reason');
     expect(refusalField('body_empty')).toBe('body');
+    expect(refusalField('whatsapp_parameter_gap')).toBe('whatsapp');
     expect(refusalField('plan_not_in_force')).toBe('form');
+  });
+});
+
+describe('the Content step (FR-83; drawings 56, 58)', () => {
+  it('marks a page off over own over ready', () => {
+    expect(composeChannelState({ suppressed: true, own: true })).toBe('off');
+    expect(composeChannelState({ suppressed: false, own: true })).toBe('own');
+    expect(composeChannelState({ suppressed: false, own: false })).toBe('ready');
+    expect(CHANNEL_STATE_WORDS).toEqual({
+      ready: 'ready',
+      off: 'off · suppressed',
+      own: 'own',
+    });
+  });
+
+  it('states the sample’s count with the cap, never a range', () => {
+    expect(smsCounterText(1)).toBe('Sample recipient · 1 segment · the cap is 3');
+    expect(smsCounterText(2)).toBe('Sample recipient · 2 segments · the cap is 3');
+    expect(inboxCounterText(2)).toBe('Sample recipient · 2 screens · the cap is 4');
+  });
+
+  it('offers the closed body names plus reason as the notice’s WhatsApp grammar', () => {
+    expect(NOTICE_WHATSAPP_PARAMETER_NAMES[0]).toBe('reason');
+    expect(NOTICE_WHATSAPP_PARAMETER_NAMES).toHaveLength(17);
+    expect(NOTICE_WHATSAPP_PARAMETER_NAMES).toContain('firstName');
+  });
+
+  it('refuses a binding that names a template but no parameter', () => {
+    expect(whatsappBindingProblem('', 0)).toBeNull();
+    expect(whatsappBindingProblem('service_cancelled_v1', 1)).toBeNull();
+    expect(whatsappBindingProblem('service_cancelled_v1', 0)).toContain('at least one parameter');
+  });
+
+  it('states a suppressed page without offering a control', () => {
+    expect(suppressionLine('SMS')).toBe('SMS is off for this event - 0 will send.');
+    expect(suppressionExplanation('sms')).toContain('The inbox keeps the SMS body');
+    expect(suppressionExplanation('email')).toContain('turn Email back on');
+    expect(suppressedRenderNote('sms')).toContain('the inbox still receives this body');
+    expect(suppressedRenderNote('email')).toBe('Suppressed: 0 will send while Email is off.');
   });
 });
 

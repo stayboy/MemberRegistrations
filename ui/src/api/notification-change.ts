@@ -61,6 +61,18 @@ export interface NoticeSample {
   readonly whatsapp: { readonly template: string; readonly parameters: readonly string[] } | null;
 }
 
+/** The email overrides on the draft write: its own subject, and a deviating body. */
+export interface NotificationChangeAuthoredEmail {
+  readonly subject: string;
+  readonly body?: string;
+}
+
+/** The WhatsApp binding on the draft write: a template name and its ordered map. */
+export interface NotificationChangeAuthoredWhatsapp {
+  readonly template: string;
+  readonly parameterMap: Readonly<Record<string, number>>;
+}
+
 /**
  * The officer's authored content on the draft write (FR-83): one body for SMS
  * and the inbox, and from scratch the email subject and body. From a reason it
@@ -68,11 +80,8 @@ export interface NoticeSample {
  */
 export interface NotificationChangeAuthoredContent {
   readonly body?: string;
-  readonly email?: { readonly subject: string; readonly body?: string };
-  readonly whatsapp?: {
-    readonly template: string;
-    readonly parameterMap: Readonly<Record<string, number>>;
-  };
+  readonly email?: NotificationChangeAuthoredEmail;
+  readonly whatsapp?: NotificationChangeAuthoredWhatsapp;
 }
 
 /** The draft write's body: the client's uuid, the date, and the authored facts. */
