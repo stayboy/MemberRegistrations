@@ -182,6 +182,15 @@
 > sentence carries the schedule-differs branch (until revised), per the fixture-conflict grill.
 > No approval authorises a commit.
 
+> **The AC-104 verb-placement clarification is applied 2026-12-16 and PENDING the reviewer seat and the owner's re-approval.**
+> AC-104 said a cancelled date's rows "carry the same Send a change notice verb", which reads as a per-kind-row
+> mandate against AC-92's "never on a kind instance" — the ambiguity produced a wrong per-row drawing in the U4b
+> sitting before the owner ruled one verb per date. The clause now says the date's own row carries the one verb and
+> no kind instance under a date carries one, and the date row's drawn text drops the instance-level phrase (those
+> rows read `cancelled`, not `cancelled - occurrence cancelled`; the richer code stays the instance-row reading in
+> AC-92 and its claims). Wording only: no behaviour changes, and AC-92 is untouched.
+> No approval authorises a commit.
+
 # Spec - Event notifications, revisions and member alert preferences
 
 **Status:** **APPROVED 2026-12-02** for inbox inheritance, per-slot content, the
@@ -3000,9 +3009,9 @@ instances do not return until a further revision is made. (FR-5, FR-96)
 `scheduled`**, shown only when the plan has **at least one instance in `sent` ever** - a date added after the
 announcement still counts - whether or not
 a `scheduled` instance remained at cancellation; the verb appears only while a **revision is in force and the event is
-active**, otherwise the date is counted with no verb; the line is a **disclosure, never a verb**, and each date in its disclosure list carries **Send a change notice**, which opens the composer with that date; those rows read
-`cancelled - occurrence cancelled` with the reason beneath, carry the same **Send a change notice** verb, and are
-absent from the tab counts and the next-send line; a date with no scheduled instance left reads "no scheduled
+active**, otherwise the date is counted with no verb; the line is a **disclosure, never a verb**, and each date in its disclosure list carries **Send a change notice**, which opens the composer with that date; those date rows read
+`cancelled` with the reason beneath and carry that one verb, and no kind instance under a date carries a
+verb (AC-92); all are absent from the tab counts and the next-send line; a date with no scheduled instance left reads "no scheduled
 notifications left" beside it; **And** a **separate** cancelled-count line counts the dates; **When** a notice for
 that date reaches `sent`, or the date passes, **Then** the line clears. (FR-93, FR-96)
 
