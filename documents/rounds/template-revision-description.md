@@ -3,7 +3,7 @@
 |                        |                                                                                                                            |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Status                 | OPEN — owner "begin" (2026-12-16) after the spec amendment merged (#350); mock sitting first, then migration + wire + UI   |
-| Base                   | `94e301b`                                                                                                                  |
+| Base                   | `aaa85c1` (merge of main `8c24fc9` at open)                                                                                |
 | Tier                   | 2 — additive migration, publish wire change, new dialog + rail display; reviewer gate independent                          |
 | Mode                   | `attended` (14-question grill accepted in full, owner "all yes" 2026-12-15; spec re-approved at `1d164c56…`)               |
 | Worktree               | `template-revision-description` (this session) — sole checkout of `feat/template-revision-description` at open             |
@@ -71,10 +71,10 @@ Seat: consistent — pending the close review; the reviewer seat (free flash:121
 
 ## Verification
 
-- Baseline on `94e301b` before any round code: parent `verify:fast` **4/4 PASS**.
+- Baseline on merged base `aaa85c1`: `verify:fast` 3/4 — single load flake in `event-parent-migration` (isolated **9/9 pass**); a pre-merge run on the round-open tree was 4/4. CI `verify` is the witness.
 - Deps installed via the guard stamp in this worktree before the baseline.
 
-gate-run 2026-12-16T03:32:01.055Z profile=fast steps=4/4 lines=4 bytes=964
+gate-run 2026-12-16T04:19:50.182Z profile=fast steps=3/4 lines=25 bytes=1989
 
 ## Acceptance
 

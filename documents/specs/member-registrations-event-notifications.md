@@ -177,7 +177,8 @@
 > their frozen revision until re-frozen. Behavioural with two named hard gates for its round (owner named
 > them by accepting the grill in full, 2026-12-15): migration `0045_template_revision_publish_summary`
 > (additive, no backfill) and the publish wire change. Its clauses: FR-87 and FR-88 amended, the publish
-> and template-read API rows. See the template-revision-description round (opens after this approval).
+> and template-read API rows. See the template-revision-description round (opens after this approval). Clarified 2026-12-16: the consequence
+> sentence carries the schedule-differs branch (until revised), per the fixture-conflict grill.
 > No approval authorises a commit.
 
 # Spec - Event notifications, revisions and member alert preferences
@@ -2371,7 +2372,8 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   record's name and description. A publish whose resolved content is identical to the ready revision it
   supersedes MUST still succeed, its summary naming that nothing changed since that revision, the reason still
   required. The publish confirmation MUST show the compiled list grouped by section and
-  state that plans in force keep their frozen revision until re-frozen; the confirmation publishes the saved
+  state that plans in force keep their frozen revision until re-frozen — or, when the newer ready revision's schedule differs, until revised
+  (AC-92's schedule test decides which); the confirmation publishes the saved
   head only, and the page's Publish verb stays disabled while the form holds unsaved edits. Both fields read back as
   `publishSummary` and `publishReason`, null until published and read on the template's Revisions rail, and
   neither is ever edited after publish. An edit MUST write a draft **beside** the ready revision, which MUST keep serving until the draft is
