@@ -3284,4 +3284,33 @@ create unique index if not exists notification_slot_instances_announce_once
   where occurrence_date is null and slot_id is not null;
 `,
   },
+  {
+    version: '0045_template_revision_publish_summary',
+    sql: `
+-- The publish summary and its required reason (FR-87, the
+-- template-revision-description amendment): the compiled change summary is
+-- frozen on the revision beside the officer's reason, and both are null until
+-- the revision is published. Additive, no backfill - rows published before this
+-- migration keep null fields and the read serves null for them.
+--
+-- The one-way stamp check ties a value to a publish: a summary or reason
+-- without a \`published_at\` is a write bug, while a legacy published row with
+-- neither is legal. Drop-then-create keeps a re-run idempotent.
+alter table notification_template_revisions
+  add column if not exists publish_summary text,
+  add column if not exists publish_reason text;
+
+alter table notification_template_revisions
+  drop constraint if exists notification_template_revisions_publish_reason_check;
+alter table notification_template_revisions
+  add constraint notification_template_revisions_publish_reason_check
+  check (publish_reason is null or length(btrim(publish_reason)) between 1 and 500);
+
+alter table notification_template_revisions
+  drop constraint if exists notification_template_revisions_publish_stamp_check;
+alter table notification_template_revisions
+  add constraint notification_template_revisions_publish_stamp_check
+  check ((publish_summary is null and publish_reason is null) or published_at is not null);
+`,
+  },
 ];

@@ -551,7 +551,9 @@ describe('plan designs (FR-22, 0043)', () => {
     expect(saved.status).toBe(200);
     const published = await request(harness.app)
       .post(`/v1/notification-templates/${templateId}/publish`)
-      .set(writeHeaders);
+      .set(writeHeaders)
+      .set('If-Match', saved.headers.etag)
+      .send({ publishReason: 'The template update' });
     expect(published.status).toBe(200);
 
     const revised = await revise(harness.app, eventId, templateId);
@@ -590,7 +592,9 @@ describe('plan designs (FR-22, 0043)', () => {
     expect(saved.status).toBe(200);
     const published = await request(harness.app)
       .post(`/v1/notification-templates/${templateId}/publish`)
-      .set(writeHeaders);
+      .set(writeHeaders)
+      .set('If-Match', saved.headers.etag)
+      .send({ publishReason: 'The template update' });
     expect(published.status).toBe(200);
 
     const refrozen = await request(harness.app)

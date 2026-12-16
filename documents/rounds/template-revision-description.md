@@ -100,6 +100,7 @@ Seat: consistent — pending the close review; the reviewer seat (free flash:121
 ## Verification
 
 - Baseline on merged base `aaa85c1`: `verify:fast` 3/4 — single load flake in `event-parent-migration` (isolated **9/9 pass**); a pre-merge run on the round-open tree was 4/4. CI `verify` is the witness.
+- Slice A (migration 0045 + publish summary/reason/If-Match + publish-preview) parent spot-gate: compiler/templates/preview/migration/snapshot/divergence **72 passed, 3 skipped** (pooled legs).
 - Fixture-conflict re-cut signed by the owner 2026-12-16 (Revise line across 17 plan states, rail note across 12 editor states, 69/39c corrections); FR-87 consequence clarification approved at `5a11f0a9…`.
 - Deps installed via the guard stamp in this worktree before the baseline.
 

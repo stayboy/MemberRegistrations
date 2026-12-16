@@ -1342,6 +1342,10 @@ export const notificationTemplateRevisionSchema = z
     updatedAt: z.string(),
     publishedBy: z.string().nullable(),
     publishedAt: z.string().nullable(),
+    /** The frozen compiled change summary; null until published (FR-87). */
+    publishSummary: z.string().nullable(),
+    /** The officer's publish reason, trimmed 1-500; null until published. */
+    publishReason: z.string().nullable(),
     /** When a plan revision froze this one; null until then. */
     frozenAt: z.string().nullable(),
   })
@@ -1431,6 +1435,64 @@ export const notificationTemplateUpdateSchema = z
     scope: notificationTemplateScopeSchema,
     schedule: notificationTemplateScheduleInputSchema,
     content: notificationTemplateContentSchema,
+  })
+  .strict();
+
+/**
+ * The publish body (FR-87): the officer's required reason. The route maps a
+ * missing, blank or over-500-character reason to `422 reason_required` /
+ * `422 reason_too_long` rather than the generic validation error, and trims it
+ * before it is stored.
+ */
+export const notificationTemplatePublishInputSchema = z
+  .object({ publishReason: z.string() })
+  .strict();
+
+/** The summary's three section ids, in reading order. */
+export const NOTIFICATION_PUBLISH_SUMMARY_SECTIONS = [
+  'applies-to',
+  'schedule',
+  'messages',
+] as const;
+
+export const notificationTemplatePublishSummarySectionSchema = z
+  .object({
+    id: z.enum(NOTIFICATION_PUBLISH_SUMMARY_SECTIONS),
+    title: z.string(),
+    lines: z.array(z.string()),
+  })
+  .strict();
+
+/** One frozen template revision still serving a plan, and how many plans hold it. */
+export const notificationTemplatePublishPlanCountSchema = z
+  .object({
+    revision: z.number().int().positive(),
+    count: z.number().int().nonnegative(),
+  })
+  .strict();
+
+/**
+ * `GET …/publish-preview` (FR-87): the compiled summary for the head draft
+ * against the ready revision it would supersede, plus the in-force plan counts
+ * the confirmation's consequence line states by revision.
+ */
+export const notificationTemplatePublishPreviewSchema = z
+  .object({
+    templateId: z.string(),
+    /** The draft being published. */
+    draftRevision: z.number().int().positive(),
+    /** The ready revision it supersedes; null on a first publish. */
+    baselineRevision: z.number().int().positive().nullable(),
+    unchanged: z.boolean(),
+    /** The same text the publish transaction will store frozen. */
+    summary: z.string(),
+    sections: z.array(notificationTemplatePublishSummarySectionSchema),
+    inForce: z
+      .object({
+        total: z.number().int().nonnegative(),
+        byRevision: z.array(notificationTemplatePublishPlanCountSchema),
+      })
+      .strict(),
   })
   .strict();
 
@@ -1600,6 +1662,18 @@ export type NotificationTemplateList = z.infer<typeof notificationTemplateListSc
 export type NotificationTemplateListQuery = z.infer<typeof notificationTemplateListQuerySchema>;
 export type NotificationTemplateCreate = z.infer<typeof notificationTemplateCreateSchema>;
 export type NotificationTemplateUpdate = z.infer<typeof notificationTemplateUpdateSchema>;
+export type NotificationTemplatePublishInput = z.infer<
+  typeof notificationTemplatePublishInputSchema
+>;
+export type NotificationTemplatePublishSummarySection = z.infer<
+  typeof notificationTemplatePublishSummarySectionSchema
+>;
+export type NotificationTemplatePublishPlanCount = z.infer<
+  typeof notificationTemplatePublishPlanCountSchema
+>;
+export type NotificationTemplatePublishPreview = z.infer<
+  typeof notificationTemplatePublishPreviewSchema
+>;
 export type NotificationTemplateEvent = z.infer<typeof notificationTemplateEventSchema>;
 export type NotificationTemplateEventList = z.infer<typeof notificationTemplateEventListSchema>;
 export type NotificationTemplateInForceRow = z.infer<typeof notificationTemplateInForceRowSchema>;

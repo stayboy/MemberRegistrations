@@ -23,6 +23,7 @@ import { flierLinks } from '../domain/notifications/flier-links.js';
 import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import type { PlanEventFacts } from '../domain/notifications/plan.js';
 import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js';
+import { compilePublishSummary } from '../domain/notifications/publish-summary.js';
 import {
   buildPreviewBlocks,
   previewCounts,
@@ -48,6 +49,7 @@ import {
   type NotificationTemplateList,
   type NotificationTemplateListQuery,
   type NotificationTemplatePreview,
+  type NotificationTemplatePublishPreview,
   type NotificationTemplateRecord,
   type NotificationTemplateRevision,
   type NotificationTemplateSaveIssue,
@@ -102,6 +104,8 @@ interface RevisionRow extends Row {
   updated_at: Date | string;
   published_by: string | null;
   published_at: Date | string | null;
+  publish_summary: string | null;
+  publish_reason: string | null;
   frozen_at: Date | string | null;
 }
 
@@ -217,6 +221,8 @@ function toRevision(row: RevisionRow): NotificationTemplateRevision {
     updatedAt: isoTimestamp(row.updated_at)!,
     publishedBy: row.published_by,
     publishedAt: isoTimestamp(row.published_at),
+    publishSummary: row.publish_summary,
+    publishReason: row.publish_reason,
     frozenAt: isoTimestamp(row.frozen_at),
   };
 }
@@ -353,7 +359,7 @@ export class NotificationTemplateRepository {
     return client.query<RevisionRow>(
       `select template_id, revision, state, scope, schedule, content,
               created_by, created_at, updated_by, updated_at,
-              published_by, published_at, frozen_at
+              published_by, published_at, publish_summary, publish_reason, frozen_at
          from notification_template_revisions
         where template_id = $1
         order by revision desc`,
@@ -828,10 +834,24 @@ export class NotificationTemplateRepository {
   }
 
   /**
-   * Flip the head draft to ready and supersede the ready revision it replaces.
-   * A head already ready is idempotent and returns untouched (FR-87).
+   * Publish the head draft (FR-87, the template-revision-description amendment).
+   * The officer's reason and the head draft's `If-Match` are required: a blank
+   * reason is refused at the route (`422 reason_required`) and the token here
+   * (`422 if_match_required` absent, `409 template_revision_stale` stale). A head
+   * already ready is idempotent and returns untouched, ignoring both - the route
+   * answers that before parsing them.
+   *
+   * The summary is compiled **before any write**, against the ready revision the
+   * draft supersedes, so a refusal (targets, completeness) persists nothing; the
+   * flip, the supersede and the frozen summary/reason all land in one
+   * transaction.
    */
-  async publish(id: string, actor: string): Promise<NotificationTemplateDetail> {
+  async publish(
+    id: string,
+    actor: string,
+    publishReason: string,
+    ifMatch?: string,
+  ): Promise<NotificationTemplateDetail> {
     return this.db.transaction(async (tx) => {
       await this.requireRecord(tx, id);
       const revisions = (await this.revisionRows(tx, id)).map(toRevision);
@@ -841,8 +861,27 @@ export class NotificationTemplateRepository {
       if (head.state !== 'draft') {
         throw new ValidationError('Only a draft revision can be published', 'template_not_ready');
       }
+
+      const token = stripEtag(ifMatch);
+      if (!token) {
+        throw new ValidationError(
+          'If-Match is required to publish a revision',
+          'if_match_required',
+        );
+      }
+      if (token !== canonicalTemplateRevisionEtag(head)) {
+        throw new ConflictError(
+          'The draft moved past the token in If-Match; read it again before publishing',
+          'template_revision_stale',
+        );
+      }
+
       this.assertPublishable(head);
       await this.assertTargetsExist(tx, head.scope);
+
+      const baseline = revisions.find((revision) => revision.state === 'ready') ?? null;
+      const summary = compilePublishSummary(baseline, head);
+
       await tx.query(
         `update notification_template_revisions
             set state = 'superseded', updated_by = $2, updated_at = now()
@@ -852,12 +891,60 @@ export class NotificationTemplateRepository {
       await tx.query(
         `update notification_template_revisions
             set state = 'ready', published_by = $3, published_at = now(),
+                publish_summary = $4, publish_reason = $5,
                 updated_by = $3, updated_at = now()
           where template_id = $1 and revision = $2`,
-        [id, head.revision, actor],
+        [id, head.revision, actor, summary.text, publishReason],
       );
       return this.detailWith(tx, id);
     });
+  }
+
+  /**
+   * `GET …/publish-preview` (FR-87): the summary the publish would freeze, and
+   * the in-force plan counts the confirmation's consequence line states by
+   * template revision. The head must be a draft - a ready head has nothing to
+   * publish - and the read writes nothing.
+   */
+  async publishPreview(id: string): Promise<NotificationTemplatePublishPreview> {
+    const detail = await this.detailWith(this.db, id);
+    const head = detail.headRevision;
+    if (head.state !== 'draft') {
+      throw new ConflictError(
+        'The head revision is not a draft; there is nothing to publish',
+        'template_not_draft',
+      );
+    }
+    const baseline = detail.revisions.find((revision) => revision.state === 'ready') ?? null;
+    const summary = compilePublishSummary(baseline, head);
+    const rows = await this.db.query<{ revision: number; count: number }>(
+      `select r.template_revision as revision, count(*)::int as count
+         from notification_plan_revisions r
+        where r.template_id = $1 and r.status = 'in_force'
+        group by r.template_revision
+        order by r.template_revision desc`,
+      [id],
+    );
+    const byRevision = rows.map((row) => ({
+      revision: Number(row.revision),
+      count: Number(row.count),
+    }));
+    return {
+      templateId: id,
+      draftRevision: head.revision,
+      baselineRevision: baseline?.revision ?? null,
+      unchanged: summary.unchanged,
+      summary: summary.text,
+      sections: summary.sections.map((section) => ({
+        id: section.id,
+        title: section.title,
+        lines: [...section.lines],
+      })),
+      inForce: {
+        total: byRevision.reduce((total, row) => total + row.count, 0),
+        byRevision,
+      },
+    };
   }
 
   /** Retire the template; idempotent, and there is no un-archive (FR-75). */
