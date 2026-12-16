@@ -104,6 +104,8 @@ Seat: consistent — worker on the ranked off-peak `worker-flash` rung; the mock
 
 ## Verification
 
+- Build complete: parent spot-gate **42/42** (editor, schedule panel, Revisions pane, plan line); worker reports the full DOM lane **555 tests / 51 files** green, typecheck, lint, node lane 668 and the UI build clean.
+
 - Baseline on `bf02f57`: `verify:fast` **3/4** — the one failure is `protected-doc-review.test.ts` ("catalogue changed after it was reviewed"), which is the expected mid-round state: this branch's catalogue pass re-pins its record entry at close. `format`, `lint`, `typecheck` and every other suite pass; `mock-claims` is **77/77**.
 
 gate-run 2026-12-16T09:31:52.127Z profile=fast steps=3/4 lines=24 bytes=1842

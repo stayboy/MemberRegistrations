@@ -64,12 +64,13 @@ export const useTemplateStyles = makeStyles({
     gap: tokens.spacingVerticalL,
     minWidth: 0,
   },
-  // The rail's two disclosures (Q6 of the page grill): a count-headed line that
-  // keeps its rows and its prose folded until the officer opens it.
+  // The rail's two panels (Q6 of the page grill): Matching events stays a
+  // visible read-only preview, and In force a count-headed line that keeps its
+  // rows and its prose folded until the officer opens it.
   rail: {
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
+    gap: tokens.spacingVerticalL,
     minWidth: 0,
   },
   railHeader: {
@@ -108,21 +109,6 @@ export const useTemplateStyles = makeStyles({
     minWidth: 0,
     paddingBlock: '2px',
   },
-  // The head revision reads heavier and sits on the field fill, as 39c draws it.
-  railHeadRow: {
-    paddingInline: tokens.spacingHorizontalXS,
-    ...shorthands.borderRadius(tokens.borderRadiusMedium),
-    backgroundColor: tokens.colorNeutralBackground2,
-  },
-  railRevision: {
-    display: 'flex',
-    alignItems: 'baseline',
-    gap: tokens.spacingHorizontalXS,
-    minWidth: 0,
-  },
-  railServing: {
-    color: tokens.colorNeutralForeground3,
-  },
   railRowMeta: {
     color: tokens.colorNeutralForeground3,
     whiteSpace: 'nowrap',
@@ -134,55 +120,6 @@ export const useTemplateStyles = makeStyles({
   railError: {
     color: tokens.colorNeutralForeground3,
   },
-  // A published revision's row is a disclosure (FR-87): the clamped reason sits
-  // under the meta, and expanding shows the frozen summary and the full reason.
-  railPublishedRow: {
-    alignItems: 'stretch',
-    flexDirection: 'column',
-    gap: '2px',
-  },
-  railRowToggle: {
-    width: '100%',
-    height: 'auto',
-    padding: 0,
-    justifyContent: 'space-between',
-    textAlign: 'left',
-    fontWeight: tokens.fontWeightRegular,
-  },
-  railReason: {
-    display: 'block',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    minWidth: 0,
-    color: tokens.colorNeutralForeground3,
-  },
-  railSummary: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalXS,
-    paddingInlineStart: tokens.spacingHorizontalS,
-    paddingBlock: tokens.spacingVerticalXS,
-    borderInlineStartWidth: tokens.strokeWidthThin,
-    borderInlineStartStyle: 'solid',
-    borderInlineStartColor: tokens.colorNeutralStroke2,
-  },
-  railSummaryBlock: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-  },
-  railSummaryTitle: {
-    fontWeight: tokens.fontWeightSemibold,
-  },
-  railSummaryLines: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '2px',
-    margin: 0,
-    padding: 0,
-    listStyleType: 'none',
-  },
   railGroup: {
     display: 'flex',
     flexDirection: 'column',
@@ -193,6 +130,126 @@ export const useTemplateStyles = makeStyles({
     alignItems: 'baseline',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalS,
+  },
+  // The page-level strip's count: the tab's cased label, a space, then the
+  // count in the muted tone (P-4 - the count follows the label, never cased
+  // with it).
+  tabCount: {
+    color: tokens.colorNeutralForeground3,
+    fontWeight: tokens.fontWeightRegular,
+  },
+  // The card under the strip: 28's panel grammar - one hairline, an 8px radius,
+  // no shadow, a 13px inset. The strip frames the pane; the card frames the
+  // pane's body rather than the tabbed contents as a whole.
+  paneCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalM,
+    padding: '13px',
+    ...shorthands.border('1px', 'solid', tokens.colorNeutralStroke2),
+    borderRadius: tokens.borderRadiusXLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+  },
+  paneFootnote: {
+    color: tokens.colorNeutralForeground2,
+    lineHeight: tokens.lineHeightBase200,
+  },
+  // The plan line under the page title (drawings 39/39f): the head's badge, the
+  // serving-or-superseded clause and the frozen counts, on one wrapping row.
+  planLine: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    minWidth: 0,
+  },
+  planLineNote: {
+    color: tokens.colorNeutralForeground2,
+  },
+  // The Revisions grid: four columns in the drawing's proportion - Revision 9%,
+  // State 18%, Date 17%, Reason 56% - so the clamped reason and the clipped
+  // description know the width they must fit.
+  revisionTable: {
+    tableLayout: 'fixed',
+    width: '100%',
+    minWidth: '560px',
+    '& th:nth-child(1)': { width: '9%' },
+    '& th:nth-child(2)': { width: '18%' },
+    '& th:nth-child(3)': { width: '17%' },
+  },
+  revisionHeadRow: {
+    backgroundColor: tokens.colorNeutralBackground2,
+    fontWeight: tokens.fontWeightSemibold,
+  },
+  revisionNumber: {
+    fontFamily: tokens.fontFamilyMonospace,
+    whiteSpace: 'nowrap',
+  },
+  revisionState: {
+    display: 'inline-flex',
+    alignItems: 'baseline',
+    gap: tokens.spacingHorizontalXS,
+  },
+  revisionDate: {
+    color: tokens.colorNeutralForeground2,
+    whiteSpace: 'nowrap',
+  },
+  revisionReasonCell: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+    minWidth: 0,
+  },
+  // The reason is one clamped line: the true prefix, ellipsised, never wrapped
+  // and never an expanded row (grill Q4).
+  revisionReasonClamp: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    minWidth: 0,
+  },
+  // The compiled description is clipped the same way, and its trigger is the
+  // hover card's door: the dotted underline says the line opens.
+  revisionDescriptionTrigger: {
+    display: 'block',
+    minWidth: 0,
+    color: tokens.colorNeutralForeground3,
+    ':focus-visible': {
+      outline: `2px solid ${tokens.colorStrokeFocus2}`,
+      outlineOffset: '2px',
+      ...shorthands.borderRadius(tokens.borderRadiusSmall),
+    },
+  },
+  revisionDescription: {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    minWidth: 0,
+    textDecorationLine: 'underline',
+    textDecorationStyle: 'dotted',
+    textUnderlineOffset: '2px',
+  },
+  revisionCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    maxWidth: '452px',
+    padding: tokens.spacingVerticalM,
+  },
+  revisionCardHead: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalS,
+  },
+  revisionCardBlock: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '2px',
+  },
+  revisionCardTitle: {
+    fontWeight: tokens.fontWeightSemibold,
   },
   section: {
     display: 'flex',
@@ -256,12 +313,6 @@ export const useTemplateStyles = makeStyles({
   },
   noteTitle: {
     fontWeight: tokens.fontWeightSemibold,
-  },
-  scheduleControls: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalM,
   },
   slotTable: {
     minWidth: '640px',
