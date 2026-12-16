@@ -10,8 +10,6 @@ import {
   TableHeader,
   TableHeaderCell,
   TableRow,
-  Tab,
-  TabList,
   Text,
   Tooltip,
 } from '@fluentui/react-components';
@@ -38,7 +36,6 @@ import {
   offsetInWords,
 } from '../../format/notification-offset';
 import { ussdScreens } from '../../format/notification-counters';
-import { notificationVariableCount } from '../../format/notification-variables';
 import { channelLabel, slotKindLabel } from '../../format/notifications';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
@@ -53,7 +50,7 @@ import {
   type SlotWizardStoredPreview,
   type SlotWizardTarget,
 } from './SlotWizardDialog';
-import { VariablesPanel } from './VariablesPanel';
+import { TemplateSaveFootnote } from './TemplateSaveFootnote';
 import { useTemplateStyles } from './templates-styles';
 
 /**
@@ -81,9 +78,10 @@ import { useTemplateStyles } from './templates-styles';
  * here - and the saved detail goes back to the wizard because the Preview step's
  * identity is that PUT's own `(revision, updatedAt)` (FR-78, AC-111).
  *
- * The section carries two tabs: **Slots**, the schedule above, and
- * **Variables**, the reference of the body names the revision's kinds can use
- * (N-7).
+ * The section is one card of the editor's strip (drawing 39, v26): a head row
+ * carrying the schedule's counts and **Add a slot**, the matrix, and the
+ * save/`If-Match` footnote at its foot. The kinds' variable reference is the
+ * strip's own **Content Variables** pane, not a second tab inside this one.
  */
 
 interface ChannelLine {
@@ -370,7 +368,6 @@ export function SchedulePanel({
 
   const [addOpen, setAddOpen] = useState(false);
   const [failure, setFailure] = useState<WriteFailure | null>(null);
-  const [tab, setTab] = useState<'slots' | 'variables'>('slots');
   const [wizard, setWizard] = useState<WizardOpen | null>(null);
 
   const head = detail.headRevision;
@@ -530,7 +527,6 @@ export function SchedulePanel({
   }
 
   const kinds = [...new Set(schedule.map((slot) => slot.kind))];
-  const variableCount = notificationVariableCount(kinds);
   const kindCount = kinds.length;
   const inheritsCount = schedule.filter(
     (slot, index) => firstIndexInKind(schedule, slot.kind) !== index,
@@ -539,33 +535,30 @@ export function SchedulePanel({
   const meta = `${schedule.length} of ${NOTIFICATION_SLOT_MAX} slots · ${kindCount} kind${kindCount === 1 ? '' : 's'} · ${inheritsCount} ${inheritsCount === 1 ? 'inherits' : 'inherit'}`;
 
   return (
-    <section className={styles.section} aria-label="Schedule and content">
+    <section className={styles.paneCard} aria-label="Schedule">
       <div className={styles.sectionHead}>
-        <Text className={styles.sectionTitle}>Schedule &amp; content</Text>
-        <div className={styles.scheduleControls}>
-          <Text size={200} className={styles.muted}>
-            {meta}
-          </Text>
-          <Tooltip
-            content={
-              atCap
-                ? `A template holds at most ${NOTIFICATION_SLOT_MAX} slots`
-                : 'Add a slot at the event’s start, then set its timing'
-            }
-            relationship="description"
+        <Text size={200} className={styles.muted}>
+          {meta}
+        </Text>
+        <Tooltip
+          content={
+            atCap
+              ? `A template holds at most ${NOTIFICATION_SLOT_MAX} slots`
+              : 'Add a slot at the event’s start, then set its timing'
+          }
+          relationship="description"
+        >
+          <Button
+            icon={<AddRegular />}
+            disabled={atCap || write.isPending}
+            onClick={() => {
+              setFailure(null);
+              setAddOpen(true);
+            }}
           >
-            <Button
-              icon={<AddRegular />}
-              disabled={atCap || write.isPending}
-              onClick={() => {
-                setFailure(null);
-                setAddOpen(true);
-              }}
-            >
-              Add a slot
-            </Button>
-          </Tooltip>
-        </div>
+            Add a slot
+          </Button>
+        </Tooltip>
       </div>
 
       {failure ? (
@@ -594,91 +587,77 @@ export function SchedulePanel({
         </MessageBar>
       ) : null}
 
-      <TabList
-        selectedValue={tab}
-        onTabSelect={(_, data) => setTab(data.value as 'slots' | 'variables')}
-        aria-label="Schedule and content"
-      >
-        <Tab value="slots">{`Slots ${schedule.length}`}</Tab>
-        <Tab value="variables">{`Variables ${variableCount}`}</Tab>
-      </TabList>
-
-      {tab === 'variables' ? (
-        <VariablesPanel kinds={kinds} />
+      {schedule.length === 0 ? (
+        <Text size={200} className={styles.muted}>
+          This draft has no slots yet. A template needs at least one before it can be published.
+        </Text>
       ) : (
-        <>
-          {schedule.length === 0 ? (
-            <Text size={200} className={styles.muted}>
-              This draft has no slots yet. A template needs at least one before it can be published.
-            </Text>
-          ) : (
-            <div className={styles.tableWrap}>
-              <Table className={styles.slotTable} size="small" aria-label="Slots">
-                <TableHeader>
-                  <TableRow>
-                    <TableHeaderCell>Kind</TableHeaderCell>
-                    <TableHeaderCell>Schedule</TableHeaderCell>
-                    <TableHeaderCell>Content</TableHeaderCell>
-                    <TableHeaderCell>
-                      <span className={styles.muted}>Actions</span>
-                    </TableHeaderCell>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {schedule.map((slot, index) => {
-                    const lastInKind = isLastInKind(schedule, index);
-                    return (
-                      <SlotRow
-                        key={slot.slotId}
-                        slot={slot}
-                        position={index + 1}
-                        words={offsetInWords(slot.anchor, slot.offsetMinutes)}
-                        resolved={resolvedText(slot)}
-                        lines={channelLines(slot, index, schedule, head.content)}
-                        canRemove={lastInKind}
-                        removeHint={
-                          lastInKind
-                            ? 'Remove this slot'
-                            : `Remove the later ${slotKindLabel(slot.kind).toLowerCase()} slots first`
-                        }
-                        removing={write.isPending}
-                        onRemove={() => removeSlot(index)}
-                        onEdit={() =>
-                          openWizard(slot.slotId, null, 'message', `opened from slot ${index + 1}`)
-                        }
-                        onOpenChannel={(channel) =>
-                          openWizard(
-                            slot.slotId,
-                            channel,
-                            'content',
-                            `opened from the ${channelLabel(channel)} line`,
-                          )
-                        }
-                      />
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-
-          <div className={styles.note}>
-            <Text size={200}>
-              Every row is one slot: the kind, the offset in words against its anchor, the instant
-              it resolves for the first matching event, and one labelled line per channel the slot
-              carries. A channel with no body and no inheritance is omitted. Every line opens that
-              channel&apos;s editor in the wizard, and the row&apos;s <strong>Edit</strong> opens
-              the slot&apos;s message and timing. A later slot of a kind{' '}
-              <strong>inherits the first</strong> slot&apos;s message; <strong>Own message</strong>{' '}
-              copies all four channels — Email, SMS, WhatsApp and Inbox — and the slot then stands
-              alone (FR-70). A slot can be removed only while it is the last of its kind: removing
-              an earlier one would renumber the later slots and strand the messages they own, so
-              remove the later rows first. Slots stay in schedule order — there is no drag and no
-              reorder.
-            </Text>
-          </div>
-        </>
+        <div className={styles.tableWrap}>
+          <Table className={styles.slotTable} size="small" aria-label="Slots">
+            <TableHeader>
+              <TableRow>
+                <TableHeaderCell>Kind</TableHeaderCell>
+                <TableHeaderCell>Schedule</TableHeaderCell>
+                <TableHeaderCell>Content</TableHeaderCell>
+                <TableHeaderCell>
+                  <span className={styles.muted}>Actions</span>
+                </TableHeaderCell>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {schedule.map((slot, index) => {
+                const lastInKind = isLastInKind(schedule, index);
+                return (
+                  <SlotRow
+                    key={slot.slotId}
+                    slot={slot}
+                    position={index + 1}
+                    words={offsetInWords(slot.anchor, slot.offsetMinutes)}
+                    resolved={resolvedText(slot)}
+                    lines={channelLines(slot, index, schedule, head.content)}
+                    canRemove={lastInKind}
+                    removeHint={
+                      lastInKind
+                        ? 'Remove this slot'
+                        : `Remove the later ${slotKindLabel(slot.kind).toLowerCase()} slots first`
+                    }
+                    removing={write.isPending}
+                    onRemove={() => removeSlot(index)}
+                    onEdit={() =>
+                      openWizard(slot.slotId, null, 'message', `opened from slot ${index + 1}`)
+                    }
+                    onOpenChannel={(channel) =>
+                      openWizard(
+                        slot.slotId,
+                        channel,
+                        'content',
+                        `opened from the ${channelLabel(channel)} line`,
+                      )
+                    }
+                  />
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
       )}
+
+      <div className={styles.note}>
+        <Text size={200}>
+          Every row is one slot: the kind, the offset in words against its anchor, the instant it
+          resolves for the first matching event, and one labelled line per channel the slot carries.
+          A channel with no body and no inheritance is omitted. Every line opens that channel&apos;s
+          editor in the wizard, and the row&apos;s <strong>Edit</strong> opens the slot&apos;s
+          message and timing. A later slot of a kind <strong>inherits the first</strong> slot&apos;s
+          message; <strong>Own message</strong> copies all four channels — Email, SMS, WhatsApp and
+          Inbox — and the slot then stands alone (FR-70). A slot can be removed only while it is the
+          last of its kind: removing an earlier one would renumber the later slots and strand the
+          messages they own, so remove the later rows first. Slots stay in schedule order — there is
+          no drag and no reorder.
+        </Text>
+      </div>
+
+      <TemplateSaveFootnote head={head} />
 
       {addOpen ? (
         <AddSlotDialog
