@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "go on to next" (2026-12-16); UI-spec amendment merged (#355); mock sitting SIGNED 2026-12-16, catalogue committed; build slices next                                                                                                                                          |
+| Status                 | ACCEPTED — Tier 2 round 2 ACCEPT on `dd05921`; merge with main/U4b done; awaiting the owner's push/PR/merge word (attended round)                                                                                                                                                           |
 | Base                   | `d44db9b`                                                                                                                                                                                                                                                                                   |
 | Tier                   | 2 — multi-file UI behaviour + mock re-cuts + protected-catalogue pass; no migration, no wire change                                                                                                                                                                                         |
 | Mode                   | `attended` (16-question grill accepted in full, owner "all yes" 2026-12-15; UI spec approved at `ad10ae2a…` landed #355, then renamed Publish + arbitrary-token framing approved at `35dd7344…`/`129dbceb…` in `cb67744`)                                                                   |
 | Worktree               | `publish-opening-ui` (this session) — sole checkout of `feat/publish-opening-ui` at open                                                                                                                                                                                                    |
-| Review rounds          | 0 build reviews yet; publish-opening grill (16 questions, accepted) + UI-spec reviews (ACCEPT ×2) precede                                                                                                                                                                                   |
+| Review rounds          | 2 build reviews — round 1 REWORK (P1 carriers, P2 AC-62 records, P3s), round 2 ACCEPT (fallback 1214); grill (16 questions) + UI-spec reviews precede                                                                                                                                       |
 | Gate runs in parent    | 1 (baseline)                                                                                                                                                                                                                                                                                |
 | Spec                   | UI spec publish door APPROVED at `ad10ae2a…` (FR-42b, AC-56, AC-62, FR-42e coverage line; landed `d44db9b` #355); owner rename Activate→Publish + arbitrary-token framing approved at `35dd7344…` (UI) / `129dbceb…` (notifications), committed `cb67744`; notifications FR-98/99 unchanged |
 | Workers                | `single`                                                                                                                                                                                                                                                                                    |
@@ -16,11 +16,11 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Period          | Class          | Candidate probed                                 | Basis                                                                                                                            |
-| ------------ | -------------- | --------------- | -------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| worker       | `2026-12-16`   | peak            | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Peak lead (12:00–18:00 Mon–Fri); free rung exhausted today (three failures, disabled per seat-health rule)                       |
-| reviewer     | pending        | peak + off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code-review rule (free 1214 leads both periods; probed PROBE_OK at the peak flip, rung-disable on failure to ollama 1214) |
-| mock-builder | `2026-12-16`   | peak            | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned rung; peak leads the paid providers anyway                                                                                |
+| Seat         | Picked (local) | Period   | Class          | Candidate probed                                 | Basis                                                                                                                                                                                                                                          |
+| ------------ | -------------- | -------- | -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker       | `2026-12-16`   | peak     | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Peak lead (12:00–18:00 Mon–Fri); free rung exhausted today (three failures, disabled per seat-health rule)                                                                                                                                     |
+| reviewer     | 2026-12-16     | off-peak | `reviewer-pro` | `ollama-cloud/deepseek-v4.1-flash:1214`          | Tier 2 code-review rule: free lead `opencode/deepseek-v4.1-flash-free` failed with usage limit earlier on 2026-12-16 and was disabled for the day; fallback `ollama-cloud/deepseek-v4.1-flash:1214` delivered both rounds (REWORK then ACCEPT) |
+| mock-builder | `2026-12-16`   | peak     | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | Pinned rung; peak leads the paid providers anyway                                                                                                                                                                                              |
 
 ## Grill
 
@@ -93,7 +93,7 @@ Catalogue pass (§10a, 0813) ACCEPT on `fc63e34c…`: new `event-detail` surface
 
 ## Review
 
-Round 1 review returned **REWORK**; the fix batch below answers it. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (rung-disable to ollama 1214 on failure).
+Round 1 review returned **REWORK**; the fix batch below answered it and round 2 returned **ACCEPT**. Reviewer at close: `ollama-cloud/deepseek-v4.1-flash:1214` (fallback — the free lead `opencode/deepseek-v4.1-flash-free` hit its usage limit earlier on 2026-12-16 and was disabled for the day per the reviewer-pro rule).
 
 ### Tier 2 round 1 — REWORK
 
@@ -121,10 +121,18 @@ other answer, so pick → `acknowledgement_required` → acknowledge (no `templa
 - **Deferred** — the P3 list in the Deviations bullet above (Revise copy, spec wording, the 409
   detail string, the arrival-state test) to backlog row `Publish door deferred P3s (Tier 2 round 1)`.
 
-Re-review pending; the parent records the round-2 verdict.
+### Tier 2 round 2 — ACCEPT
 
-Seat: consistent — the reviewer seat stayed independent of the worker in round 1; the round-2
-re-review follows the same rule.
+Verdict: ACCEPT, no findings (`dd05921`). The P1 carrier merge is clean and covers both refusal
+sequences; the DOM detail and create-surface tests plus the e2e `lastEventPatch` pin all three wire
+bodies and the settling banner; the `ambiguous-acknowledgement` fixture is coherent with the existing
+128 acknowledgement capture (no baseline moved); parity rows 28–32 read `implemented` with exact DOM
+titles, the AC-62 backlog/round-doc reason is the surviving catalogue absence guard, the deferred P3s
+are in the backlog row, and the `held.retry` Retry button is wired and tested. Diff confined to eight
+files, no protected-doc edits, no regressions.
+
+Seat: consistent — round 1 and round 2 by `ollama-cloud/deepseek-v4.1-flash:1214` (fallback: free
+lead usage-limited), independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`.
 
 ## Verification
 
@@ -155,4 +163,10 @@ gate-run 2026-12-16T14:20:15.277Z profile=fast steps=4/4 lines=4 bytes=953
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** — Tier 2 round 2 ACCEPT (fallback 1214) on `dd05921`, after one REWORK round whose P1
+(combined pick + typed acknowledgement carriers), P2 (parity rows 28–32 implemented with witnessing
+tests; AC-62 backlog/round-doc reason reworded to the catalogue disabled-word guard) and P3
+(`held.retry` Retry button) are fixed with tests; remaining P3s deferred to backlog row `Publish door
+deferred P3s (Tier 2 round 1)`. Parent `verify:fast` 4/4 at `dd05921`; merge-union §10a ACCEPTs on
+the protected catalogue and README. This round is attended: push, PR and merge wait on the owner's
+separate word.
