@@ -22,6 +22,13 @@
 | mock-builder | `2026-12-16`   | off-peak | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` | Off-peak provider by the window rule (class ranking still names clinepass; deviation recorded)  |
 | reviewer     | pending        | —        | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`     | Tier 1 layout round: the parent's review is the gate; a code review runs only if the owner asks |
 
+**Seat health (2026-12-16).** The free rung `opencode/deepseek-v4.1-flash-free` — first in both
+`reviewer-pro` and `grill-flash` — answered a probe this morning, then failed with `Free usage limit
+reached` three times during the day (two grill dispatches and a re-probe). It is disabled for the day per
+the seat-health rule, and the paid rung behind it served: `grill-flash` on
+`ollama-cloud/deepseek-v4.1-flash:1017`, `reviewer-pro` on `ollama-cloud/deepseek-v4.1-flash:1214`.
+Replacement at round close is the standing decision; a second consecutive day makes it the owner's.
+
 ## Grill
 
 First round (the revisions-tab arrangement, `grill-me` seat, owner answered with two overrides):
