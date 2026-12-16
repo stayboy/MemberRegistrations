@@ -635,47 +635,47 @@
     "39-template-editor-email": {
       "mock": {
         "path": "mockups/notifications/39-template-editor-email.png",
-        "sha256": "0c44377db90a856fdc89507e90e50ab95ce4859be91e61b9a8fca8c347265823",
+        "sha256": "a73452b044416bc351cc48b95cdbc26b5fdda7bd0d13348d168f031370e3dab6",
         "source": "mockups/notifications/39-template-editor-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-12",
-        "sha256": "0c44377db90a856fdc89507e90e50ab95ce4859be91e61b9a8fca8c347265823"
+        "at": "2026-12-16",
+        "sha256": "a73452b044416bc351cc48b95cdbc26b5fdda7bd0d13348d168f031370e3dab6"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the tab strip reads Variables 16, rows are numbered with an Actions column (Edit, and Remove disabled except on each kind’s last row), and the footnote is the built panel’s sentence; the email lines themselves are unchanged. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): Matching events sits inline beside Applies to, the rail carries only the collapsed Revisions and In force disclosures, and there is no Flier section (fliers are plan-owned under the approved realignment). Signed by the owner 2026-12-12."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6/Q7a): Schedule & content carries a Slots/Variables tab strip in 28's shape, the Variables tab holding the reference list of the 14 atoms, what each resolves to and where - a reference, not a control, so no Insert variable control and the bodies keep typed atoms (422 unknown_variable at save); the rail loses Variables, Revisions reads 4 · r8 draft and In force 4 plans · 3 at r7 as collapsed disclosures whose headers carry the counts, Matching events stays open, and the slot matrix is unchanged. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the tab strip reads Variables 16, rows are numbered with an Actions column (Edit, and Remove disabled except on each kind’s last row), and the footnote is the built panel’s sentence; the email lines themselves are unchanged. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): Matching events sits inline beside Applies to, the rail carries only the collapsed Revisions and In force disclosures, and there is no Flier section (fliers are plan-owned under the approved realignment). Signed by the owner 2026-12-12. Re-cut v26 2026-12-16 in round template-editor-revisions-tab (owner-signed): the inner Schedule & contents wrapper is gone and the strip is page-level - Schedule 4, Content Variables 16, Revisions 4 - with the selected pane's body in the panel card under it (the Schedule card head reading 4 of 20 slots · 3 kinds · 1 inherits beside Add a slot), and the rail carries Matching events and In force only; the Revisions disclosure is deleted. Signed by the owner 2026-12-16."
     },
     "40-template-editor-whatsapp": {
       "mock": {
         "path": "mockups/notifications/40-template-editor-whatsapp.png",
-        "sha256": "0c7ebc77268fb74199869724391f305fb9f431f75ab669dac1008e85fecd8f81",
+        "sha256": "cb759422d128471a332435cb990e4e3653dd80309df1983577dd5bdd6a22316a",
         "source": "mockups/notifications/40-template-editor-whatsapp.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-12",
-        "sha256": "0c7ebc77268fb74199869724391f305fb9f431f75ab669dac1008e85fecd8f81"
+        "at": "2026-12-16",
+        "sha256": "cb759422d128471a332435cb990e4e3653dd80309df1983577dd5bdd6a22316a"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the header-media section is removed (flier editing is U1b-2), the parameter rows lose their drag grips, and the Content foot reads Cancel, Previous enabled, Save; the editor behind reads Variables 16 with the Actions column. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut; re-cut 2026-12-12): the read-only flier pointer line from the first batch-1 cut is removed (fliers are plan-owned; the template pane carries no flier line) over the corrected backdrop. Signed by the owner 2026-12-12."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard on the reason editor's rail - Message, Content, Preview - landed on the WhatsApp tab inside Content with the approved name, the three ordered parameters read-only because the slot inherits, and the flier as header media; Previous is disabled and Next sits in the foot. Behind it the editor carries the Slots/Variables tab strip and the collapsed Revisions and In force disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the header-media section is removed (flier editing is U1b-2), the parameter rows lose their drag grips, and the Content foot reads Cancel, Previous enabled, Save; the editor behind reads Variables 16 with the Actions column. Signed by the owner 2026-12-11. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut; re-cut 2026-12-12): the read-only flier pointer line from the first batch-1 cut is removed (fliers are plan-owned; the template pane carries no flier line) over the corrected backdrop. Signed by the owner 2026-12-12. Re-cut v23 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the dialog carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the dialog itself is unchanged. Signed by the owner 2026-12-16."
     },
     "42-applies-to-dialog": {
       "mock": {
         "path": "mockups/notifications/42-applies-to-dialog.png",
-        "sha256": "d0fe2370cc38e66162deb8015c156f2c279354ff1f0b594a404e2c67b169e748",
+        "sha256": "d07c0e80619152d663c2325485f215423c811c7b0b92ff9850df3019a554da1e",
         "source": "mockups/notifications/42-applies-to-dialog.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "d0fe2370cc38e66162deb8015c156f2c279354ff1f0b594a404e2c67b169e748"
+        "at": "2026-12-16",
+        "sha256": "d07c0e80619152d663c2325485f215423c811c7b0b92ff9850df3019a554da1e"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - over the re-cut editor, which carries the Slots/Variables tab strip and the collapsed Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the dialog now draws the built two-pane design the owner directed (round applies-to-dialog-redesign, shipped #320) - type list left with Tag disabled and noted, values right with the pick checked - over the current editor (Variables 16, Actions column); an interim dropdown-shaped cut the same day was superseded. Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q6): the Add target dialog is unchanged - the type chosen first and then its value list with Tag disabled - over the re-cut editor, which carries the Slots/Variables tab strip and the collapsed Revisions (4 · r8 draft) and In force (4 plans · 3 at r7) disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the dialog now draws the built two-pane design the owner directed (round applies-to-dialog-redesign, shipped #320) - type list left with Tag disabled and noted, values right with the pick checked - over the current editor (Variables 16, Actions column); an interim dropdown-shaped cut the same day was superseded. Signed by the owner 2026-12-11. Re-cut v18 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the dialog carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the dialog itself is unchanged. Signed by the owner 2026-12-16."
     },
     "43-mutes-blocks": {
       "mock": {
@@ -815,47 +815,47 @@
     "46-template-slot-dialog-sms": {
       "mock": {
         "path": "mockups/notifications/46-template-slot-dialog-sms.png",
-        "sha256": "74834b0b7e28d8fd20d165fac5ec9dd97235dbc62f0b24c452f810c37b3c916a",
+        "sha256": "582c50a65dd9121daa249876bb5ff1fd76d67807ed285a46302820270e51a752",
         "source": "mockups/notifications/46-template-slot-dialog-sms.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-10",
-        "sha256": "74834b0b7e28d8fd20d165fac5ec9dd97235dbc62f0b24c452f810c37b3c916a"
+        "at": "2026-12-16",
+        "sha256": "582c50a65dd9121daa249876bb5ff1fd76d67807ed285a46302820270e51a752"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the SMS tab inside Content, where Own message shows the copied 140-character body with its 1 segment against the limit of 3; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the invented **\"limit is 3 segments\"** is removed (template save enforces no segment cap; only the change-notice path hardcodes 3) and the counter reads `140 characters · 1 segment`; the editor tab behind reads **Variables 16**. Signed by the owner 2026-12-10."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the SMS tab inside Content, where Own message shows the copied 140-character body with its 1 segment against the limit of 3; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-10 in round `notifications-ui-editor-slot`: the invented **\"limit is 3 segments\"** is removed (template save enforces no segment cap; only the change-notice path hardcodes 3) and the counter reads `140 characters · 1 segment`; the editor tab behind reads **Variables 16**. Signed by the owner 2026-12-10. Re-cut v10 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the wizard carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the wizard itself is unchanged. Signed by the owner 2026-12-16."
     },
     "47-template-slot-dialog-email": {
       "mock": {
         "path": "mockups/notifications/47-template-slot-dialog-email.png",
-        "sha256": "ca3a01d5b92802d066b20f922b29b4559f1114f47f366333907f8ed0d8655cef",
+        "sha256": "f2f8c35940a858503ad8bb2ddb54b6f8909d9565c2c1afac68f2b70a52f3b5c0",
         "source": "mockups/notifications/47-template-slot-dialog-email.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "ca3a01d5b92802d066b20f922b29b4559f1114f47f366333907f8ed0d8655cef"
+        "at": "2026-12-16",
+        "sha256": "f2f8c35940a858503ad8bb2ddb54b6f8909d9565c2c1afac68f2b70a52f3b5c0"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Email tab inside Content, where Own message shows the copied rich body, its generated plain-text alternative and the generated flag; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): variables draw as editor chips over literal text, the body title is H3, the note covers typed variables and refused pictures, the plain-text alternative carries Edit the alternative and Regenerate, and the foot reads Save. Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Email tab inside Content, where Own message shows the copied rich body, its generated plain-text alternative and the generated flag; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): variables draw as editor chips over literal text, the body title is H3, the note covers typed variables and refused pictures, the plain-text alternative carries Edit the alternative and Regenerate, and the foot reads Save. Signed by the owner 2026-12-11. Re-cut v8 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the wizard carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the wizard itself is unchanged. Signed by the owner 2026-12-16."
     },
     "48-template-slot-dialog-inbox": {
       "mock": {
         "path": "mockups/notifications/48-template-slot-dialog-inbox.png",
-        "sha256": "130f3bb32e7bfb607b6c6f0c4489b9c7500d5d9421d2204dec259488595eece7",
+        "sha256": "09f0a50e27a8c3797235d4897d8f8a0745c11ae5b08d601738a7f2a5f15dd701",
         "source": "mockups/notifications/48-template-slot-dialog-inbox.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "130f3bb32e7bfb607b6c6f0c4489b9c7500d5d9421d2204dec259488595eece7"
+        "at": "2026-12-16",
+        "sha256": "09f0a50e27a8c3797235d4897d8f8a0745c11ae5b08d601738a7f2a5f15dd701"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Inbox tab inside Content, where Inherits SMS shows the slot's SMS body as the read-only source counted 2 of 4 USSD screens; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the source field and hint are the built ones, the counter is the screen-count sentence, the Customise affordance is drawn disabled while inheriting, and the foot reads Save. Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3, Q8i): the slot dialog is the three-step wizard - Message, Content, Preview - landed on the Inbox tab inside Content, where Inherits SMS shows the slot's SMS body as the read-only source counted 2 of 4 USSD screens; Previous is disabled and Next sits in the foot. Behind it the editor carries the new tab strip and collapsed rail disclosures. Signed by the owner 2026-12-07. Re-cut 2026-12-11 in round notifications-ui-editor-slot (Stage 5): the source field and hint are the built ones, the counter is the screen-count sentence, the Customise affordance is drawn disabled while inheriting, and the foot reads Save. Signed by the owner 2026-12-11. Re-cut v8 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the wizard carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the wizard itself is unchanged. Signed by the owner 2026-12-16."
     },
     "49-suppression-dialog": {
       "mock": {
@@ -1092,35 +1092,20 @@
       },
       "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the slot wizard's **Message** step, opened from Add a slot - a fixed Reminder kind, the anchor as once or every occurrence, the **five FR-70 presets** with the instant each resolves, and the offset repeated in words beneath the fields; Message current in the left rail, Previous disabled, Next enabled. Signed by the owner 2026-12-10."
     },
-    "39c-rail-expanded": {
-      "mock": {
-        "path": "mockups/notifications/39c-rail-expanded.png",
-        "sha256": "fa6c1df98fbfe431ff8b7f59f978c1909d12e337d0bf140e9fcc0cd593298a89",
-        "source": "mockups/notifications/39c-rail-expanded.html"
-      },
-      "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-12-16",
-        "sha256": "fa6c1df98fbfe431ff8b7f59f978c1909d12e337d0bf140e9fcc0cd593298a89"
-      },
-      "note": "new in round notifications-ui-editor-page (U1b-2 batch 1), re-cut 2026-12-12 superseding its unsigned 2026-12-11 v1 cut: the editor rail with both disclosures expanded - Revisions rows (r8 draft head, r7 ready serving, superseded date-only) and In force grouped by frozen revision (3 at r7, 1 at r6) with their prose lines. Signed by the owner 2026-12-12. Re-cut v6 2026-12-16 in round template-revision-description (owner-signed): the after-publish rail - r8 ready and serving with its publish reason clamped to one line, r7 superseded, and the open disclosure showing the summary compiled at publish (Applies to, Schedule, Messages) with the full reason under Why this revision?. Signed by the owner 2026-12-16."
-    },
     "39d-variables": {
       "mock": {
         "path": "mockups/notifications/39d-variables.png",
-        "sha256": "169a81eec30ee631737eaf196f51fa8d6d6960fa7b2c81bc6e3d49a09b43e955",
+        "sha256": "6fa6cb9cd603327d2551d2d4095cd8e2f6f0954c9c781404ba05786c41846aaa",
         "source": "mockups/notifications/39d-variables.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-12",
-        "sha256": "169a81eec30ee631737eaf196f51fa8d6d6960fa7b2c81bc6e3d49a09b43e955"
+        "at": "2026-12-16",
+        "sha256": "6fa6cb9cd603327d2551d2d4095cd8e2f6f0954c9c781404ba05786c41846aaa"
       },
-      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): the Variables tab over the corrected backdrop (inline Matching events, collapsed rail, no Flier section); the reference list is unchanged. Signed by the owner 2026-12-12."
+      "note": "new 2026-12-10 in round `notifications-ui-editor-slot`: the **Variables** tab beside the slot matrix, the **sixteen** body names kind-filtered (the two reminder counters, `{{flierUrl}}` named in the caption as email-alternative only), each with what it resolves to, and **no insert control**; a caption says a variable is typed as `{{name}}` in the body. Signed by the owner 2026-12-10. Re-cut 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 1, superseding the unsigned 2026-12-11 batch-1 cut): the Variables tab over the corrected backdrop (inline Matching events, collapsed rail, no Flier section); the reference list is unchanged. Signed by the owner 2026-12-12. Re-cut v5 2026-12-16 in round template-editor-revisions-tab (owner-signed): Content Variables is selected on the page-level strip (Schedule 4, Content Variables 16, Revisions 4), its body sits in the panel card under the strip with the head reading 16 names · 2 groups, the reference list grouped Event & member and Positional & dates, and the rail carries Matching events and In force only, the Revisions disclosure deleted. Signed by the owner 2026-12-16."
     },
     "39e-wizard-preview": {
       "mock": {
@@ -1136,6 +1121,21 @@
         "sha256": "4a181c622efd4d64d3a92a8908da8880b7dafd20d3e58f6b90fa84c561abca8d"
       },
       "note": "new 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the wizard's Preview step - this slot's Email block fully rendered with the poster inline, Full preview door in the foot. Signed by the owner 2026-12-12."
+    },
+    "39f-template-revisions-tab": {
+      "mock": {
+        "path": "mockups/notifications/39f-template-revisions-tab.png",
+        "sha256": "7eead8ed6206b01c1ae1a2500b19a4056ce28acea19ebccc7f6214a627e51f74",
+        "source": "mockups/notifications/39f-template-revisions-tab.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-16",
+        "sha256": "7eead8ed6206b01c1ae1a2500b19a4056ce28acea19ebccc7f6214a627e51f74"
+      },
+      "note": "new v3 2026-12-16 in round template-editor-revisions-tab (owner-signed, FR-87/AC-83, labels per P-4): the page-level Revisions tab selected - the strip reading Schedule 4, Content Variables 16, Revisions 4 - with the pane in the panel card under it, the head reading 4 revisions · newest first and frozen by 4 plans, and the grid Revision | State | Date | Reason newest first: r8 ready and serving on 1 Dec · 14:05, r7, r6 and r5 superseded and date-only. The officer's reason is clamped to one line, the compiled description truncated beneath it with a dotted underline, and its hover card drawn open on the head row - What changed since r7, frozen with r8, grouped Applies to, Schedule and Messages, the full reason under Why this revision?. No row expands and no tooltip stands in for the card; the rail carries Matching events and In force only. Signed by the owner 2026-12-16."
     },
     "62-plan-poster-designs": {
       "mock": {
@@ -1245,7 +1245,7 @@
     "69-template-publish-dialog": {
       "mock": {
         "path": "mockups/notifications/69-template-publish-dialog.png",
-        "sha256": "d6dbc102e2ce6536e8c82196885218a9ab8810ab94289f0a55698d4674599294",
+        "sha256": "c7917d5a7202562bb40ef4108e9d3a5866abdfaf3a291b0249ded62063ed159c",
         "source": "mockups/notifications/69-template-publish-dialog.html"
       },
       "baseline": null,
@@ -1253,9 +1253,9 @@
       "signed": {
         "by": "owner",
         "at": "2026-12-16",
-        "sha256": "d6dbc102e2ce6536e8c82196885218a9ab8810ab94289f0a55698d4674599294"
+        "sha256": "c7917d5a7202562bb40ef4108e9d3a5866abdfaf3a291b0249ded62063ed159c"
       },
-      "note": "New 2026-12-16 v2 in round template-revision-description (owner-signed, FR-87): the publish confirmation over the editor - titled for r8, naming r7 as the revision it supersedes, the compiled summary grouped by Applies to, Schedule and Messages, the consequence naming the 4 plans in force (3 at r7, 1 at r6) and that they keep their frozen revision until re-frozen or revised, and the required Why this revision? with its counter keeping Publish disabled until it is typed. Signed by the owner 2026-12-16."
+      "note": "New 2026-12-16 v2 in round template-revision-description (owner-signed, FR-87): the publish confirmation over the editor - titled for r8, naming r7 as the revision it supersedes, the compiled summary grouped by Applies to, Schedule and Messages, the consequence naming the 4 plans in force (3 at r7, 1 at r6) and that they keep their frozen revision until re-frozen or revised, and the required Why this revision? with its counter keeping Publish disabled until it is typed. Signed by the owner 2026-12-16. Re-cut v4 2026-12-16 in round template-editor-revisions-tab (owner-signed): the editor behind the confirmation carries the page-level strip - Schedule 4, Content Variables 16, Revisions 4 - with the Schedule pane in the panel card under it and the rail reading Matching events and In force only, the Revisions disclosure deleted; the dialog itself is unchanged. Signed by the owner 2026-12-16."
     },
     "70-plan-notice-door": {
       "mock": {
@@ -1476,7 +1476,8 @@
             "NTF-DSN-TOOLKIT",
             "NTF-EDT-PUBLISH",
             "NTF-EDT-PUBLISH-LIST",
-            "NTF-EDT-PUBLISH-REASON"
+            "NTF-EDT-PUBLISH-REASON",
+            "NTF-EDT-REVISION-DESC"
           ]
         },
         {
@@ -2731,10 +2732,19 @@
       "control": "spec"
     },
     {
+      "id": "NTF-EDT-TABS",
+      "story": "NTF-TEMPLATES",
+      "state": "39-template-editor-email",
+      "claim": "The editor's tab strip is page-level, outside any wrapper panel and above the pane: three Title Case labels, Schedule 4, Content Variables 16 and Revisions 4, each count following its label, the selected tab underlined; the pane's body sits in the panel card beneath the strip, the Schedule card head reading 4 of 20 slots · 3 kinds · 1 inherits beside Add a slot. There is no inner Schedule & contents wrapper panel, and the rail keeps Matching events and In force only - its Revisions disclosure is deleted.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
       "id": "NTF-EDT-IN-FORCE",
       "story": "NTF-TEMPLATES",
-      "state": "39c-rail-expanded",
-      "claim": "The In force list is a disclosure in the rail (collapsed by default) whose header carries its counts - In force · 4 plans · 3 at r7; expanded, it groups the four plans by the revision they froze - three at r7 and one at r6 - and says a plan keeps the revision it froze even after r8 is published; Revise is what adopts r8 — its schedule differs, so Re-freeze does not apply.",
+      "state": "39-template-editor-email",
+      "claim": "The rail's In force disclosure is folded on arrival with its counts in the header - In force · 4 plans · 3 at r7 - and expanded it groups the four plans by the revision each froze, three at r7 and one at r6, noting a plan keeps the revision it froze even while r8 is a draft; Revise is what adopts r8 - its schedule differs, so Re-freeze does not apply.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2750,8 +2760,8 @@
     {
       "id": "NTF-EDT-REVISION",
       "story": "NTF-TEMPLATES",
-      "state": "39c-rail-expanded",
-      "claim": "The Revisions list is a disclosure in the rail (collapsed by default) whose header reads Revisions · 4 · r8 draft; expanded, it lists r8 as a draft, r7 as the ready revision serving, and the superseded revisions before it, and names the revision a save writes. On the after-publish state r8 is the ready revision serving, its reason clamped to one line, r7 superseded; the open disclosure shows the summary compiled at publish — Applies to: Weekday Sunday added; Schedule: the 2-day Reminder added and the reminder messages now owned by the 2-day slot; Messages: the 1-day Reminder changed through the first Reminder — and the full reason under Why this revision?.",
+      "state": "39f-template-revisions-tab",
+      "claim": "The Revisions tab is page-level, not a rail disclosure: its card head reads 4 revisions · newest first on the left and frozen by 4 plans on the right, and the grid's columns are Revision, State, Date and Reason, newest first - r8 ready and serving on its instant, r7, r6 and r5 superseded and date-only, no row offering a verb. The officer's reason is clamped to one line and the compiled description is truncated beneath it in a second, muted line; a save writes revision + 1 as a draft beside the ready revision, which keeps serving until that draft is published.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2763,6 +2773,31 @@
         "quote": "revision + 1 is written as a draft"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-EDT-REVISION-DESC",
+      "story": "NTF-TEMPLATES",
+      "state": "39f-template-revisions-tab",
+      "claim": "The Reason cell carries the officer's reason clamped to one line and, beneath it, the compiled description clipped to one line with a dotted underline; pointing at the description opens a hover card headed What changed since r7 and frozen with r8, grouping the frozen summary as Applies to, Schedule and Messages and ending with Why this revision? carrying the officer's full reason. It is a hover card, not a Tooltip, and no row expands to show the summary.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "store it frozen on the revision beside the officer's reason: three\n  sections - **Applies to** (scope targets added or removed, by target, never by label), **Schedule** (slots\n  added, removed or retimed), **Messages** (resolved per-slot content by channel and field, structural moves\n  named separately, derived `bodyText` never summarised)"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-EDT-VARIABLES-PANE",
+      "story": "NTF-TEMPLATES",
+      "state": "39d-variables",
+      "claim": "Content Variables is a page-level tab in the strip, not a tab inside a Schedule & contents wrapper: its body sits in the panel card under the strip, the card head reads 16 names · 2 groups, and the sixteen body names are grouped under Event & member and Positional & dates, under the caption that a variable is typed as {{name}} in the body and nothing here inserts it.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
     },
     {
       "id": "NTF-EDT-NAME",
@@ -2784,8 +2819,8 @@
     {
       "id": "NTF-EDT-PALETTE",
       "story": "NTF-TEMPLATES",
-      "state": "39-template-editor-email",
-      "claim": "The Variables tab inside Schedule & content lists, beside the slot matrix, the names that resolve for the kind, what each resolves to and where - a reference, not a control: the bodies keep typed atoms, an unknown name is refused 422 unknown_variable at save, and there is no Insert variable control.",
+      "state": "39d-variables",
+      "claim": "The Content Variables pane lists the names that resolve for the kind, what each resolves to and where - a reference, not a control: the bodies keep typed atoms, an unknown name is refused 422 unknown_variable at save, and there is no Insert variable control.",
       "expect": "PRESENT",
       "class": "mock-only",
       "spec": {

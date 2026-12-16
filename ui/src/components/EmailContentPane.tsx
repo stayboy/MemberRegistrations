@@ -27,7 +27,7 @@ import {
   TextStrikethroughRegular,
   TextUnderlineRegular,
 } from '@fluentui/react-icons';
-import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import { useEffect, useMemo, useRef, useState, type ReactElement, type Ref } from 'react';
 import type { EmailBody } from '../format/notification-payloads';
 import { emailEditorExtensions, emailEditorProps, isAllowedNotificationLink } from './email-editor';
@@ -150,6 +150,63 @@ function emptyEmail(): EmailBody {
 /** The toolbar's one checked group: every formatting control shares it. */
 const FORMAT_GROUP = 'format';
 
+/** What the toolbar reads: the marks at the caret and whether history can move. */
+interface EditorFormatState {
+  readonly bold: boolean;
+  readonly italic: boolean;
+  readonly underline: boolean;
+  readonly strike: boolean;
+  readonly heading2: boolean;
+  readonly heading3: boolean;
+  readonly bulletList: boolean;
+  readonly orderedList: boolean;
+  readonly link: boolean;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+}
+
+/** There is no editor to read: nothing is active and the history cannot move. */
+const NO_EDITOR_FORMAT: EditorFormatState = {
+  bold: false,
+  italic: false,
+  underline: false,
+  strike: false,
+  heading2: false,
+  heading3: false,
+  bulletList: false,
+  orderedList: false,
+  link: false,
+  canUndo: false,
+  canRedo: false,
+};
+
+/**
+ * The toolbar's state, read from the editor.
+ *
+ * There is not always an editor to read. `useEditor` has no instance before one
+ * is created (and its SSR snapshot is `null`), and a torn-down instance is not
+ * an absent one: `destroy()` nulls the command manager, so `commands` throws
+ * and `can()` answers from a fallback. Both mean "no editor", which is the empty
+ * state here - never a formatting fact about a document nobody is editing.
+ */
+function readFormatState(editor: Editor | null): EditorFormatState {
+  if (!editor || editor.isDestroyed) return NO_EDITOR_FORMAT;
+
+  return {
+    bold: editor.isActive('bold'),
+    italic: editor.isActive('italic'),
+    underline: editor.isActive('underline'),
+    strike: editor.isActive('strike'),
+    heading2: editor.isActive('heading', { level: 2 }),
+    heading3: editor.isActive('heading', { level: 3 }),
+    bulletList: editor.isActive('bulletList'),
+    orderedList: editor.isActive('orderedList'),
+    link: editor.isActive('link'),
+    canUndo: editor.can().undo() ?? false,
+    canRedo: editor.can().redo() ?? false,
+  };
+}
+
 /** One formatting control on the toolbar: a toggle that shows its own state. */
 function FormatToggle({
   label,
@@ -217,7 +274,9 @@ export function EmailContentPane({ body, readOnly, onChange }: EmailContentPaneP
   // The update is not emitted: the document is already the draft's.
   const serialized = JSON.stringify(body?.body ?? null);
   useEffect(() => {
-    if (!editor) return;
+    // A torn-down instance keeps no command manager, so `commands` throws; the
+    // replacement the hook creates on the next tick starts from this same body.
+    if (!editor || editor.isDestroyed) return;
     if (JSON.stringify(editor.getJSON()) === serialized) return;
     editor.commands.setContent(
       (body?.body as Record<string, unknown> | null | undefined) ?? EMPTY_DOCUMENT,
@@ -226,24 +285,13 @@ export function EmailContentPane({ body, readOnly, onChange }: EmailContentPaneP
   }, [editor, serialized, body?.body]);
 
   useEffect(() => {
-    editor?.setEditable(!readOnly);
+    if (!editor || editor.isDestroyed) return;
+    editor.setEditable(!readOnly);
   }, [editor, readOnly]);
 
   const state = useEditorState({
     editor,
-    selector: ({ editor: current }) => ({
-      bold: current.isActive('bold'),
-      italic: current.isActive('italic'),
-      underline: current.isActive('underline'),
-      strike: current.isActive('strike'),
-      heading2: current.isActive('heading', { level: 2 }),
-      heading3: current.isActive('heading', { level: 3 }),
-      bulletList: current.isActive('bulletList'),
-      orderedList: current.isActive('orderedList'),
-      link: current.isActive('link'),
-      canUndo: current.can().undo(),
-      canRedo: current.can().redo(),
-    }),
+    selector: ({ editor: current }) => readFormatState(current),
   });
 
   // The toolbar's pressed state is the editor's, not the toolbar's: the editor

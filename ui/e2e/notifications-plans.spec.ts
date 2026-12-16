@@ -118,7 +118,7 @@ test('the cancel confirmation refuses a blank reason and names the future instan
   await expect(dialog.getByText(/Members will not be told\./)).toBeVisible();
   // AC-92: the confirmation names the channels the frozen plan serves, minus
   // the one a live suppression has switched off (SMS is off for this event).
-  await expect(dialog.getByText(/The plan serves Inbox\./)).toBeVisible();
+  await expect(dialog.getByText(/The plan serves Email and Inbox\./)).toBeVisible();
 
   // A blank reason never reaches the API (AC-64).
   await dialog.getByRole('button', { name: 'Cancel plan' }).click();

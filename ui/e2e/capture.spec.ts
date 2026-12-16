@@ -467,24 +467,67 @@ test('notification templates', async ({ page }) => {
 });
 
 test('notification template editor', async ({ page }) => {
-  // U1b-1's editor on a stored revision: the record and Applies to, then the
-  // Schedule & content panel with its Slots/Variables tabs and the wizard
-  // triggers (the row's Edit verb and one line per channel). Re-shot by
-  // `template-revision-description`: the fixture's head now carries its frozen
-  // publish pair (the rail is collapsed here, so the frame is unchanged).
-  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1286 });
+  // Drawing 39 v26 (re-cut 2026-12-16, round template-editor-revisions-tab): the
+  // page-level strip landing on Schedule, the card under it whose head row car-
+  // ries the schedule's counts and Add a slot, the plan line under the title, and
+  // the rail's Matching events then In force. The wrapper panel is retired.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1163 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Schedule 2', selected: true })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Content Variables 16' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Revisions 3' })).toBeVisible();
+  await expect(page.getByText('2 of 20 slots · 2 kinds · 0 inherit')).toBeVisible();
   await expect(page.getByRole('table', { name: 'Slots' })).toBeVisible();
-  await expect(page.getByRole('tab', { name: /^Variables / })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Matching events' })).toBeVisible();
   await capture(page, 'notifications-template-editor');
 });
 
+test('notification template revisions', async ({ page }) => {
+  // Drawing 39f v3: the Revisions pane in the card under the strip - the grid
+  // Revision · State · Date · Reason newest first, the head bold on its instant,
+  // the ready revision marked serving, the clamped reason with the compiled
+  // description beneath it, and the hover card drawn open (Q4), because the
+  // drawing is the only moment a revision carries a reason and a summary.
+  // the head row's description, and the drawing's frame fits the card below it
+  // rather than flipping it above the grid (the built page itself is shorter).
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1067 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Revisions 3' }).click();
+
+  const pane = page.getByRole('tabpanel', { name: 'Revisions 3' });
+  await expect(pane.getByText('3 revisions · newest first')).toBeVisible();
+  await expect(
+    pane.getByRole('table', { name: "The template's revisions, newest first" }),
+  ).toBeVisible();
+  // The hover card, open on the head row: hover is the built door (no tooltip,
+  // no expanded row).
+  await page.getByRole('button', { name: 'Why r3 changed' }).hover();
+  await expect(page.getByText('What changed since r2')).toBeVisible();
+  await expect(page.getByText('Why this revision?')).toBeVisible();
+  await capture(page, 'notifications-template-revisions');
+});
+
+test('notification variables', async ({ page }) => {
+  // Drawing 39d v5: the Content Variables pane as its own page-level tab - the
+  // card under the strip with its 16 names · 2 groups head, the reference body
+  // and the save footnote. The viewport fits the built page, which is taller
+  // than the drawing's because the reference is one column here.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1634 });
+  await page.getByRole('tab', { name: 'Content Variables 16' }).click();
+  await expect(page.getByText('16 names · 2 groups')).toBeVisible();
+  await expect(
+    page.getByText('body names, filtered by the kinds this revision carries', { exact: false }),
+  ).toBeVisible();
+  await capture(page, 'notifications-variables');
+});
+
 test('notification template publish dialog', async ({ page }) => {
-  // Drawing 69 v2: Publish opens the confirmation for the saved draft - the
+  // Drawing 69 v4: Publish opens the confirmation for the saved draft - the
   // compiled summary grouped by section, the plans that keep their frozen
   // revision, and the required reason with Publish disabled until it is typed.
   // The draft is made with the editor's own Save draft, so the dialog publishes
-  // only what the read served (the page's Publish verb is dirty-gated).
+  // only what the read served (the page's Publish verb is dirty-gated). The
+  // backdrop is 39 v26's page.
   await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 900 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
   await page.getByRole('button', { name: 'Actions' }).click();
@@ -503,30 +546,24 @@ test('notification template publish dialog', async ({ page }) => {
   await capture(page, 'notifications-template-publish-dialog');
 });
 
-test('notification template rail expanded', async ({ page }) => {
-  // Drawing 39c v6: the after-publish rail - the ready revision's reason clamped
-  // to one line, and its open disclosure with the summary compiled at publish
-  // and the full reason under "Why this revision?".
-  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1413 });
+test('notification template applies to', async ({ page }) => {
+  // Drawing 42 v18: the two-pane picker over the editor, on Event, with Tag
+  // present, disabled and explained. The backdrop is 39 v26's page: Applies to
+  // sits above the strip, so the landing tab is the honest backdrop.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1163 });
   await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
-  await page.getByRole('button', { name: /^Revisions/ }).click();
-  await expect(
-    page.getByText('“Adds the weekly reminder run-up so the invite lands a day early.”'),
-  ).toBeVisible();
-
-  const publishedRow = page.getByRole('button', { name: /^r3/ });
-  await expect(publishedRow).toHaveAttribute('aria-expanded', 'false');
-  await publishedRow.click();
-  await expect(publishedRow).toHaveAttribute('aria-expanded', 'true');
-  await expect(page.getByText('What changed since r2')).toBeVisible();
-  await expect(page.getByText('Applies to', { exact: true })).toHaveCount(2);
-  await expect(page.getByText('Why this revision?')).toBeVisible();
-  await expect(
-    page.getByText('Adds the weekly reminder run-up so the invite lands a day early.', {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await capture(page, 'notifications-template-rail-expanded');
+  await page.getByRole('button', { name: 'Add include' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add an include target' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('option', { name: 'Event' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  await expect(dialog.getByRole('option', { name: /^Tag/ })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+  await capture(page, 'notifications-applies-to');
 });
 
 test('notification slot wizard', async ({ page }) => {
@@ -541,23 +578,11 @@ test('notification slot wizard', async ({ page }) => {
   await capture(page, 'notifications-slot-wizard');
 });
 
-test('notification variables', async ({ page }) => {
-  // The reference tab: sixteen body names filtered by the kinds this revision
-  // carries, each with how it resolves and its scope - not a control (N-7). The
-  // viewport is taller than drawing 39d's because the build is one column, so
-  // the whole reference has to fit rather than clip.
-  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1680 });
-  await page.getByRole('tab', { name: /^Variables / }).click();
-  await expect(
-    page.getByText('body names, filtered by the kinds this revision carries', { exact: false }),
-  ).toBeVisible();
-  await capture(page, 'notifications-variables');
-});
-
 test('notification slot dialog sms', async ({ page }) => {
-  // The wizard's Content step on the reminder row's SMS line: the editable body
-  // and its live counter, with the rail on Message -> Content (FR-57, AC-64).
-  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1327 });
+  // Drawing 46 v10: the wizard's Content step on the reminder's SMS line - the
+  // editable body and its live counter, with the rail on Message -> Content
+  // (FR-57, AC-64). The backdrop is 39 v26's page.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1163 });
   const row = page.getByRole('row').filter({ hasText: 'Reminder' });
   await row.getByRole('button', { name: /^SMS: / }).click();
   const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
@@ -567,6 +592,60 @@ test('notification slot dialog sms', async ({ page }) => {
     '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.',
   );
   await capture(page, 'notifications-slot-dialog-sms');
+});
+
+test('notification slot dialog email', async ({ page }) => {
+  // Drawing 47 v8 (signed 2026-12-16): the wizard's Content step on Email, opened
+  // from the reminder row's own Email line - its subject, the rich body with its
+  // atoms, the server's generated plain-text alternative and its two verbs. The
+  // crash that made this pane unshootable is fixed in #353 (`fd4e7cd`); the case
+  // was withheld until that fix landed. The viewport is the drawing's own 1480,
+  // so the wizard's pane does not scroll its alternative out of frame.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1480 });
+  const row = page.getByRole('row').filter({ hasText: 'Reminder' });
+  await row.getByRole('button', { name: /^Email: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Email', selected: true })).toBeVisible();
+  await expect(dialog.getByLabel('Subject')).toHaveValue(
+    'Reminder: {{eventName}} on {{eventDate}}',
+  );
+  await expect(dialog.getByText('Plain-text alternative')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Regenerate' })).toBeVisible();
+  await capture(page, 'notifications-slot-dialog-email');
+});
+
+test('notification slot dialog inbox', async ({ page }) => {
+  // Drawing 48 v8: the wizard's Content step on Inbox - the slot's SMS body as
+  // the source, the screen count and the Customise verb, with the rail on
+  // Message -> Content.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1163 });
+  const row = page.getByRole('row').filter({ hasText: 'Reminder' });
+  await row.getByRole('button', { name: /^Inbox: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('tab', { name: 'Inbox', selected: true })).toBeVisible();
+  await expect(dialog.getByText("Source · the slot's SMS body")).toBeVisible();
+  await capture(page, 'notifications-slot-dialog-inbox');
+});
+
+test('notification template whatsapp', async ({ page }) => {
+  // Drawing 40 v23: the wizard's Content step on WhatsApp - the approved
+  // template and its ordered parameters. The fixture's reminder carries no
+  // WhatsApp body, so the built pane is reached from the row's Edit through the
+  // Content step and opens with no template and no parameter - a recorded drift
+  // from the drawing, whose fixture owns a template with three parameters.
+  await openScreen(page, '/notifications/templates/template-1', { width: 1440, height: 1163 });
+  await page.getByRole('button', { name: /^Edit slot 2, Reminder/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Reminder · slot 2' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await dialog.getByRole('tab', { name: 'WhatsApp' }).click();
+  await expect(dialog.getByRole('tab', { name: 'WhatsApp', selected: true })).toBeVisible();
+  await expect(dialog.getByRole('combobox', { name: 'Approved template name' })).toContainText(
+    'Choose an approved template',
+  );
+  await capture(page, 'notifications-template-whatsapp');
 });
 
 test('notification create', async ({ page }) => {

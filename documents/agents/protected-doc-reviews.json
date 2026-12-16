@@ -301,16 +301,15 @@
       "at": "2026-12-15T11:30:35.343Z"
     },
     {
-      "reviewedBy": "reviewer-pro seat fallback (opencode/deepseek-v4.1-flash-free, window seat, 2026-12-16)",
-      "model": "deepseek-v4.1-flash-free",
-      "build": "1214",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T13:19:24.817Z",
+      "at": "2026-12-16T13:19:24.798Z",
       "path": "ui/e2e/baseline/README.md",
-      "sha256": "cd6e67b52f3f43f6d64bab902beb5bfaefb29bb32ee1797af94bb95072a395a4",
+      "sha256": "8c1734683f70dee5d246dfe6bd291fb0ba4360d0299e8e28a2ed6ee532e7862a",
       "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures. Slice C drift fix and capture rows re-reviewed ACCEPT on exact bytes (cd6e67b5): stale capture re-shot at 2200 with both timing options drawn whole, banner pinned flexShrink 0, enumeration and 65 caption differences corrected.",
-      "fallbackReason": "Pinned 0813 provider (ollama-cloud) hit its session usage limit during this review; reviewed by the reviewer-pro window seat (free opencode 1214) per the established fallback pattern."
+      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures. Slice C drift fix (47 viewport sentence corrected to the capture deliberately 108px taller than the drawing) re-reviewed ACCEPT on exact bytes (8c173468): drawing 47 is 1372px, capture 1480px."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
@@ -391,14 +390,36 @@
     },
     {
       "path": "documents/mock-claims/v2-events.json",
-      "sha256": "27c93eef319ddcadad51396fc2b2274aededf7394dcd2e87dc18192353bfbca1",
+      "sha256": "21dadd3d195b8fa86ebc69864489c9a591a0036271fe17695aeceee9860c9aef",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: U4b sitting pass - thirteen states re-pinned/authored (31 v27, 32 v14, 56 v13, 57 v10, 58 v11, 59 v4, 60 v4, 65 v9, 70, 71 v4, 72 v3, 73, 74) plus the door/disclosure/empty/stale/scratch/takeover claims and NTF-COMPOSER-FOOT; NTF-NOTICE-NO-VERB split (ABSENT grid on 65, PRESENT rail on 71) with its quote extended to AC-92 never-on-a-kind-instance. why: owner signed the sitting 2026-12-16 and ruled the cancelled-date verb is one per date after the first review found the per-row reading violated AC-92. rejected: the per-row verb reading (mine, corrected); a second catalogue entry quoting AC-104 row clause (no contiguous quote exists across AC-92 and AC-104).",
+      "reason": "changes: template-editor family pass for the page-level strip arrangement - nine states re-pinned signed (39 v26, 39f v3 authored new, 39d v5, 40 v23, 42 v18, 46 v10, 47 v8, 48 v8, 69 v4), 39c-rail-expanded state entry deleted (retired), NTF-EDT-TABS/-REVISION-DESC/-VARIABLES-PANE added, NTF-EDT-REVISION/-IN-FORCE/-PALETTE re-anchored. why: owner-signed sitting after the two arrangement grills (page-level strip, card under it, rail without Revisions). rejected: keeping the rail-disclosure claims (the disclosure no longer exists); pinning the strip arrangement in a behavioural spec clause (FR-76 leaves the inner arrangement to the UI).",
       "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT after one REWORK: hash recomputes (27c93eef); all thirteen signed blocks match their PNGs; the per-date verb is asserted with AC-92 quoted where the prohibition lives; the quote/ac judgement matches the catalogue existing pattern (anchor AC-92, ac carries AC-104); no live entry asserts a per-row notice verb. Residual: AC-104 own those-rows clause needs a separate clarifying spec edit.",
-      "at": "2026-12-16T10:17:21.779Z"
+      "attestation": "Section 10a ACCEPT on exact bytes (21dadd3d): hash recomputes; all nine signed blocks match their PNGs; 39c deletion clean (no state or claim references it); quotes verbatim; two P3s noted (29 backdrop residue out of scope; FR-87 still names the rail - parent reconciles).",
+      "at": "2026-12-16T09:33:36.047Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "eef8d1acdbcf500c240c5a9f8fa6c7f1b282d2f3a4555459067fa2202afa7050",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor revisions-tab pass) into feat/notifications-u4b-composer - kept main newer 69-template-publish-dialog note (v4 re-cut addendum) followed by HEAD U4b states 70-74 and their NTF-COMPOSER-*/NTF-NOTICE-PER-DATE/NTF-REASONS-EMPTY/NTF-REVIEW-STALE/NTF-PLANS-LIST/NTF-DSN-TOOLKIT claims; main re-pinned 39/39d/39f/40/42/46/47/48/69 states and NTF-EDT-* claims retained; union of both independent additions. why: PR #356 merge needed conflicts solved on the protected catalogue; both sides independently edited adjacent regions from the bf02f57 base. rejected: either side alone (would drop the other round signed states/claims); taking HEAD note for 69 (main v4 note is newer and carries the re-cut addendum).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (eef8d1ac): hash recomputes; valid JSON, 80 states, 205 entry ids, no duplicates; both parents additions survive; 69 signed sha matches disk; all 46 AC-104/AC-92/AC-88 quotes verbatim in the auto-merged notifications spec; no conflict markers. Parent guards mock-claims + events-implementation 81/81 green.",
+      "at": "2026-12-16T20:04:59.319Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "427ad0d289b2e457f61c467bdc390be0f22a59c2f6fee53938e330e013b949b0",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor re-cut captures table/prose) into feat/notifications-u4b-composer - table is the union of HEAD 86 and main 78 rows into 90 (HEAD newer 65 v9 row kept; main newer template-editor/revisions/variables/publish-dialog/slot-dialog rows kept; retired notifications-template-rail-expanded.png row not re-added; HEAD door 70/71/74 and nine compose rows added); prose union with U4b thirteen change-notice captures block before main notification-editor re-cut block; obsolete five-editor paragraph dropped. why: PR #356 merge needed the conflict solved on the protected baseline README; both sides independently rewrote the table. rejected: either side alone (would drop the other round rows); keeping the retired rail-expanded row; keeping the obsolete five-editor paragraph.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (427ad0d2): hash recomputes; 90 rows no duplicates; only row lost is the retired rail-expanded (deliberate); each prose block appears exactly once in intended order; no conflict markers. Parent protected-doc guard green after record. Re-confirmed ACCEPT after formatting under the ui workspace prettier config (whitespace/table padding only, 90 rows identical).",
+      "at": "2026-12-16T20:04:59.319Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

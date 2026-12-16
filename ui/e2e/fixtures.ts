@@ -2612,6 +2612,45 @@ function notificationTemplateRevision(
           ussd: { bodyText: '{{firstName}}, {{eventName}} is on {{eventDate}}.' },
         },
         reminder: {
+          // The reminder's own email (drawing 47): the waiter's subject, the rich
+          // body with its atoms, and the server's generated plain-text
+          // alternative. Added by round `template-editor-revisions-tab` so the
+          // Email pane's state is reachable from the row's Email line once the
+          // pane's crash is fixed (#353).
+          email: {
+            subject: 'Reminder: {{eventName}} on {{eventDate}}',
+            body: {
+              type: 'doc',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text: '{{eventName}}' }],
+                },
+                {
+                  type: 'paragraph',
+                  content: [
+                    { type: 'text', text: '{{eventDate}} · {{startTime}}–{{endTime}} · {{venue}}' },
+                  ],
+                },
+                {
+                  type: 'paragraph',
+                  content: [
+                    {
+                      type: 'text',
+                      text: 'You are reminded of {{eventName}} on {{eventDate}} at {{startTime}}, {{venue}}.',
+                    },
+                  ],
+                },
+                {
+                  type: 'paragraph',
+                  content: [{ type: 'text', text: '{{churchName}} · manage alerts in USSD' }],
+                },
+              ],
+            },
+            bodyText:
+              'Sunday Service\n6 Dec 2026 · 09:00–11:00 · Auditorium\n\nYou are reminded of Sunday Service on 6 Dec 2026 at 09:00, Main Hall.\n\nGrace Chapel · manage alerts in USSD',
+            bodyTextGenerated: true,
+          },
           sms: { bodyText: '{{firstName}}, a reminder: {{eventName}} starts {{eventDate}}.' },
         },
       },
@@ -2632,8 +2671,8 @@ function notificationTemplateRevision(
 function notificationTemplateDetail(
   overrides: Partial<NotificationTemplateDetail> = {},
 ): NotificationTemplateDetail {
-  // The ready head carries the frozen publish pair so the editor rail's clamped
-  // reason and its expanded summary/reason are reachable (FR-87, drawing 39c).
+  // The ready head carries the frozen publish pair so the Revisions pane's
+  // clamped reason and its hover card are reachable (FR-87, drawing 39f).
   const head = notificationTemplateRevision({
     publishSummary: PUBLISH_SUMMARY_TEXT,
     publishReason: 'Adds the weekly reminder run-up so the invite lands a day early.',
@@ -2699,10 +2738,12 @@ const NOTIFICATION_TEMPLATE_EVENTS = {
 };
 
 /**
- * The rail's in-force read (drawing 39c): four plans, three frozen at the ready
- * r3 and one still at r2, so both the header's `3 at r3` and the two `Frozen at`
- * groups are reachable. Only `template-1` carries any: every other template
- * answers the empty shape, which is the rail's own "In force on no event" state.
+ * The rail's in-force read (drawings 39/39f): four plans, three frozen at the
+ * ready r3 and one still at r2, so the rail's header note (`3 at r3`), the plan
+ * line's `4 plans frozen: 3 at r3, 1 still at r2` and the Revisions card's
+ * `frozen by 4 plans` are all reachable from one read. Only `template-1`
+ * carries any: every other template answers the empty shape, which is the
+ * rail's own "In force on no event" state.
  */
 const NOTIFICATION_TEMPLATE_IN_FORCE = {
   items: [

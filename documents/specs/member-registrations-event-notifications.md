@@ -2386,7 +2386,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   state that plans in force keep their frozen revision until re-frozen — or, when the newer ready revision's schedule differs, until revised
   (AC-92's schedule test decides which); the confirmation publishes the saved
   head only, and the page's Publish verb stays disabled while the form holds unsaved edits. Both fields read back as
-  `publishSummary` and `publishReason`, null until published and read on the template's Revisions rail, and
+  `publishSummary` and `publishReason`, null until published and read on the template editor's Revisions tab, and
   neither is ever edited after publish. An edit MUST write a draft **beside** the ready revision, which MUST keep serving until the draft is
   published. A template MUST hold **at most one draft**: a second save before **Publish** MUST overwrite that draft
   in place at the same revision number rather than write a second, and every save MUST carry the template revision's

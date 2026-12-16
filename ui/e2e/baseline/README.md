@@ -80,12 +80,16 @@ the eleven plans and event-detail captures), not the whole folder.
 | `member-detail-verified.png`                  | Verified record header and badge, three proofs                                                             | 1440 × 900  | `v2-shell/23-member-verification-badge.png`                            |
 | `acceptance.png`                              | Public acceptance page, the entry form                                                                     | 1440 × 900  | `v2-shell/24-member-acceptance.png`                                    |
 | `notifications-templates.png`                 | Notifications → Templates, the P-2 bar over the P-1 grid                                                   | 1440 × 900  | `notifications/` 38 (signed 2026-12-07)                                |
-| `notifications-template-editor.png`           | Template editor for the fixture: record, Applies to, slots                                                 | 1440 × 1286 | `notifications/` 39 (signed 2026-12-10)                                |
-| `notifications-template-publish-dialog.png`   | The publish confirmation over the editor: grouped summary, consequence, required reason                    | 1440 × 900  | `notifications/` 69 v2 (signed 2026-12-16)                             |
-| `notifications-template-rail-expanded.png`    | The editor rail after publish: clamped reason and the expanded summary/reason                              | 1440 × 1413 | `notifications/` 39c v6 (signed 2026-12-16)                            |
+| `notifications-template-editor.png`           | Template editor, the page-level strip on Schedule, the card under it and the rail                          | 1440 × 1163 | `notifications/` 39 v26 (signed 2026-12-16)                            |
+| `notifications-template-revisions.png`        | The Revisions pane: the grid, the clamped reason and the hover card drawn open                             | 1440 × 1067 | `notifications/` 39f v3 (signed 2026-12-16)                            |
+| `notifications-variables.png`                 | The Content Variables pane: 16 names · 2 groups, the reference and the save footnote                       | 1440 × 1634 | `notifications/` 39d v5 (signed 2026-12-16)                            |
+| `notifications-template-publish-dialog.png`   | The publish confirmation over the editor: grouped summary, consequence, required reason                    | 1440 × 900  | `notifications/` 69 v4 (signed 2026-12-16)                             |
 | `notifications-slot-wizard.png`               | The slot wizard's Message step, opened from Add a slot                                                     | 1440 × 1327 | `notifications/` 39b (signed 2026-12-10)                               |
-| `notifications-variables.png`                 | The Variables reference tab, sixteen names filtered by kind                                                | 1440 × 1680 | `notifications/` 39d (signed 2026-12-10)                               |
-| `notifications-slot-dialog-sms.png`           | The wizard's Content step on a reminder's SMS line                                                         | 1440 × 1327 | `notifications/` 46 (signed 2026-12-10)                                |
+| `notifications-slot-dialog-sms.png`           | The wizard's Content step on a reminder's SMS line                                                         | 1440 × 1163 | `notifications/` 46 v10 (signed 2026-12-16)                            |
+| `notifications-slot-dialog-email.png`         | The wizard's Content step on Email: subject, rich body and the generated alternative                       | 1440 × 1480 | `notifications/` 47 v8 (signed 2026-12-16)                             |
+| `notifications-slot-dialog-inbox.png`         | The wizard's Content step on Inbox, the SMS source and the screen count                                    | 1440 × 1163 | `notifications/` 48 v8 (signed 2026-12-16)                             |
+| `notifications-template-whatsapp.png`         | The wizard's Content step on WhatsApp, the approved template and its ordered parameters                    | 1440 × 1163 | `notifications/` 40 v23 (signed 2026-12-16)                            |
+| `notifications-applies-to.png`                | The Add an include target picker over the editor, Tag present and disabled                                 | 1440 × 1163 | `notifications/` 42 v18 (signed 2026-12-16)                            |
 | `notifications-create.png`                    | New template: record, Applies to and the save-first note                                                   | 1440 × 1131 | `notifications/` 45 (signed 2026-12-10)                                |
 | `notifications-preview.png`                   | The page preview dialog, one slot on one channel, filters on the rail                                      | 1440 × 1286 | `notifications/` 29 v22 (signed 2026-12-15)                            |
 | `notifications-wizard-preview.png`            | The wizard's Preview step on the stored revision                                                           | 1440 × 1327 | `notifications/` 39e (signed 2026-12-15)                               |
@@ -110,6 +114,11 @@ the eleven plans and event-detail captures), not the whole folder.
 | `notifications-plan-not-revised-several.png`  | The never-revised state, the ready-match picker open                                                       | 1440 × 900  | `notifications/` 44c (signed 2026-12-13)                               |
 | `notifications-plan-cancelled.png`            | The cancelled shell: the chip, the reason line and the five-tab strip                                      | 1440 × 900  | `notifications/` 44d (signed 2026-12-13)                               |
 | `notifications-plan-cancel.png`               | The cancel confirmation over the plan page                                                                 | 1440 × 900  | `notifications/` 55 (signed 2026-12-05)                                |
+| `notifications-member-inbox.png`              | The member drawer's Inbox tab over the Deliveries grid                                                     | 1440 × 960  | `notifications/` 34 (signed 2026-12-11)                                |
+| `notifications-member-deliveries.png`         | The member drawer's Deliveries tab, grouped by event                                                       | 1440 × 960  | `notifications/` 34b (signed 2026-12-11)                               |
+| `notifications-replay.png`                    | The replay confirmation over the grid                                                                      | 1440 × 960  | `notifications/` 35 (signed 2026-12-07)                                |
+| `notifications-retry-all.png`                 | The shared retry dialog naming 12 retryable of 16 failures                                                 | 1440 × 960  | `notifications/` 36 v15 (signed 2026-12-11)                            |
+| `member-overview-no-notifications.png`        | Member overview, the notifications panel's empty state                                                     | 1440 × 1145 | `v2-shell/19-member-overview-no-notifications.png` (signed 2026-12-11) |
 | `notifications-plan-notice-door.png`          | The Add notice door open on Change notices, a row per date with its state trailing                         | 1440 × 900  | `notifications/` 70 (signed 2026-12-16)                                |
 | `notifications-plan-cancelled-dates.png`      | The rail's cancelled-dates disclosure expanded on Instances: the date, its stopped rows and the verb       | 1440 × 1425 | `notifications/` 71 v4 (signed 2026-12-16)                             |
 | `notifications-plan-change-notices-empty.png` | An in-force plan with no notice yet: the empty tab and its live door                                       | 1440 × 900  | `notifications/` 74 (signed 2026-12-16)                                |
@@ -122,11 +131,6 @@ the eleven plans and event-detail captures), not the whole folder.
 | `notifications-compose-why-cancel.png`        | Why on a standing date: the cancel door, the register note and Next unavailable                            | 1440 × 900  | `notifications/` 59 v4 (signed 2026-12-16)                             |
 | `notifications-compose-reasons-empty.png`     | No live reason: the scratch entry alone, the no-fit message and the scratch fields                         | 1440 × 1250 | `notifications/` 72 v3 (signed 2026-12-16)                             |
 | `notifications-compose-stale.png`             | Review after a send refused `409 compose_stale`: the banner and the demoted foot                           | 1440 × 2200 | `notifications/` 73 (signed 2026-12-16)                                |
-| `notifications-member-inbox.png`              | The member drawer's Inbox tab over the Deliveries grid                                                     | 1440 × 960  | `notifications/` 34 (signed 2026-12-11)                                |
-| `notifications-member-deliveries.png`         | The member drawer's Deliveries tab, grouped by event                                                       | 1440 × 960  | `notifications/` 34b (signed 2026-12-11)                               |
-| `notifications-replay.png`                    | The replay confirmation over the grid                                                                      | 1440 × 960  | `notifications/` 35 (signed 2026-12-07)                                |
-| `notifications-retry-all.png`                 | The shared retry dialog naming 12 retryable of 16 failures                                                 | 1440 × 960  | `notifications/` 36 v15 (signed 2026-12-11)                            |
-| `member-overview-no-notifications.png`        | Member overview, the notifications panel's empty state                                                     | 1440 × 1145 | `v2-shell/19-member-overview-no-notifications.png` (signed 2026-12-11) |
 
 The eight Plans captures were added by the `notifications-plans-port` round, which ported the parked
 `notifications-plans` UI onto current main (the predecessor's PNGs were not carried). They mirror the signed
@@ -228,35 +232,90 @@ the copy's, not the harness's:
   `74`'s head reads `0 notices · newest first` where the drawings write `none sent · nothing yet`, and its empty
   block is centred rather than inset.
 
-The five notification-editor captures were added by the `notifications-ui-editor-slot` round. They mirror the signed
-drawings `notifications/` 39 (the stored editor), 39b (the slot wizard's Message step), 39d (the Variables reference),
-46 (the wizard's SMS pane) and 45 (the create page). `notifications-template-editor` is the fixture's `template-1` — its
-record, Applies to, matching events and Schedule & content — where the create page keeps its own row. Two differences
-are the build's, not the capture's: the build is a single column where the drawings put Matching events, Revisions and
-In force on a right rail; and the wizard's Message step is the Add-a-slot dialog (the Content step is the wizard proper),
-so `39b`'s rail is not drawn there. The preview leg gave the fixture's preview read a `slots[]` entry for the reminder
-as well as the announce, so its rows now read their resolved instant where they read `the instant is not resolved yet`.
-`notifications-variables` uses a taller viewport than `39d` because the
-single-column reference runs past the drawing's 1494 px and must not clip.
+The notification-editor captures were re-cut by `template-editor-revisions-tab` (2026-12-16) against the nine
+signed states 39 v26 (the editor), 39f v3 (the Revisions pane), 39d v5 (Content Variables), 40 v23 (the
+WhatsApp pane), 42 v18 (Applies to), 46 v10 / 47 v8 / 48 v8 (the slot dialog's SMS, email and Inbox panes) and
+69 v4 (the publish dialog). **All nine are shot**: 47's case was withheld while the pane crashed and was added
+once the fix landed (#353, `fd4e7cd`), and the retired `39c` rail capture is deleted with its state. Every
+editor capture now opens on the round's page-level strip, and each case selects the tab its state is about.
+The reminder's content gained its own email (`template-editor-revisions-tab` extended the fixture so 47's pane
+is reachable), so the reminder row carries an Email line in every capture that shows the slots table; the
+editor and the four dialog captures were re-shot for it. The row draws the whole plain-text alternative as its
+snippet where the drawings truncate it to one line, so the reminder row is taller than the drawing's (the
+build's snippet cell wraps; no clamp is drawn). The differences below are the fixture's and the viewport's,
+not the harness's:
 
-The two publish captures were added by the `template-revision-description` round (Slice C). The dialog is opened
-through the editor's own **Save draft** (the fixture's `template-1` becomes an r4 draft beside the ready r3) and then
-**Publish**; the rail capture expands the published r3 row. The differences are the fixture's numbers and text, not
-the harness's:
-
-- **`notifications-template-publish-dialog`**: the drawing is `Publish r8?`, `r8 supersedes r7` and `3 at r7, 1 at r6`;
-  the capture reads `Publish r4?`, `r4 supersedes r3` and `3 at r3, 1 at r2`. The consequence sentence takes
-  AC-92's **Revise** branch (`until re-frozen or revised`), as the drawing does, because the fixture's saved draft
-  carries the 2-day reminder the frozen revisions do not. The three sections (verbatim from the fixture preview, which
-  mirrors the drawing), the required reason with its `0/500` counter and “Stored with r4…” hint, and the disabled
+- **`notifications-template-editor`** (39 v26): the strip reads `Schedule 2 · Content Variables 16 ·
+Revisions 3` with Schedule selected, the card under it carries `2 of 20 slots · 2 kinds · 0 inherit` and
+  Add a slot, and the rail holds Matching events (its two fixture events) above a folded In force. The
+  drawing's fixture is the draft r8 with four slots, three kinds and one inheriting row, so its strip counts
+  4/16/4 and its plan line reads `r8 · draft`, `r7 · ready is serving until r8 is published`; the fixture's
+  head is the ready r3, so the capture reads 2/16/3 and `r3 · ready`, `r2 · superseded — r3 is what new
+revisions use`, `4 plans frozen: 3 at r3, 1 still at r2`. The viewport is 1163 px, the built page's height,
+  where the drawing is 1372 px: the build's two slots make the shorter page.
+- **`notifications-template-revisions`** (39f v3): the card head reads `3 revisions · newest first` and
+  `frozen by 4 plans`, the head row is bold on its instant and marked `serving`, the other rows are date-only
+  with an em dash in Reason, and the hover card is **drawn open by hovering it at capture time** (the drawing
+  draws it open too). The drawing's fixture holds four revisions (r8 ready plus r7/r6/r5); the capture holds
+  three (r3 ready plus r2/r1), so the heading reads `What changed since r2`. In the build the card sits below
+  its trigger and overlaps the grid's lower rows; the drawing lets it overlap the pane's foot. Its group
+  headings are the build's semibold `Applies to`/`Schedule`/`Messages` labels where the drawing sets small
+  muted caps. The pane's Reason cell is the fixture's one-sentence reason; the description beneath it is the
+  fixture's compiled summary.
+- **`notifications-variables`** (39d v5): the card head `16 names · 2 groups`, the reference in its two
+  groups, the reference note and the save footnote. The viewport is 1634 px where the drawing is 1612 px,
+  because the build's reference is one column and must not clip.
+- **`notifications-template-whatsapp`** (40 v23): the wizard is reached from the reminder row's **Edit** and
+  the Content step's WhatsApp tab, because the fixture's content carries no WhatsApp body and therefore no
+  WhatsApp line. The pane therefore opens empty (`Choose an approved template`, `0 parameters`) where the
+  drawing's fixture owns `service_reminder_v1` with three ordered parameters, and the dialog's context reads
+  `opened from slot 2` where the drawing reads `opened from the WhatsApp line`; the title is `Reminder ·
+slot 2` (drawing: slot 3), the Message step says `own message` (drawing: inherits slot 2) and the foot is
+  Cancel · Previous · Save and preview (drawing: Save). The backdrop, the approved-template field, its
+  allowlist note and the parameters note are the build's.
+- **`notifications-applies-to`** (42 v18): the two-pane picker on Event with Tag present, disabled and
+  explained, over the strip's Schedule landing. The fixture's `Applies to` holds one include row (Weekday
+  Sunday) where the drawing adds Event Communion Week 2026, so the backdrop is one pill shorter; the picker,
+  its six Event rows and the disabled `Add to include` are the build's.
+- **`notifications-slot-dialog-sms`** (46 v10): the SMS pane and its counter, as before, over the new
+  backdrop. The fixture's dialog is `Reminder · slot 2` with `own message` where the drawing's is slot 3, and
+  the foot is Cancel · Previous · Save and preview where the drawing writes Next/Save.
+- **`notifications-slot-dialog-email`** (47 v8): the Email tab reached from the reminder row's **Email line**,
+  so the context reads `opened from the Email line` as the drawing's does. The title is `Reminder · slot 2`
+  with `Slot 2 of 2` (drawing: slot 3); the anchor line reads `1 day before the event` where the drawing says
+  `1 day before each occurrence` (the fixture's anchor is the event's start, the drawing's the occurrence's),
+  and the resolution is the fixture sample's `Jan 4, 2026, 09:00 AM` where the drawing draws `Sat 5 Dec 2026,
+09:00`. The alternative field is five rows in the build where the drawing's box fits its six lines, so the
+  capture shows the first five (`Grace Chapel · manage alerts in USSD` sits below the field's fold). The
+  Preview step is gated (`Save the slot first`) and the foot reads Cancel · Previous · Save and preview where
+  the drawing writes Save. The viewport is deliberately 108 px taller than the drawing's own height (1372),
+  chosen so the wizard's pane does not scroll the alternative text field out of frame; the backdrop's
+  page-level strip sits behind the dialog.
+- **`notifications-slot-dialog-inbox`** (48 v8): the pane is opened from the row's Inbox line, so the context
+  matches the drawing. The fixture's SMS reads as **1 screen** where the drawing's longer body reads 2, and
+  `Customise` is enabled because the fixture's slot owns its message where the drawing's slot inherits.
+- **`notifications-template-publish-dialog`** (69 v4): unchanged but for the new backdrop and the state the
+  round's own Save draft makes - `Publish r4?`, `r4 supersedes r3`, `3 at r3, 1 at r2` where the drawing is
+  `Publish r8?`, `r8 supersedes r7`, `3 at r7, 1 at r6`. The consequence sentence takes AC-92's **Revise**
+  branch (`until re-frozen or revised`), as the drawing does, because the saved draft carries the 2-day
+  reminder the frozen revisions do not; the three sections (verbatim from the fixture preview, which mirrors
+  the drawing), the required reason with its `0/500` counter and "Stored with r4…" hint, and the disabled
   Publish are the drawing's own.
-- **`notifications-template-rail-expanded`**: the drawing's rail holds `r8` ready plus `r7/r6/r5` superseded under a
-  `4 · r8 ready` header and the heading `What changed since r7`; the capture holds `r3` ready plus `r2/r1` superseded
-  under `3 · r3 ready` and `What changed since r2` — the fixture's r2 is an older publish (it carries `publishedAt`
-  and no reason), which is what anchors the heading. The clamped reason (a true prefix of the full reason, ending in
-  `…`), the opened summary sections and the full reason under **Why this revision?** are present.
-- **`notifications-template-editor`** was re-shot because the fixture head now carries its frozen publish pair; the
-  rail is collapsed there, so the frame is unchanged apart from render drift.
+
+**`notifications-slot-dialog-email` (47 v8) was withheld until #353 fixed its pane.** Selecting the Email tab
+of the Content step threw `TypeError: Cannot read properties of null (reading 'commands')` from
+`EmailContentPane`'s `useEditorState` selector (`current.isActive(…)` ran while TipTap's `useEditor` still
+returned null), and the route's error boundary replaced the app with "Unexpected Application Error!". The fix
+(`fd4e7cd`, the pane guards a null or destroyed editor, with its first DOM test) was merged into this branch,
+the fixture's reminder gained its own email so the pane has a slot's body to draw, and the case was added.
+The drifts are the ones listed above for 47; nothing about the pane is unshootable any more.
+
+The `notifications-template-publish-dialog` capture was first added by the `template-revision-description`
+round (Slice C); this round re-cut it for the new backdrop only. The editor page also stands behind three
+captures this round did **not** re-cut - `notifications-slot-wizard` (39b), `notifications-preview` (29 v22)
+and `notifications-wizard-preview` (39e) - so their backdrops still draw the retired wrapper panel, the
+rail's Revisions disclosure and a reminder row without its Email line; they are re-shot when those states are
+next re-cut, the same drift the mock `29` carries.
 
 The two preview captures were added by the `notifications-preview-fidelity` round (leg U). They mirror the signed
 drawings `notifications/` 29 v22 (the page dialog) and 39e (the wizard's Preview step). The `preview-dialog-rail`
