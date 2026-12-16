@@ -54,6 +54,19 @@ U4a left the plan page without a notice verb by design. U4b builds the composer 
 - **Recorded divergences U4b does not repair** (grill C1–C7, accepted as-is): `with_plan` instant is plan-level (server) vs per-date (FR-19) — UI shows plan-level, refusal can contradict; `occurrence_ended` unimplemented server-side (client menu is the only guard; deep-link past date refused client-side); `composeEtag` narrower than FR-83 (cancel-after-compose not refused at send); SMS "live range" drawn as sample count; `change_whatsapp` has no reader (no preselection); one-body rendered equal, not server-enforced (takeover shape mitigates).
 - **Drawing 59 self-contradiction** (band "still scheduled" beside Cancelled group) fixed in the re-cut.
 - **Revisions-tab redesign parked**: its grill frontier (Q1–Q13, with owner amendments: heading relabel taken, Q4 = publish fields with hover-not-tooltip, no expanded rows) is recorded in backlog; this round does not touch the template editor rail.
+- **Composer departs from P-3 `DialogShell` (owner foot ruling, 2026-12-16).** The owner required mock
+  46's two-group foot — the dialog's own verb pinned left, a spacer, then `Previous`/`Next` at the right edge.
+  `DialogShell` renders one right-flushed run and always draws its own actions, so the composer composes
+  Fluent `Dialog`/`DialogSurface`/`DialogBody`/`DialogTitle`/`DialogContent`/`DialogActions` directly, keeping
+  Fluent's focus management, Escape and ARIA wiring and the close-refused-while-busy behaviour. Recorded in the
+  component doc as the departure P-3 expects a round to justify.
+- **`CancelOccurrenceDialog` gained `initialNote?: string`** (default `""`) so the Why step's door can prefill
+  the officer's sentence — one additive prop; its existing call site and 62 DOM tests are unchanged.
+- **Next is gated on the date carrying an `occurrence_cancelled` instance.** A date whose every kind already
+  sent has no stamped instance, so the gate stays closed there; the Slice 4 door path needs an
+  occurrence-status read (or a plan-read field) to cover it — named, not silently accepted.
+- **Scratch email subject is client-blocked** (field marked, no write issued) rather than left to the server's
+  derived title; the wire falls back when absent, so this is a UI rule, not a contract.
 - **Mock-builder off-ranking (window rule)**: sitting dispatches on the off-peak Ollama serving while `mock-builder`'s ranking still names ClinePass first in both periods — deviation recorded, as in U4a.
 
 ## Review
@@ -61,6 +74,28 @@ U4a left the plan page without a notice verb by design. U4b builds the composer 
 Pending build. Reviewer at close: `reviewer-pro` on free flash:1214 per the Tier 2 rule (rung-disable to ollama 1214 on free failure).
 
 Seat: consistent — pending the close review; the reviewer seat stays independent of the worker.
+
+## Mock sign-off
+
+| Surface                             | Mock                                                                        | Capture                                                       | sha256              | Signer | Date       | Verdict |
+| ----------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- | ------------------- | ------ | ---------- | ------- |
+| Composer — Why step (from a reason) | `mockups/notifications/31-notification-change-notice.png`                   | `ui/e2e/baseline/notifications-compose-why.png`               | `8e43ee8187d197db.` | owner  | 2026-12-16 | signed  |
+| Composer — Why step (from scratch)  | `mockups/notifications/32-notification-change-notice-scratch.png`           | `ui/e2e/baseline/notifications-compose-scratch.png`           | `72f2a04fdf495bad.` | owner  | 2026-12-16 | signed  |
+| Composer — Content step             | `mockups/notifications/56-notification-change-notice-content.png`           | `ui/e2e/baseline/notifications-compose-content.png`           | `08586b8167744c9b.` | owner  | 2026-12-16 | signed  |
+| Composer — Review and send          | `mockups/notifications/57-notification-change-notice-send.png`              | `ui/e2e/baseline/notifications-compose-review.png`            | `4d4def12abd0762e.` | owner  | 2026-12-16 | signed  |
+| Composer — WhatsApp pane            | `mockups/notifications/58-notification-change-notice-whatsapp.png`          | `ui/e2e/baseline/notifications-compose-whatsapp.png`          | `c51065ff6b11f64d.` | owner  | 2026-12-16 | signed  |
+| Composer — Why before cancel        | `mockups/notifications/59-notification-change-notice-why-before-cancel.png` | `ui/e2e/baseline/notifications-compose-why-cancel.png`        | `1cd29ede13b502d1.` | owner  | 2026-12-16 | signed  |
+| Composer — Review (kind warning)    | `mockups/notifications/60-notification-change-notice-review-kind.png`       | `ui/e2e/baseline/notifications-compose-review-kind.png`       | `bbb2f022e48cfcad.` | owner  | 2026-12-16 | signed  |
+| Change notices tab — door           | `mockups/notifications/65-plan-change-notices.png`                          | `ui/e2e/baseline/notifications-plan-change-notices.png`       | `97a883ab4cfa1a98.` | owner  | 2026-12-16 | signed  |
+| Door — dates menu                   | `mockups/notifications/70-plan-notice-door.png`                             | `ui/e2e/baseline/notifications-plan-notice-door.png`          | `006037a1caceb3ed.` | owner  | 2026-12-16 | signed  |
+| Rail — cancelled-date disclosure    | `mockups/notifications/71-plan-cancelled-dates.png`                         | `ui/e2e/baseline/notifications-plan-cancelled-dates.png`      | `246c5ea05eb7e38c.` | owner  | 2026-12-16 | signed  |
+| Composer — reasons empty            | `mockups/notifications/72-plan-notice-reasons-empty.png`                    | `ui/e2e/baseline/notifications-compose-reasons-empty.png`     | `05e7de1df903ca9d.` | owner  | 2026-12-16 | signed  |
+| Composer — stale review             | `mockups/notifications/73-plan-notice-stale-review.png`                     | `ui/e2e/baseline/notifications-compose-stale.png`             | `0f2fb856eaa944b9.` | owner  | 2026-12-16 | signed  |
+| Change notices tab — empty          | `mockups/notifications/74-plan-change-notices-empty.png`                    | `ui/e2e/baseline/notifications-plan-change-notices-empty.png` | `0109603d5d730a49.` | owner  | 2026-12-16 | signed  |
+
+Mock coverage: claimed 13 · e2e-only 0 · deferred 0 · prose 0.
+
+Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only because the restored pager/combobox CSS reached their head.
 
 ## Verification
 

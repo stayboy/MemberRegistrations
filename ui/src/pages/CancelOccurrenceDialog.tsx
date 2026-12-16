@@ -29,11 +29,16 @@ export const CANCEL_REASON_REQUIRED = 'Enter a reason for cancelling this date.'
  * AC-62). One `POST …/occurrences/:date/cancel` with the reason as `{ note }`.
  * The failure is the dialog's own banner and the reason the operator typed stays
  * put (AC-64).
+ *
+ * `initialNote` is the prefill the change-notice composer's one door needs
+ * (FR-83): the sentence the officer typed on Why becomes the occurrence's note,
+ * which explains the silence to officers and is never member-facing.
  */
 export function CancelOccurrenceDialog({
   eventId,
   date,
   dateLabel,
+  initialNote = '',
   onClose,
   onCancelled,
 }: {
@@ -42,13 +47,15 @@ export function CancelOccurrenceDialog({
   date: string;
   /** The formatted date the title and body name. */
   dateLabel: string;
+  /** The note the dialog opens with; the composer passes its typed sentence. */
+  initialNote?: string;
   onClose: () => void;
   onCancelled: () => void;
 }) {
   const styles = useEventStyles();
   const { baseUrl, session, signOut } = useSession();
   const token = session?.token ?? '';
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(initialNote);
   const [noteError, setNoteError] = useState<string | null>(null);
   const [failure, setFailure] = useState<WriteFailure | null>(null);
 
