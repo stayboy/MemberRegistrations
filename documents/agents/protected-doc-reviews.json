@@ -305,11 +305,11 @@
       "model": "deepseek-v4-pro",
       "build": "0813",
       "verdict": "accepted",
-      "at": "2026-12-16T05:58:17.093Z",
+      "at": "2026-12-16T13:19:24.798Z",
       "path": "ui/e2e/baseline/README.md",
-      "sha256": "32831e84bae0024bf0472b770aedc436c8f6ae64c76697524cd29a3d8e78216b",
+      "sha256": "8c1734683f70dee5d246dfe6bd291fb0ba4360d0299e8e28a2ed6ee532e7862a",
       "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures."
+      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures. Slice C drift fix (47 viewport sentence corrected to the capture deliberately 108px taller than the drawing) re-reviewed ACCEPT on exact bytes (8c173468): drawing 47 is 1372px, capture 1480px."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",

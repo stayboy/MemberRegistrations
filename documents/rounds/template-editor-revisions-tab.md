@@ -119,4 +119,4 @@ gate-run 2026-12-16T09:31:52.127Z profile=fast steps=3/4 lines=24 bytes=1842
 
 ## Acceptance
 
-Pending.
+Parent accepts: the editor now carries the page-level strip with the Revisions pane (hover description, no expanded rows), the rail reduced to Matching events + In force, and the plan line under the title; captures for all nine signed states are shot and the retired 39c baseline removed. Tier 1: no independent code review required; push/PR await the owner's word.

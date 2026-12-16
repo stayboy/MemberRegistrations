@@ -39,7 +39,7 @@ export const useTemplateStyles = makeStyles({
     gap: tokens.spacingVerticalL,
     maxWidth: '960px',
   },
-  // The record editor is two columns: the form and the rail drawn on 39/39c.
+  // The record editor is two columns: the form and the rail drawn on 39/39f.
   // The rail is 300 px because that is what the signed drawing measures, and it
   // stacks under the form below the app's narrow gate (`AppShell` 860 px).
   record: {

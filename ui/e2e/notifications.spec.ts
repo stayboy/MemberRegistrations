@@ -75,6 +75,50 @@ test.describe('notifications', () => {
     await expect(page.getByText('Arrives with the next slice')).toHaveCount(0);
   });
 
+  test('the editor strip carries three panes and the Revisions grid', async ({ page }) => {
+    await open(page, '/notifications/templates/template-1');
+    await expect(page.getByRole('heading', { level: 1, name: 'Sunday reminder' })).toBeVisible();
+
+    // The page-level strip replaces the retired wrapper panel: Title Case labels
+    // with the count appended (P-4), landing on Schedule.
+    await expect(page.getByRole('tab', { name: 'Schedule 2', selected: true })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Content Variables 16' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: 'Revisions 3' })).toBeVisible();
+    // The plan line under the title says which revision serves and how many
+    // plans hold which revision, from the same read the Revisions card counts.
+    await expect(page.getByText('r2 · superseded — r3 is what new revisions use')).toBeVisible();
+    await expect(page.getByText('4 plans frozen: 3 at r3, 1 still at r2')).toBeVisible();
+
+    // The rail carries Matching events and In force only: no Revisions disclosure.
+    await expect(page.getByRole('region', { name: 'Matching events' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Revisions/ })).toHaveCount(0);
+
+    // Content Variables is its own pane, the sixteen names in two groups.
+    await page.getByRole('tab', { name: 'Content Variables 16' }).click();
+    const variables = page.getByRole('tabpanel', { name: 'Content Variables 16' });
+    await expect(variables.getByText('16 names · 2 groups')).toBeVisible();
+    await expect(variables.getByText('{{firstName}}')).toBeVisible();
+    await expect(variables.getByText('{{reminderCount}}')).toBeVisible();
+
+    // The Revisions pane: four columns newest first, the head bold on its
+    // instant, the ready revision serving, the reason clamped and the compiled
+    // summary behind a hover card (no tooltip, no expanded row).
+    await page.getByRole('tab', { name: 'Revisions 3' }).click();
+    const pane = page.getByRole('tabpanel', { name: 'Revisions 3' });
+    await expect(pane.getByText('3 revisions · newest first')).toBeVisible();
+    await expect(pane.getByText('frozen by 4 plans')).toBeVisible();
+    const table = pane.getByRole('table', { name: "The template's revisions, newest first" });
+    await expect(table.getByRole('columnheader', { name: 'Revision' })).toBeVisible();
+    const headRow = table.getByRole('row').nth(1);
+    await expect(headRow.locator('strong')).toHaveText('r3');
+    await expect(headRow).toContainText('serving');
+    await expect(pane.getByText(/A save writes a draft/)).toBeVisible();
+
+    await pane.getByRole('button', { name: 'Why r3 changed' }).hover();
+    await expect(page.getByText('What changed since r2')).toBeVisible();
+    await expect(page.getByText('Why this revision?')).toBeVisible();
+  });
+
   test('the preview draws one slot on one channel and sends the sample it shows', async ({
     page,
   }) => {
