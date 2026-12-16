@@ -12,6 +12,33 @@ stubbed gateway from `ui/e2e/fixtures.ts`, `deviceScaleFactor: 1`, the locale pi
 timezone to `UTC`, reduced motion, animations disabled and the caret hidden. It is a separate
 Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never writes images.
 
+## Agent procedure
+
+This folder is the committed picture of the built UI, and its README is a protected workflow document
+(`AGENTS.md` section 10a): edit it through the protected-document review, never by hand.
+
+When a round changes a user-visible surface:
+
+1. **Shoot.** Add a case to `ui/e2e/capture.spec.ts` for a new screen, then run `npm run ui:capture`
+   (optionally scoped with `--grep "<case>"`) against the production build.
+2. **Compare against the drawing.** Put the new capture beside the signed mock named in its table row,
+   check the shell and the screen 1:1, and record build-owned differences in the notes below. A capture
+   that moved a screen with no matching change is a regression.
+3. **Commit the PNG.** Keep only the captures this round intentionally changed; restore files that
+   moved only by encoding jitter. The round doc's `## Mock sign-off` row names the capture and the
+   drawing.
+4. **Verify.** From `ui/`, run `npx playwright test --config playwright.verify.config.ts`. It re-renders
+   the screens that have a case in `ui/e2e/capture-verify.spec.ts` and pixel-compares them against the
+   committed baselines at zero tolerance; `snapshotPathTemplate` resolves directly into this folder. A
+   new screen adds both a capture case and a verify case; until then it has no pixel gate.
+
+The verify gate is local to the shooting machine by design: the baselines are rendered on a developer
+font stack, and a cross-platform pixel compare in Linux CI would fail on font antialiasing rather than
+on the work. CI keeps to the mock meta suites under `verify` (claims, pairing, shell parity, hash
+tripwires) and the behaviour specs under `ui:e2e`. Both capture and verify suites are excluded from
+`ui:e2e` (`testIgnore: '**/capture*.spec.ts'`); `capture-verify` covers the screens it names (currently
+the eleven plans and event-detail captures), not the whole folder.
+
 | File                                         | Screen                                                                                                     | Viewport    | Mock reference                                                         |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------- |
 | `shell-light.png`                            | Shell, expanded sidebar, fluent light                                                                      | 1440 × 900  | `v2-shell/01-shell-expanded-light.png`                                 |
@@ -67,7 +94,6 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `notifications-mutes-blocks-unmute.png`      | The lift dialog, the pair and the reference                                                                | 1440 × 960  | `notifications/` 33 (signed 2026-12-10)                                |
 | `notifications-deliveries.png`               | Notifications → Deliveries, the counts, rail, bar and nine-column grid                                     | 1440 × 960  | `notifications/` 27 v21 (signed 2026-12-11)                            |
 | `notifications-plans.png`                    | Notifications → Plans, one row per active event and the four chips                                         | 1440 × 900  | `notifications/` 61 v6 (signed 2026-12-13)                             |
-| `notifications-plan-page.png`                | The event's plan page in force: the plan line, event strip, Send controls, five tabs and grouped Instances | 1440 × 900  | `notifications/` 28 v51 (signed 2026-12-15)                            |
 | `notifications-plan-add-control.png`         | The Add control dialog on its Slot axis, the named slot and the note                                       | 1440 × 900  | `notifications/` 49 v8 (signed 2026-12-15)                             |
 | `notifications-plan-poster-designs.png`      | The Poster designs tab: the default panel beside the three slot rows                                       | 1440 × 1200 | `notifications/` 62 v8 (signed 2026-12-15)                             |
 | `notifications-plan-design-upload.png`       | The upload dialog for the inheriting reminder, a still staged                                              | 1440 × 900  | `notifications/` 63 v6 (signed 2026-12-15)                             |
@@ -76,6 +102,7 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 | `notifications-plan-deliveries.png`          | The Deliveries tab, one branch per instance and the branch retries                                         | 1440 × 1200 | `notifications/` 66 v8 (signed 2026-12-15)                             |
 | `notifications-plan-channel-suppress.png`    | The Email switch's suppress confirmation over the plan page                                                | 1440 × 900  | `notifications/` 67 v3 (signed 2026-12-15)                             |
 | `notifications-plan-revisions.png`           | The Revisions tab, four revisions with the cancelled one's reason                                          | 1440 × 1200 | `notifications/` 68 v2 (signed 2026-12-15)                             |
+| `notifications-plan-page.png`                | The event's plan page in force: the plan line, event strip, Send controls, five tabs and grouped Instances | 1440 × 900  | `notifications/` 28 v51 (signed 2026-12-15)                            |
 | `notifications-plan-not-revised.png`         | The never-revised state, one ready match and its counts                                                    | 1440 × 900  | `notifications/` 44 v7 (signed 2026-12-13)                             |
 | `notifications-plan-not-revised-none.png`    | The never-revised state, no ready match                                                                    | 1440 × 900  | `notifications/` 44b (signed 2026-12-13)                               |
 | `notifications-plan-not-revised-several.png` | The never-revised state, the ready-match picker open                                                       | 1440 × 900  | `notifications/` 44c (signed 2026-12-13)                               |
@@ -90,8 +117,7 @@ Playwright config (`ui/playwright.capture.config.ts`) so `npm run ui:e2e` never 
 The eight Plans captures were added by the `notifications-plans-port` round, which ported the parked
 `notifications-plans` UI onto current main (the predecessor's PNGs were not carried). They mirror the signed
 drawings named in their rows. Corrections the build owns: the plan page title is **Notifications plan**, not
-the event name (28 draws the event name); the Instances table's fourth column is **Resolved** and its fifth is
-**Recipients** — the plan read serves a recipient count, never a per-instance delivery count; the cancel
+the event name (28 draws the event name); the Instances table's **Resolved** and **Recipients** columns — the plan read serves a recipient count, never a per-instance delivery count; the cancel
 confirmation names recipients, the served channels and any queued change notice **by date** (the notices'
 titles come from the cancel response, after the act); and the in-force plan line carries main's coverage badge
 beside the state badge, which the signed 28 predates. `event-detail-period` was re-shot by the same round
@@ -224,9 +250,12 @@ regression; the monthly arm takes its anchor from the rail date and renders it.
 (`MembersPage.tsx`), but the capture suite has no case for that dialog yet, although FR-79/AC-48
 specify the surface.
 
-Two consecutive runs can differ by roughly 6–30 antialiased border/corner pixels on some cards (usually
-under 16); the content and state are stable. There is no pixel gate yet, so this folder is a review
-artifact, and any future gate must calibrate against that drift.
+Two consecutive runs can differ in PNG bytes by tiny encoding jitter (observed ±35 B on re-shoot after
+`settlePaint`), and earlier runs differed by roughly 6–30 antialiased border/corner pixels on some cards.
+The verify twin (`ui/e2e/capture-verify.spec.ts`) was calibrated at zero tolerance (`maxDiffPixels: 0`)
+on 2026-12-15: all eleven covered screens passed with no pixel movement against the committed files. If a
+future gate covers more screens or the font stack changes, recalibrate against that drift before raising
+the tolerance; the committed baselines stay the record of the build.
 
 The mock folder is git-ignored and local: the durable comparison record lives in the ticket-19 round
 doc, not here.

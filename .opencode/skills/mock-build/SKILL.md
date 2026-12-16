@@ -100,7 +100,11 @@ weight), not its grammar.
     surface without re-cutting its mock still commits that surface's Playwright baseline
     (`ui/e2e/baseline/<name>.png`, produced by `npm run ui:capture`) and names it in the sign-off row, so
     the reviewer sees the build beside the drawing. A mock re-cut and a baseline re-capture are not
-    substitutes: one moves the drawing, the other records the build.
+    substitutes: one moves the drawing, the other records the build. After shooting, run the asserting
+    twin from `ui/` - `npx playwright test --config playwright.verify.config.ts` - which pixel-compares
+    the covered screens against those committed baselines at zero tolerance; a new screen adds a case to
+    both `ui/e2e/capture.spec.ts` and `ui/e2e/capture-verify.spec.ts`. The procedure and the local-only
+    (shooting-machine) boundary live in `ui/e2e/baseline/README.md`.
 
 13. **Arrangement changes go through a grill first.** A re-cut that changes how a surface
     organises its content — grouping, tab order or count, panel placement, a new control kind — is

@@ -253,8 +253,8 @@ section 17); `signed` stays owner-only, so an auto-signed state never claims the
 `AGENTS.md`, `documents/agents/orchestrator-policy.md`, `documents/agents/component-first.md`,
 `documents/lessons.md`, `documents/rounds/README.md`, `.github/merge-policy.md`, every markdown file
 under `.opencode/skills/`, every `documents/mock-claims/*.json` mock-claim catalogue (owner, 2026-11-22),
-`documents/agents/parallel-ui-api.md` (owner, 2026-11-24), and the canonical
-orchestrator skill's markdown
+`documents/agents/parallel-ui-api.md` (owner, 2026-11-24), `ui/e2e/baseline/README.md` (owner,
+2026-12-15), and the canonical orchestrator skill's markdown
 are review-gated: a change lands only after the reviewer seat reviews the exact text (the seat is the one
 `AGENTS.md` section 10a pins), with the basis stated in `fallbackReason`. A document joins this set when it
 **owns a non-negotiable or a repo delta of the canonical skill** — not because it lives under
