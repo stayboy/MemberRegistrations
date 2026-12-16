@@ -25,6 +25,7 @@ import type {
   NotificationPlanListRow,
   NotificationPlanMatchingTemplate,
 } from '../src/api/notification-plans';
+import type { NotificationDeliveryRow } from '../src/api/notification-deliveries';
 import type {
   NotificationTemplateDetail,
   NotificationTemplateListRow,
@@ -3670,6 +3671,238 @@ const NOTIFICATION_SUMMARY_FIXTURE = {
 };
 
 // ---------------------------------------------------------------------------
+// The plan page's follow-on tabs: the plan-scoped delivery log, the notice
+// history, the design reach and the public poster bytes (U4a)
+// ---------------------------------------------------------------------------
+
+/**
+ * The plan's own delivery log (AC-92, state 66): one branch per instance the
+ * fixture's plan serves - the announce at the revise instant, then the 29 Nov
+ * reminder and starts - so the capture proves the tree's grouping, the failure
+ * counts and the retryable set. The rows are the drawing's own story (five
+ * retryable SMS failures, one terminal email failure, two sent rows); the
+ * register's M-1001 is Kwame Asante, where the drawing borrows Ana Mensah.
+ */
+const PLAN_DELIVERY_ROWS: readonly NotificationDeliveryRow[] = [
+  {
+    id: 'plan-delivery-1',
+    instanceId: 'instance-1',
+    memberId: 'member-0577',
+    memberNo: 'M-0577',
+    displayName: 'Emeka Balogun',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: 'e•••@example.org',
+    status: 'failed',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: 'provider_rejected',
+    sentAt: null,
+    createdAt: '2026-11-18T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-2',
+    instanceId: 'instance-1',
+    memberId: 'member-0431',
+    memberNo: 'M-0431',
+    displayName: 'Adaeze Okonkwo',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0188',
+    status: 'failed',
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-18T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-3',
+    instanceId: 'instance-1',
+    memberId: 'member-0603',
+    memberNo: 'M-0603',
+    displayName: 'Tunde Fashola',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0330',
+    status: 'failed',
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-18T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-4',
+    instanceId: 'instance-1',
+    memberId: 'member-0602',
+    memberNo: 'M-0602',
+    displayName: 'Halima Yusuf',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0311',
+    status: 'failed',
+    skipReason: null,
+    attempts: 4,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-18T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-5',
+    instanceId: 'instance-1',
+    memberId: 'member-1001',
+    memberNo: 'M-1001',
+    displayName: 'Kwame Asante',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'announce',
+    channel: 'email',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: 'k•••@example.org',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-18T14:01:00.000Z',
+    createdAt: '2026-11-18T14:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-6',
+    instanceId: 'instance-2',
+    memberId: 'member-0718',
+    memberNo: 'M-0718',
+    displayName: 'Ngozi Adeyemi',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'reminder',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0417',
+    status: 'failed',
+    skipReason: null,
+    attempts: 3,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-28T09:00:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-7',
+    instanceId: 'instance-3',
+    memberId: 'member-1006',
+    memberNo: 'M-1006',
+    displayName: 'Yaw Darko',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'starts',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0203',
+    status: 'failed',
+    skipReason: null,
+    attempts: 2,
+    lastErrorCode: 'transport_unavailable',
+    sentAt: null,
+    createdAt: '2026-11-29T08:30:00.000Z',
+    readAt: null,
+  },
+  {
+    id: 'plan-delivery-8',
+    instanceId: 'instance-3',
+    memberId: 'member-1008',
+    memberNo: 'M-1008',
+    displayName: 'Kofi Appiah',
+    eventId: 'event-1',
+    eventName: 'Sunday Service',
+    kind: 'starts',
+    channel: 'sms',
+    routedVia: 'own',
+    contactId: null,
+    destinationMasked: '+234••••••0142',
+    status: 'sent',
+    skipReason: null,
+    attempts: 1,
+    lastErrorCode: null,
+    sentAt: '2026-11-29T08:31:00.000Z',
+    createdAt: '2026-11-29T08:30:00.000Z',
+    readAt: null,
+  },
+];
+
+/**
+ * The plan's change-notice history (AC-92, state 65): two sent notices, newest
+ * first, with the derived timing and the per-channel reached counts the read
+ * serves. The drawing's dates, titles, reasons and author are kept; the counts
+ * are the drawing's own.
+ */
+const PLAN_CHANGE_NOTICES_FIXTURE = {
+  notices: [
+    {
+      id: 'notice-2',
+      occurrenceDate: '2026-12-20',
+      title: 'Service moves to 15:00 for this date',
+      timing: 'now',
+      status: 'sent',
+      counts: { inbox: 128, email: 97, whatsapp: 54, sms: 0 },
+      recipients: 128,
+      reason: 'Public holiday',
+      author: 'A. Mensah',
+      sentAt: '2026-12-02T15:40:00.000Z',
+    },
+    {
+      id: 'notice-1',
+      occurrenceDate: '2026-11-29',
+      title: 'Doors open at 08:45, not 09:00',
+      timing: 'with_plan',
+      status: 'sent',
+      counts: { inbox: 128, email: 97, whatsapp: 54, sms: 128 },
+      recipients: 128,
+      reason: 'Start time was wrong',
+      author: 'A. Mensah',
+      sentAt: '2026-11-28T09:00:00.000Z',
+    },
+  ],
+};
+
+/**
+ * The public poster bytes the plan read's relative `/fliers/<token>` URLs
+ * resolve to. The register serves the uploaded image; the harness answers with a
+ * drawn stand-in so the capture proves the thumbnail frame without a network.
+ */
+const PLAN_POSTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#12324f"/>
+  <rect x="48" y="48" width="1104" height="534" fill="none" stroke="#3f6d92" stroke-width="3"/>
+  <text x="600" y="250" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="72">Sunday Service</text>
+  <text x="600" y="330" text-anchor="middle" fill="#dbe6ef" font-family="Georgia, serif" font-size="34">Every Sunday · 09:00</text>
+  <text x="600" y="500" text-anchor="middle" fill="#9fb7c9" font-family="Georgia, serif" font-size="26">Sunday Service</text>
+</svg>`;
+
+// ---------------------------------------------------------------------------
 // The stubbed gateway
 // ---------------------------------------------------------------------------
 
@@ -4106,7 +4339,11 @@ const PLAN_MATCH_SUNDAY: NotificationPlanMatchingTemplate = {
 
 /** The plan read per event id; the three states the page draws live here. */
 const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
-  // In force, and covered (FR-99): the sending plan.
+  // In force, and covered (FR-99): the sending plan. The slots, instances and
+  // design set mirror the U4a drawings' own plan (28, 62, 66): one announce at
+  // the revise instant, a reminder/starts pair per date, a cancelled date, and
+  // the announce's own poster beside a default the reminder inherits and the
+  // starts slot marks explicit-none.
   'event-1': {
     planId: 'plan-event-1',
     eventId: 'event-1',
@@ -4132,15 +4369,30 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         sortOrder: 0,
         positionInKind: 1,
         kindCount: 1,
+        designKey: 'announce-1',
+        designResolution: 'own',
       },
       {
         slotId: 'slot_reminder_1',
         kind: 'reminder',
-        anchor: 'event_start',
+        anchor: 'occurrence_start',
         offsetMinutes: -1440,
         sortOrder: 1,
         positionInKind: 1,
         kindCount: 1,
+        designKey: 'reminder-1',
+        designResolution: 'plan_default',
+      },
+      {
+        slotId: 'slot_starts_1',
+        kind: 'starts',
+        anchor: 'occurrence_start',
+        offsetMinutes: -30,
+        sortOrder: 2,
+        positionInKind: 1,
+        kindCount: 1,
+        designKey: 'starts-1',
+        designResolution: 'explicit_none',
       },
     ],
     instances: [
@@ -4153,10 +4405,10 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         sendAt: '2026-11-18T14:00:00.000Z',
         deliveryAt: '2026-11-18T14:00:00.000Z',
         status: 'sent',
-        recipientCount: 150,
-        sentCount: 143,
-        skippedCount: 7,
-        failedCount: 0,
+        recipientCount: 279,
+        sentCount: 271,
+        skippedCount: 4,
+        failedCount: 4,
         inboxSkipped: false,
         noticeId: null,
         cancellationCode: null,
@@ -4169,14 +4421,14 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         planId: 'plan-event-1',
         kind: 'reminder',
         revision: 4,
-        occurrenceDate: '2026-12-13',
-        sendAt: '2026-12-12T09:00:00.000Z',
-        deliveryAt: '2026-12-12T09:00:00.000Z',
-        status: 'scheduled',
-        recipientCount: 150,
-        sentCount: 0,
-        skippedCount: 0,
-        failedCount: 0,
+        occurrenceDate: '2026-11-29',
+        sendAt: '2026-11-28T09:00:00.000Z',
+        deliveryAt: '2026-11-28T09:00:00.000Z',
+        status: 'sent',
+        recipientCount: 279,
+        sentCount: 273,
+        skippedCount: 5,
+        failedCount: 1,
         inboxSkipped: false,
         noticeId: null,
         cancellationCode: null,
@@ -4189,11 +4441,131 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         planId: 'plan-event-1',
         kind: 'starts',
         revision: 4,
-        occurrenceDate: '2026-12-13',
-        sendAt: '2026-12-13T09:00:00.000Z',
-        deliveryAt: '2026-12-13T09:00:00.000Z',
+        occurrenceDate: '2026-11-29',
+        sendAt: '2026-11-29T08:30:00.000Z',
+        deliveryAt: '2026-11-29T08:30:00.000Z',
+        status: 'sent',
+        recipientCount: 279,
+        sentCount: 268,
+        skippedCount: 10,
+        failedCount: 1,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-4',
+        planId: 'plan-event-1',
+        kind: 'reminder',
+        revision: 4,
+        occurrenceDate: '2026-12-06',
+        sendAt: '2026-12-05T09:00:00.000Z',
+        deliveryAt: '2026-12-05T09:00:00.000Z',
         status: 'scheduled',
-        recipientCount: 150,
+        recipientCount: 151,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-5',
+        planId: 'plan-event-1',
+        kind: 'starts',
+        revision: 4,
+        occurrenceDate: '2026-12-06',
+        sendAt: '2026-12-06T08:30:00.000Z',
+        deliveryAt: '2026-12-06T08:30:00.000Z',
+        status: 'scheduled',
+        recipientCount: 151,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-6',
+        planId: 'plan-event-1',
+        kind: 'reminder',
+        revision: 4,
+        occurrenceDate: '2026-12-13',
+        sendAt: '2026-12-12T09:00:00.000Z',
+        deliveryAt: '2026-12-12T09:00:00.000Z',
+        status: 'cancelled',
+        recipientCount: 151,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: 'occurrence_cancelled',
+        cancellationReason: 'roofing work',
+        cancelledAt: '2026-12-05T10:00:00.000Z',
+        cancelledBy: 'A. Mensah',
+      },
+      {
+        id: 'instance-7',
+        planId: 'plan-event-1',
+        kind: 'starts',
+        revision: 4,
+        occurrenceDate: '2026-12-13',
+        sendAt: '2026-12-13T08:30:00.000Z',
+        deliveryAt: '2026-12-13T08:30:00.000Z',
+        status: 'cancelled',
+        recipientCount: 151,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: 'occurrence_cancelled',
+        cancellationReason: 'roofing work',
+        cancelledAt: '2026-12-05T10:00:00.000Z',
+        cancelledBy: 'A. Mensah',
+      },
+      {
+        id: 'instance-8',
+        planId: 'plan-event-1',
+        kind: 'reminder',
+        revision: 4,
+        occurrenceDate: '2026-12-20',
+        sendAt: '2026-12-19T09:00:00.000Z',
+        deliveryAt: '2026-12-19T09:00:00.000Z',
+        status: 'scheduled',
+        recipientCount: 151,
+        sentCount: 0,
+        skippedCount: 0,
+        failedCount: 0,
+        inboxSkipped: false,
+        noticeId: null,
+        cancellationCode: null,
+        cancellationReason: null,
+        cancelledAt: null,
+        cancelledBy: null,
+      },
+      {
+        id: 'instance-9',
+        planId: 'plan-event-1',
+        kind: 'starts',
+        revision: 4,
+        occurrenceDate: '2026-12-20',
+        sendAt: '2026-12-20T08:30:00.000Z',
+        deliveryAt: '2026-12-20T08:30:00.000Z',
+        status: 'scheduled',
+        recipientCount: 151,
         sentCount: 0,
         skippedCount: 0,
         failedCount: 0,
@@ -4205,15 +4577,64 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         cancelledBy: null,
       },
     ],
-    designSets: [{ revision: 4, designs: [] }],
+    designSets: [
+      {
+        revision: 4,
+        designs: [
+          {
+            key: 'default',
+            state: 'design',
+            contentType: 'image/webp',
+            byteSize: 421888,
+            sha256: 'a'.repeat(64),
+            url: '/fliers/plan-default',
+            uploadedAt: '2026-12-01T14:05:00.000Z',
+          },
+          {
+            key: 'announce-1',
+            state: 'design',
+            contentType: 'image/webp',
+            byteSize: 220160,
+            sha256: 'b'.repeat(64),
+            url: '/fliers/plan-announce',
+            uploadedAt: '2026-11-18T13:40:00.000Z',
+          },
+          { key: 'starts-1', state: 'explicit_none' },
+        ],
+      },
+    ],
     revisions: [
+      {
+        revision: 1,
+        status: 'superseded',
+        templateId: 'template-1',
+        templateRevision: 1,
+        madeInForceAt: '2026-10-21T09:10:00.000Z',
+        madeInForceBy: 'A. Mensah',
+        cancelledAt: null,
+        cancelledBy: null,
+        cancelReason: null,
+        acknowledgement: null,
+      },
+      {
+        revision: 2,
+        status: 'cancelled',
+        templateId: 'template-1',
+        templateRevision: 2,
+        madeInForceAt: '2026-11-02T14:20:00.000Z',
+        madeInForceBy: 'A. Mensah',
+        cancelledAt: '2026-11-09T16:40:00.000Z',
+        cancelledBy: 'A. Mensah',
+        cancelReason: 'Venue double-booked',
+        acknowledgement: null,
+      },
       {
         revision: 3,
         status: 'superseded',
         templateId: 'template-1',
         templateRevision: 2,
-        madeInForceAt: '2026-11-04T09:15:00.000Z',
-        madeInForceBy: 'officer.one',
+        madeInForceAt: '2026-11-12T10:05:00.000Z',
+        madeInForceBy: 'A. Mensah',
         cancelledAt: null,
         cancelledBy: null,
         cancelReason: null,
@@ -4225,7 +4646,7 @@ const NOTIFICATION_PLANS: Readonly<Record<string, NotificationPlan>> = {
         templateId: 'template-1',
         templateRevision: 3,
         madeInForceAt: '2026-11-18T14:00:00.000Z',
-        madeInForceBy: 'officer.one',
+        madeInForceBy: 'A. Mensah',
         cancelledAt: null,
         cancelledBy: null,
         cancelReason: null,
@@ -4715,6 +5136,57 @@ function buildRoutes(
       },
     },
     {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/deliveries$/,
+      handle: (_call, [eventId]) => {
+        if (eventId !== 'event-1') return reply({ items: [] });
+        return reply({ items: PLAN_DELIVERY_ROWS });
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/change-notices$/,
+      handle: (_call, [eventId]) => {
+        if (eventId !== 'event-1') return reply({ notices: [] });
+        return reply(PLAN_CHANGE_NOTICES_FIXTURE);
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/designs\/([^/]+)\/reach$/,
+      handle: (_call, [eventId]) => {
+        if (eventId !== 'event-1') return reply({ futureSendCount: 0 });
+        return reply({ futureSendCount: 2 });
+      },
+    },
+    {
+      method: 'PUT',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/designs\/([^/]+)$/,
+      handle: (call, [eventId]) => {
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        // The marker write is a JSON body; the image write is the capture's own
+        // refusal path (state 64), so it never parses WebP bytes.
+        if ((call.headers['content-type'] ?? '').includes('application/json')) {
+          return reply({ ...plan, revision: plan.revision + 1 }, 201);
+        }
+        return codedProblem(
+          422,
+          'unsupported_flier',
+          'The design is animated; upload a still image',
+        );
+      },
+    },
+    {
+      method: 'DELETE',
+      pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/designs\/([^/]+)$/,
+      handle: (_call, [eventId]) => {
+        const plan = NOTIFICATION_PLANS[eventId!];
+        if (!plan) return problem(404, `Event ${eventId} was not found`);
+        return reply({ ...plan, revision: plan.revision + 1 });
+      },
+    },
+    {
       method: 'POST',
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/revisions$/,
       handle: (call, [eventId]) => {
@@ -4779,9 +5251,9 @@ function buildRoutes(
               kind: null,
               positionInKind: null,
               channel: 'sms',
-              note: null,
-              createdBy: 'officer.one',
-              createdAt: '2026-11-18T14:00:00.000Z',
+              note: 'SMS budget this month',
+              createdBy: 'A. Mensah',
+              createdAt: '2026-12-02T14:02:00.000Z',
               revokedBy: null,
               revokedAt: null,
             },
@@ -6293,6 +6765,18 @@ class GatewayStub {
         status: 200,
         headers: { ...cors, 'content-type': 'application/json' },
         body: JSON.stringify({ status: 'ok' }),
+      });
+    });
+
+    // The public poster image: the plan read hands a relative `/fliers/<token>`
+    // URL, the client resolves it against the baked gateway origin, and the
+    // register serves the bytes there. Answer with the drawn stand-in so a
+    // capture proves the thumbnail frame without a network.
+    await page.route('**/fliers/**', async (route) => {
+      await route.fulfill({
+        status: 200,
+        headers: { 'content-type': 'image/svg+xml', 'cache-control': 'no-store' },
+        body: PLAN_POSTER_SVG,
       });
     });
 

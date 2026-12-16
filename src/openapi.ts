@@ -183,6 +183,7 @@ import {
   notificationCancelResultSchema,
   notificationChangeDraftInputSchema,
   notificationChangeDraftResultSchema,
+  notificationChangeNoticeListSchema,
   notificationChangeReasonInputSchema,
   notificationChangeReasonListSchema,
   notificationChangeReasonSchema,
@@ -1661,6 +1662,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationChangeSend: toSchema(notificationChangeSendInputSchema, 'input'),
         NotificationChangeResult: toSchema(notificationChangeResultSchema, 'output'),
         NotificationChangeReason: toSchema(notificationChangeReasonSchema, 'output'),
+        NotificationChangeNoticeList: toSchema(notificationChangeNoticeListSchema, 'output'),
         NotificationChangeReasonInput: toSchema(notificationChangeReasonInputSchema, 'input'),
         NotificationChangeReasonList: toSchema(notificationChangeReasonListSchema, 'output'),
         NotificationInstance: toSchema(notificationInstanceSchema, 'output'),
@@ -5608,6 +5610,74 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             409: problem(
               'A fact moved (compose_stale), no revision in force (plan_not_in_force), the event is not active (event_not_active), the WhatsApp template is withdrawn (whatsapp_template_retired), or the unique index refused a row it cannot return (notice_conflict).',
             ),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/change-notices': {
+        parameters: [idParam('eventId')],
+        get: {
+          summary: 'Read the plan’s change notices, newest first',
+          description:
+            'The newest 50 change notices for the event’s plan, with no pager this round. Each row names its occurrence date, title, **timing** (`now` or `with_plan`), its instance’s status with the per-channel counts the notice reached (`inbox` is the written message rows, `email`/`whatsapp`/`sms` the `sent` delivery rows, and `recipients` is the audience the history reads `121/128` against), the reason’s label or the reason text it sent, its author and its published instant. Timing and the counts are **derived at read**: the notice row stores neither, and a notice whose plan was cancelled reads its instance’s `cancelled` status. A missing event is a 404; an event with no plan reads an empty list. `Cache-Control: no-store`.',
+          responses: {
+            200: {
+              description: 'The plan’s notices, newest first, at most 50.',
+              content: {
+                'application/json': { schema: ref('NotificationChangeNoticeList') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/notification-plan/deliveries': {
+        parameters: [idParam('eventId')],
+        get: {
+          summary: 'Read the plan’s delivery log',
+          description:
+            'That plan’s deliveries, newest first and cursor-paged, the same row shape the cross-event grid serves (member named, masked destination, the instance `kind` and `instanceId` so one instance’s failed rows assemble client-side). Unlike the cross-event grid this is the plan’s own log and **keeps** rows whose occurrence was cancelled. `status` accepts the five stored statuses plus the derived `queued` (`pending` ∪ `sending`) and `retryable` (`failed` with `transport_unavailable`); `kind` narrows to a slot kind or a `change` notice. `q` matches the **member number only**: the plan log is one event, so the cross-event grid’s event-name half does not apply and an event-name needle returns nothing. A missing event is a 404; an event with no plan reads an empty page. `Cache-Control: no-store`.',
+          parameters: [
+            {
+              name: 'kind',
+              in: 'query',
+              description: 'Only that instance kind’s rows.',
+              schema: {
+                type: 'string',
+                enum: ['announce', 'reminder', 'starts', 'last', 'change'],
+              },
+            },
+            {
+              name: 'status',
+              in: 'query',
+              description:
+                'A stored status, or the derived `queued` (`pending` ∪ `sending`) or `retryable` (`failed` with `transport_unavailable`).',
+              schema: {
+                type: 'string',
+                enum: ['pending', 'sending', 'sent', 'failed', 'skipped', 'queued', 'retryable'],
+              },
+            },
+            {
+              name: 'q',
+              in: 'query',
+              description:
+                'Matches the member number, joined server-side. The plan log is one event, so the event-name half of the cross-event search does not apply.',
+              schema: { type: 'string' },
+            },
+            { name: 'cursor', in: 'query', schema: { type: 'string' } },
+          ],
+          responses: {
+            200: {
+              description: 'A page of the plan’s deliveries with the member joined.',
+              content: {
+                'application/json': { schema: ref('NotificationDeliveryList') },
+              },
+            },
+            401: unauthorized,
+            404: notFound,
             422: validation,
           },
         },

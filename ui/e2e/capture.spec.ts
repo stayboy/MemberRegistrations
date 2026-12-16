@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import type { Page } from 'playwright/test';
 import { BASELINE_DIR, openScreen, settlePaint } from './capture-shared';
@@ -730,14 +731,20 @@ test('notifications plans', async ({ page }) => {
 });
 
 test('notification plan page', async ({ page }) => {
-  // The in-force state: the plan line, the Instances|Revisions tabs and the
-  // right rail (drawing 28, v43).
+  // The in-force state re-shot for U4a: the plan line, the event strip, Send
+  // controls at the rail top and the full five-tab strip over the grouped
+  // Instances tab (drawing 28 v51).
   await openScreen(page, '/events/event-1/notifications', {
     width: 1440,
     height: 900,
     now: PLANS_DAY,
   });
   await expect(page.getByRole('heading', { level: 1, name: 'Notifications plan' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Event' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Send controls' })).toBeVisible();
+  for (const tab of ['Instances', 'Deliveries', 'Change notices', 'Poster designs', 'Revisions']) {
+    await expect(page.getByRole('tab', { name: tab })).toBeVisible();
+  }
   await expect(page.getByRole('table', { name: 'Plan instances' })).toBeVisible();
   await capture(page, 'notifications-plan-page');
 });
@@ -803,6 +810,167 @@ test('notification plan cancel', async ({ page }) => {
   await page.getByRole('button', { name: 'Cancel plan' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await capture(page, 'notifications-plan-cancel');
+});
+
+/** The plan page at a given height, pinned to the plans day. */
+async function openPlanPage(page: Page, height = 900): Promise<void> {
+  await openScreen(page, '/events/event-1/notifications', {
+    width: 1440,
+    height,
+    now: PLANS_DAY,
+  });
+  await expect(page.getByRole('heading', { level: 1, name: 'Notifications plan' })).toBeVisible();
+}
+
+/**
+ * A decodable still image for the upload dialog, drawn on the page's own canvas
+ * (Chromium encodes WebP), so the staged row proves its dimensions from a real
+ * decode. The register serves uploaded bytes; the harness needs a file, not a
+ * fixture route.
+ */
+async function stillPoster(page: Page, width: number, height: number): Promise<Buffer> {
+  const dataUrl = await page.evaluate(
+    ({ width: canvasWidth, height: canvasHeight }) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const context = canvas.getContext('2d')!;
+      context.fillStyle = '#12324f';
+      context.fillRect(0, 0, canvasWidth, canvasHeight);
+      context.fillStyle = '#ffffff';
+      context.textAlign = 'center';
+      context.font = `${Math.round(canvasWidth / 16)}px Georgia, serif`;
+      context.fillText('Sunday Service', canvasWidth / 2, canvasHeight * 0.42);
+      context.fillStyle = '#dbe6ef';
+      context.font = `${Math.round(canvasWidth / 40)}px Georgia, serif`;
+      context.fillText('Every Sunday · 09:00', canvasWidth / 2, canvasHeight * 0.56);
+      return canvas.toDataURL('image/webp', 0.92);
+    },
+    { width, height },
+  );
+  return Buffer.from(dataUrl.split(',')[1] ?? '', 'base64');
+}
+
+test('notification plan add control', async ({ page }) => {
+  // Drawing 49: the Add control dialog on its Slot axis, a slot named by kind
+  // and position in kind, and the optional note (FR-90).
+  await openPlanPage(page);
+  await page.getByRole('button', { name: 'Add control' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add a send control' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('radio', { name: /Slot/ }).click();
+  await dialog.getByRole('combobox', { name: 'Slot' }).click();
+  await page.getByRole('option', { name: 'Reminder, first in kind' }).click();
+  await dialog.getByLabel('Note').fill('Second reminder is redundant');
+  await expect(dialog.getByText(/Named by its kind and its 1-based position/)).toBeVisible();
+  await capture(page, 'notifications-plan-add-control');
+});
+
+test('notification plan poster designs', async ({ page }) => {
+  // Drawing 62: the default panel beside the slot grid, the per-slot inherit
+  // checkboxes and the resolved thumbnails.
+  await openPlanPage(page, 1200);
+  await page.getByRole('tab', { name: 'Poster designs' }).click();
+  const panel = page.getByRole('region', { name: 'Poster designs' });
+  await expect(
+    panel.getByText('3 slots · 1 own · 1 inheriting · 1 without a poster'),
+  ).toBeVisible();
+  await expect(panel.getByText('1 slot inherits it')).toBeVisible();
+  await expect(panel.getByRole('checkbox', { name: /Inherit the default poster/ })).toHaveCount(3);
+  await capture(page, 'notifications-plan-poster-designs');
+});
+
+test('notification plan design upload', async ({ page }) => {
+  // Drawing 63: the upload dialog for the inheriting reminder, a still staged,
+  // the reach line and the no-member-data warning.
+  await openPlanPage(page);
+  await page.getByRole('tab', { name: 'Poster designs' }).click();
+  const panel = page.getByRole('region', { name: 'Poster designs' });
+  await panel
+    .getByRole('button', { name: /Upload a poster/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Upload a poster for Reminder' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Poster file').setInputFiles({
+    name: 'advent-2026-poster.webp',
+    mimeType: 'image/webp',
+    buffer: await stillPoster(page, 1200, 630),
+  });
+  await expect(dialog.getByText(/1200 × 630/)).toBeVisible();
+  await expect(dialog.getByText('Re-points up to 2 future sends.')).toBeVisible();
+  await capture(page, 'notifications-plan-design-upload');
+});
+
+test('notification plan design refused', async ({ page }) => {
+  // Drawing 64: the server's animated refusal, the staged row tagged refused,
+  // nothing written, and the write verb disabled.
+  await openPlanPage(page);
+  await page.getByRole('tab', { name: 'Poster designs' }).click();
+  const panel = page.getByRole('region', { name: 'Poster designs' });
+  await panel
+    .getByRole('button', { name: /Upload a poster/ })
+    .first()
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Upload a poster for Reminder' });
+  await dialog.getByLabel('Poster file').setInputFiles({
+    name: 'service-motion.webp',
+    mimeType: 'image/webp',
+    buffer: await stillPoster(page, 2400, 1260),
+  });
+  await dialog.getByRole('button', { name: 'Upload poster' }).click();
+  await expect(dialog.getByText('Animated file refused. Pick a still image.')).toBeVisible();
+  await expect(dialog.getByText('refused', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Upload poster' })).toBeDisabled();
+  await capture(page, 'notifications-plan-design-refused');
+});
+
+test('notification plan change notices', async ({ page }) => {
+  // Drawing 65: the plan's notices newest first, each with its timing, status
+  // with per-channel counts, reason, author and instant (AC-92).
+  await openPlanPage(page, 1200);
+  await page.getByRole('tab', { name: 'Change notices' }).click();
+  const panel = page.getByRole('region', { name: 'Change notices' });
+  await expect(panel.getByText('2 notices · newest first')).toBeVisible();
+  await expect(panel.getByText('Email 97 · WhatsApp 54 · SMS 0 · Inbox 128').first()).toBeVisible();
+  await capture(page, 'notifications-plan-change-notices');
+});
+
+test('notification plan deliveries', async ({ page }) => {
+  // Drawing 66: the plan's delivery trace, one branch per instance, the branch
+  // retry verbs and the bulk retry over the loaded retryable set (AC-92).
+  await openPlanPage(page, 1200);
+  await page.getByRole('tab', { name: 'Deliveries' }).click();
+  const panel = page.getByRole('region', { name: 'Deliveries' });
+  await expect(panel.getByText('8 rows · 3 instances · 5 retryable')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Retry the 5 retryable failures' })).toBeEnabled();
+  await capture(page, 'notifications-plan-deliveries');
+});
+
+test('notification plan revisions', async ({ page }) => {
+  // Drawing 68: the four revisions, the cancelled one carrying its reason,
+  // author and instant (FR-18, AC-92).
+  await openPlanPage(page, 1200);
+  await page.getByRole('tab', { name: 'Revisions' }).click();
+  const panel = page.getByRole('region', { name: 'Revisions' });
+  await expect(panel.getByText('4 in the history · nothing deleted')).toBeVisible();
+  await expect(panel.getByText('Venue double-booked')).toBeVisible();
+  await capture(page, 'notifications-plan-revisions');
+});
+
+test('notification plan channel suppress', async ({ page }) => {
+  // Drawing 67: the Email switch's confirmation over the plan page, the live
+  // SMS control in the rail (FR-90). The switch never changes alone: the write
+  // happens only on confirm, which this capture never sends.
+  await openPlanPage(page);
+  await expect(page.getByRole('switch', { name: 'SMS sends' })).not.toBeChecked();
+  await page.getByRole('switch', { name: 'Email sends' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Suppress email?' });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByText('Stops email on every date not yet sent; nothing already sent changes.'),
+  ).toBeVisible();
+  await capture(page, 'notifications-plan-channel-suppress');
 });
 
 test('event detail draft with the notifications card', async ({ page }) => {

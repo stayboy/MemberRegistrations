@@ -106,6 +106,15 @@ weight), not its grammar.
     both `ui/e2e/capture.spec.ts` and `ui/e2e/capture-verify.spec.ts`. The procedure and the local-only
     (shooting-machine) boundary live in `ui/e2e/baseline/README.md`.
 
+13. **Arrangement changes go through a grill first.** A re-cut that changes how a surface
+    organises its content — grouping, tab order or count, panel placement, a new control kind — is
+    a design decision, not a drawing task: the parent runs a `grill-me` round, the owner settles the
+    frontier, and only then does the builder draw, against spec text approved for the new
+    arrangement. Record the settled arrangement in the round doc; where it falsifies catalogue
+    quotes, the quote refresh rides the same §10a pass as the sitting's claims. (Precedent: the U4a
+    Instances arrangement grill, 2026-12-15 — occurrence-date grouping, collapse iff
+    terminal-and-clean, today divider.)
+
 ## Drift checklist
 
 | Check                                                                      | Reference value (`v2-shell` roster, 1440 x 900)                                        |

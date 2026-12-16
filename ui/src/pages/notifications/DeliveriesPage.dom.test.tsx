@@ -149,9 +149,9 @@ vi.mock('../../api/gateway', async (importOriginal) => {
   };
 });
 
-function renderPage(): void {
+function renderPage(path = '/notifications/deliveries'): void {
   renderWithProviders(
-    <MemoryRouter initialEntries={['/notifications/deliveries']}>
+    <MemoryRouter initialEntries={[path]}>
       <ThemeProvider>
         <DateTimeProvider>
           <DeliveriesPage />
@@ -202,6 +202,17 @@ describe('DeliveriesPage', () => {
       'href',
       '/events/event-1/notifications',
     );
+  });
+
+  it('seeds the search from the plan tab’s ?q= link', async () => {
+    renderPage('/notifications/deliveries?q=Sunday%20Service');
+
+    expect(
+      await screen.findByLabelText('Search deliveries by event name or member number'),
+    ).toHaveValue('Sunday Service');
+    await waitFor(() => {
+      expect(state.calls).toContainEqual(expect.objectContaining({ q: 'Sunday Service' }));
+    });
   });
 
   it('resets the cursor stack when a filter changes', async () => {

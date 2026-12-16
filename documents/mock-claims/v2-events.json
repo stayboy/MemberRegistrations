@@ -130,7 +130,8 @@
         "The plan page's states",
         "The reason catalogue is managed",
         "The silent date is visible",
-        "A cancelled occurrence stops that date"
+        "A cancelled occurrence stops that date",
+        "the plan detail names the horizon"
       ]
     }
   ],
@@ -499,17 +500,17 @@
     "28-notification-plan-page": {
       "mock": {
         "path": "mockups/notifications/28-notification-plan-page.png",
-        "sha256": "660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0",
+        "sha256": "bfc7cdc288eba79cac6bdcb7390defa861fc89b9aec717041eec4afda9d8aeed",
         "source": "mockups/notifications/28-notification-plan-page.html"
       },
       "baseline": "notifications-plan-page.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "660fd3b177b87fbc9de82700b22ff583c5166f041ea0acaa3f84ca71859e4cf0"
+        "at": "2026-12-15",
+        "sha256": "bfc7cdc288eba79cac6bdcb7390defa861fc89b9aec717041eec4afda9d8aeed"
       },
-      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the silent-date line is a drawn disclosure, open to its list, and each date in it carries Send a change notice (AC-104); the rest of the plan page is unchanged. Re-cut 2026-12-13 (owner-signed): status page minus the deferred surfaces (no Send controls; Instances|Revisions tabs; no Deliveries/Change-notices tabs, no composer verbs); silent-date line read-only. Signed by the owner 2026-12-13."
+      "note": "Re-cut 2026-12-05 in round notifications-mocks-about: the silent-date line is a drawn disclosure, open to its list, and each date in it carries Send a change notice (AC-104); the rest of the plan page is unchanged. Re-cut 2026-12-13 (owner-signed): status page minus the deferred surfaces (no Send controls; Instances|Revisions tabs; no Deliveries/Change-notices tabs, no composer verbs); silent-date line read-only. Signed by the owner 2026-12-13. Re-cut v51 2026-12-15 in round notifications-u4a-plan-page (owner-signed): the U4a page - Send controls at the top of the rail with its channel-card switches, the live controls list and Add control; the plan line and Plan panel; the five tabs (Instances grouped by date, Deliveries as a per-instance branch trace, Change notices newest first, Poster designs, Revisions); the event strip; and no notice verb. Signed by the owner 2026-12-15."
     },
     "29-notification-preview": {
       "mock": {
@@ -859,12 +860,17 @@
     "49-suppression-dialog": {
       "mock": {
         "path": "mockups/notifications/49-suppression-dialog.png",
-        "sha256": "ee3f4a40d2177400c28c1af3188b5b889ce36a3432e005064c30521b5d426843",
+        "sha256": "f0a35b52847618c9acc7c2c8aefb432783b5c4e36589d6a7f5cb9311834b39a5",
         "source": "mockups/notifications/49-suppression-dialog.html"
       },
       "baseline": null,
-      "coverage": "target",
-      "note": "new 2026-12-02 in round send-suppression: the Add a send control dialog over the in-force plan page, at the viewport, with the axis chosen first - Kind, Slot or Channel - and Slot selected as Reminder, second in kind, its resolved instant, an optional note, and the line naming what each axis removes. Target."
+      "coverage": "signed",
+      "note": "new 2026-12-02 in round send-suppression: the Add a send control dialog over the in-force plan page, at the viewport, with the axis chosen first - Kind, Slot or Channel - and Slot selected as Reminder, second in kind, its resolved instant, an optional note, and the line naming what each axis removes. Target. Re-cut v8 2026-12-15 in round notifications-u4a-plan-page (owner-signed): the Add a send control dialog cut over the U4a plan page - the axis chosen first (Kind, Slot or Channel), Slot selected as Reminder second in kind, its resolved instant, the optional note and the line naming what the axis removes. Signed by the owner 2026-12-15.",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "f0a35b52847618c9acc7c2c8aefb432783b5c4e36589d6a7f5cb9311834b39a5"
+      }
     },
     "27-cancel-occurrence": {
       "mock": {
@@ -1130,6 +1136,111 @@
         "sha256": "4a181c622efd4d64d3a92a8908da8880b7dafd20d3e58f6b90fa84c561abca8d"
       },
       "note": "new 2026-12-12 in round notifications-ui-editor-page (U1b-2 batch 2): the wizard's Preview step - this slot's Email block fully rendered with the poster inline, Full preview door in the foot. Signed by the owner 2026-12-12."
+    },
+    "62-plan-poster-designs": {
+      "mock": {
+        "path": "mockups/notifications/62-plan-poster-designs.png",
+        "sha256": "75fbba1a46f6a41c0b66b17e3d1193948056a2ac9d36ce79ea20631e52834c1a",
+        "source": "mockups/notifications/62-plan-poster-designs.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "75fbba1a46f6a41c0b66b17e3d1193948056a2ac9d36ce79ea20631e52834c1a"
+      },
+      "note": "New 2026-12-15 v8 in round notifications-u4a-plan-page (owner-signed, FR-22/AC-92): the plan page's Poster designs tab - the Default poster in its own panel beside the slot grid with its facts, its Replace poster and Remove poster and its inherit count; the panel head counting slots by outcome; one row per scheduled slot in kind order carrying the resolved thumbnail, the Inherit the default poster checkbox (ticked, unticked or disabled as the slot resolves) and its own poster verb; no row menu; and the panel footnote. Signed by the owner 2026-12-15."
+    },
+    "63-plan-design-upload": {
+      "mock": {
+        "path": "mockups/notifications/63-plan-design-upload.png",
+        "sha256": "0c7825773a4fc2f3a23ed9492dfa30cf4caaf627727265f69aa5d9dbc6e31244",
+        "source": "mockups/notifications/63-plan-design-upload.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "0c7825773a4fc2f3a23ed9492dfa30cf4caaf627727265f69aa5d9dbc6e31244"
+      },
+      "note": "New 2026-12-15 v6 in round notifications-u4a-plan-page (owner-signed, FR-22/AC-92): the design upload dialog opened from a slot - titled for the slot, its head line naming that the slot inherits the default poster, the drop zone with Browse…, the accepted types and size, the staged file's own facts with Remove, the future sends and plan revision the write names, and the no-member-data and animated-file sentences. Signed by the owner 2026-12-15."
+    },
+    "64-plan-design-refused": {
+      "mock": {
+        "path": "mockups/notifications/64-plan-design-refused.png",
+        "sha256": "8d905db647353d9d9c1c200aea88bcb42761a8a0ddaf06f7b975f513ed7dd96c",
+        "source": "mockups/notifications/64-plan-design-refused.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "8d905db647353d9d9c1c200aea88bcb42761a8a0ddaf06f7b975f513ed7dd96c"
+      },
+      "note": "New 2026-12-15 v7 in round notifications-u4a-plan-page (owner-signed, FR-22/AC-92): the refused animated upload drawn in the same dialog - an error bar, the file tagged refused with its facts, the line Nothing written - plan revision r4 stands, and the write verb disabled. Signed by the owner 2026-12-15."
+    },
+    "65-plan-change-notices": {
+      "mock": {
+        "path": "mockups/notifications/65-plan-change-notices.png",
+        "sha256": "8d6feeeee52f47dd9e08ddd3dbd01b2cf97ec195964bfcca923c6b2cba844ac2",
+        "source": "mockups/notifications/65-plan-change-notices.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "8d6feeeee52f47dd9e08ddd3dbd01b2cf97ec195964bfcca923c6b2cba844ac2"
+      },
+      "note": "New 2026-12-15 v7 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Change notices tab - the plan's notices newest first, each naming its date, title, timing, status with per-channel counts, reason label, author and instant, and no notice verb on a row. Signed by the owner 2026-12-15."
+    },
+    "66-plan-deliveries": {
+      "mock": {
+        "path": "mockups/notifications/66-plan-deliveries.png",
+        "sha256": "da062d99b6127b0d559e8f119595fb9afba5c17faf437f70ae266714a8f4fc3f",
+        "source": "mockups/notifications/66-plan-deliveries.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "da062d99b6127b0d559e8f119595fb9afba5c17faf437f70ae266714a8f4fc3f"
+      },
+      "note": "New 2026-12-15 v8 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Deliveries tab - a read-only trace of one branch per instance with a chevron on every parent, an expanded branch listing its deliveries and ending in the per-instance retry foot row, the one bulk retry and the landing link, and no per-delivery verb. Signed by the owner 2026-12-15."
+    },
+    "67-plan-channel-suppress": {
+      "mock": {
+        "path": "mockups/notifications/67-plan-channel-suppress.png",
+        "sha256": "0dcb96a6ccdfc4df09218f9d64fbef254397a6a55db2f64f9931dea1f39b3184",
+        "source": "mockups/notifications/67-plan-channel-suppress.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "0dcb96a6ccdfc4df09218f9d64fbef254397a6a55db2f64f9931dea1f39b3184"
+      },
+      "note": "New 2026-12-15 v3 in round notifications-u4a-plan-page (owner-signed, AC-92): a channel card's switch confirmation over the plan page - the channel named, the effect on work not yet sent and the live control it would end, the optional note and Cancel · Suppress, with the suppression effected only on confirmation. Signed by the owner 2026-12-15."
+    },
+    "68-plan-revisions": {
+      "mock": {
+        "path": "mockups/notifications/68-plan-revisions.png",
+        "sha256": "605bbf8989e126ba28800c8521460c62a986fef103a2deb3616942f0c0ae409d",
+        "source": "mockups/notifications/68-plan-revisions.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-15",
+        "sha256": "605bbf8989e126ba28800c8521460c62a986fef103a2deb3616942f0c0ae409d"
+      },
+      "note": "New 2026-12-15 v2 in round notifications-u4a-plan-page (owner-signed, AC-92): the plan page's Revisions tab drawn open - the full-width grid holding the r1-r4 fixture with the revision in force as the last row; cancelled r2 carries its reason, author and instant across the Cancelled, By and Reason columns; the head counts the grid; and no row offers a verb. Signed by the owner 2026-12-15."
     }
   },
   "inventory": [
@@ -1268,7 +1379,8 @@
             "NTF-COMPOSER-SEND-OFF",
             "NTF-COMPOSER-GATE",
             "NTF-COMPOSER-WARN",
-            "NTF-PLANS-LIST"
+            "NTF-PLANS-LIST",
+            "NTF-DSN-TOOLKIT"
           ]
         },
         {
@@ -1419,6 +1531,12 @@
         },
         {
           "file": "documents/specs/member-registrations-event-notifications.md",
+          "id": "AC-69",
+          "disposition": "claimed",
+          "entry": "NTF-PLN-HORIZON"
+        },
+        {
+          "file": "documents/specs/member-registrations-event-notifications.md",
           "id": "AC-92",
           "disposition": "claimed",
           "entry": "NTF-PLN-ASSIGN"
@@ -1447,13 +1565,6 @@
           "id": "AC-102",
           "disposition": "claimed",
           "entry": "CANCEL-COUNT"
-        },
-        {
-          "file": "documents/specs/member-registrations-event-notifications.md",
-          "anchorKind": "prose",
-          "anchor": "N-14. Data model",
-          "disposition": "claimed",
-          "entries": ["NTF-NOTICE-HISTORY"]
         }
       ]
     }
@@ -2837,7 +2948,7 @@
       "id": "NTF-PLN-HISTORY",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "Revisions is a tab beside Instances in the main column, a full-width grid listing each revision with its status and, for cancelled revisions, its reason, author and instant; the rail carries no History disclosure.",
+      "claim": "Revisions is the fifth tab, a full-width grid listing the superseded and cancelled revisions; each cancelled one names its cancel reason, author and instant.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2854,7 +2965,7 @@
       "id": "NTF-PLN-NO-AUTHORING",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "A slot, template, audience or flier authoring control on the plan page.",
+      "claim": "A slot, template or audience authoring control on the plan page; the Poster designs tab is the page's one authoring exception.",
       "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -2917,24 +3028,6 @@
         "quote": "the plan page is **not a Notifications route** - it carries **Events** active, the event as its breadcrumb and no sub-nav, and links back to its event"
       },
       "control": "spec"
-    },
-    {
-      "id": "NTF-PLN-INSTANCES",
-      "story": "NTF-PLAN",
-      "state": "28-notification-plan-page",
-      "claim": "The instances table shows nine rows - three sent, four still scheduled at 151 deliveries each, and two 13 Dec rows marked Cancelled - and the seven active exclude only the cancelled pair.",
-      "expect": "PRESENT",
-      "class": "mock-only",
-      "assert": "image"
-    },
-    {
-      "id": "NTF-PLN-DELIVERIES",
-      "story": "NTF-PLAN",
-      "state": "28-notification-plan-page",
-      "claim": "No Deliveries tab or per-delivery retry/replay list is drawn on the plan page (deferred to the follow-on round).",
-      "expect": "ABSENT",
-      "class": "mock-only",
-      "assert": "image"
     },
     {
       "id": "NTF-PLN-INBOX",
@@ -3234,8 +3327,8 @@
       "id": "NTF-SUP-KEEPS-INBOX",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "No Send-controls channel counts (SMS 0 will send beside Inbox 128) are drawn on the plan page.",
-      "expect": "ABSENT",
+      "claim": "With SMS suppressed the SMS card reads 0 will send beside Inbox 128, because the inbox row is still written and still renders the SMS body it inherits.",
+      "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3250,8 +3343,8 @@
       "id": "NTF-SUP-LIST",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "No Send controls section is drawn on the plan page (deferred to the follow-on round).",
-      "expect": "ABSENT",
+      "claim": "The Send controls panel lists each live suppression with its note, author and instant.",
+      "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3266,8 +3359,8 @@
       "id": "NTF-SUP-REVOKE",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "No live-control row or Revoke verb is drawn on the plan page.",
-      "expect": "ABSENT",
+      "claim": "The live-control row carries Revoke, and a revoked control is lifted rather than deleted.",
+      "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3298,8 +3391,8 @@
       "id": "NTF-SUP-LIVE",
       "story": "NTF-SUPPRESS",
       "state": "28-notification-plan-page",
-      "claim": "No 'counts are live' statement is drawn on the plan page.",
-      "expect": "ABSENT",
+      "claim": "The plan page states that the counts are live and can fall without a revision.",
+      "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "prose",
       "assert": "image",
@@ -3314,7 +3407,7 @@
       "id": "NTF-PLN-RAIL",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The plan page carries no KPI tile grid and no per-channel recipients block; the rail carries the event panel, the Plan panel and the cancelled-date line.",
+      "claim": "The rail carries Send controls first, then the Plan panel (the plan line and the newer-ready line), then any cancelled-date line; it carries no KPI tile grid and no per-channel recipients block.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3323,7 +3416,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "no KPI tile grid and no per-channel recipients block"
+        "quote": "the **rail** carries **Send controls** first (above), then a **Plan panel**"
       },
       "control": "spec"
     },
@@ -3694,7 +3787,7 @@
       "id": "NTF-CANCELLED-ROW",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The two 13 Dec rows read Cancelled with the occurrence reason beneath and carry no notice verb (deferred with the composer), while the scheduled rows keep their delivery counts.",
+      "claim": "The 13 Dec cancelled rows sit in their own date group, read `cancelled - occurrence cancelled`, quote the reason once in the group band and draw no notice verb, while the scheduled groups keep their delivery counts.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3702,8 +3795,8 @@
       "assert": "image",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-104",
-        "quote": "with the reason beneath, carry the same **Send a change notice** verb"
+        "anchor": "AC-92",
+        "quote": "the reason stated once in the date's group header when its cancelled rows share one code and reason"
       },
       "control": "spec"
     },
@@ -3728,7 +3821,7 @@
       "id": "NTF-KPI-EXCLUDES",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "The instances tab carries the active count and the panel meta the row count, so the two cancelled rows are excluded from the counts while still listed.",
+      "claim": "The panel head counts the occurrences with the cancelled date excluded, and lists the cancelled rows it keeps, while those rows stay in the tab.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3736,8 +3829,8 @@
       "assert": "image",
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "AC-104",
-        "quote": "absent from the tab counts and the next-send line"
+        "anchor": "AC-92",
+        "quote": "the panel head names the queue count, the occurrence count (cancelled dates excluded from it)"
       },
       "control": "spec"
     },
@@ -3844,8 +3937,8 @@
       "id": "NTF-SEND-CARDS",
       "story": "NTF-PLAN",
       "state": "28-notification-plan-page",
-      "claim": "No Send controls channel cards are drawn on the plan page (deferred to the follow-on round).",
-      "expect": "ABSENT",
+      "claim": "Send controls is a panel at the top of the rail with four channel cards whose switches read Email and WhatsApp on and SMS off, one live-control row carrying its note and author, and Add control in the panel head; there is no separate kind-and-slot line.",
+      "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
       "ac": ["AC-92"],
@@ -3853,23 +3946,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-92",
-        "quote": "the page carries **Send controls**"
-      },
-      "control": "spec"
-    },
-    {
-      "id": "NTF-NOTICE-HISTORY",
-      "story": "NTF-PLAN",
-      "state": "28-notification-plan-page",
-      "claim": "No Change notices panel is drawn on the plan page (deferred with the composer); the silent-date line reads no notice sent.",
-      "expect": "ABSENT",
-      "class": "spec-required",
-      "anchorKind": "prose",
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-event-notifications.md",
-        "anchor": "N-14. Data model",
-        "quote": "the validated **document** each channel sent"
+        "quote": "the page carries **Send controls** as a panel at the top of the right rail"
       },
       "control": "spec"
     },
@@ -4040,6 +4117,458 @@
       "story": "NTF-PLAN",
       "state": "61-notification-plans",
       "claim": "The landing's purpose caption and panel footnote are explanatory strings, not controls: the caption says a plan is what an event tells its audience and when, one plan per event, a change is a revision that sends from then on, and an event with no plan tells no one; the footnote says a plan sends from its last revision until its event ends, cancelling stops it sooner, and an archived event's plan leaves the list while its history stays on the event.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-SEND-SWITCHES",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "Send controls' four channel cards each carry a Fluent switch - Email and WhatsApp on, SMS off, matching the live SMS control - and the Inbox card carries the not-a-channel readout with no switch.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the four channel cards, each with a **switch** for its channel (on sends, off suppresses)"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-GROUPS",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The Instances tab groups its rows one group per occurrence date with the undated At revise group pinned first, a Today divider between the last past and the first upcoming group, and rows in send order inside the group; each header names the date with its weekday, the instance count, one status badge (counted states when mixed), the group's next send when one is scheduled and its failed count only above zero.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the **Instances** tab groups its rows **one group per occurrence date**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-GROUP-COLLAPSE",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "A group whose rows are all terminal and none failed starts collapsed - the 13 Dec group quotes its reason once in its band while the failure-carrying groups are expanded.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "a group starts collapsed when every row is terminal and none failed, expanded otherwise"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-HORIZON",
+      "story": "NTF-PLAN",
+      "state": "28-notification-plan-page",
+      "claim": "The panel head names the 366 cap and the 90-day horizon beside the queue count, the occurrence count with the cancelled date excluded, and the kept cancelled rows.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-69"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-69",
+        "quote": "the plan never exceeds 366 instances, and the plan detail names the horizon"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-DEFAULT-PANEL",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "The Poster designs tab shows the Default poster in its own panel beside the slot grid, with how many slots inherit it, its thumbnail, its file name and size, and both Replace poster and Remove poster.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the **Default poster** in its own panel beside the slot grid"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-SLOT-ROW",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "Each slot row reads its key and descriptor with the poster it resolves to at the right, then Inherit the default poster beside the slot's own poster verb; no row carries a menu.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "then one row per scheduled slot in kind order"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-OWN-SLOT",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "A slot holding its own poster draws its Inherit checkbox unticked and disabled and offers Replace poster with Remove poster.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "**disabled while the slot holds its own poster**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-INHERIT-SLOT",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "A slot with no entry of its own draws its Inherit checkbox ticked and offers Upload a poster.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "ticked exactly when the slot's key holds no entry of its own"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-NONE-SLOT",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "A slot marked none draws its checkbox unticked and enabled, offers Upload a poster and shows a dashed no poster / text only tile.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "unticking **Inherit the default poster** likewise records the explicit-none marker"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-COUNTS",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "The panel head counts the slots by outcome - 3 slots · 1 own · 1 inheriting · 1 without a poster - and the Default panel states how many inherit it.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the panel head counting slots by outcome (own, inheriting, without a poster)"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-FOOTNOTE",
+      "story": "NTF-PLAN",
+      "state": "62-plan-poster-designs",
+      "claim": "The footnote states that a poster belongs to the plan, that a slot either inherits the Default poster or holds its own, that an unticked Inherit stays without a poster on every date, and that each save writes and names the next plan revision in force.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "so the slot sends text-only on every date"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-UPLOAD-DIALOG",
+      "story": "NTF-PLAN",
+      "state": "63-plan-design-upload",
+      "claim": "Uploading from a slot opens a dialog titled for that slot, whose head line says the slot inherits the default poster.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the dialog the poster button opens names the slot in its title and states in its head whether the slot inherits or holds its own"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-TOOLKIT",
+      "story": "NTF-PLAN",
+      "state": "63-plan-design-upload",
+      "claim": "The dialog offers a drop zone reading Drag a poster here, or choose a file with Browse…, and names WebP, JPEG or PNG up to 2 MiB with 1200 × 630 recommended.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "prose",
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "Functional Requirements",
+        "quote": "types (WebP, JPEG, PNG) at most 2 MiB"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-STAGED",
+      "story": "NTF-PLAN",
+      "state": "63-plan-design-upload",
+      "claim": "The chosen file is staged with its name, dimensions, size and still type, and a Remove.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-DSN-REACH",
+      "story": "NTF-PLAN",
+      "state": "63-plan-design-upload",
+      "claim": "The dialog names the future sends the write re-points and the plan revision it writes.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "confirms against the reach read - up to N future sends - before it writes"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-NO-MEMBER-DATA",
+      "story": "NTF-PLAN",
+      "state": "63-plan-design-upload",
+      "claim": "The dialog states that no member data goes into a poster, and that animated WebP and APNG are refused by the server.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the dialog carries the no-member-data warning and the animated-refusal sentence, animated WebP/APNG being refused by the server"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DSN-REFUSAL",
+      "story": "NTF-PLAN",
+      "state": "64-plan-design-refused",
+      "claim": "A refused animated file is drawn in the dialog: an error bar, the file tagged refused with its facts, Nothing written - plan revision r4 stands, and the write verb disabled.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "animated WebP/APNG being refused by the server"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-LIST",
+      "story": "NTF-PLAN",
+      "state": "65-plan-change-notices",
+      "claim": "The Change notices tab lists the plan's notices newest first, each naming its date, title, timing, status with per-channel counts, reason label, author and instant.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the tab lists the plan's notices newest first"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-TIMING",
+      "story": "NTF-PLAN",
+      "state": "65-plan-change-notices",
+      "claim": "The timing is named per notice (Now / With the plan) and the counts are what that notice reached.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "each naming its date, title, timing, status with per-channel counts, reason label or the sent reason text, author and instant"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-NOTICE-NO-VERB",
+      "story": "NTF-PLAN",
+      "state": "65-plan-change-notices",
+      "claim": "A notice verb inside the Change notices tab; a notice is a per-date act, so its verb lives on the date.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "a notice is a per-date act, so its verb lives on the date's"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-TRACE",
+      "story": "NTF-PLAN",
+      "state": "66-plan-deliveries",
+      "claim": "The Deliveries tab is a read-only trace with one bulk Retry the N retryable failures and the link to the landing filtered to this event.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "the Deliveries tab is a read-only trace with one bulk **Retry the N retryable failures**"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-DELIVERY-NO-VERB",
+      "story": "NTF-PLAN",
+      "state": "66-plan-deliveries",
+      "claim": "A per-delivery retry or replay inside the Deliveries tab.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "a delivery's own retry and replay live there and in the member"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-DEL-TREE",
+      "story": "NTF-PLAN",
+      "state": "66-plan-deliveries",
+      "claim": "The Deliveries tab draws one branch per instance with a Fluent chevron on every parent; an expanded branch lists its deliveries and ends in a foot row carrying Retry the N failed from this instance, and no per-delivery retry or replay is drawn.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "so one instance's failed rows assemble client-side"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-SEND-SUPPRESS",
+      "story": "NTF-SUPPRESS",
+      "state": "67-plan-channel-suppress",
+      "claim": "A channel card's switch opens a confirmation naming the channel and the effect on work not yet sent (and the live control it would end, where one exists), with an optional note and Cancel · Suppress; the suppression is effected only on confirmation.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "a switch opens a confirmation dialog naming the channel (and any live control it would end) with a note field"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The Revisions tab lists the plan's revisions in one full-width grid, oldest first, with the revision in force marked and no verb on any row.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-92"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-92",
+        "quote": "**When** the **Revisions** tab is opened, **Then** its full-width grid lists the superseded and cancelled revisions, each cancelled one naming its\ncancel reason, author and instant"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-COLS",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "Every row carries Revision, Template, Status, In force since, Cancelled, By and Reason — the seven columns the build draws.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-CANCEL",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "A cancelled revision names its cancel reason, its author and the instant, and a superseded or in-force row leaves all three as an em dash.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-HISTORY",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The head counts what the grid holds — 4 in the history · nothing deleted — and no row offers an edit or a delete.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-PLN-REVISIONS-INFORCE",
+      "story": "NTF-PLAN",
+      "state": "68-plan-revisions",
+      "claim": "The revision in force is the last row, badged In force, and it is the one the plan line names as plan revision r4.",
       "expect": "PRESENT",
       "class": "mock-only",
       "assert": "image"

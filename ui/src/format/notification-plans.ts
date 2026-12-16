@@ -400,6 +400,32 @@ function suppressionLabel(suppression: NotificationSuppression): string {
   return 'a notification control is on';
 }
 
+/** A control's axis, as the live list's title reads it: Channel · SMS. */
+export function suppressionAxisWord(suppression: NotificationSuppression): string {
+  switch (suppression.axis) {
+    case 'channel':
+      return 'Channel';
+    case 'slot':
+      return 'Slot';
+    case 'kind':
+      return 'Kind';
+  }
+}
+
+/** A control's named value: the channel, the slot or the kind, in the officer's words. */
+export function suppressionValue(suppression: NotificationSuppression): string {
+  if (suppression.axis === 'channel' && suppression.channel) {
+    return channelWord(suppression.channel);
+  }
+  if (suppression.axis === 'slot' && suppression.kind) {
+    return `${suppressionKindWord(suppression.kind)} ${
+      suppression.positionInKind ? ordinal(suppression.positionInKind) : ''
+    }`.trim();
+  }
+  if (suppression.kind) return suppressionKindWord(suppression.kind);
+  return 'a notification control';
+}
+
 /** A channel as a suppression names it: Email, WhatsApp, SMS, Inbox. */
 function channelWord(channel: Exclude<NotificationChannel, 'ussd'>): string {
   switch (channel) {
@@ -605,4 +631,292 @@ export function scheduleDiffers(
       slot.offsetMinutes !== candidate.offsetMinutes
     );
   });
+}
+
+// -- the Send controls panel (FR-90..FR-94) -----------------------------------
+
+/** The controls that are still live: a revoked row is history, never a switch. */
+export function liveSuppressions(
+  suppressions: readonly NotificationSuppression[],
+): readonly NotificationSuppression[] {
+  return suppressions.filter((suppression) => suppression.revokedAt === null);
+}
+
+/** The live **channel** control for one channel, when the switch is off. */
+export function channelSuppression(
+  suppressions: readonly NotificationSuppression[],
+  channel: 'email' | 'whatsapp' | 'sms',
+): NotificationSuppression | null {
+  return (
+    liveSuppressions(suppressions).find(
+      (suppression) => suppression.axis === 'channel' && suppression.channel === channel,
+    ) ?? null
+  );
+}
+
+/** One send-control channel's switch state and count (FR-90, AC-92). */
+export interface SendChannelCard {
+  readonly channel: 'email' | 'whatsapp' | 'sms' | 'inbox';
+  readonly label: string;
+  /** The audience the channel reaches; undefined while the counts read is not in. */
+  readonly count: number | undefined;
+  /** Inbox is the member's readable copy and is not a delivery channel (N-5). */
+  readonly switchable: boolean;
+  /** The live channel control, when the channel is suppressed. */
+  readonly suppression: NotificationSuppression | null;
+}
+
+/**
+ * The four cards the Send controls panel draws: the three delivery channels
+ * (each with a switch, off exactly while a live channel control exists) and the
+ * inbox readout, which has no switch because it is not a channel. Counts come
+ * from the per-channel preview of the plan's own revision against this event.
+ */
+export function sendChannelCards(
+  counts:
+    | {
+        readonly email: number;
+        readonly whatsapp: number;
+        readonly sms: number;
+        readonly ussd: number;
+      }
+    | undefined,
+  suppressions: readonly NotificationSuppression[],
+): readonly SendChannelCard[] {
+  const card = (
+    channel: SendChannelCard['channel'],
+    label: string,
+    count: number | undefined,
+  ): SendChannelCard => ({
+    channel,
+    label,
+    count,
+    switchable: channel !== 'inbox',
+    suppression: channel === 'inbox' ? null : channelSuppression(suppressions, channel),
+  });
+  return [
+    card('email', 'Email', counts?.email),
+    card('whatsapp', 'WhatsApp', counts?.whatsapp),
+    card('sms', 'SMS', counts?.sms),
+    card('inbox', 'Inbox', counts?.ussd),
+  ];
+}
+
+/** A 1-based position in kind as the officer's words: first, second, third. */
+export function ordinal(position: number): string {
+  const words = ['first', 'second', 'third', 'fourth', 'fifth'];
+  return words[position - 1] ?? `${position}th`;
+}
+
+/** A slot as a control names it: "Reminder, second in kind" (FR-90). */
+export function slotControlLabel(slot: {
+  readonly kind: NotificationSlotKind;
+  readonly positionInKind: number | null;
+}): string {
+  const position = slot.positionInKind ?? 1;
+  const kind = slotKindWord(slot.kind);
+  return `${kind.charAt(0).toUpperCase()}${kind.slice(1)}, ${ordinal(position)} in kind`;
+}
+
+/** The three-letter weekday of a UTC calendar date, for a group header. */
+export function weekdayShort(date: string): string {
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return '';
+  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }).format(parsed);
+}
+
+// -- the Instances tab's grouping (AC-92, the U4a amendment) -----------------
+
+/** A row's terminal state: it can collapse only when every row is one of these. */
+const TERMINAL_STATUSES: ReadonlySet<NotificationPlanInstance['status']> = new Set([
+  'sent',
+  'cancelled',
+  'failed',
+]);
+
+/** One status and how many of the group's rows carry it. */
+export interface InstanceGroupStatusCount {
+  readonly status: NotificationPlanInstance['status'];
+  readonly label: string;
+  readonly count: number;
+}
+
+/** A cancelled group's shared code and reason, when every row agrees on them. */
+export interface InstanceGroupCancellation {
+  /** The code's word, or null for a code the register does not carry. */
+  readonly code: string | null;
+  /** The reason stated once in the header; null when absent or plan-cancelled. */
+  readonly reason: string | null;
+}
+
+/** One occurrence date's rows, plus the header facts AC-92 names. */
+export interface InstanceGroup {
+  /** `revise` for the undated group, else the occurrence date. */
+  readonly key: string;
+  /** The occurrence date; null for the pinned `At revise` group. */
+  readonly date: string | null;
+  readonly instances: readonly NotificationPlanInstance[];
+  /** The group's earliest send instant, which labels the `At revise` group. */
+  readonly firstSendAt: string;
+  /** Collapsed when every row is terminal and none failed; no persisted state. */
+  readonly collapsed: boolean;
+  /** The single status when every row agrees; null when the group is mixed. */
+  readonly uniformStatus: NotificationPlanInstance['status'] | null;
+  /** The counted states of a mixed group, closed-set order. */
+  readonly statuses: readonly InstanceGroupStatusCount[];
+  /** The earliest `scheduled` send instant; null when nothing is scheduled. */
+  readonly nextSendAt: string | null;
+  /** The group's failure total; the header names it only above zero. */
+  readonly failedCount: number;
+  /** The shared cancellation, when every cancelled row agrees; null otherwise. */
+  readonly cancellation: InstanceGroupCancellation | null;
+  /**
+   * True when each row states its own reason: the codes or reasons differ, so
+   * no one sentence speaks for the group (AC-92, the 2026-12-15 amendment).
+   */
+  readonly perRowReasons: boolean;
+}
+
+/** A table row between groups: the UTC today divider. */
+export interface InstanceGroupDivider {
+  readonly type: 'divider';
+}
+
+export type InstanceGroupEntry =
+  { readonly type: 'group'; readonly group: InstanceGroup } | InstanceGroupDivider;
+
+export interface InstanceGrouping {
+  readonly entries: readonly InstanceGroupEntry[];
+  /** The live rows the tab counts (cancelled rows are kept but not counted). */
+  readonly queueCount: number;
+  /** The distinct dates the live rows name; a cancelled date is not counted. */
+  readonly occurrenceCount: number;
+  readonly rowCount: number;
+}
+
+/**
+ * AC-92's grouping: one group per occurrence date, plus one undated `At revise`
+ * group pinned first. Groups ascend by date, rows ascend by send instant, and a
+ * UTC-today divider sits between the last past group and the first upcoming one.
+ * Collapse is derived per group - every row terminal and none failed - and is
+ * never persisted; the view may override it for the session.
+ */
+export function groupPlanInstances(
+  instances: readonly NotificationPlanInstance[],
+  today: string,
+): InstanceGrouping {
+  const byDate = new Map<string, NotificationPlanInstance[]>();
+  for (const instance of instances) {
+    const key = instance.occurrenceDate ?? 'revise';
+    const group = byDate.get(key) ?? [];
+    group.push(instance);
+    byDate.set(key, group);
+  }
+
+  const groups = [...byDate.entries()]
+    .map(([key, rows]) => buildGroup(key === 'revise' ? null : key, key, rows))
+    .sort((left, right) => {
+      if (left.date === null) return -1;
+      if (right.date === null) return 1;
+      return left.date.localeCompare(right.date);
+    });
+
+  const entries: InstanceGroupEntry[] = [];
+  // The divider divides the dated groups only; the pinned `At revise` group is
+  // never "past" or "upcoming", and a list with no past group has no divider.
+  const firstUpcoming = groups.findIndex((group) => group.date !== null && group.date >= today);
+  const lastPast = groups.reduce(
+    (index, group, at) => (group.date !== null && group.date < today ? at : index),
+    -1,
+  );
+  const dividerIndex = lastPast >= 0 && firstUpcoming > lastPast ? firstUpcoming : -1;
+  groups.forEach((group, index) => {
+    if (index === dividerIndex) entries.push({ type: 'divider' });
+    entries.push({ type: 'group', group });
+  });
+
+  const live = instances.filter((instance) => instance.status !== 'cancelled');
+  const dates = new Set<string>();
+  for (const instance of live) {
+    if (instance.occurrenceDate) dates.add(instance.occurrenceDate);
+  }
+  return {
+    entries,
+    queueCount: live.length,
+    occurrenceCount: dates.size,
+    rowCount: instances.length,
+  };
+}
+
+function buildGroup(
+  date: string | null,
+  key: string,
+  rows: readonly NotificationPlanInstance[],
+): InstanceGroup {
+  const sorted = [...rows].sort((left, right) => left.sendAt.localeCompare(right.sendAt));
+  const failedCount = sorted.reduce((total, instance) => total + instance.failedCount, 0);
+  const statuses: InstanceGroupStatusCount[] = [];
+  for (const status of ['scheduled', 'fanning_out', 'sent', 'failed', 'cancelled'] as const) {
+    const count = sorted.filter((instance) => instance.status === status).length;
+    if (count > 0) statuses.push({ status, label: instanceStatusWord(status), count });
+  }
+  const uniformStatus = statuses.length === 1 ? statuses[0]!.status : null;
+
+  const nextSend = sorted
+    .filter((instance) => instance.status === 'scheduled')
+    .map((instance) => instance.sendAt)
+    .sort((left, right) => left.localeCompare(right))[0];
+
+  return {
+    key,
+    date,
+    instances: sorted,
+    firstSendAt: sorted[0]?.sendAt ?? '',
+    collapsed:
+      sorted.every((instance) => TERMINAL_STATUSES.has(instance.status)) && failedCount === 0,
+    uniformStatus,
+    statuses,
+    nextSendAt: nextSend ?? null,
+    failedCount,
+    ...groupCancellation(sorted),
+  };
+}
+
+/**
+ * The one reason a cancelled group states in its header, or the per-row mode.
+ * A group states it once only when every row is cancelled and every code and
+ * reason agree; a `plan_cancelled` group never restates the plan's reason, which
+ * the page's own Cancelled line already carries (AC-92, AC-104).
+ */
+function groupCancellation(rows: readonly NotificationPlanInstance[]): {
+  readonly cancellation: InstanceGroupCancellation | null;
+  readonly perRowReasons: boolean;
+} {
+  const cancelled = rows.filter((instance) => instance.status === 'cancelled');
+  if (cancelled.length === 0) return { cancellation: null, perRowReasons: false };
+  const codes = new Set(cancelled.map((instance) => instance.cancellationCode));
+  const reasons = new Set(cancelled.map((instance) => instance.cancellationReason?.trim() ?? ''));
+  if (codes.size > 1 || reasons.size > 1 || cancelled.length !== rows.length) {
+    return { cancellation: null, perRowReasons: true };
+  }
+  const code = cancelled[0]!.cancellationCode;
+  if (code === 'plan_cancelled') {
+    // The plan's own Cancelled line carries the reason; a plan-cancelled group
+    // states only its code, never the reason again per row or in its header.
+    return {
+      cancellation: {
+        code: instanceCancellationText(cancelled[0]!).code,
+        reason: null,
+      },
+      perRowReasons: false,
+    };
+  }
+  const written = [...reasons][0]!;
+  return {
+    cancellation: {
+      code: instanceCancellationText(cancelled[0]!).code,
+      reason: written.length > 0 ? written : null,
+    },
+    perRowReasons: false,
+  };
 }

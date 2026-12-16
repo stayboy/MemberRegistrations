@@ -247,6 +247,27 @@ export interface NotificationSuppressionList {
   readonly suppressions: readonly NotificationSuppression[];
 }
 
+/**
+ * The body a control write carries (N-5, FR-90). The axes are a closed set:
+ * a `kind` names one of the four kinds, a `slot` names its kind and its 1-based
+ * position in that kind (never a slot id, so it survives a revision), and a
+ * `channel` names one delivery channel - `ussd` is the inbox, not a channel.
+ * The note is optional and capped at 280 characters by the API.
+ */
+export interface NotificationSuppressionInput {
+  readonly axis: 'kind' | 'slot' | 'channel';
+  readonly kind?: NotificationSlotKind;
+  readonly positionInKind?: number;
+  readonly channel?: Exclude<NotificationChannel, 'ussd'>;
+  readonly note?: string;
+}
+
+/** A revoke's answer: the row and the instant it stopped applying (FR-90). */
+export interface NotificationSuppressionRevoke {
+  readonly id: string;
+  readonly revokedAt: string;
+}
+
 export const NOTIFICATION_PLANS_PATH = '/gateway/v1/notification-plans';
 
 export function notificationPlanPath(eventId: string): string {
@@ -267,6 +288,10 @@ export function notificationPlanCancelPath(eventId: string): string {
 
 export function notificationSuppressionsPath(eventId: string): string {
   return `/gateway/v1/events/${encodeURIComponent(eventId)}/notification-suppressions`;
+}
+
+export function notificationSuppressionPath(eventId: string, id: string): string {
+  return `${notificationSuppressionsPath(eventId)}/${encodeURIComponent(id)}`;
 }
 
 /**
@@ -371,4 +396,43 @@ export async function listNotificationSuppressions(
     { sessionToken, signal },
   );
   return { suppressions: [...(result?.suppressions ?? [])] };
+}
+
+/**
+ * `POST …/notification-suppressions`: add one control (FR-90). The API answers
+ * `422 suppression_invalid` for a value outside the closed sets and
+ * `409 event_archived` for a read-only event; the caller renders the problem.
+ */
+export async function createNotificationSuppression(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  input: NotificationSuppressionInput,
+): Promise<NotificationSuppression> {
+  const result = await gatewayRequest<NotificationSuppression>(
+    baseUrl,
+    notificationSuppressionsPath(eventId),
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The suppression response was empty.');
+  return result;
+}
+
+/**
+ * `DELETE …/notification-suppressions/{id}`: revoke, never delete (FR-90). A
+ * second revoke answers `409 suppression_revoked`.
+ */
+export async function revokeNotificationSuppression(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  id: string,
+): Promise<NotificationSuppressionRevoke> {
+  const result = await gatewayRequest<NotificationSuppressionRevoke>(
+    baseUrl,
+    notificationSuppressionPath(eventId, id),
+    { method: 'DELETE', sessionToken },
+  );
+  if (!result) throw new ApiError(500, 'The revoke response was empty.');
+  return result;
 }

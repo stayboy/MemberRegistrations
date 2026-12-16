@@ -58,8 +58,6 @@ import { utcToday } from '../../format/member-form';
 import {
   coverageCaption,
   coverageLabel,
-  instanceCancellationText,
-  instanceStatusWord,
   liveInstanceCount,
   planFailedCount,
   planNextSend,
@@ -79,8 +77,24 @@ import {
 } from '../../format/notification-plans';
 import { writeFailure } from '../../format/write-errors';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
+import { EventStrip } from './EventStrip';
+import { InstancesPanel } from './InstancesPanel';
+import { SendControlsPanel } from './SendControlsPanel';
+import { DeliveriesTab } from './DeliveriesTab';
+import { ChangeNoticesTab } from './ChangeNoticesTab';
+import { PosterDesignsTab } from './PosterDesignsTab';
 
 const useStyles = makeStyles({
+  page: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+  },
+  head: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+  },
   layout: {
     display: 'grid',
     gridTemplateColumns: 'minmax(0, 3fr) minmax(280px, 1fr)',
@@ -133,7 +147,10 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalS,
   },
   table: {
-    minWidth: '880px',
+    // Fits the plan page's ~830 px main column at 1440; the wrap scrolls only
+    // below the floor, so the Reason column is never cut at the drawn frame.
+    width: '100%',
+    minWidth: '720px',
     tableLayout: 'fixed',
   },
   cellStack: {
@@ -195,17 +212,19 @@ const useStyles = makeStyles({
   },
 });
 
-/** The plan page's two tabs (N-12; FR-92). */
-type PlanTab = 'instances' | 'revisions';
+/** The plan page's five tabs (N-12; FR-92; AC-92's U4a amendment). */
+type PlanTab = 'instances' | 'deliveries' | 'change-notices' | 'poster-designs' | 'revisions';
 
 /**
  * The event's plan page (N-12, FR-49, FR-92, AC-52, AC-92).
  *
  * One shell over three states: **Not revised**, **In force** and **Cancelled**.
  * The page is a status surface - it authors nothing. Revise, Re-freeze and
- * Cancel are its verbs, and the Send controls, the Deliveries tab and the
- * change-notice composer are the follow-on surfaces, not this page yet (AC-92
- * is recorded partial for them).
+ * Cancel are its verbs; the Send controls panel (FR-90) is its one editable
+ * surface, a control not a document. The event details sit in a full-width strip
+ * between the plan line and the five tabs (the U4a amendment), the rail carries
+ * Send controls first and the Plan panel beneath it, and the Instances tab
+ * groups its rows one group per occurrence date.
  *
  * The nothing-in-force states carry FR-99's derived **coverage** (Covered /
  * Waiting / Uncovered / Held) with exactly one of FR-80's five captions, and a
@@ -324,6 +343,31 @@ export function EventPlanPage() {
     () => (preview?.slots ?? []).reduce((total, slot) => total + (slot.occurrenceCount ?? 0), 0),
     [preview?.slots],
   );
+
+  // The Send controls' counts are the **frozen** revision's per-channel reach
+  // against this event's audience (FR-78's read), not the newer ready
+  // revision's a Revise would freeze. When nothing is in force the revise
+  // target's own preview is the answer, so only an in-force plan reads again.
+  const frozenCountsQuery = useQuery({
+    queryKey: [
+      'notification-frozen-preview',
+      baseUrl,
+      plan?.template?.id,
+      plan?.template?.revision,
+      eventId,
+    ],
+    queryFn: ({ signal }) =>
+      previewNotificationTemplate(baseUrl, token, plan!.template!.id, {
+        sampleEventId: eventId,
+        revision: plan!.template!.revision,
+        signal,
+      }),
+    enabled: Boolean(token) && Boolean(plan?.template),
+  });
+
+  const sendCounts = plan?.template
+    ? (frozenCountsQuery.data?.counts ?? undefined)
+    : preview?.counts;
 
   // FR-17's schedule test: the newer ready revision is a Revise only when its
   // schedule differs from the plan's own slots; an identical schedule stays a
@@ -557,10 +601,8 @@ export function EventPlanPage() {
       description={planDescription(eventQuery.data, plan)}
       actions={[headVerb]}
     >
-      <div className={styles.layout}>
-        {/* The shell's `<main id="main-content">` is the page's only main
-            landmark, so the column is a plain div (no nested landmark). */}
-        <div className={styles.main}>
+      <div className={styles.page}>
+        <div className={styles.head}>
           <div className={styles.chips}>
             <Badge
               appearance="tint"
@@ -627,94 +669,139 @@ export function EventPlanPage() {
               <Text>Reason: {cancelledReason(plan)}</Text>
             </>
           ) : null}
-
-          {notice ? (
-            <MessageBar intent="success">
-              <MessageBarBody>
-                <MessageBarTitle>{notice.title}</MessageBarTitle>
-                {notice.message}
-              </MessageBarBody>
-              <MessageBarActions
-                containerAction={
-                  <Button size="small" appearance="transparent" onClick={() => setNotice(null)}>
-                    Dismiss
-                  </Button>
-                }
-              />
-            </MessageBar>
-          ) : null}
-
-          {actionError ? (
-            <MessageBar intent="error">
-              <MessageBarBody>
-                <MessageBarTitle>The action did not complete</MessageBarTitle>
-                {actionError}
-              </MessageBarBody>
-              <MessageBarActions
-                containerAction={
-                  <Button
-                    size="small"
-                    appearance="transparent"
-                    onClick={() => setActionError(null)}
-                  >
-                    Dismiss
-                  </Button>
-                }
-              />
-            </MessageBar>
-          ) : null}
-
-          {inForce || cancelled ? (
-            <>
-              <TabList selectedValue={tab} onTabSelect={(_, data) => setTab(data.value as PlanTab)}>
-                <Tab value="instances">Instances</Tab>
-                <Tab value="revisions">Revisions</Tab>
-              </TabList>
-              {tab === 'instances' ? (
-                <InstancesPanel
-                  instances={queueInstances}
-                  formatDate={formatDate}
-                  formatInstantDate={formatInstantDate}
-                />
-              ) : (
-                <RevisionsPanel revisions={plan.revisions} formatInstant={formatInstant} />
-              )}
-            </>
-          ) : null}
-
-          {!inForce ? (
-            <MatchingTemplatesPanel templates={plan.matchingTemplates} counts={preview?.counts} />
-          ) : null}
-
-          <p className={styles.footnote}>
-            This page authors nothing: the Applies to, the slots, the content and the designs live
-            on the template; what materialises here is the frozen set.
-          </p>
         </div>
 
-        <aside className={styles.rail}>
-          <EventRailPanel event={eventQuery.data} />
-          <PlanRailPanel
-            plan={plan}
-            suppressions={suppressionsQuery.data?.suppressions ?? []}
-            newerRevision={newerRevision?.revision ?? null}
-            scheduleChanged={scheduleChanged}
-            nextSend={nextSend}
-            failedCount={failedCount}
-            busy={busy}
-            onRevise={() => {
-              setActionError(null);
-              setReviseOpen(true);
-            }}
-            onReFreeze={() => {
-              void reFreeze();
-            }}
-          />
-          {silent.length > 0 ? <SilentDatePanel dates={silent} formatDate={formatDate} /> : null}
-          {!inForce ? (
-            <HistoryPanel revisions={plan.revisions} formatInstant={formatInstant} />
-          ) : null}
-        </aside>
+        {notice ? (
+          <MessageBar intent="success">
+            <MessageBarBody>
+              <MessageBarTitle>{notice.title}</MessageBarTitle>
+              {notice.message}
+            </MessageBarBody>
+            <MessageBarActions
+              containerAction={
+                <Button size="small" appearance="transparent" onClick={() => setNotice(null)}>
+                  Dismiss
+                </Button>
+              }
+            />
+          </MessageBar>
+        ) : null}
+
+        {actionError ? (
+          <MessageBar intent="error">
+            <MessageBarBody>
+              <MessageBarTitle>The action did not complete</MessageBarTitle>
+              {actionError}
+            </MessageBarBody>
+            <MessageBarActions
+              containerAction={
+                <Button size="small" appearance="transparent" onClick={() => setActionError(null)}>
+                  Dismiss
+                </Button>
+              }
+            />
+          </MessageBar>
+        ) : null}
+
+        {/* AC-92 (U4a amendment): the event details the rail carried, full width
+            between the plan line and the tabs. */}
+        <EventStrip
+          event={eventQuery.data}
+          loading={eventQuery.isPending}
+          audienceCount={sendCounts?.audience}
+          formatDate={formatDate}
+        />
+
+        <div className={styles.layout}>
+          {/* The shell's `<main id="main-content">` is the page's only main
+              landmark, so the column is a plain div (no nested landmark). */}
+          <div className={styles.main}>
+            {inForce || cancelled ? (
+              <>
+                <TabList
+                  selectedValue={tab}
+                  onTabSelect={(_, data) => setTab(data.value as PlanTab)}
+                >
+                  <Tab value="instances">Instances</Tab>
+                  <Tab value="deliveries">Deliveries</Tab>
+                  <Tab value="change-notices">Change notices</Tab>
+                  <Tab value="poster-designs">Poster designs</Tab>
+                  <Tab value="revisions">Revisions</Tab>
+                </TabList>
+                {tab === 'instances' ? (
+                  <InstancesPanel
+                    instances={queueInstances}
+                    today={today}
+                    formatDate={formatDate}
+                    formatInstantDate={formatInstantDate}
+                  />
+                ) : tab === 'deliveries' ? (
+                  <DeliveriesTab
+                    eventId={eventId}
+                    eventName={eventName}
+                    instances={queueInstances}
+                    onRetried={async () => {
+                      await planQuery.refetch();
+                    }}
+                  />
+                ) : tab === 'change-notices' ? (
+                  <ChangeNoticesTab eventId={eventId} />
+                ) : tab === 'poster-designs' ? (
+                  <PosterDesignsTab
+                    eventId={eventId}
+                    plan={plan}
+                    onChanged={async () => {
+                      await planQuery.refetch();
+                    }}
+                  />
+                ) : (
+                  <RevisionsPanel revisions={plan.revisions} formatInstant={formatInstant} />
+                )}
+              </>
+            ) : null}
+
+            {!inForce ? (
+              <MatchingTemplatesPanel templates={plan.matchingTemplates} counts={preview?.counts} />
+            ) : null}
+
+            <p className={styles.footnote}>
+              This page authors one thing: the posters. The Applies to, the slots and the content
+              live on the template; the plan&apos;s own design set is its exception (FR-22).
+            </p>
+          </div>
+
+          <aside className={styles.rail}>
+            <SendControlsPanel
+              eventId={eventId}
+              suppressions={suppressionsQuery.data?.suppressions ?? []}
+              slots={plan.slots}
+              counts={sendCounts}
+              onChanged={async () => {
+                await Promise.all([planQuery.refetch(), suppressionsQuery.refetch()]);
+              }}
+            />
+            <PlanRailPanel
+              plan={plan}
+              suppressions={suppressionsQuery.data?.suppressions ?? []}
+              newerRevision={newerRevision?.revision ?? null}
+              scheduleChanged={scheduleChanged}
+              nextSend={nextSend}
+              failedCount={failedCount}
+              busy={busy}
+              onRevise={() => {
+                setActionError(null);
+                setReviseOpen(true);
+              }}
+              onReFreeze={() => {
+                void reFreeze();
+              }}
+            />
+            {silent.length > 0 ? <SilentDatePanel dates={silent} formatDate={formatDate} /> : null}
+            {!inForce ? (
+              <HistoryPanel revisions={plan.revisions} formatInstant={formatInstant} />
+            ) : null}
+          </aside>
+        </div>
       </div>
 
       <ReviseDialog
@@ -877,114 +964,9 @@ function MatchingTemplatesPanel({
   );
 }
 
-/** The plan's queue across revisions (N-12; no pagination this round). */
-function InstancesPanel({
-  instances,
-  formatDate,
-  formatInstantDate,
-}: {
-  readonly instances: readonly NotificationPlanInstance[];
-  readonly formatDate: (value: string | null | undefined) => string;
-  readonly formatInstantDate: (value: string | null | undefined) => string;
-}) {
-  const styles = useStyles();
-  const listStyles = useNotificationListStyles();
-
-  return (
-    <section className={listStyles.panel} aria-label="Instances">
-      <div className={listStyles.panelHead}>
-        <Text className={listStyles.panelTitle}>Instances</Text>
-        <Text size={200} className={listStyles.muted}>
-          {/* AC-92/AC-104: a cancelled instance is not counted in the tab's
-              total, though its row stays in the grid. */}
-          {liveInstanceCount(instances)} in the queue · cancelled rows kept
-        </Text>
-      </div>
-      {instances.length === 0 ? (
-        <div className={styles.empty}>
-          <Text className={listStyles.emptyTitle}>No instance yet</Text>
-          <Text size={200} className={listStyles.muted}>
-            The revision materialises its instances against the event&apos;s dates.
-          </Text>
-        </div>
-      ) : (
-        <div className={listStyles.tableWrap}>
-          <Table className={styles.table} size="small" aria-label="Plan instances">
-            <colgroup>
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '16%' }} />
-              <col style={{ width: '13%' }} />
-              <col style={{ width: '17%' }} />
-              <col style={{ width: '10%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-              <col style={{ width: '8%' }} />
-            </colgroup>
-            <TableHeader>
-              <TableRow>
-                <TableHeaderCell>Kind</TableHeaderCell>
-                <TableHeaderCell>Occurrence</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-                <TableHeaderCell>Resolved</TableHeaderCell>
-                <TableHeaderCell>Recipients</TableHeaderCell>
-                <TableHeaderCell>Sent</TableHeaderCell>
-                <TableHeaderCell>Skipped</TableHeaderCell>
-                <TableHeaderCell>Failed</TableHeaderCell>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {instances.map((instance) => {
-                const cancellation = instanceCancellationText(instance);
-                return (
-                  <TableRow key={instance.id}>
-                    <TableCell>{slotKindWord(instance.kind)}</TableCell>
-                    <TableCell>
-                      {instance.occurrenceDate
-                        ? formatDate(instance.occurrenceDate)
-                        : '— · at revise'}
-                    </TableCell>
-                    <TableCell>
-                      <div className={styles.cellStack}>
-                        <Badge
-                          appearance="tint"
-                          size="small"
-                          color={
-                            instance.status === 'sent'
-                              ? 'success'
-                              : instance.status === 'failed'
-                                ? 'danger'
-                                : instance.status === 'cancelled'
-                                  ? 'subtle'
-                                  : 'warning'
-                          }
-                        >
-                          {instanceStatusWord(instance.status)}
-                        </Badge>
-                        {cancellation.code ? (
-                          <span className={styles.detail}>cancelled - {cancellation.code}</span>
-                        ) : null}
-                        {cancellation.reason ? (
-                          <span className={styles.detail}>{cancellation.reason}</span>
-                        ) : null}
-                      </div>
-                    </TableCell>
-                    <TableCell>{formatInstantDate(instance.sendAt) || '—'}</TableCell>
-                    <TableCell>{instance.recipientCount}</TableCell>
-                    <TableCell>{instance.sentCount}</TableCell>
-                    <TableCell>{instance.skippedCount}</TableCell>
-                    <TableCell>{instance.failedCount}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </section>
-  );
-}
-
-/** The Revisions tab: the superseded and cancelled revisions (AC-92). */
+/**
+ * The Revisions tab: the superseded and cancelled revisions (AC-92).
+ */
 function RevisionsPanel({
   revisions,
   formatInstant,
@@ -1060,46 +1042,6 @@ function RevisionsPanel({
           </TableBody>
         </Table>
       </div>
-    </section>
-  );
-}
-
-/** The rail's event panel: the event's own facts and the link back (AC-92). */
-function EventRailPanel({ event }: { readonly event: EventParentDetailItem | undefined }) {
-  const styles = useStyles();
-  if (!event) {
-    return (
-      <section className={styles.card} aria-label="Event">
-        <Text className={styles.cardTitle}>Event</Text>
-        <Text size={200} className={styles.detail}>
-          The event could not be loaded.
-        </Text>
-      </section>
-    );
-  }
-  const next = event.occurrences.find((occurrence) => occurrence.status !== 'cancelled');
-  const audience = event.audiences.map((entry) => entry.name).join(', ');
-  return (
-    <section className={styles.card} aria-label="Event">
-      <div className={styles.cardHead}>
-        <Text className={styles.cardTitle}>Event</Text>
-        <Text size={200} className={styles.detail}>
-          {event.status} · {event.period?.name ?? `${event.occurrences.length} dates`}
-        </Text>
-      </div>
-      <div className={styles.facts}>
-        <span className={styles.factLabel}>Cycle</span>
-        <span>{event.period?.name ?? `${event.occurrences.length} dates`}</span>
-        <span className={styles.factLabel}>Next occurrence</span>
-        <span>{next ? `${next.date} ${next.startTime ?? ''}` : '—'}</span>
-        <span className={styles.factLabel}>Venue</span>
-        <span>{event.venueName ?? event.venueType}</span>
-        <span className={styles.factLabel}>Audience</span>
-        <span>{audience || '—'}</span>
-        <span className={styles.factLabel}>Status</span>
-        <span>{event.status}</span>
-      </div>
-      <Link to={`/events/${encodeURIComponent(event.id)}`}>Open the event</Link>
     </section>
   );
 }

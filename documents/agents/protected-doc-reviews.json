@@ -1,12 +1,12 @@
 {
-  "policy": "AGENTS.md, documents/agents/orchestrator-policy.md, documents/agents/component-first.md, documents/lessons.md, documents/rounds/README.md, .github/merge-policy.md, every documents/mock-claims/*.json catalogue (owner, 2026-11-22), documents/agents/parallel-ui-api.md (owner, 2026-11-24), ui/e2e/baseline/README.md (owner, 2026-12-15), and every markdown file in the canonical orchestrator skill (~/.agents/skills/orchestrator/) are review-gated: a change is reviewed by the seat AGENTS.md section 10a pins - deepseek-v4-pro build 0813 at peak and off-peak (owner, 2026-12-15: protected-text reviews are 0813 only; the peak seat serves code reviews only; earlier window-seat history stays in previousWindowSeats) - judged against the reason recorded here, which names what changes, why now, and what was rejected, and the basis for any fallback is stated in fallbackReason. tests/meta/protected-doc-review.test.ts recomputes each sha256 (CRLF to LF, trailing whitespace trimmed, leading BOM dropped) and fails when the text moved after review, the reviewer is not the first choice or the named window seat, a fallback lacks a reason, an entry is orphaned, or a protected file is missing.",
+  "policy": "AGENTS.md, documents/agents/orchestrator-policy.md, documents/agents/component-first.md, documents/lessons.md, documents/rounds/README.md, .github/merge-policy.md, every documents/mock-claims/*.json catalogue (owner, 2026-11-22), documents/agents/parallel-ui-api.md (owner, 2026-11-24), and every markdown file in the canonical orchestrator skill (~/.agents/skills/orchestrator/) are review-gated: a change is reviewed by the seat AGENTS.md section 10a pins - deepseek-v4-pro build 0813 outside the window, or cline-pass/cline-pass/deepseek-v4.1-flash-1017 between 12:00 and 18:00 local on Monday to Friday (owner, 2026-12-07) - judged against the reason recorded here, which names what changes, why now, and what was rejected, and the basis for any fallback is stated in fallbackReason. tests/meta/protected-doc-review.test.ts recomputes each sha256 (CRLF to LF, trailing whitespace trimmed, leading BOM dropped) and fails when the text moved after review, the reviewer is not the first choice or the named window seat, a fallback lacks a reason, an entry is orphaned, or a protected file is missing.",
   "firstChoice": {
     "model": "deepseek-v4-pro",
     "build": "0813"
   },
   "fallback": {
-    "model": "deepseek-v4.1-flash:1214",
-    "provider": "ollama-cloud",
+    "model": "deepseek-v4.1-flash-free",
+    "provider": "opencode",
     "build": "1214"
   },
   "reviews": [
@@ -301,15 +301,15 @@
       "at": "2026-12-15T11:30:35.343Z"
     },
     {
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "8f831f68a713cc93475d312f5b6c195d8b8b2d0896d5587602c313479ce9cc51",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a protected-text review, 2026-12-15)",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
       "model": "deepseek-v4-pro",
       "build": "0813",
-      "reason": "changes: the baseline README joins the protected document set (owner instruction 2026-12-15) and gains an Agent procedure section (shoot, compare against the drawing, commit PNG, verify from ui/ with npx playwright test --config playwright.verify.config.ts; local shooting-machine boundary and CI split); its stale 'There is no pixel gate yet' paragraph is replaced by the calibrated zero-tolerance record (maxDiffPixels 0, eleven covered screens, ±35 B encoding jitter, recalibrate note). why: PR #347 added capture-verify.spec.ts + playwright.verify.config.ts (pixel gate, 11/11 at maxDiffPixels 0 locally) but the governing workflow docs did not record it and the baseline README still claimed no pixel gate existed; the owner confirmed the README joins the protected set (owner, 2026-12-15), and the three naming lists (AGENTS.md section 10a, orchestrator-policy.md, guard) move together in one commit. rejected: claiming the gate runs in CI ui:e2e (deliberately local to the shooting machine because baselines render on a developer font stack; CI keeps meta suites + behaviour specs); claiming capture-verify covers every baseline (eleven named screens only); leaving the stale 'no pixel gate yet' sentence; moving only the guard without the policy/AGENTS lists. Findings: no blocking; one nit - the README procedure step 4, SKILL step 12 and rounds README sign-off paragraph agree and all point at ui/e2e/baseline/README.md as procedure owner. Gap pass (proposals, owner-pending, not applied by the writer): (1) hard-coded 'eleven' will drift, keep the count only in the dated calibration sentence; (2) 'plans and event-detail' mis-describes the deliveries capture; (3) the verify case must be stated to mirror the capture case's exact route, viewport and settled state; (4) the verify gate result is not recorded in round docs; (5) README step 1 --grep scoping form is wrong (use npm --prefix ui run capture -- --grep <case> or run scoped from ui/) - recorded owner-pending from the Tier 0 worker review. Verdict ACCEPT on the exact bytes as written.",
       "verdict": "accepted",
-      "attestation": "0813 exact-text review ACCEPT 2026-12-15: reviewer read the exact working-tree bytes and recomputed all five normalized sha256 values against the claimed hashes (this file matched); confirmed the protected-set membership moves together across AGENTS.md section 10a, orchestrator-policy.md, guard REPO_PROTECTED and entry-point assertion; verified eleven test() cases in capture-verify.spec.ts, MAX_DIFF_PIXELS 0, testIgnore \"**/capture*.spec.ts\", snapshotPathTemplate into e2e/baseline/, and that the rejected over-claims are absent. Parent-recorded entry after the seat verdict; tests/meta/protected-doc-review.test.ts is the tripwire. This attestation covers only these exact bytes.",
-      "at": "2026-12-15T13:32:28.775Z"
+      "at": "2026-12-16T02:48:47.308Z",
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "5699854aa2689c70fcdec4dee6de884318cd768097d7d56aebef7268a1e10a1d",
+      "reason": "changes: merge union resolved by hand - main's Agent procedure section (shoot/compare/commit/verify, local-only pixel gate) and table kept, this branch's U4a rows (28 updated, 49/62-68 added) and drift paragraphs spliced in; one reviewer P3 positional wording fixed (Instances Resolved/Recipients columns, no ordinals). why: PR #349 merge conflict; merged text reviewed on exact bytes before re-pinning. rejected: taking either side alone (would drop the procedure section or the U4a rows/drifts); leaving the stale fourth/fifth-column positions (folded fix per reviewer).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (hash as pinned): union sound - procedure + table intact, U4a rows viewports match capture.spec, cancelled-row five-tab wording correct against the build, drifts intact; P3 positional fix folded in post-review per reviewer note."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
@@ -354,7 +354,51 @@
       "verdict": "accepted",
       "attestation": "0813 exact-text review ACCEPT 2026-12-15: reviewer read the exact working-tree bytes and recomputed all five normalized sha256 values against the claimed hashes (this file matched); confirmed the protected-set membership moves together across AGENTS.md section 10a, orchestrator-policy.md, guard REPO_PROTECTED and entry-point assertion; verified eleven test() cases in capture-verify.spec.ts, MAX_DIFF_PIXELS 0, testIgnore \"**/capture*.spec.ts\", snapshotPathTemplate into e2e/baseline/, and that the rejected over-claims are absent. Parent-recorded entry after the seat verdict; tests/meta/protected-doc-review.test.ts is the tripwire. This attestation covers only these exact bytes.",
       "at": "2026-12-15T13:32:28.775Z"
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "verdict": "accepted",
+      "at": "2026-12-16T02:48:47.308Z",
+      "path": "AGENTS.md",
+      "sha256": "bc173378547413d78df35f6a6394c34037a3fcc4b58887cf92cac14b92b02bde",
+      "reason": "changes: merge union with origin/main (#347/#348) - this branch's Tier 2 free-reviewer sentence + section 10a code-review-seat rename combined with main's baseline-README protection entry in the section 10a list. why: PR #349 branch merged current main; merged text reviewed on exact bytes before re-pinning. rejected: taking either side alone (would drop the other side's reviewed changes); re-reviewing only the delta (merged sentences interact - seat naming vs protected list).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (bc173378): hash recomputes; both sides survive intact (Tier 2 free 1214 lead + rung-disable; baseline README in protected list, capture-verify local-only); no duplicated/contradictory seat sentences."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "verdict": "accepted",
+      "at": "2026-12-16T02:48:47.308Z",
+      "path": "documents/agents/orchestrator-policy.md",
+      "sha256": "2c9bce88b7527a8699498083e814156eb8bb2f3019dc1c8d47617f7f8064a4f7",
+      "reason": "changes: merge union with origin/main - this branch's protected-writer window provider selection (seat-table row, capability exception, one-seat paragraph) combined with main's baseline-README protection addition. why: PR #349 merge; merged text reviewed on exact bytes before re-pinning. rejected: either side alone; treating the seat-health sentence as contradicted (fallback within ranking is not replacement, reviewer-confirmed coherent).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (2c9bce88): hash recomputes; both sides survive; writer-window and baseline-protection touch disjoint concerns; seat-health paragraph coherent with two-servings model."
+    },
+    {
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "verdict": "accepted",
+      "at": "2026-12-16T02:48:47.308Z",
+      "path": ".opencode/skills/mock-build/SKILL.md",
+      "sha256": "da0cf27c7c606d280f49ba675e4682f0c55a1a06b3a536078c8c6540a054d92b",
+      "reason": "changes: merge union with origin/main - this branch's step 13 (arrangement changes grill first) combined with main's #347 capture-verify procedure (step 12 baseline rule + pitfall row). why: PR #349 merge; merged text reviewed on exact bytes before re-pinning. rejected: renumbering or dropping either step (steps 6/12/13 govern distinct artefacts - mock PNG, build baseline, design decisions - confirmed non-contradictory on review).",
+      "attestation": "Section 10a ACCEPT on exact merged bytes (da0cf27c): hash recomputes; step 13 intact, capture-verify additions intact, numbering 1-13 contiguous, no contradictory sequencing."
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "942564c495e26e30775eca8d21441eb500483f615d8c0e43ad80ac4fb860dbe1",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-15)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: state 68-plan-revisions authored signed (owner-signed 2026-12-15; the Revisions-tab open grid, previously spec+build only with no mock state) plus five claims (NTF-PLN-REVISIONS spec-required AC-92 verbatim; COLS/CANCEL/HISTORY/INFORCE mock-only). Pure +68/-0 addition. why: owner directed the grid be designed and pinned now (2026-12-15) rather than evidenced only by the build capture. rejected: evidencing the grid by build capture alone (owner directed the design pinned now); padding ABSENT claims to meet the selection floor (writer declined, reviewer endorsed).",
+      "verdict": "accepted",
+      "attestation": "Reviewed on exact bytes in the notifications-u4a-plan-page worktree: normalised sha256 recomputes to 942564c4 (LF, trailing whitespace trimmed, BOM dropped); signed block equals on-disk PNG hash 605bbf89; AC-92 quote verbatim incl. bold markers and line break; claims honest to the drawing (oldest-first r1-r4, r4 in force last, no row verb); section 10a ACCEPT with no findings; mock-claims guard 77/77.",
+      "at": "2026-12-15T22:31:03.801Z"
     }
   ],
-  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017"]
+  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
 }
