@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "all yes" to the U4b grill (2026-12-16) and "keep running that" (U4 task); spec clarifications pending approval                              |
+| Status                 | ACCEPTED — Tier 2 round 2 ACCEPT (fallback `ollama-cloud/deepseek-v4.1-flash:1214`); PR chain under unattended authorisation                              |
 | Base                   | `bf02f57`                                                                                                                                                 |
 | Tier                   | 2 — new dialog surface with two wire writes, five mount points, session-storage draft module, mock refresh + catalogue pass; no migration, no wire change |
 | Mode                   | `unattended (auto-accept recommendations)` — owner "go unattended" 2026-12-16; gates unchanged                                                            |
 | Worktree               | `notifications-u4b-composer` (this session) — sole checkout of `feat/notifications-u4b-composer` at open                                                  |
-| Review rounds          | 0 build reviews yet; U4 grill (composer settlements) + U4b residual grill (8 questions, accepted) precede                                                 |
+| Review rounds          | 2 — round 1 REWORK (free lead, 1 P1 + 3 P2s + P3s), round 2 ACCEPT (1214 fallback after free usage limit); U4 and U4b grills precede                      |
 | Gate runs in parent    | 1 (baseline)                                                                                                                                              |
 | Spec                   | FR-83 + AC-92 as amended through `ba356484…`; two clarifying sentences pending approval at `4c2fc48f…` (scratch entry, scratch inbox title)               |
 | Workers                | `single`                                                                                                                                                  |
@@ -16,11 +16,11 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Period          | Class          | Candidate probed                        | Basis                                                                                                                                  |
-| ------------ | -------------- | --------------- | -------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| worker       | `2026-12-16`   | off-peak        | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` | Ranked off-peak lead; probed at build dispatch                                                                                         |
-| reviewer     | pending        | peak + off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`     | Tier 2 code-review rule (free 1214 leads both periods; rung-disable on failure — free hit its limit once today, ollama 1214 behind it) |
-| mock-builder | pending        | off-peak        | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` | Off-peak provider by the window rule (class ranking still names clinepass; deviation recorded, as in U4a)                              |
+| Seat         | Picked (local) | Period          | Class          | Candidate probed                                                                             | Basis                                                                                                                                                                                                                                       |
+| ------------ | -------------- | --------------- | -------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker       | `2026-12-16`   | off-peak        | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017`                                                      | Ranked off-peak lead; probed at build dispatch                                                                                                                                                                                              |
+| reviewer     | 2026-12-16     | peak + off-peak | `reviewer-pro` | round 1 `opencode/deepseek-v4.1-flash-free`; round 2 `ollama-cloud/deepseek-v4.1-flash:1214` | Tier 2 rule: free 1214 leads both periods; free returned round-1 REWORK, then hit its usage limit on the re-review dispatch and was disabled for the day — ranked fallback `ollama-cloud/deepseek-v4.1-flash:1214` delivered round 2 ACCEPT |
+| mock-builder | pending        | off-peak        | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017`                                                      | Off-peak provider by the window rule (class ranking still names clinepass; deviation recorded, as in U4a)                                                                                                                                   |
 
 ## Grill
 
@@ -85,9 +85,10 @@ U4a left the plan page without a notice verb by design. U4b builds the composer 
 - **Four P3s fixed:** `noReasonNotice` align to signed drawing 72 copy (non-retired; single sentence as drawn); `ChangeNoticesTab` empty-state copy only names Add notice when `canCompose`; `ComposeReviewStep` draws the `own` marker; `withPlanAvailability` boundary aligned to the server's strict `>`.
 - **Remaining P3s (backlog):** `unknown_variable` field routing / malformed `?compose=` message; empty email body snaps to shared body; WhatsApp picker offers reminder-only names; render-phase `setTiming('now')`; Label vs Field spacing on Why; CancelOccurrenceDialog split wording.
 - **Capture impact:** `notifications-compose-reasons-empty.png` re-shot to the drawing-72 copy (the previous baseline showed the drifted "live reason" wording). No other baseline moves (sample equals document for the current fixture stories).
-  Re-review pending (same reviewer session, fix batch diff).
 
-Seat: consistent — reviewer `opencode/deepseek-v4.1-flash-free` independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`; verdict recorded above.
+**Tier 2 round 2 — ACCEPT** (fallback seat `ollama-cloud/deepseek-v4.1-flash:1214`, 2026-12-16; the free lead `opencode/deepseek-v4.1-flash-free` hit its usage limit on the re-review dispatch and was disabled for the day per the reviewer-pro rule). All round-1 P1/P2 findings are closed with honest external-behaviour tests: takeover copies the document (verified against `src/repos/notification-change-notices.ts` `document()` vs `sample()` — the document keeps atoms, the sample interpolates the first member); switch confirm covers authored overrides; stale clears on re-compose; Why-door page contract proven at page level. Four P3s match the signed drawing/spec. Three process P3s: backlog row owed for the deferred P3s (added here), ConfirmDialog's switch-to-scratch wording for a taken-over body ("sentence you typed" — added to the same backlog row), and this Review/Seat update.
+
+Seat: consistent — round 1 by `opencode/deepseek-v4.1-flash-free`, round 2 fallback `ollama-cloud/deepseek-v4.1-flash:1214`; independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`.
 
 ## Mock sign-off
 
@@ -131,4 +132,4 @@ gate-run 2026-12-16T07:41:24.925Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance
 
-Pending — Tier 2 re-review of the fix batch.
+**ACCEPTED** — Tier 2 round 2 ACCEPT on the fallback seat `ollama-cloud/deepseek-v4.1-flash:1214` (free lead usage-limited), after one REWORK round whose P1 takeover privacy defect, three P2s and four P3s are fixed with tests (commit `015e715`). Backlog row added for the deferred P3s. Parent `verify:fast` 4/4 at `015e715`; full DOM lane 598; `notifications-plans.spec.ts` 9/9. Under the unattended authorisation the parent proceeds to push, PR and squash-merge once CI is green.
