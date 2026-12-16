@@ -48,6 +48,11 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   plan_not_in_force: 'The notice needs a plan in force',
   occurrence_not_found: 'This event has no date like that',
   occurrence_ended: 'That date has already ended',
+  // The change notice's send-only refusals (FR-19, FR-83).
+  notice_conflict: 'The notice could not be written',
+  plan_send_after_occurrence: 'The plan sends after this date starts',
+  plan_send_none: 'The plan has no next send',
+  whatsapp_template_retired: 'The WhatsApp template is no longer approved',
 };
 
 export interface WriteFailure {

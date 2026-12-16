@@ -145,6 +145,38 @@ export function notificationChangeDraftPath(eventId: string): string {
   return `${notificationPlanPath(eventId)}/change-notice-draft`;
 }
 
+export function notificationChangeSendPath(eventId: string): string {
+  return `${notificationPlanPath(eventId)}/change`;
+}
+
+/** FR-19's two timings: now, or the plan's own next send. */
+export type NotificationChangeTiming = 'now' | 'with_plan';
+
+/**
+ * The send's body: the draft id (its idempotency key), the `composeEtag` the
+ * approved facts answered, the **document the draft write returned** carried
+ * back verbatim, and the timing. The reason fields travel when the notice came
+ * from a reason, because the notice stores `reason_sent` beside its row.
+ */
+export interface NotificationChangeSendInput {
+  readonly draftId: string;
+  readonly composeEtag: string;
+  readonly occurrenceDate: string;
+  readonly reasonId?: string;
+  readonly reason?: string;
+  /** The inbox title the draft write derived; required, 1-200 characters. */
+  readonly title: string;
+  readonly document: NotificationNoticeDocument;
+  readonly timing: NotificationChangeTiming;
+}
+
+/** What a send answers: the notice, and whether this draft id created it. */
+export interface NotificationChangeResult {
+  readonly noticeId: string;
+  /** False when this draft id had already been sent: the repeat returns the first row. */
+  readonly created: boolean;
+}
+
 export const CHANGE_REASONS_PATH = '/gateway/v1/notification-change-reasons';
 
 /**
@@ -182,4 +214,25 @@ export async function listChangeReasons(
     signal,
   });
   return { reasons: [...(result?.reasons ?? [])] };
+}
+
+/**
+ * `POST …/notification-plan/change`: send the drafted notice (FR-19, FR-83). It
+ * names the draft, carries the document the draft write returned and the
+ * `composeEtag`, and is idempotent on the draft id: a repeat answers the notice
+ * the first write made with `created: false`.
+ */
+export async function sendChangeNotice(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  input: NotificationChangeSendInput,
+): Promise<NotificationChangeResult> {
+  const result = await gatewayRequest<NotificationChangeResult>(
+    baseUrl,
+    notificationChangeSendPath(eventId),
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The send response was empty.');
+  return result;
 }

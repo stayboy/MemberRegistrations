@@ -6,6 +6,7 @@ import type {
 } from '../api/notification-change';
 import type { NotificationPlan, NotificationSuppression } from '../api/notification-plans';
 import { venueLabel } from './events';
+import { zonedDateTime } from './datetime';
 import { NOTIFICATION_BODY_VARIABLE_NAMES } from './notification-variables';
 import { slotKindWord, suppressionValue } from './notification-plans';
 
@@ -413,3 +414,126 @@ export const NO_WHATSAPP_BINDING =
 /** The Email page's note while it renders from the reason (drawing 56). */
 export const EMAIL_INHERITS_NOTE =
   'Inherits the body - its own subject - shell, signature and reply-to injected';
+
+// -- the Review and send step (FR-83; drawings 57, 60, 73) -------------------
+
+/** The two timings the send carries; `now` is the default (FR-19). */
+export type ComposeTiming = 'now' | 'with_plan';
+
+/** The caption over the repeated renders (drawing 57). */
+export const REVIEW_CAPTION = 'The final render, read-only: this is what the officer approves.';
+
+/** What the notice does not touch (drawing 57; FR-83's naming line). */
+export const UNTOUCHED_LINE = 'The plan and every other date are untouched.';
+
+/** The send-with-the-plan label when the plan has no next send to wait for. */
+export const PLAN_NO_NEXT_SEND = 'The plan has no next send to wait for.';
+
+/** The reason `with_plan` is unavailable once its instant reaches the start. */
+export const PLAN_SEND_AFTER_START =
+  'The plan’s next send falls at or after the start of this date.';
+
+export const TIMING_NOW_LABEL =
+  'Send now - queued immediately, delivered on the next worker tick (within 15 minutes)';
+
+/** `Send with the plan - 5 Dec 2026, 09:00` (drawing 57). */
+export function timingWithPlanLabel(instant: string): string {
+  return `Send with the plan - ${instant}`;
+}
+
+const KIND_NOTICE_WORDS: Readonly<Record<NotificationSlotKind, string>> = {
+  announce: 'announce',
+  reminder: 'reminder',
+  starts: 'start',
+  last: 'last call',
+};
+
+/**
+ * The reach warning above the counts (drawing 60): a reason whose `about` is a
+ * kind or the plan reaches **everyone** for the date, not only the people that
+ * one notification reached. A date reason carries no warning - the date's own
+ * cancellation is the subject.
+ */
+export function noticeReachWarning(
+  about: NotificationChangeReasonAbout | null,
+  dateLabel: string,
+): string | null {
+  if (about === null || about === 'date') return null;
+  const subject =
+    about === 'plan'
+      ? 'The reason is about the plan, so it is not limited to the people one notification reached.'
+      : `The reason is about the ${KIND_NOTICE_WORDS[about]} notification, so it is not limited to the people that notification reached.`;
+  return `This notice reaches everyone on ${dateLabel}. ${subject}`;
+}
+
+export interface ReviewCounts {
+  readonly audience: number;
+  readonly email: number;
+  readonly whatsapp: number;
+  readonly sms: number;
+  readonly ussd: number;
+}
+
+/**
+ * The counts line (drawing 57): the audience, then every channel in the pager's
+ * order. A suppressed channel reads `0 - off` - never a bare zero, so a zero is
+ * never a silence.
+ */
+export function reviewCountsLine(
+  counts: ReviewCounts,
+  offChannels: readonly NotificationChannel[],
+): string {
+  const count = (channel: NotificationChannel, value: number): string =>
+    offChannels.includes(channel) ? '0 - off' : String(value);
+  return [
+    `${counts.audience} on the audience`,
+    `Inbox ${count('ussd', counts.ussd)}`,
+    `Email ${count('email', counts.email)}`,
+    `SMS ${count('sms', counts.sms)}`,
+    `WhatsApp ${count('whatsapp', counts.whatsapp)}`,
+  ].join(' · ');
+}
+
+/** The sentence that keeps a suppressed channel's zero from reading as silence. */
+export function suppressedCountGrammar(offChannels: readonly NotificationChannel[]): string | null {
+  if (offChannels.length === 0) return null;
+  const names = offChannels.map((channel) => COMPOSE_PAGE_LABELS[channel]);
+  const listed =
+    names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  const verb = names.length === 1 ? 'reads' : 'read';
+  const reason = names.length === 1 ? 'its reason' : 'their reasons';
+  return `A suppressed channel never disappears from this count: ${listed} ${verb} 0 - off with ${reason}, so a zero is never a silence.`;
+}
+
+export interface WithPlanAvailability {
+  readonly available: boolean;
+  /** Why the timing is unavailable; null when it is. */
+  readonly reason: string | null;
+}
+
+/**
+ * Whether **Send with the plan** can be chosen (FR-83, FR-19): the plan's own
+ * next send must fall before this date's start. The comparison is made in the
+ * event's zone at a minute's precision, so the officer's display preference
+ * never moves the answer.
+ */
+export function withPlanAvailability(args: {
+  readonly nextSendAt: string | null;
+  readonly occurrenceDate: string;
+  readonly startTime: string | null;
+  readonly timeZone: string;
+}): WithPlanAvailability {
+  if (!args.nextSendAt) return { available: false, reason: PLAN_NO_NEXT_SEND };
+  if (!args.startTime) return { available: true, reason: null };
+
+  const send = zonedDateTime(args.nextSendAt, args.timeZone);
+  if (!send) return { available: false, reason: PLAN_NO_NEXT_SEND };
+  const start = args.startTime.slice(0, 5);
+  const atOrAfter =
+    send.date > args.occurrenceDate || (send.date === args.occurrenceDate && send.time >= start);
+  return atOrAfter
+    ? { available: false, reason: PLAN_SEND_AFTER_START }
+    : { available: true, reason: null };
+}

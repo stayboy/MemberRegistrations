@@ -7,6 +7,7 @@ import type {
   NotificationChangeDraftInput,
   NotificationChangeDraftResult,
   NotificationChangeReason,
+  NotificationChangeSendInput,
 } from '../../api/notification-change';
 import type {
   NotificationPlan,
@@ -46,9 +47,14 @@ const state = vi.hoisted(() => ({
   reasonsError: null as unknown,
   suppressions: [] as NotificationSuppression[],
   composeInputs: [] as NotificationChangeDraftInput[],
+  draftResults: [] as NotificationChangeDraftResult[],
   composeError: null as unknown,
   composeCalls: 0,
   cancelInputs: [] as unknown[][],
+  sendInputs: [] as NotificationChangeSendInput[],
+  sendCalls: 0,
+  sendError: null as unknown,
+  counts: { audience: 150, email: 97, whatsapp: 54, sms: 128, ussd: 128 },
 }));
 
 vi.mock('../../api/notification-change', async (importOriginal) => {
@@ -72,8 +78,36 @@ vi.mock('../../api/notification-change', async (importOriginal) => {
         state.composeError = null;
         throw failure;
       }
-      return draftResult(input);
+      const result = draftResult(input, state.composeCalls);
+      state.draftResults.push(result);
+      return result;
     }),
+    sendChangeNotice: vi.fn(async (...args: unknown[]) => {
+      state.sendCalls += 1;
+      state.sendInputs.push(args[3] as NotificationChangeSendInput);
+      if (state.sendError) {
+        const failure = state.sendError;
+        state.sendError = null;
+        throw failure;
+      }
+      return { noticeId: 'notice-1', created: true };
+    }),
+  };
+});
+
+vi.mock('../../api/notification-templates', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-templates')>();
+  return {
+    ...actual,
+    previewNotificationTemplate: vi.fn(async () => ({
+      revision: 4,
+      sampleEventId: 'event-1',
+      sampleEventTimezone: 'Africa/Accra',
+      slots: [],
+      blocks: [],
+      counts: state.counts,
+      smsSegmentRange: { min: 1, max: 1 },
+    })),
   };
 });
 
@@ -121,9 +155,13 @@ const REASON_BINDING = {
 /**
  * The draft write's answer: the same id, a render built from the input (the
  * reason's content, or the officer's overrides), and the two-screen inbox the
- * counter test reads.
+ * counter test reads. The etag moves with the compose count, so a re-compose
+ * after a stale review answers a fresh one.
  */
-function draftResult(input: NotificationChangeDraftInput): NotificationChangeDraftResult {
+function draftResult(
+  input: NotificationChangeDraftInput,
+  composeCalls: number,
+): NotificationChangeDraftResult {
   const body = input.reasonId
     ? `The session is cancelled: ${input.reason ?? ''}`
     : (input.content?.body ?? '');
@@ -144,7 +182,7 @@ function draftResult(input: NotificationChangeDraftInput): NotificationChangeDra
         : null;
   return {
     draftId: input.draftId,
-    composeEtag: 'etag-1',
+    composeEtag: `etag-${composeCalls}`,
     document: {
       sms: { text: body },
       inbox: { text: body },
@@ -339,6 +377,23 @@ function dateText(date: string): string {
   return formatCalendarDate(date, DEFAULT_DATE_TIME_PREFERENCE);
 }
 
+/** A plan whose next send is `sendAt`: the `with_plan` timing's own fixture. */
+function planWithNextSend(sendAt: string): NotificationPlan {
+  return cancelledPlan({
+    instances: [
+      ...cancelledPlan().instances,
+      instance({
+        id: 'scheduled-1',
+        kind: 'last',
+        status: 'scheduled',
+        occurrenceDate: null,
+        sendAt,
+        deliveryAt: sendAt,
+      }),
+    ],
+  });
+}
+
 function renderDialog(
   options: {
     readonly plan?: NotificationPlan;
@@ -347,9 +402,11 @@ function renderDialog(
 ): {
   readonly onClose: ReturnType<typeof vi.fn>;
   readonly onDateCancelled: ReturnType<typeof vi.fn>;
+  readonly onNoticeSent: ReturnType<typeof vi.fn>;
 } {
   const onClose = vi.fn();
   const onDateCancelled = vi.fn();
+  const onNoticeSent = vi.fn();
   renderWithProviders(
     <ThemeProvider>
       <DateTimeProvider>
@@ -360,11 +417,12 @@ function renderDialog(
           occurrenceDate={DATE}
           onClose={onClose}
           onDateCancelled={onDateCancelled}
+          onNoticeSent={onNoticeSent}
         />
       </DateTimeProvider>
     </ThemeProvider>,
   );
-  return { onClose, onDateCancelled };
+  return { onClose, onDateCancelled, onNoticeSent };
 }
 
 async function openReasonDropdown(): Promise<HTMLElement> {
@@ -429,14 +487,32 @@ async function selectChannel(name: string): Promise<void> {
   await userEvent.click(screen.getByRole('tab', { name }));
 }
 
+/** Content → Review: the dialog foot's Next (not the pager's Next channel). */
+async function toReviewFromReason(): Promise<void> {
+  await toContentFromReason();
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('The final render, read-only: this is what the officer approves.');
+}
+
+async function toReviewFromScratch(): Promise<void> {
+  await toContentFromScratch();
+  await userEvent.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('The final render, read-only: this is what the officer approves.');
+}
+
 beforeEach(() => {
   state.reasons = [reason()];
   state.reasonsError = null;
   state.suppressions = [];
   state.composeInputs = [];
+  state.draftResults = [];
   state.composeError = null;
   state.composeCalls = 0;
   state.cancelInputs = [];
+  state.sendInputs = [];
+  state.sendCalls = 0;
+  state.sendError = null;
+  state.counts = { audience: 150, email: 97, whatsapp: 54, sms: 128, ussd: 128 };
 });
 
 describe('ComposeNoticeDialog - the shell', () => {
@@ -915,6 +991,235 @@ describe('ComposeNoticeDialog - the Content step', () => {
       content: {
         whatsapp: { template: 'service_moved_v2', parameterMap: { firstName: 1 } },
       },
+    });
+  });
+});
+
+describe('ComposeNoticeDialog - Review and send', () => {
+  it('repeats every channel and names the counts, the off channel and the untouched line', async () => {
+    state.suppressions = [channelControl('sms')];
+    renderDialog();
+    await toReviewFromReason();
+
+    // Every channel's render is repeated read-only, in the pager's order.
+    for (const name of ['SMS', 'Inbox', 'Email', 'WhatsApp']) {
+      expect(screen.getByText(name)).toBeInTheDocument();
+    }
+    // A suppressed channel states its zero with its reason, never a bare 0.
+    expect(
+      screen.getByText('150 on the audience · Inbox 128 · Email 97 · SMS 0 - off · WhatsApp 54'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'A suppressed channel never disappears from this count: SMS reads 0 - off with its reason, so a zero is never a silence.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('SMS is off for this event - “SMS budget this month”'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('The plan and every other date are untouched.')).toBeInTheDocument();
+  });
+
+  it('warns above the counts that a kind or plan reason reaches everyone, and not for a date', async () => {
+    renderDialog();
+    await toReviewFromReason();
+
+    const warning = screen.getByText(
+      `This notice reaches everyone on ${dateText(DATE)}. The reason is about the reminder notification, so it is not limited to the people that notification reached.`,
+    );
+    const counts = screen.getByText(/on the audience · Inbox/);
+    expect(warning.compareDocumentPosition(counts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('draws no reach warning for a date reason', async () => {
+    state.reasons = [reason({ about: 'date' })];
+    renderDialog();
+    await toReviewFromReason();
+
+    expect(screen.queryByText(/This notice reaches everyone on/)).not.toBeInTheDocument();
+  });
+
+  it('preselects send now, and enables the plan timing before the start', async () => {
+    renderDialog({ plan: planWithNextSend(`${DATE}T08:00:00.000Z`) });
+    await toReviewFromReason();
+
+    expect(screen.getByRole('radio', { name: /Send now/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /Send with the plan/ })).toBeEnabled();
+  });
+
+  it('disables send with the plan when its instant reaches the date’s start', async () => {
+    renderDialog({ plan: planWithNextSend(`${DATE}T12:00:00.000Z`) });
+    await toReviewFromReason();
+
+    expect(screen.getByRole('radio', { name: /Send with the plan/ })).toBeDisabled();
+    expect(
+      screen.getByText('The plan’s next send falls at or after the start of this date.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Send now/ })).toBeChecked();
+  });
+
+  it('sends the draft id, the etag, the document carried back and the timing', async () => {
+    const { onNoticeSent, onClose } = renderDialog();
+    await toReviewFromReason();
+    const shown = state.draftResults[state.draftResults.length - 1]!;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await waitFor(() => expect(state.sendInputs).toHaveLength(1));
+
+    expect(state.sendInputs[0]).toEqual({
+      draftId: shown.draftId,
+      composeEtag: shown.composeEtag,
+      occurrenceDate: DATE,
+      reasonId: 'reason-1',
+      reason: 'Roofing work.',
+      title: shown.title,
+      document: shown.document,
+      timing: 'now',
+    });
+    await waitFor(() =>
+      expect(onNoticeSent).toHaveBeenCalledWith({ noticeId: 'notice-1', created: true }),
+    );
+    expect(onClose).toHaveBeenCalled();
+    // The send is the only act that clears the client draft.
+    expect(readComposeDraft(window.sessionStorage, 'event-1', DATE)).toBeNull();
+  });
+
+  it('sends with the plan when the officer picks it', async () => {
+    renderDialog({ plan: planWithNextSend(`${DATE}T08:00:00.000Z`) });
+    await toReviewFromReason();
+
+    await userEvent.click(screen.getByRole('radio', { name: /Send with the plan/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    await waitFor(() => expect(state.sendInputs).toHaveLength(1));
+    expect(state.sendInputs[0]?.timing).toBe('with_plan');
+  });
+
+  it('re-composes on a stale review, holds the refresh, and needs a second press', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    const shown = state.draftResults[state.draftResults.length - 1]!;
+    const composesBefore = state.composeInputs.length;
+    state.sendError = new ApiError(409, 'A rendered fact moved since this notice was composed', {
+      code: 'compose_stale',
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    // The re-compose is the same draft id, and no send follows it automatically.
+    await waitFor(() => expect(state.composeInputs).toHaveLength(composesBefore + 1));
+    expect(state.composeInputs[composesBefore]?.draftId).toBe(shown.draftId);
+    expect(state.sendCalls).toBe(1);
+    expect(await screen.findByText('This review is stale')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Review again' })).toBeInTheDocument();
+
+    const refreshed = state.draftResults[state.draftResults.length - 1]!;
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await waitFor(() => expect(state.sendCalls).toBe(2));
+    // The words the officer reviewed go out against the refreshed facts.
+    expect(state.sendInputs[1]).toMatchObject({
+      composeEtag: refreshed.composeEtag,
+      document: shown.document,
+    });
+  });
+
+  it('adopts the refreshed draft when Review again is pressed', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(409, 'A rendered fact moved since this notice was composed', {
+      code: 'compose_stale',
+    });
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await screen.findByText('This review is stale');
+
+    const refreshed = state.draftResults[state.draftResults.length - 1]!;
+    await userEvent.click(screen.getByRole('button', { name: 'Review again' }));
+    expect(screen.queryByText('This review is stale')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await waitFor(() => expect(state.sendInputs).toHaveLength(2));
+    expect(state.sendInputs[1]).toMatchObject({
+      composeEtag: refreshed.composeEtag,
+      document: refreshed.document,
+    });
+  });
+
+  it('routes a reason refusal back to Why', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(422, 'The reason has been retired', {
+      code: 'reason_not_found',
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    expect(await screen.findByLabelText('Reason for the change')).toBeInTheDocument();
+    expect(screen.getByText('That reason template is no longer offered')).toBeInTheDocument();
+  });
+
+  it('routes a WhatsApp refusal to its page', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(422, 'The WhatsApp binding leaves slot 2 empty', {
+      code: 'whatsapp_parameter_gap',
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    expect(await screen.findByRole('tab', { name: 'WhatsApp' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getAllByText('The WhatsApp binding leaves slot 2 empty').length).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('routes a body refusal to the SMS page', async () => {
+    renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(422, 'The notice body is empty', { code: 'body_empty' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    expect(await screen.findByRole('tab', { name: 'SMS' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    expect(screen.getAllByText('The notice body is empty').length).toBeGreaterThan(0);
+  });
+
+  it('names a send refusal on Review and offers a retry for a conflict', async () => {
+    const { onNoticeSent } = renderDialog();
+    await toReviewFromReason();
+    state.sendError = new ApiError(409, 'The notice row could not be written', {
+      code: 'notice_conflict',
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+
+    expect(await screen.findByText('The notice could not be written')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(onNoticeSent).toHaveBeenCalled());
+    expect(state.sendCalls).toBe(2);
+  });
+
+  it('sends from scratch with the one body and no reason fields', async () => {
+    renderDialog();
+    await toReviewFromScratch();
+    const shown = state.draftResults[state.draftResults.length - 1]!;
+
+    await userEvent.click(screen.getByRole('button', { name: 'Send notice' }));
+    await waitFor(() => expect(state.sendInputs).toHaveLength(1));
+
+    expect(state.sendInputs[0]).toEqual({
+      draftId: shown.draftId,
+      composeEtag: shown.composeEtag,
+      occurrenceDate: DATE,
+      title: shown.title,
+      document: shown.document,
+      timing: 'now',
     });
   });
 });

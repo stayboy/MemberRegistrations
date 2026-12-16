@@ -31,12 +31,16 @@ import {
 import {
   composeNoticeDraft,
   listChangeReasons,
+  sendChangeNotice,
   type NotificationChangeAuthoredContent,
   type NotificationChangeAuthoredEmail,
   type NotificationChangeDraftInput,
   type NotificationChangeDraftResult,
+  type NotificationChangeResult,
+  type NotificationChangeSendInput,
 } from '../../api/notification-change';
 import type { NotificationChannel } from '../../api/notification-templates';
+import { previewNotificationTemplate } from '../../api/notification-templates';
 import {
   listNotificationSuppressions,
   type NotificationPlan,
@@ -45,6 +49,7 @@ import {
 import { useSession } from '../../auth/SessionProvider';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { utcToday } from '../../format/member-form';
+import { planNextSend } from '../../format/notification-plans';
 import {
   COMPOSE_PAGE_ORDER,
   COMPOSE_STEPS,
@@ -60,16 +65,20 @@ import {
   emailSubjectProblem,
   noReasonNotice,
   noticeBodyProblem,
+  noticeReachWarning,
   reasonOptions,
   reasonSentenceProblem,
   refusalField,
   sentSplitText,
   whatsappBindingProblem,
+  withPlanAvailability,
   type ComposeChannelState,
   type ComposeStep,
+  type ComposeTiming,
 } from '../../format/notification-compose';
 import {
   COMPOSE_DRAFT_VERSION,
+  clearComposeDraft,
   newComposeDraftId,
   readComposeDraft,
   saveComposeDraft,
@@ -81,6 +90,7 @@ import { whatsappParameterNames } from '../../format/notification-whatsapp';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { CancelOccurrenceDialog } from '../CancelOccurrenceDialog';
 import { ComposeContentStep } from './ComposeContentStep';
+import { ComposeReviewStep } from './ComposeReviewStep';
 
 const useStyles = makeStyles({
   body: {
@@ -265,6 +275,11 @@ export interface ComposeNoticeDialogProps {
    * entries, so the sentence and the step come back.
    */
   readonly onDateCancelled: () => void;
+  /**
+   * The notice sent. The parent refetches the plan and closes; the composer has
+   * already cleared its session entry.
+   */
+  readonly onNoticeSent: (result: NotificationChangeResult) => void;
 }
 
 export function ComposeNoticeDialog({
@@ -274,6 +289,7 @@ export function ComposeNoticeDialog({
   occurrenceDate,
   onClose,
   onDateCancelled,
+  onNoticeSent,
 }: ComposeNoticeDialogProps) {
   const styles = useStyles();
   const { baseUrl, session } = useSession();
@@ -324,6 +340,13 @@ export function ComposeNoticeDialog({
   }>({});
   const [pendingSwitch, setPendingSwitch] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
+  // The send: its timing, its in-flight state, and the two refusal surfaces -
+  // a stale review (the refreshed draft held, not yet adopted) and a send that
+  // the foot's banner names.
+  const [timing, setTiming] = useState<ComposeTiming>('now');
+  const [sending, setSending] = useState(false);
+  const [stale, setStale] = useState<NotificationChangeDraftResult | null>(null);
+  const [sendFailure, setSendFailure] = useState<WriteFailure | null>(null);
 
   const reasonsQuery = useQuery({
     queryKey: ['notification-change-reasons', baseUrl],
@@ -344,6 +367,25 @@ export function ComposeNoticeDialog({
     queryKey: ['notification-defaults', baseUrl],
     queryFn: ({ signal }) => getNotificationDefaults(baseUrl, token, signal),
     enabled: Boolean(token),
+  });
+
+  // The plan's reach, read at compose time from the **frozen** revision - the
+  // page's own key, so an open from the page shares its cache (FR-83, Q2).
+  const countsQuery = useQuery({
+    queryKey: [
+      'notification-frozen-preview',
+      baseUrl,
+      plan.template?.id,
+      plan.template?.revision,
+      event.id,
+    ],
+    queryFn: ({ signal }) =>
+      previewNotificationTemplate(baseUrl, token, plan.template!.id, {
+        sampleEventId: event.id,
+        revision: plan.template!.revision,
+        signal,
+      }),
+    enabled: Boolean(token) && Boolean(plan.template),
   });
 
   const facts = useMemo(
@@ -416,6 +458,23 @@ export function ComposeNoticeDialog({
   };
   const dateLine = [facts.dateLabel, facts.timeLabel, facts.venue].filter(Boolean).join(' · ');
 
+  // The Review's own facts: the reason's `about` (the reach warning), the plan's
+  // next send (the `with_plan` timing) and the page-held counts.
+  const activeReason = reasons.find((candidate) => candidate.id === activeReasonId) ?? null;
+  const reviewWarning = noticeReachWarning(activeReason?.about ?? null, facts.dateLabel);
+  const nextSend = planNextSend(plan.instances);
+  const occurrenceRow = event.occurrences.find((candidate) => candidate.date === occurrenceDate);
+  const withPlan = withPlanAvailability({
+    nextSendAt: nextSend?.sendAt ?? null,
+    occurrenceDate,
+    startTime: occurrenceRow?.startTime ?? event.startTime,
+    timeZone: event.timezone,
+  });
+  const reviewCounts = countsQuery.data?.counts ?? null;
+  // A plan whose next send has already reached this date's start cannot be
+  // chosen; a `with_plan` pick made before that read landed falls back to now.
+  if (timing === 'with_plan' && !withPlan.available) setTiming('now');
+
   function channelSuppression(
     channel: Exclude<NotificationChannel, 'ussd'>,
   ): NotificationSuppression | null {
@@ -431,6 +490,11 @@ export function ComposeNoticeDialog({
 
   const runCompose = useCallback(
     (input: NotificationChangeDraftInput) => composeNoticeDraft(baseUrl, token, event.id, input),
+    [baseUrl, token, event.id],
+  );
+
+  const runSend = useCallback(
+    (input: NotificationChangeSendInput) => sendChangeNotice(baseUrl, token, event.id, input),
     [baseUrl, token, event.id],
   );
 
@@ -684,6 +748,109 @@ export function ComposeNoticeDialog({
   }
 
   /**
+   * The send body: the draft id (its idempotency key), the etag the approved
+   * facts answered, the **document the draft write returned** carried back
+   * verbatim, and the timing. A stale review sends the words the officer read
+   * with the **refreshed** etag the re-compose answered.
+   */
+  function sendInput(): NotificationChangeSendInput | null {
+    if (!composed) return null;
+    return {
+      draftId,
+      composeEtag: stale?.composeEtag ?? composed.composeEtag,
+      occurrenceDate,
+      ...(activeReasonId !== null ? { reasonId: activeReasonId, reason: reason.trim() } : {}),
+      title: composed.title,
+      document: composed.document,
+      timing,
+    };
+  }
+
+  /** `POST …/change` (FR-19, FR-83); success clears the entry and signals the parent. */
+  async function send(): Promise<void> {
+    if (sending) return;
+    const input = sendInput();
+    if (!input) return;
+
+    setSending(true);
+    setSendFailure(null);
+    try {
+      const result = await runSend(input);
+      // The send is the only act that clears the client draft (FR-83).
+      clearComposeDraft(window.sessionStorage, event.id, occurrenceDate);
+      onNoticeSent(result);
+      onClose();
+    } catch (error) {
+      await handleSendRefusal(error);
+    } finally {
+      setSending(false);
+    }
+  }
+
+  /**
+   * A refused send (the grill's mapping): a stale review re-composes the same
+   * draft id and **holds** the refreshed result - the earlier draft stays on
+   * screen, and the officer either sends it again (a second press, never an
+   * automatic one) or presses **Review again** to adopt the refresh. A `422`
+   * goes to the step and field that own it; the rest stay on Review's banner.
+   */
+  async function handleSendRefusal(error: unknown): Promise<void> {
+    const written = writeFailure(error, 'The notice could not be sent');
+    if (written.code === 'compose_stale') {
+      try {
+        setStale(await runCompose(draftInputFromState()));
+        setFailure(null);
+        setSendFailure(null);
+      } catch (refreshError) {
+        // The draft can no longer be composed: the officer must fix the field.
+        const again = writeFailure(refreshError, 'The notice could not be composed again');
+        setStale(null);
+        routeToField(again);
+      }
+      return;
+    }
+
+    const field = refusalField(written.code);
+    if (field === 'reason' || field === 'body' || field === 'whatsapp') {
+      routeToField(written);
+      return;
+    }
+    setSendFailure(written);
+  }
+
+  /** Show a refusal on the step and the field that own it. */
+  function routeToField(written: WriteFailure): void {
+    const field = refusalField(written.code);
+    setFailure(written);
+    if (field === 'reason') {
+      setStep('why');
+      setFieldErrors({ reason: written.message });
+      return;
+    }
+    if (field === 'body') {
+      setStep('content');
+      setPage('sms');
+      setFieldErrors({ body: written.message });
+      return;
+    }
+    if (field === 'whatsapp') {
+      setStep('content');
+      setPage('whatsapp');
+      setFieldErrors({ whatsapp: written.message });
+      return;
+    }
+    setSendFailure(written);
+  }
+
+  /** Adopt the refreshed draft a stale review held, then send it deliberately. */
+  function reviewAgain(): void {
+    if (!stale) return;
+    applyComposed(stale);
+    setStale(null);
+    setSendFailure(null);
+  }
+
+  /**
    * Choosing a reason or scratch over typed text asks first (FR-83): the fields
    * the other mode owns are replaced, never silently merged.
    */
@@ -712,20 +879,25 @@ export function ComposeNoticeDialog({
   }
   if (facts.scheduledNotice) bandFacts.push({ text: SCHEDULED_NOTICE_TEXT, strong: true });
 
-  const primaryLabel = step === 'review' ? 'Send' : 'Next';
-  const primaryDisabled = composing || (step === 'why' ? !facts.cancelled : step === 'review');
-  const footHint =
-    step === 'why' && !facts.cancelled
-      ? NEEDS_CANCELLATION
-      : step === 'review'
-        ? 'The send verb lands with the review slice.'
-        : null;
+  const primaryLabel = step === 'review' ? (stale ? 'Review again' : 'Send notice') : 'Next';
+  const primaryDisabled =
+    sending ||
+    composing ||
+    (step === 'why' ? !facts.cancelled : step === 'review' ? !composed : false);
+  const footHint = step === 'why' && !facts.cancelled ? NEEDS_CANCELLATION : null;
+
+  function primaryAction(): void {
+    if (step === 'why') void leaveWhy();
+    else if (step === 'content') leaveContent();
+    else if (stale) reviewAgain();
+    else void send();
+  }
 
   return (
     <Dialog
       open={open}
       onOpenChange={(_, data) => {
-        if (!data.open && !composing) onClose();
+        if (!data.open && !composing && !sending) onClose();
       }}
     >
       <DialogSurface aria-label={`Send a change notice - ${event.name}`}>
@@ -985,11 +1157,57 @@ export function ComposeNoticeDialog({
                   ) : (
                     <Spinner size="tiny" label="Composing the notice…" />
                   )
-                ) : (
-                  <Text size={200} className={styles.placeholder}>
-                    {`Review and send${composed ? ` · ${title}` : ''}. The counts, the timing and the send verb land in the next slice.`}
-                  </Text>
-                )}
+                ) : step === 'review' ? (
+                  <>
+                    {stale ? (
+                      <MessageBar intent="info">
+                        <MessageBarBody>
+                          <MessageBarTitle>This review is stale</MessageBarTitle>
+                          The draft changed after this step read it — what is counted below is the
+                          earlier draft. <b>Review again</b> adopts the refreshed draft; sending
+                          again reads the changed facts afresh.
+                        </MessageBarBody>
+                      </MessageBar>
+                    ) : null}
+
+                    {composed ? (
+                      <ComposeReviewStep
+                        sample={composed.sample}
+                        counts={reviewCounts}
+                        suppressions={suppressionByChannel}
+                        warning={reviewWarning}
+                        timing={timing}
+                        nextSendAt={nextSend?.sendAt ?? null}
+                        withPlan={withPlan}
+                        onTimingChange={setTiming}
+                      />
+                    ) : (
+                      <Spinner size="tiny" label="Composing the notice…" />
+                    )}
+
+                    {sendFailure ? (
+                      <MessageBar intent="error">
+                        <MessageBarBody>
+                          <MessageBarTitle>{sendFailure.title}</MessageBarTitle>
+                          {sendFailure.message}
+                        </MessageBarBody>
+                        {sendFailure.code === 'notice_conflict' ? (
+                          <MessageBarActions
+                            containerAction={
+                              <Button
+                                size="small"
+                                appearance="transparent"
+                                onClick={() => void send()}
+                              >
+                                Try again
+                              </Button>
+                            }
+                          />
+                        ) : null}
+                      </MessageBar>
+                    ) : null}
+                  </>
+                ) : null}
               </div>
             </div>
 
@@ -1026,7 +1244,7 @@ export function ComposeNoticeDialog({
           </DialogContent>
 
           <DialogActions className={styles.foot}>
-            <Button appearance="secondary" onClick={onClose} disabled={composing}>
+            <Button appearance="secondary" onClick={onClose} disabled={composing || sending}>
               Close
             </Button>
             <span className={styles.footSpacer} aria-hidden="true" />
@@ -1034,18 +1252,16 @@ export function ComposeNoticeDialog({
             <Button
               appearance="secondary"
               onClick={() => setStep(step === 'review' ? 'content' : 'why')}
-              disabled={step === 'why' || composing}
+              disabled={step === 'why' || composing || sending}
             >
               Previous
             </Button>
-            <Button
-              appearance="primary"
-              onClick={() => {
-                if (step === 'why') void leaveWhy();
-                else if (step === 'content') leaveContent();
-              }}
-              disabled={primaryDisabled}
-            >
+            {step === 'review' && stale ? (
+              <Button appearance="secondary" onClick={() => void send()} disabled={sending}>
+                Send notice
+              </Button>
+            ) : null}
+            <Button appearance="primary" onClick={primaryAction} disabled={primaryDisabled}>
               {primaryLabel}
             </Button>
           </DialogActions>

@@ -9,6 +9,7 @@ import {
   formatWallClockTime,
   isDateTimePreference,
   parseDateTimePreference,
+  zonedDateTime,
   type DateTimePreference,
 } from './datetime';
 
@@ -227,5 +228,24 @@ describe('parseDateTimePreference', () => {
     expect(parseDateTimePreference(JSON.stringify({ dateStyle: 'dmy' }))).toEqual(
       DEFAULT_DATE_TIME_PREFERENCE,
     );
+  });
+});
+
+describe('zonedDateTime', () => {
+  it('reads an instant in the given zone, as sortable strings', () => {
+    expect(zonedDateTime('2026-12-13T09:00:00.000Z', 'Africa/Accra')).toEqual({
+      date: '2026-12-13',
+      time: '09:00',
+    });
+    // The same instant is the next day, one hour on, in Tokyo.
+    expect(zonedDateTime('2026-12-13T23:30:00.000Z', 'Asia/Tokyo')).toEqual({
+      date: '2026-12-14',
+      time: '08:30',
+    });
+  });
+
+  it('answers null for an instant it cannot read', () => {
+    expect(zonedDateTime('not an instant', 'Africa/Accra')).toBeNull();
+    expect(zonedDateTime(null, 'Africa/Accra')).toBeNull();
   });
 });

@@ -22,13 +22,22 @@ import {
   SCHEDULED_NOTICE_TEXT,
   CHANNEL_STATE_WORDS,
   NOTICE_WHATSAPP_PARAMETER_NAMES,
+  PLAN_NO_NEXT_SEND,
+  PLAN_SEND_AFTER_START,
+  TIMING_NOW_LABEL,
+  UNTOUCHED_LINE,
   composeChannelState,
   inboxCounterText,
+  noticeReachWarning,
+  reviewCountsLine,
   smsCounterText,
+  suppressedCountGrammar,
   suppressedRenderNote,
   suppressionExplanation,
   suppressionLine,
+  timingWithPlanLabel,
   whatsappBindingProblem,
+  withPlanAvailability,
 } from './notification-compose';
 
 /**
@@ -395,5 +404,83 @@ describe('the date band', () => {
     // A change notice is never one of the split's kinds.
     expect(facts.sentKinds).toEqual([]);
     expect(facts.stoppedKinds).toEqual([]);
+  });
+});
+
+describe('the Review and send step (FR-83; drawings 57, 60, 73)', () => {
+  it('warns that a kind or plan reason reaches everyone, and not a date', () => {
+    expect(noticeReachWarning('date', 'Sun 13 Dec 2026')).toBeNull();
+    expect(noticeReachWarning(null, 'Sun 13 Dec 2026')).toBeNull();
+    expect(noticeReachWarning('reminder', 'Sun 13 Dec 2026')).toBe(
+      'This notice reaches everyone on Sun 13 Dec 2026. The reason is about the reminder notification, so it is not limited to the people that notification reached.',
+    );
+    expect(noticeReachWarning('starts', 'Sun 13 Dec 2026')).toContain(
+      'about the start notification',
+    );
+    expect(noticeReachWarning('plan', 'Sun 13 Dec 2026')).toBe(
+      'This notice reaches everyone on Sun 13 Dec 2026. The reason is about the plan, so it is not limited to the people one notification reached.',
+    );
+  });
+
+  it('reads a suppressed channel as 0 - off, never a bare zero', () => {
+    const counts = { audience: 150, email: 97, whatsapp: 54, sms: 128, ussd: 128 };
+    expect(reviewCountsLine(counts, [])).toBe(
+      '150 on the audience · Inbox 128 · Email 97 · SMS 128 · WhatsApp 54',
+    );
+    expect(reviewCountsLine(counts, ['sms'])).toBe(
+      '150 on the audience · Inbox 128 · Email 97 · SMS 0 - off · WhatsApp 54',
+    );
+    expect(reviewCountsLine(counts, ['sms', 'email'])).toContain('Email 0 - off');
+  });
+
+  it('names the zero’s reason, in the singular and the plural', () => {
+    expect(suppressedCountGrammar([])).toBeNull();
+    expect(suppressedCountGrammar(['sms'])).toBe(
+      'A suppressed channel never disappears from this count: SMS reads 0 - off with its reason, so a zero is never a silence.',
+    );
+    expect(suppressedCountGrammar(['sms', 'email'])).toBe(
+      'A suppressed channel never disappears from this count: SMS and Email read 0 - off with their reasons, so a zero is never a silence.',
+    );
+  });
+
+  it('offers the plan timing only before the date’s start, in the event’s zone', () => {
+    expect(
+      withPlanAvailability({
+        nextSendAt: '2026-12-13T08:59:00.000Z',
+        occurrenceDate: '2026-12-13',
+        startTime: '09:00',
+        timeZone: 'Africa/Accra',
+      }),
+    ).toEqual({ available: true, reason: null });
+    expect(
+      withPlanAvailability({
+        nextSendAt: '2026-12-13T09:00:00.000Z',
+        occurrenceDate: '2026-12-13',
+        startTime: '09:00',
+        timeZone: 'Africa/Accra',
+      }),
+    ).toEqual({ available: false, reason: PLAN_SEND_AFTER_START });
+    expect(
+      withPlanAvailability({
+        nextSendAt: '2026-12-14T08:00:00.000Z',
+        occurrenceDate: '2026-12-13',
+        startTime: '09:00',
+        timeZone: 'Africa/Accra',
+      }).available,
+    ).toBe(false);
+    expect(
+      withPlanAvailability({
+        nextSendAt: null,
+        occurrenceDate: '2026-12-13',
+        startTime: '09:00',
+        timeZone: 'Africa/Accra',
+      }),
+    ).toEqual({ available: false, reason: PLAN_NO_NEXT_SEND });
+  });
+
+  it('labels the two timings as the drawing does', () => {
+    expect(TIMING_NOW_LABEL).toContain('Send now');
+    expect(timingWithPlanLabel('5 Dec 2026, 09:00')).toBe('Send with the plan - 5 Dec 2026, 09:00');
+    expect(UNTOUCHED_LINE).toBe('The plan and every other date are untouched.');
   });
 });
