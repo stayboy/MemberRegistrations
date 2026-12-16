@@ -128,6 +128,8 @@ Captures are produced in Slice 5 against the built page; 31/57/58/60 moved only 
 
 - **Tier 2 fix batch** (after round-1 REWORK): worker node lane 701, full DOM lane 598, `notifications-plans.spec.ts` 9/9, and parent `verify:fast` **4/4 PASS** (gate-run 2026-12-16T19:51:29.317Z). `notifications-compose-reasons-empty.png` re-shot alone (capture suite, own build/preview, `-g` filter) to the signed drawing-72 copy; no other baseline moved.
 
+- **Post-merge CI catch (ui-e2e):** `events.spec.ts` "Cancel on an occurrence row collects a reason and shows it in the row" still expected the dialog gone immediately after Cancel date; U4b's AC-62 cancel-success state holds it open with `Date cancelled`, the no-plan sentence and Close. Updated to assert the success state then Close; full `events.spec.ts` 19/19 locally.
+
 gate-run 2026-12-16T07:41:24.925Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance
