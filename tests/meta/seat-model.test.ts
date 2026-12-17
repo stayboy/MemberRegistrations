@@ -94,13 +94,24 @@ describe('seat models', () => {
     expect(isUnlisted('no-such-class', 'opencode/beam-free')).toBe(true);
   });
 
-  it('ranks the probed working candidate first for the git executor, and the free rung last', () => {
-    // Owner 2026-12-09: the free rung failed twice on two rounds, so the probed mimo rung leads and the
-    // free rung stays last rather than being dropped (an exhausted monthly pass is not a dead model).
-    // Superseded 2026-12-11 (owner; ollama credits exhausted): rung 1 is the cline-pass deepseek rung.
-    const unclocked = seats.classes['git-executor'].peak ?? [];
-    expect(unclocked[0]).toBe('cline-pass/cline-pass/deepseek-v4.1-flash-1017');
-    expect(unclocked.at(-1)).toBe('opencode/deepseek-v4.1-flash-free');
+  it('ranks the free rung first for the executors, then the probed working rung, and cline-pass last', () => {
+    // Owner 2026-12-09: the free rung failed twice on two rounds, so the probed mimo rung led and the
+    // free rung stayed last rather than being dropped (an exhausted monthly pass is not a dead model).
+    // Superseded 2026-12-11 (owner; ollama credits exhausted): rung 1 was the cline-pass deepseek rung.
+    // Superseded 2026-12-17 (owner): cleaned up to the free rung first, ollama mimo flash second (the
+    // proven working executor), cline-pass last; the unreachable openrouter rung is dropped.
+    const free = 'opencode/deepseek-v4.1-flash-free';
+    const working = 'ollama-cloud/mimo-v2.6-flash';
+    const last = 'cline-pass/cline-pass/deepseek-v4.1-flash-1017';
+    for (const className of ['git-executor', 'publish-executor']) {
+      for (const bucket of ['peak', 'offPeak']) {
+        expect(seats.classes[className][bucket as 'peak' | 'offPeak'], className).toEqual([
+          free,
+          working,
+          last,
+        ]);
+      }
+    }
   });
 
   it('no longer accepts the retired beam-free model for any class', () => {

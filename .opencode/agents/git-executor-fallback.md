@@ -1,7 +1,7 @@
 ---
 description: Git executor rung 2 - runs one authorised git/gh verb inside a declared budget; read-only elsewhere
 mode: subagent
-model: openrouter/deepseek/deepseek-v4.1-flash-1017
+model: ollama-cloud/mimo-v2.6-flash
 permissions:
   - action: '*'
     resource: '*'
