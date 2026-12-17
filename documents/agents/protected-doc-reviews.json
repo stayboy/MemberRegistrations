@@ -487,6 +487,18 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact bytes (e73bad35) by the temporary 1214 seat (see fallbackReason): all six pins match disk PNGs and history.json; four new spec quotes and the rewritten AC-105 quote verbatim in the amended spec; 51/75/76 toggles, measured captions and 17 palette buttons spot-checked in HTML; 77/78/79 visible copy matches claims; inventory untouched; diff confined to the catalogue. Two P3 notes (claim at-the-cursor rests on the recorded owner decision, not the static drawing; dead .lock-banner CSS rule in 51 HTML) - no change required. Parent guards mock-claims 77/77 + events-implementation 4/4 green.",
       "at": "2026-12-17T06:14:27.213Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "ce29776e818cb3ab7da4dfa4fc973b68884fba8e300d8cc6e11e3bd816a9f5cc",
+      "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round notifications-reasons-page)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Owner directed 2026-12-17 that spec and protected-writes reviews this round run on 1214 for budget reasons (temporary); the 0813 pin is deferred for this round only. Prompt owed only for rounds starting 2026-12-18 or later: keep 1214 or revert to 0813.",
+      "reason": "changes: round notifications-reasons-page captures - coverage sentence sixteen -> twenty-six; ten new rows (notifications-reasons.png 50 v6, -empty 77 v1, -search-miss 78 v1, -read-failure 79 v1, notification-reason-editor.png 51 v9, -editor-email 52 v6, -editor-whatsapp 53 v5, -editor-review 54 v7, notification-reason-new.png 75 v1, notification-reason-email-only.png 76 v1); prose block with four drift bullets (ChannelRender inbox/whatsapp samples vs mock handset menu/templated sentence; single-click field-scoped palette as circular Fluent Buttons; 52 Nothing-to-fill-twice banner not drawn, content is the deviation note; read-failure Fluent error intent vs warm tint) plus head-meta wrap, Dec 3 date style and Actions-for label adaptations. why: slices 2-3 built the Reasons page and stepped editor against signed drawings 50-54/75-79; the baseline table must name the new captures and record where the build honestly differs. rejected: separate README passes per slice (one protected pass at close instead); claiming counts on the read-failure row (none drawn or claimed).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact bytes (ce29776e) by the temporary 1214 seat (see fallbackReason): hash recomputes; 105 rows no duplicates, every PNG exists at the tabled viewport; coverage count matches capture-verify 26; versions/dates match history.json and catalogue signed blocks; prose cross-checked against ReasonsPage/ReasonEditorDialog/ReasonEditorSample and fixture story isolation. No findings. Parent ui format clean.",
+      "at": "2026-12-17T07:30:02.987Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
