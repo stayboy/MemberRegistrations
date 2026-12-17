@@ -232,6 +232,16 @@ The first `verify:fast` on this worktree lost two API test workers to a fork cra
 `notification-replay` and `attendance-codes`) with Docker Desktop also running; the re-run passed 4/4.
 That is one automatic re-run, recorded here.
 
+Slices 1–2 (worker `ollama-cloud/deepseek-v4.1-flash:1017`, parent-integrated): classifier module and its
+12-case unit table, the `docs` profile and `meta` gate, the `changes` job with step-level gating, and the
+workflow-shape guard — 20 new tests pass, `node scripts/verify.mjs docs` 4/4
+(`gate-run 2026-12-17T11:46:19.702Z profile=docs`), parent `verify:fast` 4/4 at
+`gate-run 2026-12-17T11:52:14.034Z profile=fast` after one re-run: the first fast gate lost
+`announce-once-migration` to its 15 s timeout under load (26.9 s file, passes alone in 5.5 s). One
+interpretation pinned by the worker and kept: `documents/mock-claims/**` is NOT docs-only, because the
+e2e harness pins those catalogues; the rest of `documents/**` is. That is stricter than the allowlist
+sentence and costs a full run on a catalogue edit.
+
 Section 10a: the three protected documents were amended by the `protected-writer` seat
 (`ollama-cloud/deepseek-v4.1-flash:1017`) and accepted on the temporary 1214 reviewer rung after three
 passes — `AGENTS.md` (`9b98a127…`), `.github/merge-policy.md` (`f9a47bb7…`) and

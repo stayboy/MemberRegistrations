@@ -14,9 +14,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Path-aware lane detection. This job must never fail: a failing `changes` job
+  # would skip its dependants, and a skipped required check blocks the merge
+  # forever. It writes the full defaults before detection, the classifier itself
+  # prints the same defaults on any error, and a gated step reads a missing
+  # output as full.
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    outputs:
+      docs: ${{ steps.lanes.outputs.docs }}
+      ui: ${{ steps.lanes.outputs.ui }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The classifier diffs from the origin/main merge base.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Classify lanes
+        id: lanes
+        # Detection is not a gate: an error keeps the defaults below.
+        continue-on-error: true
+        run: |
+          echo "docs=false" >> "$GITHUB_OUTPUT"
+          echo "ui=true" >> "$GITHUB_OUTPUT"
+          node scripts/ci/classify-lanes.mjs >> "$GITHUB_OUTPUT"
+
   verify:
     name: verify
     runs-on: ubuntu-latest
+    needs: changes
 
     services:
       postgres:
@@ -52,9 +84,14 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run verify
+      - name: Full verify
+        if: needs.changes.outputs.docs != 'true'
+        run: npm run verify
         env:
           TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+      - name: Docs-only verify
+        if: needs.changes.outputs.docs == 'true'
+        run: node scripts/verify.mjs docs
 
   # The UI is a workspace with its own ESLint/tsconfig/Vitest, and the root
   # `verify` job deliberately excludes `ui/**`; without this job a UI change
@@ -62,6 +99,7 @@ jobs:
   ui:
     name: ui
     runs-on: ubuntu-latest
+    needs: changes
     # A production build fails without the baked origin (AC-10b), and CI builds
     # the same artefact the Pages workflow deploys.
     env:
@@ -76,17 +114,26 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run ui:lint
-      - run: npm run ui:typecheck
-      - run: npm run ui:test
-      - run: npm run ui:test:dom
-      - run: npm run ui:build
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:lint
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:typecheck
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:test
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:test:dom
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:build
+      - name: UI lane no-op
+        if: needs.changes.outputs.ui == 'false'
+        run: echo "No ui/** path or shared input changed; the UI lane is a no-op."
 
   # The browser harness runs the production build against stubbed gateway routes.
   # It needs no database and no secrets: the session is seeded in sessionStorage.
   ui-e2e:
     name: ui-e2e
     runs-on: ubuntu-latest
+    needs: changes
     # The harness builds the production bundle; its Playwright config also sets
     # this, and the job-level value keeps both paths identical.
     env:
@@ -101,5 +148,10 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run ui:e2e
+      - if: needs.changes.outputs.ui != 'false'
+        run: npx playwright install --with-deps chromium
+      - if: needs.changes.outputs.ui != 'false'
+        run: npm run ui:e2e
+      - name: UI e2e lane no-op
+        if: needs.changes.outputs.ui == 'false'
+        run: echo "No ui/** path or shared input changed; the UI e2e lane is a no-op."
