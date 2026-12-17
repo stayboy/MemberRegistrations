@@ -62,8 +62,11 @@ body).
   `opencode/deepseek-v4.1-flash-free` — the free OpenCode serving of DeepSeek V4.1 Flash 1214 —
   whenever the worker did not run on the 1214 model; when it did, or when that rung fails (a probe or
   dispatch failure disables it for the day), the reviewer falls to the next `reviewer-pro` rung
-  (`ollama-cloud/deepseek-v4.1-flash:1214`). Non-code reviews — spec reviews and §10a
-  protected-text reviews — are `deepseek-v4-pro` build `0813` only. The worker seat is unchanged
+  (`ollama-cloud/deepseek-v4.1-flash:1214` — served by cline-pass at peak and ollama-cloud off-peak).
+  Non-code reviews — spec reviews and §10a protected-text reviews — rank 1214 first and
+  `deepseek-v4-pro` build `0813` second (owner, 2026-12-17); `0813` is preferred on quality for
+  protected text but is not budget friendly, so in an attended round over budget the parent asks the
+  owner whether the review runs on 0813 or 1214 before dispatch. The worker seat is unchanged
   (`worker-flash`; 1017 stays the worker model).
 - **FreeMode (owner, 2026-12-04; amended 2026-12-14)** — a named tier for the work the owner places in it: ordinary
   behaviour, a migration, a wire change or auth. The **worker** is the `freemode-worker` class
@@ -251,9 +254,13 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 `documents/agents/parallel-ui-api.md` (owner, 2026-11-24), `ui/e2e/baseline/README.md` (owner,
 2026-12-15), and every markdown file in the canonical orchestrator skill
 (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
-reviewer seat has reviewed the exact text — `deepseek-v4-pro` build `0813` (owner, 2026-12-15:
-protected-text reviews are 0813 only, at peak and off-peak; the code-review seat serves code reviews only,
-per Tier 2). When no provider answers with the pinned seat — credit exhaustion,
+reviewer seat has reviewed the exact text — `reviewer-pro` ranked 1214 first and `0813` second (owner,
+2026-12-17; `0813` alone was the pin from 2026-12-15): the free OpenCode serving of 1214, then the paid 1214
+serving for the window (cline-pass at peak, ollama-cloud off-peak), then `deepseek-v4-pro` build `0813`.
+`0813` is preferred on quality for protected text but is not budget friendly; in an attended round over
+budget the parent asks the owner to choose 0813 or 1214 before dispatching, and no answer parks the
+dispatch. A 1214 dispatch that fails after it starts parks the review rather than falling to `0813`
+mid-review. When no provider answers with the first seat — credit exhaustion,
 HTTP 429 and timeouts count as unavailable; a registry listing does not — a fallback review states its basis
 in `fallbackReason`.
 
