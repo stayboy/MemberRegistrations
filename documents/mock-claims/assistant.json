@@ -76,7 +76,7 @@
     "panel-open": {
       "mock": {
         "path": "mockups/chat-assistant/05-panel-open.png",
-        "sha256": "7228bacc389e786281f49314b765a08e472256d80be92c92b083bfeb266c2929",
+        "sha256": "835172a47809943fe35df5cb577b060626c761a23099935ad04b57ea5602d565",
         "source": "mockups/chat-assistant/02-member-detail.html"
       },
       "baseline": null,
@@ -85,7 +85,7 @@
     "panel-palette": {
       "mock": {
         "path": "mockups/chat-assistant/06-panel-palette.png",
-        "sha256": "46d1bff29f84d203b0a248902a197b889671c22882b0aaa0c5264e4d08055571",
+        "sha256": "eef4146b9e07bb15faab205f83a294f933bcb80e80d5304bef1f35e8de104663",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -94,7 +94,7 @@
     "panel-degraded": {
       "mock": {
         "path": "mockups/chat-assistant/07-panel-degraded.png",
-        "sha256": "b27aeb26a94cc9b2cd6782100a360016e2f06215bbc662e8ec5bb56aee0518b6",
+        "sha256": "f5ce17a27e1ffcedded1084d800b205ed6719dd55f77253492a2f0b2615afdcd",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -112,7 +112,7 @@
     "admin-rest": {
       "mock": {
         "path": "mockups/chat-assistant/09-admin-rest.png",
-        "sha256": "a84abb826402b3662cf13be1ed35bd770e284df295476ce13e9fbf7c3c3134ef",
+        "sha256": "05db475c4d5377c1ff6694486d9c4aef21acafd1d00cd41ae475712d08a65341",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
@@ -121,7 +121,7 @@
     "admin-unconfigured": {
       "mock": {
         "path": "mockups/chat-assistant/10-admin-unconfigured.png",
-        "sha256": "d04542ffadf49601b404da89f9b166fff0a5df4e6a5b36279e5b47e4985b7ca8",
+        "sha256": "aa0fd16255bf1631aabe4aa71dda2b9ff8bff4189f8584b972e8ff19ed942c27",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
@@ -213,7 +213,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-13",
-        "quote": "it is a Fluent three-step control with exactly three Title Case level labels"
+        "quote": "it is a compact Fluent menu button showing the current level on one line"
       }
     },
     {
@@ -335,7 +335,7 @@
       "id": "CH-01",
       "story": "AS-CHAT",
       "state": "panel-open",
-      "claim": "The intelligence control shows three pressed-state level buttons labelled Level 1 Standard, Level 2 Enhanced and Level 3 Maximum.",
+      "claim": "The level control shows the current level on one line and its menu lists exactly Level 1 Standard, Level 2 Enhanced and Level 3 Maximum.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -344,7 +344,24 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-13",
-        "quote": "it is a Fluent three-step control with exactly three Title Case level labels"
+        "quote": "its menu lists exactly three Title Case level labels"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-07",
+      "story": "AS-CHAT",
+      "state": "panel-palette",
+      "claim": "The closed level control reads Level 1 Standard on one line at the composer footer.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-13"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-13",
+        "quote": "showing the current level on one line"
       },
       "control": "spec"
     },
@@ -361,7 +378,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-13",
-        "quote": "no model/provider name or \"powered by\" text anywhere in the assistant UI"
+        "quote": "no model/provider name or \"powered by\" text appears anywhere in the assistant UI"
       },
       "control": "spec"
     },
@@ -403,7 +420,7 @@
       "id": "CH-05",
       "story": "AS-CHAT",
       "state": "panel-degraded",
-      "claim": "A visible inline notice appears while the deterministic answer still renders.",
+      "claim": "A persistent warning strip directly above the composer is visible while the deterministic answer still renders.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -437,7 +454,7 @@
       "id": "AD-01",
       "story": "AS-ADMIN",
       "state": "admin-rest",
-      "claim": "The page shows an ordered candidate list for each of the three levels and a default-level control.",
+      "claim": "The page shows an ordered candidate list for each of the three levels and a default-level control; each candidate is an editable provider/model field with position and move/remove controls.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -488,7 +505,7 @@
       "id": "AD-04",
       "story": "AS-ADMIN",
       "state": "admin-unconfigured",
-      "claim": "An empty level is marked Not configured and the save refusal is shown inline.",
+      "claim": "The default level with no candidate shows the inline save refusal, and a non-default empty level is marked Not configured.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -497,7 +514,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-11",
-        "quote": "invalid/empty mapping is refused `422 validation_error`"
+        "quote": "a non-default level may be saved empty and shows as not configured"
       },
       "control": "spec"
     }
