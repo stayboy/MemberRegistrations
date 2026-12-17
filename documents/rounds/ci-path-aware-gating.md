@@ -276,6 +276,10 @@ owner's 2026-12-17 note) is independent of the worker `ollama-cloud/deepseek-v4.
 
 ## Acceptance
 
+Closing evidence (Q9): the throwaway docs-only pull request opened on 2026-12-17 exercises this
+light path - the `changes` job and the `docs` profile only - and its run times are read from the PR
+checks. A `ui/` pull request after the merge supplies the complementary measurement.
+
 **ACCEPTED** — Tier 2 ACCEPT without blocking findings. Slices: classifier + unit/CLI tests
 (`fdae869`, `2f3287d`, `ff317a3`), workflow gating + guard (`a8cac9b`), Playwright container
 (`1c605dd`); spec amendment and §10a re-pins (`3672593`). Parent `verify:fast` 4/4 before the last
