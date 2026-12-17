@@ -249,6 +249,7 @@ export const SWEEP_SETS = [
   'mvp-offerings',
   'offering-grid',
   'v2-settings',
+  'chat-assistant',
 ];
 
 // CLI: `node scripts/mock/shell-check.mjs [set ...]` - no set means the sweep's sets.

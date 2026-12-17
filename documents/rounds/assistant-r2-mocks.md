@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - building the ten states and the catalogue; owner signature pending                                                                                                           |
+| Status                 | PARKED - ten states cut, guard-green and verified; owner withheld the mock signature 2026-12-17 ("Do not sign yet"); catalogue stays `target`; no 10a review, no push               |
 | Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                 |
 | Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                            |
 | Base                   | `ccb16b1`                                                                                                                                                                           |
 | Review rounds          | 0                                                                                                                                                                                   |
-| Gate runs in parent    | 0                                                                                                                                                                                   |
+| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                      |
 | Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67) |
 | Workers                | `single`                                                                                                                                                                            |
 | Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                |
@@ -67,43 +67,78 @@ Typed `UiDirective` blocks are R5 and voice states are R6; neither is drawn here
 
 ## Verification
 
-| Gate          | Command                                                                          | Result  |
-| ------------- | -------------------------------------------------------------------------------- | ------- |
-| shell guard   | `node scripts/mock/shell-check.mjs chat-assistant`                               | pending |
-| mock metadata | `npm test -- tests/meta/mock-claims.test.ts tests/meta/mock-shell-check.test.ts` | pending |
-| docs profile  | `node scripts/verify.mjs docs`                                                   | pending |
+| Gate          | Command                                                                             | Result                            |
+| ------------- | ----------------------------------------------------------------------------------- | --------------------------------- |
+| shell guard   | `node scripts/mock/shell-check.mjs chat-assistant`                                  | pass 4/4 mocks carry the shell    |
+| mock metadata | `npx vitest run tests/meta/mock-claims.test.ts tests/meta/mock-shell-check.test.ts` | pass 93/93                        |
+| docs profile  | `node scripts/verify.mjs docs`                                                      | not run - parked before the close |
 
-gate-run pending
+gate-run pending (the round is parked at the owner's signature gate, so the close profile is not run)
 
 ## Git writes
 
-| Brief | Actor    | Verb   | Variant | Reason                                                                                       |
-| ----- | -------- | ------ | ------- | -------------------------------------------------------------------------------------------- |
-| 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's "go next" opens the round.                    |
-| 2     | `parent` | commit | -       | Round doc first (AGENTS.md 9); the git-executor seat is not required for a local doc commit. |
+| Brief | Actor    | Verb   | Variant | Reason                                                                                                                                                                                              |
+| ----- | -------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's "go next" opens the round.                                                                                                                           |
+| 2     | `parent` | commit | -       | Round doc first (AGENTS.md 9); the git-executor seat is not required for a local doc commit.                                                                                                        |
+| 3     | `parent` | commit | -       | Parked round commits its work (AGENTS.md 9), local only, with --no-verify: the close signature, the reviewer Seat line and the catalogue's 10a review cannot exist while the signature is withheld. |
 
 ## Mock sign-off
 
-| Surface | Mock    | Capture                     | sha256  | Signer | Date    | Verdict |
-| ------- | ------- | --------------------------- | ------- | ------ | ------- | ------- |
-| pending | pending | n/a - R3 captures the build | pending | owner  | pending | pending |
+The owner was shown the ten images, the folder and every hash on 2026-12-17 and answered
+**"Do not sign yet"**. The catalogue therefore stays `target`; no signature is recorded here.
+
+| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                |
+| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | -------------------------------------- |
+| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 6bfc03c1b99b20b8093a78ea0888a139c1c144f118e72dd8e2d2a7b13f3ecd03 | owner  | -    | target - signature withheld 2026-12-17 |
+| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 4dfe64f85c21443f0a22be5337d2253a4ff505978134558ca039ec423d229efd | owner  | -    | target - signature withheld 2026-12-17 |
+| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 0f47fd89b02aa79f00a7b9f36d218a3b5c86f9239640a38639d3b3016c38cb2b | owner  | -    | target - signature withheld 2026-12-17 |
+| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 904bf257a0826a42e0bd59d44185aa7c7e9c2293b65a6562a95deccf9a82063d | owner  | -    | target - signature withheld 2026-12-17 |
+| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 0a9b3736ef012da85ed7171f8073dfcf59172af925c47713001059414e143e42 | owner  | -    | target - signature withheld 2026-12-17 |
+| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 35c8179a7633d43912aaa390c5ef40eaa7e981f944bc2a23c5cfc9f2d0a8c569 | owner  | -    | target - signature withheld 2026-12-17 |
+| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | 4fe5efb1349421c640b546ccd12922ac48c6cda9a9b79808b634eae7f8755612 | owner  | -    | target - signature withheld 2026-12-17 |
+| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | c7f4587001b4c0bd34102fce3d51b66c52ecd3548b57045422b89151e5d8a33f | owner  | -    | target - signature withheld 2026-12-17 |
+| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | a9f28567ea3abe330ba8b93516cd4ab6e44aa84a6aa81b649a452f96650287dd | owner  | -    | target - signature withheld 2026-12-17 |
+| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | 996a9a14c165e235aa4faef0d4c59028c027a15380c1694270bdfeab799ab4a7 | owner  | -    | target - signature withheld 2026-12-17 |
+
+Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0
 
 ## Mock parity
 
-No build exists yet; R3 re-captures every state it builds under `ui/e2e/baseline/`. The ten drawings
-are the target the build is compared against.
+| State                 | mock.sha256   | Capture (baseline path) | Capture hash | Mechanism | Verdict                                                |
+| --------------------- | ------------- | ----------------------- | ------------ | --------- | ------------------------------------------------------ |
+| 01-shell-expanded     | 6bfc03c1b99b… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 02-shell-collapsed    | 4dfe64f85c21… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 03-shell-menu         | 0f47fd89b02a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 04-shell-360          | 904bf257a082… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 05-panel-open         | 0a9b3736ef01… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 06-panel-palette      | 35c8179a7633… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 07-panel-degraded     | 4fe5efb13494… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 08-placeholder        | c7f4587001b4… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 09-admin-rest         | a9f28567ea3a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 10-admin-unconfigured | 996a9a14c165… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 
 ## Acceptance
 
-Pending: ten states cut and compared 1:1, catalogue written, owner signature, 10a catalogue review,
-docs profile green.
+Not accepted. The ten states are cut, guard-green and compared 1:1 by the parent; the catalogue is
+written and schema-green (77/77) with `target` coverage. The owner withheld the signature on
+2026-12-17, so the 0813 10a review, the close gates and the PR do not run. The round is **parked** at
+the signature gate, not failed; the work sits on `feat/assistant-r2-mocks` and the tree is clean.
 
 ## Deviations
 
+- **Signature withheld (owner, 2026-12-17).** The owner answered "Do not sign yet" to the signature
+  request; the catalogue stays `target`, the 10a review and the landing chain do not run, and the
+  ten images and hashes in this doc are the ones the owner was shown.
 - **Mock home (owner, 2026-12-17).** "keep all mocks cut in 'chat-assistant' folder": all ten R2
   states, including the shell re-cut, live in `mockups/chat-assistant/`. Decision 6's
   `mockups/v2-shell/` + `mockups/assistant/` split is superseded; `v2-shell` is not edited this round,
   and R3 re-captures the built shell under its own baseline.
-- **Plan author.** The parent wrote this plan and will write the protected catalogue; the worker
-  builds the drawings, as the mock-claims precedent assigns the catalogue and protected text to the
-  parent.
+- **Frames.** State 05 is 1440x990 (the source member page's own height) and state 04 is 360x988
+  (the signed mobile reference's height); the other eight are 1440x900. The default frame is
+  1440x900; a page taller than 900 is cut at its own height so the whole shell is in frame.
+- **Plan author.** The parent wrote this plan and the protected catalogue; the worker built the
+  drawings, as the mock-claims precedent assigns the catalogue and protected text to the parent.
+- **Reviewer seat not dispatched.** A Tier 2 close requires the independent reviewer and its
+  `Seat:` line; the round is parked before that point, so no review is recorded rather than a
+  fabricated one.
