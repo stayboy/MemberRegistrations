@@ -1,17 +1,17 @@
 # Round - publish-unblock
 
-|                        |                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — §10a ACCEPT on the merge-policy paragraph; merge and the publish of that merge commit close the round (Q9) |
-| Tier                   | 1 — Q1 answered yes: publish path only, no src/ui change, one round                                               |
-| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                              |
-| Base                   | `5134a3b`                                                                                                         |
-| Review rounds          | 0                                                                                                                 |
-| Gate runs in parent    | 1                                                                                                                 |
-| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work              |
-| Workers                | `single`                                                                                                          |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                           |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                 |
+|                        |                                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | CLOSED — merged (#364, `bb249b5`) and the publish ran 2026-12-17 14:56 UTC on `ccb16b1`; every service healthy, both URLs 200 |
+| Tier                   | 1 — Q1 answered yes: publish path only, no src/ui change, one round                                                           |
+| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                                          |
+| Base                   | `5134a3b`                                                                                                                     |
+| Review rounds          | 0                                                                                                                             |
+| Gate runs in parent    | 1                                                                                                                             |
+| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work                          |
+| Workers                | `single`                                                                                                                      |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                                       |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                             |
 
 ## Context
 
@@ -231,7 +231,23 @@ gate-run 2026-12-17T12:31:32.608Z profile=docs steps=4/4 lines=4 bytes=739
 
 ## Acceptance
 
-Pending.
+**ACCEPTED / CLOSED.** The policy landed (#364, `bb249b5`) and the publish ran at 2026-12-17 14:56 UTC.
+State: `db`, `app`, `ui` healthy, `migrate` exit 0, `worker` started (pg-boss schema present),
+`http://localhost:3000/health` and `http://localhost:8080/` both 200. Logged in
+`documents/publish-log.md`.
+
+Deviations recorded against Q9:
+
+- **Published `ccb16b1`, not the round's `bb249b5`** — the reserved tree had been fast-forwarded by
+  another session; `ccb16b1` is current `main` and contains `bb249b5`.
+- **S3 flier path unexercised** — with no Docker Hub credential the Q4b override is in force
+  (`FLIER_STORE: db`, `S3_ENDPOINT` cleared, `minio`/`minio-init` behind a profile, the app/worker
+  `depends_on` reset to `migrate`). The override lives only in the reserved tree and is git-excluded.
+- **Parent route (Q8)** — rungs 2 and 3 returned `shell-permission-denied`, so the parent ran
+  `docker compose build`, `up -d` and `ps` itself, as that answer authorises.
+- **Volume reset on the owner's word** — the old `member-registrations_db-data` (3 pre-0028 events, 1
+  member) was dropped because migration 0028's audience tripwire refuses a register that predates it;
+  the fresh volume migrates cleanly and the worker starts.
 
 ## Review
 
