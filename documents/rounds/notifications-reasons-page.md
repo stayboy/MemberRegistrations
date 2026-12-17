@@ -63,7 +63,7 @@ Dropped as already settled by the seat (spec/drawings): stepper grammar with Rev
 
 ## Deviations
 
-- **Spec/protected review seat this round (owner, 2026-12-17, temporary, budget):** spec reviews and §10a protected-text reviews for this round run on `ollama-cloud/deepseek-v4.1-flash:1214`, not the 0813 pin. The amendment above was already ACCEPTED by 0813 before the direction; subsequent reviews in this round use 1214 with the basis stated in each record's `fallbackReason`. **Prompt owed:** at this round's close (or the next day-boundary prompt) ask the owner to keep 1214 for spec/protected reviews or revert to the default 0813 pin — do not silently continue either way.
+- **Spec/protected review seat this round (owner, 2026-12-17, temporary, budget):** spec reviews and §10a protected-text reviews for this round run on `ollama-cloud/deepseek-v4.1-flash:1214`, not the 0813 pin. The amendment above was already ACCEPTED by 0813 before the direction; subsequent reviews in this round use 1214 with the basis stated in each record's `fallbackReason`. **Prompt owed only for rounds starting 2026-12-18 or later** (owner, 2026-12-17): at the first such round's open, ask the owner to keep 1214 for spec/protected reviews or revert to the default 0813 pin, before that round's first spec/protected review. This round (opened 2026-12-17) uses 1214 without prompting; do not silently continue either way into a later round.
 - **Grill corrected the parent pre-read:** drawings 50–54 are all signed (2026-12-07); only the partial-channel editor, create form and list empty/failure states were undrawn. Drawing 51's "checks both caps" banner contradicts AC-105 (corrected 2026-12-09) and is re-cut without it.
 
 ## Review
