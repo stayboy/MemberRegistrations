@@ -1,18 +1,18 @@
 # Round — notifications-reasons-page (build the Reasons catalogue page and editor)
 
-|                        |                                                                                                                                                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "point to reasons page" (2026-12-17); grill settled (owner all yes 2026-12-17); spec amendment with 0813 next, then the mock sitting                                                                                                                                           |
-| Base                   | `3a38db6`                                                                                                                                                                                                                                                                                   |
-| Tier                   | 2 — settled by the grill (Q1): page + stepped editor + the read's usage-count fields, independent review                                                                                                                                                                                    |
-| Mode                   | `attended` (owner pointed the round; grill frontier presented before any spec/code)                                                                                                                                                                                                         |
-| Worktree               | `notifications-reasons-page` (this session) — sole checkout of `feat/notifications-reasons-page` at open                                                                                                                                                                                    |
-| Review rounds          | 0 build reviews yet; grill pending                                                                                                                                                                                                                                                          |
-| Gate runs in parent    | 1 (baseline)                                                                                                                                                                                                                                                                                |
-| Spec                   | Notifications spec FR-83 + AC-105 already settle the behaviour (list names label/About/channels/notices-used/state + Edit/Retire; stepped editor with review last; fixed labelled sample previews, no member data). Whether a UI-spec clause or any amendment is needed is a grill question |
-| Workers                | `single`                                                                                                                                                                                                                                                                                    |
-| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (build, pending the grill); parent opencode/muse-ember-1.1-free (integration)                                                                                                                                                                  |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                                                                                                      |
+|                        |                                                                                                                                                                                                  |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status                 | OPEN — owner "point to reasons page" (2026-12-17); grill settled (owner all yes 2026-12-17); spec amendment APPROVED at `bed464d2…` and committed `afd023a`; mock sitting next                   |
+| Base                   | `3a38db6`                                                                                                                                                                                        |
+| Tier                   | 2 — settled by the grill (Q1): page + stepped editor + the read's usage-count fields, independent review                                                                                         |
+| Mode                   | `attended` (owner pointed the round; grill frontier presented before any spec/code)                                                                                                              |
+| Worktree               | `notifications-reasons-page` (this session) — sole checkout of `feat/notifications-reasons-page` at open                                                                                         |
+| Review rounds          | 0 build reviews yet; grill pending                                                                                                                                                               |
+| Gate runs in parent    | 1 (baseline)                                                                                                                                                                                     |
+| Spec                   | Notifications spec FR-83 + AC-105 as amended 2026-12-17 at `bed464d2…` (usage-count read fields + AC-105 channel toggles; 0813 ACCEPT, owner approved, commit `afd023a`); no UI-spec clause (Q9) |
+| Workers                | `single`                                                                                                                                                                                         |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (build, pending the grill); parent opencode/muse-ember-1.1-free (integration)                                                                       |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                           |
 
 ## Seats
 
@@ -63,7 +63,8 @@ Dropped as already settled by the seat (spec/drawings): stepper grammar with Rev
 
 ## Deviations
 
-None yet.
+- **Spec/protected review seat this round (owner, 2026-12-17, temporary, budget):** spec reviews and §10a protected-text reviews for this round run on `ollama-cloud/deepseek-v4.1-flash:1214`, not the 0813 pin. The amendment above was already ACCEPTED by 0813 before the direction; subsequent reviews in this round use 1214 with the basis stated in each record's `fallbackReason`. **Prompt owed:** at this round's close (or the next day-boundary prompt) ask the owner to keep 1214 for spec/protected reviews or revert to the default 0813 pin — do not silently continue either way.
+- **Grill corrected the parent pre-read:** drawings 50–54 are all signed (2026-12-07); only the partial-channel editor, create form and list empty/failure states were undrawn. Drawing 51's "checks both caps" banner contradicts AC-105 (corrected 2026-12-09) and is re-cut without it.
 
 ## Review
 
