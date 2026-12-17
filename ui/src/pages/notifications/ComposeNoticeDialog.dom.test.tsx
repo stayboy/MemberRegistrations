@@ -68,7 +68,7 @@ vi.mock('../../api/notification-change', async (importOriginal) => {
         state.reasonsError = null;
         throw failure;
       }
-      return { reasons: state.reasons };
+      return { reasons: state.reasons, fromScratchCount: 0 };
     }),
     composeNoticeDraft: vi.fn(async (...args: unknown[]) => {
       state.composeCalls += 1;
@@ -260,6 +260,7 @@ function reason(overrides: Partial<NotificationChangeReason> = {}): Notification
       email: { subject: REASON_SUBJECT },
       whatsapp: REASON_BINDING,
     },
+    usedInCount: 4,
     retiredAt: null,
     createdBy: 'officer_ada',
     createdAt: '2026-12-01T09:00:00.000Z',

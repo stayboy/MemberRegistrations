@@ -12,8 +12,8 @@ import { gatewayRequest } from './gateway';
  * `composeEtag`. The draft id is the client's own (a uuid minted at open, kept
  * across a refresh), which is what makes a repeat send idempotent.
  *
- * This module is the composer's read and draft write only. The send and the
- * reason catalogue's writes are the follow-on slices' clients.
+ * This module is the composer's read and draft write, the send, and the reason
+ * catalogue's read and writes.
  */
 
 /** The channels a notice drafts; `inbox` is the USSD screen sequence. */
@@ -106,6 +106,20 @@ export interface NotificationChangeDraftResult {
   readonly sample: NoticeSample;
 }
 
+/**
+ * A reason's authored content: **one body** for SMS and the inbox, an optional
+ * email deviation with its own subject, and a WhatsApp binding by approved
+ * template name plus the explicit name-to-slot map (FR-83).
+ */
+export interface NotificationChangeReasonContent {
+  readonly body: string;
+  readonly email?: { readonly subject: string; readonly body?: string };
+  readonly whatsapp?: {
+    readonly template: string;
+    readonly parameterMap: Readonly<Record<string, number>>;
+  };
+}
+
 /** A reason template, officer-defined and retired rather than deleted (FR-83). */
 export type NotificationChangeReasonAbout =
   'date' | 'announce' | 'reminder' | 'starts' | 'last' | 'plan';
@@ -118,14 +132,9 @@ export interface NotificationChangeReason {
    * register never derives, confirms or blocks on it (FR-83).
    */
   readonly about: NotificationChangeReasonAbout;
-  readonly content: {
-    readonly body: string;
-    readonly email?: { readonly subject: string; readonly body?: string };
-    readonly whatsapp?: {
-      readonly template: string;
-      readonly parameterMap: Readonly<Record<string, number>>;
-    };
-  };
+  readonly content: NotificationChangeReasonContent;
+  /** The sent notices that used this reason; a retired reason keeps its count (FR-83). */
+  readonly usedInCount: number;
   readonly retiredAt: string | null;
   readonly createdBy: string;
   readonly createdAt: string;
@@ -135,6 +144,15 @@ export interface NotificationChangeReason {
 
 export interface NotificationChangeReasonList {
   readonly reasons: readonly NotificationChangeReason[];
+  /** The sent notices written from scratch, with no reason (FR-83). */
+  readonly fromScratchCount: number;
+}
+
+/** The reason catalogue's write: one label, its `about`, and the channel-complete content. */
+export interface NotificationChangeReasonInput {
+  readonly label: string;
+  readonly about: NotificationChangeReasonAbout;
+  readonly content: NotificationChangeReasonContent;
 }
 
 export function notificationPlanPath(eventId: string): string {
@@ -179,6 +197,15 @@ export interface NotificationChangeResult {
 
 export const CHANGE_REASONS_PATH = '/gateway/v1/notification-change-reasons';
 
+/** One reason's path, and its retire verb; the id is encoded, never interpolated raw. */
+export function changeReasonPath(id: string): string {
+  return `${CHANGE_REASONS_PATH}/${encodeURIComponent(id)}`;
+}
+
+export function changeReasonRetirePath(id: string): string {
+  return `${changeReasonPath(id)}/retire`;
+}
+
 /**
  * `PUT …/notification-plan/change-notice-draft`: validate, render and return the
  * document; store nothing (FR-83). The same `draftId` on a second write is the
@@ -213,7 +240,66 @@ export async function listChangeReasons(
     sessionToken,
     signal,
   });
-  return { reasons: [...(result?.reasons ?? [])] };
+  return {
+    reasons: [...(result?.reasons ?? [])],
+    fromScratchCount: result?.fromScratchCount ?? 0,
+  };
+}
+
+/**
+ * `POST /v1/notification-change-reasons`: create one reason, `201` with the row
+ * and its zero count. The server refuses `422 about_invalid` and a body or
+ * email subject without `{{reason}}` (`422 reason_placeholder_required`).
+ */
+export async function createChangeReason(
+  baseUrl: string,
+  sessionToken: string,
+  input: NotificationChangeReasonInput,
+): Promise<NotificationChangeReason> {
+  const result = await gatewayRequest<NotificationChangeReason>(baseUrl, CHANGE_REASONS_PATH, {
+    method: 'POST',
+    sessionToken,
+    body: input,
+  });
+  if (!result) throw new ApiError(500, 'The reason response was empty.');
+  return result;
+}
+
+/**
+ * `PUT /v1/notification-change-reasons/{id}`: the same write shape. A retired
+ * reason is editable and stays retired; an unknown id is `404 reason_not_found`.
+ */
+export async function updateChangeReason(
+  baseUrl: string,
+  sessionToken: string,
+  id: string,
+  input: NotificationChangeReasonInput,
+): Promise<NotificationChangeReason> {
+  const result = await gatewayRequest<NotificationChangeReason>(baseUrl, changeReasonPath(id), {
+    method: 'PUT',
+    sessionToken,
+    body: input,
+  });
+  if (!result) throw new ApiError(500, 'The reason response was empty.');
+  return result;
+}
+
+/**
+ * `POST /v1/notification-change-reasons/{id}/retire`: retired, never deleted,
+ * so every sent notice keeps the text it sent. A second retire is idempotent.
+ */
+export async function retireChangeReason(
+  baseUrl: string,
+  sessionToken: string,
+  id: string,
+): Promise<NotificationChangeReason> {
+  const result = await gatewayRequest<NotificationChangeReason>(
+    baseUrl,
+    changeReasonRetirePath(id),
+    { method: 'POST', sessionToken },
+  );
+  if (!result) throw new ApiError(500, 'The reason response was empty.');
+  return result;
 }
 
 /**

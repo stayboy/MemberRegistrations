@@ -5701,10 +5701,10 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         get: {
           summary: 'Read the change-reason catalogue',
           description:
-            'The reasons an officer may start a notice from: label, what the sentence is about (`about`), the channels each drafts, retirement, author and instants. A retired reason is listed and never offered in the composer.',
+            'The reasons an officer may start a notice from: label, what the sentence is about (`about`), the channels each drafts, the notices that used it (`usedInCount`), retirement, author and instants; `fromScratchCount` is the catalogue’s count of sent notices written with no reason. A retired reason is listed with its own count and never offered in the composer.',
           responses: {
             200: {
-              description: 'Every reason, live first.',
+              description: 'Every reason, live first, each with the notices that used it.',
               content: {
                 'application/json': { schema: ref('NotificationChangeReasonList') },
               },

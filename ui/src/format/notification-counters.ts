@@ -143,5 +143,14 @@ function paginateUssd(body: string, budget: number): string[] {
 
 /** How many USSD screens the inbox body paginates into at the adapter budget. */
 export function ussdScreens(text: string, budget: number = USSD_SCREEN_BUDGET): number {
-  return paginateUssd(text, budget).length;
+  return ussdScreenBodies(text, budget).length;
+}
+
+/**
+ * The screens themselves, at the adapter budget. `ussdScreens` counts them; a
+ * caller that draws the handset's own screens (the reason editor's sample, which
+ * has no server render to ask) needs the bodies, not just the count.
+ */
+export function ussdScreenBodies(text: string, budget: number = USSD_SCREEN_BUDGET): string[] {
+  return paginateUssd(text, budget);
 }

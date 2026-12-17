@@ -755,6 +755,183 @@ test('notifications unmute', async ({ page }) => {
   await capture(page, 'notifications-mutes-blocks-unmute');
 });
 
+// --- Reasons ----------------------------------------------------------------
+
+test('notifications reasons', async ({ page, gateway }) => {
+  // Drawing 50: the six-row catalogue, its head meta, the All/Live/Retired
+  // chips and the panel's own count. The page's read swaps in the drawing's
+  // story; the composer's fixture is untouched.
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByText('6 of 6 in view · 5 offered in the composer')).toBeVisible();
+  await capture(page, 'notifications-reasons');
+});
+
+test('notifications reasons empty', async ({ page, gateway }) => {
+  // Drawing 77: no reasons yet, the zeroed chips and the panel's bare count.
+  gateway.withoutReasons();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('No reasons yet')).toBeVisible();
+  await expect(page.getByText('0 of 0 in view')).toBeVisible();
+  await capture(page, 'notifications-reasons-empty');
+});
+
+test('notifications reasons search miss', async ({ page, gateway }) => {
+  // Drawing 78: a search matching no label or body, the chips still counting
+  // the whole catalogue.
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await page.getByRole('searchbox', { name: 'Search reasons by label or body' }).fill('harvest');
+  await expect(page.getByText('No reason matches')).toBeVisible();
+  await capture(page, 'notifications-reasons-search-miss');
+});
+
+test('notifications reasons read failure', async ({ page, gateway }) => {
+  // Drawing 79: the failed read claims nothing - no bar, no chips, no counts -
+  // and the panel is the MessageBar with its retry.
+  gateway.failChangeReasonsRead();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('The reasons could not be read.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await capture(page, 'notifications-reasons-read-failure');
+});
+
+/**
+ * The reason editor (drawings 51–54, 75, 76). Every capture opens from drawing
+ * 50's catalogue, whose rows carry the drawings' own copy, and drives the real
+ * dialog: the row's Edit, then the step the drawing names.
+ */
+async function openReasonEditor(page: Page, label: string, height: number): Promise<void> {
+  await openScreen(page, '/notifications/reasons', { width: 1440, height });
+  await expect(page.getByRole('table', { name: 'Change reasons' })).toBeVisible();
+  await page.getByRole('button', { name: `Actions for ${label}` }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await expect(page.getByRole('dialog', { name: `Edit reason — ${label}` })).toBeVisible();
+}
+
+/** The editor's rail step, by its leading word (the hint follows it). */
+function editorStep(page: Page, name: RegExp) {
+  return page.getByRole('navigation', { name: 'Reason steps' }).getByRole('button', { name });
+}
+
+test('notification reason editor', async ({ page, gateway }) => {
+  // Drawing 51 v9: the Reason step of drawing 50's weather reason - its label,
+  // About, the body with its single-click palette, both channel toggles ticked,
+  // and the measured SMS and Inbox samples beneath. The caps lock-banner the
+  // earlier cut drew is gone (AC-105, corrected 2026-12-09).
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1450);
+
+  await expect(page.getByRole('textbox', { name: 'Label' })).toHaveValue('Cancellation - weather');
+  await expect(page.getByRole('checkbox', { name: 'Also draft email' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Bind a WhatsApp template' })).toBeChecked();
+  await expect(
+    page.getByRole('checkbox', { name: 'Write a different body for email' }),
+  ).toHaveCount(0);
+  await expect(page.getByText('Sample recipient · 1 segment')).toBeVisible();
+  await expect(page.getByText('Sample recipient · 2 screens')).toBeVisible();
+  await expect(page.getByText(/the cap is/)).toHaveCount(0);
+  await capture(page, 'notification-reason-editor');
+});
+
+test('notification reason editor email', async ({ page, gateway }) => {
+  // Drawing 52: the Email step - the subject carrying {{reason}} and its own
+  // palette, the deviation unticked so the shared body renders, and the email
+  // card with its signature and shell foot.
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1150);
+  await editorStep(page, /^Email/).click();
+
+  await expect(page.getByRole('textbox', { name: 'Subject' })).toHaveValue(
+    'Cancelled: {{eventName}} on {{occurrenceDate}} - {{reason}}',
+  );
+  await expect(
+    page.getByRole('checkbox', { name: 'Write a different body for email' }),
+  ).not.toBeChecked();
+  await expect(page.getByText('Grace Chapel · the church office')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Sent to Sample recipient · reply-to the office · the shell and signature are injected',
+    ),
+  ).toBeVisible();
+  await capture(page, 'notification-reason-editor-email');
+});
+
+test('notification reason editor whatsapp', async ({ page, gateway }) => {
+  // Drawing 53: the WhatsApp step - the approved template and its three ordered
+  // parameters, each with the sample value it resolves, and the bubble beneath.
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1150);
+  await editorStep(page, /^WhatsApp/).click();
+
+  await expect(page.getByRole('combobox', { name: 'Template' })).toContainText(
+    'service_cancelled_v1',
+  );
+  await expect(page.getByRole('combobox', { name: 'Parameter 1' })).toContainText('eventName');
+  await expect(page.getByRole('combobox', { name: 'Parameter 3' })).toContainText('reason');
+  await expect(page.getByText('Sample recipient', { exact: true })).toBeVisible();
+  await capture(page, 'notification-reason-editor-whatsapp');
+});
+
+test('notification reason editor review', async ({ page, gateway }) => {
+  // Drawing 54: Review last - the six field lines, the saving note, the retired
+  // sentence and every channel's sample in one frame. Saving does not send.
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1450);
+  await editorStep(page, /^Review/).click();
+
+  await expect(page.getByText('Saving does not send.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(
+      'A retired reason is not offered in the composer and still reads on every notice that used it.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save reason' })).toBeVisible();
+  await expect(page.getByText('Sample recipient · 2 screens')).toBeVisible();
+  await capture(page, 'notification-reason-editor-review');
+});
+
+test('notification reason new', async ({ page, gateway }) => {
+  // Drawing 75: the create form - two steps (Reason, Review), both toggles
+  // unticked, empty fields and the palette at the body.
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 1250 });
+  await page.getByRole('button', { name: 'New reason' }).click();
+  await expect(page.getByRole('dialog', { name: 'New reason' })).toBeVisible();
+
+  await expect(page.getByRole('textbox', { name: 'Label' })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Body' })).toHaveValue('');
+  await expect(editorStep(page, /^Email/)).toHaveCount(0);
+  await expect(editorStep(page, /^WhatsApp/)).toHaveCount(0);
+  await expect(page.getByText('Nothing to preview yet.').first()).toBeVisible();
+  await capture(page, 'notification-reason-new');
+});
+
+test('notification reason email only', async ({ page, gateway }) => {
+  // Drawing 76: an email-only reason's Email step - Reason, Email, Review, no
+  // WhatsApp step - with the deviation ticked and its own body written.
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - venue unavailable', 1250);
+  await expect(editorStep(page, /^WhatsApp/)).toHaveCount(0);
+  await editorStep(page, /^Email/).click();
+
+  await page.getByRole('checkbox', { name: 'Write a different body for email' }).click();
+  await page
+    .getByRole('textbox', { name: 'Email body' })
+    .fill(
+      'Sunday Service on {{occurrenceDate}} is cancelled. {{reason}} Reply to this email if you need a lift.',
+    );
+  await expect(page.getByText('subject, own or inherited body')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Sunday Service on 29 Nov 2026 is cancelled. Roofing work is still under way, so the auditorium is not ready. Reply to this email if you need a lift.',
+    ),
+  ).toBeVisible();
+  await capture(page, 'notification-reason-email-only');
+});
+
 // --- Deliveries and the member drawer ---------------------------------------
 
 const DELIVERIES_DAY = '2026-11-26T12:00:00.000Z';

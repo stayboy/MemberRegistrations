@@ -52,9 +52,9 @@ export function notificationChangeReasonsRouter(repo: NotificationChangeReposito
   const router = Router();
 
   router.get('/', async (_req, res) => {
-    const reasons = await repo.listReasons();
+    const catalogue = await repo.listReasons();
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ reasons });
+    res.json(catalogue);
   });
 
   router.post('/', async (req, res) => {

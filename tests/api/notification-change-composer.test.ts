@@ -644,6 +644,57 @@ describe('the reason catalogue', () => {
     expect(reason?.about).toBe('date');
   });
 
+  it('counts the notices that used a reason and those written from scratch', async () => {
+    const before = await request(app).get('/v1/notification-change-reasons').set(readHeaders);
+    expect(before.status).toBe(200);
+    expect(typeof before.body.fromScratchCount).toBe('number');
+    const usedBefore = (before.body.reasons as Array<{ id: string; usedInCount: number }>).find(
+      (entry) => entry.id === reasonId,
+    )?.usedInCount;
+    expect(typeof usedBefore).toBe('number');
+
+    const fromReason = await draft({
+      occurrenceDate: secondDate,
+      reasonId,
+      reason: 'Roofing work is still under way.',
+    });
+    const sentReason = await send({
+      draftId: fromReason.draftId,
+      composeEtag: fromReason.composeEtag,
+      occurrenceDate: secondDate,
+      reasonId,
+      reason: 'Roofing work is still under way.',
+      title: fromReason.title,
+      document: fromReason.document,
+      timing: 'now',
+    });
+    expect(sentReason.status).toBe(201);
+
+    const fromScratch = await draft({
+      occurrenceDate: secondDate,
+      title: 'The hall is closed',
+      content: { body: '{{firstName}}, the hall is closed.' },
+    });
+    const sentScratch = await send({
+      draftId: fromScratch.draftId,
+      composeEtag: fromScratch.composeEtag,
+      occurrenceDate: secondDate,
+      title: fromScratch.title,
+      document: fromScratch.document,
+      timing: 'now',
+    });
+    expect(sentScratch.status).toBe(201);
+
+    const after = await request(app).get('/v1/notification-change-reasons').set(readHeaders);
+    expect(after.status).toBe(200);
+    expect(after.body.fromScratchCount).toBe((before.body.fromScratchCount as number) + 1);
+    expect(
+      (after.body.reasons as Array<{ id: string; usedInCount: number }>).find(
+        (entry) => entry.id === reasonId,
+      )?.usedInCount,
+    ).toBe((usedBefore as number) + 1);
+  });
+
   it('creates with plan and lists about', async () => {
     const created = await request(app)
       .post('/v1/notification-change-reasons')

@@ -327,7 +327,7 @@ vi.mock('../../api/notification-change', async (importOriginal) => {
     ...actual,
     // The composer's Why step reads the live reason catalogue; this suite is
     // about the doors, so the empty catalogue is enough to mount it.
-    listChangeReasons: vi.fn(async () => ({ reasons: [] })),
+    listChangeReasons: vi.fn(async () => ({ reasons: [], fromScratchCount: 0 })),
     // A remounted composer replays its saved entry's draft write (FR-83), so the
     // door's "reopening" is observable as that replay. The stub answers it.
     composeNoticeDraft: vi.fn(async (...args: unknown[]) => {
