@@ -123,15 +123,31 @@ describe('ci workflow gating', () => {
     expect((stepRunning(block, 'npm ci') ?? []).join('\n')).not.toContain('if:');
   });
 
-  it('gates the Playwright install and the e2e run on the ui output', () => {
+  it('gates the e2e run on the ui output', () => {
     const block = blocks.get('ui-e2e') ?? [];
-    for (const command of ['npx playwright install --with-deps chromium', 'npm run ui:e2e']) {
-      const step = stepRunning(block, command);
-      expect(step, command).toBeDefined();
-      expect((step ?? []).join('\n'), command).toContain("needs.changes.outputs.ui != 'false'");
-    }
+    const step = stepRunning(block, 'npm run ui:e2e');
+    expect(step).toBeDefined();
+    expect((step ?? []).join('\n')).toContain("needs.changes.outputs.ui != 'false'");
 
     expect(stepContaining(block, "needs.changes.outputs.ui == 'false'")).toBeDefined();
     expect((stepRunning(block, 'npm ci') ?? []).join('\n')).not.toContain('if:');
+  });
+
+  it('pins the Playwright container to the root playwright devDependency', () => {
+    const block = blocks.get('ui-e2e') ?? [];
+    const text = block.join('\n');
+    const image = /^ {6}image:\s*(\S+)\s*$/m.exec(text)?.[1];
+    expect(image).toBeDefined();
+
+    const manifest = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as {
+      devDependencies?: Record<string, string>;
+    };
+    const version = manifest.devDependencies?.playwright;
+    expect(version).toBeTruthy();
+
+    expect(image).toBe(`mcr.microsoft.com/playwright:v${version}-noble`);
+    expect(text).toContain('options: --ipc=host');
+    // The image carries Chromium and its system libraries; the apt install is gone.
+    expect(lines.join('\n')).not.toContain('--with-deps');
   });
 });

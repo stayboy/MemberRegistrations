@@ -134,6 +134,10 @@ jobs:
     name: ui-e2e
     runs-on: ubuntu-latest
     needs: changes
+    # The image tag must track the root `playwright` devDependency version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      options: --ipc=host
     # The harness builds the production bundle; its Playwright config also sets
     # this, and the job-level value keeps both paths identical.
     env:
@@ -148,8 +152,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - if: needs.changes.outputs.ui != 'false'
-        run: npx playwright install --with-deps chromium
       - if: needs.changes.outputs.ui != 'false'
         run: npm run ui:e2e
       - name: UI e2e lane no-op
