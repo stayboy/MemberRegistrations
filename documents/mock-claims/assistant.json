@@ -141,7 +141,7 @@
     "flow-step": {
       "mock": {
         "path": "mockups/chat-assistant/11-flow-step.png",
-        "sha256": "997fe374c916cff7fd0e9f567d445fdc5ff22d726b57023f9ca0695ba6177815",
+        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -150,7 +150,7 @@
     "flow-validation": {
       "mock": {
         "path": "mockups/chat-assistant/12-flow-validation.png",
-        "sha256": "13422b7e8c337d57fadd9a9e0e45e5b71945ce67879ed96eb40bd6485dfb21ee",
+        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -159,7 +159,7 @@
     "flow-summary": {
       "mock": {
         "path": "mockups/chat-assistant/13-flow-summary.png",
-        "sha256": "0ce07549e006edf62189919272ddaff5bbf7cf518c4a43f95868a32ea2c2bb55",
+        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -650,7 +650,7 @@
       "id": "FL-05",
       "story": "AS-FLOW",
       "state": "flow-step",
-      "claim": "The flow card carries a quiet Cancel Flow action in its action row, separate from the primary Continue.",
+      "claim": "The panel header carries a quiet Cancel Flow action at the top right, beside the close control, on the flow step state.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -659,7 +659,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-23",
-        "quote": "carries a quiet `Cancel Flow` action that clears the draft"
+        "quote": "carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft"
       },
       "control": "spec"
     },
@@ -667,7 +667,7 @@
       "id": "FL-06",
       "story": "AS-FLOW",
       "state": "flow-summary",
-      "claim": "The summary card carries Cancel Flow beside Back and Edit Answers, with Open Member Form still the primary.",
+      "claim": "The panel header keeps the quiet Cancel Flow action at the top right on the summary state, leaving the bottom actions uncluttered.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -676,7 +676,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-23",
-        "quote": "carries a quiet `Cancel Flow` action that clears the draft"
+        "quote": "carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft"
       },
       "control": "spec"
     }

@@ -295,9 +295,9 @@ The owner has not signed yet; the set carries the thirteen states, with states 1
 | 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - refined 2026-12-17, signature pending |
 | 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1 | owner  | -    | target - refined 2026-12-17, signature pending |
 | 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53 | owner  | -    | target - refined 2026-12-17, signature pending |
-| 11-flow-step          | mockups/chat-assistant/11-flow-step.png          | n/a - R3 captures the build | 997fe374c916cff7fd0e9f567d445fdc5ff22d726b57023f9ca0695ba6177815 | owner  | -    | target - refined 2026-12-17, signature pending |
-| 12-flow-validation    | mockups/chat-assistant/12-flow-validation.png    | n/a - R3 captures the build | 13422b7e8c337d57fadd9a9e0e45e5b71945ce67879ed96eb40bd6485dfb21ee | owner  | -    | target - refined 2026-12-17, signature pending |
-| 13-flow-summary       | mockups/chat-assistant/13-flow-summary.png       | n/a - R3 captures the build | 0ce07549e006edf62189919272ddaff5bbf7cf518c4a43f95868a32ea2c2bb55 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 11-flow-step          | mockups/chat-assistant/11-flow-step.png          | n/a - R3 captures the build | 766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 12-flow-validation    | mockups/chat-assistant/12-flow-validation.png    | n/a - R3 captures the build | 7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c | owner  | -    | target - refined 2026-12-17, signature pending |
+| 13-flow-summary       | mockups/chat-assistant/13-flow-summary.png       | n/a - R3 captures the build | 73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066 | owner  | -    | target - refined 2026-12-17, signature pending |
 
 Mock coverage: claimed 9 · e2e-only 0 · deferred 0 · prose 0
 
@@ -315,9 +315,9 @@ Mock coverage: claimed 9 · e2e-only 0 · deferred 0 · prose 0
 | 08-placeholder        | 6bfd2f632cb7… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 09-admin-rest         | e86165356e2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 10-admin-unconfigured | d908c35b2b2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 11-flow-step          | 997fe374c916… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 12-flow-validation    | 13422b7e8c33… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 13-flow-summary       | 0ce07549e006… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 11-flow-step          | 766580623e95… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 12-flow-validation    | 7590bd3d4ecb… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 13-flow-summary       | 73c2b68f24b7… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 
 ## Acceptance
 
@@ -383,7 +383,11 @@ run. The round is **parked** at the signature gate, not failed; the work sits on
   frontend actions, human-in-the-loop boundary, client-only state, protocol-informed not coupled).
   The spec text awaits owner approval and the fresh 0813 review before R3.
 - **Agentic-UI refinement (owner, 2026-12-17, all yes).** Decision 20 records the refinement; flow
-  states 11-13 carry `Cancel Flow`; the existing-implementation survey (CopilotKit, assistant-ui,
+  states 11-13 carry `Cancel Flow` in the panel header top right (owner refinement, not the action
+  row) and render on a grown 480x680 floating panel (other states stay 420x560). A side drawer was
+  briefly requested and immediately reverted (owner: "keep as-is. revert to previous dimension.
+  hiding and showing is key to showing underneath form"); the floating panel stays so the officer can
+  hide/show it over the owning form. The existing-implementation survey (CopilotKit, assistant-ui,
   AI SDK UI, AG-UI SDK, A2UI) found none supplies the feature itself, so the thin in-house block
   model/flow stays for R3 (assistant-ui primitives are the revisit if the chat shell becomes heavy).
   Spec amendments await owner approval and the fresh 0813 review before R3.
