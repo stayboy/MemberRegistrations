@@ -84,6 +84,15 @@ describe('ci workflow gating', () => {
     expect(text).toContain('echo "ui=true" >> "$GITHUB_OUTPUT"');
   });
 
+  it('keeps the changes checkout and setup-node non-fatal', () => {
+    const block = blocks.get('changes') ?? [];
+    for (const needle of ['actions/checkout@v5', 'actions/setup-node@v5']) {
+      const step = stepContaining(block, needle);
+      expect(step, needle).toBeDefined();
+      expect((step ?? []).join('\n'), needle).toContain('continue-on-error: true');
+    }
+  });
+
   it('runs the full verify unless the docs output is true, and the docs profile only then', () => {
     const block = blocks.get('verify') ?? [];
 

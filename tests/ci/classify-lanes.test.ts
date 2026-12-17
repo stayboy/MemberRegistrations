@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error -- the classifier is plain ESM outside the type-checked src/ tree, so it has no types.
-import { classifyLanes } from '../../scripts/ci/classify-lanes.mjs';
+import { classifyLanes, runCli } from '../../scripts/ci/classify-lanes.mjs';
 
-const classify = classifyLanes as (paths: string[]) => { docs: boolean; ui: boolean };
+type Lanes = { docs: boolean; ui: boolean };
+type ExecGit = (args: string[]) => string;
+
+const classify = classifyLanes as (paths: string[]) => Lanes;
+const cli = runCli as (options?: {
+  env?: NodeJS.ProcessEnv;
+  execGit?: ExecGit;
+  write?: (chunk: string) => void;
+}) => Lanes;
 
 describe('classifyLanes', () => {
   const cases: Array<{ name: string; paths: string[]; expected: { docs: boolean; ui: boolean } }> =
@@ -71,5 +79,61 @@ describe('classifyLanes', () => {
 
   it.each(cases)('$name', ({ paths, expected }) => {
     expect(classify(paths)).toEqual(expected);
+  });
+});
+
+describe('runCli', () => {
+  it('runs everything on a push event without consulting git', () => {
+    const calls: string[][] = [];
+    const output: string[] = [];
+
+    const lanes = cli({
+      env: { GITHUB_EVENT_NAME: 'push' },
+      execGit: (args) => {
+        calls.push(args);
+        return '';
+      },
+      write: (chunk) => output.push(chunk),
+    });
+
+    expect(lanes).toEqual({ docs: false, ui: true });
+    expect(calls).toEqual([]);
+    expect(output.join('')).toBe('docs=false\nui=true\n');
+  });
+
+  it('falls back to the full run when git cannot resolve the merge base', () => {
+    const output: string[] = [];
+
+    const lanes = cli({
+      env: { GITHUB_EVENT_NAME: 'pull_request' },
+      execGit: (args) => {
+        throw new Error(`git ${args.join(' ')} failed`);
+      },
+      write: (chunk) => output.push(chunk),
+    });
+
+    expect(lanes).toEqual({ docs: false, ui: true });
+    expect(output.join('')).toBe('docs=false\nui=true\n');
+  });
+
+  it('diffs from the three-dot merge base and classifies the changed paths', () => {
+    const calls: string[][] = [];
+    const output: string[] = [];
+
+    const lanes = cli({
+      env: { GITHUB_EVENT_NAME: 'pull_request' },
+      execGit: (args) => {
+        calls.push(args);
+        return args[0] === 'merge-base' ? 'base123\n' : 'documents/lessons.md\nREADME.md\n';
+      },
+      write: (chunk) => output.push(chunk),
+    });
+
+    expect(calls).toEqual([
+      ['merge-base', 'origin/main', 'HEAD'],
+      ['diff', '--name-only', 'base123...HEAD'],
+    ]);
+    expect(lanes).toEqual({ docs: true, ui: false });
+    expect(output.join('')).toBe('docs=true\nui=false\n');
   });
 });

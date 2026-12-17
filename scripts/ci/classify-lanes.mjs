@@ -75,25 +75,33 @@ function diffPaths(execGit = defaultExecGit) {
     .filter(Boolean);
 }
 
-function emit(lanes) {
-  process.stdout.write(`docs=${lanes.docs}\n`);
-  process.stdout.write(`ui=${lanes.ui}\n`);
+function emit(lanes, write) {
+  write(`docs=${lanes.docs}\n`);
+  write(`ui=${lanes.ui}\n`);
 }
 
-function main() {
-  if (process.env.GITHUB_EVENT_NAME !== 'pull_request') {
-    // A push to `main` is the post-merge proof; it always runs everything.
-    emit(FULL_RUN);
-    return;
+/**
+ * The CLI seam: one entry point for the workflow and the tests. It always
+ * writes exactly the two output lines and never throws.
+ */
+export function runCli({
+  env = process.env,
+  execGit = defaultExecGit,
+  write = (chunk) => process.stdout.write(chunk),
+} = {}) {
+  let lanes = FULL_RUN;
+  // A push to `main` is the post-merge proof: it always runs everything.
+  if (env.GITHUB_EVENT_NAME === 'pull_request') {
+    try {
+      lanes = classifyLanes(diffPaths(execGit));
+    } catch {
+      // Missing `origin/main`, a shallow clone, a git failure or a bad diff all
+      // mean the full run: detection must not be able to skip a lane.
+      lanes = FULL_RUN;
+    }
   }
-
-  try {
-    emit(classifyLanes(diffPaths()));
-  } catch {
-    // Missing `origin/main`, a shallow clone, a git failure or a bad diff all
-    // mean the full run: detection must not be able to skip a lane.
-    emit(FULL_RUN);
-  }
+  emit(lanes, write);
+  return { docs: lanes.docs, ui: lanes.ui };
 }
 
 const invokedDirectly =
@@ -101,4 +109,4 @@ const invokedDirectly =
   pathToFileURL(resolve(process.argv[1])).href ===
     pathToFileURL(fileURLToPath(import.meta.url)).href;
 
-if (invokedDirectly) main();
+if (invokedDirectly) runCli();

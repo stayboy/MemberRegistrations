@@ -28,11 +28,15 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        # Non-fatal: a checkout failure still leaves the full defaults and a green job.
+        continue-on-error: true
         with:
           # The classifier diffs from the origin/main merge base.
           fetch-depth: 0
 
       - uses: actions/setup-node@v5
+        # Non-fatal: a Node setup failure still leaves the full defaults and a green job.
+        continue-on-error: true
         with:
           node-version-file: .nvmrc
 
