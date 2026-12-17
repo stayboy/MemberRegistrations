@@ -28,6 +28,24 @@ orchestrator skill step 1b).
 (publish opens the plan, typed SMS acknowledgement, event lock), `member-registrations-ussd.md`,
 `ui-patterns.md`, `documents/agents/component-first.md`, `documents/agents/parallel-ui-api.md`.
 
+**2026-12-17 R1 amendment:** the owner answered the implementation `grill-flash` round **"all yes"**
+and added **"put this under feature flag"**. This amendment adds `## Change log` and
+`## Delivery rounds` (R1–R6, the AC→round table, the implementation-round decisions and the
+feature-flag rule); AC-1…AC-22 and the 2026-12-17 behaviour decisions are unchanged. The owner
+directed 2026-12-17 that this R1 spec review runs on the 1214 build of the peak-selected provider
+(`cline-pass`); the review returned **ACCEPT 2026-12-17** after four P2 findings were applied and a
+confirmation pass (reviewed assistant content from `## Problem Statement` to end sha256
+`925aba03a1ead5e9487e6d2c988d069ce45cfaeee6e83fa624ebbae547cf6be0`; the UI amendment was reviewed
+in the same session). **Owner approved the amended text on 2026-12-17.**
+
+## Change log
+
+- 2026-12-17 (R1 implementation-round amendment; owner answered the implementation grill round
+  "all yes" and instructed "put this under feature flag"): adds `## Delivery rounds` (R1–R6 and the
+  AC→round table), the 18 implementation-round decisions, and the assistant feature-flag rule
+  (`VITE_ASSISTANT` and `ASSISTANT_ENABLED`, both off by default, gating every assistant surface,
+  route, model call and voice path). No change to AC-1…AC-22.
+
 ---
 
 ## Problem Statement
@@ -620,6 +638,78 @@ page and the speech/recognition adapter (DOM/unit); the assistant server route/s
 runner/model port and the Q13 action-audit service/purge hook (API, when adopted); one or two
 representative e2e flows + baseline captures; generated `UiDirective` block rendering and
 confirmation routing; existing owning dialogs unchanged (their own tests still cover them).
+
+## Delivery rounds (owner-approved implementation frontier, 2026-12-17)
+
+The owner answered the implementation `grill-flash` round **"all yes"** on 2026-12-17 and added
+**"put this under feature flag"**. This section records the round split and the decisions not
+otherwise in the spec; the 2026-12-17 behaviour decisions and AC-1…AC-22 are unchanged.
+
+### Feature flag (owner, 2026-12-17: "put this under feature flag")
+
+The **whole assistant** is behind off-by-default feature flags: build-time `VITE_ASSISTANT` in the
+UI (exact `'true'` check) and runtime `ASSISTANT_ENABLED` in the server env schema. Both default
+off. When the UI flag is off, no launcher, sidebar Assistant block, floating chat window,
+intelligence toggle or Admin Assistant settings page renders and no assistant request is issued.
+When the server flag is off, the assistant routes are not mounted (unknown route) and nothing
+reaches a model. The flags gate every round's surface, routes, model calls and voice paths; tests
+cover both directions (off hides/refuses; on exposes per round); no production exposure until the
+§16/data-processor decision (where applicable) and the gates are recorded.
+
+### Rounds
+
+| Round | Scope                                                                                                                                                                                                                                                                                                                                                                                                 | ACs claimed / deferred                                                                                                                                                     | Gates                                                                                                                   |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| R1    | Docs-only spec amendments: UI shell pointer + §4.2 rule 9 + AC-67; this spec's changelog, Delivery rounds, implementation decisions and feature-flag rule. No code, no API spec.                                                                                                                                                                                                                      | none (docs)                                                                                                                                                                | Tier 1 docs profile; owner-directed 1214 (`cline-pass`) spec review + owner approval of the amended text before R2      |
+| R2    | Mock set: re-cut `mockups/v2-shell/` for launcher/sidebar chrome; new `mockups/assistant/` feature set + `documents/mock-claims/assistant.json`; ten states (shell expanded/collapsed/menu/360 rail; panel closed/open/palette-answer/degraded; placeholder explain-only; Admin rest + error/unconfigured); voice states deferred to R6, typed directive blocks to R5                                 | none (mocks)                                                                                                                                                               | owner signs `signed`; shell re-cut re-signed; catalogue §10a pass                                                       |
+| R3    | UI pilot (flag): `AppShell` launcher, sidebar block, capability registry + surfaces, page context provider with `MemberDetailPage` the only Wave-1 publisher, deterministic palette only; no route, model or migration                                                                                                                                                                                | claims AC-1…AC-6, AC-19…AC-22; defers AC-7 (dialog-opens only), AC-8/9/10 (to R5), AC-11…AC-15 (to R4/R5), AC-16 (to R6), AC-17 (in-memory transcript only), AC-18 (to R4) | Tier 2; baseline captures + coverage line; DOM tests assert zero writes on suggestion/pre-prompt and owning-dialog open |
+| R4    | Migration `0046_assistant` (`assistant_settings`, `assistant_usage`, `assistant_action_audit` + purge scrub hook), `GET/PUT /v1/assistant/settings` (API spec + Zod + `openapi.json` snapshot as first commit), Admin page `#/admin/assistant`, 3-level toggle persistence, `requireAssistantAdmin()` seam (allows any authenticated officer for now; backlog row owns the gate); still no model call | claims AC-11…AC-13 (settings/toggle), AC-17, AC-18                                                                                                                         | migration hard gate pre-authorised by name; `smoke` + PGlite migration + drift check; Tier 2                            |
+| R5    | `/v1/assistant/chat` (API spec + Zod + snapshot first commit), `fetch` provider adapter port, admin-ordered level → candidate resolution, per-officer per-level Postgres budgets, 200 + typed `notice` degradation, typed `UiDirective` blocks                                                                                                                                                        | claims AC-7 full, AC-8, AC-9, AC-10, AC-14, AC-15                                                                                                                          | data-processor/DPA decision signed before R5; conformance/e2e; Tier 2                                                   |
+| R6    | Voice: browser Web Speech API adapter, consent line naming the processor, recognition/TTS states, opt-in/off by default                                                                                                                                                                                                                                                                               | claims AC-16                                                                                                                                                               | Tier 2; speech adapter seam; real mic/speaker manual smoke                                                              |
+
+Each round is a PR off `main` with its own round doc, its own worktree/slot from `main`,
+`round:preflight`-copied brief fields, `Verbs this round needs: branch, commit, push, pr, merge`
+(default cap 12), and `publish` only on the owner's word. R2–R5 run at Tier 2 with the peak
+`worker-flash` worker, an independent code reviewer (`reviewer-pro`; first 1214 rung, or the next
+per the AGENTS §3/§10a ranking), and the owner-directed 1214 (`cline-pass`) seat for this R1 spec
+text; one worker, no parallel tracks.
+
+### Curated Wave-1 top-3 (durable copy of the design record §3.9)
+
+The capability registry seeds these routes with the curated suggestions below (the design record's
+§3.9 is the source; this table makes the list durable in the spec). The registry filters by
+availability and current context and offers only capabilities that exist in the current wave;
+action-audit ranking may reorder later (decision 14).
+
+| Route                                                                                                     | 1st suggestion                                            | 2nd suggestion                        | 3rd suggestion            | Notes                                                                                          |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `/members`                                                                                                | Find a Member (WF-M01)                                    | Add a New Member (WF-M03)             | Find by Contact (WF-M02)  | Read/prefill in Wave 1.                                                                        |
+| `/members/:memberNo`                                                                                      | Verify Membership (WF-M06) / Revoke Verification (WF-M08) | Assign Shepherd (WF-M09)              | Add Subscription (WF-M12) | Context-filtered by the record's proof state; Wave-1 entries open the owning dialog prefilled. |
+| `/members/new`, `/members/:memberNo/edit`                                                                 | Help Complete This Form                                   | Explain Guardian Requirement (WF-M04) | Save and Open Member      | The pre-prompt explains the current step; no auto-submit.                                      |
+| `/members/archived`                                                                                       | Find an Archived Member                                   | Restore a Member (WF-M16)             | Explain Archive and Purge | Restore opens the owning confirm.                                                              |
+| `/settings`                                                                                               | Change Date Format                                        | Change Appearance                     | Sign Out                  | Preference controls only; sign-out routes through the account flow.                            |
+| Placeholder routes (`/admin/ministries`, `/admin/defaults`, `/admin/audiences`) and dev `/ussd/simulator` | What Is This Page?                                        | What Is Not Built Yet?                | Find the Related Page     | Explain/navigate only; "not available yet".                                                    |
+
+### Implementation-round decisions (owner, 2026-12-17, "all yes" + "put this under feature flag")
+
+1. **Rounds (Q1)** — six rounds, R1–R6, in the order above, one worker each, serial.
+2. **R1 (Q2)** — docs-only Tier 1 round, docs CI profile; R2 waits for owner approval of the amended text after the owner-directed 1214 (`cline-pass`) review.
+3. **R3 pilot scope (Q3)** — claims AC-1…AC-6 and AC-19…AC-22; the AC→round table above records the deferrals; AC-4/AC-6 proved by DOM tests that assert zero write requests and open a real owning dialog read-only-prefilled.
+4. **Execution mode (Q4)** - R2-R5 at Tier 2, peak `worker-flash` seat, independent code reviewer, spec text on the separate review seat (owner-directed 2026-12-17: the R1 review runs on the 1214 build of the peak-selected provider, `cline-pass`), one worker, no parallel tracks (shared shell files/`openapi`/migrations).
+5. **Round mechanics (Q5)** — own worktree/slot from `main`; `round:preflight` fields; round doc committed first; five verbs (`branch, commit, push, pr, merge`); reviewer against `documents/rounds/review-brief.md`; no pre-authorised `publish`.
+6. **Mock homes (Q6)** — shell re-cut in `mockups/v2-shell/`; new feature set `mockups/assistant/` with `documents/mock-claims/assistant.json` (owner admission ruling recorded in R2's doc).
+7. **R2 inventory (Q7)** — the ten states above in R2; voice states in R6, typed directive blocks in R5.
+8. **Sign-off (Q8)** — owner signs R2 as `signed` (no auto-signed); R3/R4 add baseline captures (`capture.spec.ts`/`capture-verify.spec.ts`) in the same round as the screen; `Mock coverage:` line each round.
+9. **Contracts (Q9)** — UI spec amendment in R1; API spec + Zod + `openapi.json` snapshot inside R4 (settings) and R5 (chat) as each round's first commit; no unfrozen contract in `main` between rounds; hand-written fixtures from contract examples with a conformance test (standing backlog exception).
+10. **Degradation (Q10)** — `/v1/assistant/chat` answers `200` with `{ mode: 'model' | 'palette', notice: 'model_unconfigured' | 'level_not_configured' | 'quota_exhausted' | 'provider_unavailable' }`; no new problem codes; `validation_error` remains the only `422`, `too_many_requests` the only `429`; notices render inline. A per-officer, per-level **rate-limit** hit is the `429 too_many_requests` refusal (the client shows it as an inline notice and the deterministic palette stays available), while **quota/daily-budget exhaustion** is the `200 { mode: 'palette', notice: 'quota_exhausted' }` degrade; AC-10's "rate limit … visible notice" is satisfied by the surfaced `429`.
+11. **Spec owns the rounds (Q11)** — this spec owns the rounds table/changelog; round docs cite it; any wave change later is a behavioural amendment (0813 + owner).
+12. **Capability registry (Q12)** — one registry in `ui/src/assistant/capabilities.ts` + `surfaces.ts`, server `tools.ts` keyed by the same ids, and a meta test that the id sets agree, surface ids import, and capability routes exist in `ui/src/app/router.tsx`.
+13. **Page context (Q13)** — `PageContextProvider` in `AppShell` + `usePublishPageContext`; `MemberDetailPage` is Wave 1's only publisher (`{ memberNo, verification: 'unverified' | 'pending' | 'verified' }`); no DOM inference, no duplicate query state.
+14. **Sidebar suggestions (Q14)** — the curated Wave-1 top-3 table below is authoritative for `/members`, `/members/:memberNo`, `/members/new`, `/members/:memberNo/edit`, `/members/archived`, `/settings` and the placeholder/dev routes. Every other route shows the generic explain trio (`What Is This Page?`, `Explain This Page's Actions`, `Find the Related Page`) until its wave; `Open Assistant` is the launcher action and appears once in the 56 px `Menu`, never repeated inside the trio (satisfying AC-2/AC-3). Action-audit ranking only after R4's table and available capabilities.
+15. **Feature flag (Q15 + owner instruction)** — two independent flags, both off by default (above); no config endpoint in Wave 1; disabled server answers `route_not_found`; each round records both settings and tests each direction; the whole assistant sits under these flags ("put this under feature flag").
+16. **Migration (Q16)** — one `0046_assistant` carrying `assistant_settings` (ordered candidates per level JSONB, default level, updated_by/at), `assistant_usage` (officer, level, day → requests, tokens — not `auth_rate_limits`), `assistant_action_audit` (append-only: actor, capability id, target, level, outcome, at + member-purge scrub hook); R4 pre-authorised by name; `smoke`, PGlite migration test, drift check.
+17. **Admin-role gate (Q17)** — middleware `requireAssistantAdmin()` called on both settings verbs; `src/authn/roles.ts` holds the seam and the backlog-row identity; route test asserts it runs; Admin page renders no admin-only claim; the existing backlog row stays the owner.
+18. **No new packages (Q18)** — zero new dependencies across R1–R6: provider adapter over plain `fetch` (`ASSISTANT_PROVIDER_KEY` env-only; model ids only in `assistant_settings`; no SDK), data-processor/DPA decision written into this spec and signed before R5, client `UiDirective` guards hand-written (`ui` has no Zod; server Zod remains the contract with a conformance test), hand-written palette matcher, browser Web Speech API only for voice (R6), server-side STT a later round if needed.
 
 ## Out of Scope
 
