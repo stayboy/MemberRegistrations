@@ -2,9 +2,9 @@
 
 |                        |                                                                                                                                                                                                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "point to reasons page" (2026-12-17); grill round first, then spec/mock as the grill settles                                                                                                                                                                                   |
+| Status                 | OPEN — owner "point to reasons page" (2026-12-17); grill settled (owner all yes 2026-12-17); spec amendment with 0813 next, then the mock sitting                                                                                                                                           |
 | Base                   | `3a38db6`                                                                                                                                                                                                                                                                                   |
-| Tier                   | 2 — provisional until the grill settles the usage-count wire question (Tier 1 if the round proves UI-only against the existing API)                                                                                                                                                         |
+| Tier                   | 2 — settled by the grill (Q1): page + stepped editor + the read's usage-count fields, independent review                                                                                                                                                                                    |
 | Mode                   | `attended` (owner pointed the round; grill frontier presented before any spec/code)                                                                                                                                                                                                         |
 | Worktree               | `notifications-reasons-page` (this session) — sole checkout of `feat/notifications-reasons-page` at open                                                                                                                                                                                    |
 | Review rounds          | 0 build reviews yet; grill pending                                                                                                                                                                                                                                                          |
@@ -16,12 +16,12 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Period   | Class          | Candidate probed | Basis                                                                  |
-| ------------ | -------------- | -------- | -------------- | ---------------- | ---------------------------------------------------------------------- |
-| grill        | pending        | off-peak | `grill-flash`  | pending dispatch | §2: the grill-flash seat runs the round; off-peak order per seats.json |
-| worker       | pending        | —        | `worker-flash` | —                | Settled at build dispatch                                              |
-| reviewer     | pending        | —        | `reviewer-pro` | —                | Tier 2 code-review rule if Tier 2; Tier 1 parent acceptance otherwise  |
-| mock-builder | pending        | —        | `mock-builder` | —                | Only if the grill orders re-cuts/new states beyond signed drawing 50   |
+| Seat         | Picked (local) | Period   | Class          | Candidate probed                    | Basis                                                                                                                                                                      |
+| ------------ | -------------- | -------- | -------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill        | 2026-12-17     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | §2: the grill-flash seat ran the round (loaded `grilling`); owner all yes 2026-12-17. Seat contradicted the parent pre-read (50–54 signed; 51 caps banner stale vs AC-105) |
+| worker       | pending        | —        | `worker-flash` | —                                   | Settled at build dispatch                                                                                                                                                  |
+| reviewer     | pending        | —        | `reviewer-pro` | —                                   | Tier 2 code-review rule if Tier 2; Tier 1 parent acceptance otherwise                                                                                                      |
+| mock-builder | pending        | —        | `mock-builder` | —                                   | Only if the grill orders re-cuts/new states beyond signed drawing 50                                                                                                       |
 
 ## Why
 
@@ -43,7 +43,23 @@ Known tensions the grill must settle (from the parent's pre-read, not settled):
 
 ## Grill
 
-Pending the grill-flash round.
+Grill-flash seat (`opencode/deepseek-v4.1-flash-free`, off-peak lead; the seat loaded the `grilling` skill). Owner answered **all yes** (2026-12-17) — every recommendation below accepted in full. The seat also corrected the parent's pre-read: drawings **50–54 are all signed** (2026-12-07), not 50 alone; and drawing 51's "checks both caps" lock-banner contradicts AC-105 as corrected 2026-12-09 (save enforces no SMS segment cap) and must not be built as drawn.
+
+| #   | Question               | Settled                                                                                                                                                                                                                                                                      |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Tier / shape           | **Tier 2, one round, one worker** (page + 4-step dialog + client writes + read-schema field); split rejected (dead New/Edit for a round)                                                                                                                                     |
+| Q2  | "Used in" counts       | **Extend the one read**: `usedInCount` per reason + `fromScratchCount` on the list, grouped count on `reason_id` + one scalar; wire change (schema/repo/OpenAPI snapshot/client/fixtures). Omit-and-drift rejected                                                           |
+| Q3  | Editor channel control | One shared `ReasonEditorDialog` (create/edit); Reason step carries **Also draft email** + **Bind a WhatsApp template** toggles gating step presence; untick saves no content; WhatsApp from `whatsappTemplateAllowlist(defaults)`, ordered params, ≥1 required; no un-retire |
+| Q4  | Sample previews        | Fixed labelled sample (AC-105 line; sentence "Roofing work is still under way, so the auditorium is not ready."; Ada values), client-side via `ChannelRender`, measured counts, **no cap wording, no lock-banner**; 16 atoms + `{{reason}}` palette                          |
+| Q5  | List page              | One read, client search (label+body) + All/Live/Retired chips derived; reuse `PageFrame`/`NotificationFilterBar`/`RowActionsMenu`; head meta from Q2 fields; **New reason** primary; **no Refresh verb**; empty/no-match/failure states per drawing 50 + AC-106 pattern      |
+| Q6  | Retire                 | **Immediate** from the row menu (Templates-Archive precedent), refetch on success, failure banner; no confirmation dialog                                                                                                                                                    |
+| Q7  | Edit retired           | Confirmed: Edit on retired rows via PUT, stays retired; no Un-retire control, no server change                                                                                                                                                                               |
+| Q8  | Validation/copy        | Local validation mirroring server bounds inline; `CODE_TITLES` += `reason_placeholder_required`, `about_invalid`; API refusals banner in-dialog keeping values, field from detail; no server allowlist check this round                                                      |
+| Q9  | Spec amendments        | **Notifications spec only**: changelog bullet + API-table read fields (Q2) + AC-105 channel-toggle sentence (Q3). No UI-spec clause. 0813 review + owner hash approval before build                                                                                          |
+| Q10 | Mock scope             | **Small sitting before build**: re-cut 51 with the toggles + new states (New reason 2-step, email-only 3-step, list empty/search-miss/read-failure); owner sign-off; catalogue §10a review. Build-undrawn rejected                                                           |
+| Q11 | Tests/captures         | DOM (page/dialog/format), repo counts both drivers + OpenAPI snapshot, e2e (create→composer, retire→not offered) with fixture handlers, baselines + capture-verify for every signed state, `verify` + `smoke` at close                                                       |
+
+Dropped as already settled by the seat (spec/drawings): stepper grammar with Review last and steps only for drafted channels; list chip/column/menu pattern; no segment cap at save; composer already filters retired and refuses retired-restore drafts (`reason_not_found`); retired row menu is Edit only; Reasons already in the UI-spec route map.
 
 ## Deviations
 
