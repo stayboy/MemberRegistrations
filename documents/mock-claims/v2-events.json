@@ -926,17 +926,17 @@
     "51-change-reason-editor": {
       "mock": {
         "path": "mockups/notifications/51-change-reason-editor.png",
-        "sha256": "5b9ee3c347f842ad58ff5c065d76eef770ca886cf0a69f3633b06974007bb31e",
+        "sha256": "026725de99384ec1a7d132b6e8215d683322e31a345527227c984b5c5bf8c5cb",
         "source": "mockups/notifications/51-change-reason-editor.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-07",
-        "sha256": "5b9ee3c347f842ad58ff5c065d76eef770ca886cf0a69f3633b06974007bb31e"
+        "at": "2026-12-17",
+        "sha256": "026725de99384ec1a7d132b6e8215d683322e31a345527227c984b5c5bf8c5cb"
       },
-      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): the SMS bubble and the Inbox screen sit beneath the Reason step's fields on the fixed labelled sample - Sunday Service · Sun 29 Nov 2026 · 09:00–11:00 · Auditorium, a sample sentence and Sample recipient - writing nothing; the backdrop is 50's reasons landing (page-level filter bar, icon row menus, green Live chips). Signed by the owner 2026-12-07."
+      "note": "re-cut 2026-12-07 in round notifications-mocks-final (Grill 3 Q3; amended AC-105): the SMS bubble and the Inbox screen sit beneath the Reason step's fields on the fixed labelled sample - Sunday Service · Sun 29 Nov 2026 · 09:00–11:00 · Auditorium, a sample sentence and Sample recipient - writing nothing; the backdrop is 50's reasons landing (page-level filter bar, icon row menus, green Live chips). Signed by the owner 2026-12-07. Re-cut v9 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q3/Q4/Q10; amended AC-105): the Reason step gains the **Also draft email** and **Bind a WhatsApp template** toggles beside the SMS and Inbox inherit line, both ticked because the drawn edit drafts both; the one-save-checks-both-caps lock banner is deleted, because the save enforces no SMS segment cap and the counts are measured, not bounded; the sample captions carry the measured counts only (SMS 1 segment, Inbox 2 screens); and each placeholder palette chip is a single-click insert button scoped to the field it sits under. Signed by the owner 2026-12-17."
     },
     "52-change-reason-email": {
       "mock": {
@@ -1417,6 +1417,81 @@
         "sha256": "0109603d5d730a49b4954f765f4e491d828890edd61406336fab7882af0b7104"
       },
       "note": "new 2026-12-16 v1 in round notifications-u4b-composer (owner-signed, U4b sitting; AC-92, grill Q5): the Change notices tab with nothing sent yet - the head reads none sent · nothing yet, the door is present, and the body is the empty state: no notice has been sent for this plan, a notice is authored for one date, and a cancelled date is offered too. Signed by the owner 2026-12-16."
+    },
+    "75-change-reason-new": {
+      "mock": {
+        "path": "mockups/notifications/75-change-reason-new.png",
+        "sha256": "371aeacb79f373fe4aa643492977738243cefd6fc7277d66cc726dd1d546d1b1",
+        "source": "mockups/notifications/75-change-reason-new.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "371aeacb79f373fe4aa643492977738243cefd6fc7277d66cc726dd1d546d1b1"
+      },
+      "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q3/Q10; amended AC-105): the create form, titled New reason, on its Reason step with a two-step rail - Reason, Review - and both channel toggles unticked, so no step appears for a channel nothing drafts; the label and body are empty, About unpicked, the placeholder palette is drawn as single-click insert buttons, and the SMS and inbox sample frames carry no body to render. The backdrop is 50's reasons landing. Signed by the owner 2026-12-17."
+    },
+    "76-change-reason-email-only": {
+      "mock": {
+        "path": "mockups/notifications/76-change-reason-email-only.png",
+        "sha256": "1aee0b192d77ab969dd0010e66e1bca674c1e924dd1a76e38be7e5f1254e2296",
+        "source": "mockups/notifications/76-change-reason-email-only.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "1aee0b192d77ab969dd0010e66e1bca674c1e924dd1a76e38be7e5f1254e2296"
+      },
+      "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q3/Q10; amended AC-105): an email-only reason - Cancellation - venue unavailable - on its Email step, the rail reading Reason, Email and Review because no WhatsApp template is bound; its own subject carries the reason placeholder, the write-a-different-body override is ticked with the email-only body and its reset to the inherited text, the placeholder palette sits under that body, and the sample email renders the deviated body. The backdrop is 50's reasons landing. Signed by the owner 2026-12-17."
+    },
+    "77-change-reasons-empty": {
+      "mock": {
+        "path": "mockups/notifications/77-change-reasons-empty.png",
+        "sha256": "4d954110cdaddf2b37115e6ea39975d267aa2b36c372431d7bb6dcd7fdcf323a",
+        "source": "mockups/notifications/77-change-reasons-empty.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "4d954110cdaddf2b37115e6ea39975d267aa2b36c372431d7bb6dcd7fdcf323a"
+      },
+      "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q5/Q10): the catalogue with no reasons - the head reads 0 reasons · 0 live · 0 retired, the chips All 0 / Live 0 / Retired 0, the panel 0 of 0 in view, and the body is the empty state No reasons yet, naming New reason. No used-in or from-scratch count is claimed, because no notice stands behind it. Signed by the owner 2026-12-17."
+    },
+    "78-change-reasons-search-miss": {
+      "mock": {
+        "path": "mockups/notifications/78-change-reasons-search-miss.png",
+        "sha256": "a8d5268b6f37fcf989bfb4e9284bc9c43f216580f88ebe6bcb51a96fd205e9be",
+        "source": "mockups/notifications/78-change-reasons-search-miss.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "a8d5268b6f37fcf989bfb4e9284bc9c43f216580f88ebe6bcb51a96fd205e9be"
+      },
+      "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q5/Q10): a search that matches nothing - harvest in the field, the chips still counting the whole catalogue (All 6 / Live 5 / Retired 1), the panel 0 of 6 in view · 5 offered in the composer - over 50's six-reason catalogue, with the body reading No reason matches and the search covering the label and the body. Signed by the owner 2026-12-17."
+    },
+    "79-change-reasons-read-failure": {
+      "mock": {
+        "path": "mockups/notifications/79-change-reasons-read-failure.png",
+        "sha256": "a680f868bf947ba61f8280b159acd68cfa15feb2a04d8c1901dc46a64c60552d",
+        "source": "mockups/notifications/79-change-reasons-read-failure.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "a680f868bf947ba61f8280b159acd68cfa15feb2a04d8c1901dc46a64c60552d"
+      },
+      "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q5/Q10; AC-106's failure pattern): the read failed - a warning MessageBar with Retry in the panel - and no chips, no search and no panel meta are drawn, so the head claims no count. Signed by the owner 2026-12-17."
     }
   },
   "inventory": [
@@ -3981,7 +4056,7 @@
       "id": "NTF-REASON-EDITOR",
       "story": "NTF-PLAN",
       "state": "51-change-reason-editor",
-      "claim": "The dialog's Reason step edits the label, its About and the one body, with the reason placeholder required and both caps stated.",
+      "claim": "The dialog's Reason step edits the label, its About and the one body, offers Also draft email and Bind a WhatsApp template to add or remove those steps, requires the `{{reason}}` placeholder, shows measured counts with no cap, and its palette inserts a placeholder at the cursor on a single click.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -3989,7 +4064,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-event-notifications.md",
         "anchor": "AC-105",
-        "quote": "its label, its **About**, one body with the required `{{reason}}`"
+        "quote": "ticking one adds its step, unticking removes it"
       },
       "assert": "image",
       "control": "spec"
@@ -4160,6 +4235,93 @@
         "quote": "the save enforces **no** SMS segment cap"
       },
       "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-NEW",
+      "story": "NTF-PLAN",
+      "state": "75-change-reason-new",
+      "claim": "New reason opens on its Reason step with a two-step rail - Reason, then Review - and both channel toggles, Also draft email and Bind a WhatsApp template, unticked, because no channel is drafted yet.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "a step MUST appear only for a\nchannel the reason drafts"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-EMAIL-ONLY",
+      "story": "NTF-PLAN",
+      "state": "76-change-reason-email-only",
+      "claim": "An email-only reason's rail reads Reason, Email and Review, with no WhatsApp step, because no WhatsApp template is bound.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "unticking removes it and saves no content for that channel"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASON-SUBJECT",
+      "story": "NTF-PLAN",
+      "state": "76-change-reason-email-only",
+      "claim": "The Email step's subject carries the `{{reason}}` placeholder, the write-a-different-body override is ticked, and the email body it reveals keeps the placeholder and offers a reset to the inherited text.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-105"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-event-notifications.md",
+        "anchor": "AC-105",
+        "quote": "a body or subject without `{{reason}}` is refused"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "NTF-REASONS-EMPTY-LIST",
+      "story": "NTF-PLAN",
+      "state": "77-change-reasons-empty",
+      "claim": "The empty catalogue reads 0 reasons · 0 live · 0 retired in the head and 0 of 0 in view in the panel, keeps the All 0 / Live 0 / Retired 0 chips, and its body is the empty state No reasons yet, naming New reason as the way to write the first one.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-REASONS-SEARCH-MISS",
+      "story": "NTF-PLAN",
+      "state": "78-change-reasons-search-miss",
+      "claim": "A search that matches nothing leaves the chips counting the whole catalogue - All 6, Live 5, Retired 1 - and the panel meta at 0 of 6 in view · 5 offered in the composer, with the body reading No reason matches and naming the label and the body as what the search covers.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-REASONS-READ-FAILURE",
+      "story": "NTF-PLAN",
+      "state": "79-change-reasons-read-failure",
+      "claim": "A failed read draws a warning MessageBar in the panel saying the reasons could not be read, with Retry its control.",
+      "expect": "PRESENT",
+      "class": "mock-only",
+      "assert": "image"
+    },
+    {
+      "id": "NTF-REASONS-FAILURE-NO-COUNTS",
+      "story": "NTF-PLAN",
+      "state": "79-change-reasons-read-failure",
+      "claim": "A search field, a chip row or a panel count drawn beside the failed read.",
+      "expect": "ABSENT",
+      "class": "mock-only",
+      "assert": "image"
     },
     {
       "id": "NTF-SEND-CARDS",

@@ -61,6 +61,23 @@ Grill-flash seat (`opencode/deepseek-v4.1-flash-free`, off-peak lead; the seat l
 
 Dropped as already settled by the seat (spec/drawings): stepper grammar with Review last and steps only for drafted channels; list chip/column/menu pattern; no segment cap at save; composer already filters retired and refuses retired-restore drafts (`reason_not_found`); retired row menu is Edit only; Reasons already in the UI-spec route map.
 
+## Mock sign-off
+
+Folder: `C:\Users\skwar\source\repos\memberregistrations\mockups\notifications\`. Signed 2026-12-17 (owner "signed") after the Q10 sitting (commit `afd023a` spec first). 52/53/54 unchanged (Dec 7 cuts contradict nothing settled).
+
+| State                                                      | Version | Signed | sha256 (full)                                                      | Changed                                                                                                                 |
+| ---------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `mockups/notifications/51-change-reason-editor.png`        | v9      | signed | `026725de99384ec1a7d132b6e8215d683322e31a345527227c984b5c5bf8c5cb` | channel toggles added (ticked); caps lock-banner deleted; measured-only captions; palette = single-click insert buttons |
+| `mockups/notifications/75-change-reason-new.png`           | v1      | signed | `371aeacb79f373fe4aa643492977738243cefd6fc7277d66cc726dd1d546d1b1` | new: create form, 2-step rail, toggles unticked, empty fields, palette buttons                                          |
+| `mockups/notifications/76-change-reason-email-only.png`    | v1      | signed | `1aee0b192d77ab969dd0010e66e1bca674c1e924dd1a76e38be7e5f1254e2296` | new: email-only rail (Reason/Email/Review), subject with `{{reason}}`, deviation ticked                                 |
+| `mockups/notifications/77-change-reasons-empty.png`        | v1      | signed | `4d954110cdaddf2b37115e6ea39975d267aa2b36c372431d7bb6dcd7fdcf323a` | new: empty catalogue, “No reasons yet” naming New reason                                                                |
+| `mockups/notifications/78-change-reasons-search-miss.png`  | v1      | signed | `a8d5268b6f37fcf989bfb4e9284bc9c43f216580f88ebe6bcb51a96fd205e9be` | new: search miss, chips keep whole-catalogue counts, “No reason matches”                                                |
+| `mockups/notifications/79-change-reasons-read-failure.png` | v1      | signed | `a680f868bf947ba61f8280b159acd68cfa15feb2a04d8c1901dc46a64c60552d` | new: MessageBar + Retry, no chips/search/meta claimed                                                                   |
+
+Mock coverage: claimed 37 · e2e-only 2 · deferred 2 · prose 2.
+
+Catalogue pass (§10a, 1214 temporary seat) ACCEPT on `e73bad35…`: 51 re-pinned v9, 75–79 authored, `NTF-REASON-EDITOR` rewritten (caps clause removed), 7 claims added, inventory unchanged; one P3 noted (“at the cursor” rests on the recorded owner decision, not the static drawing). Record re-pinned in the catalogue commit.
+
 ## Deviations
 
 - **Spec/protected review seat this round (owner, 2026-12-17, temporary, budget):** spec reviews and §10a protected-text reviews for this round run on `ollama-cloud/deepseek-v4.1-flash:1214`, not the 0813 pin. The amendment above was already ACCEPTED by 0813 before the direction; subsequent reviews in this round use 1214 with the basis stated in each record's `fallbackReason`. **Prompt owed only for rounds starting 2026-12-18 or later** (owner, 2026-12-17): at the first such round's open, ask the owner to keep 1214 for spec/protected reviews or revert to the default 0813 pin, before that round's first spec/protected review. This round (opened 2026-12-17) uses 1214 without prompting; do not silently continue either way into a later round.
