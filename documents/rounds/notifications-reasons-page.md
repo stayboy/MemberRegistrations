@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN — owner "point to reasons page" (2026-12-17); grill settled (owner all yes 2026-12-17); spec amendment APPROVED at `bed464d2…` and committed `afd023a`; mock sitting next                   |
+| Status                 | ACCEPTED — Tier 2 ACCEPT on the fallback 1214 code-review seat; slices 1–3, README and §10a records committed; awaiting the owner's push/PR/merge word (attended)                                |
 | Base                   | `3a38db6`                                                                                                                                                                                        |
 | Tier                   | 2 — settled by the grill (Q1): page + stepped editor + the read's usage-count fields, independent review                                                                                         |
 | Mode                   | `attended` (owner pointed the round; grill frontier presented before any spec/code)                                                                                                              |
 | Worktree               | `notifications-reasons-page` (this session) — sole checkout of `feat/notifications-reasons-page` at open                                                                                         |
-| Review rounds          | 0 build reviews yet; grill pending                                                                                                                                                               |
+| Review rounds          | 1 build review — Tier 2 ACCEPT (fallback 1214; free code-review lead usage-limited); grill + 1214 §10a passes precede                                                                            |
 | Gate runs in parent    | 1 (baseline)                                                                                                                                                                                     |
 | Spec                   | Notifications spec FR-83 + AC-105 as amended 2026-12-17 at `bed464d2…` (usage-count read fields + AC-105 channel toggles; 0813 ACCEPT, owner approved, commit `afd023a`); no UI-spec clause (Q9) |
 | Workers                | `single`                                                                                                                                                                                         |
@@ -16,12 +16,12 @@
 
 ## Seats
 
-| Seat         | Picked (local) | Period   | Class          | Candidate probed                    | Basis                                                                                                                                                                      |
-| ------------ | -------------- | -------- | -------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| grill        | 2026-12-17     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | §2: the grill-flash seat ran the round (loaded `grilling`); owner all yes 2026-12-17. Seat contradicted the parent pre-read (50–54 signed; 51 caps banner stale vs AC-105) |
-| worker       | pending        | —        | `worker-flash` | —                                   | Settled at build dispatch                                                                                                                                                  |
-| reviewer     | pending        | —        | `reviewer-pro` | —                                   | Tier 2 code-review rule if Tier 2; Tier 1 parent acceptance otherwise                                                                                                      |
-| mock-builder | pending        | —        | `mock-builder` | —                                   | Only if the grill orders re-cuts/new states beyond signed drawing 50                                                                                                       |
+| Seat         | Picked (local) | Period   | Class          | Candidate probed                                                                     | Basis                                                                                                                                                                      |
+| ------------ | -------------- | -------- | -------------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill        | 2026-12-17     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free`                                                  | §2: the grill-flash seat ran the round (loaded `grilling`); owner all yes 2026-12-17. Seat contradicted the parent pre-read (50–54 signed; 51 caps banner stale vs AC-105) |
+| worker       | 2026-12-17     | off-peak | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017`                                              | Off-peak lead; three slices built, parent-integrated                                                                                                                       |
+| reviewer     | 2026-12-17     | off-peak | `reviewer-pro` | free code-review lead failed (usage limit) → `ollama-cloud/deepseek-v4.1-flash:1214` | Tier 2 code review ACCEPT (fallback basis recorded); spec/§10a reviews on 1214 per owner temporary direction                                                               |
+| mock-builder | 2026-12-17     | off-peak | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017`                                     | Q10 sitting: 51 re-cut v9 + 75–79 authored (owner signed 2026-12-17)                                                                                                       |
 
 ## Why
 
@@ -86,9 +86,9 @@ Catalogue pass (§10a, 1214 temporary seat) ACCEPT on `e73bad35…`: 51 re-pinne
 
 ## Review
 
-Pending build.
+**Tier 2 — ACCEPT** (fallback seat `ollama-cloud/deepseek-v4.1-flash:1214`; the free code-review lead `opencode/deepseek-v4.1-flash-free` hit its usage limit on dispatch and was disabled for the day per the reviewer-pro rule). Both axes clean: wire counts (required schema/client/OpenAPI fields, grouped LEFT JOIN + scalar in one transaction, stable order, no parameter, both-driver tests, update/retire carry real counts), list page (one read, client search/chips/meta, channel cells, immediate retire + failure banner, empty/miss/failure states, no Refresh), editor (toggle-gated steps & payload, local validation mirroring server, single-click field-scoped palette, fixed-sample measured previews no cap wording, Review last, retired edit stays retired, refusal routing), standards (Fluent-first, `ReasonEditorSample`/format extractions, wire-body tests, README drifts honest). Five P3 notes (not blocking; deferred to backlog row `Reasons-page deferred P3s (Tier 2 review)`): transaction snapshot comment vs READ COMMITTED on pg; `ReasonEditorSample` email card hand-rendered while comment says ChannelRender + README not naming the email divergence; fixture drawing-50 rows without `{{reason}}` subject + `useChangeReasonsDrawing50` doc contradicting PUT fallback; `reasonHeadMeta` drops the from-scratch clause at zero reasons; stale slice-2 header comment in ReasonsPage.dom.test.
 
-Seat: consistent — pending the grill and close review; reviewer (if Tier 2) stays independent of the worker.
+Seat: consistent — independent reviewer (`ollama-cloud/deepseek-v4.1-flash:1214`) distinct from the worker (`ollama-cloud/deepseek-v4.1-flash:1017`); spec/§10a reviews on 1214 per the owner's temporary direction (basis recorded in each record entry).
 
 ## Verification
 
@@ -104,4 +104,4 @@ gate-run 2026-12-17T05:24:07.046Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** — Tier 2 ACCEPT without blocking findings. Slices 1–3 committed (`5de5fa3`, `e467e82`, `8d20ab8`), README + §10a records (`ec430a4`); parent `verify:fast` 4/4 at slice 3. Five P3 notes in backlog row `Reasons-page deferred P3s (Tier 2 review)`. Spec/§10a reviews on 1214 under the owner's temporary 2026-12-17 direction; the keep-or-revert prompt is owed only for rounds starting 2026-12-18 onward. This round is attended: push, PR and merge wait on the owner's separate word.
