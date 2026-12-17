@@ -31,6 +31,7 @@ import { PageFrame } from '../../components/PageFrame';
 import { RowActionsMenu } from '../../components/RowActionsMenu';
 import { useNotificationListStyles } from '../../components/notification-list-styles';
 import { writeFailure, type WriteFailure } from '../../format/write-errors';
+import { ReasonEditorDialog } from './ReasonEditorDialog';
 import {
   REASON_HEAD_BASE,
   REASON_STATE_FILTERS,
@@ -91,15 +92,29 @@ export interface ReasonEditorRequest {
 
 export interface ReasonsPageProps {
   /**
-   * Slice 3's integration point. The page owns the request state: **New
-   * reason** and a row's **Edit** set it, and this renderer mounts the
-   * `ReasonEditorDialog` over the page with that request and the close
-   * callback. Closing refetches the catalogue, so the row a save wrote (or the
-   * row a create added) is drawn on the same response the chips count. Slice 2
-   * ships the seam only; with no renderer the verbs still draw (drawing 50
-   * parity) but no dialog opens yet.
+   * The editor seam. The page owns the request state: **New reason** and a
+   * row's **Edit** set it, and the renderer mounts the `ReasonEditorDialog`
+   * over the page with that request and the close callback. Closing refetches
+   * the catalogue, so the row a save wrote (or the row a create added) is drawn
+   * on the same response the chips count.
+   *
+   * Slice 3 mounts the real dialog by default; a test may pass its own renderer
+   * to observe the seam without the dialog's own reads.
    */
   readonly renderEditor?: (request: ReasonEditorRequest, onClose: () => void) => ReactNode;
+}
+
+/** The real editor behind the seam: one dialog for a create and an edit. */
+function mountReasonEditor(request: ReasonEditorRequest, onClose: () => void): ReactNode {
+  return (
+    <ReasonEditorDialog
+      // A new mount per open, so a second open never inherits the first draft.
+      key={request.reason?.id ?? 'new'}
+      mode={request.mode}
+      reason={request.reason}
+      onClose={onClose}
+    />
+  );
 }
 
 /**
@@ -383,7 +398,7 @@ export function ReasonsPage({ renderEditor }: ReasonsPageProps = {}) {
         </section>
       </div>
 
-      {editor && renderEditor ? renderEditor(editor, closeEditor) : null}
+      {editor ? (renderEditor ?? mountReasonEditor)(editor, closeEditor) : null}
     </PageFrame>
   );
 }

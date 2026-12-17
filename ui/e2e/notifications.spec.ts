@@ -215,4 +215,89 @@ test.describe('notifications', () => {
     ).toBeVisible();
     await expect(page.getByRole('option', { name: 'Public holiday' })).toHaveCount(0);
   });
+
+  test('the editor creates a reason and the composer offers it', async ({ page }) => {
+    // AC-105 (grill Q3, Q11): one dialog creates a reason, and the composer's
+    // Why dropdown - which reads the same catalogue - offers it next.
+    await open(page, '/notifications/reasons');
+    await expect(page.getByRole('table', { name: 'Change reasons' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'New reason' }).click();
+    const dialog = page.getByRole('dialog', { name: 'New reason' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('textbox', { name: 'Label' }).fill('Roofing finished');
+    await dialog.getByRole('combobox', { name: 'About' }).click();
+    await page.getByRole('option', { name: 'One date' }).click();
+    await dialog
+      .getByRole('textbox', { name: 'Body' })
+      .fill('Sunday Service on {{occurrenceDate}} is cancelled. {{reason}}');
+    // The fixed sample renders the body the officer wrote, measured, uncapped.
+    await expect(dialog.getByText(/Sample recipient · \d+ segments?/)).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Next', exact: true }).click();
+    await expect(dialog.getByText('Saving does not send.', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Save reason' }).click();
+
+    // The save closes the dialog and the page refetches: the new row is drawn
+    // and the chips count it.
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole('table', { name: 'Change reasons' })).toContainText(
+      'Roofing finished',
+    );
+    await expect(page.getByRole('button', { name: 'Live 5' })).toBeVisible();
+
+    await page.clock.setFixedTime(new Date('2026-12-06T12:00:00.000Z'));
+    await open(page, '/events/event-compose/notifications?compose=2026-12-13');
+    await expect(
+      page.getByRole('dialog', { name: 'Send a change notice - Sunday Service' }),
+    ).toBeVisible();
+    await page.getByRole('combobox', { name: 'Reason template' }).click();
+    await expect(page.getByRole('option', { name: 'Roofing finished' })).toBeVisible();
+  });
+
+  test('an edit to a reason’s body reaches the composer’s render', async ({ page }) => {
+    // AC-105 (grill Q7): Edit writes the same catalogue the composer reads, so
+    // the next notice composed from that reason renders the edited body.
+    await open(page, '/notifications/reasons');
+    const row = page
+      .getByRole('table', { name: 'Change reasons' })
+      .getByRole('row')
+      .filter({ hasText: 'Cancellation - leader unavailable' });
+    await row
+      .getByRole('button', { name: 'Actions for Cancellation - leader unavailable' })
+      .click();
+    await page.getByRole('menuitem', { name: 'Edit' }).click();
+
+    const dialog = page.getByRole('dialog', {
+      name: 'Edit reason — Cancellation - leader unavailable',
+    });
+    await expect(dialog).toBeVisible();
+    await dialog
+      .getByRole('textbox', { name: 'Body' })
+      .fill('Our leader is unavailable: {{reason}} Roofing finished early.');
+    // The rail's own Review step: the reason drafts an email, so Next would land
+    // on Email rather than Review.
+    await dialog
+      .getByRole('navigation', { name: 'Reason steps' })
+      .getByRole('button', { name: /^Review/ })
+      .click();
+    await expect(
+      dialog.getByText('Our leader is unavailable: {{reason}} Roofing finished early.'),
+    ).toBeVisible();
+    await dialog.getByRole('button', { name: 'Save reason' }).click();
+    await expect(dialog).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date('2026-12-06T12:00:00.000Z'));
+    await open(page, '/events/event-compose/notifications?compose=2026-12-13');
+    await page.getByRole('combobox', { name: 'Reason template' }).click();
+    await page.getByRole('option', { name: 'Cancellation - leader unavailable' }).click();
+    await page.getByLabel('Reason for the change').fill('Roofing finished early.');
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+
+    // Content's SMS page draws the composed date's own render.
+    await expect(page.getByText('What each channel sends', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/Our leader is unavailable: Roofing finished early\./),
+    ).toBeVisible();
+  });
 });

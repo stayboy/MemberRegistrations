@@ -260,3 +260,68 @@ test('verify mock: notifications reasons read failure (79)', async ({ page, gate
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
   await assertBaseline(page, 'notifications-reasons-read-failure');
 });
+
+/** The reason editor, opened from drawing 50's own row (see `capture.spec.ts`). */
+async function openReasonEditor(page: Page, label: string, height: number): Promise<void> {
+  await openScreen(page, '/notifications/reasons', { width: 1440, height });
+  await page.getByRole('button', { name: `Actions for ${label}` }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await expect(page.getByRole('dialog', { name: `Edit reason — ${label}` })).toBeVisible();
+}
+
+function editorStep(page: Page, name: RegExp) {
+  return page.getByRole('navigation', { name: 'Reason steps' }).getByRole('button', { name });
+}
+
+test('verify mock: notification reason editor (51)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1450);
+  await expect(page.getByText('Sample recipient · 1 segment')).toBeVisible();
+  await assertBaseline(page, 'notification-reason-editor');
+});
+
+test('verify mock: notification reason editor email (52)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1150);
+  await editorStep(page, /^Email/).click();
+  await expect(page.getByText('Grace Chapel · the church office')).toBeVisible();
+  await assertBaseline(page, 'notification-reason-editor-email');
+});
+
+test('verify mock: notification reason editor whatsapp (53)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1150);
+  await editorStep(page, /^WhatsApp/).click();
+  await expect(page.getByRole('combobox', { name: 'Parameter 3' })).toContainText('reason');
+  await assertBaseline(page, 'notification-reason-editor-whatsapp');
+});
+
+test('verify mock: notification reason editor review (54)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - weather', 1450);
+  await editorStep(page, /^Review/).click();
+  await expect(page.getByText('Saving does not send.', { exact: true })).toBeVisible();
+  await assertBaseline(page, 'notification-reason-editor-review');
+});
+
+test('verify mock: notification reason new (75)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 1250 });
+  await page.getByRole('button', { name: 'New reason' }).click();
+  await expect(page.getByRole('dialog', { name: 'New reason' })).toBeVisible();
+  await assertBaseline(page, 'notification-reason-new');
+});
+
+test('verify mock: notification reason email only (76)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openReasonEditor(page, 'Cancellation - venue unavailable', 1250);
+  await editorStep(page, /^Email/).click();
+  await page.getByRole('checkbox', { name: 'Write a different body for email' }).click();
+  await page
+    .getByRole('textbox', { name: 'Email body' })
+    .fill(
+      'Sunday Service on {{occurrenceDate}} is cancelled. {{reason}} Reply to this email if you need a lift.',
+    );
+  await expect(page.getByText('subject, own or inherited body')).toBeVisible();
+  await assertBaseline(page, 'notification-reason-email-only');
+});

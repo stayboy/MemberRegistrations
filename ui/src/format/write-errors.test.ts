@@ -146,6 +146,31 @@ describe('writeFailure', () => {
     expect(noOccurrence.repair?.sentence).toMatch(/add a future date/);
   });
 
+  it('titles the reason editor’s two refusal codes', () => {
+    expect(
+      writeFailure(
+        new ApiError(422, 'The body must carry {{reason}}', {
+          code: 'reason_placeholder_required',
+        }),
+        'The reason could not be saved',
+      ),
+    ).toEqual({
+      title: 'The reason placeholder is required',
+      message: 'The body must carry {{reason}}',
+      code: 'reason_placeholder_required',
+    });
+    expect(
+      writeFailure(
+        new ApiError(422, 'about: must be one of date, announce', { code: 'about_invalid' }),
+        'The reason could not be saved',
+      ),
+    ).toEqual({
+      title: 'That About value is not recognised',
+      message: 'about: must be one of date, announce',
+      code: 'about_invalid',
+    });
+  });
+
   it('keeps the surface title for an uncoded or unrecognised failure', () => {
     expect(
       writeFailure(new ApiError(422, 'The date is invalid'), 'The date was not cancelled'),

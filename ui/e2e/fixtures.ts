@@ -4203,7 +4203,9 @@ const CHANGE_REASONS_FIXTURE: {
       about: 'date',
       content: {
         body: 'Our leader is unavailable: {{reason}}',
-        email: { subject: 'A change to 13 Dec' },
+        // A subject the reason write accepts: FR-83 refuses one without the
+        // placeholder, so the fixture carries what the server would store.
+        email: { subject: 'Cancelled: {{eventName}} on {{occurrenceDate}} - {{reason}}' },
       },
       usedInCount: 1,
       retiredAt: null,
@@ -4267,11 +4269,13 @@ const CHANGE_REASONS_DRAWING_50: {
       label: 'Cancellation - weather',
       about: 'date',
       content: {
-        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
-        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+        // The editor drawings' own copy (51–54): the body carries the date atom,
+        // and the email's subject carries the event and the sentence.
+        body: 'Sunday Service on {{occurrenceDate}} is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Cancelled: {{eventName}} on {{occurrenceDate}} - {{reason}}' },
         whatsapp: {
           template: 'service_cancelled_v1',
-          parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
+          parameterMap: { eventName: 1, occurrenceDate: 2, reason: 3 },
         },
       },
       usedInCount: 12,
@@ -4286,8 +4290,10 @@ const CHANGE_REASONS_DRAWING_50: {
       label: 'Cancellation - venue unavailable',
       about: 'date',
       content: {
-        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
-        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+        // Drawing 76's email-only row: a subject carrying the sentence and no
+        // WhatsApp binding, so the editor's rail draws Reason · Email · Review.
+        body: 'Sunday Service on {{occurrenceDate}} is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Cancelled: {{eventName}} on {{occurrenceDate}} - {{reason}}' },
       },
       usedInCount: 4,
       retiredAt: null,
@@ -6443,7 +6449,9 @@ function buildRoutes(
         if (composeState.emptyReasons) return reply({ reasons: [], fromScratchCount: 0 });
         if (composeState.drawingReasons) {
           return reply({
-            reasons: [...composeState.drawingReasons],
+            // A drawing row an editor capture saved reads back from the store,
+            // so the story's table shows what the write stored.
+            reasons: composeState.drawingReasons.map((row) => reasonState.get(row.id) ?? row),
             fromScratchCount: CHANGE_REASONS_DRAWING_50.fromScratchCount,
           });
         }
@@ -6477,7 +6485,13 @@ function buildRoutes(
       method: 'PUT',
       pattern: /^\/gateway\/v1\/notification-change-reasons\/([^/]+)$/,
       handle: (call, [id]) => {
-        const existing = reasonState.get(id!);
+        // The drawing-50 story is a read story; an editor capture that saves one
+        // of its rows edits the row it read, so the row is found in the story.
+        const existing =
+          reasonState.get(id!) ??
+          (id?.startsWith('reason-d50-')
+            ? CHANGE_REASONS_DRAWING_50.reasons.find((row) => row.id === id)
+            : undefined);
         if (!existing) {
           return codedProblem(404, 'reason_not_found', 'The reason was not found');
         }

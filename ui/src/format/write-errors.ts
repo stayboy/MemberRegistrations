@@ -43,6 +43,10 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   reason_not_plain: 'The sentence cannot carry {{',
   reason_too_long: 'The notice is too long for a channel',
   reason_not_found: 'That reason template is no longer offered',
+  // The reason editor's own two refusals (FR-83, AC-105): the shared body or the
+  // email subject without `{{reason}}`, and an About outside the six.
+  reason_placeholder_required: 'The reason placeholder is required',
+  about_invalid: 'That About value is not recognised',
   body_empty: 'The notice body is empty',
   compose_stale: 'A fact moved since this notice was composed',
   plan_not_in_force: 'The notice needs a plan in force',

@@ -98,6 +98,8 @@ Seat: consistent — pending the grill and close review; reviewer (if Tier 2) st
 
 - **Slice 2** (Reasons list page): one read, client search/chips, head/panel meta from the slice-1 counts, channel cells, immediate retire, empty/search-miss/read-failure states; router placeholder replaced; drawing-50 fixture story isolated from the composer fixture. DOM 11 new + full DOM lane 639, e2e notifications 7 + broader 27, captures 50/77/78/79 shot and verified at zero tolerance. Parent `verify:fast` **4/4 PASS** (gate-run 2026-12-17T06:58:20.780Z). New/Edit draw but open nothing until slice 3's editor lands behind the page's `renderEditor` seam (recorded slice-2 scope).
 
+- **Slice 3** (stepped editor): `ReasonEditorDialog` behind slice 2's seam (create/edit, toggles gate steps, deviations, ordered WhatsApp params from the defaults allowlist), fixed-sample client previews via `ChannelRender` with measured counts and no cap wording, single-click field-scoped palette insertion, local validation + refusal field routing, retired-edit stays retired. Email deviation body is a plain textarea (reason schema carries a string, ≤8000 — no TipTap document shape). DOM editor 12 + format 20, e2e create→composer and edit→render, captures 51–54/75/76 at zero tolerance. Parent `verify:fast` **4/4 PASS** (gate-run 2026-12-17T07:25:12.909Z). Pre-existing capture-verify drift on `notifications-plans`/`-not-revised`/`-cancel` fails identically on clean `e467e82` (verified by stash/run/pop) — not this slice.
+
 gate-run 2026-12-17T05:24:07.046Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance
