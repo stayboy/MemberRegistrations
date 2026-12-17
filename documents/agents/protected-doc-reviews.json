@@ -437,15 +437,14 @@
     },
     {
       "path": ".github/merge-policy.md",
-      "sha256": "f9a47bb70435736f5318739da495acb0521fbb8e8809ba2ab834b84f42272939",
-      "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round ci-path-aware-gating)",
-      "model": "deepseek-v4.1-flash:1214",
-      "build": "1214",
-      "fallbackReason": "Owner directed 2026-12-17 that spec and protected-text reviews for rounds opened that day run on the temporary 1214 rung; the 0813 pin is deferred for these rounds only. The keep-1214-or-revert prompt is owed from the first round starting 2026-12-18.",
-      "reason": "changes: section Status checks now records that the three jobs are always created - no path filters and no job-level `if:` - because a skipped job leaves a required check pending and blocks the merge, and that the diff decides only how much of each job runs, citing AGENTS.md section 7; the required-checks sentence and the ruleset facts (id 26950867, no bypass actors) are unchanged. why: the gating workflow lands in the same PR, and the old \"no path filters, so the jobs always report\" sentence would misdescribe it. rejected: the same alternatives as AGENTS.md section 7.",
+      "sha256": "1ac360b7eb898df7447fa13c9222e04cc8b6269595dd08d9447bb4e7f0b5a7dc",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: the `publish` paragraph of `.github/merge-policy.md` gains the reserved clean-main tree (the parent creates it once and brings it to the merged commit with `sync`; a tree behind that commit is a refusal), the tracked `documents/publish-log.md` (appends one line: time, merged commit, project, each service state, both local URLs, who dispatched; the parent-verified line is the durable record) and `docker-unavailable` (a stopped daemon parks the publish until the owner starts Docker, with one re-dispatch, per the seat file). why: the owner answered the publish-unblock grill Q1-Q9 all yes on 2026-12-17 and the `publish` verb described a flow no seat could run, because the shared checkout holds `main` and its MinIO pulls are denied. rejected: a fresh clone per publish, a forced second checkout on `main`, a compose project rename, profiles or a mirror for MinIO, and the parent silently running compose as a habit. Findings across two passes: F1-F5 (who dispatched, reserved-tree mechanics, append-only, docker-unavailable closure, log authority) closed on the reviewed bytes.",
       "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on the exact bytes above by the temporary 1214 seat (see fallbackReason): all three hashes recomputed and matched; the three REWORK findings closed (full verify profile versus UI no-ops wording, \"verify remains required\", and the policy Gates line aligned); accepted gap clauses G3-G8 intact; no remaining false statement about the gate and no contradiction with the merge policy Status checks.",
-      "at": "2026-12-17T10:03:17.895Z"
+      "attestation": "Section 10a ACCEPT on the exact bytes by the 0813 seat: hash recomputed and matched; the Verb-glossary publish row, the preceding clean-main sentence, AGENTS.md section 9, the seat files and the sync verb checked for contradiction; all five findings confirmed closed.",
+      "at": "2026-12-17T12:40:48.528Z"
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
