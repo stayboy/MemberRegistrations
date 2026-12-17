@@ -100,7 +100,12 @@ is the ranking, and a later candidate runs on this same file. If you cannot run 
 
 The closed list matches the git executor's: provider auth or model-not-found, HTTP 4xx/5xx, HTTP 429,
 a tool call that times out, a prose-only response with no tool call, a context or output cap too small
-to carry the brief, or an empty/refusal response. Slow-but-correct is not unavailable.
+to carry the brief, an empty/refusal response, or `docker-unavailable` - the daemon is not answering,
+for example `docker info` fails or the `dockerDesktopLinuxEngine` pipe is absent - which is detected
+before any build. Slow-but-correct is not unavailable.
+
+A `docker-unavailable` publish is reported without attempting a build; the publish waits for the owner
+to start Docker, and the identical brief is re-dispatched once afterwards.
 
 A `shell-permission-denied` tool rejection is retried **once**, with the identical command and nothing
 else, and the retry is named in the `RESULT` line. Never retry after a `REFUSED`.

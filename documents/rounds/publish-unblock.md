@@ -235,7 +235,13 @@ Pending.
 
 ## Review
 
-Seat: pending — no reviewer has run yet; the Implementer row is judged at the close review.
+Section 10a: `.github/merge-policy.md` ACCEPT on the 0813 seat after two passes (F1-F5 closed on
+`1ac360b7…`); the record entry is re-pinned in the same commit. The seat files gained the
+`docker-unavailable` classification (not a protected edit; code review only), and
+`documents/publish-log.md` is created with the header only.
+
+Seat: consistent — the protected-text review ran on the 0813 pin; the publish seat probe and the
+publish itself follow Q8 (rung 2 probed, the parent route recorded if no rung answers).
 
 ## Deviations
 

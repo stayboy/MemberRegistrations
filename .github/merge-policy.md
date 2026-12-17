@@ -52,7 +52,15 @@ after a merge, so what it publishes is the merged tree rather than a branch; the
 any other branch, on a non-empty `git status --porcelain`, or when `HEAD` is not the commit the
 brief names as merged. It takes no `git-executor` brief, so draws nothing from
 `git-seat-budget:`, and it leaves the tree exactly as it found it. Only the owner dispatches it,
-and `go unattended` never pre-authorises it.
+and `go unattended` never pre-authorises it. `publish` runs from a clean `main` checkout reserved
+for it: the reserved tree holds the branch and no other working copy does, so a publish never
+moves or cleans another session's tree. The parent creates that tree once and brings it to the
+merged commit with the `sync` verb before dispatch; a tree behind that commit is a refusal. Each
+publish appends one line to `documents/publish-log.md` - time, merged commit, project, each
+service's state, both local URLs and who dispatched - and the parent verifies the line before it
+stands; the line, not the seat's report, is the durable record. A stopped Docker daemon is reported
+as `docker-unavailable`, never as a failed build: the publish parks until the owner starts Docker,
+and the identical brief is re-dispatched once, as the seat's Unavailability section defines.
 
 An action may be executed by the `git-executor` seat (`.opencode/agents/git-executor.md`) on a brief
 that quotes the owner's verb; the parent verifies the result. Delegation changes who runs the
