@@ -64,14 +64,14 @@
     },
     "publish-executor": {
       "peak": [
-        "opencode/deepseek-v4.1-flash-free",
-        "cline-pass/cline-pass/mimo-v2.6-pro",
-        "openrouter/deepseek/deepseek-v4.1-flash-1017"
+        "cline-pass/cline-pass/deepseek-v4.1-flash-1017",
+        "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "opencode/deepseek-v4.1-flash-free"
       ],
       "offPeak": [
-        "opencode/deepseek-v4.1-flash-free",
-        "cline-pass/cline-pass/mimo-v2.6-pro",
-        "openrouter/deepseek/deepseek-v4.1-flash-1017"
+        "cline-pass/cline-pass/deepseek-v4.1-flash-1017",
+        "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "opencode/deepseek-v4.1-flash-free"
       ]
     },
     "protected-writer": {
