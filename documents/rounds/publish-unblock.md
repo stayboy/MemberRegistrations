@@ -1,17 +1,17 @@
 # Round - publish-unblock
 
-|                        |                                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "take to the grill to resolve issues with publish" (2026-12-17); grill seat writing the frontier |
-| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                                         |
-| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                          |
-| Base                   | `5134a3b`                                                                                                     |
-| Review rounds          | 0                                                                                                             |
-| Gate runs in parent    | 1                                                                                                             |
-| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work          |
-| Workers                | `single`                                                                                                      |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                       |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                             |
+|                        |                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — grill round 1 answered: owner "all yes" for Q1-Q9 (2026-12-17); merge-policy amendment and its 0813 review next |
+| Tier                   | 1 — Q1 answered yes: publish path only, no src/ui change, one round                                                    |
+| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                                   |
+| Base                   | `5134a3b`                                                                                                              |
+| Review rounds          | 0                                                                                                                      |
+| Gate runs in parent    | 1                                                                                                                      |
+| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work                   |
+| Workers                | `single`                                                                                                               |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                                |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                      |
 
 ## Context
 
@@ -193,9 +193,35 @@ line. Also observed: the project's containers came from both the shared checkout
 `...\worktree\bf3bc8\ussd-budget`, and no `member-registrations_minio-data` volume exists, which is what
 says no stack has ever reached MinIO.
 
+### Owner answers (2026-12-17)
+
+The owner answered **all yes for Q1-Q9**. Settled:
+
+1. **Tier 1, publish path only** — governing text, an override only if Q4 falls back, the publish
+   evidence; no `src/`/`ui/` or deployed behaviour; the rest to the backlog.
+2. **A reserved clean `main` worktree** for publish; other sessions work on branch worktrees and the
+   shared checkout gives up `main`.
+3. **The rule lives in `.github/merge-policy.md`** (two sentences in the `publish` paragraph); the seat
+   and its four refusal checks stay as they are.
+4. **Docker Hub login is primary** (owner-run, outside the seat); a publish-only override
+   (`FLIER_STORE: db`, MinIO dependency reset) is the approved fallback with the S3 flier path recorded
+   as an unproven gap.
+5. **Keep the pinned `name: member-registrations`** and the shared volumes; one stack up at a time.
+6. **Pre-flight, new `FALLBACK: docker-unavailable`, one re-dispatch** after the owner starts Docker; the
+   seat never starts an application.
+7. **A tracked `documents/publish-log.md`**, one line per publish, referenced from the merge-policy
+   sentence.
+8. **Probe rung 2**, use the first rung that answers, and if none answers authorise the parent to run
+   `docker compose build`, `up -d` and `ps` itself for this publish, recorded.
+9. **Closure on this round's own merge commit** — `db`, `migrate` exit 0, `app`, `ui` healthy, both URLs
+   answering, the log line written; publishing `5134a3b` is a dry run; the listed park conditions hold.
+
 ## Plan
 
-Pending the grill answers.
+Protected edit to the `publish` paragraph of `.github/merge-policy.md` (reserved tree, publish log,
+`docker-unavailable`), reviewed on the 0813 seat under §10a; the seat file gains the new closed-list
+classification; `documents/publish-log.md` is created; then the round merges and the publish of that
+merge commit closes it (Q9). The Docker Hub login is the owner's step; the override is the fallback.
 
 ## Verification
 
