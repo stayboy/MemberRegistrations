@@ -2,8 +2,8 @@
 
 |                        |                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "open the grill round for ci aware gating" (2026-12-17); grill seat writing the frontier                                                |
-| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                                                                                |
+| Status                 | OPEN — grill round 1 answered: owner "all yes for Q1-Q13" (2026-12-17); spec amendment and its review next                                           |
+| Tier                   | 2 — Q1 answered yes: workflow gating, classifier + tests, protected policy text, one PR                                                              |
 | Mode                   | `attended` (the owner opened the round; each amendment waits for answers)                                                                            |
 | Base                   | `5400946`                                                                                                                                            |
 | Review rounds          | 0                                                                                                                                                    |
@@ -180,9 +180,45 @@ HEAD` against `HEAD` (three-dot), the same base `check-round` uses, with the `ch
 Nothing above is settled: the owner's answers are the record, and the spec-amendment step follows the
 same round.
 
+### Owner answers (2026-12-17)
+
+The owner answered **all yes for Q1-Q13**. Settled decisions, in the round's order:
+
+1. **Tier 2, one round, one PR** — workflow gating, the classifier module, its tests and the protected
+   policy text travel together.
+2. **Docs-only is an allowlist** — `documents/**`, root `*.md`, `.opencode/**/*.md`,
+   `.github/**/*.md`; every unlisted path runs full. Unknown or errored detection means full.
+3. **One-directional lane skipping** — `ui` and `ui-e2e` run only on `ui/**` or a shared input
+   (`package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `.github/workflows/**`);
+   `verify` always runs, full except on the docs-only allowlist. No API-only skipping.
+4. **Always-created jobs, step-level gating** — no job-level `if:`; a `changes` job that cannot fail
+   (all lanes full by default, detection errors keep the defaults); no aggregator this round.
+5. **Classifier is a tested Node module** — `scripts/ci/classify-lanes.mjs` exporting
+   `classifyLanes(paths)` plus a thin CLI; no inline bash, no third-party action.
+6. **Pinned Playwright container** — `mcr.microsoft.com/playwright:v<installed @playwright/test>-noble`,
+   replacing `npx playwright install --with-deps chromium`, as its own commit.
+7. **Protected `merge-policy.md` text in this PR** — through the `protected-writer` seat, 0813 review,
+   hash re-pin in the same commit.
+8. **Classifier tested twice** — a table-driven unit test (docs-only, ui, mixed, unknown path, empty
+   list, CLI diff-failure) and a `tests/meta/` guard parsing `ci.yml` for the three job names, no
+   job-level `if:`, and gated conditions reading the `changes` outputs.
+9. **Closing evidence** — `npm run verify` green local and CI; `gh pr checks` showing all three
+   reported; a throwaway docs-only PR and a `ui/` PR after merge with wall clock; one run fed an
+   unknown path going full; the `gate-run` signature unchanged.
+10. **`push` to `main` runs all three jobs in full**, ungated.
+11. **Three-dot diff from `git merge-base origin/main HEAD`**, `fetch-depth: 0` in `changes`.
+12. **A `docs` profile in `scripts/verify.mjs`** — `skill`, `check-round`, `format`, a new `meta`
+    gate running `vitest run tests/meta` — ending in a `gate-run … profile=docs` line.
+13. **Artefact sharing and the three `npm ci` runs are deferred** to `documents/backlog.md`.
+
 ## Plan
 
-Pending the grill answers.
+Spec amendment first (AGENTS.md §7 and `.github/merge-policy.md` §Status checks), reviewed on 1214
+under the owner's temporary direction for 2026-12-17 rounds, then the owner's explicit approval, then
+three worker slices: (1) `classify-lanes.mjs` + unit table + `tests/meta` workflow guard;
+(2) `ci.yml` `changes` job, step gating, `docs` profile in `verify.mjs` + `gates.mjs`;
+(3) `ui-e2e` Playwright container and the protected policy text. Parent integrates, runs
+`verify:fast` and (where the pg lane is available) `verify`; an independent Tier 2 review follows.
 
 ## Verification
 
@@ -193,6 +229,10 @@ gate-run 2026-12-17T09:46:11.900Z profile=fast steps=4/4 lines=4 bytes=913
 The first `verify:fast` on this worktree lost two API test workers to a fork crash (exit 2147483651,
 `notification-replay` and `attendance-codes`) with Docker Desktop also running; the re-run passed 4/4.
 That is one automatic re-run, recorded here.
+
+## Review
+
+Seat: pending — no reviewer has run yet; the Implementer row is judged at the close review.
 
 ## Acceptance
 
