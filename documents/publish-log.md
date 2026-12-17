@@ -4,5 +4,6 @@ One line per local publish (AGENTS.md §9, `.github/merge-policy.md` `publish`).
 rewrites the newest entry from its own `RESULT`; the parent verifies the service states and the two
 URLs before the line stands. An absent line means the publish never completed.
 
-| At (UTC) | Merged commit | Project | db  | migrate | app | ui  | URLs | Dispatched by |
-| -------- | ------------- | ------- | --- | ------- | --- | --- | ---- | ------------- |
+| At (UTC)             | Merged commit | Project              | db      | migrate | app                         | ui                    | URLs     | Dispatched by                                                                     |
+| -------------------- | ------------- | -------------------- | ------- | ------- | --------------------------- | --------------------- | -------- | --------------------------------------------------------------------------------- |
+| 2026-12-17 14:56 UTC | ccb16b1       | member-registrations | healthy | exit 0  | healthy (:3000 /health 200) | healthy (:8080 / 200) | both 200 | parent (Q8: rungs 2-3 shell-denied; Q4b override; volume reset on the owner word) |
