@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — spec amendment APPROVED by the owner (2026-12-17); worker slices in flight                                                                    |
+| Status                 | ACCEPTED — Tier 2 ACCEPT on `ff317a3` (fallback 1214 seat); push/PR wait on the owner's word                                                         |
 | Tier                   | 2 — Q1 answered yes: workflow gating, classifier + tests, protected policy text, one PR                                                              |
 | Mode                   | `attended` (the owner opened the round; each amendment waits for answers)                                                                            |
 | Base                   | `5400946`                                                                                                                                            |
@@ -45,9 +45,11 @@ signature format is fixed.
 `ollama-cloud/deepseek-v4.1-flash:1017`, protected-writer the same model on ollama, grill the same model
 on ollama. The 12:04 worker follow-up (the mock-claims rule) ran on ollama 1017 while the peak order
 names `cline-pass/cline-pass/deepseek-v4.1-flash-1017` first - recorded as a deviation, not re-run (a
-two-line change, tests green). Remaining seats: reviewer stays on 1214 (peak order puts the free
-opencode rung first, and it is disabled for the day); the git and publish executors are unclocked and
-rank the same in both windows.
+two-line change, tests green). Remaining seats: the reviewer stays on 1214, and the **provider switches with the window** (owner,
+2026-12-17) - peak serves 1214 from `cline-pass/cline-pass/deepseek-v4.1-flash-1214`, off-peak from
+`ollama-cloud/deepseek-v4.1-flash:1214`; the free opencode rung is disabled for the day. The
+re-review that closed the P2s ran on ollama 1214 after 12:00, before that note arrived: recorded as a
+deviation, not re-run. The git and publish executors are unclocked and rank the same in both windows.
 
 ## Grill
 
@@ -242,8 +244,8 @@ The first `verify:fast` on this worktree lost two API test workers to a fork cra
 That is one automatic re-run, recorded here.
 
 Slices 1–2 (worker `ollama-cloud/deepseek-v4.1-flash:1017`, parent-integrated): classifier module and its
-12-case unit table, the `docs` profile and `meta` gate, the `changes` job with step-level gating, and the
-workflow-shape guard — 20 new tests pass, `node scripts/verify.mjs docs` 4/4
+13-case unit table plus 3 CLI-fail-safe tests, the `docs` profile and `meta` gate, the `changes` job with
+step-level gating, and the workflow-shape guard — 26 classifier and guard tests pass at `ff317a3`, `node scripts/verify.mjs docs` 4/4
 (`gate-run 2026-12-17T11:46:19.702Z profile=docs`), parent `verify:fast` 4/4 at
 `gate-run 2026-12-17T11:52:14.034Z profile=fast` after one re-run: the first fast gate lost
 `announce-once-migration` to its 15 s timeout under load (26.9 s file, passes alone in 5.5 s). One
@@ -261,13 +263,32 @@ the six accepted gap clauses (G3-G8) are in the bullet.
 
 ## Review
 
-Seat: pending — no reviewer has run yet; the Implementer row is judged at the close review.
+**Tier 2 — ACCEPT** on `5400946..ff317a3` by the independent 1214 seat (worker ran 1017; the free
+code-review rung was disabled for the day). Both P2s closed: the mock-claim catalogue now sets
+`ui:true` (owner-approved list edit) and the CLI fail-safe is tested through the injected `runCli`
+seam; `changes`' checkout and setup-node are non-fatal. Three P3 notes, none blocking: the round doc's
+counts (fixed here), the AGENTS §7 prose naming only `ui/**` and shared inputs while the classifier
+also triggers on mock-claims (stricter, owner-approved - backlogged for a later protected pass), and a
+final `verify:fast` needed after the last test edit (run before merge).
+
+Seat: consistent — reviewer `ollama-cloud/deepseek-v4.1-flash:1214` (peak: cline-pass serving from the
+owner's 2026-12-17 note) is independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`.
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** — Tier 2 ACCEPT without blocking findings. Slices: classifier + unit/CLI tests
+(`fdae869`, `2f3287d`, `ff317a3`), workflow gating + guard (`a8cac9b`), Playwright container
+(`1c605dd`); spec amendment and §10a re-pins (`3672593`). Parent `verify:fast` 4/4 before the last
+test edit and re-run at the close. This round is attended: push, PR and merge wait on the owner's
+separate word.
 
 ## Deviations
 
 - The round opens on the owner's word "open the grill round for ci aware gating" (2026-12-17); the
   1214 review is input evidence, not a settled design.
+- **Mock-claims trigger (owner, 2026-12-17):** the classifier sets `ui:true` for
+  `documents/mock-claims/**`, which the AGENTS §7 prose does not name ("`ui/**` path or a shared
+  input"). It is stricter than the prose, so no gate is weakened; the prose catches up in a later
+  protected pass, recorded in the backlog.
+- **Reviewer provider (owner, 2026-12-17):** at peak the 1214 seat is served by cline-pass; the
+  P2-closing re-review ran on the ollama serving at peak (the note arrived after dispatch).
