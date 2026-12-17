@@ -1,17 +1,17 @@
 # Round - assistant-r2-mocks (the assistant mock set, ten states)
 
-|                        |                                                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | PARKED - re-cut per the owner 2026-12-17 (sidebar pinned above Date and time; composer reference); ten states guard-green and verified, catalogue re-pinned `target`, signature pending |
-| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                     |
-| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                                |
-| Base                   | `ccb16b1`                                                                                                                                                                               |
-| Review rounds          | 0                                                                                                                                                                                       |
-| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                          |
-| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67)     |
-| Workers                | `single`                                                                                                                                                                                |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                    |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                  |
+|                        |                                                                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | PARKED - re-cut per the owner 2026-12-17 (sidebar pin + composer reference); ten states guard-green and verified; owner withheld the signature again ("Do not sign yet"), catalogue stays `target` |
+| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                                |
+| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                                           |
+| Base                   | `ccb16b1`                                                                                                                                                                                          |
+| Review rounds          | 0                                                                                                                                                                                                  |
+| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                                     |
+| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67)                |
+| Workers                | `single`                                                                                                                                                                                           |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                               |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                             |
 
 ## Seats
 
@@ -101,18 +101,18 @@ The first cut was shown on 2026-12-17 and the owner answered **"Do not sign yet"
 sidebar pin and the composer re-cut. The ten states were re-cut and re-pinned; this table is the
 re-cut now awaiting signature. The catalogue stays `target`.
 
-| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                       |
-| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | --------------------------------------------- |
-| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 7228bacc389e786281f49314b765a08e472256d80be92c92b083bfeb266c2929 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 46d1bff29f84d203b0a248902a197b889671c22882b0aaa0c5264e4d08055571 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | b27aeb26a94cc9b2cd6782100a360016e2f06215bbc662e8ec5bb56aee0518b6 | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | a84abb826402b3662cf13be1ed35bd770e284df295476ce13e9fbf7c3c3134ef | owner  | -    | target - re-cut 2026-12-17, signature pending |
-| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d04542ffadf49601b404da89f9b166fff0a5df4e6a5b36279e5b47e4985b7ca8 | owner  | -    | target - re-cut 2026-12-17, signature pending |
+| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                        |
+| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | ---------------------------------------------- |
+| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 7228bacc389e786281f49314b765a08e472256d80be92c92b083bfeb266c2929 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 46d1bff29f84d203b0a248902a197b889671c22882b0aaa0c5264e4d08055571 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | b27aeb26a94cc9b2cd6782100a360016e2f06215bbc662e8ec5bb56aee0518b6 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | a84abb826402b3662cf13be1ed35bd770e284df295476ce13e9fbf7c3c3134ef | owner  | -    | target - re-cut 2026-12-17, signature withheld |
+| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d04542ffadf49601b404da89f9b166fff0a5df4e6a5b36279e5b47e4985b7ca8 | owner  | -    | target - re-cut 2026-12-17, signature withheld |
 
 Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0
 
@@ -141,8 +141,9 @@ signature gate, not failed; the work sits on `feat/assistant-r2-mocks` and the t
 
 ## Deviations
 
-- **First signature withheld (owner, 2026-12-17).** The owner answered "Do not sign yet" to the first
-  cut, then directed the sidebar and composer changes; the catalogue stayed `target` throughout.
+- **Signature withheld twice (owner, 2026-12-17).** The owner answered "Do not sign yet" to the first
+  cut, directed the sidebar/composer re-cut, and answered "Do not sign yet" again on the re-cut. The
+  catalogue stayed `target` throughout; the hashes in this doc are the re-cut the owner was shown.
 - **Sidebar position (owner, 2026-12-17).** The Assistant block is pinned at the bottom of the
   sidebar, immediately above the Date and time footer, on every page and in the 56 px rail and 360 px
   rail. The earlier under-the-submenu position is superseded.
