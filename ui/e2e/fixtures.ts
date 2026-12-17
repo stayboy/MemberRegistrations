@@ -28,7 +28,12 @@ import type {
   NotificationPlanMatchingTemplate,
 } from '../src/api/notification-plans';
 import type { NotificationDeliveryRow } from '../src/api/notification-deliveries';
-import type { NotificationChangeReason } from '../src/api/notification-change';
+import type {
+  NotificationChangeReason,
+  NotificationChangeReasonAbout,
+  NotificationChangeReasonContent,
+  NotificationChangeReasonInput,
+} from '../src/api/notification-change';
 import type {
   NotificationTemplateDetail,
   NotificationTemplateListRow,
@@ -4147,7 +4152,10 @@ const PLAN_POSTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" he
  * order), the venue and leader reasons are about the date, and the holiday one
  * about the plan - which is also the order the signed 31 draws.
  */
-const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } = {
+const CHANGE_REASONS_FIXTURE: {
+  reasons: readonly NotificationChangeReason[];
+  fromScratchCount: number;
+} = {
   reasons: [
     {
       id: 'reason-weather',
@@ -4161,6 +4169,7 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
           parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
         },
       },
+      usedInCount: 12,
       retiredAt: null,
       createdBy: 'A. Mensah',
       createdAt: '2026-11-01T09:00:00.000Z',
@@ -4181,6 +4190,7 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
           parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
         },
       },
+      usedInCount: 3,
       retiredAt: null,
       createdBy: 'A. Mensah',
       createdAt: '2026-11-01T09:00:00.000Z',
@@ -4195,6 +4205,7 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
         body: 'Our leader is unavailable: {{reason}}',
         email: { subject: 'A change to 13 Dec' },
       },
+      usedInCount: 1,
       retiredAt: null,
       createdBy: 'A. Mensah',
       createdAt: '2026-11-01T09:00:00.000Z',
@@ -4209,6 +4220,7 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
         body: 'The church is closed for the public holiday: {{reason}}',
         email: { subject: 'Public holiday closure' },
       },
+      usedInCount: 0,
       retiredAt: null,
       createdBy: 'A. Mensah',
       createdAt: '2026-11-01T09:00:00.000Z',
@@ -4220,6 +4232,7 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
       label: 'Cancellation - flooding (retired)',
       about: 'date',
       content: { body: 'Flooding: {{reason}}' },
+      usedInCount: 4,
       retiredAt: '2026-11-15T10:00:00.000Z',
       createdBy: 'A. Mensah',
       createdAt: '2026-10-01T09:00:00.000Z',
@@ -4227,7 +4240,92 @@ const CHANGE_REASONS_FIXTURE: { reasons: readonly NotificationChangeReason[] } =
       updatedAt: '2026-11-15T10:00:00.000Z',
     },
   ],
+  /**
+   * The notices the stub wrote with no reason (FR-83). A stub write never sends
+   * a notice, so the total stays fixed; slice 3's create/retire captures read it.
+   */
+  fromScratchCount: 6,
 };
+
+/** The server's `about` set (FR-83); the stub refuses a value outside it. */
+const CHANGE_REASON_ABOUTS = ['date', 'announce', 'reminder', 'starts', 'last', 'plan'] as const;
+
+/**
+ * The catalogue's stable order, as the server writes it (FR-83): live first,
+ * then a retired row, and label within each group. A stub write is read back in
+ * this order so the list page proves the read's order rather than the stub's.
+ */
+function changeReasonOrder(
+  left: NotificationChangeReason,
+  right: NotificationChangeReason,
+): number {
+  const retired = (reason: NotificationChangeReason): number => (reason.retiredAt === null ? 0 : 1);
+  return retired(left) - retired(right) || left.label.localeCompare(right.label);
+}
+
+/**
+ * The reason write as the server validates it, mirrored only where the page
+ * leans on the refusal: `about` outside the set is `422 about_invalid`, and a
+ * body or email subject without `{{reason}}` is `422 reason_placeholder_required`.
+ * Everything else a malformed body earns is the generic `422 validation_error`.
+ */
+function changeReasonInput(
+  body: unknown,
+): { ok: true; input: NotificationChangeReasonInput } | { ok: false; reply: GatewayReply } {
+  const record = asRecord(body);
+  const label = text(record.label).trim();
+  const about = text(record.about);
+  if (!(CHANGE_REASON_ABOUTS as readonly string[]).includes(about)) {
+    return {
+      ok: false,
+      reply: codedProblem(
+        422,
+        'about_invalid',
+        'about: must be one of date, announce, reminder, starts, last, plan',
+      ),
+    };
+  }
+  const content = asRecord(record.content);
+  const bodyText = text(content.body);
+  if (bodyText.trim().length === 0) {
+    return { ok: false, reply: codedProblem(422, 'validation_error', 'content.body: too small') };
+  }
+  if (!bodyText.includes('{{reason}}')) {
+    return {
+      ok: false,
+      reply: codedProblem(422, 'reason_placeholder_required', 'The body must carry {{reason}}'),
+    };
+  }
+  const email = asRecord(content.email);
+  const subject = optionalText(email.subject);
+  if (Object.keys(email).length > 0 && subject === null) {
+    return { ok: false, reply: codedProblem(422, 'validation_error', 'email.subject: too small') };
+  }
+  if (subject !== null && !subject.includes('{{reason}}')) {
+    return {
+      ok: false,
+      reply: codedProblem(
+        422,
+        'reason_placeholder_required',
+        'The email subject must carry {{reason}}',
+      ),
+    };
+  }
+  if (label.length === 0) {
+    return { ok: false, reply: codedProblem(422, 'validation_error', 'label: too small') };
+  }
+  return {
+    ok: true,
+    input: {
+      label,
+      about: about as NotificationChangeReasonAbout,
+      content: content as unknown as NotificationChangeReasonContent,
+    },
+  };
+}
+
+/** The instant a stub edit or retire stamps, fixed so a capture never moves. */
+const REASON_WRITE_AT = '2026-12-17T09:00:00.000Z';
 
 /** The sample recipient's values: the closed variables a notice's render fills. */
 const COMPOSE_SAMPLE_VALUES: Readonly<Record<string, string>> = {
@@ -4272,12 +4370,14 @@ function renderComposeText(value: string, sentence: string): string {
  * (atoms intact) and the **sample** the panes draw (that document interpolated
  * for the labelled sample recipient), store nothing (FR-16, FR-83).
  */
-function composeDraftAnswer(input: unknown, etag: number): GatewayReply {
+function composeDraftAnswer(
+  input: unknown,
+  etag: number,
+  reasons: readonly NotificationChangeReason[] = CHANGE_REASONS_FIXTURE.reasons,
+): GatewayReply {
   const record = asRecord(input);
   const reasonId = optionalText(record.reasonId);
-  const reason = reasonId
-    ? (CHANGE_REASONS_FIXTURE.reasons.find((candidate) => candidate.id === reasonId) ?? null)
-    : null;
+  const reason = reasonId ? (reasons.find((candidate) => candidate.id === reasonId) ?? null) : null;
   if (reasonId && !reason) {
     return codedProblem(422, 'reason_not_found', 'The reason has been retired');
   }
@@ -5876,6 +5976,24 @@ function buildRoutes(
   const currentTemplate = (id: string): NotificationTemplateDetail | null =>
     templateState.get(id) ?? null;
 
+  /**
+   * The Reasons page's writes round-trip (round `notifications-reasons-page`):
+   * the fixture seeds the catalogue, a create/edit/retire stores it, and the next
+   * list reads it back. The usage counts stay the fixture's - a stub write never
+   * sends a notice - so the head meta's numbers do not drift between captures.
+   */
+  const reasonState = new Map<string, NotificationChangeReason>(
+    CHANGE_REASONS_FIXTURE.reasons.map((reason) => [reason.id, reason]),
+  );
+  let reasonSeq = 0;
+  const reasonList = (): {
+    reasons: readonly NotificationChangeReason[];
+    fromScratchCount: number;
+  } => ({
+    reasons: [...reasonState.values()].sort(changeReasonOrder),
+    fromScratchCount: CHANGE_REASONS_FIXTURE.fromScratchCount,
+  });
+
   return [
     // --- Notifications (FR-49, FR-77, FR-87) --------------------------------
     {
@@ -6200,11 +6318,77 @@ function buildRoutes(
         return reply(PLAN_CHANGE_NOTICES_FIXTURE);
       },
     },
-    // The composer's reason catalogue (drawing 31's dropdown; 72's empty state).
+    // The composer's reason catalogue (drawing 31's dropdown; 72's empty state)
+    // and the Reasons page's writes (drawings 50, 51, 75).
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/notification-change-reasons$/,
-      handle: () => reply(composeState.emptyReasons ? { reasons: [] } : CHANGE_REASONS_FIXTURE),
+      handle: () =>
+        reply(composeState.emptyReasons ? { reasons: [], fromScratchCount: 0 } : reasonList()),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-change-reasons$/,
+      handle: (call) => {
+        const parsed = changeReasonInput(call.body);
+        if (!parsed.ok) return parsed.reply;
+        reasonSeq += 1;
+        const created: NotificationChangeReason = {
+          id: `reason-created-${String(reasonSeq)}`,
+          label: parsed.input.label,
+          about: parsed.input.about,
+          content: parsed.input.content,
+          usedInCount: 0,
+          retiredAt: null,
+          createdBy: 'A. Mensah',
+          createdAt: REASON_WRITE_AT,
+          updatedBy: 'A. Mensah',
+          updatedAt: REASON_WRITE_AT,
+        };
+        reasonState.set(created.id, created);
+        return reply(created, 201);
+      },
+    },
+    {
+      method: 'PUT',
+      pattern: /^\/gateway\/v1\/notification-change-reasons\/([^/]+)$/,
+      handle: (call, [id]) => {
+        const existing = reasonState.get(id!);
+        if (!existing) {
+          return codedProblem(404, 'reason_not_found', 'The reason was not found');
+        }
+        const parsed = changeReasonInput(call.body);
+        if (!parsed.ok) return parsed.reply;
+        const edited: NotificationChangeReason = {
+          ...existing,
+          label: parsed.input.label,
+          about: parsed.input.about,
+          content: parsed.input.content,
+          updatedBy: 'A. Mensah',
+          updatedAt: REASON_WRITE_AT,
+        };
+        reasonState.set(edited.id, edited);
+        return reply(edited);
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/gateway\/v1\/notification-change-reasons\/([^/]+)\/retire$/,
+      handle: (_call, [id]) => {
+        const existing = reasonState.get(id!);
+        if (!existing) {
+          return codedProblem(404, 'reason_not_found', 'The reason was not found');
+        }
+        // Retired, never deleted, and a second retire keeps the first instant.
+        const retired: NotificationChangeReason = {
+          ...existing,
+          retiredAt: existing.retiredAt ?? REASON_WRITE_AT,
+          updatedBy: 'A. Mensah',
+          updatedAt: REASON_WRITE_AT,
+        };
+        reasonState.set(retired.id, retired);
+        return reply(retired);
+      },
     },
     // The draft write: validate, render with the sample recipient, store nothing
     // (FR-83). The etag moves per write, so a stale review's re-PUT answers fresh.
@@ -6213,7 +6397,7 @@ function buildRoutes(
       pattern: /^\/gateway\/v1\/events\/([^/]+)\/notification-plan\/change-notice-draft$/,
       handle: (call) => {
         composeState.etag += 1;
-        return composeDraftAnswer(call.body, composeState.etag);
+        return composeDraftAnswer(call.body, composeState.etag, [...reasonState.values()]);
       },
     },
     // The send: idempotent on the draft id. A capture can make the next send

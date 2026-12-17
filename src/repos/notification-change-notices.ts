@@ -16,6 +16,7 @@ import type {
   NotificationChangeReason,
   NotificationChangeReasonContent,
   NotificationChangeReasonInput,
+  NotificationChangeReasonList,
   NotificationChangeResult,
   NotificationChangeSendInput,
   NotificationInstance,
@@ -83,6 +84,8 @@ interface ReasonRow extends Row {
   label: string;
   content: unknown;
   about: string;
+  /** Present on the catalogue read only; absent on a create/update returning row. */
+  used_in_count?: number | null;
   retired_at: Date | string | null;
   created_by: string;
   created_at: Date | string;
@@ -379,13 +382,34 @@ export class NotificationChangeRepository {
 
   // -- the reason catalogue --------------------------------------------------
 
-  async listReasons(): Promise<NotificationChangeReason[]> {
-    const rows = await this.db.query<ReasonRow>(
-      `select id, label, content, about, retired_at, created_by, created_at, updated_by, updated_at
-         from notification_change_reasons
-        order by retired_at nulls first, label`,
-    );
-    return rows.map((row) => this.toReason(row));
+  async listReasons(): Promise<NotificationChangeReasonList> {
+    // The reason rows and the from-scratch scalar are one snapshot: a notice
+    // sent between the two statements would otherwise make the list's counts
+    // disagree with the head meta built from them.
+    return this.db.transaction(async (tx) => {
+      const rows = await tx.query<ReasonRow>(
+        `select r.id, r.label, r.content, r.about, r.retired_at,
+                r.created_by, r.created_at, r.updated_by, r.updated_at,
+                coalesce(c.used_in_count, 0) as used_in_count
+           from notification_change_reasons r
+           left join (
+                 select reason_id, count(*)::int as used_in_count
+                   from notification_change_notices
+                  where reason_id is not null
+                  group by reason_id
+                ) c on c.reason_id = r.id
+          order by r.retired_at nulls first, r.label`,
+      );
+      const [scratch] = await tx.query<{ from_scratch_count: number }>(
+        `select count(*)::int as from_scratch_count
+           from notification_change_notices
+          where reason_id is null`,
+      );
+      return {
+        reasons: rows.map((row) => this.toReason(row)),
+        fromScratchCount: Number(scratch?.from_scratch_count ?? 0),
+      };
+    });
   }
 
   async createReason(
@@ -416,7 +440,7 @@ export class NotificationChangeRepository {
       [id, input.label, JSON.stringify(input.content), input.about, actor],
     );
     if (!row) throw new NotFoundError('The reason was not found', 'reason_not_found');
-    return this.toReason(row);
+    return this.toReason(row, await this.usedInCount(id));
   }
 
   /** Retire, never delete: a sent notice keeps the document it sent (AGENTS 5). */
@@ -429,7 +453,7 @@ export class NotificationChangeRepository {
       [id, actor],
     );
     if (!row) throw new NotFoundError('The reason was not found', 'reason_not_found');
-    return this.toReason(row);
+    return this.toReason(row, await this.usedInCount(id));
   }
 
   // -- reads and the facts ---------------------------------------------------
@@ -995,12 +1019,24 @@ export class NotificationChangeRepository {
     }
   }
 
-  private toReason(row: ReasonRow): NotificationChangeReason {
+  /** The sent notices one reason used; a write's answer carries it too (FR-83). */
+  private async usedInCount(reasonId: string): Promise<number> {
+    const [row] = await this.db.query<{ used_in_count: number }>(
+      `select count(*)::int as used_in_count
+         from notification_change_notices
+        where reason_id = $1`,
+      [reasonId],
+    );
+    return Number(row?.used_in_count ?? 0);
+  }
+
+  private toReason(row: ReasonRow, usedInCount = 0): NotificationChangeReason {
     return {
       id: row.id,
       label: row.label,
       about: row.about as NotificationChangeReason['about'],
       content: this.parseContent(row.content),
+      usedInCount: Number(row.used_in_count ?? usedInCount),
       retiredAt: row.retired_at ? iso(row.retired_at) : null,
       createdBy: row.created_by,
       createdAt: iso(row.created_at),

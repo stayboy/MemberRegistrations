@@ -94,6 +94,8 @@ Seat: consistent — pending the grill and close review; reviewer (if Tier 2) st
 
 - Baseline on `3a38db6` in this worktree: parent `verify:fast` **4/4 PASS**. Deps installed via the guard stamp in this worktree before the baseline.
 
+- **Slice 1** (wire counts): schema `usedInCount`/`fromScratchCount`, grouped-count SQL in one transaction (stable order untouched), OpenAPI + snapshot, client types + create/update/retire functions, fixture store with POST/PUT/retire. New repo suite `notification-change-reason-counts` (both drivers; pooled skipped without `TEST_DATABASE_URL`), API counts test, client API suite. Parent `verify:fast` 3/4 with the single `announce-once-migration` failure **isolated passing 4/4** (Windows load-flake signature, recorded here).
+
 gate-run 2026-12-17T05:24:07.046Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance

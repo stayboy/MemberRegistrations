@@ -559,6 +559,12 @@ export const notificationChangeReasonSchema = z
     label: z.string(),
     about: z.enum(NOTIFICATION_CHANGE_REASON_ABOUTS),
     content: notificationChangeReasonContentSchema,
+    /**
+     * FR-83 (2026-12-17): the sent notices that used this reason - the "Used in"
+     * count the Reasons page lists. An unused reason reads 0, and a retired
+     * reason keeps the count it earned.
+     */
+    usedInCount: z.number().int().min(0),
     /** A retired reason is never offered, and a sent notice keeps the text it sent. */
     retiredAt: z.string().nullable(),
     createdBy: z.string(),
@@ -569,7 +575,11 @@ export const notificationChangeReasonSchema = z
   .strict();
 
 export const notificationChangeReasonListSchema = z
-  .object({ reasons: z.array(notificationChangeReasonSchema) })
+  .object({
+    reasons: z.array(notificationChangeReasonSchema),
+    /** FR-83: the sent notices written from scratch, with no reason (`reason_id` null). */
+    fromScratchCount: z.number().int().min(0),
+  })
   .strict();
 
 /**
@@ -1009,6 +1019,7 @@ export type NotificationChangeAuthoredContent = z.infer<
   typeof notificationChangeAuthoredContentSchema
 >;
 export type NotificationChangeReason = z.infer<typeof notificationChangeReasonSchema>;
+export type NotificationChangeReasonList = z.infer<typeof notificationChangeReasonListSchema>;
 export type NotificationChangeNoticeRow = z.infer<typeof notificationChangeNoticeRowSchema>;
 export type NotificationChangeNoticeList = z.infer<typeof notificationChangeNoticeListSchema>;
 export type NotificationNoticeDocument = z.infer<typeof notificationNoticeDocumentSchema>;

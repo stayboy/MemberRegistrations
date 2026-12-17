@@ -51,6 +51,7 @@ function reason(overrides: Partial<NotificationChangeReason> = {}): Notification
     label: 'Cancellation - weather',
     about: 'date',
     content: { body: 'The session is cancelled: {{reason}}' },
+    usedInCount: 0,
     retiredAt: null,
     createdBy: 'officer_ada',
     createdAt: '2026-12-01T09:00:00.000Z',
