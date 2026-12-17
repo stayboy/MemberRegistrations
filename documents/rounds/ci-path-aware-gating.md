@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                      |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — grill round 1 answered: owner "all yes for Q1-Q13" (2026-12-17); spec amendment and its review next                                           |
+| Status                 | OPEN — spec amendment APPROVED by the owner (2026-12-17); worker slices in flight                                                                    |
 | Tier                   | 2 — Q1 answered yes: workflow gating, classifier + tests, protected policy text, one PR                                                              |
 | Mode                   | `attended` (the owner opened the round; each amendment waits for answers)                                                                            |
 | Base                   | `5400946`                                                                                                                                            |
@@ -34,9 +34,11 @@ signature format is fixed.
 
 ## Seats
 
-| Seat        | Picked (local) | Window   | Class         | Candidate probed                                   | Basis                                                                                                                                      |
-| ----------- | -------------- | -------- | ------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| grill-flash | 2026-12-17     | off-peak | `grill-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` — answered | Free rung disabled for the day after two dispatch failures (usage limit, 2026-12-17); off-peak order puts the ollama rung first among paid |
+| Seat        | Picked (local) | Window   | Class          | Candidate probed                                                                                   | Basis                                                                                                                                      |
+| ----------- | -------------- | -------- | -------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| worker      | 2026-12-17     | off-peak | `worker-flash` | `ollama-cloud/deepseek-v4.1-flash:1017` — dispatched                                               | Off-peak lead; implements the classifier, workflow and profile slices                                                                      |
+| reviewer    | pending        | —        | `reviewer-pro` | free code-review lead disabled (usage limit, 2026-12-17) → `ollama-cloud/deepseek-v4.1-flash:1214` | Tier 2 code review after the slices; independent of the worker                                                                             |
+| grill-flash | 2026-12-17     | off-peak | `grill-flash`  | `ollama-cloud/deepseek-v4.1-flash:1017` — answered                                                 | Free rung disabled for the day after two dispatch failures (usage limit, 2026-12-17); off-peak order puts the ollama rung first among paid |
 
 ## Grill
 
