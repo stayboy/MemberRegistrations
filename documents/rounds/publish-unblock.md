@@ -1,17 +1,17 @@
 # Round - publish-unblock
 
-|                        |                                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — grill round 1 answered: owner "all yes" for Q1-Q9 (2026-12-17); merge-policy amendment and its 0813 review next |
-| Tier                   | 1 — Q1 answered yes: publish path only, no src/ui change, one round                                                    |
-| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                                   |
-| Base                   | `5134a3b`                                                                                                              |
-| Review rounds          | 0                                                                                                                      |
-| Gate runs in parent    | 1                                                                                                                      |
-| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work                   |
-| Workers                | `single`                                                                                                               |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                                |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                      |
+|                        |                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — §10a ACCEPT on the merge-policy paragraph; merge and the publish of that merge commit close the round (Q9) |
+| Tier                   | 1 — Q1 answered yes: publish path only, no src/ui change, one round                                               |
+| Mode                   | `attended` (owner opened the round; the amendment waits for answers)                                              |
+| Base                   | `5134a3b`                                                                                                         |
+| Review rounds          | 0                                                                                                                 |
+| Gate runs in parent    | 1                                                                                                                 |
+| Spec                   | `AGENTS.md` §9 (publish) and `.github/merge-policy.md` (Verb glossary, status checks) — process work              |
+| Workers                | `single`                                                                                                          |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                           |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                 |
 
 ## Context
 
