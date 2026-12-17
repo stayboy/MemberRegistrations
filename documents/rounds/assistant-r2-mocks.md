@@ -1,25 +1,26 @@
 # Round - assistant-r2-mocks (the assistant mock set, ten states)
 
-|                        |                                                                                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | PARKED - thirteen states re-cut 2026-12-17 (Quick / Thoughtful / Deep labels + guided-flow step / validation / summary); guided prefill flow spec amendments pending approval and 0813 review; catalogue `target`; signature pending |
-| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                                                                  |
-| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                                                                             |
-| Base                   | `ccb16b1`                                                                                                                                                                                                                            |
-| Review rounds          | 0                                                                                                                                                                                                                                    |
-| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                                                                       |
-| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67)                                                  |
-| Workers                | `single`                                                                                                                                                                                                                             |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                                                                 |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                                               |
+|                        |                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | PARKED - thirteen states re-cut 2026-12-17 (Quick / Thoughtful / Deep labels, Cancel Flow on 11-13, guided-flow spec amendments, Microsoft Agentic-UI refinement all yes); catalogue `target`; signature pending |
+| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                                              |
+| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                                                         |
+| Base                   | `ccb16b1`                                                                                                                                                                                                        |
+| Review rounds          | 0                                                                                                                                                                                                                |
+| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                                                   |
+| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67)                              |
+| Workers                | `single`                                                                                                                                                                                                         |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                                             |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                           |
 
 ## Seats
 
-| Seat         | Picked (local) | Window | Class          | Candidate probed                                 | Basis                                                                                                                          |
-| ------------ | -------------- | ------ | -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| mock-builder | 2026-12-17     | peak   | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | mock-builder peak rung 1; unclocked class. Probe: the seat answered a one-line dispatch and returned the true `HEAD`.          |
-| reviewer     | 2026-12-17     | peak   | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code reviewer; the worker did not run 1214, so the first rung serves. Standards + Spec against this round and the spec. |
-| reviewer-pro | 2026-12-17     | peak   | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813`              | Non-code 10a review of the new protected catalogue `documents/mock-claims/assistant.json`; 0813 only (AGENTS.md 3/10a).        |
+| Seat                                                           | Picked (local) | Window | Class          | Candidate probed                                 | Basis                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------- | -------------- | ------ | -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| mock-builder                                                   | 2026-12-17     | peak   | `mock-builder` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | mock-builder peak rung 1; unclocked class. Probe: the seat answered a one-line dispatch and returned the true `HEAD`.                                                                                                                                                                    |
+| reviewer                                                       | 2026-12-17     | peak   | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free`              | Tier 2 code reviewer; the worker did not run 1214, so the first rung serves. Standards + Spec against this round and the spec.                                                                                                                                                           |
+| reviewer-pro                                                   | 2026-12-17     | peak   | `reviewer-pro` | `ollama-cloud/deepseek-v4-pro:0813`              | Non-code 10a review of the new protected catalogue `documents/mock-claims/assistant.json`; 0813 only (AGENTS.md 3/10a).                                                                                                                                                                  |
+| grill-flash (surface / naming / A2UI-flow / refinement rounds) | 2026-12-17     | peak   | `grill-flash`  | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` | Class lead `opencode/deepseek-v4.1-flash-free` (1214 serving) hit its free usage limit for the day (probe failed); the peak 1214 serving on `cline-pass` served the rounds, with the 1017 serving behind it. Skill loaded: `grilling` (harness name; `grill-me` is the session trigger). |
 
 ## Grill
 
@@ -141,12 +142,46 @@ Grill seat: grill-flash cline-pass/cline-pass/deepseek-v4.1-flash-1214 (peak) - 
 | 5   | One generic renderer and step UX?                                         | One `GuidedFlowBlock`; 3-4 related fields per step card, labels above inputs, progress, inline validation, Continue/Back/Skip, completion summary with `Open <Surface>`                                                                                           | Yes (the owner's 3-4-fields-at-once form)      |
 | 6   | How does the final button open a page, dialog or drawer prefilled?        | One in-memory handoff store with three target adapters: route page `initial` prop, DialogShell/DrawerShell host opener with prefill props; never URL/storage                                                                                                      | Yes                                            |
 | 7   | `parent`                                                                  | commit                                                                                                                                                                                                                                                            | -                                              | Guided-flow states (11-13), guided prefill spec amendments, catalogue and round-doc updates, local only, same parking basis as brief 3. |
+| 8   | `parent`                                                                  | commit                                                                                                                                                                                                                                                            | -                                              | Refinement answers (decision 20, AC amendments), Cancel Flow re-cut and research note, local only, same parking basis as brief 3.       |
 | 7   | Validation ownership across capabilities?                                 | Shared pure validators by reference (e.g. member-form.ts); flow pre-validates inline, owning surface/API remain authoritative                                                                                                                                     | Yes                                            |
 | 8   | Rollout order?                                                            | Build the engine, renderer, handoff and two exemplars in R3 (page: Add a New Member → MemberFormPage; dialog: Log a Call → LogCallDialog); later capabilities add declarations by wave                                                                            | Yes                                            |
 | 9   | Approve the spec/AC/guardrail package?                                    | Yes: AC-7 amended + new AC-23; AC-8/9/17/22 amended; AC-6/10 unchanged; decision 18 unchanged (no CopilotKit, no A2UI, no new packages)                                                                                                                           | Yes                                            |
 | 10  | Where do flow mocks/tests land?                                           | Add the guided-flow states to R2 now (step, validation, summary); implement in R3; R4/R5/R6 unchanged; no CopilotKit/A2UI round                                                                                                                                   | Yes                                            |
 
 **Refinement from the Microsoft "Build Agentic UI" article (owner, 2026-12-17).** The assistant adopts the Agentic-UI interaction patterns without the .NET/AG-UI dependency: typed content blocks rendered by the app's closed renderer (the `GuidedFlowBlock` is such a block with a lifecycle); frontend actions executed by the client (the `Open <Surface>` handoff is a frontend action); human-in-the-loop as the application boundary ("the agent can request an action, while the application determines how the user sees it and when it can proceed" - the flow card collects structured input and the model may at most select the capability id); and client-only state for the draft (deliberately not shared with the agent, unlike the article's shared state; the article's predictive-state "proposal vs committed" idea maps to the reviewed completed form and its submit). Protocol-informed, not coupled.
+
+### Refinement grill round - Microsoft Agentic UI (2026-12-17)
+
+Grill seat: grill-flash cline-pass/cline-pass/deepseek-v4.1-flash-1214 (peak) - skill: grilling
+
+The owner asked for the Microsoft "Build Agentic UI" article (Blazor AI components, AG-UI) to be taken
+through the grill. The seat read the article and the current spec/round/mocks and asked nine
+refinement questions; the owner answered **all yes**.
+
+| Q   | Frontier (summary)                                                                                       | Recommendation                                                                                                                                                                                    | Answer |
+| --- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | Typed closed client block model with per-block identity and per-kind lifecycle (no AG-UI types/package)? | Yes: `AssistantBlock` union, exhaustively switched renderer, per-block error boundary; per-kind statuses                                                                                          | Yes    |
+| 2   | Flow card lifecycle and controls; does the 13-state set change?                                          | Yes: active/complete/cancelled/error; quiet `Cancel Flow` clears draft and leaves "Flow cancelled. Nothing was saved."; opener-error retry; re-cut 11-13 only, no 14th state                      | Yes    |
+| 3   | Typed client-owned frontend-action contract for `Open <Surface>` and R5 approvals?                       | Yes: registry-declared action block, officer gesture only, status idle/pending/opened/failed; approval block only for an R5 low-tier gateway write; no generic agent tool bus                     | Yes    |
+| 4   | Predictive proposal-vs-committed boundary without an agent-pause engine?                                 | Yes: draft/summary is an uncommitted proposal; owning surface is the only commit; cancel/close clears; no sync-back; no model-originated value proposals                                          | Yes    |
+| 5   | Any state shared with the model in R5?                                                                   | Client-only answers; add only registry-derived `flowContext` metadata (capability/step/label/counts) in R5 requests, no values                                                                    | Yes    |
+| 6   | Stream model responses in R5 or add pending/cancel?                                                      | Non-streaming validated JSON response; pending block while waiting; `AbortController` cancel aborts without retry/partial directive/write; palette stays usable                                   | Yes    |
+| 7   | Activity/reasoning summary blocks?                                                                       | No; provider reasoning stripped by the adapter, never forwarded or logged                                                                                                                         | Yes    |
+| 8   | Composition boundaries and tool-call cards?                                                              | Adopt feature-container / presentational message list / composer / closed block renderer with per-block error isolation; no generic tool-call cards                                               | Yes    |
+| 9   | Approve the spec/AC/test/mock package; does R3/R5 hold?                                                  | Yes: decision 20; AC-8/9/10/19/22/23 amended; tests added; R3 block model + flow lifecycle + Cancel Flow + typed frontend action; R5 pending/abort + flowContext; no new package, no new DPA gate | Yes    |
+
+**Existing-implementation research (owner, 2026-12-17).** Surveyed the React/our-stack options before
+writing the feature: CopilotKit (MIT; AG-UI runtime, generative UI/A2UI 1.0, shared state, HITL, tools),
+assistant-ui (MIT; headless React chat primitives, custom runtime, tool UI, inline approvals),
+Vercel AI SDK UI (Apache-2.0; `useChat`/message parts/tool UI/HITL, streaming protocol), the AG-UI
+TypeScript SDK (MIT; protocol events/client) and A2UI. None supplies the feature itself: the
+capability-specific step declarations, Fluent step cards, shared validators, prefill handoff and
+owning-surface integration remain ours in every option; each library adds a package/runtime/protocol
+under the §16 gate and prebuilt chat UI would compete with Fluent UI. assistant-ui is the closest
+headless shell (custom runtime, tool UI, approvals) if the chat-shell work later proves heavy or
+streaming/thread persistence/multi-agent becomes a requirement; revisit then through §16. Disposition:
+keep the thin in-house block model and guided flow for R3; record the survey with the A2UI/CopilotKit
+rejection in decision 18/20.
 
 ## Plan
 
@@ -204,6 +239,10 @@ hashes above; the earlier hashes are superseded.
 
 The R2 set gains three states (11–13) drawn on the Members page with the 420x560 panel: a step card of 3–4 labelled fields at once (the owner's format), an inline-validation state with Skip, and the completed summary with `Open Member Form`. The feature is general over the capability registry (member registration is the worked example): step cards render registry-defined fields, shared validators pre-validate, the draft is client-side memory-only, and the owning page/dialog/drawer is opened prefilled through the in-memory handoff; nothing is written until the officer submits the owning form. Spec: AC-7/AC-8/AC-9/AC-17/AC-22 amended, AC-23 added, decision 19 added, R2 row now thirteen states, R3 row adds the engine and two exemplar declarations.
 
+### Agentic-UI refinement (owner, 2026-12-17, all yes)
+
+Decision 20 and AC-8/9/10/19/22/23 amendments record the refinement. Drawing effect: flow states 11-13 re-cut to show the quiet `Cancel Flow`; inventory stays thirteen states. R3 adds the typed block model, flow lifecycle, `Cancel Flow` and typed frontend action; R5 adds the pending block/abort, non-streaming response and registry-derived `flowContext`. No new package.
+
 ### Acceptance criteria (R2)
 
 1. Ten live PNG states under `mockups/chat-assistant/`, one source HTML family and one recorder, at
@@ -241,24 +280,24 @@ gate-run pending (the round is parked at the owner's signature gate, so the clos
 
 ## Mock sign-off
 
-The owner has not signed yet; the set now carries the thirteen states (the ten plus the guided-flow
-step, validation and summary). The catalogue stays `target`.
+The owner has not signed yet; the set carries the thirteen states, with states 11-13 re-cut to show
+`Cancel Flow` after the refinement round. The catalogue stays `target`.
 
-| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                                      |
-| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | ------------------------------------------------------------ |
-| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | 5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 11-flow-step          | mockups/chat-assistant/11-flow-step.png          | n/a - R3 captures the build | 4eb78987d515e290bd1946db0e5b22856d99e6c68b54534f154e79015ad053d3 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 12-flow-validation    | mockups/chat-assistant/12-flow-validation.png    | n/a - R3 captures the build | af59c8bd20fc85daca39e79a7dd5ab60789a88b87905f616c19aa76905de588c | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
-| 13-flow-summary       | mockups/chat-assistant/13-flow-summary.png       | n/a - R3 captures the build | 04b8ce974c172f0d9d3452aa3183170707d9213d42f3753b037397cb6aee8b82 | owner  | -    | target - guided-flow extension 2026-12-17, signature pending |
+| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                        |
+| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | ---------------------------------------------- |
+| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - refined 2026-12-17, signature pending |
+| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c | owner  | -    | target - refined 2026-12-17, signature pending |
+| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | 5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - refined 2026-12-17, signature pending |
+| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 11-flow-step          | mockups/chat-assistant/11-flow-step.png          | n/a - R3 captures the build | 997fe374c916cff7fd0e9f567d445fdc5ff22d726b57023f9ca0695ba6177815 | owner  | -    | target - refined 2026-12-17, signature pending |
+| 12-flow-validation    | mockups/chat-assistant/12-flow-validation.png    | n/a - R3 captures the build | 13422b7e8c337d57fadd9a9e0e45e5b71945ce67879ed96eb40bd6485dfb21ee | owner  | -    | target - refined 2026-12-17, signature pending |
+| 13-flow-summary       | mockups/chat-assistant/13-flow-summary.png       | n/a - R3 captures the build | 0ce07549e006edf62189919272ddaff5bbf7cf518c4a43f95868a32ea2c2bb55 | owner  | -    | target - refined 2026-12-17, signature pending |
 
 Mock coverage: claimed 9 · e2e-only 0 · deferred 0 · prose 0
 
@@ -276,9 +315,9 @@ Mock coverage: claimed 9 · e2e-only 0 · deferred 0 · prose 0
 | 08-placeholder        | 6bfd2f632cb7… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 09-admin-rest         | e86165356e2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 10-admin-unconfigured | d908c35b2b2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 11-flow-step          | 4eb78987d515… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 12-flow-validation    | af59c8bd20fc… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 13-flow-summary       | 04b8ce974c17… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 11-flow-step          | 997fe374c916… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 12-flow-validation    | 13422b7e8c33… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 13-flow-summary       | 0ce07549e006… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 
 ## Acceptance
 
@@ -343,6 +382,11 @@ run. The round is **parked** at the signature gate, not failed; the work sits on
   never reach the model. Refined from the Microsoft "Build Agentic UI" article (typed blocks,
   frontend actions, human-in-the-loop boundary, client-only state, protocol-informed not coupled).
   The spec text awaits owner approval and the fresh 0813 review before R3.
+- **Agentic-UI refinement (owner, 2026-12-17, all yes).** Decision 20 records the refinement; flow
+  states 11-13 carry `Cancel Flow`; the existing-implementation survey (CopilotKit, assistant-ui,
+  AI SDK UI, AG-UI SDK, A2UI) found none supplies the feature itself, so the thin in-house block
+  model/flow stays for R3 (assistant-ui primitives are the revisit if the chat shell becomes heavy).
+  Spec amendments await owner approval and the fresh 0813 review before R3.
 - **Mock home (owner, 2026-12-17).** "keep all mocks cut in 'chat-assistant' folder": all ten R2
   states, including the shell re-cut, live in `mockups/chat-assistant/`. Decision 6's
   `mockups/v2-shell/` + `mockups/assistant/` split is superseded; `v2-shell` is not edited this round,

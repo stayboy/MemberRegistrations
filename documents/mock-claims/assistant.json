@@ -141,7 +141,7 @@
     "flow-step": {
       "mock": {
         "path": "mockups/chat-assistant/11-flow-step.png",
-        "sha256": "4eb78987d515e290bd1946db0e5b22856d99e6c68b54534f154e79015ad053d3",
+        "sha256": "997fe374c916cff7fd0e9f567d445fdc5ff22d726b57023f9ca0695ba6177815",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -150,7 +150,7 @@
     "flow-validation": {
       "mock": {
         "path": "mockups/chat-assistant/12-flow-validation.png",
-        "sha256": "af59c8bd20fc85daca39e79a7dd5ab60789a88b87905f616c19aa76905de588c",
+        "sha256": "13422b7e8c337d57fadd9a9e0e45e5b71945ce67879ed96eb40bd6485dfb21ee",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -159,7 +159,7 @@
     "flow-summary": {
       "mock": {
         "path": "mockups/chat-assistant/13-flow-summary.png",
-        "sha256": "04b8ce974c172f0d9d3452aa3183170707d9213d42f3753b037397cb6aee8b82",
+        "sha256": "0ce07549e006edf62189919272ddaff5bbf7cf518c4a43f95868a32ea2c2bb55",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -643,6 +643,40 @@
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-23",
         "quote": "its card fields are the answer surface"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-05",
+      "story": "AS-FLOW",
+      "state": "flow-step",
+      "claim": "The flow card carries a quiet Cancel Flow action in its action row, separate from the primary Continue.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "carries a quiet `Cancel Flow` action that clears the draft"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-06",
+      "story": "AS-FLOW",
+      "state": "flow-summary",
+      "claim": "The summary card carries Cancel Flow beside Back and Edit Answers, with Open Member Form still the primary.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "carries a quiet `Cancel Flow` action that clears the draft"
       },
       "control": "spec"
     }
