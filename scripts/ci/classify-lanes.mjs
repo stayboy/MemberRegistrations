@@ -26,10 +26,9 @@ function normalizePath(path) {
 }
 
 /**
- * Documentation paths. `documents/**` is documentation as a rule, with one
- * deliberate exception: the `documents/mock-claims/*.json` catalogues are
- * protected, test-backed data that the e2e harness pins
- * (`ui/e2e/shell.spec.ts`), so they are a full run, not docs.
+ * Documentation paths. The one exception is `documents/mock-claims/**`: a
+ * catalogue is not documentation for the gate — it is e2e-pinned data
+ * (`ui/e2e/shell.spec.ts`), so it runs the full run and the UI lanes.
  */
 function isDocsPath(path) {
   if (!path.includes('/')) return path.endsWith('.md');
@@ -47,7 +46,7 @@ function isSharedInput(path) {
 }
 
 function isUiPath(path) {
-  return path.startsWith('ui/') || isSharedInput(path);
+  return path.startsWith('ui/') || path.startsWith('documents/mock-claims/') || isSharedInput(path);
 }
 
 /**

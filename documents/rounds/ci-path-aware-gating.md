@@ -40,6 +40,15 @@ signature format is fixed.
 | reviewer    | pending        | —        | `reviewer-pro` | free code-review lead disabled (usage limit, 2026-12-17) → `ollama-cloud/deepseek-v4.1-flash:1214` | Tier 2 code review after the slices; independent of the worker                                                                             |
 | grill-flash | 2026-12-17     | off-peak | `grill-flash`  | `ollama-cloud/deepseek-v4.1-flash:1017` — answered                                                 | Free rung disabled for the day after two dispatch failures (usage limit, 2026-12-17); off-peak order puts the ollama rung first among paid |
 
+**Window note (owner, 2026-12-17).** The round opened off-peak and crossed into the peak window
+(12:00-18:00 Monday-Friday) at 12:00. Dispatches before 12:00 used the off-peak rungs: worker
+`ollama-cloud/deepseek-v4.1-flash:1017`, protected-writer the same model on ollama, grill the same model
+on ollama. The 12:04 worker follow-up (the mock-claims rule) ran on ollama 1017 while the peak order
+names `cline-pass/cline-pass/deepseek-v4.1-flash-1017` first - recorded as a deviation, not re-run (a
+two-line change, tests green). Remaining seats: reviewer stays on 1214 (peak order puts the free
+opencode rung first, and it is disabled for the day); the git and publish executors are unclocked and
+rank the same in both windows.
+
 ## Grill
 
 Grill round 1 — the `grill-flash` seat's own frontier (ollama-cloud/deepseek-v4.1-flash:1017,

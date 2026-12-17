@@ -66,9 +66,14 @@ describe('classifyLanes', () => {
         expected: { docs: false, ui: true },
       },
       {
-        name: 'a mock-claim catalogue is not docs-only',
+        name: 'a mock-claim catalogue is not docs-only and runs the UI lanes',
         paths: ['documents/mock-claims/x.json'],
-        expected: { docs: false, ui: false },
+        expected: { docs: false, ui: true },
+      },
+      {
+        name: 'a mock-claim catalogue beside a ui path is still not docs-only',
+        paths: ['documents/mock-claims/x.json', 'ui/src/app.tsx'],
+        expected: { docs: false, ui: true },
       },
       {
         name: 'process metadata under documents/agents is docs-only',
