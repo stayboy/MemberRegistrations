@@ -227,3 +227,36 @@ test('verify mock: event publish refused (32)', async ({ page, gateway }) => {
   await expect(page.getByTestId('publish-outcome')).toContainText('No matching template');
   await assertBaseline(page, 'event-publish-refused');
 });
+
+test('verify mock: notifications reasons (50)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByText('6 of 6 in view · 5 offered in the composer')).toBeVisible();
+  await assertBaseline(page, 'notifications-reasons');
+});
+
+test('verify mock: notifications reasons empty (77)', async ({ page, gateway }) => {
+  gateway.withoutReasons();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('No reasons yet')).toBeVisible();
+  await expect(page.getByText('0 of 0 in view')).toBeVisible();
+  await assertBaseline(page, 'notifications-reasons-empty');
+});
+
+test('verify mock: notifications reasons search miss (78)', async ({ page, gateway }) => {
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await page.getByRole('searchbox', { name: 'Search reasons by label or body' }).fill('harvest');
+  await expect(page.getByText('No reason matches')).toBeVisible();
+  await assertBaseline(page, 'notifications-reasons-search-miss');
+});
+
+test('verify mock: notifications reasons read failure (79)', async ({ page, gateway }) => {
+  gateway.failChangeReasonsRead();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('The reasons could not be read.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await assertBaseline(page, 'notifications-reasons-read-failure');
+});

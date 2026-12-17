@@ -755,6 +755,49 @@ test('notifications unmute', async ({ page }) => {
   await capture(page, 'notifications-mutes-blocks-unmute');
 });
 
+// --- Reasons ----------------------------------------------------------------
+
+test('notifications reasons', async ({ page, gateway }) => {
+  // Drawing 50: the six-row catalogue, its head meta, the All/Live/Retired
+  // chips and the panel's own count. The page's read swaps in the drawing's
+  // story; the composer's fixture is untouched.
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByRole('table', { name: 'Change reasons' })).toBeVisible();
+  await expect(page.getByText('6 of 6 in view · 5 offered in the composer')).toBeVisible();
+  await capture(page, 'notifications-reasons');
+});
+
+test('notifications reasons empty', async ({ page, gateway }) => {
+  // Drawing 77: no reasons yet, the zeroed chips and the panel's bare count.
+  gateway.withoutReasons();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('No reasons yet')).toBeVisible();
+  await expect(page.getByText('0 of 0 in view')).toBeVisible();
+  await capture(page, 'notifications-reasons-empty');
+});
+
+test('notifications reasons search miss', async ({ page, gateway }) => {
+  // Drawing 78: a search matching no label or body, the chips still counting
+  // the whole catalogue.
+  gateway.useChangeReasonsDrawing50();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await page.getByRole('searchbox', { name: 'Search reasons by label or body' }).fill('harvest');
+  await expect(page.getByText('No reason matches')).toBeVisible();
+  await capture(page, 'notifications-reasons-search-miss');
+});
+
+test('notifications reasons read failure', async ({ page, gateway }) => {
+  // Drawing 79: the failed read claims nothing - no bar, no chips, no counts -
+  // and the panel is the MessageBar with its retry.
+  gateway.failChangeReasonsRead();
+  await openScreen(page, '/notifications/reasons', { width: 1440, height: 900 });
+  await expect(page.getByText('The reasons could not be read.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await capture(page, 'notifications-reasons-read-failure');
+});
+
 // --- Deliveries and the member drawer ---------------------------------------
 
 const DELIVERIES_DAY = '2026-11-26T12:00:00.000Z';

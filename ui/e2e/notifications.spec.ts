@@ -179,4 +179,40 @@ test.describe('notifications', () => {
     await expect(dialog.getByText('revision 4', { exact: false })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Full preview' })).toBeEnabled();
   });
+
+  test('the Reasons page retires a reason and the composer stops offering it', async ({ page }) => {
+    // AC-105: the catalogue is managed here, and a retired reason leaves the
+    // composer while its row stays readable (FR-83, drawing 50).
+    await open(page, '/notifications/reasons');
+    await expect(page.getByRole('heading', { level: 1, name: 'Change reasons' })).toBeVisible();
+    const table = page.getByRole('table', { name: 'Change reasons' });
+    await expect(table).toBeVisible();
+
+    const row = table.getByRole('row').filter({ hasText: 'Public holiday' });
+    await row.getByRole('button', { name: 'Actions for Public holiday' }).click();
+    await page.getByRole('menuitem', { name: 'Retire' }).click();
+
+    // Retire is immediate: the row stays, now Retired, and the chips follow.
+    await expect(row.getByText('Retired')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Retired 2' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Live 3' })).toBeVisible();
+
+    // A retired row's menu holds Edit only.
+    await row.getByRole('button', { name: 'Actions for Public holiday' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Edit' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Retire' })).toHaveCount(0);
+
+    // The composer reads "today" to decide whether the date still stands; pin
+    // the clock to the composer fixture's own day (2026-12-06) before opening it.
+    await page.clock.setFixedTime(new Date('2026-12-06T12:00:00.000Z'));
+    await open(page, '/events/event-compose/notifications?compose=2026-12-13');
+    await expect(
+      page.getByRole('dialog', { name: 'Send a change notice - Sunday Service' }),
+    ).toBeVisible();
+    await page.getByRole('combobox', { name: 'Reason template' }).click();
+    await expect(
+      page.getByRole('option', { name: 'Cancellation - venue unavailable' }),
+    ).toBeVisible();
+    await expect(page.getByRole('option', { name: 'Public holiday' })).toHaveCount(0);
+  });
 });

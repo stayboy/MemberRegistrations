@@ -118,6 +118,11 @@ const DeliveriesPage = lazy(() =>
     default: page,
   })),
 );
+const ReasonsPage = lazy(() =>
+  import('../pages/notifications/ReasonsPage').then(({ ReasonsPage: page }) => ({
+    default: page,
+  })),
+);
 const PlansLandingPage = lazy(() =>
   import('../pages/notifications/PlansLandingPage').then(({ PlansLandingPage: page }) => ({
     default: page,
@@ -246,7 +251,7 @@ export const router = createHashRouter([
           },
           {
             path: 'notifications/reasons',
-            element: placeholder('notifications', '/notifications/reasons'),
+            element: <ReasonsPage />,
           },
           { path: 'imports/members', element: <ImportsPage /> },
           { path: 'imports/attendance', element: <AttendanceImportRedirect /> },

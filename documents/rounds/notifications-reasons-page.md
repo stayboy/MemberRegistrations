@@ -96,6 +96,8 @@ Seat: consistent — pending the grill and close review; reviewer (if Tier 2) st
 
 - **Slice 1** (wire counts): schema `usedInCount`/`fromScratchCount`, grouped-count SQL in one transaction (stable order untouched), OpenAPI + snapshot, client types + create/update/retire functions, fixture store with POST/PUT/retire. New repo suite `notification-change-reason-counts` (both drivers; pooled skipped without `TEST_DATABASE_URL`), API counts test, client API suite. Parent `verify:fast` 3/4 with the single `announce-once-migration` failure **isolated passing 4/4** (Windows load-flake signature, recorded here).
 
+- **Slice 2** (Reasons list page): one read, client search/chips, head/panel meta from the slice-1 counts, channel cells, immediate retire, empty/search-miss/read-failure states; router placeholder replaced; drawing-50 fixture story isolated from the composer fixture. DOM 11 new + full DOM lane 639, e2e notifications 7 + broader 27, captures 50/77/78/79 shot and verified at zero tolerance. Parent `verify:fast` **4/4 PASS** (gate-run 2026-12-17T06:58:20.780Z). New/Edit draw but open nothing until slice 3's editor lands behind the page's `renderEditor` seam (recorded slice-2 scope).
+
 gate-run 2026-12-17T05:24:07.046Z profile=fast steps=4/4 lines=4 bytes=960
 
 ## Acceptance

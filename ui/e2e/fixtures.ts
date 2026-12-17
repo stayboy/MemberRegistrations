@@ -4251,6 +4251,112 @@ const CHANGE_REASONS_FIXTURE: {
 const CHANGE_REASON_ABOUTS = ['date', 'announce', 'reminder', 'starts', 'last', 'plan'] as const;
 
 /**
+ * Drawing 50's own catalogue, for the Reasons page's captures only: six rows -
+ * five live, one retired - with the drawn labels, `about` words, channel cells
+ * and used-in counts (12 + 4 + 1 + 0 + 0 + 3 = 20), and one notice written from
+ * scratch. The composer's fixture above keeps its five rows because every other
+ * capture and test reads it; the page capture swaps this story in instead.
+ */
+const CHANGE_REASONS_DRAWING_50: {
+  reasons: readonly NotificationChangeReason[];
+  fromScratchCount: number;
+} = {
+  reasons: [
+    {
+      id: 'reason-d50-weather',
+      label: 'Cancellation - weather',
+      about: 'date',
+      content: {
+        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+        whatsapp: {
+          template: 'service_cancelled_v1',
+          parameterMap: { eventName: 1, eventDate: 2, reason: 3 },
+        },
+      },
+      usedInCount: 12,
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-03T10:00:00.000Z',
+    },
+    {
+      id: 'reason-d50-venue',
+      label: 'Cancellation - venue unavailable',
+      about: 'date',
+      content: {
+        body: 'Sunday Service on 13 Dec 2026 is cancelled. {{reason}} Grace Chapel.',
+        email: { subject: 'Sunday Service on 13 Dec is cancelled' },
+      },
+      usedInCount: 4,
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-11-21T10:00:00.000Z',
+    },
+    {
+      id: 'reason-d50-leader',
+      label: 'Cancellation - leader unavailable',
+      about: 'date',
+      content: { body: 'Our leader is unavailable: {{reason}}' },
+      usedInCount: 1,
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-11-18T10:00:00.000Z',
+    },
+    {
+      id: 'reason-d50-holiday',
+      label: 'Public holiday',
+      about: 'date',
+      content: {
+        body: 'The church is closed for the public holiday: {{reason}}',
+        email: { subject: 'Public holiday closure' },
+        whatsapp: { template: 'holiday_v1', parameterMap: { reason: 1 } },
+      },
+      usedInCount: 0,
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-02T10:00:00.000Z',
+    },
+    {
+      id: 'reason-d50-starts',
+      label: 'Start time was wrong',
+      about: 'starts',
+      content: {
+        body: 'The start time has moved: {{reason}}',
+        email: { subject: 'A change to 13 Dec' },
+        whatsapp: { template: 'start_moved_v1', parameterMap: { reason: 1 } },
+      },
+      usedInCount: 0,
+      retiredAt: null,
+      createdBy: 'A. Mensah',
+      createdAt: '2026-11-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-12-05T10:00:00.000Z',
+    },
+    {
+      id: 'reason-d50-closure',
+      label: 'Emergency closure',
+      about: 'date',
+      content: { body: 'The church is closed: {{reason}}' },
+      usedInCount: 3,
+      retiredAt: '2026-10-09T10:00:00.000Z',
+      createdBy: 'A. Mensah',
+      createdAt: '2026-10-01T09:00:00.000Z',
+      updatedBy: 'A. Mensah',
+      updatedAt: '2026-10-09T10:00:00.000Z',
+    },
+  ],
+  fromScratchCount: 1,
+};
+
+/**
  * The catalogue's stable order, as the server writes it (FR-83): live first,
  * then a retired row, and label within each group. A stub write is read back in
  * this order so the list page proves the read's order rather than the stub's.
@@ -4473,6 +4579,13 @@ interface ComposeStubState {
   staleSend: boolean;
   etag: number;
   lastSend: unknown;
+  /**
+   * The Reasons page's captures (round `notifications-reasons-page`): a
+   * read-only swap to drawing 50's six-row story, and drawing 79's failing
+   * read. Both are per test; every other route and capture keeps the fixture.
+   */
+  drawingReasons: readonly NotificationChangeReason[] | null;
+  reasonsReadFailure: boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -6323,8 +6436,19 @@ function buildRoutes(
     {
       method: 'GET',
       pattern: /^\/gateway\/v1\/notification-change-reasons$/,
-      handle: () =>
-        reply(composeState.emptyReasons ? { reasons: [], fromScratchCount: 0 } : reasonList()),
+      handle: () => {
+        if (composeState.reasonsReadFailure) {
+          return problem(503, 'The reason catalogue is temporarily unavailable');
+        }
+        if (composeState.emptyReasons) return reply({ reasons: [], fromScratchCount: 0 });
+        if (composeState.drawingReasons) {
+          return reply({
+            reasons: [...composeState.drawingReasons],
+            fromScratchCount: CHANGE_REASONS_DRAWING_50.fromScratchCount,
+          });
+        }
+        return reply(reasonList());
+      },
     },
     {
       method: 'POST',
@@ -8013,6 +8137,8 @@ class GatewayStub {
     staleSend: false,
     etag: 0,
     lastSend: null,
+    drawingReasons: null,
+    reasonsReadFailure: false,
   };
   private readonly routes: readonly RouteEntry[] = buildRoutes(
     this.created,
@@ -8042,6 +8168,21 @@ class GatewayStub {
   /** The next reasons read answers the empty catalogue (drawing 72). */
   withoutReasons(): void {
     this.compose.emptyReasons = true;
+  }
+
+  /**
+   * The reasons read answers drawing 50's six-row story instead of the
+   * composer's fixture, so the Reasons page's captures carry the drawn labels,
+   * counts (All 6 · Live 5 · Retired 1; 20 used a reason · 1 from scratch) and
+   * channel cells. Read-only: the writes still target the live reason store.
+   */
+  useChangeReasonsDrawing50(): void {
+    this.compose.drawingReasons = CHANGE_REASONS_DRAWING_50.reasons;
+  }
+
+  /** Every reasons read answers `503`, as drawing 79's failed read does. */
+  failChangeReasonsRead(): void {
+    this.compose.reasonsReadFailure = true;
   }
 
   /** The next send answers `409 compose_stale`, as a moved fact does (drawing 73). */
