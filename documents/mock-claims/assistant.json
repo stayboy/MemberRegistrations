@@ -40,7 +40,7 @@
     "shell-expanded": {
       "mock": {
         "path": "mockups/chat-assistant/01-shell-expanded.png",
-        "sha256": "6bfc03c1b99b20b8093a78ea0888a139c1c144f118e72dd8e2d2a7b13f3ecd03",
+        "sha256": "4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -49,7 +49,7 @@
     "shell-collapsed": {
       "mock": {
         "path": "mockups/chat-assistant/02-shell-collapsed.png",
-        "sha256": "4dfe64f85c21443f0a22be5337d2253a4ff505978134558ca039ec423d229efd",
+        "sha256": "5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -58,7 +58,7 @@
     "shell-menu": {
       "mock": {
         "path": "mockups/chat-assistant/03-shell-menu.png",
-        "sha256": "0f47fd89b02aa79f00a7b9f36d218a3b5c86f9239640a38639d3b3016c38cb2b",
+        "sha256": "93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -67,7 +67,7 @@
     "shell-360": {
       "mock": {
         "path": "mockups/chat-assistant/04-shell-360.png",
-        "sha256": "904bf257a0826a42e0bd59d44185aa7c7e9c2293b65a6562a95deccf9a82063d",
+        "sha256": "176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -76,7 +76,7 @@
     "panel-open": {
       "mock": {
         "path": "mockups/chat-assistant/05-panel-open.png",
-        "sha256": "0a9b3736ef012da85ed7171f8073dfcf59172af925c47713001059414e143e42",
+        "sha256": "7228bacc389e786281f49314b765a08e472256d80be92c92b083bfeb266c2929",
         "source": "mockups/chat-assistant/02-member-detail.html"
       },
       "baseline": null,
@@ -85,7 +85,7 @@
     "panel-palette": {
       "mock": {
         "path": "mockups/chat-assistant/06-panel-palette.png",
-        "sha256": "35c8179a7633d43912aaa390c5ef40eaa7e981f944bc2a23c5cfc9f2d0a8c569",
+        "sha256": "46d1bff29f84d203b0a248902a197b889671c22882b0aaa0c5264e4d08055571",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -94,7 +94,7 @@
     "panel-degraded": {
       "mock": {
         "path": "mockups/chat-assistant/07-panel-degraded.png",
-        "sha256": "4fe5efb1349421c640b546ccd12922ac48c6cda9a9b79808b634eae7f8755612",
+        "sha256": "b27aeb26a94cc9b2cd6782100a360016e2f06215bbc662e8ec5bb56aee0518b6",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -103,7 +103,7 @@
     "placeholder": {
       "mock": {
         "path": "mockups/chat-assistant/08-placeholder.png",
-        "sha256": "c7f4587001b4c0bd34102fce3d51b66c52ecd3548b57045422b89151e5d8a33f",
+        "sha256": "6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde",
         "source": "mockups/chat-assistant/03-placeholder.html"
       },
       "baseline": null,
@@ -112,7 +112,7 @@
     "admin-rest": {
       "mock": {
         "path": "mockups/chat-assistant/09-admin-rest.png",
-        "sha256": "a9f28567ea3abe330ba8b93516cd4ab6e44aa84a6aa81b649a452f96650287dd",
+        "sha256": "a84abb826402b3662cf13be1ed35bd770e284df295476ce13e9fbf7c3c3134ef",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
@@ -121,7 +121,7 @@
     "admin-unconfigured": {
       "mock": {
         "path": "mockups/chat-assistant/10-admin-unconfigured.png",
-        "sha256": "996a9a14c165e235aa4faef0d4c59028c027a15380c1694270bdfeab799ab4a7",
+        "sha256": "d04542ffadf49601b404da89f9b166fff0a5df4e6a5b36279e5b47e4985b7ca8",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
