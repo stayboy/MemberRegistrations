@@ -230,6 +230,14 @@ The first `verify:fast` on this worktree lost two API test workers to a fork cra
 `notification-replay` and `attendance-codes`) with Docker Desktop also running; the re-run passed 4/4.
 That is one automatic re-run, recorded here.
 
+Section 10a: the three protected documents were amended by the `protected-writer` seat
+(`ollama-cloud/deepseek-v4.1-flash:1017`) and accepted on the temporary 1214 reviewer rung after three
+passes — `AGENTS.md` (`9b98a127…`), `.github/merge-policy.md` (`f9a47bb7…`) and
+`documents/agents/orchestrator-policy.md` (`f5c4507a…`). Records re-pinned in `28a1de3`;
+`tests/meta/protected-doc-review.test.ts` 7/7. The passes closed the required-gate wording, the
+full-verify-versus-UI-no-op sentence, the singular "required check" and the stale policy `Gates` line;
+the six accepted gap clauses (G3-G8) are in the bullet.
+
 ## Review
 
 Seat: pending — no reviewer has run yet; the Implementer row is judged at the close review.

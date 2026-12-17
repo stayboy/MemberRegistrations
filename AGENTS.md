@@ -146,15 +146,30 @@ lives in `documents/lessons.md`.
 ## 7. Verification
 
 - `npm run verify:fast` = `format:check` + `lint` + `typecheck` + `test`.
-- `npm run verify` = `verify:skill` + `verify:fast` + `build`; this is the required gate.
+- `npm run verify` = `verify:skill` + `verify:fast` + `build`; it is the full form of the required `verify` check.
+- CI creates the three required checks (`verify`, `ui`, `ui-e2e`) for every pull request and runs the
+  full `verify` profile for any change that is not docs-only; the UI jobs run in full only when the diff
+  touches a `ui/**` path or a shared input. A docs-only change — the allowlist in
+  `scripts/ci/classify-lanes.mjs` — runs the `docs` profile of `scripts/verify.mjs` instead
+  (`verify:skill`, `check-round`, `format:check` and `tests/meta`, ending in a `gate-run … profile=docs`
+  line); a change touching no `ui/**` path and no shared input runs the UI jobs as no-ops. The
+  shared-input list lives in the same module, and edits to either list need the owner's word before
+  merge. The `changes` job cannot fail: it writes full defaults before detection, a detection error
+  keeps them, and a gated step reads a missing output as full. A missing or failing classifier, an
+  unknown path, or an unresolvable merge base means the full run for all three jobs. A no-op job still
+  runs, skips only its heavy steps and reports its required check green. A push to `main` always runs
+  everything. `verify` remains required; a skipped _job_ is not an option, because a skipped
+  job leaves its required check pending and blocks the merge.
 - `npm run verify:skill` checks the installed orchestrator skill (files, hashes, seat ids) and this
   repo's pointer; in CI only the pointer is checked.
 - `npm run smoke` builds and exercises the compiled server against PGlite. Run it for migrations,
   auth, wire-contract or cross-cutting changes.
 - `.githooks/pre-commit` runs `verify:precommit` — `check-round`, `format:check`, `lint` and `typecheck`; install
-  it with `npm run hooks:install`. The suite and the build are CI's `verify` gate, which the ruleset makes
-  required; `smoke` remains a manual gate for migrations, auth, wire-contract and cross-cutting changes. The hook
-  can be bypassed with `--no-verify`; this file remains the primary rule.
+  it with `npm run hooks:install`. The suite and the build are CI's full `verify` gate;
+  the ruleset makes the `verify` check required, and a docs-only pull request satisfies it through
+  the `docs` profile; `smoke` remains a manual gate for migrations, auth, wire-contract and
+  cross-cutting changes. The hook can be bypassed with `--no-verify`; this file remains the primary
+  rule.
 
 Durable process rules live in `documents/lessons.md`; `npm run verify` and `verify:fast` print a bounded per-step summary and write full logs to `.gates/`.
 
