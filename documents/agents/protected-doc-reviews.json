@@ -425,15 +425,14 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "9b98a127006534ef5f97ff2abb7cfe691c044931d666552ecf1c3f90f69de19a",
-      "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round ci-path-aware-gating)",
-      "model": "deepseek-v4.1-flash:1214",
-      "build": "1214",
-      "fallbackReason": "Owner directed 2026-12-17 that spec and protected-text reviews for rounds opened that day run on the temporary 1214 rung; the 0813 pin is deferred for these rounds only. The keep-1214-or-revert prompt is owed from the first round starting 2026-12-18.",
-      "reason": "changes: section 7 now describes `npm run verify` as the full form of the required `verify` check, and adds path-aware CI step gating - the three checks always created; the full `verify` profile for any change that is not docs-only; the UI jobs in full only on a `ui/**` path or a shared input; docs-only runs the `docs` profile of `scripts/verify.mjs` (`verify:skill`, `check-round`, `format:check`, `tests/meta`, ending in a `gate-run ... profile=docs` line); a `changes` job that cannot fail (full defaults before detection, an error keeps them, a missing output reads as full); a missing or failing classifier, an unknown path or an unresolvable merge base means the full run for all three jobs; a no-op job still reports its required check green; a push to `main` runs everything; edits to the allowlist or the shared-input list need the owner word; `verify` remains required and a skipped job is not an option. why: the owner answered Q1-Q13 all yes on 2026-12-17 (round ci-path-aware-gating) and the governing text must describe the gate the same PR implements. rejected: workflow-level `on.pull_request.paths` (a skipped workflow leaves required checks pending), job-level `if:`, inline bash or a third-party paths-filter action, the `verify` aggregator this round, and any weakening of the required check names or `npm run verify`.",
+      "sha256": "6e8f8eb72ee52ac18f64186d65de25d8ea2959e3898456f4183911c24c6f1756",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, the section 10a pin this amendment demotes to second rung)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: section 3 (Tier 2) and section 10a now rank the review role 1214 first and `0813` second (owner, 2026-12-17), naming the window provider for the 1214 rung (cline-pass at peak, ollama-cloud off-peak). `0813` stays preferred on quality for protected text but is not budget friendly, so in an attended round over budget the parent asks the owner to choose 0813 or 1214, no answer parks, and a 1214 dispatch that fails after it starts parks rather than falling mid-review. why: the day's temporary 1214 direction is replaced by a ranking, and the 2026-12-15 0813-only pin becomes the second rung. rejected: an \"0813 is non-code only\" clause (owner kept the text as-is); an off-peak-only prompt (the trigger is budget within the attended flow). Findings G2-G6 closed on the reviewed bytes; G7 kept by the owner.",
       "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on the exact bytes above by the temporary 1214 seat (see fallbackReason): all three hashes recomputed and matched; the three REWORK findings closed (full verify profile versus UI no-ops wording, \"verify remains required\", and the policy Gates line aligned); accepted gap clauses G3-G8 intact; no remaining false statement about the gate and no contradiction with the merge policy Status checks.",
-      "at": "2026-12-17T10:03:17.895Z"
+      "attestation": "Section 10a ACCEPT on the exact bytes by the 0813 seat: hash recomputed and matched; G2-G6 closed (window provider named, prompt carried for non-code reviews, providers named in section 10a, no-answer parks, post-start failure parks); G7 kept by the owner (no non-code-only clause, budget-triggered prompt rather than off-peak); section 3, section 17 and the reviewer-pro seat entry checked for contradiction.",
+      "at": "2026-12-17T16:18:18.745Z"
     },
     {
       "path": ".github/merge-policy.md",
