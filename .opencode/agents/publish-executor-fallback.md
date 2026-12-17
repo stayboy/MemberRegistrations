@@ -1,7 +1,7 @@
 ---
 description: Publish executor rung 2 - rebuilds the local Compose stack from clean main when rung 1 is unavailable; read-only elsewhere
 mode: subagent
-model: openrouter/deepseek/deepseek-v4.1-flash-1017
+model: ollama-cloud/mimo-v2.6-flash
 permissions:
   - action: '*'
     resource: '*'

@@ -1,7 +1,7 @@
 ---
 description: Publish executor - rebuilds the local Compose stack from clean `main` after a merge; read-only elsewhere
 mode: subagent
-model: cline-pass/cline-pass/deepseek-v4.1-flash-1017
+model: opencode/deepseek-v4.1-flash-free
 permissions:
   - action: '*'
     resource: '*'
