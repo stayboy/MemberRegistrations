@@ -51,7 +51,196 @@ Remaining candidates (from `documents/backlog.md` unless named otherwise):
 
 ## Grill
 
-Pending the grill seat's round.
+Seat: `grill-flash` (`ollama-cloud/deepseek-v4.1-flash:1017`, off-peak), 2026-12-17. One round, whole
+frontier, owner answers. "Yes" accepts the recommendation; a "no" needs the replacement it names.
+
+❓ **1.** - **Is plan preview fidelity the next round?** The backlog records three ways the preview
+disagrees with what actually goes out: the plan preview (0043) re-implements the template preview's
+render/counts/SMS-range block instead of sharing it; non-email blocks carry `html: null` while the route
+row promises each block carries its html; the template preview carries no `html` at all; and preview
+reply-to reads live defaults while sends use the frozen snapshot. That is the one defect that breaks the
+product's core promise — the officer sees a preview and the member receives something else — and it is
+already spec-backed (U1b-2 leg C), multi-file and bounded to a single renderer seam. I recommend the next
+round is **one renderer, shared by preview and send, every block carrying its html**.
+
+➡️ Yes. The next round is the preview-fidelity round.
+
+Cost: it adds no screen the owner can look at, so the round's visible product change is nil; it touches
+the wire (`html` on preview blocks → OpenAPI snapshot and the UI's typed client), so the round carries a
+wire-contract step; and it does not move the register any closer to going live.
+
+---
+
+❓ **2.** - **Is release readiness the round _after_, with a named gate list?** Cutover is the only
+candidate with existential value, but it is not one round: it needs the flier path settled (today the
+override is in force and no S3 request has been signed against a verifying server), secrets per
+`.env.example`, provider configuration (Resend live, magic links delivering), a backup/restore drill, an
+alerting decision, a smoke/rollback runbook and the acceptance-page hosting. I recommend it is the round
+after preview fidelity, and that its gates are exactly those seven, each either done or explicitly
+recorded as an accepted risk.
+
+➡️ Yes. Preview fidelity first, cutover readiness second, closed against those seven gates.
+
+Cost: the register stays non-production for at least two more rounds; cutover will stall mid-flight on
+credentials, domains and accounts only the owner can create, so that round's elapsed time is not the
+parent's to control.
+
+---
+
+❓ **3.** - **Do the four deferred P3 batches get one cleanup round, or stay parked?** The batches are
+`U4b composer`, `Publish door` (round 1), `Reasons page` and `CI gating` — roughly two dozen notes, most
+cosmetic, a few latent (PublishDialog's stale confirm token, the e2e fixture's unconditional second
+reminder). Each row already names its own "next touch" trigger. I recommend **no standalone cleanup
+round**: each batch closes with the next round that touches its surface, under a stated rule that a touch
+of a surface closes or re-dates its notes, and one milestone sweep at cutover.
+
+➡️ Yes. No cleanup round; close-on-touch, plus a sweep folded into the cutover milestone.
+
+Cost: notes on surfaces that are never touched again (the Revise dialog, the rail drawing) keep ageing and
+may go stale without anyone noticing; the two latent bugs stay latent until a flow exercises them, where
+they will read as flake.
+
+---
+
+❓ **4.** - **Is the CI saving (Q13) worth a round now?** The saving is real but small: the no-op UI lanes
+still run `npm ci` unconditionally, and `ui-e2e` rebuilds the bundle `ui` already built — measured ~2–3
+min per docs-only PR, and a round doc is a docs-only PR. I recommend it is **not** a round of its own; it
+rides the next round that touches the classifier or the workflow wiring, together with the CI gating P3
+prose so one pass covers both.
+
+➡️ Yes. Park it; attach it to the next CI-touching round.
+
+Cost: every round doc PR keeps paying ~2–3 min of runner time while it waits, and the fix's own cost is a
+classifier/workflow edit plus its tests, so if it is never attached it is never paid off.
+
+---
+
+❓ **5.** - **What is done about the publish gaps — Docker Hub login, the standing override, or the seat
+shell?** Three gaps are being treated as one. The root cause is the seat: `publish-executor` returned
+`shell-permission-denied` on both rungs, so today every publish is the parent running the parent route as
+a recorded Q8 departure. Without the seat, the other two gaps are argued in the wrong place. I recommend,
+in this order: **(a)** diagnose and fix the seat's shell permission so the seat can run `docker compose`
+and one publish goes through it; **(b)** the owner places a Docker Hub credential so the Q4b override can
+retire; **(c)** the S3 flier path stays parked until the first deployment that sets `FLIER_STORE=s3`, and
+until then the local store is the recorded configuration.
+
+➡️ Yes. Seat shell first, credential second, flier path parked.
+
+Cost: (a) is a harness and permission edit, not product code, so it earns no spec line and may need an
+OpenCode config change plus a probe; (b) needs a credential the owner must mint; (c) leaves the override
+in force, so publishes keep depending on that file staying correct after every base image bump.
+
+---
+
+❓ **6.** - **Which notifications-programme item comes next after preview fidelity?** The queue is: parity
+ledger, plan-scoped preview door, AC-84 per-event isolation evidence, plans landing coverage reason,
+`sms_max_segments` field and save cap, click-to-insert palette rollout, adaptive `@` insertion. The
+sharpest one is `sms_max_segments`: FR-57 and AC-64 name the field and its default of 3, no defaults field
+exists, and the only enforced cap is a hardcoded constant in the change-notice path — so the spec promises
+a refusal nothing performs. I recommend **`sms_max_segments` plus the template save cap** is next, then the
+parity ledger when a notifications mock round opens, then the plan-scoped preview door, with AC-84
+evidence attached to whichever round next draws a plan-state mock.
+
+➡️ Yes. `sms_max_segments` and the save cap is the next notifications item.
+
+Cost: the field is a defaults-wire change plus an editor control plus a save-path refusal, and an
+over-cap template already in a fixture needs a decision (refuse on save, warn, or migrate), so the round
+must carry its own short grill; the parity ledger, which answers "is every signed notification drawing
+built and tested", keeps waiting.
+
+---
+
+❓ **7.** - **Do the three drifted capture screens get a re-shoot now?** The three states
+(`notifications-plans`, `notification-plan-not-revised`, `notification-plan-cancel`) have drifted from
+what the build renders. I recommend they are **re-shot inside the next round whose diff touches those
+states**, not as a round of their own — a re-shoot-only round changes no behaviour and proves nothing
+about the product.
+
+➡️ Yes. Fold the re-shoot into the next touch of those states.
+
+Cost: three catalogue entries stay stale until then, so a claim check run today reports drift that is
+known and unowned.
+
+---
+
+❓ **8.** - **Are the release/ops items in scope for the next round?** Production cutover, secrets, tag,
+provider configuration, acceptance-page hosting, backup/restore, alerting and the runbook are all
+outstanding, and none of them belongs in a renderer round. I recommend they stay out of scope, with the
+readiness checklist written as the first step of the cutover round named in Q2, not now.
+
+➡️ Yes. Out of scope; the checklist is the first step of the cutover round.
+
+Cost: nothing about going live moves this round, and if the owner's real goal is officers using the
+register, two rounds of delay is the price of doing the renderer first.
+
+---
+
+❓ **9.** - **Should the outstanding protected-document edits go through one bundled §10a pass?** Two
+protected texts are wrong or incomplete today: `AGENTS.md` §7 does not name `documents/mock-claims/**` as
+a UI-lane trigger though the classifier sets `ui:true` for it, and the UI spec's FR-42b/AC-56 still say
+"saved but not activated" after the Publish rename. Each needs the reviewer seat, a re-pin and a record
+entry. I recommend **one bundled pass at 1214, falling to 0813**, landing each file with its own record
+entry, run inside the chosen behavioural round if that round amends the UI spec, otherwise as its own
+small round.
+
+➡️ Yes. One bundled protected pass; 1214 first, 0813 second.
+
+Cost: one dispatch carries two unrelated documents, so a rejection on one holds the pair; 0813 is the
+better reviewer on protected prose but is not budget friendly, so an attended over-budget round must ask
+the owner which of the two runs before dispatch.
+
+---
+
+❓ **10.** - **What tier and which seats run the chosen round?** A shared renderer that changes the
+preview wire is multi-file behaviour on a wire contract. I recommend **Tier 2**: `worker-flash` implements
+(1017, off-peak on ollama-cloud), an independent reviewer at 1214 falling to 0813 reviews against the
+approved spec.
+
+➡️ Yes. Tier 2, worker-flash, reviewer 1214 → 0813.
+
+Cost: a review dispatch and its waiting time, and the reviewer is a different model from the worker, so
+its findings are answered in writing before acceptance.
+
+---
+
+❓ **11.** - **Attended or unattended, one worker or parallel?** The renderer share couples preview and
+send through one seam, so it does not partition into file-disjoint tracks. I recommend **attended, a
+single worker, verbs `commit, push, pr, merge`**, and no `publish` in the brief.
+
+➡️ Yes. Attended, single worker, those four verbs.
+
+Cost: the owner is in the loop at each verb, which is the point, and no round of this shape runs while
+the owner is away.
+
+---
+
+❓ **12.** - **What evidence closes the chosen round?** I recommend: a test that fails before and passes
+after showing one renderer for the same inputs on every channel, with preview and send producing
+identical html including the reply-to snapshot case; a guard that no second preview renderer exists; the
+OpenAPI snapshot regenerated and the UI client typechecking against it; every affected signed state
+re-shot or listed as drift with a bullet per change; the full `npm run verify` plus `smoke` (the wire
+changed) and the UI jobs if a screen moved; and the reviewer's ACCEPT.
+
+➡️ Yes. Those six, in that order, are the acceptance.
+
+Cost: byte-identical html assertions go red on any embedded timestamp or id, so the round must normalise
+or freeze its inputs or the test becomes noise; the drift bullets make a mock session part of the round.
+
+---
+
+❓ **13.** - **Is this the deferral list?** Explicitly deferred after this round: the four P3 batches
+(close-on-touch per Q3); the CI saving and its prose (Q4); the publish seat shell, the Docker Hub
+credential and the S3 flier path (Q5, minus whatever the owner schedules); capture drift (Q7); the
+release/ops set (Q8); the parity ledger, the plan-scoped preview door, AC-84 evidence, the plans landing
+coverage reason, click-to-insert rollout and the adaptive `@` refinements (Q6, beyond the one item
+chosen); and the three owed rows from publish-opening — series unarchive AC-110 UI, pre-act reach read,
+and the plan-page `counts.sms`/`smsReach` guard mismatch — each of which wants its own spec amendment
+and therefore its own round.
+
+➡️ Yes. That is the deferral list, and each item keeps the trigger its backlog row names.
+
+Cost: the owed rows and the parity ledger are the two places where "we are done" could later prove
+untrue, and deferring them by name is what makes that a recorded decision rather than an oversight.
 
 ## Plan
 
