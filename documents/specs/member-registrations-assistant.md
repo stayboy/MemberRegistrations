@@ -62,6 +62,13 @@ in the same session). **Owner approved the amended text on 2026-12-17.**
   that the curated suggestions are prefilled from the specs and features and reviewed against usage
   frequency as use accrues. Pending owner approval of the amended text and a fresh spec review
   before R3.
+- 2026-12-17 (R2 mock rename, owner instruction: drop the naming grill results and use "Quick /
+  Thoughtful / Deep" without Standard/Enhanced/Maximum): the three level labels become `Quick`,
+  `Thoughtful`, `Deep` everywhere (composer trigger, menu, Admin group headings and default-level
+  select); the visible `Level 1-3` numerals and Standard/Enhanced/Maximum tier words are dropped.
+  The stored enum, `mr.assistant.level.v1` and the `{ level: 1 | 2 | 3 }` payload are unchanged,
+  and the unconfigured trigger reads `<level> · Not configured`. The naming grill round is
+  discarded. Pending owner approval of the amended text and a fresh spec review before R3.
 
 ---
 
@@ -129,7 +136,7 @@ composer. The assistant:
 - **Lets the admin define the model priority in three levels, with a user-facing 3-step intelligence
   toggle (owner, 2026-12-17):** the Admin-section page (`#/admin/assistant`, proposed) stores an
   ordered candidate list of models per level and a default level; the officer sees only
-  `Level 1 Standard` / `Level 2 Enhanced` / `Level 3 Maximum` in the floating chat window (Fluent
+  `Quick` / `Thoughtful` / `Deep` in the floating chat window (Fluent
   control; Title Case) to raise the intelligence of the model. The client sends only the level enum;
   the server resolves the level to the admin's ordered candidates, tries them in order through the
   provider-agnostic adapter and degrades to the palette if none answers. Model/provider names,
@@ -349,8 +356,8 @@ direct instructions the same day:
 57. As a church administrator, I want to open an Admin Assistant settings page, set an ordered
     priority list of top models for each of three intelligence levels and choose the default level,
     so that the church decides which models serve the assistant and in what order.
-58. As an officer, I want a three-step intelligence toggle in the floating chat window (Level 1
-    Standard / Level 2 Enhanced / Level 3 Maximum) to raise the model's capability when I need it,
+58. As an officer, I want a three-step intelligence toggle in the floating chat window (Quick /
+    Thoughtful / Deep) to raise the model's capability when I need it,
     so that I can trade cost/speed for better answers without knowing which model answers.
 59. As an officer, I want the model and provider to be completely unknown to me in the assistant
     chat UI, its responses and error copy — no model name, provider logo or "powered by" label —
@@ -496,8 +503,8 @@ Assistant"`, `aria-expanded`, focus return) opens a **floating chat window** anc
   A new Admin-section settings surface (proposed `#/admin/assistant`) stores, in Postgres, an ordered
   model-candidate list per intelligence level (Level 1–3) and a default level; writes are
   Zod-validated, audited with the derived actor, `no-store`; provider keys remain server-only env.
-  The user-facing floating chat window shows a three-step Fluent intelligence toggle (`Level 1
-Standard`, `Level 2 Enhanced`, `Level 3 Maximum` — Title Case, no model/provider names) persisted
+  The user-facing floating chat window shows a compact Fluent intelligence menu (`Quick`,
+  `Thoughtful`, `Deep` - Title Case, no model/provider names) persisted
   as the validated local preference `mr.assistant.level.v1` (no PII); the client sends only the level
   enum with an assistant request. The server resolves the level to the admin-ordered candidates via
   the provider-agnostic adapter, tries candidates in order within the level, and degrades to the
@@ -566,7 +573,7 @@ Each criterion is testable at an external seam (DOM/API/Playwright) without a li
 
 ### AC-12: **Given** V2's no-per-officer-authorization model, **Then** the Admin Assistant settings page is reachable by any authenticated officer and the UI makes no admin-only claim; the settings route keeps an authorization-check seam; the admin-role gate is recorded as a backlog follow-up to switch on when the per-officer authorization/auth feature lands (owner, 2026-12-17). (Admin-role clarification)
 
-### AC-13: **Given** the floating chat window, **When** the intelligence control renders, **Then** it is a compact Fluent menu button showing the current level on one line (for example `Level 1 Standard`), and its menu lists exactly three Title Case level labels (`Level 1 Standard`, `Level 2 Enhanced`, `Level 3 Maximum`) with the current one marked, a level the admin has not configured shown as `Not configured` and not choosable; no model/provider name or "powered by" text appears anywhere in the assistant UI, responses or error copy; the selected level persists as validated `mr.assistant.level.v1` (no PII) and is sent as `{ level: 1 | 2 | 3 }` only for the next model call; an unknown/missing level is refused `422 validation_error`. (Level control)
+### AC-13: **Given** the floating chat window, **When** the intelligence control renders, **Then** it is a compact Fluent menu button showing the current level on one line (for example `Quick`), and its menu lists exactly three Title Case level labels (`Quick`, `Thoughtful`, `Deep`) with the current one marked, a level the admin has not configured shown as `Not configured` and not choosable, and if the saved level is unconfigured the trigger reads `<level> · Not configured` (for example `Thoughtful · Not configured`); no model/provider name or "powered by" text appears anywhere in the assistant UI, responses or error copy; the selected level persists as validated `mr.assistant.level.v1` (no PII) and is sent as `{ level: 1 | 2 | 3 }` only for the next model call; an unknown/missing level is refused `422 validation_error`. (Level control)
 
 ### AC-14: **Given** a selected level, **When** the server calls the model, **Then** it resolves the level to the admin's ordered candidate list, tries candidates in order within the level, falls to the next candidate on failure, and degrades to the palette with a visible notice when none answers; the resolved model is never returned to the client. (Admin-defined resolution)
 

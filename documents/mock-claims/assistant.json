@@ -76,7 +76,7 @@
     "panel-open": {
       "mock": {
         "path": "mockups/chat-assistant/05-panel-open.png",
-        "sha256": "835172a47809943fe35df5cb577b060626c761a23099935ad04b57ea5602d565",
+        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13",
         "source": "mockups/chat-assistant/02-member-detail.html"
       },
       "baseline": null,
@@ -85,7 +85,7 @@
     "panel-palette": {
       "mock": {
         "path": "mockups/chat-assistant/06-panel-palette.png",
-        "sha256": "eef4146b9e07bb15faab205f83a294f933bcb80e80d5304bef1f35e8de104663",
+        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -94,7 +94,7 @@
     "panel-degraded": {
       "mock": {
         "path": "mockups/chat-assistant/07-panel-degraded.png",
-        "sha256": "f5ce17a27e1ffcedded1084d800b205ed6719dd55f77253492a2f0b2615afdcd",
+        "sha256": "5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
@@ -112,7 +112,7 @@
     "admin-rest": {
       "mock": {
         "path": "mockups/chat-assistant/09-admin-rest.png",
-        "sha256": "05db475c4d5377c1ff6694486d9c4aef21acafd1d00cd41ae475712d08a65341",
+        "sha256": "e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
@@ -121,7 +121,7 @@
     "admin-unconfigured": {
       "mock": {
         "path": "mockups/chat-assistant/10-admin-unconfigured.png",
-        "sha256": "aa0fd16255bf1631aabe4aa71dda2b9ff8bff4189f8584b972e8ff19ed942c27",
+        "sha256": "d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53",
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
@@ -335,7 +335,7 @@
       "id": "CH-01",
       "story": "AS-CHAT",
       "state": "panel-open",
-      "claim": "The level control shows the current level on one line and its menu lists exactly Level 1 Standard, Level 2 Enhanced and Level 3 Maximum.",
+      "claim": "The level control shows the current level on one line and its menu lists exactly Quick, Thoughtful and Deep.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -352,7 +352,7 @@
       "id": "CH-07",
       "story": "AS-CHAT",
       "state": "panel-palette",
-      "claim": "The closed level control reads Level 1 Standard on one line at the composer footer.",
+      "claim": "The closed level control reads Quick on one line at the composer footer.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",

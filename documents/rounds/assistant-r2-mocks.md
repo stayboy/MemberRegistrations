@@ -1,17 +1,17 @@
 # Round - assistant-r2-mocks (the assistant mock set, ten states)
 
-|                        |                                                                                                                                                                                     |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | PARKED - grill answered and set re-cut 2026-12-17; owner withheld the signature again ("Do not sign yet"); catalogue stays `target`; no 10a review, no push                         |
-| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                 |
-| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                            |
-| Base                   | `ccb16b1`                                                                                                                                                                           |
-| Review rounds          | 0                                                                                                                                                                                   |
-| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                      |
-| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67) |
-| Workers                | `single`                                                                                                                                                                            |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                              |
+|                        |                                                                                                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status                 | PARKED - level labels renamed Quick / Thoughtful / Deep and set re-cut 2026-12-17; A2UI/response-input grill round presented, answers pending; catalogue `target`; signature pending |
+| Tier                   | 2 - mock set only (no code, no route, no migration)                                                                                                                                  |
+| Mode                   | `attended` (owner: "go next. keep all mocks cut in 'chat-assistant' folder", 2026-12-17)                                                                                             |
+| Base                   | `ccb16b1`                                                                                                                                                                            |
+| Review rounds          | 0                                                                                                                                                                                    |
+| Gate runs in parent    | 1 (shell guard + mock meta tests; no verify profile - parked before the close)                                                                                                       |
+| Spec                   | `documents/specs/member-registrations-assistant.md` (R2 row, delivery decisions 6-8, AC-2/AC-3/AC-13/AC-19/AC-22); `documents/specs/member-registrations-ui.md` (4.2 rule 9, AC-67)  |
+| Workers                | `single`                                                                                                                                                                             |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1017 (mock drawings and capture script); parent cline-pass/cline-pass/deepseek-v4.1-flash-1017 (plan and catalogue)                 |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                               |
 
 ## Seats
 
@@ -208,25 +208,26 @@ gate-run pending (the round is parked at the owner's signature gate, so the clos
 | 3     | `parent` | commit | -       | Parked round commits its work (AGENTS.md 9), local only, with --no-verify: the close signature, the reviewer Seat line and the catalogue's 10a review cannot exist while the signature is withheld. |
 | 4     | `parent` | commit | -       | Owner-directed re-cut (sidebar pin + composer reference), local only, same parking basis as brief 3.                                                                                                |
 | 5     | `parent` | commit | -       | Grill-answer re-cut, spec amendments and re-pinned catalogue, local only, same parking basis as brief 3; the spec amendments await owner approval and a fresh spec review.                          |
+| 6     | `parent` | commit | -       | Level rename (Quick / Thoughtful / Deep), spec/catalogue/round-doc updates and re-pinned hashes, local only, same parking basis as brief 3.                                                         |
 
 ## Mock sign-off
 
-The owner has not signed yet; the set was re-cut after the owner's 2026-12-17 amendments and the
-answered surface grill round, and this table is the re-cut now awaiting signature. The catalogue
-stays arget.
+The owner has not signed yet; the set was re-cut after the 2026-12-17 amendments, the answered surface
+grill round and the level rename (Quick / Thoughtful / Deep), and this table is the re-cut now
+awaiting signature. The catalogue stays `target`.
 
-| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                                       |
-| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | ------------------------------------------------------------- |
-| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 835172a47809943fe35df5cb577b060626c761a23099935ad04b57ea5602d565 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | eef4146b9e07bb15faab205f83a294f933bcb80e80d5304bef1f35e8de104663 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | f5ce17a27e1ffcedded1084d800b205ed6719dd55f77253492a2f0b2615afdcd | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | 05db475c4d5377c1ff6694486d9c4aef21acafd1d00cd41ae475712d08a65341 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
-| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | aa0fd16255bf1631aabe4aa71dda2b9ff8bff4189f8584b972e8ff19ed942c27 | owner  | -    | target - grill-answered re-cut 2026-12-17, signature withheld |
+| Surface               | Mock                                             | Capture                     | sha256                                                           | Signer | Date | Verdict                                                     |
+| --------------------- | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------------- | ------ | ---- | ----------------------------------------------------------- |
+| 01-shell-expanded     | mockups/chat-assistant/01-shell-expanded.png     | n/a - R3 captures the build | 4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 02-shell-collapsed    | mockups/chat-assistant/02-shell-collapsed.png    | n/a - R3 captures the build | 5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 03-shell-menu         | mockups/chat-assistant/03-shell-menu.png         | n/a - R3 captures the build | 93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 04-shell-360          | mockups/chat-assistant/04-shell-360.png          | n/a - R3 captures the build | 176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 05-panel-open         | mockups/chat-assistant/05-panel-open.png         | n/a - R3 captures the build | 75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 06-panel-palette      | mockups/chat-assistant/06-panel-palette.png      | n/a - R3 captures the build | 3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 07-panel-degraded     | mockups/chat-assistant/07-panel-degraded.png     | n/a - R3 captures the build | 5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 08-placeholder        | mockups/chat-assistant/08-placeholder.png        | n/a - R3 captures the build | 6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 09-admin-rest         | mockups/chat-assistant/09-admin-rest.png         | n/a - R3 captures the build | e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
+| 10-admin-unconfigured | mockups/chat-assistant/10-admin-unconfigured.png | n/a - R3 captures the build | d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53 | owner  | -    | target - level-renamed re-cut 2026-12-17, signature pending |
 
 Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0
 
@@ -238,12 +239,12 @@ Mock coverage: claimed 8 · e2e-only 0 · deferred 0 · prose 0
 | 02-shell-collapsed    | 5e671067352a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 03-shell-menu         | 93517998353d… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 04-shell-360          | 176df724a789… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 05-panel-open         | 835172a47809… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 06-panel-palette      | eef4146b9e07… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 07-panel-degraded     | f5ce17a27e1f… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 05-panel-open         | 75862e1c4bff… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 06-panel-palette      | 3c3aed0e7ab0… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 07-panel-degraded     | 5a08e07e5edb… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 | 08-placeholder        | 6bfd2f632cb7… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 09-admin-rest         | 05db475c4d53… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
-| 10-admin-unconfigured | aa0fd16255bf… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 09-admin-rest         | e86165356e2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
+| 10-admin-unconfigured | d908c35b2b2a… | -                       | -            | -         | never compared - drawing with no build; R3 captures it |
 
 ## Acceptance
 
@@ -276,6 +277,12 @@ failed; the work sits on `feat/assistant-r2-mocks` and the tree is clean.
   only title, context and close; Enter sends and there is no Send button. The reference's `+` and
   voice-options chevron are deliberately not drawn: Wave 1 has no attachment/context capability and no
   voice options, and the owner answered "omit the plus". The design record carries the same amendment.
+- **Level names (owner, 2026-12-17).** The three level labels are **Quick**, **Thoughtful** and
+  **Deep** (the visible "Level 1-3" numerals and Standard/Enhanced/Maximum tier words are dropped).
+  The naming grill round was dropped and is not recorded. Stored enum, `mr.assistant.level.v1` and
+  `{ level: 1 | 2 | 3 }` are unchanged; the unconfigured trigger reads `<level> · Not configured`.
+- **A2UI / response-input grill (2026-12-17).** The round was presented to the owner; answers are
+  pending and no answer is recorded here until they arrive.
 - **Grill answers (owner, 2026-12-17).** The R2 surface grill round (twelve questions, recorded above)
   was answered "all other yes", Q10 agreed, Q9 confirmed as Admin-page-only model editing. Spec
   consequences: AC-11 (only the default level needs a valid candidate; non-default levels may save
