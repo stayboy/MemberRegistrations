@@ -37,6 +37,8 @@ const STEP_COMMANDS = {
   skill: ['npm', ['run', 'verify:skill']],
   build: ['npm', ['run', 'build']],
   smoke: ['npm', ['run', 'smoke']],
+  // The docs-only profile's tests: the process guards under tests/meta, not the product suite.
+  meta: ['npx', ['vitest', 'run', 'tests/meta']],
 };
 
 function commandFor(name, profile) {

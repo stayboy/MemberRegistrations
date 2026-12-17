@@ -154,7 +154,7 @@ why (the catalog conflates the 1M context window with the output cap).
 ## Gates
 
 - `npm run verify:fast` = `format:check` + `lint` + `typecheck` + `test`.
-- `npm run verify` = `verify:skill` + `verify:fast` + `build`; this is the required gate.
+- `npm run verify` = `verify:skill` + `verify:fast` + `build`; it is the full form of the required `verify` check, and a docs-only pull request satisfies that check through the `docs` profile (`AGENTS.md` §7).
 - `npm run smoke` = build + compiled-server PGlite exercise; run it for migrations, auth,
   wire-contract or cross-cutting changes.
 - `npm run verify:skill` checks the installed canonical skill (files, hashes, seat model ids) and the

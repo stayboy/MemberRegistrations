@@ -73,8 +73,11 @@ accountable for it.
 
 ## Status checks
 
-`.github/workflows/ci.yml` runs on every pull request that targets `main`, and on `main` itself, with
-no path filters, so the `verify`, `ui` and `ui-e2e` jobs always report. All three are **required** to merge: the repository
+`.github/workflows/ci.yml` runs on every pull request that targets `main`, and on `main` itself. The
+`verify`, `ui` and `ui-e2e` jobs are always created — no path filters and no job-level `if:` — because a
+skipped job leaves a required check pending and blocks the merge; the diff decides only how much of each
+job runs, as `AGENTS.md` §7 describes.
+All three are **required** to merge: the repository
 ruleset `main - require verify` (id `26950867`) requires a pull request, those three checks and a
 squash merge, and blocks force pushes and deletion, with **no bypass actors** — administrators
 included (`current_user_can_bypass: never`). It was created on 2026-11-10 after PR #101 merged

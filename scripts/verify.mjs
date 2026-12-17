@@ -5,6 +5,8 @@ const PROFILES = {
   fast: ['format', 'lint', 'typecheck', 'test'],
   precommit: ['check-round', 'format', 'lint', 'typecheck'],
   full: ['skill', 'check-round', 'format', 'lint', 'typecheck', 'test', 'build'],
+  // The docs-only CI lane: the same signature line, without the API suite or the build.
+  docs: ['skill', 'check-round', 'format', 'meta'],
 };
 
 const profile = process.argv[2];
