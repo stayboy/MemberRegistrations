@@ -204,13 +204,13 @@
 
 > **Amendment applied 2026-12-18 (preview reply-to fidelity), PENDING reviewer seat and owner
 > re-approval.** FR-78 already requires the preview to render "fully as the message will send"; this
-> amendment names the reply-to source both sides must use. The preview MUST take its signature,
-> reply-to and manage-alerts footer from the same frozen `default_snapshot` the send renders from -
+> amendment names the reply-to source both sides must use. The preview MUST take its church name
+> and reply-to from the same frozen `default_snapshot` the send renders from -
 > the revision in force whose content it previews (the sample event's plan revision for the template
 > preview; the plan's own revision in force for the plan preview) - never from live
 > `notification_defaults`; where no revision is in force, live defaults may stand in, there being
-> nothing frozen to contradict. Sends MUST set the provider `reply_to` from that same frozen snapshot
-> value when present. Scope settled by the owner 2026-12-18: reply-to fidelity only; the approved
+> nothing frozen to contradict; the plan preview keeps its `409 plan_not_in_force`. Sends MUST
+> carry that frozen reply-to per message on the payload and set the provider `reply_to` from it. Scope settled by the owner 2026-12-18: reply-to fidelity only; the approved
 > `html` shape (email carries rendered html, null elsewhere) is unchanged. Behavioural; no migration,
 > no wire change. No approval authorises a commit.
 
@@ -2247,7 +2247,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   clamp) at the 1440 x 900 design frame, the full text being the editor's own field - and one **New template** verb.
 - **FR-78 (preview).** The preview MUST render **one slot × one channel at a time, fully as the message will send**,
   replacing the whole-template all-blocks presentation: the wizard step fixes the slot, the page dialog offers a slot
-  chooser, and the channel tabs name the channel. The preview MUST take its signature, reply-to and manage-alerts footer from the same frozen `default_snapshot` the send renders from - the revision in force whose content it previews (the sample event's plan revision for the template preview; the plan's own revision in force for the plan preview) - never from live `notification_defaults`; where no revision is in force, live defaults may stand in, there being nothing frozen to contradict. Sends MUST set the provider `reply_to` from that same frozen snapshot value when present. The read MUST take a `sampleEventId`, defaulting to the first matching
+  chooser, and the channel tabs name the channel. The preview MUST take its church name and reply-to - and the manage-alerts footer that carries them - from the frozen `default_snapshot` of the revision in force a send of that content would use (the sample event's plan revision for the template preview; the plan's own revision in force for the plan preview), naming the snapshot keys `churchName` and `emailReplyTo`, never from live `notification_defaults`. The template preview alone may fall back to live defaults when the sample event has no plan revision in force, there being nothing frozen to contradict; the plan preview keeps its `409 plan_not_in_force`. An empty or legacy snapshot (`{}`) yields a null reply-to and the unchanged church-name fallback on preview and send alike, never a live read. Sends MUST carry that frozen reply-to per message on the payload, and the email sender MUST set the provider `reply_to` from the payload value when present, never from its constructor wiring or live defaults. The read MUST take a `sampleEventId`, defaulting to the first matching
   event and sent explicitly by the picker, and MUST carry one block per slot per content channel (FR-16) with the
   event's real values, the labelled **Sample recipient**, the per-channel recipient count and the SMS segment range; it
   MUST write nothing and call no provider. Each block MUST carry its rendered `html` - email the **message as it
@@ -2866,7 +2866,7 @@ slot with no live occurrence reads no instant - **And** a slot carrying SMS with
 selected by the scope exists answers `200` with `sampleEventTimezone: null`, `slots: []`, empty blocks and zero counts
 and the copy explains there is nothing to fill in, **And** a named `sampleEventId` the scope does not select answers
 `422 validation_error` naming the id, **And** a named, selected event whose anchored slots have no live occurrence
-answers `200` with every `resolvedAt` null and every `occurrenceCount` 0, and the preview writes nothing.
+And the preview email shell's church name and reply-to read the same frozen snapshot a send uses, and the provider `reply_to` is set from the per-message frozen value, so what the officer previews is what the member receives even after live defaults change; and the preview writes nothing.
 
 ### AC-86 (**superseded 2026-12-02** - by FR-86 - a template carries no member audience, so nothing narrows): **Given** a template audience of one ministry and an event whose audience includes members outside it, **When** the plan materialises, **Then** only the intersection is messaged and no member who cannot see the event is messaged. (FR-73)
 
