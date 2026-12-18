@@ -1,17 +1,17 @@
 # Round - next-round-grill
 
-|                        |                                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "grill on next round of work" (2026-12-17); grill seat writing the frontier |
-| Tier                   | 1 — pending grill (Q1 settles it)                                                        |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                          |
-| Base                   | `a70dd1b`                                                                                |
-| Review rounds          | 0                                                                                        |
-| Gate runs in parent    | 1                                                                                        |
-| Spec                   | whatever the chosen next round amends; this doc only selects it                          |
-| Workers                | `single`                                                                                 |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                  |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                        |
+|                        |                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — grill round 1 answered: owner "all yes" for Q1-Q13 (2026-12-18); preview-fidelity spec review next |
+| Tier                   | 1 — pending grill (Q1 settles it)                                                                         |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                           |
+| Base                   | `a70dd1b`                                                                                                 |
+| Review rounds          | 0                                                                                                         |
+| Gate runs in parent    | 1                                                                                                         |
+| Spec                   | whatever the chosen next round amends; this doc only selects it                                           |
+| Workers                | `single`                                                                                                  |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                   |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                         |
 
 ## Context
 
@@ -242,9 +242,51 @@ and therefore its own round.
 Cost: the owed rows and the parity ledger are the two places where "we are done" could later prove
 untrue, and deferring them by name is what makes that a recorded decision rather than an oversight.
 
+### Owner answers (2026-12-18)
+
+The owner answered **all yes for Q1-Q13** and directed a probe of the free opencode 1214 rung for use.
+Settled decisions, in the round's order:
+
+1. **The next round is plan preview fidelity** — one renderer shared by preview and send, every block
+   carrying its html, reply-to from the frozen snapshot.
+2. **Release readiness is the round after it**, closed against seven named gates (flier path, secrets,
+   provider configuration, backup/restore drill, alerting, smoke/rollback runbook, acceptance-page
+   hosting), each done or recorded as accepted risk.
+3. **No standalone P3 cleanup round** — the four batches close on touch, plus one milestone sweep at
+   cutover.
+4. **The CI saving (Q13) is parked** and rides the next round that touches the classifier or workflow
+   wiring, with the CI gating P3 prose.
+5. **Publish gaps in order:** (a) fix the publish seat's shell permission and publish through the seat;
+   (b) the owner places a Docker Hub credential and the Q4b override retires; (c) the S3 flier path
+   stays parked until a deployment sets `FLIER_STORE=s3`.
+6. **Next notifications item after preview fidelity:** `sms_max_segments` plus the template save cap;
+   then the parity ledger when a notifications mock round opens, then the plan-scoped preview door;
+   AC-84 evidence with the next plan-state mock.
+7. **Capture drift re-shoots fold into the next round touching those states.**
+8. **Release/ops stay out of scope**; the checklist is the cutover round's first step.
+9. **One bundled §10a pass** for the two wrong protected texts (AGENTS §7 mock-claims trigger; UI spec
+   FR-42b/AC-56), inside the chosen round if it amends the UI spec, otherwise its own small round.
+10. **Tier 2** for the chosen round: `worker-flash` (1017), independent reviewer 1214 falling to 0813.
+11. **Attended, single worker, verbs `commit, push, pr, merge`, no publish.**
+12. **Acceptance (six items):** one-renderer test failing before/passing after with identical preview/send
+    html including the reply-to snapshot case; a guard that no second preview renderer exists; the OpenAPI
+    snapshot regenerated and the UI client typechecking against it; every affected signed state re-shot
+    or listed as drift; full `npm run verify` plus `smoke` and the UI jobs if a screen moved; reviewer
+    ACCEPT.
+13. **The deferral list stands**, each item keeping the trigger its backlog row names.
+
+**Reviewer probe (2026-12-18).** The owner directed a probe of the free rung: `opencode/deepseek-v4.1-flash-free`
+answered `PROBE_OK 14eb311` today, so the 1214-first ranking runs on the free serving; the paid 1214 serving
+for the window and then 0813 follow per `seats.json`.
+
 ## Plan
 
-Pending the grill answers.
+Open or continue the preview-fidelity round (its renderer leg R is merged at #340; the round doc
+`documents/rounds/notifications-preview-fidelity.md` is OPEN with the UI leg next) against the settled
+answers above: verify the current preview divergence in code, amend the notifications spec where the
+one-renderer/every-block-html settlement differs from the approved text, review that amendment on the
+probed free 1214 rung, and take the owner's explicit approval before any worker dispatch. Tier 2,
+attended, single worker (1017), four verbs, no publish.
 
 ## Verification
 
