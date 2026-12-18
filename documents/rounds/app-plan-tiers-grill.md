@@ -1,17 +1,17 @@
 # Round - app-plan-tiers-grill (three-tier subscription model for the app)
 
-|                        |                                                                                                     |
-| ---------------------- | --------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner proposed a three-plan subscription model (2026-12-18); grill seat writing the frontier |
-| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                               |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                     |
-| Base                   | `d234a4c`                                                                                           |
-| Review rounds          | 0                                                                                                   |
-| Gate runs in parent    | 1                                                                                                   |
-| Spec                   | new — this round designs it; the chosen shape lands in a subspec before any code                    |
-| Workers                | `single`                                                                                            |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                             |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                   |
+|                        |                                                                                                                   |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — grill round 1 answered: owner "all other yes" with Q4 amended (add a Free tier) (2026-12-18); subspec next |
+| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                                             |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                   |
+| Base                   | `d234a4c`                                                                                                         |
+| Review rounds          | 0                                                                                                                 |
+| Gate runs in parent    | 1                                                                                                                 |
+| Spec                   | new — this round designs it; the chosen shape lands in a subspec before any code                                  |
+| Workers                | `single`                                                                                                          |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                           |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                 |
 
 ## Context
 
@@ -405,9 +405,54 @@ built last, a church on Standard sees a plan page promising an assistant it cann
 
 ---
 
+### Owner answers (2026-12-18)
+
+The owner answered **all yes for Q1-Q18 except Q4, which is amended: add a Free tier** (four tiers:
+Free, Starter, Standard, Growth). Settled, in the round's order:
+
+1. **Naming:** UI "Plan", code/spec noun `service_plan`; `subscription` stays member welfare cover;
+   `package` rejected; a glossary entry states all three meanings.
+2. **What a plan is:** seeded `service_plans` rows (validated `jsonb` limits) + single-row
+   `service_plan_settings` (`id='church'`) + append-only `service_plan_events`; operator CLI
+   (`plan:set`) is the only writer; no env var, no payment.
+3. **This round is Tier 1 design-only:** members + channel in scope; the AI column is designed, not
+   built (wiring waits for `ASSISTANT_ENABLED` and `assistant_usage`).
+4. **Matrix, amended to four tiers.** Free row added by the owner; its values are the parent's proposal
+   inside that direction, tunable at spec approval: Free 100 members / 500 out · 100 in / no AI;
+   Starter 500 / 2,000 · 300 / no AI; Standard 2,500 / 12,000 · 1,500 / Quick+Thoughtful, 1,500
+   requests, 1,500-token clamp; Growth 10,000 / 50,000 · 6,000 / all levels, 6,000 requests,
+   4,000-token clamp.
+5. **Units:** one delivered message = 1 outbound; one completed USSD session = 1 inbound; assistant
+   requests count only in the AI column, never double-charged.
+6. **Period:** UTC calendar month, period stamped on the row, no reset job.
+7. **Ledger:** append-only reservation per batch, reconciled to actuals on completion, sums on read.
+8. **Overage:** hard refusal at the gate per kind, one 80% warning, admitted work always finishes.
+9. **Enforcement:** member create/import/unarchive; fan-out (not the delivery worker); assistant chat
+   before the model call; USSD ungated while disabled. One `Entitlements` port.
+10. **Races:** member cap under the settings-row lock; metered kinds by insert-reservation-then-sum;
+    bounded documented overshoot stated in the spec.
+11. **Downgrade:** freeze, never delete; admitted work finishes; plan-blocked AI level reuses
+    `level_not_configured` copy.
+12. **Visibility:** read-only `#/admin/plan` page with the three meters; tier not editable there.
+13. **Assistant order:** feature flag first, plan second; surface hidden (no padlock) when the plan
+    allows no level; saved level above plan shown as plan-blocked, never silently downgraded.
+14. **AI units:** monthly requests summed from `assistant_usage`; tokens are a per-request clamp from
+    provider-reported usage, no local tokenizer.
+15. **No env var, no secret, no new cutover gate;** the seed carries Standard; the plan row rides the
+    backup drill.
+16. **`sms_max_segments` stays separate** — a content cap at template save; the plan counts messages
+    at fan-out; one shared measurement seam is named so the segment cap is not a second measurement.
+17. **Per deployment:** one row, one church, no tenant column, no per-officer allowance.
+18. **Closure on a reviewed subspec** (`member-registrations-service-plans.md`) + reviewer + owner
+    approval; build order members+page, channel meter, AI; migration, wire route, AI wiring and
+    payments each park behind their own gate.
+
 ## Plan
 
-Pending the grill answers.
+Write `documents/specs/member-registrations-service-plans.md` from the settled answers, review it on
+the next `reviewer-pro` rung (free serving exhausted today; off-peak paid 1214 on ollama-cloud), and
+take the owner's explicit approval before any build round opens. This selection round then closes; the
+build rounds (members+page, channel meter, AI) open separately under their own gates (Q18).
 
 ## Verification
 
