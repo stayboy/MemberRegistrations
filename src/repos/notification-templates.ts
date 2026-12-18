@@ -26,6 +26,7 @@ import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js'
 import { compilePublishSummary } from '../domain/notifications/publish-summary.js';
 import {
   buildPreviewBlocks,
+  frozenPreviewDefaults,
   previewCounts,
   previewSlotList,
   previewSmsSegmentRange,
@@ -1076,16 +1077,28 @@ export class NotificationTemplateRepository {
     at: string,
     firstName: string,
     fullName: string,
+    snapshot: unknown,
   ): Promise<{ values: NotificationValues; replyTo: string | null }> {
     const [occurrence] = await client.query<{ start_time: string | null; end_time: string | null }>(
       `select start_time, end_time from event_occurrences
         where event_id = $1 and date = $2`,
       [event.id, at],
     );
-    const [defaults] = await client.query<{
-      church_name: string;
-      email_reply_to: string | null;
-    }>("select church_name, email_reply_to from notification_defaults where id = 'church'");
+    // FR-78/AC-85: the church name and reply-to are the sample event's plan
+    // revision in force - the same frozen snapshot a send renders. Only when the
+    // event has no revision in force is there nothing frozen to contradict, so
+    // the live row may stand in.
+    let defaults = frozenPreviewDefaults(snapshot);
+    if (snapshot === undefined) {
+      const [row] = await client.query<{
+        church_name: string;
+        email_reply_to: string | null;
+      }>("select church_name, email_reply_to from notification_defaults where id = 'church'");
+      defaults = {
+        churchName: row?.church_name ?? 'The Church',
+        emailReplyTo: row?.email_reply_to ?? null,
+      };
+    }
     return {
       values: resolvedValues({
         firstName,
@@ -1097,14 +1110,14 @@ export class NotificationTemplateRepository {
         venue: event.venue_name,
         periodName: event.period_name,
         memberNo: null,
-        churchName: defaults?.church_name ?? 'The Church',
+        churchName: defaults.churchName,
         flierUrl: null,
         occurrenceDate: at,
         eventEndDate: event.end_date,
         weekday: weekdayName(at),
         daysToGo: wholeDaysBetween(at, at),
       }),
-      replyTo: defaults?.email_reply_to ?? null,
+      replyTo: defaults.emailReplyTo,
     };
   }
 
@@ -1144,20 +1157,30 @@ export class NotificationTemplateRepository {
    * FR-22: a template carries no flier. The preview's poster comes from the
    * sample event's plan design set, resolved per slot (own -> marker ->
    * default -> text-only); a slot the plan does not carry falls back to the
-   * plan default, and with no plan design the block is text-only.
+   * plan default, and with no plan design the block is text-only. The same
+   * in-force revision's `default_snapshot` answers the preview's church name and
+   * reply-to (FR-78), so one lookup serves both.
    */
   private async samplePlanFliers(
     client: DbClient,
     eventId: string,
-  ): Promise<{ bySlotId: Map<string, FlierReference | null>; fallback: FlierReference | null }> {
-    const empty = { bySlotId: new Map<string, FlierReference | null>(), fallback: null };
+  ): Promise<{
+    bySlotId: Map<string, FlierReference | null>;
+    fallback: FlierReference | null;
+    snapshot: unknown;
+  }> {
+    const empty = {
+      bySlotId: new Map<string, FlierReference | null>(),
+      fallback: null,
+      snapshot: undefined,
+    };
     const [plan] = await client.query<{ id: string }>(
       `select id from notification_plans where event_id = $1`,
       [eventId],
     );
     if (!plan) return empty;
-    const [rev] = await client.query<{ revision: number }>(
-      `select revision from notification_plan_revisions
+    const [rev] = await client.query<{ revision: number; default_snapshot: unknown }>(
+      `select revision, default_snapshot from notification_plan_revisions
         where plan_id = $1 and status = 'in_force'`,
       [plan.id],
     );
@@ -1202,7 +1225,7 @@ export class NotificationTemplateRepository {
       const resolution = resolveDesign(entries, designKeyFor(slot.kind, slot.position_in_kind));
       bySlotId.set(slot.slot_id, refOf(resolution.entry));
     }
-    return { bySlotId, fallback: refOf(entries.get('default')) };
+    return { bySlotId, fallback: refOf(entries.get('default')), snapshot: rev.default_snapshot };
   }
 
   /**
@@ -1255,6 +1278,7 @@ export class NotificationTemplateRepository {
       at,
       'Sample recipient',
       'Sample recipient',
+      sampleFliers.snapshot,
     );
 
     // The preview numbers a reminder by its resolved instant, exactly as the

@@ -65,6 +65,31 @@ export const SAMPLE_FLIER_PLACEHOLDER: PosterPlaceholder = {
   caption: "This event's plan carries no design yet.",
 };
 
+/** The church name and reply-to a preview draws in the email shell. */
+export interface PreviewDefaults {
+  churchName: string;
+  emailReplyTo: string | null;
+}
+
+/**
+ * The frozen `default_snapshot` values a preview renders (FR-78, AC-85): a send
+ * draws the same two keys from the revision it froze, so the preview reads them
+ * from that revision instead of live `notification_defaults`. An empty or legacy
+ * snapshot (`{}`), and an empty reply-to string, yield the same fallbacks a send
+ * renders - `'The Church'` and no reply-to - never a live read.
+ */
+export function frozenPreviewDefaults(snapshot: unknown): PreviewDefaults {
+  const record =
+    snapshot && typeof snapshot === 'object' ? (snapshot as Record<string, unknown>) : {};
+  return {
+    churchName: typeof record.churchName === 'string' ? record.churchName : 'The Church',
+    emailReplyTo:
+      typeof record.emailReplyTo === 'string' && record.emailReplyTo.length > 0
+        ? record.emailReplyTo
+        : null,
+  };
+}
+
 /** What a slot's design chain resolved to, and how. */
 export interface PreviewFlierResolution {
   flier: FlierReference | null;

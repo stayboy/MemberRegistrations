@@ -27,6 +27,7 @@ import { flierLinks } from '../domain/notifications/flier-links.js';
 import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import {
   buildPreviewBlocks,
+  frozenPreviewDefaults,
   previewCounts,
   previewSlotList,
   previewSmsSegmentRange,
@@ -1826,10 +1827,10 @@ export class NotificationPlanRepository {
     const now = new Date();
     const at = facts.startDate;
     const occurrence = facts.occurrences.find((entry) => entry.date === at);
-    const [defaultsRow] = await this.db.query<{
-      church_name: string;
-      email_reply_to: string | null;
-    }>("select church_name, email_reply_to from notification_defaults where id = 'church'");
+    // FR-78/AC-85: the church name and reply-to come from the in-force revision's
+    // frozen snapshot, the same values a send of this content renders - never the
+    // live `notification_defaults` row.
+    const frozenDefaults = frozenPreviewDefaults(inForce.default_snapshot);
     const baseValues: NotificationValues = resolvedValues({
       firstName: 'Sample recipient',
       fullName: 'Sample recipient',
@@ -1840,7 +1841,7 @@ export class NotificationPlanRepository {
       venue: event.venue_name,
       periodName: event.period_name,
       memberNo: null,
-      churchName: defaultsRow?.church_name ?? 'The Church',
+      churchName: frozenDefaults.churchName,
       flierUrl: null,
       occurrenceDate: at,
       eventEndDate: facts.endDate,
@@ -1857,7 +1858,7 @@ export class NotificationPlanRepository {
       content,
       values: baseValues,
       positions,
-      replyTo: defaultsRow?.email_reply_to ?? null,
+      replyTo: frozenDefaults.emailReplyTo,
       placeholder: SAMPLE_FLIER_PLACEHOLDER,
       resolveFlier: (slot, index) => {
         const slotKey = designKeyFor(slot.kind, slotPositionsByIndex[index]!.positionInKind);

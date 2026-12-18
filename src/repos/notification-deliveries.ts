@@ -904,6 +904,7 @@ async function payloadFor(
   subject?: string;
   html?: string;
   text?: string;
+  replyTo?: string | null;
   mediaUrl?: string;
   template?: { name: string; parameters: string[] };
 }> {
@@ -932,6 +933,7 @@ async function payloadFor(
         subject: render(document.email?.subject ?? notice?.email_subject ?? context.title),
         text,
         html: `<p>${escapeHtml(text)}</p>`,
+        replyTo: context.emailReplyTo,
       };
     }
     if (channel === 'whatsapp') {
@@ -978,6 +980,9 @@ async function payloadFor(
       subject: rendered.subject,
       text: rendered.text,
       html: rendered.html,
+      // FR-78/AC-85: the revision's frozen reply-to travels per message, so the
+      // provider header is the value the officer previewed.
+      replyTo: context.emailReplyTo,
     };
   }
 

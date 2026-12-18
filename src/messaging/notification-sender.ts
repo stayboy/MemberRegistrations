@@ -32,6 +32,12 @@ export interface NotificationPayload {
   subject?: string;
   html?: string;
   text?: string;
+  /**
+   * The frozen reply-to this message sends under (FR-78, AC-85). Email reads it
+   * and nothing else - no constructor wiring, no live defaults; the other
+   * channels ignore it.
+   */
+  replyTo?: string | null;
   /** WhatsApp's template header image; email draws the poster in its body instead (FR-14, N-9). */
   mediaUrl?: string;
   template?: NotificationTemplate;
@@ -88,17 +94,20 @@ export class ResendNotificationSender implements NotificationSender {
   constructor(
     private readonly apiKey: string,
     private readonly from: string,
-    private readonly replyTo: string | null = null,
   ) {}
 
   async send(to: string, payload: NotificationPayload): Promise<void> {
+    // FR-78/AC-85: the reply-to is the per-message frozen value, never constructor
+    // wiring and never the church defaults; a payload that carries none sends no
+    // header at all.
+    const replyTo = payload.replyTo;
     await postJson('https://api.resend.com/emails', this.apiKey, {
       from: this.from,
       to,
       subject: payload.subject ?? '',
       html: payload.html ?? payload.text ?? '',
       text: payload.text ?? '',
-      ...(this.replyTo ? { reply_to: this.replyTo } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
       ...(payload.attachments && payload.attachments.length > 0
         ? {
             attachments: payload.attachments.map((attachment) => ({
