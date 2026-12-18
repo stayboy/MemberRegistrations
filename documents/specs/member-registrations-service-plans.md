@@ -40,7 +40,7 @@ rather than shipping as a live limit.
 | SMS sends / month              | 500   | 2,000             | 12,000            | 50,000                  |
 | Email sends / month            | 2,000 | 10,000            | 50,000            | 250,000                 |
 | WhatsApp sends / month         | 100   | 500               | 2,500             | 10,000                  |
-| USSD sessions / month          | 100   | 500               | 2,000             | 10,000                  |
+| USSD sessions / month          | 100   | 500               | 2,500             | 10,000                  |
 | AI levels allowed              | Quick | Quick, Thoughtful | Quick, Thoughtful | Quick, Thoughtful, Deep |
 | AI requests / month            | 100   | 500               | 1,500             | 6,000                   |
 | AI max output tokens / request | 500   | 1,500             | 1,500             | 4,000                   |
@@ -96,12 +96,13 @@ purged_at is null`. Not metered; there is nothing to sum.
    email is near-free at volume, so one pooled allowance would misprice every channel. One outbound
    unit = one `notification_deliveries` row reaching `sent` **on that channel**
    (pending/sending/failed/skipped do not count); a long SMS still costs one unit on its channel
-   (segments are not metered — SP-FR-8). One inbound unit = one completed USSD session on the
-   `ussd` channel (designed-not-built alongside AI: the writer is defined here — a completed USSD
-   session inserts one `channel_in` row with `channel = 'ussd'`, `instance_ref` = the USSD session
-   id, quantity 1, status `final` at insert — but USSD is disabled in production today, so nothing
-   writes it until USSD returns; the USSD monthly cap in the matrix then gates session start per
-   SP-FR-4). Assistant requests are never counted here.
+   (segments are not metered — SP-FR-8). One inbound unit = one admitted USSD session on the
+   `ussd` channel (designed-not-built alongside AI: the writer is defined here — session-start
+   admission inserts one `reserved` `channel_in` row with `channel = 'ussd'`, `instance_ref` = the
+   USSD session id, quantity 1, finalised to 1 on completion or 0 on expiry without completion —
+   but USSD is disabled in production today, so nothing writes it until USSD returns; the USSD
+   monthly cap in the matrix then gates session start per SP-FR-4, active only once this writer
+   exists, never on the `USSD_ENABLED` flag alone). Assistant requests are never counted here.
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
    admitted model call, inserted at admission per SP-FR-4 and finalised on completion: quantity 1
    for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
@@ -130,8 +131,10 @@ No route does its own arithmetic. Enforcement points, exhaustively:
   makes a racing second claim reuse the same rows), compare each channel's period sum, and only then
   write inbox (`notification_messages`) and delivery rows. A refusal creates neither inbox messages
   nor delivery rows. Materialisation (`materialisePublished`, publish) creates `scheduled` instances
-  without resolving recipients and is **not** a gate. "Admitted" means `reserved` `service_usage` rows
-  exist for the instance — never merely `scheduled`. Each channel's reservation quantity is the
+  without resolving recipients and is **not** a gate. "Admitted" means
+  `reserved` `service_usage` rows exist for the instance — never merely `scheduled` — **or** the
+  projection is zero (an inbox-only payload carrying no delivery channel): such a fan-out is
+  admitted with no channel reservations and still writes its inbox rows. Each channel's reservation quantity is the
   projected delivery-row count **for that channel**: resolved recipients when fan-out will insert a
   non-skipped row on it — for slot kinds, the payload's channel keys intersected with
   `email|sms|whatsapp` (the inbox-only `ussd` key never counts); for change notices, email and
@@ -143,8 +146,10 @@ No route does its own arithmetic. Enforcement points, exhaustively:
   needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
 - **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
   assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
-- **USSD:** when `USSD_ENABLED` is on, a new session is admitted only while the month's `ussd`
-  sessions are under the plan cap (refused at session start); while it is off, nothing is gated
+- **USSD:** when the `channel_in` writer exists (USSD returned), a new session is admitted by
+  inserting its reserved row only while the month's `ussd` sessions (reserved + final) are under
+  the plan cap — refused at session start otherwise; concurrent in-flight sessions count through
+  their reserved rows. Until the writer exists nothing is gated, whatever `USSD_ENABLED` says,
   and the meter stays `not_built` (SP-FR-5).
 
 **Overage policy is hard refusal at the gate** for every kind, with one warning step: usage at or
@@ -158,23 +163,26 @@ admit by inserting the reservation row first, then comparing the period sum — 
 the first's row. A bounded overshoot inside one concurrently-committing pair of admissions is
 documented behaviour, never claimed exact.
 
-**Reconciliation.** Eligibility needs **both** halves, never instance status alone
-(`fanOutInstance` sets instance `sent` when delivery rows are created, before any send completes):
-fan-out creation has completed — instance status `sent`/`failed`/`cancelled`, or
-`cancellation_code` set — **and** every delivery row of the instance is terminal
-(`sent`/`failed`/`skipped`). A `fanning_out` instance with zero delivery rows (a crash between
-admission and the first write) is **not** eligible: its reservation stays `reserved` at face
-value until a retry completes fan-out or the instance cancels; the zero-row cancelled case
-(`cancellation_code` set, no deliveries) finalises to 0, including a `fanning_out` instance left
-behind by `sweepOccurrenceCancelled`. The delivery worker
-finalises on the last terminal transition; a worker-tick sweep (hourly) finalises any reservation
-whose instance stayed eligible-but-`reserved` for over one hour. A cancelled-before-admission
-instance creates no row. Reservations of non-terminal instances count at face value. Terminality is
-explicit: instance `sent` is **not** terminal for this ledger.
+**Reconciliation, per channel reservation.** Each channel reservation finalises on its own
+channel's delivery rows. Eligibility needs **both** halves for that reservation, never instance
+status alone (`fanOutInstance` sets instance `sent` when delivery rows are created, before any
+send completes): fan-out creation has completed — instance status `sent`/`failed`/`cancelled`, or
+`cancellation_code` set — **and** every delivery row **for that instance and that reservation's
+channel** is terminal (`sent`/`failed`/`skipped`). Finalisation rewrites that row's `quantity` to
+that channel's actual `sent` count. A `fanning_out` instance with zero delivery rows on a channel
+(a crash between admission and the first write) is **not** eligible on that channel: its
+reservation stays `reserved` at face value until a retry completes fan-out or the instance
+cancels; the zero-row cancelled case (`cancellation_code` set, no deliveries on that channel)
+finalises to 0, including a `fanning_out` instance left behind by `sweepOccurrenceCancelled`.
+The delivery worker finalises on the last terminal transition for the channel; a worker-tick
+sweep (hourly) finalises any reservation eligible-but-`reserved` for over one hour. Reservations
+of non-terminal channels count at face value. Terminality is explicit: instance `sent` is **not**
+terminal for this ledger.
 
 **Retry and replay.** A retried delivery (`failed` → `pending`) or a replayed delivery (new row with
 `replay_of`) that later reaches `sent` after its instance reservation finalised is charged by a new
-`final` adjustment row (`quantity` 1, same `instance_ref`, `period_start` = the month the delivery
+`final` adjustment row (`quantity` 1, same `instance_ref`, `channel` = the delivery's channel,
+`period_start` = the month the delivery
 reaches `sent`, `plan_id` = the plan active at that moment), inserted at that transition — the
 finalised reservation itself never changes. A replay that fails charges nothing.
 
@@ -303,7 +311,7 @@ not a constraint today.
   migration runs, Then it succeeds, Standard is active, creates are refused, and the plan page shows
   the frozen over-cap state.
 - **SP-AC-10 (retry/replay):** Given a finalised reservation, When a retried or replayed delivery
-  later reaches `sent`, Then exactly one final adjustment row (+1) is appended for that transition
+  later reaches `sent`, Then exactly one final adjustment row (+1, on the delivery's channel) is appended for that transition
   and the original reservation is unchanged; a replay that fails appends nothing.
 
 ## Delivery rounds and parks
