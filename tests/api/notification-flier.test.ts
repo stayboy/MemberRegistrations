@@ -934,14 +934,24 @@ describe('preview flier fidelity (FR-78, rework)', () => {
     }
   });
 
-  it('injects the configured reply-to into both preview emails', async () => {
+  it('keeps the frozen reply-to and church name in both preview emails after live defaults change', async () => {
     const configured = await request(harness.app)
       .put('/v1/notification-defaults')
       .set(writeHeaders)
-      .send({ emailReplyTo: 'events@example.org' });
+      .send({ churchName: 'Frozen Assembly', emailReplyTo: 'events@example.org' });
     expect(configured.status).toBe(200);
 
     const { eventId, templateId } = await posterEvent('Reply-to preview');
+
+    // A later change to the live defaults must not reach a preview of content
+    // already in force (FR-78, AC-85): the send renders the revision's frozen
+    // `default_snapshot`, so the preview draws the same two values.
+    const changed = await request(harness.app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ churchName: 'Changed Assembly', emailReplyTo: 'later@example.org' });
+    expect(changed.status).toBe(200);
+
     for (const preview of [
       await request(harness.app)
         .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
@@ -952,7 +962,43 @@ describe('preview flier fidelity (FR-78, rework)', () => {
     ]) {
       expect(preview.status).toBe(200);
       const email = blocksOf(preview.body, 'announce').find((block) => block.channel === 'email')!;
+      expect(String(email.html)).toContain('Frozen Assembly<br>Manage alerts in USSD');
+      expect(String(email.html)).not.toContain('Changed Assembly');
       expect(String(email.html)).toContain('mailto:events@example.org');
+      expect(String(email.html)).not.toContain('later@example.org');
+    }
+  });
+
+  it('reads an empty or legacy snapshot as the built-in name and no reply-to, never live defaults', async () => {
+    const configured = await request(harness.app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ churchName: 'Live Assembly', emailReplyTo: 'live@example.org' });
+    expect(configured.status).toBe(200);
+
+    const { eventId, templateId } = await posterEvent('Legacy snapshot preview');
+    // A revision frozen before the key existed carries `{}`; a send renders the
+    // built-in name and no reply-to, so the preview must do the same (FR-78).
+    await harness.db.query(
+      `update notification_plan_revisions set default_snapshot = '{}'::jsonb
+        where status = 'in_force'
+          and plan_id = (select id from notification_plans where event_id = $1)`,
+      [eventId],
+    );
+
+    for (const preview of [
+      await request(harness.app)
+        .get(`/v1/notification-templates/${templateId}/preview?sampleEventId=${eventId}`)
+        .set(readHeaders),
+      await request(harness.app)
+        .get(`/v1/events/${eventId}/notification-plan/preview`)
+        .set(readHeaders),
+    ]) {
+      expect(preview.status).toBe(200);
+      const email = blocksOf(preview.body, 'announce').find((block) => block.channel === 'email')!;
+      expect(String(email.html)).toContain('The Church<br>Manage alerts in USSD');
+      expect(String(email.html)).not.toContain('Live Assembly');
+      expect(String(email.html)).not.toContain('mailto:');
     }
   });
 });

@@ -55,6 +55,15 @@ Round open: the branch passes the docs gate before the worker dispatches.
 
 gate-run 2026-12-18T07:47:00.660Z profile=docs steps=4/4 lines=4 bytes=734
 
+Slice (worker `ollama-cloud/deepseek-v4.1-flash:1017`, parent-integrated): tests were red first —
+both previews rendered the live defaults row after it changed, the fan-out payload carried no
+`replyTo`, and the sender ignored `payload.replyTo` (4 failures across the flier, fan-out and sender
+suites). The fix adds `frozenPreviewDefaults` as the one snapshot reader for both previews, carries
+the frozen reply-to per message on `NotificationPayload`, and sets the provider `reply_to` from it.
+Parent `verify:fast` 4/4:
+
+gate-run 2026-12-18T08:01:14.495Z profile=fast steps=4/4 lines=4 bytes=913
+
 ## Acceptance
 
 Pending.

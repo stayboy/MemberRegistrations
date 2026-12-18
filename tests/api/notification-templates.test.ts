@@ -1231,6 +1231,24 @@ describe('the preview read’s wire additions (FR-78, FR-61)', () => {
     });
   });
 
+  it('falls back to live defaults only when the sample event has no revision in force', async () => {
+    const configured = await request(app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ churchName: 'Live Assembly', emailReplyTo: 'live@example.org' });
+    expect(configured.status).toBe(200);
+
+    // `lagosEventId` carries no plan, so there is nothing frozen to contradict;
+    // the read may use the live row (FR-78's one exception).
+    const response = await previewOf(legacyEmailTemplateId, lagosEventId);
+    expect(response.status).toBe(200);
+    const email = response.body.blocks.find(
+      (block: { channel: string }) => block.channel === 'email',
+    );
+    expect(String(email.html)).toContain('Live Assembly<br>Manage alerts in USSD');
+    expect(String(email.html)).toContain('mailto:live@example.org');
+  });
+
   it('normalises a stored row without bodyTextGenerated to false and keeps a stored true', async () => {
     const legacy = await readTemplate(legacyEmailTemplateId);
     expect(legacy.body.headRevision.content.kinds.announce.email.bodyTextGenerated).toBe(false);

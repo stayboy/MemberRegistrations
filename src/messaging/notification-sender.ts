@@ -32,6 +32,11 @@ export interface NotificationPayload {
   subject?: string;
   html?: string;
   text?: string;
+  /**
+   * The frozen reply-to this message sends under (FR-78, AC-85). Email reads it
+   * ahead of the adapter's constructor value; the other channels ignore it.
+   */
+  replyTo?: string | null;
   /** WhatsApp's template header image; email draws the poster in its body instead (FR-14, N-9). */
   mediaUrl?: string;
   template?: NotificationTemplate;
@@ -92,13 +97,17 @@ export class ResendNotificationSender implements NotificationSender {
   ) {}
 
   async send(to: string, payload: NotificationPayload): Promise<void> {
+    // FR-78/AC-85: the per-message frozen reply-to wins; the constructor value is
+    // the fallback for a payload that carries none. The adapter never reads the
+    // church defaults.
+    const replyTo = payload.replyTo ? payload.replyTo : this.replyTo;
     await postJson('https://api.resend.com/emails', this.apiKey, {
       from: this.from,
       to,
       subject: payload.subject ?? '',
       html: payload.html ?? payload.text ?? '',
       text: payload.text ?? '',
-      ...(this.replyTo ? { reply_to: this.replyTo } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
       ...(payload.attachments && payload.attachments.length > 0
         ? {
             attachments: payload.attachments.map((attachment) => ({

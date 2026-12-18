@@ -501,3 +501,74 @@ describe('the flier variables at fan-out (FR-14, N-9)', () => {
     await local.close();
   });
 });
+
+/**
+ * FR-78/AC-85: a send renders the revision's frozen `default_snapshot`, so the
+ * provider `reply_to` and the email footer keep the church values that were live
+ * when the revision was made in force, even after the live defaults change.
+ */
+describe('the frozen defaults at fan-out (FR-78, AC-85)', () => {
+  it('carries the revision’s frozen reply-to and church name on the email payload', async () => {
+    const local = await createTestApp();
+    const configured = await request(local.app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ churchName: 'Frozen Assembly', emailReplyTo: 'events@example.org' });
+    expect(configured.status).toBe(200);
+
+    const seeded = await seedEvent(local.db, {
+      name: 'Frozen Defaults',
+      startDate: anchorDate,
+      endDate: anchorDate,
+      startTime: '09:00',
+      endTime: '12:00',
+      sessions: [{ date: anchorDate }],
+    });
+    const member = await request(local.app)
+      .post('/v1/members')
+      .set(writeHeaders)
+      .send({
+        memberNo: 'M-FAN-R',
+        firstName: 'Frozen',
+        lastName: 'Fanout',
+        joinedOn: '2020-01-01',
+        contacts: [{ kind: 'email', value: 'frozen@example.org' }],
+      });
+    expect(member.status).toBe(201);
+    await local.db.query(
+      `update member_contacts set verified_at = now()
+        where member_id = $1 and value = 'frozen@example.org'`,
+      [member.body.id],
+    );
+
+    const made = await seedPlanInForce(local.db, local.app, seeded.eventId, {
+      schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
+    });
+
+    // The revision froze the values above; the live row moves on.
+    const changed = await request(local.app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ churchName: 'Changed Assembly', emailReplyTo: 'later@example.org' });
+    expect(changed.status).toBe(200);
+
+    const instance = made.instances.find((entry) => entry.kind === 'announce')!;
+    await fanOutInstance(local.db, instance.id);
+    const rows = await local.db.query<{ id: string; channel: string }>(
+      `select id, channel from notification_deliveries
+        where instance_id = $1 and member_id = $2`,
+      [instance.id, member.body.id],
+    );
+    const email = new FakeNotificationSender('email');
+    const sms = new FakeNotificationSender('sms');
+    const whatsapp = new FakeNotificationSender('whatsapp');
+    for (const row of rows) await deliverNotification(local.db, { email, sms, whatsapp }, row.id);
+
+    const payload = email.calls[0]!.payload;
+    expect(payload.replyTo).toBe('events@example.org');
+    expect(payload.html).toContain('Frozen Assembly<br>Manage alerts in USSD');
+    expect(payload.html).not.toContain('Changed Assembly');
+
+    await local.close();
+  });
+});
