@@ -1,13 +1,13 @@
-# Spec - Service plans (app tiers, limits and metering)
+# Spec - Service plans (app plans, limits and metering)
 
 **Status:** **PENDING reviewer seat and owner approval.** Designed 2026-12-18 from the
-`app-plan-tiers-grill` round (owner: all yes Q1-Q18, Q4 amended to add a Free tier). No code is
+`app-plan-tiers-grill` round (owner: all yes Q1-Q18, Q4 amended to add a Free plan). No code is
 authorised by this text until the owner approves it; the migration, the read route, the AI wiring and
 any payment integration each park behind their own gate (see Delivery rounds).
 
 **Naming (glossary, normative).** Every collision is named in full, never shortened:
 
-- **service plan** — this spec: the app tier a deployment runs under. The UI says "Plan" ("Your
+- **service plan** — this spec: the app plan a deployment runs under. The UI says "Plan" ("Your
   Plan"); code and spec say `service_plan`.
 - **subscription** / **subscription_coverage** — member welfare cover (`subscription_products`,
   `subscription_payments`, `subscription_claims`), unchanged by this spec.
@@ -21,11 +21,10 @@ any payment integration each park behind their own gate (see Delivery rounds).
 A single-church deployment today has no notion of allowance: members are unbounded, outbound sends are
 unbounded (the preview segment counter is limit-free, FR-57), and the assistant — when its flag is
 ever on — has per-officer daily budgets in its own spec but no deployment ceiling. The owner wants a
-three-plan model, amended to four tiers with a Free tier, in the enforcement shape of
-`sms_max_segments`: a stored limit, refused at the gate. That shape aligns; the machinery does not
-exist and differs per limit kind (below). Note `sms_max_segments` itself is today only a hardcoded
-`SMS_MAX_SEGMENTS = 3` in the change-notice path plus a backlog goal — no defaults field, no
-save-time enforcement (SP-FR-8).
+four-plan model in the enforcement shape of `sms_max_segments`: a stored limit, refused at the gate.
+That shape aligns; the machinery does not exist and differs per limit kind (below). Note
+`sms_max_segments` itself is today only a hardcoded `SMS_MAX_SEGMENTS = 3` in the change-notice path
+plus a backlog goal — no defaults field, no save-time enforcement (SP-FR-8).
 
 ## The matrix (SP-FR-1)
 
@@ -54,12 +53,16 @@ are seeded to **Standard** by migration — never by environment variable.
 - `service_plan_events` — append-only: `id`, `from_plan_id` (nullable), `to_plan_id`,
   `changed_at`, `changed_by`, `note`. One row per change (AGENTS §5). The seed change writes one
   event (`from_plan_id` null, note `seed`).
-- `service_usage` — append-only reservations: `id`, `plan_id`, `kind`
+- `service_usage` — a reservation ledger: `id`, `plan_id`, `kind`
   (`channel_out` | `channel_in` | `ai_requests`), `period_start` date (UTC month first day),
   `instance_ref` (the fan-out instance or assistant request), `quantity` integer,
-  `status` (`reserved` | `final`), `created_at`, `finalized_at`. `plan_id` records the plan **at
-  admission only**; period sums (SP-FR-3) include every row for the kind and period regardless of
-  `plan_id`, so a mid-month plan change never grants fresh quota.
+  `status` (`reserved` | `final`), `adjustment` boolean, `created_at`, `finalized_at`.
+  Rows are insert-only except for **one finalisation update** (`quantity`/`status`/`finalized_at`);
+  final rows are immutable. Later corrections (retry/replay arrivals, SP-FR-4) are new `final`
+  adjustment rows. `plan_id` records the plan **at admission only**; period sums (SP-FR-3) include
+  every row for the kind and period regardless of `plan_id`, so a mid-month plan change never
+  grants fresh quota. A partial unique index guarantees at most one non-adjustment reservation per
+  (`kind`, `instance_ref`).
 
 The only writer of the selection is the operator CLI (`npm run plan:set -- --plan <id> [--by
 <name>] [--note <text>]`), mirroring the officer-seeding CLI and importing the same validator from
@@ -86,9 +89,11 @@ purged_at is null`. Not metered; there is nothing to sum.
    production today, so nothing writes it until USSD returns). Assistant requests are never counted
    here. Segments are not the unit (no segment count is stored; see SP-FR-8).
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
-   admitted model call, inserted at admission per SP-FR-4). The assistant spec's `assistant_usage`
-   (officer, level, day → requests, tokens) remains the per-officer detail record; the plan meter
-   sums `service_usage`, never `assistant_usage`, so there is one counter per kind.
+   admitted model call, inserted at admission per SP-FR-4 and finalised on completion: quantity 1
+   for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
+   (officer, level, day → requests, tokens) remains the per-officer detail record and arrives with
+   the assistant's R4; the plan meter sums `service_usage`, never `assistant_usage`, so there is one
+   counter per kind.
 
 The month key is stamped on the usage row at insert (`period_start` = first day of the UTC month);
 "this month" is a sum over that key across all `plan_id` values. Nothing resets — there is no reset
@@ -102,22 +107,26 @@ No route does its own arithmetic. Enforcement points, exhaustively:
 - **Members:** `POST /v1/members`, the import commit, and member unarchive/restore — refused inside
   the write transaction when the creation would exceed the cap, with copy naming the cap and the two
   ways out (archive a member, or ask for a higher plan).
-- **Channel:** admission inside fan-out, immediately after recipients resolve and **before any
-  delivery row is created** (`fanOutInstance`, after the suppression check and the claim, before the
-  inbox/delivery writes). Materialisation (`materialisePublished`, publish) creates `scheduled`
-  instances without resolving recipients and is **not** a gate. "Admitted" means a `reserved`
-  `service_usage` row exists — never merely `scheduled`. The reservation quantity is the projected
-  delivery-row count: resolved recipients × the channels the slot payload carries (a member can
-  generate up to three delivery rows). A fan-out whose projection exceeds the remaining allowance is
-  refused before admission, stating the shortfall ("needs 2,400 units; 1,100 remain"); the instance
-  is not claimed for delivery creation. An admitted instance always runs to completion.
-- **AI:** `/v1/assistant/chat` before the model call — refused into the assistant spec's existing
-  degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
+- **Channel:** admission inside fan-out (`fanOutInstance`), in this order: suppression check, claim
+  (`scheduled`/`fanning_out` → `fanning_out`; the claim is idempotent on retry), recipient
+  resolution, then admission — insert the reservation (the partial unique index makes a racing
+  second claim reuse the same row), compare the period sum, and only then create delivery rows.
+  Materialisation (`materialisePublished`, publish) creates `scheduled` instances without resolving
+  recipients and is **not** a gate. "Admitted" means a `reserved` `service_usage` row exists —
+  never merely `scheduled`. The reservation quantity is the projected delivery-row count: resolved
+  recipients × the delivery channels fan-out will insert a non-skipped row for, among
+  `email|sms|whatsapp` — for slot kinds, the payload's channel keys intersected with the delivery
+  channels (the inbox-only `ussd` key never counts); for change notices, email and SMS plus WhatsApp
+  when a WhatsApp template is bound. A fan-out whose projection exceeds the remaining allowance is
+  refused **and its claim is released back to `scheduled`** in the same transaction, stating the
+  shortfall ("needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
+- **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
+  assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
 - **USSD:** not gated while `USSD_ENABLED` is false in production.
 
 **Overage policy is hard refusal at the gate** for every kind, with one warning step: usage at or
-above 80% of a metered cap is shown on the plan page (SP-FR-5) and on the sending surfaces (the plan
-page's Send controls and the change-notice composer show the channel warning). No silent overage, no
+above 80% of a metered cap is shown on the plan page (SP-FR-5) and on the sending surfaces (the
+event page's notification-plan Send controls and the change-notice composer). No silent overage, no
 automatic top-up, no throttle-and-continue.
 
 **Races.** The member cap is enforced under the `service_plan_settings` row lock (`select ... for
@@ -126,14 +135,21 @@ admit by inserting the reservation row first, then comparing the period sum — 
 the first's row. A bounded overshoot inside one concurrently-committing pair of admissions is
 documented behaviour, never claimed exact.
 
-**Reconciliation.** A reservation finalises when every delivery row of its instance is terminal
-(`sent`/`failed`/`skipped`): the delivery worker observes the last terminal transition and rewrites
-`quantity` to the actual `sent` count, marking the row `final`. An instance cancelled before
-admission creates no row; an instance cancelled after admission finalises to the `sent` count of
-whatever deliveries exist (0 if none were created). A worker-tick sweep finalises any reservation
-whose instance is terminal but still `reserved` for over one hour; reserved rows of non-terminal
-instances are provisional and count at face value. Terminal instances always reconcile — a
-reservation never silently expires.
+**Reconciliation.** Eligibility is defined from **delivery rows**, never from instance status
+(`fanOutInstance` sets instance `sent` when delivery rows are created, before any send completes):
+a reservation is finalisable when every delivery row of its instance is terminal
+(`sent`/`failed`/`skipped`), or when the instance is cancelled with no deliveries outstanding —
+including a `fanning_out` instance left behind by `sweepOccurrenceCancelled` with
+`cancellation_code` set, which finalises to its actual `sent` count (0 if none). The delivery worker
+finalises on the last terminal transition; a worker-tick sweep (hourly) finalises any reservation
+whose instance stayed eligible-but-`reserved` for over one hour. A cancelled-before-admission
+instance creates no row. Reservations of non-terminal instances count at face value. Terminality is
+explicit: instance `sent` is **not** terminal for this ledger.
+
+**Retry and replay.** A retried delivery (`failed` → `pending`) or a replayed delivery (new row with
+`replay_of`) that later reaches `sent` after its instance reservation finalised is charged by a new
+`final` adjustment row (`quantity` 1, same `instance_ref`), inserted at that transition — the
+finalised reservation itself never changes. A replay that fails charges nothing.
 
 ## Visibility (SP-FR-5)
 
@@ -163,14 +179,16 @@ The read route is `GET /v1/service-plan` (**wire gate**, Delivery rounds), answe
       "state": "not_built",
       "requestsUsed": 0,
       "requestsCap": 1500,
+      "warn": false,
       "levelsAllowed": ["quick", "thoughtful"],
     },
   },
 }
 ```
 
-`warn` is `used >= 80% of cap`; `overCap` is `active > cap` (the frozen state after a downgrade or
-an over-cap seed, SP-FR-6); `ai.state` is `not_built` until the assistant R4 tables exist, then
+`warn` is `used >= 80% of cap` (AI `warn` present from the first active build; `false` while
+`not_built`); `overCap` is `active > cap` (the frozen state after a downgrade or an over-cap seed,
+SP-FR-6); `ai.state` is `not_built` until the assistant chat path exists (R5, SP-FR-7), then
 `active`. Loading and error states are page-local query states with no counts claimed on failure,
 following the house pattern.
 
@@ -197,10 +215,12 @@ extended to name the plan (no new wire code), never silently downgraded.
 AI units: the monthly limit counts **requests** in `service_usage` (SP-FR-3). The output clamp is a
 **provider request parameter** (the plan's max-output-tokens value is sent as the provider's output
 limit, e.g. `max_tokens`), enforced by the provider during generation — never by measuring usage
-afterwards. There is no input-token plan limit and no pre-call refusal: input tokens are recorded
-from provider-reported usage for audit (in `assistant_usage`), and the request-count meter is the
-plan enforcement. This column is enforced only when the assistant's R4 tables exist; until then the
-matrix values stand as design.
+afterwards. There is no input-token plan limit and no pre-call refusal: input/output tokens are
+recorded from provider-reported usage for audit. `assistant_usage` as specified by the assistant
+spec (officer, level, day → requests, tokens) needs input/output token columns for that audit; that
+amendment rides the assistant R5 round and is **not** made here. This column is enforced only when
+the assistant chat path exists (R5 — R4 supplies the tables and explicitly builds no model call);
+until then `ai.state` stays `not_built` and the matrix values stand as design.
 
 ## `sms_max_segments` seam (SP-FR-8)
 
@@ -228,9 +248,10 @@ not a constraint today.
 - **SP-AC-2 (member cap):** Given the cap reached, When a member is created, imported or unarchived,
   Then the write is refused naming the cap; concurrent creates cannot both pass (row lock).
 - **SP-AC-3 (channel meter):** Given a fan-out about to create deliveries, When admission happens,
-  Then one reservation exists for the projected delivery-row count (recipients × payload channels);
-  on completion its quantity equals the `sent` delivery count; at 100% a new fan-out is refused with
-  the shortfall before any delivery row exists; at 80% the warning shows.
+  Then one reservation exists for the projected delivery-row count (recipients × delivery channels
+  for the payload); on completion its quantity equals the `sent` delivery count; at 100% a new
+  fan-out is refused with the shortfall, its claim released back to `scheduled`, and no delivery row
+  created; at 80% the warning shows.
 - **SP-AC-4 (period):** Given usage in two UTC months and a mid-month plan change, Then each month
   sums only its own rows across all plan ids, the change grants no fresh quota, and no reset job
   exists.
@@ -239,7 +260,7 @@ not a constraint today.
 - **SP-AC-6 (plan page):** Given any plan, Then `#/admin/plan` shows the plan, the member count,
   outbound and inbound meters (inbound `not_built` until USSD returns), the reset date and the
   over-cap state when frozen, and offers no edit control; a failed read claims no counts.
-- **SP-AC-7 (AI, parked until R4):** Given flag on and a plan allowing Quick only, When Deep is
+- **SP-AC-7 (AI, parked until R5):** Given flag on and a plan allowing Quick only, When Deep is
   selected, Then the surface shows the plan-blocked `level_not_configured` copy and no model call is
   made; the output clamp travels as the provider request parameter, and no pre-call input refusal
   exists.
@@ -249,6 +270,9 @@ not a constraint today.
 - **SP-AC-9 (over-cap seed):** Given a database already above 2,500 active members, When the seed
   migration runs, Then it succeeds, Standard is active, creates are refused, and the plan page shows
   the frozen over-cap state.
+- **SP-AC-10 (retry/replay):** Given a finalised reservation, When a retried or replayed delivery
+  later reaches `sent`, Then exactly one final adjustment row (+1) is appended for that transition
+  and the original reservation is unchanged; a replay that fails appends nothing.
 
 ## Delivery rounds and parks
 
@@ -258,9 +282,10 @@ Build order, each round separately gated:
    enforcement under lock, the CLI, and the read route + page (**wire-contract gate**: new route and
    its OpenAPI snapshot; `member-registrations-ui.md` route-table amendment).
 2. **Channel metering** — `service_usage` reservations at fan-out admission, terminal-transition
-   reconciliation plus the sweep, shortfall refusals.
-3. **AI wiring** — waits for the assistant R4 `assistant_usage` table; `ai_requests` reservations,
-   provider-parameter clamp.
+   reconciliation plus the sweep, shortfall refusals, retry/replay adjustments.
+3. **AI wiring** — waits for the assistant R5 chat path (R4 supplies `assistant_usage` only);
+   `ai_requests` reservations, provider-parameter clamp, and the assistant-spec token-column
+   amendment.
 
 Parked behind their own gates, never folded in silently: the migration itself, the new read route,
 the AI wiring, the `channel_in` writer (until USSD returns), and any payment integration (a payment
