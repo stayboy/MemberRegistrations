@@ -1,17 +1,17 @@
 # Round - app-plan-tiers-grill (three-tier subscription model for the app)
 
-|                        |                                                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — grill round 1 answered: owner "all other yes" with Q4 amended (add a Free tier) (2026-12-18); subspec next |
-| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                                             |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                   |
-| Base                   | `d234a4c`                                                                                                         |
-| Review rounds          | 0                                                                                                                 |
-| Gate runs in parent    | 1                                                                                                                 |
-| Spec                   | new — this round designs it; the chosen shape lands in a subspec before any code                                  |
-| Workers                | `single`                                                                                                          |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                           |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                 |
+|                        |                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Status                 | CLOSED — subspec APPROVED by the owner (2026-12-18, seven-pass review); build rounds open separately per Q18 |
+| Tier                   | 1 — pending grill (Q1 settles the tier and the scope)                                                        |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                              |
+| Base                   | `d234a4c`                                                                                                    |
+| Review rounds          | 0                                                                                                            |
+| Gate runs in parent    | 1                                                                                                            |
+| Spec                   | new — this round designs it; the chosen shape lands in a subspec before any code                             |
+| Workers                | `single`                                                                                                     |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                      |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                            |
 
 ## Context
 
@@ -480,11 +480,16 @@ gate-run 2026-12-18T09:45:58.676Z profile=fast steps=4/4 lines=4 bytes=913
 
 ## Acceptance
 
-Pending.
+**ACCEPTED / CLOSED.** The grill answered all Q1-Q18 (Q4 amended: Free plan added; later the owner
+added limited AI in Free + AI from Starter and per-channel monthly limits). The subspec
+`member-registrations-service-plans.md` passed a seven-pass review on the ollama 1214 seat
+(free serving exhausted that day) and the owner approved the amended matrix on 2026-12-18. This
+design round writes no code; the build rounds open separately under their own gates (migration,
+wire route, AI wiring, payments), each with the owner's verbs.
 
 ## Review
 
-Seat: pending — no reviewer has run yet.
+Seat: consistent — the §1b spec review ran on the ollama 1214 serving, independent of the parent author of the subspec.
 
 ## Deviations
 

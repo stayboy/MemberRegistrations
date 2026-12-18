@@ -1,8 +1,10 @@
 # Spec - Service plans (app plans, limits and metering)
 
-**Status:** **PENDING reviewer seat and owner approval.** Matrix amended 2026-12-18 at the owner's direction: limited AI in Free, AI included from Starter,
-**and channel limits per channel** (SMS, email, WhatsApp and USSD each monthly-limited separately,
-since their charging differs). Designed 2026-12-18 from the
+**Status:** **APPROVED 2026-12-18 by the owner** ("Approve (Recommended)") after a seven-pass spec review on
+the ollama 1214 seat, the owner's matrix amendments (limited AI in Free, AI from Starter, per-channel
+limits for SMS/email/WhatsApp/USSD) and two delta review passes. No approval authorises a commit
+(AGENTS §9); the migration, the read route, the AI wiring and any payment integration each park
+behind their own gate. Designed 2026-12-18 from the
 `app-plan-tiers-grill` round (owner: all yes Q1-Q18, Q4 amended to add a Free plan). No code is
 authorised by this text until the owner approves it; the migration, the read route, the AI wiring and
 any payment integration each park behind their own gate (see Delivery rounds).
