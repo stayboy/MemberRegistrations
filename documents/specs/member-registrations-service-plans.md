@@ -62,7 +62,8 @@ are seeded to **Standard** by migration — never by environment variable.
   (`channel_out` | `channel_in` | `ai_requests`), `channel` (`sms` | `email` | `whatsapp` |
   `ussd`; required on channel rows, null on `ai_requests` rows), `period_start` date (UTC month
   first day),
-  `instance_ref` (the fan-out instance, the assistant request, or the USSD session id, per kind), `quantity` integer,
+  `instance_ref` text (the fan-out instance id, the assistant request id, or — for `channel_in` —
+  `<session id>#<generation>`, per kind), `quantity` integer,
   `status` (`reserved` | `final`), `adjustment` boolean, `created_at`, `finalized_at`.
   Rows are insert-only except for **one finalisation update** (`quantity`/`status`/`finalized_at`);
   final rows are immutable. Later corrections (retry/replay arrivals, SP-FR-4) are new `final`
@@ -99,8 +100,7 @@ purged_at is null`. Not metered; there is nothing to sum.
    (segments are not metered — SP-FR-8). One inbound unit = one completed USSD session (admitted at start with a reserved row;
    finalised 0 if it expires without completion) on the
    `ussd` channel (designed-not-built alongside AI: the writer is defined here — session-start
-   admission inserts one `reserved` `channel_in` row with `channel = 'ussd'`, `instance_ref` = the
-   USSD session id, quantity 1, finalised to 1 on completion or 0 on expiry without completion —
+   admission inserts one `reserved` `channel_in` row with `channel = 'ussd'`, `instance_ref` = `<session id>#<generation>`, quantity 1, finalised to 1 on completion or 0 on expiry without completion —
    but USSD is disabled in
    production today, so nothing writes it until USSD returns; the USSD monthly cap then gates
    session start per SP-FR-4, active only once this writer exists, never on the `USSD_ENABLED` flag
@@ -155,7 +155,7 @@ No route does its own arithmetic. Enforcement points, exhaustively:
 - **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
   assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
 - **USSD:** when the `channel_in` writer exists (USSD returned), a new session is admitted by
-  inserting its reserved row only while the month's `ussd` sessions (reserved + final) are under
+  inserting its reserved row (`instance_ref` = `<session id>#<generation>`) only while the month's `ussd` sessions (reserved + final) are under
   the plan cap — refused at session start otherwise; concurrent in-flight sessions count through
   their reserved rows. Until the writer exists nothing is gated, whatever `USSD_ENABLED` says,
   and the meter stays `not_built` (SP-FR-5).
@@ -327,7 +327,7 @@ not a constraint today.
   cap in the wire snapshot fails this test).
 - **SP-AC-12 (USSD lifecycle, when the writer lands):** Given a session admitted then expired
   uncompleted, When the sweep runs, Then its reserved row finalises to 0; a reset/reopened session
-  admits under a fresh generation ref and never collides with the final row.
+  admits under a fresh `<session id>#<generation>` ref and never collides with the final row.
 
 ## Delivery rounds and parks
 
