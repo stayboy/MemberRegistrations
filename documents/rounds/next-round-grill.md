@@ -307,6 +307,16 @@ building the approved Leg U UI leg instead, the owner chose **fix reply-to only*
 wire the sender `reply_to` header. The FR-78 amendment above carries it, pending reviewer and owner
 re-approval.
 
+### Spec review (2026-12-18)
+
+The FR-78 amendment went through three passes on the probed free 1214 seat
+(`opencode/deepseek-v4.1-flash-free`, independent of the parent-author): **REWORK** (signature clause
+unsatisfiable — the renderer draws no signature, gap backlogged; per-message payload unstated),
+**REWORK** (banner lagging the body; AC-85 splice malformed and its answers-200 tail dropped in v2),
+then **ACCEPT** on `e31b915`. The church name is in scope beside the reply-to because one live defaults
+read feeds both; the banner names both for the owner's re-approval. Pending that approval, no worker
+dispatches.
+
 ## Plan
 
 Open or continue the preview-fidelity round (its renderer leg R is merged at #340; the round doc
