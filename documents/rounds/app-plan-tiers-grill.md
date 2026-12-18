@@ -457,6 +457,12 @@ row semantics), REWORK (zero-row vacuous eligibility after a crash; instance_ref
 wording), then **ACCEPT** on `279b6b7`. Pending the owner's explicit approval; no build round opens
 before it.
 
+**Delta passes (owner amendments 2026-12-18):** limited AI in Free + AI from Starter, then per-channel
+monthly limits (SMS/email/WhatsApp/USSD separately). Two further REWORK rounds on the same seat
+(per-channel reconciliation and adjustments, USSD session-start admission, zero-projection fan-out,
+caps-equal-seed AC, USSD generation lifecycle), then **ACCEPT** on `74add30`. The matrix below is the
+amended one awaiting the owner's approval.
+
 ## Plan
 
 Write `documents/specs/member-registrations-service-plans.md` from the settled answers, review it on
