@@ -279,6 +279,26 @@ Settled decisions, in the round's order:
 answered `PROBE_OK 14eb311` today, so the 1214-first ranking runs on the free serving; the paid 1214 serving
 for the window and then 0813 follow per `seats.json`.
 
+### Parent verification (2026-12-18) — beside the round, not a rewrite of it
+
+The grill's Q1 premise is partly stale against the code on `main`:
+
+- **One preview builder already exists.** `buildPreviewBlocks` in `src/repos/notification-preview.ts`
+  is shared by the template preview (`notification-templates.ts`) and the plan preview
+  (`notification-plans.ts`) — the renderer leg R (merged, #340) already landed. The backlog row
+  "Plan preview fidelity" predates it.
+- **`html: null` off-email is settled, approved spec** — the preview-fidelity round's Q1 (Leg U spec
+  approved at `28ac0631…`): email carries rendered html, null elsewhere. The grill's "every block
+  carrying its html" would reverse that settlement.
+- **The reply-to divergence is real.** Both previews read live defaults
+  (`notification-templates.ts` and `notification-plans.ts` pass `email_reply_to` from
+  `notification_defaults`), while sends render with the frozen `context.emailReplyTo`. The email
+  sender is also wired without its `replyTo`, so no `reply_to` header is ever set — the reply line
+  reaches members only inside the html shell.
+
+So the fidelity defect that remains is the reply-to source (and the unwired sender header), not a
+second renderer. Whether the round also reverses the settled `html` shape is the owner's call below.
+
 ## Plan
 
 Open or continue the preview-fidelity round (its renderer leg R is merged at #340; the round doc
