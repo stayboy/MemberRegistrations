@@ -75,15 +75,18 @@ export interface PreviewDefaults {
  * The frozen `default_snapshot` values a preview renders (FR-78, AC-85): a send
  * draws the same two keys from the revision it froze, so the preview reads them
  * from that revision instead of live `notification_defaults`. An empty or legacy
- * snapshot (`{}`) yields the same fallbacks a send renders - `'The Church'` and
- * no reply-to - never a live read.
+ * snapshot (`{}`), and an empty reply-to string, yield the same fallbacks a send
+ * renders - `'The Church'` and no reply-to - never a live read.
  */
 export function frozenPreviewDefaults(snapshot: unknown): PreviewDefaults {
   const record =
     snapshot && typeof snapshot === 'object' ? (snapshot as Record<string, unknown>) : {};
   return {
     churchName: typeof record.churchName === 'string' ? record.churchName : 'The Church',
-    emailReplyTo: typeof record.emailReplyTo === 'string' ? record.emailReplyTo : null,
+    emailReplyTo:
+      typeof record.emailReplyTo === 'string' && record.emailReplyTo.length > 0
+        ? record.emailReplyTo
+        : null,
   };
 }
 

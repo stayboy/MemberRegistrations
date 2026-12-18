@@ -64,6 +64,13 @@ Parent `verify:fast` 4/4:
 
 gate-run 2026-12-18T08:01:14.495Z profile=fast steps=4/4 lines=4 bytes=913
 
+Tier 2 review returned REWORK: the sender still fell back to its constructor reply-to, which FR-78
+forbids. Fix: the constructor parameter is deleted, `reply_to` comes from the payload only, the
+constructor-fallback test is deleted, and an empty stored reply-to normalises to null. Parent
+`verify:fast` 4/4 after the fix:
+
+gate-run 2026-12-18T08:10:33.934Z profile=fast steps=4/4 lines=4 bytes=913
+
 ## Acceptance
 
 Pending.
