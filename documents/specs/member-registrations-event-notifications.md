@@ -202,8 +202,8 @@
 > change (the read fields) and behavioural; no migration, no new route.
 > No approval authorises a commit.
 
-> **Amendment applied 2026-12-18 (preview reply-to fidelity), PENDING reviewer seat and owner
-> re-approval.** FR-78 already requires the preview to render "fully as the message will send"; this
+> **Amendment applied and APPROVED 2026-12-18 (preview reply-to fidelity; reviewed ACCEPT at
+> `e31b915` and re-approved by the owner on 2026-12-18).** FR-78 already requires the preview to render "fully as the message will send"; this
 > amendment names the frozen source both sides must use for the church name and the reply-to. The
 > preview MUST take its church name and reply-to from the frozen `default_snapshot` of the revision
 > in force a send of that content would use (the sample event's plan revision for the template

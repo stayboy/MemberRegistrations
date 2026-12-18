@@ -1,17 +1,17 @@
 # Round - next-round-grill
 
-|                        |                                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — grill round 1 answered: owner "all yes" for Q1-Q13 (2026-12-18); preview-fidelity spec review next |
-| Tier                   | 1 — pending grill (Q1 settles it)                                                                         |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                           |
-| Base                   | `a70dd1b`                                                                                                 |
-| Review rounds          | 0                                                                                                         |
-| Gate runs in parent    | 1                                                                                                         |
-| Spec                   | whatever the chosen next round amends; this doc only selects it                                           |
-| Workers                | `single`                                                                                                  |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                   |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                         |
+|                        |                                                                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | CLOSED — next round selected (preview reply-to fidelity); FR-78 amendment APPROVED 2026-12-18; implementation in `preview-reply-to-fidelity` |
+| Tier                   | 1 — pending grill (Q1 settles it)                                                                                                            |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                                              |
+| Base                   | `a70dd1b`                                                                                                                                    |
+| Review rounds          | 0                                                                                                                                            |
+| Gate runs in parent    | 1                                                                                                                                            |
+| Spec                   | whatever the chosen next round amends; this doc only selects it                                                                              |
+| Workers                | `single`                                                                                                                                     |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                                                      |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                            |
 
 ## Context
 
@@ -315,7 +315,8 @@ unsatisfiable — the renderer draws no signature, gap backlogged; per-message p
 **REWORK** (banner lagging the body; AC-85 splice malformed and its answers-200 tail dropped in v2),
 then **ACCEPT** on `e31b915`. The church name is in scope beside the reply-to because one live defaults
 read feeds both; the banner names both for the owner's re-approval. Pending that approval, no worker
-dispatches.
+dispatches. **Owner re-approved the amendment 2026-12-18** (both church name and reply-to,
+option "Approve (Recommended)"); the implementation round is `preview-reply-to-fidelity`.
 
 ## Plan
 
