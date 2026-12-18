@@ -299,6 +299,14 @@ The grill's Q1 premise is partly stale against the code on `main`:
 So the fidelity defect that remains is the reply-to source (and the unwired sender header), not a
 second renderer. Whether the round also reverses the settled `html` shape is the owner's call below.
 
+### Owner scope decision (2026-12-18)
+
+Asked to choose between fixing reply-to only, reversing the approved `html` shape (every block), or
+building the approved Leg U UI leg instead, the owner chose **fix reply-to only**: keep the approved
+`html` shape (email html, null elsewhere), make previews and sends agree on the frozen reply-to, and
+wire the sender `reply_to` header. The FR-78 amendment above carries it, pending reviewer and owner
+re-approval.
+
 ## Plan
 
 Open or continue the preview-fidelity round (its renderer leg R is merged at #340; the round doc
