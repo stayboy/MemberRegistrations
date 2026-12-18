@@ -236,7 +236,8 @@ export const STANDALONE_MOCKS = {
 };
 
 /**
- * The sets the shell sweep covers, in the order the owner approved (2026-11-14). Excluded, and why:
+ * The sets the shell sweep covers, in the order the owner approved (2026-11-14); `chat-assistant` is
+ * appended (R2 assistant mock set, 2026-12-17). Excluded, and why:
  * `old/` is retired, `ussd/` draws a phone frame and a back-office console rather than the page shell,
  * `ui-fixed-gateway-origin/` holds comparison pages for one diagnostic, and `mvp-hardening/` is a
  * retired hardening set. `_archive` and `headcount` are handled on their own.

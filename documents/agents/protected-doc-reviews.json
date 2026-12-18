@@ -457,6 +457,17 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on the exact bytes above by the temporary 1214 seat (see fallbackReason): all three hashes recomputed and matched; the three REWORK findings closed (full verify profile versus UI no-ops wording, \"verify remains required\", and the policy Gates line aligned); accepted gap clauses G3-G8 intact; no remaining false statement about the gate and no contradiction with the merge policy Status checks.",
       "at": "2026-12-17T10:03:17.895Z"
+    },
+    {
+      "path": "documents/mock-claims/assistant.json",
+      "sha256": "efa783546086898abdd2a4abeaef00a75c752df32dd510ad6b6f3d29f97f280d",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: new mock-claims catalogue for the R2 assistant mock set - thirteen owner-signed states (shell expanded/collapsed/menu/360, panel open/palette/degraded, placeholder, admin rest/unconfigured, guided-flow step/validation/summary) in mockups/chat-assistant/, citing AC-1/2/3/10/11/12/13/19/23 of the approved 2026-12-17 assistant spec. why: lands now as the R2 drawing round's protected catalogue record (set equals filename, notes record the fictional sample identity and derived empty-open panel). rejected: none in the claims themselves; the side drawer, the naming grill, A2UI/CopilotKit, and any new packages were rejected upstream in the spec (decisions 18-20) and are not re-asserted here.",
+      "verdict": "accepted",
+      "attestation": "Reviewed the updated documents/mock-claims/assistant.json (byte-identical .gates copy, sha256 efa783546086898abdd2a4abeaef00a75c752df32dd510ad6b6f3d29f97f280d) against the amended approved spec: the three ABSENT spec controls (CH-02, AD-02, AS-07) are honest, narrow, verbatim-cited and meet the probe negative-control floor; route metadata corrected; set equals the filename; notes record the fictional sample identity, the derived empty-open panel and the set folder; all 13 signed states, hashes, four surfaces, inventory and remaining quotes unchanged and verbatim; no remaining P1/P2 findings.",
+      "at": "2026-12-18T00:01:54.135Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

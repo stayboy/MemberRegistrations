@@ -1,10 +1,10 @@
 {
-  "set": "chat-assistant",
+  "set": "assistant",
   "specs": ["documents/specs/member-registrations-assistant.md"],
   "surfaces": [
     {
       "id": "assistant-shell",
-      "route": "/members",
+      "route": "/* (signed-in routes)",
       "spec": [
         {
           "file": "documents/specs/member-registrations-assistant.md",
@@ -15,7 +15,7 @@
     },
     {
       "id": "assistant-chat",
-      "route": "/members/:memberNo",
+      "route": "/members (and /members/:memberNo)",
       "spec": [
         {
           "file": "documents/specs/member-registrations-assistant.md",
@@ -55,7 +55,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327"
+      }
     },
     "shell-collapsed": {
       "mock": {
@@ -64,7 +69,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a"
+      }
     },
     "shell-menu": {
       "mock": {
@@ -73,7 +83,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239"
+      }
     },
     "shell-360": {
       "mock": {
@@ -82,7 +97,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521"
+      }
     },
     "panel-open": {
       "mock": {
@@ -91,7 +111,12 @@
         "source": "mockups/chat-assistant/02-member-detail.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13"
+      }
     },
     "panel-palette": {
       "mock": {
@@ -100,7 +125,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c"
+      }
     },
     "panel-degraded": {
       "mock": {
@@ -109,7 +139,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6"
+      }
     },
     "placeholder": {
       "mock": {
@@ -118,7 +153,12 @@
         "source": "mockups/chat-assistant/03-placeholder.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde"
+      }
     },
     "admin-rest": {
       "mock": {
@@ -127,7 +167,12 @@
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1"
+      }
     },
     "admin-unconfigured": {
       "mock": {
@@ -136,7 +181,12 @@
         "source": "mockups/chat-assistant/04-admin.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53"
+      }
     },
     "flow-step": {
       "mock": {
@@ -145,7 +195,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1"
+      }
     },
     "flow-validation": {
       "mock": {
@@ -154,7 +209,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c"
+      }
     },
     "flow-summary": {
       "mock": {
@@ -163,7 +223,12 @@
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
-      "coverage": "target"
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066"
+      }
     }
   },
   "inventory": [
@@ -273,7 +338,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-11",
-        "quote": "an ordered model-candidate list per Level 1–3 and a default level can be read and saved"
+        "quote": "an ordered model-candidate list per level (Quick, Thoughtful, Deep) and a default level can be read and saved"
       }
     },
     {
@@ -429,8 +494,8 @@
       "id": "CH-02",
       "story": "AS-CHAT",
       "state": "panel-open",
-      "claim": "No model or provider name appears in the assistant window.",
-      "expect": "PRESENT",
+      "claim": "A model or provider name appears in the assistant window.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
       "ac": ["AC-13"],
@@ -523,7 +588,7 @@
       "spec": {
         "file": "documents/specs/member-registrations-assistant.md",
         "anchor": "AC-11",
-        "quote": "an ordered model-candidate list per Level 1–3 and a default level can be read and saved"
+        "quote": "an ordered model-candidate list per level (Quick, Thoughtful, Deep) and a default level can be read and saved"
       },
       "control": "spec"
     },
@@ -531,8 +596,8 @@
       "id": "AD-02",
       "story": "AS-ADMIN",
       "state": "admin-rest",
-      "claim": "The page makes no admin-only claim.",
-      "expect": "PRESENT",
+      "claim": "An admin-only restriction claim appears on the Admin Assistant page.",
+      "expect": "ABSENT",
       "class": "spec-required",
       "anchorKind": "ac",
       "ac": ["AC-12"],
@@ -679,6 +744,28 @@
         "quote": "carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft"
       },
       "control": "spec"
+    },
+    {
+      "id": "AS-07",
+      "story": "AS-SHELL",
+      "state": "shell-expanded",
+      "claim": "A member contact value appears in the assistant suggestion labels.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "no member PII appears in a label"
+      },
+      "control": "spec"
     }
-  ]
+  ],
+  "notes": {
+    "sampleIdentity": "Ama Mensah (M-1001) is fictional sample data, not a register member.",
+    "derivedStates": "The panel open with no messages (composer focused) is derived from the same panel frame and captured at R3 baseline; it is not a drawn state in this set.",
+    "setFolder": "All thirteen drawings live in mockups/chat-assistant/; the set name here equals the catalogue filename."
+  }
 }
