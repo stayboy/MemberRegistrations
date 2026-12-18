@@ -270,17 +270,18 @@ gate-run 2026-12-18T00:28:01.780Z profile=fast steps=4/4 lines=4 bytes=704
 
 ## Git writes
 
-| Brief | Actor    | Verb   | Variant | Reason                                                                                                                                                                                              |
-| ----- | -------- | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's "go next" opens the round.                                                                                                                           |
-| 2     | `parent` | commit | -       | Round doc first (AGENTS.md 9); the git-executor seat is not required for a local doc commit.                                                                                                        |
-| 3     | `parent` | commit | -       | Parked round commits its work (AGENTS.md 9), local only, with --no-verify: the close signature, the reviewer Seat line and the catalogue's 10a review cannot exist while the signature is withheld. |
-| 4     | `parent` | commit | -       | Owner-directed re-cut (sidebar pin + composer reference), local only, same parking basis as brief 3.                                                                                                |
-| 5     | `parent` | commit | -       | Grill-answer re-cut, spec amendments and re-pinned catalogue, local only, same parking basis as brief 3; the spec amendments await owner approval and a fresh spec review.                          |
-| 6     | `parent` | commit | -       | Level rename (Quick / Thoughtful / Deep), spec/catalogue/round-doc updates and re-pinned hashes, local only, same parking basis as brief 3.                                                         |
-| 7     | `parent` | commit | -       | Guided-flow states (11-13), guided prefill spec amendments, catalogue and round-doc updates, local only, same parking basis as brief 3.                                                             |
-| 8     | `parent` | commit | -       | Refinement answers (decision 20, AC amendments), Cancel Flow re-cut and research note, local only, same parking basis as brief 3.                                                                   |
-| 9     | `parent` | commit | -       | Tier 2 P1/P2 fixes (round-doc tables, 10a record, notes/ABSENT controls, spec status/hashes/wording), signed-state re-pin, close gates and the landing commit when the owner gives the word.        |
+| Brief | Actor    | Verb            | Variant | Reason                                                                                                                                                                                              |
+| ----- | -------- | --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent` | branch          | -       | Round worktree/branch from `main`; the owner's "go next" opens the round.                                                                                                                           |
+| 2     | `parent` | commit          | -       | Round doc first (AGENTS.md 9); the git-executor seat is not required for a local doc commit.                                                                                                        |
+| 3     | `parent` | commit          | -       | Parked round commits its work (AGENTS.md 9), local only, with --no-verify: the close signature, the reviewer Seat line and the catalogue's 10a review cannot exist while the signature is withheld. |
+| 4     | `parent` | commit          | -       | Owner-directed re-cut (sidebar pin + composer reference), local only, same parking basis as brief 3.                                                                                                |
+| 5     | `parent` | commit          | -       | Grill-answer re-cut, spec amendments and re-pinned catalogue, local only, same parking basis as brief 3; the spec amendments await owner approval and a fresh spec review.                          |
+| 6     | `parent` | commit          | -       | Level rename (Quick / Thoughtful / Deep), spec/catalogue/round-doc updates and re-pinned hashes, local only, same parking basis as brief 3.                                                         |
+| 7     | `parent` | commit          | -       | Guided-flow states (11-13), guided prefill spec amendments, catalogue and round-doc updates, local only, same parking basis as brief 3.                                                             |
+| 8     | `parent` | commit          | -       | Refinement answers (decision 20, AC amendments), Cancel Flow re-cut and research note, local only, same parking basis as brief 3.                                                                   |
+| 9     | `parent` | commit          | -       | Tier 2 P1/P2 fixes (round-doc tables, 10a record, notes/ABSENT controls, spec status/hashes/wording), signed-state re-pin, close gates and the landing commit when the owner gives the word.        |
+| 10    | `parent` | push, pr, merge | -       | Owner instruction "Land R2 (push, PR, merge)": push the branch, open the PR to main, wait for verify/ui/ui-e2e, squash merge and delete the branch.                                                 |
 
 ## Mock sign-off
 
