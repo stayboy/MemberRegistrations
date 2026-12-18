@@ -447,6 +447,16 @@ Free, Starter, Standard, Growth). Settled, in the round's order:
     approval; build order members+page, channel meter, AI; migration, wire route, AI wiring and
     payments each park behind their own gate.
 
+### Spec review (2026-12-18)
+
+`member-registrations-service-plans.md` went through five passes on the ollama 1214 seat (free serving
+exhausted today; independent of the parent author): REWORK (reservation/reconciliation lifecycle,
+materialisation-vs-fan-out conflation, AI clamp, mid-month plan changes), REWORK (banner lag, AC
+splice), REWORK (refusal left its reservation behind; admission before inbox writes; token columns;
+row semantics), REWORK (zero-row vacuous eligibility after a crash; instance_ref and plan_id
+wording), then **ACCEPT** on `279b6b7`. Pending the owner's explicit approval; no build round opens
+before it.
+
 ## Plan
 
 Write `documents/specs/member-registrations-service-plans.md` from the settled answers, review it on
