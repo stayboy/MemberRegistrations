@@ -1,6 +1,8 @@
 # Spec - Service plans (app plans, limits and metering)
 
-**Status:** **PENDING reviewer seat and owner approval.** Matrix amended 2026-12-18 at the owner's direction: limited AI in Free, AI included from Starter. Designed 2026-12-18 from the
+**Status:** **PENDING reviewer seat and owner approval.** Matrix amended 2026-12-18 at the owner's direction: limited AI in Free, AI included from Starter,
+**and channel limits per channel** (SMS, email, WhatsApp and USSD each monthly-limited separately,
+since their charging differs). Designed 2026-12-18 from the
 `app-plan-tiers-grill` round (owner: all yes Q1-Q18, Q4 amended to add a Free plan). No code is
 authorised by this text until the owner approves it; the migration, the read route, the AI wiring and
 any payment integration each park behind their own gate (see Delivery rounds).
@@ -32,13 +34,16 @@ The active plan is one seeded row. Limits are data (`jsonb`), validated by Zod a
 (`src/domain/service-plans.ts`, shared by boot and the CLI); an invalid seeded row fails boot
 rather than shipping as a live limit.
 
-| Limit                               | Free      | Starter           | Standard          | Growth                  |
-| ----------------------------------- | --------- | ----------------- | ----------------- | ----------------------- |
-| Active members                      | 100       | 500               | 2,500             | 10,000                  |
-| Channel messages / month (out · in) | 500 · 100 | 2,000 · 300       | 12,000 · 1,500    | 50,000 · 6,000          |
-| AI levels allowed                   | Quick     | Quick, Thoughtful | Quick, Thoughtful | Quick, Thoughtful, Deep |
-| AI requests / month                 | 100       | 500               | 1,500             | 6,000                   |
-| AI max output tokens / request      | 500       | 1,500             | 1,500             | 4,000                   |
+| Limit                          | Free  | Starter           | Standard          | Growth                  |
+| ------------------------------ | ----- | ----------------- | ----------------- | ----------------------- |
+| Active members                 | 100   | 500               | 2,500             | 10,000                  |
+| SMS sends / month              | 500   | 2,000             | 12,000            | 50,000                  |
+| Email sends / month            | 2,000 | 10,000            | 50,000            | 250,000                 |
+| WhatsApp sends / month         | 100   | 500               | 2,500             | 10,000                  |
+| USSD sessions / month          | 100   | 500               | 2,000             | 10,000                  |
+| AI levels allowed              | Quick | Quick, Thoughtful | Quick, Thoughtful | Quick, Thoughtful, Deep |
+| AI requests / month            | 100   | 500               | 1,500             | 6,000                   |
+| AI max output tokens / request | 500   | 1,500             | 1,500             | 4,000                   |
 
 Values are starting numbers (owner-tunable at approval); Standard is sized so today's church
 ("a few thousand members") sits on it with headroom. A fresh database and every PGlite test database
@@ -54,7 +59,9 @@ are seeded to **Standard** by migration — never by environment variable.
   `changed_at`, `changed_by`, `note`. One row per change (AGENTS §5). The seed change writes one
   event (`from_plan_id` null, note `seed`).
 - `service_usage` — a reservation ledger: `id`, `plan_id`, `kind`
-  (`channel_out` | `channel_in` | `ai_requests`), `period_start` date (UTC month first day),
+  (`channel_out` | `channel_in` | `ai_requests`), `channel` (`sms` | `email` | `whatsapp` |
+  `ussd`; required on channel rows, null on `ai_requests` rows), `period_start` date (UTC month
+  first day),
   `instance_ref` (the fan-out instance, the assistant request, or the USSD session id, per kind), `quantity` integer,
   `status` (`reserved` | `final`), `adjustment` boolean, `created_at`, `finalized_at`.
   Rows are insert-only except for **one finalisation update** (`quantity`/`status`/`finalized_at`);
@@ -63,7 +70,7 @@ are seeded to **Standard** by migration — never by environment variable.
   the plan active at adjustment on adjustment rows; period sums (SP-FR-3) include
   every row for the kind and period regardless of `plan_id`, so a mid-month plan change never
   grants fresh quota. A partial unique index guarantees at most one non-adjustment reservation per
-  (`kind`, `instance_ref`).
+  (`kind`, `channel`, `instance_ref`).
 
 The only writer of the selection is the operator CLI (`npm run plan:set -- --plan <id> [--by
 <name>] [--note <text>]`), mirroring the officer-seeding CLI and importing the same validator from
@@ -83,13 +90,18 @@ Three kinds, three enforcement shapes — they are not interchangeable:
 
 1. **Active members** — live cardinality: count of members where `archived_at is null and
 purged_at is null`. Not metered; there is nothing to sum.
-2. **Channel messages** — metered per UTC calendar month. One outbound unit = one
-   `notification_deliveries` row reaching `sent` (pending/sending/failed/skipped do not count). One
-   inbound unit = one completed USSD session (designed-not-built alongside AI: the writer is defined
-   here — a completed USSD session inserts one `channel_in` row with `instance_ref` = the USSD
-   session id, quantity 1, status `final` at insert — but USSD is disabled in
-   production today, so nothing writes it until USSD returns). Assistant requests are never counted
-   here. Segments are not the unit (no segment count is stored; see SP-FR-8).
+2. **Channel messages, per channel** — metered per UTC calendar month **separately for SMS,
+   email, WhatsApp and USSD**, because their charging differs (owner direction, 2026-12-18): SMS is
+   billed per segment by carriers, WhatsApp per template message/conversation, USSD per session, and
+   email is near-free at volume, so one pooled allowance would misprice every channel. One outbound
+   unit = one `notification_deliveries` row reaching `sent` **on that channel**
+   (pending/sending/failed/skipped do not count); a long SMS still costs one unit on its channel
+   (segments are not metered — SP-FR-8). One inbound unit = one completed USSD session on the
+   `ussd` channel (designed-not-built alongside AI: the writer is defined here — a completed USSD
+   session inserts one `channel_in` row with `channel = 'ussd'`, `instance_ref` = the USSD session
+   id, quantity 1, status `final` at insert — but USSD is disabled in production today, so nothing
+   writes it until USSD returns; the USSD monthly cap in the matrix then gates session start per
+   SP-FR-4). Assistant requests are never counted here.
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
    admitted model call, inserted at admission per SP-FR-4 and finalised on completion: quantity 1
    for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
@@ -111,26 +123,29 @@ No route does its own arithmetic. Enforcement points, exhaustively:
 - **Members:** `POST /v1/members`, the import commit, and member unarchive/restore — refused inside
   the write transaction when the creation would exceed the cap, with copy naming the cap and the two
   ways out (archive a member, or ask for a higher plan).
-- **Channel:** admission inside fan-out (`fanOutInstance`), in this order: suppression check, claim
-  (`scheduled`/`fanning_out` → `fanning_out`; the claim is idempotent on retry), recipient
-  resolution, then derive the slot payload / notice-WhatsApp flag the projection needs, then admission — insert
-  the reservation (the partial unique index makes a racing second claim reuse the same row),
-  compare the period sum, and only then write inbox (`notification_messages`) and delivery rows.
-  A refusal creates neither inbox messages nor delivery rows.
-  Materialisation (`materialisePublished`, publish) creates `scheduled` instances without resolving
-  recipients and is **not** a gate. "Admitted" means a `reserved` `service_usage` row exists —
-  never merely `scheduled`. The reservation quantity is the projected delivery-row count: resolved
-  recipients × the delivery channels fan-out will insert a non-skipped row for, among
-  `email|sms|whatsapp` — for slot kinds, the payload's channel keys intersected with the delivery
-  channels (the inbox-only `ussd` key never counts); for change notices, email and SMS plus WhatsApp
-  when a WhatsApp template is bound. A fan-out whose projection exceeds the remaining allowance is
-  refused in that same transaction: the just-inserted reservation row is **deleted** and the claim
-  is **released back to `scheduled`**, atomically, leaving no `service_usage` row behind (so the
-  partial unique index never blocks a later retry from re-admitting cleanly), stating the shortfall
-  ("needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
+- **Channel, per channel:** admission inside fan-out (`fanOutInstance`), in this order:
+  suppression check, claim (`scheduled`/`fanning_out` → `fanning_out`; the claim is idempotent on
+  retry), recipient resolution, then derive the slot payload / notice-WhatsApp flag the projection
+  needs, then admission — insert one reservation **per projected channel** (the partial unique index
+  makes a racing second claim reuse the same rows), compare each channel's period sum, and only then
+  write inbox (`notification_messages`) and delivery rows. A refusal creates neither inbox messages
+  nor delivery rows. Materialisation (`materialisePublished`, publish) creates `scheduled` instances
+  without resolving recipients and is **not** a gate. "Admitted" means `reserved` `service_usage` rows
+  exist for the instance — never merely `scheduled`. Each channel's reservation quantity is the
+  projected delivery-row count **for that channel**: resolved recipients when fan-out will insert a
+  non-skipped row on it — for slot kinds, the payload's channel keys intersected with
+  `email|sms|whatsapp` (the inbox-only `ussd` key never counts); for change notices, email and
+  SMS plus WhatsApp when a WhatsApp template is bound. If **any** channel's projection exceeds its
+  remaining allowance the fan-out is refused in that same transaction: every just-inserted
+  reservation row for this admission is **deleted** and the claim is **released back to
+  `scheduled`**, atomically, leaving no `service_usage` rows behind (so the partial unique index
+  never blocks a later retry from re-admitting cleanly), stating the shortfall per channel ("SMS
+  needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
 - **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
   assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
-- **USSD:** not gated while `USSD_ENABLED` is false in production.
+- **USSD:** when `USSD_ENABLED` is on, a new session is admitted only while the month's `ussd`
+  sessions are under the plan cap (refused at session start); while it is off, nothing is gated
+  and the meter stays `not_built` (SP-FR-5).
 
 **Overage policy is hard refusal at the gate** for every kind, with one warning step: usage at or
 above 80% of a metered cap is shown on the plan page (SP-FR-5) and on the sending surfaces (the
@@ -179,13 +194,17 @@ The read route is `GET /v1/service-plan` (**wire gate**, Delivery rounds), answe
   "limits": {/* the seeded row's validated limits */},
   "meters": {
     "members": { "active": 0, "cap": 2500, "overCap": false },
-    "channelOut": { "used": 0, "cap": 12000, "periodStart": "2026-12-01", "warn": false },
-    "channelIn": {
-      "used": 0,
-      "cap": 1500,
-      "periodStart": "2026-12-01",
-      "warn": false,
-      "state": "not_built",
+    "channels": {
+      "sms": { "used": 0, "cap": 12000, "periodStart": "2026-12-01", "warn": false },
+      "email": { "used": 0, "cap": 50000, "periodStart": "2026-12-01", "warn": false },
+      "whatsapp": { "used": 0, "cap": 2500, "periodStart": "2026-12-01", "warn": false },
+      "ussd": {
+        "used": 0,
+        "cap": 2000,
+        "periodStart": "2026-12-01",
+        "warn": false,
+        "state": "not_built",
+      },
     },
     "ai": {
       "state": "not_built",
@@ -261,17 +280,17 @@ not a constraint today.
 - **SP-AC-2 (member cap):** Given the cap reached, When a member is created, imported or unarchived,
   Then the write is refused naming the cap; concurrent creates cannot both pass (row lock).
 - **SP-AC-3 (channel meter):** Given a fan-out about to create deliveries, When admission happens,
-  Then one reservation exists for the projected delivery-row count (recipients × delivery channels
-  for the payload); on completion its quantity equals the `sent` delivery count; at 100% a new
-  fan-out is refused with the shortfall, its claim released back to `scheduled`, and no delivery row
-  created; at 80% the warning shows.
+  Then one reservation exists per projected channel for that channel's projected delivery-row count;
+  on completion each quantity equals that channel's `sent` count; at 100% on any channel a new
+  fan-out is refused with that channel's shortfall, its reservations deleted and claim released
+  back to `scheduled`, and no inbox or delivery row created; at 80% on a channel its warning shows.
 - **SP-AC-4 (period):** Given usage in two UTC months and a mid-month plan change, Then each month
   sums only its own rows across all plan ids, the change grants no fresh quota, and no reset job
   exists.
 - **SP-AC-5 (downgrade):** Given members above a lowered cap, When reads/edits/sends continue and a
   create is attempted, Then the reads succeed and the create is refused; nothing is auto-archived.
 - **SP-AC-6 (plan page):** Given any plan, Then `#/admin/plan` shows the plan, the member count,
-  outbound and inbound meters (inbound `not_built` until USSD returns), the reset date and the
+  the per-channel meters (SMS, email, WhatsApp; USSD `not_built` until USSD returns), the reset date and the
   over-cap state when frozen, and offers no edit control; a failed read claims no counts.
 - **SP-AC-7 (AI, parked until R5):** Given flag on and a plan allowing Quick only, When Deep is
   selected, Then the surface shows the plan-blocked `level_not_configured` copy and no model call is
