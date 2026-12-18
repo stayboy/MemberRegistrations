@@ -55,11 +55,12 @@ are seeded to **Standard** by migration — never by environment variable.
   event (`from_plan_id` null, note `seed`).
 - `service_usage` — a reservation ledger: `id`, `plan_id`, `kind`
   (`channel_out` | `channel_in` | `ai_requests`), `period_start` date (UTC month first day),
-  `instance_ref` (the fan-out instance or assistant request), `quantity` integer,
+  `instance_ref` (the fan-out instance, the assistant request, or the USSD session id, per kind), `quantity` integer,
   `status` (`reserved` | `final`), `adjustment` boolean, `created_at`, `finalized_at`.
   Rows are insert-only except for **one finalisation update** (`quantity`/`status`/`finalized_at`);
   final rows are immutable. Later corrections (retry/replay arrivals, SP-FR-4) are new `final`
-  adjustment rows. `plan_id` records the plan **at admission only**; period sums (SP-FR-3) include
+  adjustment rows. `plan_id` records the plan **at admission** on reservation rows, and
+  the plan active at adjustment on adjustment rows; period sums (SP-FR-3) include
   every row for the kind and period regardless of `plan_id`, so a mid-month plan change never
   grants fresh quota. A partial unique index guarantees at most one non-adjustment reservation per
   (`kind`, `instance_ref`).
@@ -142,12 +143,15 @@ admit by inserting the reservation row first, then comparing the period sum — 
 the first's row. A bounded overshoot inside one concurrently-committing pair of admissions is
 documented behaviour, never claimed exact.
 
-**Reconciliation.** Eligibility is defined from **delivery rows**, never from instance status
+**Reconciliation.** Eligibility needs **both** halves, never instance status alone
 (`fanOutInstance` sets instance `sent` when delivery rows are created, before any send completes):
-a reservation is finalisable when every delivery row of its instance is terminal
-(`sent`/`failed`/`skipped`), or when the instance is cancelled with no deliveries outstanding —
-including a `fanning_out` instance left behind by `sweepOccurrenceCancelled` with
-`cancellation_code` set, which finalises to its actual `sent` count (0 if none). The delivery worker
+fan-out creation has completed — instance status `sent`/`failed`/`cancelled`, or
+`cancellation_code` set — **and** every delivery row of the instance is terminal
+(`sent`/`failed`/`skipped`). A `fanning_out` instance with zero delivery rows (a crash between
+admission and the first write) is **not** eligible: its reservation stays `reserved` at face
+value until a retry completes fan-out or the instance cancels; the zero-row cancelled case
+(`cancellation_code` set, no deliveries) finalises to 0, including a `fanning_out` instance left
+behind by `sweepOccurrenceCancelled`. The delivery worker
 finalises on the last terminal transition; a worker-tick sweep (hourly) finalises any reservation
 whose instance stayed eligible-but-`reserved` for over one hour. A cancelled-before-admission
 instance creates no row. Reservations of non-terminal instances count at face value. Terminality is
