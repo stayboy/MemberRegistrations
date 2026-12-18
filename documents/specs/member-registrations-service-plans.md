@@ -96,13 +96,21 @@ purged_at is null`. Not metered; there is nothing to sum.
    email is near-free at volume, so one pooled allowance would misprice every channel. One outbound
    unit = one `notification_deliveries` row reaching `sent` **on that channel**
    (pending/sending/failed/skipped do not count); a long SMS still costs one unit on its channel
-   (segments are not metered — SP-FR-8). One inbound unit = one admitted USSD session on the
+   (segments are not metered — SP-FR-8). One inbound unit = one completed USSD session (admitted at start with a reserved row;
+   finalised 0 if it expires without completion) on the
    `ussd` channel (designed-not-built alongside AI: the writer is defined here — session-start
    admission inserts one `reserved` `channel_in` row with `channel = 'ussd'`, `instance_ref` = the
    USSD session id, quantity 1, finalised to 1 on completion or 0 on expiry without completion —
-   but USSD is disabled in production today, so nothing writes it until USSD returns; the USSD
-   monthly cap in the matrix then gates session start per SP-FR-4, active only once this writer
-   exists, never on the `USSD_ENABLED` flag alone). Assistant requests are never counted here.
+   but USSD is disabled in
+   production today, so nothing writes it until USSD returns; the USSD monthly cap then gates
+   session start per SP-FR-4, active only once this writer exists, never on the `USSD_ENABLED` flag
+   alone). The writer build must persist completion on the session row (today `ussd_sessions`
+   stores no completion state and `done` exists only as a render result): a session finalises 1
+   when its persisted completion is recorded, and the worker-tick sweep finalises 0 for reserved
+   rows whose session has expired uncompleted — the same hourly tick as fan-out reconciliation.
+   `resetSession` reuse: an expired session id is never re-admitted under the same `instance_ref`;
+   the writer stamps a fresh generation per admission (`<session id>#<generation>`), so the
+   partial unique index never collides with a final row. Assistant requests are never counted here.
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
    admitted model call, inserted at admission per SP-FR-4 and finalised on completion: quantity 1
    for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
@@ -208,7 +216,7 @@ The read route is `GET /v1/service-plan` (**wire gate**, Delivery rounds), answe
       "whatsapp": { "used": 0, "cap": 2500, "periodStart": "2026-12-01", "warn": false },
       "ussd": {
         "used": 0,
-        "cap": 2000,
+        "cap": 2500,
         "periodStart": "2026-12-01",
         "warn": false,
         "state": "not_built",
@@ -225,7 +233,8 @@ The read route is `GET /v1/service-plan` (**wire gate**, Delivery rounds), answe
 }
 ```
 
-`warn` is `used >= 80% of cap` (AI `warn` present from the first active build; `false` while
+`warn` is `used >= 80% of cap` (every cap in the response is the active seeded row's value,
+SP-AC-11; AI `warn` present from the first active build; `false` while
 `not_built`); `overCap` is `active > cap` (the frozen state after a downgrade or an over-cap seed,
 SP-FR-6); `ai.state` is `not_built` until the assistant chat path exists (R5, SP-FR-7), then
 `active`. Loading and error states are page-local query states with no counts claimed on failure,
@@ -313,6 +322,12 @@ not a constraint today.
 - **SP-AC-10 (retry/replay):** Given a finalised reservation, When a retried or replayed delivery
   later reaches `sent`, Then exactly one final adjustment row (+1, on the delivery's channel) is appended for that transition
   and the original reservation is unchanged; a replay that fails appends nothing.
+- **SP-AC-11 (caps equal the seed):** Given the seeded Standard row, When `GET /v1/service-plan`
+  answers, Then every cap in the response equals the active seeded row's limits (a stale hard-coded
+  cap in the wire snapshot fails this test).
+- **SP-AC-12 (USSD lifecycle, when the writer lands):** Given a session admitted then expired
+  uncompleted, When the sweep runs, Then its reserved row finalises to 0; a reset/reopened session
+  admits under a fresh generation ref and never collides with the final row.
 
 ## Delivery rounds and parks
 
