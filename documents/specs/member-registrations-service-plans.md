@@ -85,7 +85,8 @@ purged_at is null`. Not metered; there is nothing to sum.
 2. **Channel messages** — metered per UTC calendar month. One outbound unit = one
    `notification_deliveries` row reaching `sent` (pending/sending/failed/skipped do not count). One
    inbound unit = one completed USSD session (designed-not-built alongside AI: the writer is defined
-   here — a completed USSD session inserts one `channel_in` row — but USSD is disabled in
+   here — a completed USSD session inserts one `channel_in` row with `instance_ref` = the USSD
+   session id, quantity 1, status `final` at insert — but USSD is disabled in
    production today, so nothing writes it until USSD returns). Assistant requests are never counted
    here. Segments are not the unit (no segment count is stored; see SP-FR-8).
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
@@ -93,7 +94,9 @@ purged_at is null`. Not metered; there is nothing to sum.
    for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
    (officer, level, day → requests, tokens) remains the per-officer detail record and arrives with
    the assistant's R4; the plan meter sums `service_usage`, never `assistant_usage`, so there is one
-   counter per kind.
+   counter per kind. Splitting that `tokens` figure into input/output columns is an explicit
+   follow-up migration carried by the assistant R5 round (recorded in the assistant spec then), not
+   assumed here.
 
 The month key is stamped on the usage row at insert (`period_start` = first day of the UTC month);
 "this month" is a sum over that key across all `plan_id` values. Nothing resets — there is no reset
@@ -109,8 +112,10 @@ No route does its own arithmetic. Enforcement points, exhaustively:
   ways out (archive a member, or ask for a higher plan).
 - **Channel:** admission inside fan-out (`fanOutInstance`), in this order: suppression check, claim
   (`scheduled`/`fanning_out` → `fanning_out`; the claim is idempotent on retry), recipient
-  resolution, then admission — insert the reservation (the partial unique index makes a racing
-  second claim reuse the same row), compare the period sum, and only then create delivery rows.
+  resolution, then derive the slot payload / notice-WhatsApp flag the projection needs, then admission — insert
+  the reservation (the partial unique index makes a racing second claim reuse the same row),
+  compare the period sum, and only then write inbox (`notification_messages`) and delivery rows.
+  A refusal creates neither inbox messages nor delivery rows.
   Materialisation (`materialisePublished`, publish) creates `scheduled` instances without resolving
   recipients and is **not** a gate. "Admitted" means a `reserved` `service_usage` row exists —
   never merely `scheduled`. The reservation quantity is the projected delivery-row count: resolved
@@ -118,8 +123,10 @@ No route does its own arithmetic. Enforcement points, exhaustively:
   `email|sms|whatsapp` — for slot kinds, the payload's channel keys intersected with the delivery
   channels (the inbox-only `ussd` key never counts); for change notices, email and SMS plus WhatsApp
   when a WhatsApp template is bound. A fan-out whose projection exceeds the remaining allowance is
-  refused **and its claim is released back to `scheduled`** in the same transaction, stating the
-  shortfall ("needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
+  refused in that same transaction: the just-inserted reservation row is **deleted** and the claim
+  is **released back to `scheduled`**, atomically, leaving no `service_usage` row behind (so the
+  partial unique index never blocks a later retry from re-admitting cleanly), stating the shortfall
+  ("needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
 - **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
   assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
 - **USSD:** not gated while `USSD_ENABLED` is false in production.
@@ -148,7 +155,8 @@ explicit: instance `sent` is **not** terminal for this ledger.
 
 **Retry and replay.** A retried delivery (`failed` → `pending`) or a replayed delivery (new row with
 `replay_of`) that later reaches `sent` after its instance reservation finalised is charged by a new
-`final` adjustment row (`quantity` 1, same `instance_ref`), inserted at that transition — the
+`final` adjustment row (`quantity` 1, same `instance_ref`, `period_start` = the month the delivery
+reaches `sent`, `plan_id` = the plan active at that moment), inserted at that transition — the
 finalised reservation itself never changes. A replay that fails charges nothing.
 
 ## Visibility (SP-FR-5)
@@ -217,8 +225,9 @@ AI units: the monthly limit counts **requests** in `service_usage` (SP-FR-3). Th
 limit, e.g. `max_tokens`), enforced by the provider during generation — never by measuring usage
 afterwards. There is no input-token plan limit and no pre-call refusal: input/output tokens are
 recorded from provider-reported usage for audit. `assistant_usage` as specified by the assistant
-spec (officer, level, day → requests, tokens) needs input/output token columns for that audit; that
-amendment rides the assistant R5 round and is **not** made here. This column is enforced only when
+spec (officer, level, day → requests, tokens) needs the input/output token split for that audit; the
+split lands as an explicit follow-up migration in the assistant R5 round (which otherwise names
+no migration), recorded in the assistant spec at that time and **not** made here. This column is enforced only when
 the assistant chat path exists (R5 — R4 supplies the tables and explicitly builds no model call);
 until then `ai.state` stays `not_built` and the matrix values stand as design.
 
