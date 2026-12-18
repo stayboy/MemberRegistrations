@@ -1,6 +1,6 @@
 # Spec - Service plans (app plans, limits and metering)
 
-**Status:** **PENDING reviewer seat and owner approval.** Designed 2026-12-18 from the
+**Status:** **PENDING reviewer seat and owner approval.** Matrix amended 2026-12-18 at the owner's direction: limited AI in Free, AI included from Starter. Designed 2026-12-18 from the
 `app-plan-tiers-grill` round (owner: all yes Q1-Q18, Q4 amended to add a Free plan). No code is
 authorised by this text until the owner approves it; the migration, the read route, the AI wiring and
 any payment integration each park behind their own gate (see Delivery rounds).
@@ -32,13 +32,13 @@ The active plan is one seeded row. Limits are data (`jsonb`), validated by Zod a
 (`src/domain/service-plans.ts`, shared by boot and the CLI); an invalid seeded row fails boot
 rather than shipping as a live limit.
 
-| Limit                               | Free      | Starter     | Standard          | Growth                  |
-| ----------------------------------- | --------- | ----------- | ----------------- | ----------------------- |
-| Active members                      | 100       | 500         | 2,500             | 10,000                  |
-| Channel messages / month (out · in) | 500 · 100 | 2,000 · 300 | 12,000 · 1,500    | 50,000 · 6,000          |
-| AI levels allowed                   | none      | none        | Quick, Thoughtful | Quick, Thoughtful, Deep |
-| AI requests / month                 | 0         | 0           | 1,500             | 6,000                   |
-| AI max output tokens / request      | —         | —           | 1,500             | 4,000                   |
+| Limit                               | Free      | Starter           | Standard          | Growth                  |
+| ----------------------------------- | --------- | ----------------- | ----------------- | ----------------------- |
+| Active members                      | 100       | 500               | 2,500             | 10,000                  |
+| Channel messages / month (out · in) | 500 · 100 | 2,000 · 300       | 12,000 · 1,500    | 50,000 · 6,000          |
+| AI levels allowed                   | Quick     | Quick, Thoughtful | Quick, Thoughtful | Quick, Thoughtful, Deep |
+| AI requests / month                 | 100       | 500               | 1,500             | 6,000                   |
+| AI max output tokens / request      | 500       | 1,500             | 1,500             | 4,000                   |
 
 Values are starting numbers (owner-tunable at approval); Standard is sized so today's church
 ("a few thousand members") sits on it with headroom. A fresh database and every PGlite test database
