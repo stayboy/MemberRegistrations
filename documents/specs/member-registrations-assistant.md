@@ -38,6 +38,28 @@ confirmation pass (reviewed assistant content from `## Problem Statement` to end
 `925aba03a1ead5e9487e6d2c988d069ce45cfaeee6e83fa624ebbae547cf6be0`; the UI amendment was reviewed
 in the same session). **Owner approved the amended text on 2026-12-17.**
 
+**2026-12-17 R2 amendments:** the owner's R2 instructions and the answered grill rounds added the
+mock-home change (`mockups/chat-assistant/`), the sidebar pin, the composer reference (squared 4px
+Fluent input, mic/Read Aloud unavailable until R6, disclaimer, level menu), the level labels
+`Quick` / `Thoughtful` / `Deep` (naming grill results dropped), AC-11 default-level validation,
+AC-13 menu control and unconfigured item, AC-17 closing clears / route change keeps, decision 14
+route-aware trios and usage-frequency ranking, the guided prefill flow (AC-23, decision 19; step
+cards of 3-4 registry-defined fields at once, client-only answers, in-memory handoff to the owning
+page/dialog/drawer; CopilotKit and A2UI not adopted), and the Microsoft Agentic-UI refinement
+(decision 20; typed closed block model and lifecycle, typed client-owned frontend actions,
+proposal-vs-committed boundary, non-streaming R5 with pending/abort, safe registry-only
+`flowContext`, no reasoning/tool-call blocks; R2 thirteen states, R3 guided-flow engine and
+exemplars). Direct owner refinements of the same day also set the composer (squared 4 px Fluent input, mic/Read
+Aloud unavailable until R6, disclaimer, compact level menu), `Cancel Flow` in the panel header,
+flow states on a 480x680 floating panel (other states 420x560), and the rejection of a side drawer
+(the floating panel stays so hide/show reveals the owning form underneath). **Owner approved the
+amended text on 2026-12-17 ("approved").** The fresh independent spec review before R3 was run by the `reviewer-pro` seat
+(`ollama-cloud/deepseek-v4-pro:0813`) and returned **Spec: ACCEPT 2026-12-17** after its five P2s
+were applied and confirmed (text at ACCEPT: full sha256
+`f25239b960ce22ca66f5a538c627316749c98ec2127be0580ce0ce75bb0b331f`, from `## Problem Statement` to end
+`1353b08ee3e67942edc5b638a1b49fbadf616c2b58e983f8107dd0cd738018a1`); two later non-behavioural
+wording fixes (the R4 "toggle" shorthand and this review note) were confirmed by the same seat).
+
 ## Change log
 
 - 2026-12-17 (R1 implementation-round amendment; owner answered the implementation grill round
@@ -45,6 +67,56 @@ in the same session). **Owner approved the amended text on 2026-12-17.**
   AC→round table), the 18 implementation-round decisions, and the assistant feature-flag rule
   (`VITE_ASSISTANT` and `ASSISTANT_ENABLED`, both off by default, gating every assistant surface,
   route, model call and voice path). No change to AC-1…AC-22.
+- 2026-12-17 (R2 mock home, owner instruction "keep all mocks cut in 'chat-assistant' folder"): all
+  R2 mocks live in `mockups/chat-assistant/`, including the shell re-cut states, together with
+  `documents/mock-claims/assistant.json`. The R2 row and decision 6's `mockups/v2-shell/` +
+  `mockups/assistant/` split is superseded. Artifact location only; no AC change.
+- 2026-12-17 (R2 owner refinements): the sidebar Assistant block is pinned at the bottom of the
+  sidebar, immediately above the Date and time footer; the composer is a squared 4 px Fluent input
+  with unavailable mic/Read Aloud until R6, the disclaimer line and the compact `Quick` /
+  `Thoughtful` / `Deep` menu; `Cancel Flow` sits in the panel header top right; flow states render
+  on a 480x680 floating panel, other states 420x560; a side drawer was considered and rejected (the
+  floating panel stays so hiding/showing reveals the owning form underneath); the R2 set is thirteen
+  states.
+- 2026-12-17 (R2 mock amendment, owner instruction "level 1-3, too bulky ... adopt a menu dropdown"):
+  AC-13's intelligence control is a compact Fluent menu button showing the current level, whose menu
+  lists the three Title Case levels, replacing the three-button control. Persistence, the `{ level }`
+  payload and the `422` refusal are unchanged; no other AC changes. Owner approved the amended text on
+  2026-12-17; the fresh spec review is recorded in the R2 amendments status paragraph.
+- 2026-12-17 (R2 surface grill round; owner answered "all other yes", agreed Q10 and confirmed Q9 as
+  Admin-page-only model editing): AC-11 saves a non-default level empty as not configured while
+  refusing a default level with no valid candidate or an invalid entry; AC-13 marks an unconfigured
+  level as not configured and not choosable in the menu; AC-17 records that closing the panel (unmount) clears the transcript
+  and a route change with the panel open keeps it; decision 14 records the two route-aware trios and
+  that the curated suggestions are prefilled from the specs and features and reviewed against usage
+  frequency as use accrues. Owner approved the amended text on 2026-12-17; the fresh spec review is
+  recorded in the R2 amendments status paragraph.
+- 2026-12-17 (R2 mock rename, owner instruction: drop the naming grill results and use "Quick /
+  Thoughtful / Deep" without Standard/Enhanced/Maximum): the three level labels become `Quick`,
+  `Thoughtful`, `Deep` everywhere (composer trigger, menu, Admin group headings and default-level
+  select); the visible `Level 1-3` numerals and Standard/Enhanced/Maximum tier words are dropped.
+  The stored enum, `mr.assistant.level.v1` and the `{ level: 1 | 2 | 3 }` payload are unchanged,
+  and the unconfigured trigger reads `<level> · Not configured`. The naming grill round is
+  discarded. Owner approved the amended text on 2026-12-17; the fresh spec review is recorded in the R2 amendments status paragraph.
+- 2026-12-17 (R2 further grill round, owner answered Q2 adapted and all other Q1-Q10 as
+  recommended): adds the **guided prefill flow** - a new AC-23, AC-7/AC-8/AC-9/AC-17/AC-22
+  amendments, decision 19 (registry `intake` declaration, generic `GuidedFlowBlock`, step cards of
+  3-4 fields at once, shared validators, in-memory handoff to the owning page/dialog/drawer, R3
+  engine with the Add a New Member → `MemberFormPage` page exemplar and Log a Call → `LogCallDialog`
+  dialog exemplar), the R2 set grows to thirteen states (guided-flow step, validation, summary), and
+  the A2UI/CopilotKit rejection recorded in decision 18. Refined from the Microsoft "Build Agentic
+  UI" patterns (typed blocks rendered by the app, frontend actions owned by the client,
+  human-in-the-loop as the application boundary, client-only state, protocol-informed not coupled).
+  Owner approved the amended text on 2026-12-17; the fresh spec review is recorded in the R2 amendments status paragraph.
+- 2026-12-17 (Microsoft Agentic-UI refinement, owner "all yes" on the refinement grill round; peak
+  `grill-flash` seat 1214 build on `cline-pass` after the free 1214 rung hit its usage limit): adds
+  decision 20 (typed closed client block model with per-kind lifecycle; typed client-owned frontend
+  actions; proposal-vs-committed boundary; client-only answers with registry-derived `flowContext`
+  only; non-streaming R5 responses with pending block and abort; no reasoning/tool-call blocks;
+  composition boundaries; no .NET/AG-UI/Blazor dependency), amends AC-8/AC-9/AC-10/AC-19/AC-22/AC-23,
+  and re-cuts flow states 11-13 to show `Cancel Flow` (inventory stays thirteen states). Owner
+  approved the amended text on 2026-12-17; the fresh spec review is recorded in the R2 amendments
+  status paragraph.
 
 ---
 
@@ -66,7 +138,7 @@ likely on that page — so the feature is visible and one click starts the right
 
 The model serving the assistant is also a setting, not a constant: the church's admin must choose
 which top models back the assistant and their priority across three intelligence levels, and an
-officer must be able to trade cost for capability with a simple 3-step toggle without seeing or
+officer must be able to trade cost for capability with a simple level control without seeing or
 caring which vendor/model answers.
 
 The earlier preview (`mockups/chat-directive-panel.md`) proposed a floating chat panel for
@@ -90,6 +162,12 @@ composer. The assistant:
 - **Navigates** or opens the owning dialog/surface **prefilled** from the current context (member,
   event, occurrence, session, template, plan, delivery, pledge…), so the officer completes the
   workflow where the product already owns it.
+- **Runs guided prefill flows:** for a capability whose registry entry declares a guided intake the
+  assistant renders step cards of 3-4 related fields at once (Fluent controls, labels above the
+  inputs, Continue/Back/Skip, inline validation shared with the owning surface), collects the answers
+  into a client-side memory-only draft, and on completion shows a summary with `Open <Surface>`,
+  which opens the owning page, dialog or drawer prefilled through the in-memory handoff; the owning
+  surface alone reviews, validates and submits, and no answer is sent to the model.
 - **Renders versioned, typed `UiDirective` blocks** mapped by a closed renderer registry to Fluent
   UI v9 components and existing shared surfaces (summary cards, choices, a button that opens the
   owning dialog) — never model-generated HTML/JS/CSS or remote content; unknown directives fall back
@@ -110,9 +188,9 @@ composer. The assistant:
   before send, auto-stop and cancel, inline errors, optional read-aloud with stop and a visible text
   equivalent; no voice package until §16 approval; no voice on USSD or the public acceptance page.
 - **Lets the admin define the model priority in three levels, with a user-facing 3-step intelligence
-  toggle (owner, 2026-12-17):** the Admin-section page (`#/admin/assistant`, proposed) stores an
+  control (owner, 2026-12-17):** the Admin-section page (`#/admin/assistant`, proposed) stores an
   ordered candidate list of models per level and a default level; the officer sees only
-  `Level 1 Standard` / `Level 2 Enhanced` / `Level 3 Maximum` in the floating chat window (Fluent
+  `Quick` / `Thoughtful` / `Deep` in the floating chat window (Fluent
   control; Title Case) to raise the intelligence of the model. The client sends only the level enum;
   the server resolves the level to the admin's ordered candidates, tries them in order through the
   provider-agnostic adapter and degrades to the palette if none answers. Model/provider names,
@@ -166,7 +244,7 @@ direct instructions the same day:
 | Q16 | Full WCAG 2.2 AA keyboard/screen-reader parity; `aria-live="polite"`; no autoplay; visible transcript/caption; reduced motion; focus return; no action reachable only by voice.                                                                                                                                                                                                             |
 | Q17 | Provider-agnostic adapter (like `Mailer`/`MessageSender`), key server-only in env, pinned model at implementation, allowlisted provider, **per-officer, per-level** rate limit + daily token/context budget degrading to the palette; no bundle key; any SDK = §16 decision.                                                                                                                |
 | Q18 | Feature-flagged off by default; built/tested first in local Compose/dev; no production exposure until spec approved and `0813`-reviewed, signed mock per state (PNG + catalogue), §16 dependency decision recorded, Tier 2 gates.                                                                                                                                                           |
-| A1  | **Admin-defined model priority and 3-level intelligence toggle:** the admin sets the ordered model priority for Levels 1–3 (top models); the user toggles a 3-step intelligence control; model priority/identity is unknown to the user.                                                                                                                                                    |
+| A1  | **Admin-defined model priority and 3-level intelligence control:** the admin sets the ordered model priority for Levels 1–3 (top models); the user toggles a 3-step intelligence control; model priority/identity is unknown to the user.                                                                                                                                                   |
 | A2  | **Admin-role gate clarified:** the settings require an admin role in target, but are **open to any authenticated officer for now, until the per-officer authorization/auth feature lands** (audited; no admin-only claim; the gate is a tracked backlog follow-up switched on with that feature).                                                                                           |
 
 ---
@@ -332,8 +410,8 @@ direct instructions the same day:
 57. As a church administrator, I want to open an Admin Assistant settings page, set an ordered
     priority list of top models for each of three intelligence levels and choose the default level,
     so that the church decides which models serve the assistant and in what order.
-58. As an officer, I want a three-step intelligence toggle in the floating chat window (Level 1
-    Standard / Level 2 Enhanced / Level 3 Maximum) to raise the model's capability when I need it,
+58. As an officer, I want a three-step intelligence control in the floating chat window (Quick /
+    Thoughtful / Deep) to raise the model's capability when I need it,
     so that I can trade cost/speed for better answers without knowing which model answers.
 59. As an officer, I want the model and provider to be completely unknown to me in the assistant
     chat UI, its responses and error copy — no model name, provider logo or "powered by" label —
@@ -379,8 +457,9 @@ Assistant"`, `aria-expanded`, focus return) opens a **floating chat window** anc
   `DialogShell`, a drawer-shaped panel composes `DrawerShell`; no direct `DialogSurface`/
   `OverlayDrawer`. The feature component owns session/router context/queries with presentational
   children (component-first); the cross-page name/props/ARIA are settled before build.
-- **Sidebar suggested-workflows block (owner, 2026-12-17; Q2/Q13).** A shell region in the sidebar
-  (between the section submenu `nav` and the footer) on every signed-in page: an "Assistant" block
+- **Sidebar suggested-workflows block (owner, 2026-12-17; Q2/Q13).** A shell region in the sidebar,
+  pinned at the bottom of the sidebar immediately above the Date and time footer (owner, 2026-12-17),
+  on every signed-in page in the expanded sidebar and the 56 px rail: an "Assistant" block
   with a "Suggested Workflows" heading and the **top 3 workflows most likely on the current page**
   from the capability registry. Expanded (260 px): three Fluent `Button`s; collapsed 56 px rail and
   narrow viewport: one Fluent `Button` with `aria-label` + Tooltip opening a Fluent `Menu` with the
@@ -475,12 +554,12 @@ Assistant"`, `aria-expanded`, focus return) opens a **floating chat window** anc
   bundle; any SDK is a §16
   dependency decision (features, critical tags, scoring, licence evidence, owner approval naming
   package/major/workspace, lockfile with manifest, exit note).
-- **Admin-defined model priority and 3-level intelligence toggle (owner, 2026-12-17; Q4/Q5/Q17).**
+- **Admin-defined model priority and 3-level intelligence control (owner, 2026-12-17; Q4/Q5/Q17).**
   A new Admin-section settings surface (proposed `#/admin/assistant`) stores, in Postgres, an ordered
-  model-candidate list per intelligence level (Level 1–3) and a default level; writes are
+  model-candidate list per intelligence level (Quick / Thoughtful / Deep) and a default level; writes are
   Zod-validated, audited with the derived actor, `no-store`; provider keys remain server-only env.
-  The user-facing floating chat window shows a three-step Fluent intelligence toggle (`Level 1
-Standard`, `Level 2 Enhanced`, `Level 3 Maximum` — Title Case, no model/provider names) persisted
+  The user-facing floating chat window shows a compact Fluent intelligence menu (`Quick`,
+  `Thoughtful`, `Deep` - Title Case, no model/provider names) persisted
   as the validated local preference `mr.assistant.level.v1` (no PII); the client sends only the level
   enum with an assistant request. The server resolves the level to the admin-ordered candidates via
   the provider-agnostic adapter, tries candidates in order within the level, and degrades to the
@@ -499,7 +578,7 @@ validation_error`. An unconfigured level has no model call (no hard-coded defaul
   from the memory-only session transcript (AC-17). The Admin settings page is the single surface
   that shows model ids (visible to any authenticated officer while the admin-role gate is open —
   AC-11/AC-12). Model selection itself follows the repository's existing seat instructions; this
-  spec adds no rule there. New UI/mock states (toggle, admin page) follow mock parity.
+  spec adds no rule there. New UI/mock states (level control, admin page) follow mock parity.
 - **Contracts.** New routes amend the API spec and regenerate/snapshot OpenAPI from Zod schemas; if
   UI and API run in parallel the contract freezes first and the UI builds against generated mocks
   (`parallel-ui-api.md`); values are bound parameters; handlers map errors to problem+json. The
@@ -537,19 +616,19 @@ Each criterion is testable at an external seam (DOM/API/Playwright) without a li
 
 ### AC-6: **Given** a read capability it may run without confirmation; **Given** a low-tier capability it previews then asks; **Given** a high/typed tier the owning dialog or existing gate opens and the assistant chat or voice cannot complete it; **Given** member purge or the SMS acknowledgement above threshold the existing typed dialog is opened and the model/voice never completes it; **Then** the model never calls the API and never chains a mutating action without a client-owned confirmation. (Q7/Q9)
 
-### AC-7: **Given** an action with an owning shared surface, **When** the assistant assists it, **Then** it opens that shared component prefilled and does not reimplement or submit its form; **Given** a workflow with no shared surface, the write is not assisted until one exists. (Q10)
+### AC-7: **Given** an action with an owning shared surface, **When** the assistant assists it, **Then** it opens that shared component prefilled (directly, or through the guided prefill flow of AC-23) and does not reimplement or submit its form; **Given** a workflow with no shared surface, the write is not assisted until one exists. (Q10; guided flow)
 
-### AC-8: **Given** any model/directive payload, **Then** only a schema-validated `UiDirective` from the closed component registry renders (Fluent primitives/shared components); unknown/invalid directives fall back to text + the deterministic palette; no raw HTML/JS/CSS/URL is rendered; server and client validate; untrusted text is data, never instructions. (Q8/Q14)
+### AC-8: **Given** any model/directive payload, **Then** only a schema-validated `UiDirective` from the closed component registry renders (Fluent primitives/shared components); the guided prefill flow block of AC-23 is rendered from registry-owned step and field definitions by the same closed renderer; the assistant renders from a typed closed client block model (`AssistantBlock` per block with identity, kind, role and a per-kind lifecycle status; each block under a render-failure error boundary) with the model at most selecting a capability id; unknown/invalid directives or block kinds fall back to text + the deterministic palette; no raw HTML/JS/CSS/URL is rendered; server and client validate; untrusted text is data, never instructions. (Q8/Q14)
 
-### AC-9: **Given** an assistant request, **Then** the browser sends only the session bearer and never the API bearer or `X-Actor-Id`; the server sends the model only the current page context and minimised tool results (ids, labels, masked contacts; no OTP, tokens, bearer or full member records); responses are `Cache-Control: no-store`; no PII appears in logs/telemetry/storage; the provider is the recorded named data processor. (Q5)
+### AC-9: **Given** an assistant request, **Then** the browser sends only the session bearer and never the API bearer or `X-Actor-Id`; guided-flow answers and drafts never enter the request payload or provider context (an active flow may add only registry-derived metadata — capability id, step id/title, current field label, completed/total steps — never a value); the server sends the model only the current page context and minimised tool results (ids, labels, masked contacts; no OTP, tokens, bearer or full member records); responses are `Cache-Control: no-store`; no PII appears in logs/telemetry/storage; the provider is the recorded named data processor. (Q5; guided flow)
 
-### AC-10: **Given** free text, **Then** the client calls the `/gateway/v1/assistant/*` route (rewritten to `/v1/assistant/*`) and executes only through the capability registry; **Given** model/provider failure, rate limit or daily budget cap, the deterministic palette still handles navigation and known safe verbs with a visible notice, there is no partial write and no silent retry of a mutating action, and a write retry reuses the idempotency key. (Q4/Q15)
+### AC-10: **Given** free text, **Then** the client calls the `/gateway/v1/assistant/*` route (rewritten to `/v1/assistant/*`) and executes only through the capability registry; **Given** model/provider failure, rate limit or daily budget cap, the deterministic palette still handles navigation and known safe verbs with a visible notice, there is no partial write and no silent retry of a mutating action, and a write retry reuses the idempotency key; a model request is one complete schema-validated response (non-streaming) with a pending block while waiting, and an in-flight request can be cancelled (aborts without retry, partial directive or write, keeping the palette available). (Q4/Q15)
 
-### AC-11: **Given** the Admin Assistant settings page (proposed `#/admin/assistant`), **When** an authenticated officer views or saves it, **Then** an ordered model-candidate list per Level 1–3 and a default level can be read and saved; an unknown level or invalid/empty mapping is refused `422 validation_error`; each save is audited with the derived actor and time; reads/writes are `no-store`; model ids live only on that page and server-side. (Admin model priority)
+### AC-11: **Given** the Admin Assistant settings page (proposed `#/admin/assistant`), **When** an authenticated officer views or saves it, **Then** an ordered model-candidate list per level (Quick, Thoughtful, Deep) and a default level can be read and saved; an unknown level, a default level with no valid candidate, or an invalid candidate entry is refused `422 validation_error`, while a non-default level may be saved empty and shows as not configured; each save is audited with the derived actor and time; reads/writes are `no-store`; model ids live only on that page and server-side. (Admin model priority)
 
 ### AC-12: **Given** V2's no-per-officer-authorization model, **Then** the Admin Assistant settings page is reachable by any authenticated officer and the UI makes no admin-only claim; the settings route keeps an authorization-check seam; the admin-role gate is recorded as a backlog follow-up to switch on when the per-officer authorization/auth feature lands (owner, 2026-12-17). (Admin-role clarification)
 
-### AC-13: **Given** the floating chat window, **When** the intelligence control renders, **Then** it is a Fluent three-step control with exactly three Title Case level labels and no model/provider name or "powered by" text anywhere in the assistant UI, responses or error copy; the selected level persists as validated `mr.assistant.level.v1` (no PII) and is sent as `{ level: 1 | 2 | 3 }` only for the next model call; an unknown/missing level is refused `422 validation_error`. (Level toggle)
+### AC-13: **Given** the floating chat window, **When** the intelligence control renders, **Then** it is a compact Fluent menu button showing the current level on one line (for example `Quick`), and its menu lists exactly three Title Case level labels (`Quick`, `Thoughtful`, `Deep`) with the current one marked, a level the admin has not configured shown as `Not configured` and not choosable, and if the saved level is unconfigured the trigger reads `<level> · Not configured` (for example `Thoughtful · Not configured`); no model/provider name or "powered by" text appears anywhere in the assistant UI, responses or error copy; the selected level persists as validated `mr.assistant.level.v1` (no PII) and is sent as `{ level: 1 | 2 | 3 }` only for the next model call; an unknown/missing level is refused `422 validation_error`. (Level control)
 
 ### AC-14: **Given** a selected level, **When** the server calls the model, **Then** it resolves the level to the admin's ordered candidate list, tries candidates in order within the level, falls to the next candidate on failure, and degrades to the palette with a visible notice when none answers; the resolved model is never returned to the client. (Admin-defined resolution)
 
@@ -557,17 +636,19 @@ Each criterion is testable at an external seam (DOM/API/Playwright) without a li
 
 ### AC-16: **Given** a session where voice has not been enabled, **Then** typed input is fully usable and microphone/speech-output controls are off/not active; enabling voice requires an explicit consent action naming the processor; unsupported/denied browsers show an inline explanation and typing works; recognition fills the editable composer and never auto-submits; synthesis starts only on click, is stoppable and has a visible text equivalent; voice never performs OTP entry, typed purge confirmation, typed acknowledgement or any write, and is unavailable on USSD and `/v`. (Q6)
 
-### AC-17: **Given** any assistant session, **Then** the transcript exists only in memory, is never written to localStorage/sessionStorage/IndexedDB/cookies/URL/logs, and is cleared on sign-out, unmount or `401`/`403`; the assistant state is cleared with the query cache. The `mr.assistant.level.v1` level preference is the only assistant value in localStorage and holds a level number only (no member PII); it is a UI preference and not part of the transcript. (Q13, UI NFR-4)
+### AC-17: **Given** any assistant session, **Then** the transcript exists only in memory, is never written to localStorage/sessionStorage/IndexedDB/cookies/URL/logs, and is cleared on sign-out, unmount (including closing the floating panel) or `401`/`403`, while a route change with the panel open keeps the conversation; a guided-flow draft and its field answers are memory-only like the transcript, cleared on closing the panel, sign-out, `401`/`403` or handoff to the owning surface; the assistant state is cleared with the query cache. The `mr.assistant.level.v1` level preference is the only assistant value in localStorage and holds a level number only (no member PII); it is a UI preference and not part of the transcript. (Q13, UI NFR-4)
 
 ### AC-18: **Given** an assistant capability action, **Then** the server appends an action-audit row (derived actor, intent/capability id, target, timestamp, outcome) where `target` is a reference that may identify a member (such rows are purge-scrubbed) and writes no free-text prompt, free-form transcript, raw contact value, OTP or token; **Given** a member purge, any audit/transcript row carrying that member's PII (including a member-naming target) is erased/scrubbed; the audit table and purge hook are a migration hard gate. (Q13)
 
-### AC-19: **Given** the assistant and sidebar block, **Then** keyboard-only operation reaches every control; `aria-live="polite"` announces new assistant content only; Escape closes the topmost layer and returns focus to the launcher or suggestion trigger; nested dialogs return focus to the composer; 360 px viewport has no horizontal scroll; `prefers-reduced-motion` skips waveform/panel motion; icon-only controls have accessible names; officer-facing labels/headings/buttons are Title Case and use the governed vocabulary/glossary; shared member identity label, date/time formatters and integer-minor-unit money are used everywhere. (Q16; UI NFR-1)
+### AC-19: **Given** the assistant and sidebar block, **Then** keyboard-only operation reaches every control; `aria-live="polite"` announces new assistant content only (status and step changes announce politely once; pending and cancelled blocks do not re-announce the transcript); Escape closes the topmost layer and returns focus to the launcher or suggestion trigger; nested dialogs return focus to the composer; 360 px viewport has no horizontal scroll; `prefers-reduced-motion` skips waveform/panel motion; icon-only controls have accessible names; officer-facing labels/headings/buttons are Title Case and use the governed vocabulary/glossary; shared member identity label, date/time formatters and integer-minor-unit money are used everywhere. (Q16; UI NFR-1)
 
 ### AC-20: **Given** `/admin/ministries`, `/admin/defaults`, the unbuilt `/admin/audiences`, `/ussd/simulator` (dev-only) or visitor promotion until the promote route is in `openapi.json`, **Then** the assistant says "not available yet" and offers no invented action; placeholder pages show explain-only suggestions. (Q12)
 
 ### AC-21: **Given** the feature flag is off (default), **Then** no assistant launcher, sidebar block or entry point renders and no assistant endpoint is called; the assistant is not exposed in production until the spec approval, `0813` review, signed mock and §16 dependency decision (where applicable) are recorded. (Q18)
 
-### AC-22: **Given** the assistant, sidebar block, intelligence toggle or Admin page is changed, **Then** comparison mocks per state with the claims catalogue and owner sign-off exist before the first code commit and baseline captures land in the round; any new route has Zod schemas, an OpenAPI snapshot and conformance; no new dependency lands without §16 approval. (Mock parity; contracts; §16)
+### AC-22: **Given** the assistant, sidebar block, intelligence control or Admin page is changed, **Then** comparison mocks per state (including the guided-flow states of AC-23) with the claims catalogue and owner sign-off exist before the first code commit and baseline captures land in the round; any new route has Zod schemas, an OpenAPI snapshot and conformance; no new dependency lands without §16 approval. (Mock parity; contracts; §16)
+
+### AC-23: **Given** a flow-capable capability (its registry entry declares `intake.kind: 'guided'`), **When** the officer picks its workflow, **Then** the assistant runs a deterministic client-side guided prefill flow inside the chat: step cards render 3-4 related registry-defined fields at once as Fluent controls with the label above each input (`Continue`, `Back`, optional `Skip`, a progress cue and inline validation from pure validators shared with the owning surface), collecting answers into a memory-only draft; the block follows the lifecycle `active` (step editing) to `complete` (summary) with `cancelled` and `error` outcomes and carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft and leaves the plain-text line `Flow cancelled. Nothing was saved.`; on completion the block shows a summary of what was entered (declared fields masked, e.g. contacts) and a primary button (`Open <Surface>`) that opens the capability's registered owning page, `DialogShell` dialog or `DrawerShell` drawer prefilled via the in-memory handoff (never URL or storage) as a typed client-owned frontend action (status idle/pending/opened/failed, inline error with retry on opener failure); the summary is an uncommitted proposal (nothing is saved until the owning surface submits) and edits in the owning surface are not synced back; the owning surface alone reviews, validates authoritatively and submits; the assistant never calls a write route, makes no model call per answer, and flow answers never leave the browser for `/v1/assistant/chat` or the provider; while the flow is active its card fields are the answer surface and the chat composer remains for questions/commands without being parsed into the draft; progress (`Step X of Y`) is deterministic from client state and no agent-generated plan, reasoning or tool-call block is rendered; a capability with no owning shared surface, or whose inputs are typed confirmations, OTPs/codes or reason/authorisation fields, stays `intake.kind: 'none'` and is not guided. (Guided prefill flow; owner, 2026-12-17)
 
 ## Testing Decisions
 
@@ -607,9 +688,20 @@ speaker. A test command that runs zero tests is a failure; the repo's two-re-run
    one icon button with the Fluent `Menu` of the same three, keyboard/focus return works, `/connect`
    hides both block and launcher, a placeholder page shows only explain entries, and clicking a
    suggestion opens the floating chat window with the pre-prompt started and **performs no write**.
-   It also covers the 3-level intelligence toggle (three labelled levels in a Fluent control, no
+   It also covers the 3-level intelligence control (three labelled levels in a Fluent control, no
    model/provider text, persisted/validated `mr.assistant.level.v1`, sends only the level) and the
    admin settings page when built (three priority lists, validation error, save pending/disabled).
+   The **guided prefill flow** is covered here too: registry field/validator alignment meta tests,
+   advancing with valid answers and blocking with the owning surface's messages, `Back`/`Skip` and
+   the summary's masked fields, `Open <Surface>` opening the real owning page/dialog prefilled from
+   the in-memory handoff with **zero write requests**, the draft cleared on close, and no flow value
+   in any assistant request payload. The refinement adds tests for the block lifecycle
+   (`active/complete/cancelled/error`), `Cancel Flow` clearing the draft and leaving the cancelled
+   line, the typed frontend action status (`idle/pending/opened/failed`) and opener-failure retry,
+   the proposal boundary (no sync-back after owning-surface edits), the R5 `flowContext` payload
+   containing registry metadata only (no draft values), abort on an in-flight request with a late
+   response ignored and no retry, and a server adapter test that provider reasoning output is
+   stripped and never forwarded or logged.
 3. **Playwright e2e / live conformance seam** (existing `ui/e2e/` pattern, the `verify` `ui` and
    `ui-e2e` checks): one representative workflow per wave against the seeded/live API, e.g. "open
    member → ask to verify → owning dialog shows masked destination and never a code" and "open event
@@ -633,7 +725,7 @@ preference tests (`ui/src/format/*.test.ts`, `ui/src/theme/*.test.ts`); Playwrig
 (`scripts/openapi-snapshot.mjs`, existing conformance tests).
 
 **Modules to test.** Assistant feature + presentational children, the sidebar Suggested Workflows
-block (expanded + 56 px rail), the 3-level intelligence toggle, the admin model-priority settings
+block (expanded + 56 px rail), the 3-level intelligence control, the admin model-priority settings
 page and the speech/recognition adapter (DOM/unit); the assistant server route/service/tool
 runner/model port and the Q13 action-audit service/purge hook (API, when adopted); one or two
 representative e2e flows + baseline captures; generated `UiDirective` block rendering and
@@ -643,14 +735,14 @@ confirmation routing; existing owning dialogs unchanged (their own tests still c
 
 The owner answered the implementation `grill-flash` round **"all yes"** on 2026-12-17 and added
 **"put this under feature flag"**. This section records the round split and the decisions not
-otherwise in the spec; the 2026-12-17 behaviour decisions and AC-1…AC-22 are unchanged.
+otherwise in the spec; the 2026-12-17 behaviour decisions and AC-1…AC-22 are unchanged (R2 adds AC-23).
 
 ### Feature flag (owner, 2026-12-17: "put this under feature flag")
 
 The **whole assistant** is behind off-by-default feature flags: build-time `VITE_ASSISTANT` in the
 UI (exact `'true'` check) and runtime `ASSISTANT_ENABLED` in the server env schema. Both default
 off. When the UI flag is off, no launcher, sidebar Assistant block, floating chat window,
-intelligence toggle or Admin Assistant settings page renders and no assistant request is issued.
+intelligence control or Admin Assistant settings page renders and no assistant request is issued.
 When the server flag is off, the assistant routes are not mounted (unknown route) and nothing
 reaches a model. The flags gate every round's surface, routes, model calls and voice paths; tests
 cover both directions (off hides/refuses; on exposes per round); no production exposure until the
@@ -658,14 +750,14 @@ cover both directions (off hides/refuses; on exposes per round); no production e
 
 ### Rounds
 
-| Round | Scope                                                                                                                                                                                                                                                                                                                                                                                                 | ACs claimed / deferred                                                                                                                                                     | Gates                                                                                                                   |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| R1    | Docs-only spec amendments: UI shell pointer + §4.2 rule 9 + AC-67; this spec's changelog, Delivery rounds, implementation decisions and feature-flag rule. No code, no API spec.                                                                                                                                                                                                                      | none (docs)                                                                                                                                                                | Tier 1 docs profile; owner-directed 1214 (`cline-pass`) spec review + owner approval of the amended text before R2      |
-| R2    | Mock set: re-cut `mockups/v2-shell/` for launcher/sidebar chrome; new `mockups/assistant/` feature set + `documents/mock-claims/assistant.json`; ten states (shell expanded/collapsed/menu/360 rail; panel closed/open/palette-answer/degraded; placeholder explain-only; Admin rest + error/unconfigured); voice states deferred to R6, typed directive blocks to R5                                 | none (mocks)                                                                                                                                                               | owner signs `signed`; shell re-cut re-signed; catalogue §10a pass                                                       |
-| R3    | UI pilot (flag): `AppShell` launcher, sidebar block, capability registry + surfaces, page context provider with `MemberDetailPage` the only Wave-1 publisher, deterministic palette only; no route, model or migration                                                                                                                                                                                | claims AC-1…AC-6, AC-19…AC-22; defers AC-7 (dialog-opens only), AC-8/9/10 (to R5), AC-11…AC-15 (to R4/R5), AC-16 (to R6), AC-17 (in-memory transcript only), AC-18 (to R4) | Tier 2; baseline captures + coverage line; DOM tests assert zero writes on suggestion/pre-prompt and owning-dialog open |
-| R4    | Migration `0046_assistant` (`assistant_settings`, `assistant_usage`, `assistant_action_audit` + purge scrub hook), `GET/PUT /v1/assistant/settings` (API spec + Zod + `openapi.json` snapshot as first commit), Admin page `#/admin/assistant`, 3-level toggle persistence, `requireAssistantAdmin()` seam (allows any authenticated officer for now; backlog row owns the gate); still no model call | claims AC-11…AC-13 (settings/toggle), AC-17, AC-18                                                                                                                         | migration hard gate pre-authorised by name; `smoke` + PGlite migration + drift check; Tier 2                            |
-| R5    | `/v1/assistant/chat` (API spec + Zod + snapshot first commit), `fetch` provider adapter port, admin-ordered level → candidate resolution, per-officer per-level Postgres budgets, 200 + typed `notice` degradation, typed `UiDirective` blocks                                                                                                                                                        | claims AC-7 full, AC-8, AC-9, AC-10, AC-14, AC-15                                                                                                                          | data-processor/DPA decision signed before R5; conformance/e2e; Tier 2                                                   |
-| R6    | Voice: browser Web Speech API adapter, consent line naming the processor, recognition/TTS states, opt-in/off by default                                                                                                                                                                                                                                                                               | claims AC-16                                                                                                                                                               | Tier 2; speech adapter seam; real mic/speaker manual smoke                                                              |
+| Round | Scope                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | ACs claimed / deferred                                                                                                                                                                        | Gates                                                                                                                                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1    | Docs-only spec amendments: UI shell pointer + §4.2 rule 9 + AC-67; this spec's changelog, Delivery rounds, implementation decisions and feature-flag rule. No code, no API spec.                                                                                                                                                                                                                                                                                                                                                                                                | none (docs)                                                                                                                                                                                   | Tier 1 docs profile; owner-directed 1214 (`cline-pass`) spec review + owner approval of the amended text before R2                                                                                           |
+| R2    | Mock set in the owner-selected `mockups/chat-assistant/` (launcher/sidebar shell re-cut states and the feature set together) + `documents/mock-claims/assistant.json`; thirteen states (shell expanded/collapsed/menu/360 rail; panel open/palette-answer/degraded; placeholder explain-only; Admin rest + error/unconfigured; guided-flow step / validation / completed summary; panel closed is drawn on the shell resting states); voice states deferred to R6, typed directive blocks to R5                                                                                 | none (mocks)                                                                                                                                                                                  | owner signs `signed`; shell re-cut re-signed; catalogue §10a pass                                                                                                                                            |
+| R3    | UI pilot (flag): `AppShell` launcher, sidebar block, capability registry + surfaces, page context provider with `MemberDetailPage` the only Wave-1 publisher, deterministic palette only; the generic guided prefill flow (engine, `GuidedFlowBlock`, in-memory handoff, two exemplar declarations: Add a New Member → `MemberFormPage` page and Log a Call → `LogCallDialog` dialog, plus the `MemberFormPage` prefill seam), the typed closed client block model with flow lifecycle and `Cancel Flow`, and typed client-owned frontend actions; no route, model or migration | claims AC-1…AC-6, AC-19…AC-23; defers AC-7 full (model-intent launch to R5), AC-8/9/10 (to R5), AC-11…AC-15 (to R4/R5), AC-16 (to R6), AC-17 (in-memory transcript/draft only), AC-18 (to R4) | Tier 2; baseline captures + coverage line; DOM tests assert zero writes on suggestion/pre-prompt, owning-dialog open, flow steps and the `Open <Surface>` handoff; flow field/validator alignment meta tests |
+| R4    | Migration `0046_assistant` (`assistant_settings`, `assistant_usage`, `assistant_action_audit` + purge scrub hook), `GET/PUT /v1/assistant/settings` (API spec + Zod + `openapi.json` snapshot as first commit), Admin page `#/admin/assistant`, level control persistence, `requireAssistantAdmin()` seam (allows any authenticated officer for now; backlog row owns the gate); still no model call                                                                                                                                                                            | claims AC-11…AC-13 (settings/level control), AC-17, AC-18                                                                                                                                     | migration hard gate pre-authorised by name; `smoke` + PGlite migration + drift check; Tier 2                                                                                                                 |
+| R5    | `/v1/assistant/chat` (API spec + Zod + snapshot first commit), `fetch` provider adapter port, admin-ordered level → candidate resolution, per-officer per-level Postgres budgets, 200 + typed `notice` degradation, typed `UiDirective` blocks, one complete non-streaming validated response with a pending block and client abort, and registry-derived `flowContext` metadata only (no values)                                                                                                                                                                               | claims AC-7 full, AC-8, AC-9, AC-10, AC-14, AC-15                                                                                                                                             | data-processor/DPA decision signed before R5; conformance/e2e; Tier 2                                                                                                                                        |
+| R6    | Voice: browser Web Speech API adapter, consent line naming the processor, recognition/TTS states, opt-in/off by default                                                                                                                                                                                                                                                                                                                                                                                                                                                         | claims AC-16                                                                                                                                                                                  | Tier 2; speech adapter seam; real mic/speaker manual smoke                                                                                                                                                   |
 
 Each round is a PR off `main` with its own round doc, its own worktree/slot from `main`,
 `round:preflight`-copied brief fields, `Verbs this round needs: branch, commit, push, pr, merge`
@@ -694,22 +786,24 @@ action-audit ranking may reorder later (decision 14).
 
 1. **Rounds (Q1)** — six rounds, R1–R6, in the order above, one worker each, serial.
 2. **R1 (Q2)** — docs-only Tier 1 round, docs CI profile; R2 waits for owner approval of the amended text after the owner-directed 1214 (`cline-pass`) review.
-3. **R3 pilot scope (Q3)** — claims AC-1…AC-6 and AC-19…AC-22; the AC→round table above records the deferrals; AC-4/AC-6 proved by DOM tests that assert zero write requests and open a real owning dialog read-only-prefilled.
+3. **R3 pilot scope (Q3)** — claims AC-1…AC-6 and AC-19…AC-23; the AC→round table above records the deferrals; AC-4/AC-6 proved by DOM tests that assert zero write requests and open a real owning dialog read-only-prefilled.
 4. **Execution mode (Q4)** - R2-R5 at Tier 2, peak `worker-flash` seat, independent code reviewer, spec text on the separate review seat (owner-directed 2026-12-17: the R1 review runs on the 1214 build of the peak-selected provider, `cline-pass`), one worker, no parallel tracks (shared shell files/`openapi`/migrations).
 5. **Round mechanics (Q5)** — own worktree/slot from `main`; `round:preflight` fields; round doc committed first; five verbs (`branch, commit, push, pr, merge`); reviewer against `documents/rounds/review-brief.md`; no pre-authorised `publish`.
-6. **Mock homes (Q6)** — shell re-cut in `mockups/v2-shell/`; new feature set `mockups/assistant/` with `documents/mock-claims/assistant.json` (owner admission ruling recorded in R2's doc).
-7. **R2 inventory (Q7)** — the ten states above in R2; voice states in R6, typed directive blocks in R5.
+6. **Mock homes (Q6)** — owner (2026-12-17): all R2 mocks are cut in `mockups/chat-assistant/` (the shell re-cut states and the feature set together) with `documents/mock-claims/assistant.json`; the earlier `mockups/v2-shell/` + `mockups/assistant/` split is superseded (change log).
+7. **R2 inventory (Q7)** — the thirteen states above in R2; voice states in R6, typed directive blocks in R5.
 8. **Sign-off (Q8)** — owner signs R2 as `signed` (no auto-signed); R3/R4 add baseline captures (`capture.spec.ts`/`capture-verify.spec.ts`) in the same round as the screen; `Mock coverage:` line each round.
 9. **Contracts (Q9)** — UI spec amendment in R1; API spec + Zod + `openapi.json` snapshot inside R4 (settings) and R5 (chat) as each round's first commit; no unfrozen contract in `main` between rounds; hand-written fixtures from contract examples with a conformance test (standing backlog exception).
 10. **Degradation (Q10)** — `/v1/assistant/chat` answers `200` with `{ mode: 'model' | 'palette', notice: 'model_unconfigured' | 'level_not_configured' | 'quota_exhausted' | 'provider_unavailable' }`; no new problem codes; `validation_error` remains the only `422`, `too_many_requests` the only `429`; notices render inline. A per-officer, per-level **rate-limit** hit is the `429 too_many_requests` refusal (the client shows it as an inline notice and the deterministic palette stays available), while **quota/daily-budget exhaustion** is the `200 { mode: 'palette', notice: 'quota_exhausted' }` degrade; AC-10's "rate limit … visible notice" is satisfied by the surfaced `429`.
 11. **Spec owns the rounds (Q11)** — this spec owns the rounds table/changelog; round docs cite it; any wave change later is a behavioural amendment (0813 + owner).
 12. **Capability registry (Q12)** — one registry in `ui/src/assistant/capabilities.ts` + `surfaces.ts`, server `tools.ts` keyed by the same ids, and a meta test that the id sets agree, surface ids import, and capability routes exist in `ui/src/app/router.tsx`.
 13. **Page context (Q13)** — `PageContextProvider` in `AppShell` + `usePublishPageContext`; `MemberDetailPage` is Wave 1's only publisher (`{ memberNo, verification: 'unverified' | 'pending' | 'verified' }`); no DOM inference, no duplicate query state.
-14. **Sidebar suggestions (Q14)** — the curated Wave-1 top-3 table below is authoritative for `/members`, `/members/:memberNo`, `/members/new`, `/members/:memberNo/edit`, `/members/archived`, `/settings` and the placeholder/dev routes. Every other route shows the generic explain trio (`What Is This Page?`, `Explain This Page's Actions`, `Find the Related Page`) until its wave; `Open Assistant` is the launcher action and appears once in the 56 px `Menu`, never repeated inside the trio (satisfying AC-2/AC-3). Action-audit ranking only after R4's table and available capabilities.
+14. **Sidebar suggestions (Q14)** — the curated Wave-1 top-3 table below is authoritative for `/members`, `/members/:memberNo`, `/members/new`, `/members/:memberNo/edit`, `/members/archived`, `/settings` and the placeholder/dev routes. Every other route shows the generic explain trio (`What Is This Page?`, `Explain This Page's Actions`, `Find the Related Page`) until its wave; placeholder and unbuilt/dev routes keep the placeholder trio (`What Is This Page?`, `What Is Not Built Yet?`, `Find the Related Page`), so the two trios are route-state chosen. The curated suggestions are prefilled from the specs and features, and their ranking is reviewed against usage frequency (the action-audit counts) as system use accrues (owner, 2026-12-17). `Open Assistant` is the launcher action and appears once in the 56 px `Menu`, never repeated inside the trio (satisfying AC-2/AC-3). Action-audit ranking only after R4's table and available capabilities.
 15. **Feature flag (Q15 + owner instruction)** — two independent flags, both off by default (above); no config endpoint in Wave 1; disabled server answers `route_not_found`; each round records both settings and tests each direction; the whole assistant sits under these flags ("put this under feature flag").
 16. **Migration (Q16)** — one `0046_assistant` carrying `assistant_settings` (ordered candidates per level JSONB, default level, updated_by/at), `assistant_usage` (officer, level, day → requests, tokens — not `auth_rate_limits`), `assistant_action_audit` (append-only: actor, capability id, target, level, outcome, at + member-purge scrub hook); R4 pre-authorised by name; `smoke`, PGlite migration test, drift check.
 17. **Admin-role gate (Q17)** — middleware `requireAssistantAdmin()` called on both settings verbs; `src/authn/roles.ts` holds the seam and the backlog-row identity; route test asserts it runs; Admin page renders no admin-only claim; the existing backlog row stays the owner.
-18. **No new packages (Q18)** — zero new dependencies across R1–R6: provider adapter over plain `fetch` (`ASSISTANT_PROVIDER_KEY` env-only; model ids only in `assistant_settings`; no SDK), data-processor/DPA decision written into this spec and signed before R5, client `UiDirective` guards hand-written (`ui` has no Zod; server Zod remains the contract with a conformance test), hand-written palette matcher, browser Web Speech API only for voice (R6), server-side STT a later round if needed.
+18. **No new packages (Q18)** - zero new dependencies across R1-R6: provider adapter over plain `fetch` (`ASSISTANT_PROVIDER_KEY` env-only; model ids only in `assistant_settings`; no SDK), data-processor/DPA decision written into this spec and signed before R5, client `UiDirective` guards hand-written (`ui` has no Zod; server Zod remains the contract with a conformance test), hand-written palette matcher, browser Web Speech API only for voice (R6), server-side STT a later round if needed. **A2UI and CopilotKit are deliberately not adopted (owner, 2026-12-17):** our closed `UiDirective` registry is the declarative contract and the guided prefill flow (AC-23) is built with Fluent UI v9 and client-side code; A2UI is revisited only if a second independent agent/host must render our directives or our host must render external agent-authored UI — then through an adapter into the same closed Fluent registry under the §16 gate.
+19. **Guided prefill flow (owner, 2026-12-17)** - a capability's registry entry declares `intake` (`kind: 'guided' | 'none'`; `steps`; `field` specs with key, label, control, required, options source, shared pure validator, help, default, `maskInSummary`; `initialDraft()`/`toPrefill(draft)`; `target` = surface id + kind page/dialog/drawer + host route + opener + `openLabel`; guardrails). One generic `GuidedFlowBlock` renders every declaration; step cards hold 3-4 related fields at once with labels above Fluent controls, progress, inline validation, `Continue`/`Back`/`Skip`, and a completion summary with `Open <Surface>`; validation reuses the owning surface's pure validators (e.g. `member-form.ts`) while the API stays authoritative at submit. Only capabilities with a built owning shared surface and ordinary fields are `guided` (e.g. Add/Edit Member → `MemberFormPage`; Log a Call → `LogCallDialog`); reads, confirms, typed-confirmation/OTP/reason fields stay `none`. The engine, renderer, in-memory handoff and two exemplars (one page target, one dialog target) land in the R3 flow part; each later capability adds its declaration and prefill contract as its wave arrives. Flow states render on a grown 480x680 floating panel (other assistant states 420x560) and `Cancel Flow` sits in the panel header top right (owner, 2026-12-17); a side drawer was considered and rejected by the owner the same day ("keep as-is. revert to previous dimension. hiding and showing is key to showing underneath form"), so the floating non-modal panel stays. Flow answers never reach the model; the model may at most start a flow by capability id.
+20. **Agentic-UI refinement (owner, 2026-12-17, all yes on the refinement grill round)** - adopt the interaction patterns of the Microsoft "Build Agentic UI" article (Blazor AI components, AG-UI) with **no .NET/AG-UI/Blazor dependency or protocol coupling** ("protocol-informed, not coupled"): a typed closed client block model (`AssistantBlock` with id, kind, role and per-kind lifecycle: flow active/complete/cancelled/error, model text/directive pending/complete/error, frontend action idle/pending/opened/failed, each block under a render error boundary); typed client-owned frontend actions (`Open <Surface>` / navigate; an approval block with Approve/Reject only where R5 has a low-tier gateway-write capability; the model may select a capability id, never execute an arbitrary action or supply a handler/URL); the proposal-vs-committed boundary (the flow draft/summary is an uncommitted proposal; the owning surface is the only commit; cancelling or closing rejects and clears it; no sync-back); client-only answers with only the registry-derived `flowContext` metadata in R5 requests; **non-streaming R5 responses** (one validated JSON body) with a pending block and `AbortController` cancellation (no retry/partial directive/write, palette usable); deterministic state-driven progress; **no activity/reasoning/tool-call blocks** (provider reasoning stripped by the adapter, never logged or forwarded); composition feature container / presentational message list / composer / closed block renderer; no generic agent tool bus. R3 gains the block model, flow lifecycle, `Cancel Flow` and typed frontend action; R5 gains pending/abort, non-streaming response and safe `flowContext`; R4/R6 unchanged; zero new packages and the R5 DPA gate unchanged.
 
 ## Out of Scope
 
@@ -739,7 +833,7 @@ action-audit ranking may reorder later (decision 14).
 
 - **Owner approval and the spec review.** The owner approved this spec on 2026-12-17 ("spec
   approved") after answering the round "all as recommended" and giving the three direct instructions
-  above (sidebar suggested workflows; admin-defined model priority + 3-level toggle unknown to the
+  above (sidebar suggested workflows; admin-defined model priority + level control unknown to the
   user; admin-role gate open for now until the auth feature lands). The independent `0813` spec
   review is required before an implementer builds against it (AGENTS §2; orchestrator skill step
   1b); its verdict and the reviewed revision are recorded in the Status line above and in the round
@@ -755,7 +849,7 @@ action-audit ranking may reorder later (decision 14).
   the Q18 feature flag is a new small mechanism (off by default); the Q4 server route is a
   wire-contract change (Zod/OpenAPI snapshot); any model SDK/speech package is a §16 dependency
   decision.
-- **Admin-defined model priority and the 3-level user toggle (owner, 2026-12-17).** Adds a new
+- **Admin-defined model priority and the user level control (owner, 2026-12-17).** Adds a new
   Admin-section settings page (`#/admin/assistant`, unbuilt; mock parity) and a Postgres-backed,
   audited settings endpoint (proposed `GET/PUT /v1/assistant/settings`; a migration if a new table —
   hard gate under AGENTS §17 unless pre-authorised by name). The client sends only the level enum

@@ -1,0 +1,771 @@
+{
+  "set": "assistant",
+  "specs": ["documents/specs/member-registrations-assistant.md"],
+  "surfaces": [
+    {
+      "id": "assistant-shell",
+      "route": "/* (signed-in routes)",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["^AC-1:", "^AC-2:", "^AC-3:"]
+    },
+    {
+      "id": "assistant-chat",
+      "route": "/members (and /members/:memberNo)",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["^AC-10:", "^AC-13:", "^AC-19:"]
+    },
+    {
+      "id": "assistant-admin",
+      "route": "/admin/assistant",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["^AC-11:", "^AC-12:"]
+    },
+    {
+      "id": "assistant-flow",
+      "route": "/members",
+      "spec": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "section": "Acceptance Criteria"
+        }
+      ],
+      "acsMatch": ["^AC-23:"]
+    }
+  ],
+  "states": {
+    "shell-expanded": {
+      "mock": {
+        "path": "mockups/chat-assistant/01-shell-expanded.png",
+        "sha256": "4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327"
+      }
+    },
+    "shell-collapsed": {
+      "mock": {
+        "path": "mockups/chat-assistant/02-shell-collapsed.png",
+        "sha256": "5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a"
+      }
+    },
+    "shell-menu": {
+      "mock": {
+        "path": "mockups/chat-assistant/03-shell-menu.png",
+        "sha256": "93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239"
+      }
+    },
+    "shell-360": {
+      "mock": {
+        "path": "mockups/chat-assistant/04-shell-360.png",
+        "sha256": "176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521"
+      }
+    },
+    "panel-open": {
+      "mock": {
+        "path": "mockups/chat-assistant/05-panel-open.png",
+        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13",
+        "source": "mockups/chat-assistant/02-member-detail.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13"
+      }
+    },
+    "panel-palette": {
+      "mock": {
+        "path": "mockups/chat-assistant/06-panel-palette.png",
+        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c"
+      }
+    },
+    "panel-degraded": {
+      "mock": {
+        "path": "mockups/chat-assistant/07-panel-degraded.png",
+        "sha256": "5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6"
+      }
+    },
+    "placeholder": {
+      "mock": {
+        "path": "mockups/chat-assistant/08-placeholder.png",
+        "sha256": "6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde",
+        "source": "mockups/chat-assistant/03-placeholder.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde"
+      }
+    },
+    "admin-rest": {
+      "mock": {
+        "path": "mockups/chat-assistant/09-admin-rest.png",
+        "sha256": "e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1",
+        "source": "mockups/chat-assistant/04-admin.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1"
+      }
+    },
+    "admin-unconfigured": {
+      "mock": {
+        "path": "mockups/chat-assistant/10-admin-unconfigured.png",
+        "sha256": "d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53",
+        "source": "mockups/chat-assistant/04-admin.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53"
+      }
+    },
+    "flow-step": {
+      "mock": {
+        "path": "mockups/chat-assistant/11-flow-step.png",
+        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1"
+      }
+    },
+    "flow-validation": {
+      "mock": {
+        "path": "mockups/chat-assistant/12-flow-validation.png",
+        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c"
+      }
+    },
+    "flow-summary": {
+      "mock": {
+        "path": "mockups/chat-assistant/13-flow-summary.png",
+        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-17",
+        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066"
+      }
+    }
+  },
+  "inventory": [
+    {
+      "surface": "assistant-shell",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-1",
+          "disposition": "claimed",
+          "entry": "AS-05"
+        },
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-2",
+          "disposition": "claimed",
+          "entry": "AS-01"
+        },
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-3",
+          "disposition": "claimed",
+          "entry": "AS-02"
+        }
+      ]
+    },
+    {
+      "surface": "assistant-chat",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-10",
+          "disposition": "claimed",
+          "entry": "CH-04"
+        },
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-13",
+          "disposition": "claimed",
+          "entry": "CH-01"
+        },
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-19",
+          "disposition": "claimed",
+          "entry": "CH-03"
+        }
+      ]
+    },
+    {
+      "surface": "assistant-admin",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-11",
+          "disposition": "claimed",
+          "entry": "AD-01"
+        },
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-12",
+          "disposition": "claimed",
+          "entry": "AD-02"
+        }
+      ]
+    },
+    {
+      "surface": "assistant-flow",
+      "acs": [
+        {
+          "file": "documents/specs/member-registrations-assistant.md",
+          "id": "AC-23",
+          "disposition": "claimed",
+          "entry": "FL-01"
+        }
+      ]
+    }
+  ],
+  "stories": [
+    {
+      "id": "AS-SHELL",
+      "as": "officer",
+      "iWant": "the assistant reachable from the shell and the sidebar on every signed-in page",
+      "soThat": "I can start the right workflow without knowing where it lives",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-1",
+        "quote": "one assistant launcher and the sidebar Assistant block render"
+      }
+    },
+    {
+      "id": "AS-CHAT",
+      "as": "officer",
+      "iWant": "a floating chat window with a plain three-level intelligence control",
+      "soThat": "I can trade cost for capability without seeing a model name",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-13",
+        "quote": "it is a compact Fluent menu button showing the current level on one line"
+      }
+    },
+    {
+      "id": "AS-ADMIN",
+      "as": "officer",
+      "iWant": "to set the ordered model candidates per intelligence level",
+      "soThat": "the assistant uses the models the church chose",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-11",
+        "quote": "an ordered model-candidate list per level (Quick, Thoughtful, Deep) and a default level can be read and saved"
+      }
+    },
+    {
+      "id": "AS-FLOW",
+      "as": "officer",
+      "iWant": "to fill a workflow in step cards inside the chat and open the owning form prefilled",
+      "soThat": "I finish the task in the product form without retyping anything",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "step cards render 3-4 related registry-defined fields at once as Fluent controls with the label above each input"
+      }
+    }
+  ],
+  "entries": [
+    {
+      "id": "AS-01",
+      "story": "AS-SHELL",
+      "state": "shell-expanded",
+      "claim": "The expanded sidebar carries an Assistant region headed Suggested Workflows with three entry buttons.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "it renders a labelled \"Assistant\" region with a \"Suggested Workflows\" heading"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-02",
+      "story": "AS-SHELL",
+      "state": "shell-collapsed",
+      "claim": "The 56 px rail collapses the Assistant block to one icon button with an accessible name.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-3"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-3",
+        "quote": "it is one Fluent icon `Button` with an accessible name and Tooltip"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-03",
+      "story": "AS-SHELL",
+      "state": "shell-menu",
+      "claim": "The rail button's menu lists the same three entries plus Open Assistant.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-3"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-3",
+        "quote": "listing the same three entries plus `Open Assistant`"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-04",
+      "story": "AS-SHELL",
+      "state": "shell-360",
+      "claim": "At 360 px the shell shows the Sections control and the 56 px rail without horizontal scroll.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-3"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-3",
+        "quote": "the viewport is below 861 px"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-05",
+      "story": "AS-SHELL",
+      "state": "shell-expanded",
+      "claim": "A shell-level assistant launcher is present on a signed-in page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-1"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-1",
+        "quote": "one assistant launcher and the sidebar Assistant block render"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-06",
+      "story": "AS-SHELL",
+      "state": "placeholder",
+      "claim": "The placeholder page's Assistant block offers only What Is This Page?, What Is Not Built Yet? and Find the Related Page.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-1"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-1",
+        "quote": "on placeholder/dev pages the sidebar block offers only explain/navigate entries"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-01",
+      "story": "AS-CHAT",
+      "state": "panel-open",
+      "claim": "The level control shows the current level on one line and its menu lists exactly Quick, Thoughtful and Deep.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-13"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-13",
+        "quote": "its menu lists exactly three Title Case level labels"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-07",
+      "story": "AS-CHAT",
+      "state": "panel-palette",
+      "claim": "The closed level control reads Quick on one line at the composer footer.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-13"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-13",
+        "quote": "showing the current level on one line"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-02",
+      "story": "AS-CHAT",
+      "state": "panel-open",
+      "claim": "A model or provider name appears in the assistant window.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-13"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-13",
+        "quote": "no model/provider name or \"powered by\" text appears anywhere in the assistant UI"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-03",
+      "story": "AS-CHAT",
+      "state": "panel-open",
+      "claim": "The panel's labels and buttons are Title Case and the composer controls carry icons with names.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-19"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-19",
+        "quote": "officer-facing labels/headings/buttons are Title Case"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-04",
+      "story": "AS-CHAT",
+      "state": "panel-palette",
+      "claim": "A deterministic answer renders as plain text with an Open Member action and no generated block.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-10"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-10",
+        "quote": "the deterministic palette still handles navigation and known safe verbs"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-05",
+      "story": "AS-CHAT",
+      "state": "panel-degraded",
+      "claim": "A persistent warning strip directly above the composer is visible while the deterministic answer still renders.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-10"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-10",
+        "quote": "the deterministic palette still handles navigation and known safe verbs with a visible notice"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "CH-06",
+      "story": "AS-CHAT",
+      "state": "shell-360",
+      "claim": "At 360 px the shell and page fit without a horizontal scrollbar.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-19"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-19",
+        "quote": "360 px viewport has no horizontal scroll"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AD-01",
+      "story": "AS-ADMIN",
+      "state": "admin-rest",
+      "claim": "The page shows an ordered candidate list for each of the three levels and a default-level control; each candidate is an editable provider/model field with position and move/remove controls.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-11"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-11",
+        "quote": "an ordered model-candidate list per level (Quick, Thoughtful, Deep) and a default level can be read and saved"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AD-02",
+      "story": "AS-ADMIN",
+      "state": "admin-rest",
+      "claim": "An admin-only restriction claim appears on the Admin Assistant page.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-12"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-12",
+        "quote": "the UI makes no admin-only claim"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AD-03",
+      "story": "AS-ADMIN",
+      "state": "admin-rest",
+      "claim": "The page shows a Save action and a Configured status naming the last change.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-11"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-11",
+        "quote": "each save is audited with the derived actor and time"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AD-04",
+      "story": "AS-ADMIN",
+      "state": "admin-unconfigured",
+      "claim": "The default level with no candidate shows the inline save refusal, and a non-default empty level is marked Not configured.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-11"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-11",
+        "quote": "a non-default level may be saved empty and shows as not configured"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-01",
+      "story": "AS-FLOW",
+      "state": "flow-step",
+      "claim": "The Name step card renders three labelled Fluent fields at once with the label above each input, Continue and a disabled Back.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "step cards render 3-4 related registry-defined fields at once as Fluent controls with the label above each input"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-02",
+      "story": "AS-FLOW",
+      "state": "flow-validation",
+      "claim": "An invalid email shows an inline validation message under the field while the step keeps its values and offers Back and Skip.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "inline validation from pure validators shared with the owning surface"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-03",
+      "story": "AS-FLOW",
+      "state": "flow-summary",
+      "claim": "The completion summary shows the collected values with contacts masked and the primary Open Member Form button.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "on completion the block shows a summary of what was entered (declared fields masked, e.g. contacts)"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-04",
+      "story": "AS-FLOW",
+      "state": "flow-step",
+      "claim": "While the flow is active its card fields are the answer surface and the composer remains at the bottom of the panel.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "its card fields are the answer surface"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-05",
+      "story": "AS-FLOW",
+      "state": "flow-step",
+      "claim": "The panel header carries a quiet Cancel Flow action at the top right, beside the close control, on the flow step state.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-06",
+      "story": "AS-FLOW",
+      "state": "flow-summary",
+      "claim": "The panel header keeps the quiet Cancel Flow action at the top right on the summary state, leaving the bottom actions uncluttered.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "carries a quiet `Cancel Flow` action in the panel header (top right) that clears the draft"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-07",
+      "story": "AS-SHELL",
+      "state": "shell-expanded",
+      "claim": "A member contact value appears in the assistant suggestion labels.",
+      "expect": "ABSENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "no member PII appears in a label"
+      },
+      "control": "spec"
+    }
+  ],
+  "notes": {
+    "sampleIdentity": "Ama Mensah (M-1001) is fictional sample data, not a register member.",
+    "derivedStates": "The panel open with no messages (composer focused) is derived from the same panel frame and captured at R3 baseline; it is not a drawn state in this set.",
+    "setFolder": "All thirteen drawings live in mockups/chat-assistant/; the set name here equals the catalogue filename."
+  }
+}
