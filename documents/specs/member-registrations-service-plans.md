@@ -109,8 +109,13 @@ purged_at is null`. Not metered; there is nothing to sum.
    when its persisted completion is recorded, and the worker-tick sweep finalises 0 for reserved
    rows whose session has expired uncompleted — the same hourly tick as fan-out reconciliation.
    `resetSession` reuse: an expired session id is never re-admitted under the same `instance_ref`;
-   the writer stamps a fresh generation per admission (`<session id>#<generation>`), so the
-   partial unique index never collides with a final row. Assistant requests are never counted here.
+   the writer stamps a fresh generation per admission (`<session id>#<generation>`):
+   `ussd_sessions` carries a persisted `generation` integer starting at 1; admission uses the
+   session's current generation; a reset/reopen atomically increments it **before** admitting, so
+   a restart or concurrent reset cannot reuse a ref; retries of the same logical session reuse the
+   same ref; only a reset/new logical session advances the generation; completion/expiry
+   finalisation targets that generation's reserved row. The partial unique index therefore never
+   collides with a final row. Assistant requests are never counted here.
 3. **AI requests** — metered per UTC calendar month in `service_usage` (`ai_requests` rows, one per
    admitted model call, inserted at admission per SP-FR-4 and finalised on completion: quantity 1
    for a completed call, 0 for a provider failure). The assistant spec's `assistant_usage`
@@ -327,7 +332,10 @@ not a constraint today.
   cap in the wire snapshot fails this test).
 - **SP-AC-12 (USSD lifecycle, when the writer lands):** Given a session admitted then expired
   uncompleted, When the sweep runs, Then its reserved row finalises to 0; a reset/reopened session
-  admits under a fresh `<session id>#<generation>` ref and never collides with the final row.
+  admits under a fresh `<session id>#<generation>` ref (generation persisted on the session row,
+  incremented atomically on reset/reopen) and never collides with the final row; a restart or
+  concurrent reset cannot produce two admissions with the same ref, and a retried frame of the same
+  logical session reuses its ref.
 
 ## Delivery rounds and parks
 
