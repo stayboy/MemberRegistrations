@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                             |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — FR-78 amendment APPROVED by the owner (2026-12-18); worker slices next                                               |
+| Status                 | ACCEPTED — Tier 2 ACCEPT on `9d5165f` (free 1214 seat); awaiting the owner's push/pr/merge words                            |
 | Tier                   | 2 — Q10 of next-round-grill: multi-file behaviour + independent review                                                      |
 | Mode                   | `attended` (owner approved the spec 2026-12-18; verbs wait for separate words)                                              |
 | Base                   | `a70dd1b`                                                                                                                   |
@@ -73,11 +73,21 @@ gate-run 2026-12-18T08:10:33.934Z profile=fast steps=4/4 lines=4 bytes=913
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** — Tier 2 ACCEPT without blocking findings. Implementation `a9c50ca` + fix `9d5165f`;
+parent `verify:fast` 4/4 (08:01 and 08:10). Both previews and sends now read the church name and
+reply-to from the frozen `default_snapshot`; the provider `reply_to` is set from the per-message
+frozen payload value. This round is attended: push, PR and merge wait on the owner's separate word.
 
 ## Review
 
-Seat: pending — the Tier 2 code review follows the slices.
+**Tier 2 — ACCEPT** (`a9c50ca` + fix `9d5165f`) by the independent free 1214 seat. First pass
+REWORK: the sender still fell back to its constructor reply-to, contradicting FR-78's "never from
+constructor wiring", and a test locked that in. Closed: the constructor parameter is deleted,
+`reply_to` comes from the payload only, and an empty stored reply-to normalises to null. No
+regression: plan preview `409` and the approved `html` shape untouched.
+
+Seat: consistent — reviewer `opencode/deepseek-v4.1-flash-free` (probed PROBE_OK 2026-12-18) is
+independent of the worker `ollama-cloud/deepseek-v4.1-flash:1017`.
 
 ## Deviations
 
