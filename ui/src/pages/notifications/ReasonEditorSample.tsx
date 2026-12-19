@@ -117,6 +117,8 @@ export interface ReasonEditorSampleProps {
   /** The channels this step stacks, top to bottom. */
   readonly channels: readonly ReasonSampleChannel[];
   readonly columns?: 1 | 2;
+  /** The church's cap; absent while the defaults read is in flight (no warning). */
+  readonly smsMaxSegments?: number;
 }
 
 /**
@@ -128,8 +130,9 @@ export interface ReasonEditorSampleProps {
  * carries no member's data - the sentence and the names are fixtures.
  *
  * The message bodies are `ChannelRender`'s, so a sample and a sent body are never
- * drawn two ways (AGENTS §15). The captions are the sample's **measured** counts:
- * no segment or screen cap is claimed (AC-105, corrected 2026-12-09).
+ * drawn two ways (AGENTS §15). The captions are the sample's **measured** counts;
+ * the SMS count warns against `sms_max_segments` while the screen count claims no
+ * cap (AC-105, FR-57 observe-first).
  */
 export function ReasonEditorSample({
   body,
@@ -138,6 +141,7 @@ export function ReasonEditorSample({
   whatsapp,
   channels,
   columns = 1,
+  smsMaxSegments,
 }: ReasonEditorSampleProps) {
   const styles = useStyles();
   const preview = usePreviewStyles();
@@ -159,7 +163,7 @@ export function ReasonEditorSample({
           body={bodyText}
           caption={
             <Text className={styles.caption}>
-              {reasonSmsCaption(smsSegments(bodyText).segments)}
+              {reasonSmsCaption(smsSegments(bodyText).segments, smsMaxSegments)}
             </Text>
           }
         />

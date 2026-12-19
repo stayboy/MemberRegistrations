@@ -1156,12 +1156,18 @@ export const notificationDefaults = pgTable(
     updatedBy: text('updated_by').notNull(),
     /** Scratch change notices still bind an approved WhatsApp template (0035, N-7). */
     changeWhatsapp: jsonb('change_whatsapp'),
+    /** FR-57's segment cap, appended by 0046 so the column order matches SQL. */
+    smsMaxSegments: integer('sms_max_segments').notNull().default(3),
   },
   (table) => [
     check('notification_defaults_id_check', sql`${table.id} = 'church'`),
     check(
       'notification_defaults_sms_confirm_threshold_check',
       sql`${table.smsConfirmThreshold} >= 0`,
+    ),
+    check(
+      'notification_defaults_sms_max_segments_check',
+      sql`${table.smsMaxSegments} between 1 and 10`,
     ),
     check(
       'notification_defaults_send_mode_check',

@@ -457,6 +457,28 @@ export function renderSms(bodyText: string, values: NotificationValues): Rendere
   return smsSegments(substitutePlain(bodyText, values, SMS_VARIABLES));
 }
 
+/** FR-57's measured count and whether it exceeds the church's `sms_max_segments`. */
+export interface SmsCapCheck {
+  readonly segments: number;
+  readonly overCap: boolean;
+}
+
+/**
+ * FR-57's cap comparison, shared by the change-notice refusal and the preview
+ * flag: measure the rendered body once, then compare it with the church's cap.
+ * The caller owns the wording and the problem code; this owns the measurement
+ * and the comparison, and it is the seam the service plans' per-channel SMS cap
+ * (SP-FR-8) reads so a message is never measured by two definitions.
+ */
+export function smsCapViolation(
+  body: string,
+  values: NotificationValues,
+  cap: number,
+): SmsCapCheck {
+  const { segments } = renderSms(body, values);
+  return { segments, overCap: segments > cap };
+}
+
 /** The Nalo adapter's cap; a longer body paginates rather than truncating. */
 export const DEFAULT_USSD_BUDGET = 120;
 export const USSD_MORE_MARKER = '0 More';

@@ -74,6 +74,7 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
       },
       slots: {},
       smsConfirmThreshold: 128,
+      smsMaxSegments: 3,
     })),
   };
 });
@@ -243,7 +244,7 @@ describe('ReasonEditorDialog', () => {
     expect(emailBody.selectionStart).toBe('{{firstName}}'.length);
   });
 
-  it('previews the fixed labelled sample with measured counts and no cap wording', async () => {
+  it('previews the fixed labelled sample with measured counts against the cap', async () => {
     renderEditor('new');
 
     fill(screen.getByRole('textbox', { name: 'Body' }), BODY);
@@ -254,10 +255,10 @@ describe('ReasonEditorDialog', () => {
     ).toBeGreaterThan(0);
     expect(screen.getByText('writes nothing')).toBeVisible();
     expect(screen.getByText(INTERPOLATED)).toBeVisible();
-    expect(screen.getByText('Sample recipient · 1 segment')).toBeVisible();
+    expect(await screen.findByText('Sample recipient · 1 segment · the cap is 3')).toBeVisible();
     expect(screen.getByText('Sample recipient · 2 screens')).toBeVisible();
-    // AC-105 (corrected 2026-12-09): the counts are measured, never bounded.
-    expect(screen.queryByText(/the cap/i)).toBeNull();
+    // AC-64 (observe-first, 2026-12-19): at or under the cap, no warning.
+    expect(screen.queryByText(/over the cap/i)).toBeNull();
   });
 
   it('validates locally, keeps the officer on the step that owns the problem, and sends nothing', async () => {

@@ -215,6 +215,16 @@
 > the same live read feeds the footer; the approved `html` shape (email carries rendered html, null
 > elsewhere) is unchanged. Behavioural; no migration, no wire change. No approval authorises a commit.
 
+> **Amendment applied and APPROVED 2026-12-19 (sms_max_segments observe-first; reviewed ACCEPT at
+> `db9e7a1`, owner approved the same day naming both §17 gates: migration 0046 and the defaults
+> wire-contract change).** `notification_defaults` gains `sms_max_segments` (integer, default 3, bounds 1-10):
+> the editor, composer and preview counters show the measured segment count against the cap and
+> warn over it; template save and publish do **not** refuse above the cap (owner decision
+> 2026-12-19: observe first for one cycle of real usage, enforcement deferred behind a named
+> enforcement round). The change-notice path keeps refusing above the field value (widest-known
+> recipient basis) with no hardcoded constant. Behavioural + one defaults wire field (migration
+> 0046, additive, no backfill). No approval authorises a commit.
+
 # Spec - Event notifications, revisions and member alert preferences
 
 **Status:** **APPROVED 2026-12-02** for inbox inheritance, per-slot content, the
@@ -435,7 +445,7 @@ failed`; a **delivery** carries the separate set `pending | sending | sent | fai
 - **Standard schedule** — the church's standard schedule, a **preset** in `notification_defaults.slots` that the
   template editor copies into a schedule at create. It is a value, not a record, has no revision, no name and no
   pointer, so nothing can detach it.
-- **Church defaults** - the standard schedule **preset**, church name, signature, reply-to, SMS threshold, digest
+- **Church defaults** - the standard schedule **preset**, church name, signature, reply-to, SMS threshold, `sms_max_segments`, digest
   recipient, the WhatsApp allowlist and the send mode, hours and zone. They are **policy and chrome, not content**.
 - **Flier store** — the `FlierStore` port; the `s3` adapter (MinIO, R2, any S3) or the `db` adapter (`bytea`).
 
@@ -889,10 +899,11 @@ body_text?}`, WhatsApp `{name, parameters[]}` whose optional header media is res
   signature, because every character is billed and the sender ID names the church; WhatsApp's church name is an
   ordered parameter and is therefore counted.
 - **Budgets.** Making a revision in force refuses a WhatsApp ordered parameter that resolves empty, and a USSD body
-  above **four screens**. Template save does **not** enforce an SMS segment cap today - no `sms_max_segments` exists; the
-  only cap is a hardcoded **3** in the change-notice path, which refuses above three segments. `sms_max_segments`
-  (default **3**) remains the intended rule and is backlogged (`documents/backlog.md`); until it lands the U1b-1
-  editor's segment and screen counters are **limit-free**, showing the measured count with no cap.
+  above **four screens**. `sms_max_segments` (default **3**, bounds 1-10) sits on `notification_defaults`; the editor,
+  composer and preview counters show the measured count **against the cap** and warn over it.
+  Template save and publish do not refuse above the cap yet (observe-first, 2026-12-19; FR-57);
+  the change-notice path refuses above the field value; until enforcement lands the template
+  counters are advisory.
   `sms_confirm_threshold` stays the spend guard, not a length guard.
 - **Zero recipients still needs a matching, ready template** (R3): the revision succeeds with zero counts only when a
   template matches the event; no match is `422 no_matching_template` whatever the recipient count, and a match with no
@@ -1889,15 +1900,17 @@ re-opened.
   evaluated at delivery time.
 - **FR-30 (verification exempt).** Verification and OTP messages MUST bypass settings, blocks and mutes.
 - **FR-31 (defaults).** The church defaults - the **standard schedule preset**, church name, signature,
-  reply-to, SMS threshold, digest recipient and switch, the WhatsApp allowlist, the composer's
+  reply-to, SMS threshold, `sms_max_segments`, digest recipient and switch, the WhatsApp allowlist, the composer's
   `change_whatsapp` default, and the send mode,
   hours and zone - MUST be **policy and chrome, not content**. They MUST be editable on the **Admin page**, and there
   MUST be one editor: a new template MUST **pre-select** its schedule from the preset and no notification surface MUST
   carry a second defaults editor. The standard is a **preset value** in `notification_defaults.slots`, not a record and
   not a pointer: nothing can be archived out from under it, and there is no `standard_pattern_in_use` refusal to make.
-  A new template pre-selects the preset's slots and the officer edits them (FR-76). The defaults list carries **no
-  segment cap**: `sms_max_segments` is not a field of it yet, and adding it with enforcement at save and publish is the
-  backlogged goal in FR-57 (corrected 2026-12-09, AC-64/N-7).
+  A new template pre-selects the preset's slots and the officer edits them (FR-76). The defaults list carries `sms_max_segments` (default 3, bounds 1-10): counters warn over it,
+  template save/publish do not yet refuse (observe-first, FR-57), and the change-notice path
+  refuses above the field value. No editor control for the field exists yet: until the
+  defaults editor screen lands (backlogged), the value is settable only through the defaults
+  write (`PUT /v1/notification-defaults`).
 - **FR-32 (delivery log).** The **Deliveries** page MUST show per-instance counts and a grid of deliveries with
   channel, **kind**, status and search filters - the status control MUST offer a derived **`Retryable failures`**
   option (`failed` with `transport_unavailable`) whose label carries its count, served by the summary read - MUST link each row's event cell to that event's plan page, and MUST offer one
@@ -2060,12 +2073,26 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   revision, no provenance and no re-take.
 - **FR-57 (length and content budgets).** Making a revision in force MUST refuse a WhatsApp ordered parameter that
   resolves empty. A
-  USSD body above **four screens** MUST be refused. The segment count MUST be shown live. Template save does **not**
-  enforce an SMS segment cap today: no `sms_max_segments` field exists on `notification_defaults`, and the only cap is
-  the hardcoded **3** in the change-notice path, which refuses above three segments. A configurable
-  `sms_max_segments` (default 3) on the defaults, enforced **at save and at publish**, is the backlogged goal
-  (`documents/backlog.md`), not a current rule - **the save-time refusal this clause used to carry is withdrawn**
-  (corrected 2026-12-09, AC-64/N-7). An empty or whitespace-only body MUST be `422 template_empty` at
+  USSD body above **four screens** MUST be refused. `notification_defaults` carries `sms_max_segments` (integer, default **3**, bounds **1-10**, named
+  check + write-schema bounds; an out-of-range defaults write is refused `422 validation_error`
+  naming `smsMaxSegments` and the 1-10 range). The wire property is **`smsMaxSegments`** on both
+  defaults reads and writes; an absent `church` row reads the same `3` fallback
+  `smsConfirmThreshold`'s `250` pattern sets, and clients warn **nothing** while the defaults
+  read is in flight (never a `0` fallback that warns on every body). The segment count MUST
+  be shown live **against that cap**: the editor, notice composer, reason-editor sample and preview warn when the measured count
+  exceeds it (the preview warns when its audience range maximum exceeds the cap). **Template save and publish do NOT refuse above the cap**
+  (observe-first, owner decision 2026-12-19): enforcement as a save/publish refusal
+  (`sms_too_long`) is deferred behind one cycle of real usage and an owner-named enforcement
+  round. The change-notice path **refuses above the field value** on its widest-known-recipient
+  basis - no hardcoded constant remains. The comparison is one domain helper,
+  `smsCapViolation(body, values, cap)`, beside `smsSegments`/`renderSms` in
+  `src/domain/notifications/render.ts`, called by the notice refusal and the preview flag; the client counters
+  carry the same comparison in their parity-pinned copies, reading only the cap from the defaults
+  read.
+  **Fan-out and send never measure or refuse on this
+  cap**: the spend rule stays `sms_confirm_threshold` (and, when it lands, the service-plans
+  per-channel SMS cap, SP-FR-8). **The save-time refusal this clause used to carry was
+  withdrawn (corrected 2026-12-09, AC-64/N-7) and stays withdrawn under observe-first.** An empty or whitespace-only body MUST be `422 template_empty` at
   save on any kind/channel the officer touches, and again at publish across the whole revision (FR-88). Every kind's
   body MUST be held to its own channel's budget; there is no `default` body to hold it to.
 - **FR-58 (no recipients).** A plan with zero recipients MUST still materialise and succeed only when a matching
@@ -2763,7 +2790,13 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 
 ### AC-63: **Given** a body with an unknown node, mark or attribute, **When** it is saved, previewed or rendered, **Then** the API answers `422 body_not_allowed` naming the offending node and stores nothing; **Given** a `{{name}}` whose name is outside the allowlist, **Then** it is `422 unknown_variable`; **Given** a validated document, **Then** the renderer accepts it without sanitising. (FR-14, FR-15)
 
-### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body, **Then** template save enforces **no** segment cap today - the only cap is the hardcoded `3` in the change-notice path, which refuses above three segments - so the U1b-1 editor's segment and screen counters are **limit-free** and show the measured count with no limit, while `sms_max_segments` (default 3) remains the intended rule and is backlogged. (FR-57)
+### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body at or below `sms_max_segments`, **Then** save and publish succeed with no
+
+warning; **Given** a body above it, **Then** save and publish still succeed (observe-first,
+2026-12-19) while the editor, notice composer, reason-editor sample and preview
+counters show the measured count against the cap and warn over it (the preview warns when its
+audience range maximum exceeds the cap); **And** the change-notice path refuses above the field value on its
+widest-known-recipient basis, following a raised cap with no hardcoded constant. (FR-57)
 
 ### AC-65 (**amended** - zero recipients no longer excuses a missing template, R3): **Given** a plan whose audience has zero recipients and a matching template, **When** a revision is made in force, **Then** it succeeds with zero counts and no inbox row is written; **Given** no matching template, **Then** it answers `422 no_matching_template` (FR-80); **Given** an empty or whitespace-only body on any channel the officer touches, **Then** save answers `422 template_empty`. (FR-57, FR-58, FR-80, EC-3)
 
@@ -3046,9 +3079,8 @@ label and its **About** - one date, one kind of message, or the whole plan. It n
 the channels it drafts, the notices that used it, its state and **Edit**/**Retire**; **When** a reason is
 edited, **Then** its label, its **About**, one body with the required `{{reason}}`, its email subject and its WhatsApp template with
 ordered parameters are editable, a body or subject without `{{reason}}` is refused
-`422 reason_placeholder_required`, and the save enforces **no** SMS segment cap - the segment and screen counts are
-measured, not bounded, and the change-notice send refuses above the hardcoded **3** (corrected 2026-12-09,
-AC-64/N-7); **When** a reason is retired, **Then** it is not offered in the composer and every notice that
+`422 reason_placeholder_required`, and the save enforces **no** SMS segment cap - the SMS count warns against `sms_max_segments`
+(FR-57) and the change-notice path refuses above the field value (FR-57, AC-64), and the screen count is measured, not bounded; **When** a reason is retired, **Then** it is not offered in the composer and every notice that
 used it still reads the text it sent. The editor MAY present these in **steps**; a step MUST appear only for a
 channel the reason drafts, and the **review MUST be the last step**. The Reason step offers **Also draft email** and **Bind a WhatsApp template**: ticking one adds its step, unticking removes it and saves no content for that channel, and re-ticking starts that channel empty. Its live steps MUST show the render previews
 stacked beneath the fields - the **Reason** step the SMS bubble and the inbox row (the body is theirs), the

@@ -276,6 +276,41 @@ describe('PUT .../notification-plan/change-notice-draft', () => {
     expect(JSON.stringify(response.body)).toContain('SMS');
   });
 
+  it('follows a raised segment cap instead of a hardcoded three', async () => {
+    const raised = await request(app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ smsMaxSegments: 5 });
+    expect(raised.status).toBe(200);
+
+    try {
+      // Four UCS-2 segments (134 emoji = 268 code units at 67 each): refused
+      // under the old hardcoded 3, allowed under 5. The emoji fold to one USSD
+      // character each, so the inbox stays well inside its four screens.
+      const four = await compose({
+        occurrenceDate: firstDate,
+        title: 'Four segments',
+        content: { body: '🎉'.repeat(134) },
+      });
+      expect(four.status).toBe(200);
+
+      // Six segments: still over the raised cap, and the refusal names it.
+      const six = await compose({
+        occurrenceDate: firstDate,
+        title: 'Six segments',
+        content: { body: '🎉'.repeat(201) },
+      });
+      expect(six.status).toBe(422);
+      expect(six.body.code).toBe('reason_too_long');
+      expect(JSON.stringify(six.body)).toContain('the cap is 5');
+    } finally {
+      await request(app)
+        .put('/v1/notification-defaults')
+        .set(writeHeaders)
+        .send({ smsMaxSegments: 3 });
+    }
+  });
+
   it('refuses a WhatsApp binding with a gap in its slots', async () => {
     const response = await compose({
       occurrenceDate: firstDate,

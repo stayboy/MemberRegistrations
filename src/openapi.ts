@@ -859,6 +859,7 @@ const notificationDefaultsExample = {
   emailSignature: 'Grace Assembly · Events Desk',
   emailReplyTo: 'events@example.org',
   smsConfirmThreshold: 250,
+  smsMaxSegments: 3,
   whatsappTemplates: { announce: 'event_announce', last: 'event_last_call' },
   sendMode: 'window',
   sendFrom: '08:00',

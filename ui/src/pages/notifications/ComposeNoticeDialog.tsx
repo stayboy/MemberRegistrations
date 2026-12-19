@@ -1157,6 +1157,7 @@ export function ComposeNoticeDialog({
                       content={content}
                       whatsappAllowlist={whatsappTemplateAllowlist(defaultsQuery.data)}
                       includeReasonParameter={activeReasonId !== null}
+                      smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
                       fieldErrors={fieldErrors}
                       busy={composing}
                       onPageChange={setPage}
@@ -1207,6 +1208,7 @@ export function ComposeNoticeDialog({
                         counts={reviewCounts}
                         suppressions={suppressionByChannel}
                         warning={reviewWarning}
+                        smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
                         timing={timing}
                         nextSendAt={nextSend?.sendAt ?? null}
                         withPlan={withPlan}

@@ -541,6 +541,7 @@ export function ReasonEditorDialog({ mode, reason, onClose }: ReasonEditorDialog
           whatsapp={null}
           channels={['sms', 'inbox']}
           columns={2}
+          smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
         />
       </>
     );
@@ -602,6 +603,7 @@ export function ReasonEditorDialog({ mode, reason, onClose }: ReasonEditorDialog
           emailBody={reasonEmailBodyText(draft)}
           whatsapp={null}
           channels={['email']}
+          smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
         />
       </>
     );
@@ -734,6 +736,7 @@ export function ReasonEditorDialog({ mode, reason, onClose }: ReasonEditorDialog
             draft.whatsappBound ? { template: draft.template, parameters: draft.parameters } : null
           }
           channels={['whatsapp']}
+          smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
         />
       </>
     );
@@ -774,6 +777,7 @@ export function ReasonEditorDialog({ mode, reason, onClose }: ReasonEditorDialog
             ...(draft.whatsappBound ? (['whatsapp'] as const) : []),
           ]}
           columns={2}
+          smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
         />
       </>
     );

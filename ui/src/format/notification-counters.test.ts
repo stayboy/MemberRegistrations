@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { smsSegments, ussdScreens } from './notification-counters';
+import { smsCapViolation, smsSegments, ussdScreens } from './notification-counters';
 
 interface CounterRow {
   readonly input: string;
@@ -40,5 +40,12 @@ describe('the notification counter fixture', () => {
     expect(smsSegments('Happy day 🎉').encoding).toBe('ucs2');
     // Each extension character costs two septets, so eight characters bill sixteen.
     expect(smsSegments('{}[]~^|\\').length).toBe(16);
+  });
+
+  it('compares a measured count against the cap, reading only the cap', () => {
+    expect(smsCapViolation(3, 3)).toEqual({ segments: 3, overCap: false });
+    expect(smsCapViolation(2, 3)).toEqual({ segments: 2, overCap: false });
+    expect(smsCapViolation(4, 3)).toEqual({ segments: 4, overCap: true });
+    expect(smsCapViolation(6, 5)).toEqual({ segments: 6, overCap: true });
   });
 });

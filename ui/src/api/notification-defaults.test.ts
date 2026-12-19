@@ -30,6 +30,7 @@ describe('getNotificationDefaults', () => {
       churchName: 'Grace Chapel',
       whatsappTemplates: { announce: 'service_announce_v1', reminder: '  ' },
       slots: rawSlots,
+      smsMaxSegments: 5,
     });
 
     const defaults = await getNotificationDefaults(BASE, TOKEN);
@@ -43,6 +44,7 @@ describe('getNotificationDefaults', () => {
     expect(defaults.churchName).toBe('Grace Chapel');
     expect(defaults.whatsappTemplates).toEqual({ announce: 'service_announce_v1' });
     expect(defaults.slots).toEqual(rawSlots);
+    expect(defaults.smsMaxSegments).toBe(5);
     // Copies, not aliases: a later mutation of the read cannot reach this state.
     expect(defaults.slots[0]).not.toBe(rawSlots[0]);
   });
@@ -77,5 +79,14 @@ describe('getNotificationDefaults', () => {
 
     gatewayRequest.mockResolvedValue({ slots: { kind: 'announce' } });
     expect((await getNotificationDefaults(BASE, TOKEN)).slots).toEqual([]);
+  });
+
+  it('reads a missing segment cap as the server default, never zero', async () => {
+    gatewayRequest.mockResolvedValue({ churchName: 'Grace Chapel' });
+    // A zero fallback would warn on every body; the server's own default is 3.
+    expect((await getNotificationDefaults(BASE, TOKEN)).smsMaxSegments).toBe(3);
+
+    gatewayRequest.mockResolvedValue({ smsMaxSegments: 7 });
+    expect((await getNotificationDefaults(BASE, TOKEN)).smsMaxSegments).toBe(7);
   });
 });

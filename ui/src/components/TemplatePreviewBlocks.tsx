@@ -7,6 +7,7 @@ import type {
   NotificationTemplatePreviewBlock,
 } from '../api/notification-templates';
 import { channelLabel, slotKindLabel } from '../format/notifications';
+import { smsCapViolation } from '../format/notification-counters';
 import { offsetInWords } from '../format/notification-offset';
 import {
   ChannelRender,
@@ -190,6 +191,8 @@ export interface TemplatePreviewBlocksProps {
   readonly highlighted?: boolean;
   /** Draw the pager above the block; the page dialog hosts it in its rail. */
   readonly showPager?: boolean;
+  /** The church's cap; absent while the defaults read is in flight (no warning). */
+  readonly smsMaxSegments?: number;
 }
 
 export function TemplatePreviewBlocks({
@@ -201,12 +204,17 @@ export function TemplatePreviewBlocks({
   headNote,
   highlighted = false,
   showPager = true,
+  smsMaxSegments,
 }: TemplatePreviewBlocksProps) {
   const styles = usePreviewStyles();
   const slots = useMemo(() => previewSlots(preview), [preview]);
   const entry = slots.find((candidate) => candidate.slotId === slotId);
   const channels = entry?.channels ?? [];
   const block = previewBlock(preview, slotId, channel);
+  const smsRangeCap =
+    smsMaxSegments === undefined
+      ? null
+      : smsCapViolation(preview.smsSegmentRange.max, smsMaxSegments);
 
   return (
     <div className={styles.root}>
@@ -252,6 +260,9 @@ export function TemplatePreviewBlocks({
               caption={
                 <Text className={styles.caption}>
                   {`${preview.smsSegmentRange.min}–${preview.smsSegmentRange.max} SMS segments - measured over the audience's shortest and longest names`}
+                  {smsMaxSegments === undefined
+                    ? ''
+                    : ` · the cap is ${smsMaxSegments}${smsRangeCap?.overCap ? ' · over the cap' : ''}`}
                 </Text>
               }
             />

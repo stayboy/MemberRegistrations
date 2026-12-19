@@ -1,7 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { toGsm7 } from '../domain/gsm7.js';
 import { ConflictError, NotFoundError, ValidationError } from '../errors/domain-errors.js';
-import { DEFAULT_USSD_BUDGET, paginateUssd, smsSegments } from '../domain/notifications/render.js';
+import {
+  DEFAULT_USSD_BUDGET,
+  paginateUssd,
+  smsCapViolation,
+  smsSegments,
+} from '../domain/notifications/render.js';
 import { NOTIFICATION_BODY_VARIABLES, resolvedValues } from '../domain/notifications/variables.js';
 import type { NotificationValues } from '../domain/notifications/variables.js';
 import { applySendPolicy, type SendMode } from '../domain/notifications/send-policy.js';
@@ -38,8 +43,6 @@ import type { Db, DbClient, Row } from '../db/sql.js';
  * instead of silently changing what sends.
  */
 
-/** FR-57's default; the defaults editor does not carry the segment cap yet. */
-const SMS_MAX_SEGMENTS = 3;
 /** FR-57: an inbox body above four screens is refused. */
 const INBOX_MAX_SCREENS = 4;
 /** FR-83: the only variable a notice's WhatsApp binding adds to the closed set. */
@@ -119,6 +122,7 @@ interface DefaultsRow extends Row {
   send_to: string;
   send_hour: string;
   church_timezone: string;
+  sms_max_segments: number;
 }
 
 /** The facts a compose is approved against; a change to any of them is `409 compose_stale`. */
@@ -182,7 +186,7 @@ export class NotificationChangeRepository {
     this.assertKnownVariables(document);
     const audience = await recipientsAt(this.db, eventId, input.occurrenceDate);
     const values = this.values(event, input.occurrenceDate, occurrence, defaults, null, null);
-    this.assertBudgets(document, values, audience);
+    this.assertBudgets(document, values, audience, defaults.sms_max_segments);
 
     const flier = await this.flierToken(this.db, plan.id, plan.revision);
     const suppression = await this.suppressionState(this.db, eventId);
@@ -275,7 +279,7 @@ export class NotificationChangeRepository {
       this.assertKnownVariables(input.document);
       const audience = await recipientsAt(tx, eventId, input.occurrenceDate);
       const values = this.values(event, input.occurrenceDate, occurrence, defaults, null, null);
-      this.assertBudgets(input.document, values, audience);
+      this.assertBudgets(input.document, values, audience, defaults.sms_max_segments);
 
       // FR-94: the WhatsApp template is re-checked against the allowlist at send
       // time, so a template the provider withdrew is refused, not sent.
@@ -532,7 +536,8 @@ export class NotificationChangeRepository {
   private async defaults(client: DbClient): Promise<DefaultsRow> {
     const [row] = await client.query<DefaultsRow>(
       `select church_name, whatsapp_templates, send_mode, send_from::text as send_from,
-              send_to::text as send_to, send_hour::text as send_hour, church_timezone
+              send_to::text as send_to, send_hour::text as send_hour, church_timezone,
+              sms_max_segments
          from notification_defaults where id = 'church'`,
     );
     return {
@@ -544,6 +549,7 @@ export class NotificationChangeRepository {
         send_to: '20:00',
         send_hour: '14:00',
         church_timezone: 'Africa/Lagos',
+        sms_max_segments: 3,
       }),
       send_from: (row?.send_from ?? '08:00').slice(0, 5),
       send_to: (row?.send_to ?? '20:00').slice(0, 5),
@@ -756,22 +762,24 @@ export class NotificationChangeRepository {
   /**
    * FR-57's budgets, measured against the audience's longest first name: the
    * merged body is what an officer would see, so the cap names the channel that
-   * blew it rather than refusing "the notice".
+   * blew it rather than refusing "the notice". The SMS cap is the church's
+   * `sms_max_segments`, never a hardcoded constant.
    */
   private assertBudgets(
     document: NotificationNoticeDocument,
     values: NotificationValues,
     audience: readonly { firstName: string | null }[],
+    smsMaxSegments: number,
   ): void {
     const longest = [...audience]
       .map((member) => member.firstName ?? '')
       .sort((left, right) => right.length - left.length)[0];
     const measured = resolvedValues({ ...values, firstName: longest || values.firstName });
 
-    const sms = smsSegments(interpolate(document.sms.text, measured));
-    if (sms.segments > SMS_MAX_SEGMENTS) {
+    const sms = smsCapViolation(document.sms.text, measured, smsMaxSegments);
+    if (sms.overCap) {
       throw new ValidationError(
-        `SMS: the body needs ${sms.segments} segments; the cap is ${SMS_MAX_SEGMENTS}`,
+        `SMS: the body needs ${sms.segments} segments; the cap is ${smsMaxSegments}`,
         'reason_too_long',
       );
     }

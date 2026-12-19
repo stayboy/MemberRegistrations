@@ -23,6 +23,7 @@ import {
   renderSms,
   renderUssd,
   renderWhatsApp,
+  smsCapViolation,
   smsSegments,
   validateEmailDocument,
 } from '../../src/domain/notifications/render.js';
@@ -414,6 +415,22 @@ describe('SMS encoding and segments', () => {
 
   it('counts a GSM extension character as two', () => {
     expect(smsSegments('€'.repeat(80))).toMatchObject({ encoding: 'gsm7', length: 160 });
+  });
+
+  it('reports the measured count and whether it exceeds the church cap', () => {
+    expect(smsCapViolation('a'.repeat(306), values, 2)).toEqual({
+      segments: 2,
+      overCap: false,
+    });
+    expect(smsCapViolation('a'.repeat(307), values, 2)).toEqual({
+      segments: 3,
+      overCap: true,
+    });
+    // The body is rendered before it is measured: a variable's value counts.
+    expect(smsCapViolation('{{firstName}}', { ...values, firstName: 'a'.repeat(307) }, 3)).toEqual({
+      segments: 3,
+      overCap: false,
+    });
   });
 
   it('switches to UCS-2 at 70/67 for one emoji', () => {
