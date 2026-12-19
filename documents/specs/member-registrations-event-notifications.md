@@ -215,8 +215,9 @@
 > the same live read feeds the footer; the approved `html` shape (email carries rendered html, null
 > elsewhere) is unchanged. Behavioural; no migration, no wire change. No approval authorises a commit.
 
-> **Amendment applied 2026-12-19 (sms_max_segments observe-first), PENDING reviewer seat and owner
-> approval.** `notification_defaults` gains `sms_max_segments` (integer, default 3, bounds 1-10):
+> **Amendment applied and APPROVED 2026-12-19 (sms_max_segments observe-first; reviewed ACCEPT at
+> `db9e7a1`, owner approved the same day naming both §17 gates: migration 0046 and the defaults
+> wire-contract change).** `notification_defaults` gains `sms_max_segments` (integer, default 3, bounds 1-10):
 > the editor, composer and preview counters show the measured segment count against the cap and
 > warn over it; template save and publish do **not** refuse above the cap (owner decision
 > 2026-12-19: observe first for one cycle of real usage, enforcement deferred behind a named

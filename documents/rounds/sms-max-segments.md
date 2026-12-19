@@ -1,17 +1,17 @@
 # Round - sms-max-segments (the SMS segment cap, finally enforced)
 
-|                        |                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN — grill round answered: owner Q4 = "take 3" (observe first, no refusal yet) (2026-12-19); spec amendment next |
-| Tier                   | 1 — pending grill (Q1 settles it; a defaults field carries a migration gate, §17)                                  |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                    |
-| Base                   | `92289f1`                                                                                                          |
-| Review rounds          | 0                                                                                                                  |
-| Gate runs in parent    | 1                                                                                                                  |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause)                       |
-| Workers                | `single`                                                                                                           |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                            |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                  |
+|                        |                                                                                              |
+| ---------------------- | -------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — spec amendment APPROVED with both §17 gates named (2026-12-19); worker slices next    |
+| Tier                   | 1 — pending grill (Q1 settles it; a defaults field carries a migration gate, §17)            |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                              |
+| Base                   | `92289f1`                                                                                    |
+| Review rounds          | 0                                                                                            |
+| Gate runs in parent    | 1                                                                                            |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause) |
+| Workers                | `single`                                                                                     |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                      |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                            |
 
 ## Context
 
@@ -336,6 +336,14 @@ smoke`; spec reviewed before dispatch. Parks: both gates unless named, reviewer 
 ### Spec review (2026-12-19)
 
 The amendment went through five passes on the probed free 1214 seat (independent of the parent author): REWORK (FR-31 control, wire naming, send-never-measures, helper, surfaces), REWORK (SP-FR-8 voice, enumeration, fallback, AC-64 alignment), REWORK (AC-105 live contradiction), then **ACCEPT** on db9e7a1; the reviewer P3 (restoring the reason editor screen-count statement) is applied in the approval commit. Pending the owner approval naming both gates.
+
+### Owner approval (2026-12-19)
+
+The owner approved the amendment naming **both §17 gates**: the `notification_defaults` migration
+0046 and the defaults wire-contract change (`smsMaxSegments` read/write + regenerated
+`openapi.json`). Observe-first stands: counters warn, template save/publish do not refuse, the
+notice refusal reads the field. The worker dispatches on this approval; push/pr/merge wait on
+separate words.
 
 ## Plan
 
