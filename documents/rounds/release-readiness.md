@@ -1,17 +1,17 @@
 # Round - release-readiness (cutover gates checklist and grill)
 
-|                        |                                                                                                 |
-| ---------------------- | ----------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "take 3" (release readiness, item 3 of the status report) (2026-12-19); grill next |
-| Tier                   | 1 — pending grill (Q1 settles it)                                                               |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                 |
-| Base                   | `844708f`                                                                                       |
-| Review rounds          | 0                                                                                               |
-| Gate runs in parent    | 1                                                                                               |
-| Spec                   | none yet — the checklist lands in a subspec or this doc before any cutover step (§1)            |
-| Workers                | `single`                                                                                        |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                         |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                               |
+|                        |                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| Status                 | PARKED — owner "skip this for all mvp local release first" (2026-12-19); the local MVP release goes first |
+| Tier                   | 1 — pending grill (Q1 settles it)                                                                         |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                           |
+| Base                   | `844708f`                                                                                                 |
+| Review rounds          | 0                                                                                                         |
+| Gate runs in parent    | 1                                                                                                         |
+| Spec                   | none yet — the checklist lands in a subspec or this doc before any cutover step (§1)                      |
+| Workers                | `single`                                                                                                  |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                   |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                         |
 
 ## Context
 
@@ -335,9 +335,11 @@ Pending.
 
 ## Review
 
-Seat: pending — no reviewer has run yet.
+Seat: consistent — grill round 1 ran on the free 1214 seat (see Grill); parked before answers at the owner's direction, so no reviewer was needed.
 
 ## Deviations
+
+- **Parked by the owner (2026-12-19):** "skip this for all mvp local release first". The grill round above is recorded unanswered; resume from the owner answers when the local MVP release is cut.
 
 - The round opens on the owner's "take 3" (2026-12-19), read as item 3 of the status report
   (release readiness). No cutover step is taken until the checklist is written, reviewed, and
