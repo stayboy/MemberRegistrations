@@ -285,7 +285,7 @@ segment cap is a content rule (template save/publish), the plan cap a spend rule
 counts messages, not segments. The segment cap is specified observe-first (2026-12-19: field default 3, bounds 1-10, counters
 warn, no save/publish refusal; the notice hardcode is retired by that round) and lands with its
 round; enforcement is deferred behind a named later round. The seam is `smsCapViolation` once it lands, so a message is never measured twice by two definitions. The
-`sms_max_segments` backlog row tracks the deferred enforcement and remains its own round.
+`sms_max_segments` backlog row tracks the deferred enforcement round.
 
 ## Deployment scope (SP-FR-9)
 
