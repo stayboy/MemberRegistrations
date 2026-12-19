@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                                             |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - amendments written from the answered model-interactivity grill (2026-12-19); independent spec review and owner approval pending                                                                                      |
+| Status                 | OPEN - amendments written; 1214 spec review returned REWORK (five P1s, six P2s, nits), all findings applied; confirmation pass and owner approval pending                                                                   |
 | Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                              |
 | Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes")                                 |
 | Base                   | `92289f1`                                                                                                                                                                                                                   |
-| Review rounds          | 0                                                                                                                                                                                                                           |
-| Gate runs in parent    | 0                                                                                                                                                                                                                           |
+| Review rounds          | 1 (spec review REWORK; findings applied; confirmation pass)                                                                                                                                                                 |
+| Gate runs in parent    | 3 (fast, docs, fast re-run after the review fixes)                                                                                                                                                                          |
 | Spec                   | `documents/specs/member-registrations-assistant.md` (AC-5, AC-9, AC-11, AC-13, AC-14, AC-18, AC-23 amended; AC-24 added; decisions 14, 16, 19 amended; decisions 21-24 added; R3/R4/R5 rows; Testing Decisions; change log) |
 | Workers                | `single` (parent-authored docs)                                                                                                                                                                                             |
 | Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (spec amendments)                                                                                                                                                              |
@@ -15,10 +15,10 @@
 
 ## Seats
 
-| Seat        | Picked (local) | Window   | Class          | Candidate probed                              | Basis                                                                                                                                                     |
-| ----------- | -------------- | -------- | -------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| grill-flash | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free`           | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions). |
-| reviewer    | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` (pending) | Non-code spec review ranks 1214 first (AGENTS.md 3/10a as amended 2026-12-17); free 1214 probed OK; dispatch after the amendments are written.            |
+| Seat        | Picked (local) | Window   | Class          | Candidate probed                    | Basis                                                                                                                                                                                         |
+| ----------- | -------------- | -------- | -------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill-flash | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions).                                     |
+| reviewer    | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` | Non-code spec review ranks 1214 first (AGENTS.md 3/10a as amended 2026-12-17); free 1214 probed OK; reviewed the amended text: REWORK on five P1s/six P2s, all applied; confirmation pending. |
 
 ## Grill
 
@@ -84,12 +84,16 @@ Acceptance criteria (round):
 
 ## Verification
 
-| Gate         | Command                        | Result                                                 |
-| ------------ | ------------------------------ | ------------------------------------------------------ |
-| docs profile | `node scripts/verify.mjs docs` | see signature below (skill, check-round, format, meta) |
-| fast profile | `node scripts/verify.mjs fast` | pass 4/4 (format, lint, typecheck, test)               |
+| Gate         | Command                        | Result                                      |
+| ------------ | ------------------------------ | ------------------------------------------- |
+| fast profile | `node scripts/verify.mjs fast` | pass 4/4 (format, lint, typecheck, test)    |
+| docs profile | `node scripts/verify.mjs docs` | pass 4/4 (skill, check-round, format, meta) |
 
-gate-run 2026-12-19T12:40:53.743Z profile=docs steps=4/4 lines=4 bytes=733
+Note: one `fast` test run failed two API tests (`members-crud` page/query-count aggregation and
+`subscriptions` legacy null-field row); both pass in isolation, and the immediate full `fast` re-run
+passed (1925+ tests) - within the two-re-run flake limit and recorded here.
+
+gate-run 2026-12-19T12:58:27.794Z profile=fast steps=4/4 lines=4 bytes=913
 
 ## Git writes
 
@@ -97,6 +101,7 @@ gate-run 2026-12-19T12:40:53.743Z profile=docs steps=4/4 lines=4 bytes=733
 | ----- | -------- | ------ | ------- | ------------------------------------------------------------------------------------------ |
 | 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's answers open the recording round.           |
 | 2     | `parent` | commit | -       | Round doc first, local only; the git-executor seat is not required for a local doc commit. |
+| 3     | `parent` | commit | -       | Apply the spec-review REWORK findings (five P1s/six P2s/nits), local only.                 |
 
 ## Mock sign-off
 
@@ -106,6 +111,43 @@ the owner's Q3 refinement answer).
 ## Mock parity
 
 n/a - no mock.
+
+## Review
+
+**Spec review round 1 — REWORK (2026-12-19)** by the independent reviewer (`opencode/deepseek-v4.1-flash-free`,
+the 1214 free rung, off-peak; non-code review ranks 1214 first). All 28 catalogue quotes were checked
+as still resolving in the amended text. Findings and fixes:
+
+- **P1-1** "effort is never officer-visible" contradicted AC-11/AC-12 (the Admin page shows effort) —
+  qualified: effort is never shown in the chat window, assistant responses or error copy; visible
+  only on the Admin Assistant settings page (AC-11).
+- **P1-2** workflow-scoped prompt left the page-explanation escape undefined and overstated the
+  composer clause — AC-23 now says the composer is for questions/commands _within the workflow
+  scope_, the request carries the AC-9/AC-24 envelope plus `selectedCapabilityId`/`flowContext`,
+  and the generic "What Is This Page?" entry sends a page-scoped request without
+  `selectedCapabilityId`.
+- **P1-3** AC-9 still named minimised tool results while R5 is single-shot — AC-9 now names the
+  page/workflow-scoped prompt, typed minimal page context and bounded history, with no server
+  read-tool results.
+- **P1-4** Q5's `PROMPT_VERSION` and no-live-eval-harness rule were absent — added to decision 22
+  and Testing Decisions.
+- **P1-5** AC-18's Given overstated the chat-route audit — reworded to a chat-route validated model
+  proposal (or another server-audited assistant capability action) with outcome `proposed`, the
+  owning-route audit, and palette/pre-prompt not counted yet.
+- **P2s**: AC-10 "unmatched free text" (palette-first); decision 23 one `navigate` at most and the
+  per-level budget bucket; R3/R4/R5 claim mapping split (R3 AC-23 flow only, composer question R5;
+  R4 AC-18 schema/migration, chat-route row R5; R5 adds AC-18 chat-route audit and AC-23 composer
+  question); AC-5 grounded also in the built-route navigation directory; decision 22 envelope includes
+  `flowContext`; Testing Decisions add per-level effort/422/Admin effort control, workflow-filtered
+  history and the page-scoped escape; AC-24 adds the client contact-value guard.
+- **Nits**: change-log entry names decisions 16/19, the R3/R4/R5 rows and Testing Decisions;
+  decision 14 "table (above)".
+
+Confirmation pass: pending.
+
+## Acceptance
+
+Pending: confirmation pass ACCEPT and owner approval of the amended text.
 
 ## Acceptance
 
