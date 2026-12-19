@@ -42,11 +42,18 @@ implementation is gated by tickets 01-24 plus 11a and 15a. **2026-11-13:** page 
 
 **2026-12-19 — assistant sidebar capacity amendment (Q5 modified).** The owner answered the
 workflow-onboarding grill round all yes and modified Q5: the sidebar shows **up to five** eligible
-Suggested Workflows entries with `View more...` opening a `DialogShell` dialog for the remainder
-(generic and placeholder trios stay three). §4.2 rule 9 and AC-67 now carry that capacity; the
-block behaviour remains owned by `documents/specs/member-registrations-assistant.md`. Fresh
-independent spec review returned Spec: ACCEPT 2026-12-19; owner approved the amended text on
-2026-12-19.
+Suggested Workflows entries with `View more...` opening a `DialogShell` dialog (generic and placeholder
+trios stay three). §4.2 rule 9 and AC-67 now carry that capacity; the block behaviour remains owned
+by `documents/specs/member-registrations-assistant.md`. Fresh independent spec review returned Spec:
+ACCEPT 2026-12-19; owner approved the amended text on 2026-12-19.
+
+**2026-12-19 — View more dialog amendment (owner, 2026-12-19).** The owner directed "display
+workflows in dialog as grid, instead of dropdown with a little more context for user judgment in
+selection" and chose option 2 with a search box: the `View more...` dialog shows **all eligible
+workflows** on the page as a responsive two-column context-card grid with a search box, Title Case
+label plus one-line description and a pager of four cards per page (Prev/Next plus a page indicator;
+search resets to page 1), instead of the remainder only; §4.2 rule 9 and AC-67 mirror the assistant spec AC-2/AC-3
+and decision 26.
 
 **2026-12-19 — required create-member fields amendment (owner, 2026-12-19).** The owner fixed
 `dob`, `gender` and `placeOfResidence` as required fields. FR-71 now makes date of birth, gender
@@ -91,6 +98,7 @@ amendment; independent spec review recorded in the assistant spec change log.
 | 2026-12-16: the publish door is wired to FR-98 (notifications spec): FR-42b/AC-56 immediate attempt with pick and typed-acknowledgement dialogs only on refusal, per-code refusal titles, held warning, openedPlan banner; AC-62's card clause aligns to AC-52's coverage words (owner grill, all yes 2026-12-15; the publishing verb is named Publish, not Activate, owner 2026-12-16)                                                                                                                                        |
 | 2026-12-17: assistant shell entry amendment - §4.2 rule 9 and AC-67 add the shell-level assistant launcher and the sidebar Assistant block (Suggested Workflows, hidden when the flag is off, on `#/connect` and on `/v`); the block behaviour is owned by `documents/specs/member-registrations-assistant.md` (owner answered the implementation grill round "all yes" and instructed "put this under feature flag"; owner-directed 1214 (`cline-pass`) review ACCEPT 2026-12-17; owner approved 2026-12-17).                 |
 | 2026-12-19: assistant sidebar capacity amendment - §4.2 rule 9 and AC-67 now place up to five Suggested Workflows entries in the shell (with `View more...` opening a `DialogShell` dialog for the remainder) instead of three; the block behaviour remains owned by `documents/specs/member-registrations-assistant.md` (owner answered the workflow-onboarding grill round all yes with Q5 modified to up to five + View more; fresh independent spec review ACCEPT 2026-12-19; owner approved the amended text 2026-12-19). |
+| 2026-12-19: View more dialog amendment (owner) - §4.2 rule 9 and AC-67 now show all eligible workflows in a paginated two-column context-card grid with a search box and Title Case label plus one-line description instead of the remainder only; the block behaviour remains owned by the assistant spec (owner directed grid + search box + pager and chose option 2, 2026-12-19; spec review recorded in the assistant spec change log).                                                                                   |
 
 ---
 
@@ -312,8 +320,7 @@ that signing in as a different officer changes what that officer can see or do (
 9. **Assistant shell entry (pointer, 2026-12-17; capacity amended 2026-12-19).** When the assistant feature flag is on,
    `AppShell` owns one assistant launcher and the sidebar carries its own labelled **Assistant**
    block ("Suggested Workflows", up to five entries from the capability registry for the current
-   route/context, with `View more...` opening a `DialogShell` dialog listing the remainder when more
-   than five are eligible; the 56 px rail and narrow viewport collapse it to one icon button opening
+   route/context, with `View more...` opening a `DialogShell` dialog showing all eligible workflows on the page as a two-column context-card grid with a search box, Title Case label plus one-line description and a four-card pager when more than five are eligible; the 56 px rail and narrow viewport collapse it to one icon button opening
    a Fluent `Menu` of the same shown entries (up to five, then `View more...` when more are eligible)
    plus `Open Assistant`; the menu's contents are owned by assistant AC-3). The block sits between the section submenu and
    the sidebar footer, does not displace or restyle submenu links, is not a page action under
@@ -1337,7 +1344,7 @@ not a preview, and no preview is drawn on it (owner, 2026-11-26). (FR-42b)
 
 ### AC-66: **Given** a **recurring** event whose read reports `schedule.locked: false`, **When** the edit form opens, **Then** the schedule builder is editable, and **When** the officer saves a rule that differs from the stored one, **Then** exactly one `PUT /v1/events/{id}/schedule` is sent with the matching arm. **Given** the same event with `schedule.locked: true`, **Then** the schedule renders read-only, the specific cause from `schedule.reasons` is named, no schedule control is offered, and saving the identity sends no schedule write. **Given** an unchanged rule, **Then** no `PUT` is sent, and no Repeats switch is present on the edit surface. (FR-42h)
 
-### AC-67: **Given** the assistant feature flag is on and a signed-in officer is on any routed page, **When** the shell renders, **Then** `AppShell` renders one assistant launcher and the sidebar renders its labelled Assistant block with up to five Suggested Workflows entries for the route/context, with `View more...` opening a `DialogShell` dialog listing the remainder when more than five are eligible (one icon button opening a Fluent `Menu` of the same shown entries plus `View more...` when eligible plus `Open Assistant` when the sidebar is the 56 px rail), outside the page's FR-9a action row; **Given** the flag is off, **Then** neither renders and no assistant request is issued; **Given** `/connect` or the public acceptance page `/v`, **Then** neither renders. (§4.2 rule 9; assistant AC-1…AC-3, AC-21)
+### AC-67: **Given** the assistant feature flag is on and a signed-in officer is on any routed page, **When** the shell renders, **Then** `AppShell` renders one assistant launcher and the sidebar renders its labelled Assistant block with up to five Suggested Workflows entries for the route/context, with `View more...` opening a `DialogShell` dialog showing all eligible workflows on the page as a two-column context-card grid with a search box, Title Case label plus one-line description and a four-card pager when more than five are eligible (one icon button opening a Fluent `Menu` of the same shown entries plus `View more...` when eligible plus `Open Assistant` when the sidebar is the 56 px rail), outside the page's FR-9a action row; **Given** the flag is off, **Then** neither renders and no assistant request is issued; **Given** `/connect` or the public acceptance page `/v`, **Then** neither renders. (§4.2 rule 9; assistant AC-1…AC-3, AC-21)
 
 ### AC-68: **Given** the Add member or Edit member form, **When** date of birth, gender or place of residence is missing or invalid (including no explicit gender choice), **Then** an inline message shows and no request is sent; **When** the operator submits the complete required fields, **Then** `POST /v1/members` (or `PUT` on edit) carries them; **Given** an edit of a legacy member missing them, **Then** the form requires completion before save; **Given** member import, `POST /v1/visitors` (first-time visitor registration) or USSD registration approval, **Then** their documented optional-field exceptions remain. (FR-71; 2026-12-19)
 
