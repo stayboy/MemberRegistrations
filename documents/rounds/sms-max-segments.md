@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — spec amendment APPROVED with both §17 gates named (2026-12-19); worker slices next                                                                      |
+| Status                 | ACCEPTED — Tier 2 ACCEPT on the ollama 1214 rung (free rung exhausted on dispatch); awaiting the owner's push/pr/merge words                                   |
 | Tier                   | 2 — Q1 settled: migration + wire field + independent review (migration also carries the §17 gate)                                                              |
 | Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                                                                |
 | Base                   | `92289f1`                                                                                                                                                      |
@@ -372,11 +372,23 @@ gate-run 2026-12-19T13:26:41.682Z profile=fast steps=4/4 lines=4 bytes=881
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** — Tier 2 ACCEPT without blocking findings on `ceab135`. Parent `verify:fast` 4/4 and
+`npm run smoke` PASS (0046 applied). Observe-first stands: the field and the warnings landed, the
+save/publish refusal did not. This round is attended: push, PR and merge wait on the owner's separate
+word. Six P3 notes are deferred to the backlog row `sms_max_segments P3s (Tier 2 review)`.
 
 ## Review
 
-Seat: pending — no reviewer has run yet.
+**Tier 2 — ACCEPT** on `ceab135` by the ollama 1214 rung. The free opencode rung probed PROBE_OK at
+08:00 but refused the review dispatch (usage limit), so the paid serving ran it — the ranking's next
+rung, recorded here. Spec axis: every criterion met with line evidence (migration, wire, counters,
+hardcode retirement with the raised-cap proof, helper, mock sign-off). Six P3 notes, none blocking
+(comment accuracy on the helper and two stale "never bounded" comments; the client defaults parser
+should bound 1-10 rather than accept any finite number; two partial test mocks lack the field; the
+preview rail line shows no cap though the block caption does). Backlogged.
+
+Seat: consistent — reviewer `ollama-cloud/deepseek-v4.1-flash:1214` is independent of the worker
+`ollama-cloud/deepseek-v4.1-flash:1017`.
 
 ## Mock sign-off
 
