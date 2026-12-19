@@ -3079,7 +3079,7 @@ the channels it drafts, the notices that used it, its state and **Edit**/**Retir
 edited, **Then** its label, its **About**, one body with the required `{{reason}}`, its email subject and its WhatsApp template with
 ordered parameters are editable, a body or subject without `{{reason}}` is refused
 `422 reason_placeholder_required`, and the save enforces **no** SMS segment cap - the SMS count warns against `sms_max_segments`
-(FR-57) and the change-notice path refuses above the field value (FR-57, AC-64); **When** a reason is retired, **Then** it is not offered in the composer and every notice that
+(FR-57) and the change-notice path refuses above the field value (FR-57, AC-64), and the screen count is measured, not bounded; **When** a reason is retired, **Then** it is not offered in the composer and every notice that
 used it still reads the text it sent. The editor MAY present these in **steps**; a step MUST appear only for a
 channel the reason drafts, and the **review MUST be the last step**. The Reason step offers **Also draft email** and **Bind a WhatsApp template**: ticking one adds its step, unticking removes it and saves no content for that channel, and re-ticking starts that channel empty. Its live steps MUST show the render previews
 stacked beneath the fields - the **Reason** step the SMS bubble and the inbox row (the body is theirs), the

@@ -333,6 +333,10 @@ smoke`; spec reviewed before dispatch. Parks: both gates unless named, reviewer 
 `mimo-v2.6-flash-free`, `subq-savant-1.4-free`, `flint-v1.1-free`, `hy4-flash-free`, `iceman-free`,
 `nemotron-3.5-super-vl-free`, `nemotron-3.5-lightning-free`, `big-pickle` (10 free models).
 
+### Spec review (2026-12-19)
+
+The amendment went through five passes on the probed free 1214 seat (independent of the parent author): REWORK (FR-31 control, wire naming, send-never-measures, helper, surfaces), REWORK (SP-FR-8 voice, enumeration, fallback, AC-64 alignment), REWORK (AC-105 live contradiction), then **ACCEPT** on db9e7a1; the reviewer P3 (restoring the reason editor screen-count statement) is applied in the approval commit. Pending the owner approval naming both gates.
+
 ## Plan
 
 Amend the notifications spec per amended Q7/Q4, review it on the next `reviewer-pro` rung (free
