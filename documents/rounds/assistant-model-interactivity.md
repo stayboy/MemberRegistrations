@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                                             |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - amendments written; 1214 spec review returned REWORK (five P1s, six P2s, nits), all findings applied; confirmation pass and owner approval pending                                                                   |
+| Status                 | OPEN - amendments written; 1214 spec review ACCEPT 2026-12-19 (REWORK findings and confirmation-pass wording fixes applied); owner approval of the amended text pending                                                     |
 | Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                              |
 | Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes")                                 |
 | Base                   | `92289f1`                                                                                                                                                                                                                   |
-| Review rounds          | 1 (spec review REWORK; findings applied; confirmation pass)                                                                                                                                                                 |
-| Gate runs in parent    | 3 (fast, docs, fast re-run after the review fixes)                                                                                                                                                                          |
+| Review rounds          | 2 (round 1 REWORK, findings applied; round 2 confirmation REWORK on two wording P2s, fixed; final confirmation ACCEPT 2026-12-19)                                                                                           |
+| Gate runs in parent    | 5 (fast, docs, fast re-runs after the review fixes)                                                                                                                                                                         |
 | Spec                   | `documents/specs/member-registrations-assistant.md` (AC-5, AC-9, AC-11, AC-13, AC-14, AC-18, AC-23 amended; AC-24 added; decisions 14, 16, 19 amended; decisions 21-24 added; R3/R4/R5 rows; Testing Decisions; change log) |
 | Workers                | `single` (parent-authored docs)                                                                                                                                                                                             |
 | Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (spec amendments)                                                                                                                                                              |
@@ -89,11 +89,12 @@ Acceptance criteria (round):
 | fast profile | `node scripts/verify.mjs fast` | pass 4/4 (format, lint, typecheck, test)    |
 | docs profile | `node scripts/verify.mjs docs` | pass 4/4 (skill, check-round, format, meta) |
 
-Note: one `fast` test run failed two API tests (`members-crud` page/query-count aggregation and
-`subscriptions` legacy null-field row); both pass in isolation, and the immediate full `fast` re-run
-passed (1925+ tests) - within the two-re-run flake limit and recorded here.
+Note: two full-suite `fast` test runs failed the same two API tests (`members-crud` page/query-count
+aggregation and `subscriptions` legacy null-field row) under parallel-load PGlite timing; both pass
+in isolation (39/39) and a full `fast` re-run passed 4/4 (signature 12:58:27Z recorded in Git
+history). Recorded here per the two-re-run rule; docs profile and mock-claims are unaffected.
 
-gate-run 2026-12-19T12:58:27.794Z profile=fast steps=4/4 lines=4 bytes=913
+gate-run 2026-12-19T13:06:31.863Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Git writes
 
@@ -143,12 +144,19 @@ as still resolving in the amended text. Findings and fixes:
 - **Nits**: change-log entry names decisions 16/19, the R3/R4/R5 rows and Testing Decisions;
   decision 14 "table (above)".
 
-Confirmation pass: pending.
+Confirmation round 2 returned REWORK on two wording-only P2s (stale "tool results" passages in Solution,
+Data-processor boundary, story 37 and Testing seam 1; the effort-visibility test line) plus two nits
+(DOM seam effort control; duplicate Acceptance heading). All fixed: the single-shot prompt envelope is
+consistent across the spec, effort visibility wording aligned, DOM seam effort control added, duplicate
+heading removed. **Final confirmation: Spec: ACCEPT 2026-12-19** on the fixed text (full `c37a89f0…`,
+from Problem Statement `da410c8a…`).
 
 ## Acceptance
 
-Pending: confirmation pass ACCEPT and owner approval of the amended text (docs and fast profiles
-green; 1214 spec review REWORK findings applied).
+Spec review: **Spec: ACCEPT 2026-12-19** (fixes confirmed). Gate profiles green; mock-claims 77/77.
+**Owner approval of the amended text is pending** — the decisions are settled by the 2026-12-19
+grill answers; the amended spec text needs the owner's explicit approval before R3. Landing awaits
+the owner's word.
 
 ## Deviations
 
