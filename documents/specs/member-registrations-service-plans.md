@@ -282,12 +282,10 @@ until then `ai.state` stays `not_built` and the matrix values stand as design.
 
 The plan does **not** subsume `sms_max_segments`. They are different policies over the same send: the
 segment cap is a content rule (template save/publish), the plan cap a spend rule (fan-out). The plan
-counts messages, not segments. The segment cap landed observe-first on 2026-12-19 (field default 3, bounds 1-10, counters warn,
-no save/publish refusal yet; the hardcode is retired) — enforcement is deferred behind its own
-round, below. The one shared seam is
-measurement: both read the renderer's segment measurement through the same helper when the segment
-cap lands, so a message is never measured twice by two definitions. The `sms_max_segments` backlog
-row remains its own round.
+counts messages, not segments. The segment cap is specified observe-first (2026-12-19: field default 3, bounds 1-10, counters
+warn, no save/publish refusal; the notice hardcode is retired by that round) and lands with its
+round; enforcement is deferred behind a named later round. The seam is `smsCapViolation` once it lands, so a message is never measured twice by two definitions. The
+`sms_max_segments` backlog row tracks the deferred enforcement and remains its own round.
 
 ## Deployment scope (SP-FR-9)
 

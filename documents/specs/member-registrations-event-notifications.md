@@ -901,8 +901,8 @@ body_text?}`, WhatsApp `{name, parameters[]}` whose optional header media is res
   above **four screens**. `sms_max_segments` (default **3**, bounds 1-10) sits on `notification_defaults`; the editor,
   composer and preview counters show the measured count **against the cap** and warn over it.
   Template save and publish do not refuse above the cap yet (observe-first, 2026-12-19; FR-57);
-  the change-notice path refuses above the field value. Until enforcement lands the template counters are advisory;
-  the change-notice path still refuses above the field value.
+  the change-notice path refuses above the field value; until enforcement lands the template
+  counters are advisory.
   `sms_confirm_threshold` stays the spend guard, not a length guard.
 - **Zero recipients still needs a matching, ready template** (R3): the revision succeeds with zero counts only when a
   template matches the event; no match is `422 no_matching_template` whatever the recipient count, and a match with no
@@ -1899,7 +1899,7 @@ re-opened.
   evaluated at delivery time.
 - **FR-30 (verification exempt).** Verification and OTP messages MUST bypass settings, blocks and mutes.
 - **FR-31 (defaults).** The church defaults - the **standard schedule preset**, church name, signature,
-  reply-to, SMS threshold, digest recipient and switch, the WhatsApp allowlist, the composer's
+  reply-to, SMS threshold, `sms_max_segments`, digest recipient and switch, the WhatsApp allowlist, the composer's
   `change_whatsapp` default, and the send mode,
   hours and zone - MUST be **policy and chrome, not content**. They MUST be editable on the **Admin page**, and there
   MUST be one editor: a new template MUST **pre-select** its schedule from the preset and no notification surface MUST
@@ -1907,7 +1907,7 @@ re-opened.
   not a pointer: nothing can be archived out from under it, and there is no `standard_pattern_in_use` refusal to make.
   A new template pre-selects the preset's slots and the officer edits them (FR-76). The defaults list carries `sms_max_segments` (default 3, bounds 1-10): counters warn over it,
   template save/publish do not yet refuse (observe-first, FR-57), and the change-notice path
-  refuses above the field value. No editor control for the field exists this round: until the
+  refuses above the field value. No editor control for the field exists yet: until the
   defaults editor screen lands (backlogged), the value is settable only through the defaults
   write (`PUT /v1/notification-defaults`).
 - **FR-32 (delivery log).** The **Deliveries** page MUST show per-instance counts and a grid of deliveries with
@@ -2075,7 +2075,7 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   USSD body above **four screens** MUST be refused. `notification_defaults` carries `sms_max_segments` (integer, default **3**, bounds **1-10**, named
   check + write-schema bounds; an out-of-range defaults write is refused `422 validation_error`
   naming `smsMaxSegments` and the 1-10 range). The wire property is **`smsMaxSegments`** on both
-  defaults reads and writes; a legacy row without the column reads the same `3` fallback
+  defaults reads and writes; an absent `church` row reads the same `3` fallback
   `smsConfirmThreshold`'s `250` pattern sets, and clients warn **nothing** while the defaults
   read is in flight (never a `0` fallback that warns on every body). The segment count MUST
   be shown live **against that cap**: the editor, notice composer, reason-editor sample and preview warn when the measured count
@@ -2085,8 +2085,9 @@ cadence_too_coarse` when the deployed trigger cadence is coarser than 15 minutes
   round. The change-notice path **refuses above the field value** on its widest-known-recipient
   basis - no hardcoded constant remains. The comparison is one domain helper,
   `smsCapViolation(body, values, cap)`, beside `smsSegments`/`renderSms` in
-  `src/domain/notifications/render.ts`, called by the notice refusal, the counters and the
-  preview flag; client counters keep their parity-pinned copies and share only the cap input.
+  `src/domain/notifications/render.ts`, called by the notice refusal and the preview flag; the client counters
+  carry the same comparison in their parity-pinned copies, reading only the cap from the defaults
+  read.
   **Fan-out and send never measure or refuse on this
   cap**: the spend rule stays `sms_confirm_threshold` (and, when it lands, the service-plans
   per-channel SMS cap, SP-FR-8). **The save-time refusal this clause used to carry was
@@ -2791,8 +2792,9 @@ label carries their count, and the terminal failures stay counted beside it. (FR
 ### AC-64: **Given** a WhatsApp revision whose ordered parameter resolves empty, **When** a revision is attempted, **Then** it is refused; **Given** a USSD body above four screens, **Then** it is refused; **Given** an SMS body at or below `sms_max_segments`, **Then** save and publish succeed with no
 
 warning; **Given** a body above it, **Then** save and publish still succeed (observe-first,
-2026-12-19) while the editor, composer and preview counters show the measured count against the
-cap and warn over it; **And** the change-notice path refuses above the field value on its
+2026-12-19) while the editor, notice composer, reason-editor sample and preview
+counters show the measured count against the cap and warn over it (the preview warns when its
+audience range maximum exceeds the cap); **And** the change-notice path refuses above the field value on its
 widest-known-recipient basis, following a raised cap with no hardcoded constant. (FR-57)
 
 ### AC-65 (**amended** - zero recipients no longer excuses a missing template, R3): **Given** a plan whose audience has zero recipients and a matching template, **When** a revision is made in force, **Then** it succeeds with zero counts and no inbox row is written; **Given** no matching template, **Then** it answers `422 no_matching_template` (FR-80); **Given** an empty or whitespace-only body on any channel the officer touches, **Then** save answers `422 template_empty`. (FR-57, FR-58, FR-80, EC-3)
