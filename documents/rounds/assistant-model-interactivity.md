@@ -1,24 +1,25 @@
 # Round - assistant-model-interactivity (R3 model-interactivity spec amendments)
 
-|                        |                                                                                                                                                                                                                             |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - amendments written; 1214 spec review ACCEPT 2026-12-19 (REWORK findings and confirmation-pass wording fixes applied); owner approval of the amended text pending                                                     |
-| Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                              |
-| Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes")                                 |
-| Base                   | `92289f1`                                                                                                                                                                                                                   |
-| Review rounds          | 2 (round 1 REWORK, findings applied; round 2 confirmation REWORK on two wording P2s, fixed; final confirmation ACCEPT 2026-12-19)                                                                                           |
-| Gate runs in parent    | 5 (fast, docs, fast re-runs after the review fixes)                                                                                                                                                                         |
-| Spec                   | `documents/specs/member-registrations-assistant.md` (AC-5, AC-9, AC-11, AC-13, AC-14, AC-18, AC-23 amended; AC-24 added; decisions 14, 16, 19 amended; decisions 21-24 added; R3/R4/R5 rows; Testing Decisions; change log) |
-| Workers                | `single` (parent-authored docs)                                                                                                                                                                                             |
-| Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (spec amendments)                                                                                                                                                              |
-| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                                      |
+|                        |                                                                                                                                                                                                                                                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN - model-interactivity text owner-approved and 1214 ACCEPT; workflow-onboarding amendments reviewed (REWORK findings applied); confirmation pass and owner approval of the onboarding text pending                                                                                                                 |
+| Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                                                                                                                         |
+| Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes"; workflow-onboarding round: all yes with Q2 agreed and Q5 modified to up to five + View more)                               |
+| Base                   | `92289f1`                                                                                                                                                                                                                                                                                                              |
+| Review rounds          | 2 (round 1 REWORK, findings applied; round 2 confirmation REWORK on two wording P2s, fixed; final confirmation ACCEPT 2026-12-19)                                                                                                                                                                                      |
+| Gate runs in parent    | 6 (fast, docs, fast re-runs after review fixes, docs after onboarding)                                                                                                                                                                                                                                                 |
+| Spec                   | `documents/specs/member-registrations-assistant.md` (AC-2, AC-3, AC-5, AC-9, AC-11, AC-13, AC-14, AC-18, AC-23 amended; AC-24 added; decisions 14, 16, 19 amended; decisions 21-25 added; R3/R4/R5 rows; Testing Decisions; change log); `documents/specs/member-registrations-ui.md` (§4.2 rule 9, AC-67, change log) |
+| Workers                | `single` (parent-authored docs)                                                                                                                                                                                                                                                                                        |
+| Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (spec amendments)                                                                                                                                                                                                                                                         |
+| Verbs this round needs | `branch`, `commit`; `push`, `pr`, `merge` on the owner's separate word                                                                                                                                                                                                                                                 |
 
 ## Seats
 
-| Seat        | Picked (local) | Window   | Class          | Candidate probed                    | Basis                                                                                                                                                                                         |
-| ----------- | -------------- | -------- | -------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| grill-flash | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions).                                     |
-| reviewer    | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` | Non-code spec review ranks 1214 first (AGENTS.md 3/10a as amended 2026-12-17); free 1214 probed OK; reviewed the amended text: REWORK on five P1s/six P2s, all applied; confirmation pending. |
+| Seat                     | Picked (local) | Window   | Class          | Candidate probed                    | Basis                                                                                                                                                                                                                   |
+| ------------------------ | -------------- | -------- | -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill-flash              | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions).                                                               |
+| reviewer                 | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` | Non-code spec review ranks 1214 first (AGENTS.md 3/10a as amended 2026-12-17); free 1214 probed OK; reviewed the amended text: REWORK on five P1s/six P2s, all applied; final confirmation **Spec: ACCEPT 2026-12-19**. |
+| grill-flash (onboarding) | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Free 1214 rung probed OK; served the workflow-onboarding round (11 questions). Owner answered all yes with Q2 agreed and Q5 modified to up to five + View more.                                                         |
 
 ## Grill
 
@@ -33,27 +34,51 @@ agreed** ("note workflow scoped as well"); **Q11 agreed** ("this should follow h
 work; admin can choose models and effort to define these levels"). The seat then answered the two
 follow-up questions and asked three refinement questions, answered **all yes**.
 
-| Q      | Frontier (summary)                                                 | Recommendation (as answered)                                                                                                                                                                                     |
-| ------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1     | Request envelope and conversation history                          | Stateless server; client sends bounded recent history (last 3 exchanges / 6 turns, server-capped); no flow answers/drafts/raw contacts/OTP/tokens; no server transcript                                          |
-| Q2     | Palette-first dispatch and response envelope                       | Palette/pre-prompt matches execute locally with no model call; unmatched free text calls the model; typed `200` envelope; palette mode returns notice only, client renders palette                               |
-| Q3     | Model output contract and closed R5 directives                     | Strict JSON: plain text + `choice`, `open_surface`, `navigate` keyed by registry ids; labels/surfaces resolved client-side; no model-authored UI/URLs/labels                                                     |
-| Q4     | What the model knows                                               | Distilled server-built page-scoped capability catalogue + curated vocabulary; never the raw spec or whole 85-workflow catalogue. **Owner: workflow-selected scope further restricted**                           |
-| Q5     | Keeping prompt and spec in sync, versioning, testability           | One metadata source; meta tests (ids/routes/surfaces); `PROMPT_VERSION`; offline prompt-builder/contract tests; no live-model eval harness in R5                                                                 |
-| Q6     | Server-authoritative page scoping and noise filtering              | Server computes/enforces the page-scoped allowed set; prompt holds only it; off-scope ids rejected. **Owner: workflow scoped as well**                                                                           |
-| Q7     | Cross-page requests and navigation                                 | Compact built-route navigation directory; at most one `navigate` to a built route or refusal; no off-page workflow execution; placeholders say "not available yet"                                               |
-| Q8     | Exact page context sent, what is never sent                        | Typed minimal `PageContext` (routePattern, section, pageKind, entity kind + safe state enums); provider gets a further-minimised projection; no names/raw contacts/tokens/DOM/flow values                        |
-| Q9     | Sensitive values typed into chat                                   | Client contact-value guard before any model call (FindByContact locally, placeholder/block) plus server rejection; member number only as DPA-permitted minimal id                                                |
-| Q10    | Reads and tools: single-shot or server read-tool loop              | Single-shot R5, client-executed reads, no model API/database access; fixed read-tool loop deferred                                                                                                               |
-| Q11    | Do Quick / Thoughtful / Deep change the prompt or only the model?  | Identical prompt/schema/context/history across levels; level selects model + effort + budget. **Owner: admin chooses models and effort; follow how the flash models work**                                       |
-| Q12    | Provider resolution, fallback and invalid model output             | One configured provider endpoint with multiple allowed models; one pass through level candidates on failure or schema-invalid output; then `200` palette degradation with notice                                 |
-| Q13    | Clarification, refusal and unknown intent                          | `choice` blocks over allowed ids for ambiguity; owning surface asks missing fields; short refusal + palette hint otherwise; placeholder "not available yet"                                                      |
-| Q14    | Prompt-injection and trust-boundary mechanics                      | Fixed server-owned system prompt; untrusted turns/data envelope; strict schema validation; registry-resolved labels; never log prompt text                                                                       |
-| Q15    | Action audit for client-executed actions                           | Chat route audits validated model proposals (`proposed`); no client outcome-reporting endpoint in R5; committed writes audited by the owning route                                                               |
-| Q16    | Which pages publish page context in R5                             | Route-only fallback and no state-dependent capabilities until a page publisher exists; add publishers with capability waves                                                                                      |
-| Ref. 1 | Sidebar workflow list construction                                 | Curated decision-14 Wave-1 table + registry pure selector (route + context + wave; at most three; generic/placeholder fallbacks), built in R3; Q5 is the guard, not the construction rule                        |
-| Ref. 2 | Workflow-scoped prompt when a suggestion/flow selects a capability | Workflow-scoped prompt from registry `selectedCapabilityId` only, with the existing "What Is This Page?" page-explanation escape; mid-flow other-capability refusal; workflow-filtered history; invalid id `422` |
-| Ref. 3 | Admin model + effort per level                                     | One effort per level (`low` / `medium` / `high`, provider-neutral), ordered model candidates, adapter-mapped; same prompt/schema across levels; spec amended now, Admin mocks 09/10 re-cut at R4                 |
+| Q      | Frontier (summary)                                                 | Recommendation (as answered)                                                                                                                                                                                                                                    |
+| ------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1     | Request envelope and conversation history                          | Stateless server; client sends bounded recent history (last 3 exchanges / 6 turns, server-capped); no flow answers/drafts/raw contacts/OTP/tokens; no server transcript                                                                                         |
+| Q2     | Palette-first dispatch and response envelope                       | Palette/pre-prompt matches execute locally with no model call; unmatched free text calls the model; typed `200` envelope; palette mode returns notice only, client renders palette                                                                              |
+| Q3     | Model output contract and closed R5 directives                     | Strict JSON: plain text + `choice`, `open_surface`, `navigate` keyed by registry ids; labels/surfaces resolved client-side; no model-authored UI/URLs/labels                                                                                                    |
+| Q4     | What the model knows                                               | Distilled server-built page-scoped capability catalogue + curated vocabulary; never the raw spec or whole 85-workflow catalogue. **Owner: workflow-selected scope further restricted**                                                                          |
+| Q5     | Keeping prompt and spec in sync, versioning, testability           | One metadata source; meta tests (ids/routes/surfaces); `PROMPT_VERSION`; offline prompt-builder/contract tests; no live-model eval harness in R5                                                                                                                |
+| Q6     | Server-authoritative page scoping and noise filtering              | Server computes/enforces the page-scoped allowed set; prompt holds only it; off-scope ids rejected. **Owner: workflow scoped as well**                                                                                                                          |
+| Q7     | Cross-page requests and navigation                                 | Compact built-route navigation directory; at most one `navigate` to a built route or refusal; no off-page workflow execution; placeholders say "not available yet"                                                                                              |
+| Q8     | Exact page context sent, what is never sent                        | Typed minimal `PageContext` (routePattern, section, pageKind, entity kind + safe state enums); provider gets a further-minimised projection; no names/raw contacts/tokens/DOM/flow values                                                                       |
+| Q9     | Sensitive values typed into chat                                   | Client contact-value guard before any model call (FindByContact locally, placeholder/block) plus server rejection; member number only as DPA-permitted minimal id                                                                                               |
+| Q10    | Reads and tools: single-shot or server read-tool loop              | Single-shot R5, client-executed reads, no model API/database access; fixed read-tool loop deferred                                                                                                                                                              |
+| Q11    | Do Quick / Thoughtful / Deep change the prompt or only the model?  | Identical prompt/schema/context/history across levels; level selects model + effort + budget. **Owner: admin chooses models and effort; follow how the flash models work**                                                                                      |
+| Q12    | Provider resolution, fallback and invalid model output             | One configured provider endpoint with multiple allowed models; one pass through level candidates on failure or schema-invalid output; then `200` palette degradation with notice                                                                                |
+| Q13    | Clarification, refusal and unknown intent                          | `choice` blocks over allowed ids for ambiguity; owning surface asks missing fields; short refusal + palette hint otherwise; placeholder "not available yet"                                                                                                     |
+| Q14    | Prompt-injection and trust-boundary mechanics                      | Fixed server-owned system prompt; untrusted turns/data envelope; strict schema validation; registry-resolved labels; never log prompt text                                                                                                                      |
+| Q15    | Action audit for client-executed actions                           | Chat route audits validated model proposals (`proposed`); no client outcome-reporting endpoint in R5; committed writes audited by the owning route                                                                                                              |
+| Q16    | Which pages publish page context in R5                             | Route-only fallback and no state-dependent capabilities until a page publisher exists; add publishers with capability waves                                                                                                                                     |
+| Ref. 1 | Sidebar workflow list construction                                 | Curated decision-14 Wave-1 table + registry pure selector (route + context + wave; at most three — **superseded by onboarding Q5: up to five + `View more...` dialog**; generic/placeholder fallbacks), built in R3; Q5 is the guard, not the construction rule |
+| Ref. 2 | Workflow-scoped prompt when a suggestion/flow selects a capability | Workflow-scoped prompt from registry `selectedCapabilityId` only, with the existing "What Is This Page?" page-explanation escape; mid-flow other-capability refusal; workflow-filtered history; invalid id `422`                                                |
+| Ref. 3 | Admin model + effort per level                                     | One effort per level (`low` / `medium` / `high`, provider-neutral), ordered model candidates, adapter-mapped; same prompt/schema across levels; spec amended now, Admin mocks 09/10 re-cut at R4                                                                |
+
+### Workflow-onboarding round (2026-12-19)
+
+Grill seat: grill-flash opencode/deepseek-v4.1-flash-free (off-peak) - skill: grilling
+
+The owner asked how subsequent workflows and other pages are built into the assistant, whether a
+user-run job plus approval can enable a feature, or whether static-built-upfront is more maintainable.
+The seat's direct answer: static-built-upfront is more maintainable for this product, and a "job +
+approval" belongs in the delivery pipeline (deterministic CI/meta validation plus the existing
+spec/mock/PR approvals), not a runtime generator. The owner answered:
+
+| Q   | Frontier (summary)                                  | Answer                                                                                                                                                                                                                           |
+| --- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Static-built definitions vs runtime-defined records | Yes — static; Postgres only settings/usage/audit                                                                                                                                                                                 |
+| Q2  | One meta-test-enforced onboarding bundle            | Agreed. Where the owning membership surfaces are already built, the bundle is declaration, metadata and tests (no new surface)                                                                                                   |
+| Q3  | Prompt metadata/vocabulary authorship; admin limits | Yes — authored in spec/PR under review; admin configures only models/effort/default                                                                                                                                              |
+| Q4  | Page onboarding bundle with route descriptor        | Yes — descriptor + applicability + publisher only when state-dependent; absent = route-only                                                                                                                                      |
+| Q5  | Sidebar top-3 for a new page                        | Yes as modified: generic trio until first capability, curated row at that wave; **sidebar capacity is up to five entries**, with `View more...` opening a Fluent Dialog for the remainder (generic/placeholder trios stay three) |
+| Q6  | Mock parity for a capability addition               | Yes — affected signed states only; metadata-only/no-pixel-change needs no re-cut                                                                                                                                                 |
+| Q7  | "Job + approval" as CI validation + owner approvals | Yes                                                                                                                                                                                                                              |
+| Q8  | Reject in-app runtime generation/enablement         | Yes — feature requests go backlog → spec → build                                                                                                                                                                                 |
+| Q9  | Defer per-capability runtime switch                 | Yes — only a narrow audited static-id override later, once the admin-role seam is on                                                                                                                                             |
+| Q10 | Offline scaffolding job                             | Yes, optional developer tooling only under normal review                                                                                                                                                                         |
+| Q11 | Batch additions by page/topic                       | Yes — standalone only for independent no-visible-change read/navigate additions                                                                                                                                                  |
 
 ## Plan
 
@@ -73,13 +98,22 @@ Write the answered decisions into `documents/specs/member-registrations-assistan
    re-cut and re-signed before the first Admin code commit); R5 row and claims (AC-24 and the
    model-interactivity contract); Testing Decisions additions; change log and status.
 4. Design record §12 records the same answers.
+5. Workflow onboarding (owner all yes; Q2 bundle agreed, Q5 modified): decisions 21-24 already cover
+   prompt/scope; add **decision 25** (static definitions, onboarding bundle + meta test, reviewed
+   prompt metadata, route descriptors, affected-states-only mock parity, CI job + owner approvals,
+   no runtime generation/enablement, deferred narrow override, optional offline scaffolding, batching),
+   update AC-2/AC-3 and decision 14 to **up to five shown entries with a `View more...` Fluent Dialog**
+   for the remainder, update the UI pointer (§4.2 rule 9, AC-67), the R3 row and Testing Decisions.
+   Where membership surfaces are already built, the bundle is declaration/metadata/tests — no new
+   owning surface is duplicated.
 
 Acceptance criteria (round):
 
-1. Every answered decision appears in the spec (AC-24, the amended ACs, decisions 14/16/19/21-24,
-   R3/R4/R5 rows, Testing Decisions, change log); the existing catalogue quotes still resolve.
+1. Every answered decision appears in the spec (AC-24, the amended ACs incl. AC-2/AC-3 up-to-five +
+   `View more...`, decisions 14/16/19/21-25, R3/R4/R5 rows, Testing Decisions, change log, UI pointer);
+   the existing catalogue quotes still resolve.
 2. Independent spec review (1214 first rung) returns ACCEPT (findings applied); owner approves the
-   amended text.
+   amended text (model-interactivity text approved 2026-12-19; onboarding text pending fresh review).
 3. Docs profile gate green; no code, mock, API, migration or dependency change in this round.
 
 ## Verification
@@ -94,7 +128,7 @@ aggregation and `subscriptions` legacy null-field row) under parallel-load PGlit
 in isolation (39/39) and a full `fast` re-run passed 4/4 (signature 12:58:27Z recorded in Git
 history). Recorded here per the two-re-run rule; docs profile and mock-claims are unaffected.
 
-gate-run 2026-12-19T13:06:31.863Z profile=docs steps=4/4 lines=4 bytes=733
+gate-run 2026-12-19T13:37:26.470Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Git writes
 
@@ -103,11 +137,14 @@ gate-run 2026-12-19T13:06:31.863Z profile=docs steps=4/4 lines=4 bytes=733
 | 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's answers open the recording round.           |
 | 2     | `parent` | commit | -       | Round doc first, local only; the git-executor seat is not required for a local doc commit. |
 | 3     | `parent` | commit | -       | Apply the spec-review REWORK findings (five P1s/six P2s/nits), local only.                 |
+| 4     | `parent` | commit | -       | Record owner approval and the workflow-onboarding answers/amendments, local only.          |
 
 ## Mock sign-off
 
-n/a - no mock change this round (the Admin mock states 09/10 re-cut and re-sign is scheduled in R4 per
-the owner's Q3 refinement answer).
+n/a - no mock change this round. The Admin mock states 09/10 re-cut and re-sign is scheduled in R4
+per the owner's Q3 refinement answer; the up-to-five sidebar and `View more...` dialog states are
+comparison mocks to draw and sign in R3 before their code (the signed R2 states on routes with three
+eligible entries stay accurate; the catalogue preserves its AC-2/AC-3 quotes).
 
 ## Mock parity
 
@@ -151,17 +188,50 @@ consistent across the spec, effort visibility wording aligned, DOM seam effort c
 heading removed. **Final confirmation: Spec: ACCEPT 2026-12-19** on the fixed text (full `c37a89f0…`,
 from Problem Statement `da410c8a…`).
 
+## Review
+
+**Workflow-onboarding spec review round 1 — REWORK (2026-12-19)** by the same independent reviewer
+(`opencode/deepseek-v4.1-flash-free`, 1214 free rung, off-peak). All 28 catalogue quotes still
+resolved, including AS-03's planted "listing the same three entries plus `Open Assistant`". Findings
+and fixes:
+
+- **P1** AC-22 contradicted Q6/decision 25 on mock parity — AC-22 now reads **affected signed**
+  states, a metadata-only/no-pixel-change addition needs no re-cut, affected states only, batched.
+- **P2** Waves (Q11) still said "sidebar top-3" — now the registry sidebar selector (up to five,
+  `View more...` via `DialogShell`).
+- **P2** decision 25 misstated where the level preference and flags live — Postgres holds only
+  `assistant_settings`, `assistant_usage` and `assistant_action_audit`; the level preference is
+  `localStorage` (`mr.assistant.level.v1`) and the flags env/build.
+- **P2** "server id where relevant" vs the meta test's unconditional server id — decision 25 now
+  requires the mirrored `tools.ts` id for every capability.
+- **P2** UI rule 9 omitted `View more...` from the rail Menu — aligned to assistant AC-3 (first five,
+  then `View more...`, then `Open Assistant` when more than five are eligible).
+- **Nits** "Fluent Dialog" now `DialogShell` dialog in both specs (component-first); the UI spec has a
+  2026-12-19 header status note; the R3 row names the five-entry sidebar / `View more...` comparison
+  mocks to draw and sign before their code.
+
+Confirmation pass: pending.
+
 ## Acceptance
 
-Spec review: **Spec: ACCEPT 2026-12-19** (fixes confirmed). Gate profiles green; mock-claims 77/77.
-**Owner approval of the amended text is pending** — the decisions are settled by the 2026-12-19
-grill answers; the amended spec text needs the owner's explicit approval before R3. Landing awaits
-the owner's word.
+Spec review: **Spec: ACCEPT 2026-12-19** (fixes confirmed) for the model-interactivity text, which the
+owner approved on 2026-12-19 ("spec approved"). The workflow-onboarding amendments (decision 25,
+AC-2/AC-3 up-to-five + `View more...`, decision 14, UI pointer) are written from the owner's answers
+were reviewed by the independent 1214 reviewer (REWORK findings applied as recorded under
+`## Review`) and await the confirmation pass and the owner's approval of that amended text before R3.
+Gate profiles green; mock-claims 77/77. Landing awaits the owner's word.
 
 ## Deviations
 
 - **Admin mock re-cut deferred to R4 (owner, 2026-12-19).** The per-level effort control changes what
   the Admin Assistant page draws; the signed R2 states 09/10 stay as signed in R2 and are re-cut and
   re-signed in R4 before the Admin page's first code commit.
-- **Spec amendments pending owner approval.** The grill answers settle the decisions; the amended
-  text still needs the owner's explicit approval and a fresh independent spec review before R3.
+- **Approval split.** The model-interactivity amended text is owner-approved (2026-12-19) and
+  0813/1214-reviewed ACCEPT. The workflow-onboarding amended text (decision 25, AC-2/AC-3 up-to-five +
+  `View more...`, decision 14, UI pointer) is written from the owner's all-yes answers and needs a
+  fresh independent spec review and owner approval of that text before R3.
+- **Sidebar capacity change (owner, 2026-12-19).** Q5's static curated sidebar is modified from three
+  to up to five shown entries, with `View more...` opening a Fluent Dialog for the remainder; the
+  generic and placeholder trios stay three entries. No mock is re-cut this round: the signed R2 states
+  on routes with three eligible entries remain accurate, and the five-entry/`View more...` comparison
+  states are drawn and signed in R3 before their code.
