@@ -2,12 +2,12 @@
 
 |                        |                                                                                                                                                                                                                                                                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - model-interactivity text owner-approved and 1214 ACCEPT; workflow-onboarding amendments reviewed (REWORK findings applied); confirmation pass and owner approval of the onboarding text pending                                                                                                                 |
+| Status                 | OPEN - model-interactivity text owner-approved and 1214 ACCEPT; workflow-onboarding amendments reviewed **Spec: ACCEPT 2026-12-19**; owner approval of the onboarding amended text pending; landing awaits the owner's word                                                                                            |
 | Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                                                                                                                         |
 | Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes"; workflow-onboarding round: all yes with Q2 agreed and Q5 modified to up to five + View more)                               |
 | Base                   | `92289f1`                                                                                                                                                                                                                                                                                                              |
-| Review rounds          | 2 (round 1 REWORK, findings applied; round 2 confirmation REWORK on two wording P2s, fixed; final confirmation ACCEPT 2026-12-19)                                                                                                                                                                                      |
-| Gate runs in parent    | 6 (fast, docs, fast re-runs after review fixes, docs after onboarding)                                                                                                                                                                                                                                                 |
+| Review rounds          | 3 (model-interactivity: REWORK -> wording -> ACCEPT; onboarding: REWORK -> ACCEPT 2026-12-19)                                                                                                                                                                                                                          |
+| Gate runs in parent    | 7 (fast, docs, fast re-runs, docs after onboarding and after review fixes)                                                                                                                                                                                                                                             |
 | Spec                   | `documents/specs/member-registrations-assistant.md` (AC-2, AC-3, AC-5, AC-9, AC-11, AC-13, AC-14, AC-18, AC-23 amended; AC-24 added; decisions 14, 16, 19 amended; decisions 21-25 added; R3/R4/R5 rows; Testing Decisions; change log); `documents/specs/member-registrations-ui.md` (§4.2 rule 9, AC-67, change log) |
 | Workers                | `single` (parent-authored docs)                                                                                                                                                                                                                                                                                        |
 | Implementer            | parent ollama-cloud/deepseek-v4.1-flash:1214 (spec amendments)                                                                                                                                                                                                                                                         |
@@ -15,11 +15,11 @@
 
 ## Seats
 
-| Seat                     | Picked (local) | Window   | Class          | Candidate probed                    | Basis                                                                                                                                                                                                                   |
-| ------------------------ | -------------- | -------- | -------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| grill-flash              | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions).                                                               |
-| reviewer                 | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` | Non-code spec review ranks 1214 first (AGENTS.md 3/10a as amended 2026-12-17); free 1214 probed OK; reviewed the amended text: REWORK on five P1s/six P2s, all applied; final confirmation **Spec: ACCEPT 2026-12-19**. |
-| grill-flash (onboarding) | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free` | Free 1214 rung probed OK; served the workflow-onboarding round (11 questions). Owner answered all yes with Q2 agreed and Q5 modified to up to five + View more.                                                         |
+| Seat                     | Picked (local) | Window   | Class          | Candidate probed                                                                 | Basis                                                                                                                                                                                                                                          |
+| ------------------------ | -------------- | -------- | -------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| grill-flash              | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free`                                              | Class lead in both periods; free rung probed `PROBE_OK` 2026-12-19; served the model-interactivity round (16 questions) and its refinement (3 questions).                                                                                      |
+| reviewer                 | 2026-12-19     | off-peak | `reviewer-pro` | `opencode/deepseek-v4.1-flash-free` then `ollama-cloud/deepseek-v4.1-flash:1214` | Non-code review ranks 1214 first; free 1214 served the model-interactivity reviews; after the free rung hit its usage limit, the paid 1214 serving on ollama-cloud (off-peak) served the onboarding confirmation: **Spec: ACCEPT 2026-12-19**. |
+| grill-flash (onboarding) | 2026-12-19     | off-peak | `grill-flash`  | `opencode/deepseek-v4.1-flash-free`                                              | Free 1214 rung probed OK; served the workflow-onboarding round (11 questions). Owner answered all yes with Q2 agreed and Q5 modified to up to five + View more.                                                                                |
 
 ## Grill
 
@@ -66,19 +66,19 @@ The seat's direct answer: static-built-upfront is more maintainable for this pro
 approval" belongs in the delivery pipeline (deterministic CI/meta validation plus the existing
 spec/mock/PR approvals), not a runtime generator. The owner answered:
 
-| Q   | Frontier (summary)                                  | Answer                                                                                                                                                                                                                           |
-| --- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q1  | Static-built definitions vs runtime-defined records | Yes — static; Postgres only settings/usage/audit                                                                                                                                                                                 |
-| Q2  | One meta-test-enforced onboarding bundle            | Agreed. Where the owning membership surfaces are already built, the bundle is declaration, metadata and tests (no new surface)                                                                                                   |
-| Q3  | Prompt metadata/vocabulary authorship; admin limits | Yes — authored in spec/PR under review; admin configures only models/effort/default                                                                                                                                              |
-| Q4  | Page onboarding bundle with route descriptor        | Yes — descriptor + applicability + publisher only when state-dependent; absent = route-only                                                                                                                                      |
-| Q5  | Sidebar top-3 for a new page                        | Yes as modified: generic trio until first capability, curated row at that wave; **sidebar capacity is up to five entries**, with `View more...` opening a Fluent Dialog for the remainder (generic/placeholder trios stay three) |
-| Q6  | Mock parity for a capability addition               | Yes — affected signed states only; metadata-only/no-pixel-change needs no re-cut                                                                                                                                                 |
-| Q7  | "Job + approval" as CI validation + owner approvals | Yes                                                                                                                                                                                                                              |
-| Q8  | Reject in-app runtime generation/enablement         | Yes — feature requests go backlog → spec → build                                                                                                                                                                                 |
-| Q9  | Defer per-capability runtime switch                 | Yes — only a narrow audited static-id override later, once the admin-role seam is on                                                                                                                                             |
-| Q10 | Offline scaffolding job                             | Yes, optional developer tooling only under normal review                                                                                                                                                                         |
-| Q11 | Batch additions by page/topic                       | Yes — standalone only for independent no-visible-change read/navigate additions                                                                                                                                                  |
+| Q   | Frontier (summary)                                  | Answer                                                                                                                                                                                                                                  |
+| --- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Static-built definitions vs runtime-defined records | Yes — static; Postgres only settings/usage/audit                                                                                                                                                                                        |
+| Q2  | One meta-test-enforced onboarding bundle            | Agreed. Where the owning membership surfaces are already built, the bundle is declaration, metadata and tests (no new surface)                                                                                                          |
+| Q3  | Prompt metadata/vocabulary authorship; admin limits | Yes — authored in spec/PR under review; admin configures only models/effort/default                                                                                                                                                     |
+| Q4  | Page onboarding bundle with route descriptor        | Yes — descriptor + applicability + publisher only when state-dependent; absent = route-only                                                                                                                                             |
+| Q5  | Sidebar top-3 for a new page                        | Yes as modified: generic trio until first capability, curated row at that wave; **sidebar capacity is up to five entries**, with `View more...` opening a `DialogShell` dialog for the remainder (generic/placeholder trios stay three) |
+| Q6  | Mock parity for a capability addition               | Yes — affected signed states only; metadata-only/no-pixel-change needs no re-cut                                                                                                                                                        |
+| Q7  | "Job + approval" as CI validation + owner approvals | Yes                                                                                                                                                                                                                                     |
+| Q8  | Reject in-app runtime generation/enablement         | Yes — feature requests go backlog → spec → build                                                                                                                                                                                        |
+| Q9  | Defer per-capability runtime switch                 | Yes — only a narrow audited static-id override later, once the admin-role seam is on                                                                                                                                                    |
+| Q10 | Offline scaffolding job                             | Yes, optional developer tooling only under normal review                                                                                                                                                                                |
+| Q11 | Batch additions by page/topic                       | Yes — standalone only for independent no-visible-change read/navigate additions                                                                                                                                                         |
 
 ## Plan
 
@@ -102,7 +102,7 @@ Write the answered decisions into `documents/specs/member-registrations-assistan
    prompt/scope; add **decision 25** (static definitions, onboarding bundle + meta test, reviewed
    prompt metadata, route descriptors, affected-states-only mock parity, CI job + owner approvals,
    no runtime generation/enablement, deferred narrow override, optional offline scaffolding, batching),
-   update AC-2/AC-3 and decision 14 to **up to five shown entries with a `View more...` Fluent Dialog**
+   update AC-2/AC-3 and decision 14 to **up to five shown entries with a `View more...` `DialogShell` dialog**
    for the remainder, update the UI pointer (§4.2 rule 9, AC-67), the R3 row and Testing Decisions.
    Where membership surfaces are already built, the bundle is declaration/metadata/tests — no new
    owning surface is duplicated.
@@ -128,7 +128,7 @@ aggregation and `subscriptions` legacy null-field row) under parallel-load PGlit
 in isolation (39/39) and a full `fast` re-run passed 4/4 (signature 12:58:27Z recorded in Git
 history). Recorded here per the two-re-run rule; docs profile and mock-claims are unaffected.
 
-gate-run 2026-12-19T13:37:26.470Z profile=docs steps=4/4 lines=4 bytes=733
+gate-run 2026-12-19T13:40:12.329Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Git writes
 
@@ -206,11 +206,12 @@ and fixes:
   requires the mirrored `tools.ts` id for every capability.
 - **P2** UI rule 9 omitted `View more...` from the rail Menu — aligned to assistant AC-3 (first five,
   then `View more...`, then `Open Assistant` when more than five are eligible).
-- **Nits** "Fluent Dialog" now `DialogShell` dialog in both specs (component-first); the UI spec has a
+- **Nits** "`DialogShell` dialog" now `DialogShell` dialog in both specs (component-first); the UI spec has a
   2026-12-19 header status note; the R3 row names the five-entry sidebar / `View more...` comparison
   mocks to draw and sign before their code.
 
-Confirmation pass: pending.
+Confirmation pass (paid 1214 rung `ollama-cloud/deepseek-v4.1-flash:1214` after the free 1214 rung hit its usage
+limit): **Spec: ACCEPT 2026-12-19**, nits only (cosmetic wording).
 
 ## Acceptance
 
@@ -218,7 +219,7 @@ Spec review: **Spec: ACCEPT 2026-12-19** (fixes confirmed) for the model-interac
 owner approved on 2026-12-19 ("spec approved"). The workflow-onboarding amendments (decision 25,
 AC-2/AC-3 up-to-five + `View more...`, decision 14, UI pointer) are written from the owner's answers
 were reviewed by the independent 1214 reviewer (REWORK findings applied as recorded under
-`## Review`) and await the confirmation pass and the owner's approval of that amended text before R3.
+`## Review`) and confirmed **Spec: ACCEPT 2026-12-19**; owner approval of the onboarding amended text is still pending before R3.
 Gate profiles green; mock-claims 77/77. Landing awaits the owner's word.
 
 ## Deviations
@@ -231,7 +232,7 @@ Gate profiles green; mock-claims 77/77. Landing awaits the owner's word.
   `View more...`, decision 14, UI pointer) is written from the owner's all-yes answers and needs a
   fresh independent spec review and owner approval of that text before R3.
 - **Sidebar capacity change (owner, 2026-12-19).** Q5's static curated sidebar is modified from three
-  to up to five shown entries, with `View more...` opening a Fluent Dialog for the remainder; the
+  to up to five shown entries, with `View more...` opening a `DialogShell` dialog for the remainder; the
   generic and placeholder trios stay three entries. No mock is re-cut this round: the signed R2 states
   on routes with three eligible entries remain accurate, and the five-entry/`View more...` comparison
   states are drawn and signed in R3 before their code.
