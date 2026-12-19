@@ -1,17 +1,17 @@
 # Round - sms-max-segments (the SMS segment cap, finally enforced)
 
-|                        |                                                                                              |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner "go on to sms_max_segments" (2026-12-18); grill seat writing the frontier       |
-| Tier                   | 1 — pending grill (Q1 settles it; a defaults field carries a migration gate, §17)            |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                              |
-| Base                   | `92289f1`                                                                                    |
-| Review rounds          | 0                                                                                            |
-| Gate runs in parent    | 1                                                                                            |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause) |
-| Workers                | `single`                                                                                     |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                      |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                            |
+|                        |                                                                                                                    |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Status                 | OPEN — grill round answered: owner Q4 = "take 3" (observe first, no refusal yet) (2026-12-19); spec amendment next |
+| Tier                   | 1 — pending grill (Q1 settles it; a defaults field carries a migration gate, §17)                                  |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                    |
+| Base                   | `92289f1`                                                                                                          |
+| Review rounds          | 0                                                                                                                  |
+| Gate runs in parent    | 1                                                                                                                  |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause)                       |
+| Workers                | `single`                                                                                                           |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                                            |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                  |
 
 ## Context
 
@@ -290,9 +290,55 @@ Cost: the smoke run and the reviewer turn make this a full-profile round; it can
 "the tests that touch segments" without dropping the migration and wire evidence, which are the two
 things the gates exist to see.
 
+### Owner answers (2026-12-19)
+
+The owner answered the grill with a directed amendment on **Q4 — "take 3"** (observe first), all other
+questions accepted as recommended:
+
+1. **Tier 2**, enforcement scope only, defaults editor screen out.
+2. **Migration `0046` + defaults wire field, both §17 gates named** in the approval go; additive, no
+   backfill; read keeps the `3` fallback.
+3. **Default 3, bounds 1–10**, named check + write schema, out-of-range defaults write refused.
+4. **AMENDED — observe first, no refusal this round.** The field lands with capped/warning counters
+   only: editor, composer and preview show the measured count against the cap and warn over it;
+   **template save and publish do not refuse**; send never measures. The change-notice path keeps its
+   existing refusal but reads the field instead of the hardcode (Q5), so today's behaviour at the
+   default is byte-identical. Enforcement (save/publish `422 sms_too_long`) is deferred behind a
+   named trigger: one cycle of real usage, then the owner names an enforcement round. This reverses
+   Q4's recommendation at the owner's direction, recorded here rather than silently.
+5. **Both hardcodes retired** (server `SMS_MAX_SEGMENTS`, composer client constant); counters read
+   the cap from the defaults read.
+6. **Measurement basis:** sample recipient for the template counters/warnings; widest-known recipient
+   stays for the change-notice refusal; preview range stays informational and flags `max > cap`.
+7. **Amendment shape follows the amended Q4:** FR-57 states the field, the bounds and the
+   observe-first decision with its trigger (the withdrawn-refusal history stays honest); FR-31 drops
+   "carries **no** segment cap"; the budgets clause states counters warn against the cap; AC-64 gains
+   a warning clause (at/over cap behaviour) instead of a refusal clause. One changelog line; reviewer
+   pass before any worker dispatch.
+8. **Capped counters, no editor screen** (backlogged as in the grill).
+9. **No data migration, no bulk refusal.** Over-cap content saves/publishes as today; the in-test
+   over-cap fixture proves the warning paths instead of refusals.
+10. **One measurement + comparison helper** (`smsCapViolation` beside `smsSegments`/`renderSms`),
+    called by the notice refusal, the counters and the preview flag.
+11. **Content half only** — plan counting, `applySendPolicy`, `sms_confirm_threshold` and fan-out
+    untouched; the helper is the SP-FR-8 seam.
+12. **Acceptance, amended for observe-first:** migration `0046` + schema-drift green; defaults
+    round-trip and the 0/11 write refusals; over-cap warning tests (editor, composer, preview flag);
+    the notice refusal follows a **raised** cap (hardcode-gone proof); `npm run verify` + `npm run
+smoke`; spec reviewed before dispatch. Parks: both gates unless named, reviewer unavailability,
+    §8 re-runs; enforcement itself parks behind its trigger above.
+
+**Reviewer probe (2026-12-19).** Free opencode models probed: `opencode/deepseek-v4.1-flash-free` answered
+`PROBE_OK 07fddac` (first rung live again). Free catalogue today also lists `muse-ember-1.1-free`,
+`mimo-v2.6-flash-free`, `subq-savant-1.4-free`, `flint-v1.1-free`, `hy4-flash-free`, `iceman-free`,
+`nemotron-3.5-super-vl-free`, `nemotron-3.5-lightning-free`, `big-pickle` (10 free models).
+
 ## Plan
 
-Pending the grill answers.
+Amend the notifications spec per amended Q7/Q4, review it on the next `reviewer-pro` rung (free
+serving probed `PROBE_OK` 2026-12-19), and take the owner's explicit approval — naming **both §17 gates** (the
+`notification_defaults` migration and the defaults wire-contract change) — before the worker
+dispatches. Tier 2, attended, single worker.
 
 ## Verification
 
