@@ -23,6 +23,13 @@ phone. It adds `titleCode`/`titledOn` to the create schema, a titles read endpoi
 forms, and the guardian eligibility filter and projection. The create form still collects came-from, move-out and moved-to assembly. Like the
 other area specs, this file is the source of truth for the surfaces it names.
 
+**Amendment 2026-12-19 (required create-member fields; owner, 2026-12-19).** Date of birth,
+gender and place of residence become required on the `POST /v1/members` create contract, the add
+and edit forms and the assistant Add a New Member flow (MR-56, AC-MR47; API spec AC-41; UI spec
+FR-71/AC-68); the update contract stays partial, existing members missing them are completed on
+next edit (no backfill migration), and member import, `POST /v1/visitors` (first-time visitor registration) and USSD registration approval remain documented exceptions. The create form gender default `undisclosed` is removed; `undisclosed`
+remains a selectable value.
+
 ## Problem Statement
 
 The member record's action row has shrunk to `Edit`, `Archive`/`Restore` and `Purge`. The actions an
@@ -528,7 +535,7 @@ interface MemberListItem {
 
 ## Requirements
 
-**Phase map.** Phase 1 owns MR-1..MR-13, MR-38..MR-42, MR-45, MR-48, MR-49 and the guardian-required part of MR-50;
+**Phase map.** Phase 1 owns MR-1..MR-13, MR-38..MR-42, MR-45, MR-48, MR-49, MR-56 and the guardian-required part of MR-50;
 Phase 2 owns MR-14..MR-20; Phase 3 owns MR-22..MR-35, MR-37, MR-51..MR-55, the `phoneOwnership` part of
 MR-50, plus MR-43, MR-44, MR-46 and MR-47. Phase 1's approval stays guardian-required until Phase 3's
 encrypted retention lands; Phase 3 adds the own/borrowed choice. MR-21 is shared by Phases 2 and 3 (photo and
@@ -705,9 +712,16 @@ verification` MUST withdraw it with an audit; the officer MUST never see or type
   MUST use MR-40's codes (`guardian_not_eligible`, `guardian_chain_cycle`, `guardian_chain_unreachable`,
   `guardian_chain_too_long`); a refusal MUST leave the request `pending`.
 
+- MR-56: The add and edit forms MUST require date of birth (a real calendar date not in the future),
+  gender (an explicit choice; `undisclosed` is selectable and no longer a default) and place of
+  residence (non-empty text) on save, matching `createMemberSchema` (`dob`, `gender`,
+  `placeOfResidence` required on create; `updateMemberSchema` remains partial). Missing or invalid
+  values MUST show inline messages and block submit. Existing members missing them MUST be completed
+  on next edit; no backfill migration lands. Member import, `POST /v1/visitors` (first-time visitor registration) and USSD registration approval remain documented exceptions.
+
 ## Acceptance Criteria
 
-**Phase map.** Phase 1 owns AC-MR1..AC-MR11, AC-MR24..AC-MR27, AC-MR29, AC-MR30, AC-MR33, AC-MR38, AC-MR39 and AC-MR40; Phase 2 owns
+**Phase map.** Phase 1 owns AC-MR1..AC-MR11, AC-MR24..AC-MR27, AC-MR29, AC-MR30, AC-MR33, AC-MR38, AC-MR39, AC-MR40 and AC-MR47; Phase 2 owns
 AC-MR12..AC-MR14, AC-MR31 and AC-MR34; Phase 3 owns AC-MR15..AC-MR23, AC-MR28, AC-MR32, AC-MR35
 and AC-MR37; AC-MR36 is shared by Phases 2 and 3. The verify and revoke items inside AC-MR1 belong
 to Phase 3.
@@ -806,6 +820,8 @@ confirmed (Phase 3), then `Archive` or `Restore`, then `Purge`. (MR-1..MR-4)
 ### AC-MR45: **Given** a member who asked within 60 seconds or six times in an hour, **When** they choose the action, **Then** the notice names the wait or the limit; **Given** a member with every owned contact proven, or an active officer confirmation, **Then** the action is absent; **Given** an anonymous session, **Then** the action is absent. (MR-55)
 
 ### AC-MR46: **Given** one proven contact and another owned unproven contact, **When** the officer or the member starts a code, **Then** the resolver picks the unproven channel and, once accepted, the badge lists both proofs; **Given** every owned contact is proven or the member is officer-confirmed, **Then** the action is absent and a direct issue is `409 already_verified`. (MR-24, MR-54, MR-55)
+
+### AC-MR47: **Given** the add or edit form, **When** date of birth, gender or place of residence is missing or invalid (including no explicit gender choice), **Then** an inline message shows and the save is blocked; **When** a complete create is submitted, **Then** `POST /v1/members` carries `dob`, `gender` and `placeOfResidence` and returns `201`; **When** a legacy member missing them is edited, **Then** the form requires completion before save; **Given** member import, `POST /v1/visitors` (first-time visitor registration) or USSD registration approval, **Then** their documented optional-field exceptions remain. (MR-56; 2026-12-19)
 
 ## Testing Decisions
 
