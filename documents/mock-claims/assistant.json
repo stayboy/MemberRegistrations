@@ -107,29 +107,29 @@
     "panel-open": {
       "mock": {
         "path": "mockups/chat-assistant/05-panel-open.png",
-        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13",
+        "sha256": "5ff6fa3e0304e7375bdc17c58aaa7003824de68a6f7231de1c3eb444b9b24a4e",
         "source": "mockups/chat-assistant/02-member-detail.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-17",
-        "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13"
+        "at": "2026-12-19",
+        "sha256": "5ff6fa3e0304e7375bdc17c58aaa7003824de68a6f7231de1c3eb444b9b24a4e"
       }
     },
     "panel-palette": {
       "mock": {
         "path": "mockups/chat-assistant/06-panel-palette.png",
-        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c",
+        "sha256": "c68ab9596f474291c61156261026f261677380e72533e4c6b95713fd9dfa212a",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-17",
-        "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c"
+        "at": "2026-12-19",
+        "sha256": "c68ab9596f474291c61156261026f261677380e72533e4c6b95713fd9dfa212a"
       }
     },
     "panel-degraded": {
@@ -191,43 +191,127 @@
     "flow-step": {
       "mock": {
         "path": "mockups/chat-assistant/11-flow-step.png",
-        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1",
+        "sha256": "6d23f9d611977bb7f508f06a9ffa95c0c548903feef04058b7b555f6093f2055",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-17",
-        "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1"
+        "at": "2026-12-19",
+        "sha256": "6d23f9d611977bb7f508f06a9ffa95c0c548903feef04058b7b555f6093f2055"
       }
     },
     "flow-validation": {
       "mock": {
         "path": "mockups/chat-assistant/12-flow-validation.png",
-        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c",
+        "sha256": "e6a6fc5ac8feda94bc2e7a098f872754ce3ca33c8f25e5d7bb1cbe7f53993a3b",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-17",
-        "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c"
+        "at": "2026-12-19",
+        "sha256": "e6a6fc5ac8feda94bc2e7a098f872754ce3ca33c8f25e5d7bb1cbe7f53993a3b"
       }
     },
     "flow-summary": {
       "mock": {
         "path": "mockups/chat-assistant/13-flow-summary.png",
-        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066",
+        "sha256": "0e6a3f0ce849cc0ea9ecb119248c54d40703c88d459e9a7d9cfc2d0c246c5da2",
         "source": "mockups/chat-assistant/01-members.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-17",
-        "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066"
+        "at": "2026-12-19",
+        "sha256": "0e6a3f0ce849cc0ea9ecb119248c54d40703c88d459e9a7d9cfc2d0c246c5da2"
+      }
+    },
+    "sidebar-five": {
+      "mock": {
+        "path": "mockups/chat-assistant/14-sidebar-five.png",
+        "sha256": "274ed07604b25acde821dcaabb28ecd0b8497d8cdb55cd3b4155a6b8e5c861f3",
+        "source": "mockups/chat-assistant/02-member-detail.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "274ed07604b25acde821dcaabb28ecd0b8497d8cdb55cd3b4155a6b8e5c861f3"
+      }
+    },
+    "view-more-dialog": {
+      "mock": {
+        "path": "mockups/chat-assistant/15-view-more-dialog.png",
+        "sha256": "e0cf6e6c428c34359d70d9a45ebd1a08fdc3bb40c2e4bf869fe204605cc4e6e6",
+        "source": "mockups/chat-assistant/02-member-detail.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "e0cf6e6c428c34359d70d9a45ebd1a08fdc3bb40c2e4bf869fe204605cc4e6e6"
+      }
+    },
+    "rail-five-menu": {
+      "mock": {
+        "path": "mockups/chat-assistant/16-rail-five-menu.png",
+        "sha256": "1c014cfde34d4c23077b0411900256ec94f26d24b7f4478f369d119e2c430808",
+        "source": "mockups/chat-assistant/02-member-detail.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "1c014cfde34d4c23077b0411900256ec94f26d24b7f4478f369d119e2c430808"
+      }
+    },
+    "panel-360": {
+      "mock": {
+        "path": "mockups/chat-assistant/17-panel-360.png",
+        "sha256": "30328c8feb3c90d079fb7622d8cd7126349bf8b28540f9d40f659f5912f2bca8",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "30328c8feb3c90d079fb7622d8cd7126349bf8b28540f9d40f659f5912f2bca8"
+      }
+    },
+    "flow-reach": {
+      "mock": {
+        "path": "mockups/chat-assistant/18-flow-reach.png",
+        "sha256": "544c8c547924d2e6adc82e2c82da7add0c8ddc9e88b7d8040502a4e9c3db4558",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "544c8c547924d2e6adc82e2c82da7add0c8ddc9e88b7d8040502a4e9c3db4558"
+      }
+    },
+    "flow-paste": {
+      "mock": {
+        "path": "mockups/chat-assistant/19-flow-paste.png",
+        "sha256": "904e95e9467c4c27d7726d3d47e7e703a28960aa533a197015ed2955b9edcfa7",
+        "source": "mockups/chat-assistant/01-members.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-19",
+        "sha256": "904e95e9467c4c27d7726d3d47e7e703a28960aa533a197015ed2955b9edcfa7"
       }
     }
   },
@@ -268,7 +352,7 @@
           "file": "documents/specs/member-registrations-assistant.md",
           "id": "AC-13",
           "disposition": "claimed",
-          "entry": "CH-01"
+          "entry": "CH-07"
         },
         {
           "file": "documents/specs/member-registrations-assistant.md",
@@ -457,27 +541,10 @@
       "control": "spec"
     },
     {
-      "id": "CH-01",
-      "story": "AS-CHAT",
-      "state": "panel-open",
-      "claim": "The level control shows the current level on one line and its menu lists exactly Quick, Thoughtful and Deep.",
-      "expect": "PRESENT",
-      "class": "spec-required",
-      "anchorKind": "ac",
-      "ac": ["AC-13"],
-      "assert": "image",
-      "spec": {
-        "file": "documents/specs/member-registrations-assistant.md",
-        "anchor": "AC-13",
-        "quote": "its menu lists exactly three Title Case level labels"
-      },
-      "control": "spec"
-    },
-    {
       "id": "CH-07",
       "story": "AS-CHAT",
-      "state": "panel-palette",
-      "claim": "The closed level control reads Quick on one line at the composer footer.",
+      "state": "panel-degraded",
+      "claim": "On the R5 degraded target state, the closed level control reads Quick on one line at the composer footer.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -511,7 +578,7 @@
       "id": "CH-03",
       "story": "AS-CHAT",
       "state": "panel-open",
-      "claim": "The panel's labels and buttons are Title Case and the composer controls carry icons with names.",
+      "claim": "The panel's labels and buttons are Title Case and the composer shows icon-only mic and Read Aloud controls.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -647,7 +714,7 @@
       "id": "FL-01",
       "story": "AS-FLOW",
       "state": "flow-step",
-      "claim": "The Name step card renders three labelled Fluent fields at once with the label above each input, Continue and a disabled Back.",
+      "claim": "The Identity step card (Step 1 of 3) renders First name, Other names and Member number as three required labelled Fluent fields with Continue and a disabled Back.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -664,7 +731,7 @@
       "id": "FL-02",
       "story": "AS-FLOW",
       "state": "flow-validation",
-      "claim": "An invalid email shows an inline validation message under the field while the step keeps its values and offers Back and Skip.",
+      "claim": "The Personal step card (Step 2 of 3) shows required inline messages for Date of birth, Gender and Place of residence with Continue and Back.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -681,7 +748,7 @@
       "id": "FL-03",
       "story": "AS-FLOW",
       "state": "flow-summary",
-      "claim": "The completion summary shows the collected values with contacts masked and the primary Open Member Form button.",
+      "claim": "The completion summary shows four rows (Name, Details, Residence, Reach) with contacts masked and the primary Open Member Form button.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -761,11 +828,150 @@
         "quote": "no member PII appears in a label"
       },
       "control": "spec"
+    },
+    {
+      "id": "AS-08",
+      "story": "AS-SHELL",
+      "state": "sidebar-five",
+      "claim": "The member-detail sidebar shows the first five workflows (Verify Membership, Assign Shepherd, Add Subscription, Manage Contacts, Edit Member) plus View more... under the labelled Assistant overline and Suggested Workflows heading.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "the block shows the first five plus a `View more...` action"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-09",
+      "story": "AS-SHELL",
+      "state": "view-more-dialog",
+      "claim": "The View more... dialog presents the all-eligible workflow set across pages in a paged two-column context-card grid (page 1 of 2 shown) with Title Case labels and brief descriptions.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "opens a `DialogShell` dialog showing all eligible workflows on the page as a responsive two-column context-card grid"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-10",
+      "story": "AS-SHELL",
+      "state": "rail-five-menu",
+      "claim": "The 56 px rail menu lists the five shown entries, View more..., and Open Assistant.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-3"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-3",
+        "quote": "the Menu lists the first five, then `View more...`, then `Open Assistant`"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-11",
+      "story": "AS-SHELL",
+      "state": "panel-360",
+      "claim": "The 360 px assistant panel is a full-width sheet below the top bar without horizontal scroll.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-19"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-19",
+        "quote": "360 px viewport has no horizontal scroll"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-12",
+      "story": "AS-SHELL",
+      "state": "view-more-dialog",
+      "claim": "The View more... dialog carries a Search workflows box above the context-card grid.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "with a search box (accessible name `Search workflows`) filtering the cards by Title Case label and one-line description"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "AS-13",
+      "story": "AS-SHELL",
+      "state": "view-more-dialog",
+      "claim": "The dialog shows four cards per page with Prev (disabled), Page 1 of 2 and Next in the footer.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-2"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-2",
+        "quote": "a pager of four cards per page (Prev/Next plus a page indicator"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-07",
+      "story": "AS-FLOW",
+      "state": "flow-reach",
+      "claim": "The Reach step card (Step 3 of 3) shows Phone, Email, WhatsApp, the contact-or-guardian hint, a disabled Continue, Back and Skip Contacts (Skip Contacts reveals the guardian picker).",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "optional `Skip` where the declaration allows"
+      },
+      "control": "spec"
+    },
+    {
+      "id": "FL-08",
+      "story": "AS-FLOW",
+      "state": "flow-paste",
+      "claim": "The Quick Paste pre-step shows pasted labelled lines, a Details found proposal grid, an unmatched-line warning, Use These Details, Discard, Parse Details and Start Fresh.",
+      "expect": "PRESENT",
+      "class": "spec-required",
+      "anchorKind": "ac",
+      "ac": ["AC-23"],
+      "assert": "image",
+      "spec": {
+        "file": "documents/specs/member-registrations-assistant.md",
+        "anchor": "AC-23",
+        "quote": "handled deterministically in the browser by default"
+      },
+      "control": "spec"
     }
   ],
   "notes": {
     "sampleIdentity": "Ama Mensah (M-1001) is fictional sample data, not a register member.",
     "derivedStates": "The panel open with no messages (composer focused) is derived from the same panel frame and captured at R3 baseline; it is not a drawn state in this set.",
-    "setFolder": "All thirteen drawings live in mockups/chat-assistant/; the set name here equals the catalogue filename."
+    "setFolder": "All nineteen drawings live in mockups/chat-assistant/; the set name here equals the catalogue filename.",
+    "r3Recut": "R3 re-cut states 05, 06, 11, 12 and 13 and added states 14-19; R2 states 01-04, 07, 08, 09 and 10 keep their 2026-12-17 signed hashes. 07-panel-degraded remains the R5 degraded target (its level control is not re-drawn in R3).",
+    "ownerSignOff": "R3 mocks: owner signed the re-cut and new states on 2026-12-19 (hashes in each state.signed.sha256); R2 states 01-04, 07-10 keep the 2026-12-17 signature.",
+    "r5Target": "07-panel-degraded keeps its R2 signed coverage (2026-12-17) as the R5 degraded target drawing; 09-admin-rest and 10-admin-unconfigured remain R2-signed pending the R4 effort-control/ordering re-cut."
   }
 }
