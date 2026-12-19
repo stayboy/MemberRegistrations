@@ -75,8 +75,8 @@ round **all yes**, with Q2 agreed (the onboarding bundle is codified and meta-te
 the owning membership surfaces are already built it is declaration, metadata and tests, not a new
 surface) and Q5 modified (the sidebar shows **up to five** eligible suggestions, with `View more...`
 opening a `DialogShell` dialog for the remainder). This adds decision 25, updates AC-2/AC-3, decision 14, the
-R3 row and Testing Decisions, and the UI shell pointer. Pending a fresh independent spec review and
-owner approval of this onboarding amended text before R3.
+R3 row and Testing Decisions, and the UI shell pointer. Owner approved the onboarding amended text on 2026-12-19; the fresh independent spec review
+returned **Spec: ACCEPT 2026-12-19**.
 
 ## Change log
 
@@ -144,8 +144,8 @@ owner approval of this onboarding amended text before R3.
   enablement, deferred narrow per-capability override, optional offline scaffolding, and batching by
   page/topic); updates AC-2/AC-3 and decision 14 so the sidebar shows up to five eligible suggestions
   and `View more...` opens a `DialogShell` dialog with the remainder (the generic and placeholder trios stay
-  three entries); updates the R3 row and Testing Decisions. Pending a fresh independent spec review and
-  owner approval of this onboarding amended text before R3.
+  three entries); updates the R3 row and Testing Decisions. Owner approved the onboarding amended text on 2026-12-19; the fresh independent spec review
+  returned **Spec: ACCEPT 2026-12-19**.
 
 ---
 

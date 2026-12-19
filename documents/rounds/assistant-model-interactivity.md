@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                                                                                                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - model-interactivity text owner-approved and 1214 ACCEPT; workflow-onboarding amendments reviewed **Spec: ACCEPT 2026-12-19**; owner approval of the onboarding amended text pending; landing awaits the owner's word                                                                                            |
+| Status                 | ACCEPTED - model-interactivity and workflow-onboarding amended texts owner-approved 2026-12-19 and 1214-reviewed **Spec: ACCEPT 2026-12-19**; gates green; landing under the owner's word                                                                                                                              |
 | Tier                   | 1 - docs-only spec amendment (model-interactivity grill round)                                                                                                                                                                                                                                                         |
 | Mode                   | `attended` (owner answered the model-interactivity grill round 2026-12-19: Q1-Q16 "all remaining as recommended", Q4/Q6 workflow-scope notes, Q11 model+effort; refinement Q1-Q3 "all yes"; workflow-onboarding round: all yes with Q2 agreed and Q5 modified to up to five + View more)                               |
 | Base                   | `92289f1`                                                                                                                                                                                                                                                                                                              |
@@ -128,16 +128,17 @@ aggregation and `subscriptions` legacy null-field row) under parallel-load PGlit
 in isolation (39/39) and a full `fast` re-run passed 4/4 (signature 12:58:27Z recorded in Git
 history). Recorded here per the two-re-run rule; docs profile and mock-claims are unaffected.
 
-gate-run 2026-12-19T13:40:12.329Z profile=docs steps=4/4 lines=4 bytes=733
+gate-run 2026-12-19T13:47:48.786Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Git writes
 
-| Brief | Actor    | Verb   | Variant | Reason                                                                                     |
-| ----- | -------- | ------ | ------- | ------------------------------------------------------------------------------------------ |
-| 1     | `parent` | branch | -       | Round worktree/branch from `main`; the owner's answers open the recording round.           |
-| 2     | `parent` | commit | -       | Round doc first, local only; the git-executor seat is not required for a local doc commit. |
-| 3     | `parent` | commit | -       | Apply the spec-review REWORK findings (five P1s/six P2s/nits), local only.                 |
-| 4     | `parent` | commit | -       | Record owner approval and the workflow-onboarding answers/amendments, local only.          |
+| Brief | Actor    | Verb            | Variant | Reason                                                                                                                                            |
+| ----- | -------- | --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `parent` | branch          | -       | Round worktree/branch from `main`; the owner's answers open the recording round.                                                                  |
+| 2     | `parent` | commit          | -       | Round doc first, local only; the git-executor seat is not required for a local doc commit.                                                        |
+| 3     | `parent` | commit          | -       | Apply the spec-review REWORK findings (five P1s/six P2s/nits), local only.                                                                        |
+| 4     | `parent` | commit          | -       | Record owner approval and the workflow-onboarding answers/amendments, local only.                                                                 |
+| 5     | `parent` | push, pr, merge | -       | Owner instruction "Approve and land (push, PR, merge)": push, open the PR to main, wait for verify/ui/ui-e2e, squash merge and delete the branch. |
 
 ## Mock sign-off
 
@@ -217,10 +218,10 @@ limit): **Spec: ACCEPT 2026-12-19**, nits only (cosmetic wording).
 
 Spec review: **Spec: ACCEPT 2026-12-19** (fixes confirmed) for the model-interactivity text, which the
 owner approved on 2026-12-19 ("spec approved"). The workflow-onboarding amendments (decision 25,
-AC-2/AC-3 up-to-five + `View more...`, decision 14, UI pointer) are written from the owner's answers
-were reviewed by the independent 1214 reviewer (REWORK findings applied as recorded under
-`## Review`) and confirmed **Spec: ACCEPT 2026-12-19**; owner approval of the onboarding amended text is still pending before R3.
-Gate profiles green; mock-claims 77/77. Landing awaits the owner's word.
+AC-2/AC-3 up-to-five + `View more...`, decision 14, UI pointer) were written from the owner's
+answers, reviewed by the independent 1214 reviewer (REWORK findings applied as recorded under
+`## Review`) and confirmed **Spec: ACCEPT 2026-12-19**; the owner approved that amended text on
+2026-12-19 ("Approve and land (push, PR, merge)"). Gate profiles green; mock-claims 77/77.
 
 ## Deviations
 
@@ -229,8 +230,9 @@ Gate profiles green; mock-claims 77/77. Landing awaits the owner's word.
   re-signed in R4 before the Admin page's first code commit.
 - **Approval split.** The model-interactivity amended text is owner-approved (2026-12-19) and
   0813/1214-reviewed ACCEPT. The workflow-onboarding amended text (decision 25, AC-2/AC-3 up-to-five +
-  `View more...`, decision 14, UI pointer) is written from the owner's all-yes answers and needs a
-  fresh independent spec review and owner approval of that text before R3.
+  `View more...`, decision 14, UI pointer) passed the fresh independent spec review (Spec: ACCEPT
+  2026-12-19, paid 1214 rung after the free rung hit its limit) and was approved by the owner on
+  2026-12-19.
 - **Sidebar capacity change (owner, 2026-12-19).** Q5's static curated sidebar is modified from three
   to up to five shown entries, with `View more...` opening a `DialogShell` dialog for the remainder; the
   generic and placeholder trios stay three entries. No mock is re-cut this round: the signed R2 states
