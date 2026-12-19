@@ -170,6 +170,7 @@ function DoorHarness() {
           whatsappTemplates: {},
           slots: [],
           smsConfirmThreshold: 250,
+          smsMaxSegments: 3,
         }}
         resolvedText="resolves 2026-01-04 09:00 for Sunday Service"
         openedFrom="opened from the WhatsApp line"

@@ -1973,6 +1973,7 @@ export class NotificationPlanRepository {
       email_signature: string;
       email_reply_to: string | null;
       sms_confirm_threshold: number;
+      sms_max_segments: number;
       whatsapp_templates: unknown;
       send_mode: 'always' | 'window' | 'daily';
       send_from: string;
@@ -1992,6 +1993,7 @@ export class NotificationPlanRepository {
         emailSignature: '',
         emailReplyTo: null,
         smsConfirmThreshold: 250,
+        smsMaxSegments: 3,
         whatsappTemplates: {},
         sendMode: 'window',
         sendFrom: '08:00',
@@ -2019,6 +2021,7 @@ export class NotificationPlanRepository {
       emailSignature: row.email_signature,
       emailReplyTo: row.email_reply_to,
       smsConfirmThreshold: row.sms_confirm_threshold,
+      smsMaxSegments: row.sms_max_segments,
       whatsappTemplates: templates.success ? templates.data : {},
       sendMode: row.send_mode,
       sendFrom: row.send_from.slice(0, 5),
@@ -2052,15 +2055,17 @@ export class NotificationPlanRepository {
     await this.db.query(
       `insert into notification_defaults
          (id, slots, church_name, email_signature, email_reply_to, sms_confirm_threshold,
-          whatsapp_templates, send_mode, send_from, send_to, send_hour, church_timezone,
-          digest_hour, failure_digest_to, failure_digest_enabled, updated_at, updated_by)
-       values ('church',$1::jsonb,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11,$12,$13,$14, now(), $15)
+          sms_max_segments, whatsapp_templates, send_mode, send_from, send_to, send_hour,
+          church_timezone, digest_hour, failure_digest_to, failure_digest_enabled,
+          updated_at, updated_by)
+       values ('church',$1::jsonb,$2,$3,$4,$5,$6,$7::jsonb,$8,$9,$10,$11,$12,$13,$14,$15, now(), $16)
        on conflict (id) do update set
          slots = excluded.slots,
          church_name = excluded.church_name,
          email_signature = excluded.email_signature,
          email_reply_to = excluded.email_reply_to,
          sms_confirm_threshold = excluded.sms_confirm_threshold,
+         sms_max_segments = excluded.sms_max_segments,
          whatsapp_templates = excluded.whatsapp_templates,
          send_mode = excluded.send_mode,
          send_from = excluded.send_from,
@@ -2078,6 +2083,7 @@ export class NotificationPlanRepository {
         next.emailSignature,
         next.emailReplyTo,
         next.smsConfirmThreshold,
+        next.smsMaxSegments,
         JSON.stringify(next.whatsappTemplates),
         next.sendMode,
         next.sendFrom,

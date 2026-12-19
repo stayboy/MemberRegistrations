@@ -7,6 +7,7 @@ import type {
 } from '../api/notification-change';
 import { REASON_ABOUT_LABELS } from './notification-reasons';
 import { BODY_MAX_LENGTH, SUBJECT_MAX_LENGTH } from './notification-compose';
+import { smsCapViolation } from './notification-counters';
 import { NOTIFICATION_BODY_VARIABLE_NAMES } from './notification-variables';
 
 /**
@@ -76,11 +77,12 @@ export function interpolateReasonSample(
     .join(sentence);
 }
 
-/** `Sample recipient · 1 segment`; measured, never capped (AC-105). */
-export function reasonSmsCaption(segments: number): string {
-  return segments > 0
-    ? `${REASON_SAMPLE_RECIPIENT} · ${segments} segment${segments === 1 ? '' : 's'}`
-    : REASON_SAMPLE_RECIPIENT;
+/** `Sample recipient · 1 segment · the cap is 3`; warns over the cap (FR-57). */
+export function reasonSmsCaption(segments: number, cap?: number): string {
+  if (segments === 0) return REASON_SAMPLE_RECIPIENT;
+  const base = `${REASON_SAMPLE_RECIPIENT} · ${segments} segment${segments === 1 ? '' : 's'}`;
+  if (cap === undefined) return base;
+  return `${base} · the cap is ${cap}${smsCapViolation(segments, cap).overCap ? ' · over the cap' : ''}`;
 }
 
 /** `Sample recipient · 2 screens`; measured, never capped (AC-105). */

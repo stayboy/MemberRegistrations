@@ -82,14 +82,19 @@ describe('the reason editor’s fixed sample', () => {
     );
   });
 
-  it('measures the counts it captions, with no cap claimed', () => {
+  it('measures the counts it captions, warning against the cap it is given', () => {
     expect(reasonSmsCaption(1)).toBe('Sample recipient · 1 segment');
     expect(reasonSmsCaption(2)).toBe('Sample recipient · 2 segments');
     expect(reasonSmsCaption(0)).toBe('Sample recipient');
     expect(reasonInboxCaption(1)).toBe('Sample recipient · 1 screen');
     expect(reasonInboxCaption(2)).toBe('Sample recipient · 2 screens');
-    // AC-105 (corrected 2026-12-09): the editor never claims a segment cap.
-    expect(reasonSmsCaption(4)).not.toMatch(/cap/i);
+    // AC-64 (observe-first, 2026-12-19): the SMS count warns against the cap;
+    // the screen count still claims none.
+    expect(reasonSmsCaption(4, 3)).toBe(
+      'Sample recipient · 4 segments · the cap is 3 · over the cap',
+    );
+    expect(reasonSmsCaption(2, 3)).toBe('Sample recipient · 2 segments · the cap is 3');
+    expect(reasonSmsCaption(4, undefined)).not.toMatch(/cap/i);
     expect(reasonInboxCaption(6)).not.toMatch(/cap/i);
   });
 

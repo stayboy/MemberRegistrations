@@ -37,6 +37,7 @@ import {
   TemplatePreviewBlocks,
 } from '../../components/TemplatePreviewBlocks';
 import { channelLabel } from '../../format/notifications';
+import { getNotificationDefaults } from '../../api/notification-defaults';
 import { useDateTimeFormat } from '../../shell/DateTimeProvider';
 import { useTemplateStyles } from './templates-styles';
 
@@ -128,6 +129,15 @@ export function TemplatePreviewDialog({
   });
 
   const preview = previewQuery.data;
+
+  // The church's SMS cap, read through the same cache key the plan page and the
+  // wizard use: while it is in flight the preview states no cap and warns about
+  // nothing rather than assuming a zero (FR-57).
+  const defaultsQuery = useQuery({
+    queryKey: ['notification-defaults', baseUrl],
+    queryFn: ({ signal }) => getNotificationDefaults(baseUrl, token, signal),
+    enabled: open && Boolean(token),
+  });
 
   // The door's outline starts its clock only once the block it points at exists:
   // a slow read must not spend the highlight before anything is drawn.
@@ -313,6 +323,7 @@ export function TemplatePreviewDialog({
                             headNote={`slot ${position} · revision ${preview.revision}`}
                             highlighted={highlight}
                             showPager={false}
+                            smsMaxSegments={defaultsQuery.data?.smsMaxSegments}
                           />
                         ) : null}
                       </>

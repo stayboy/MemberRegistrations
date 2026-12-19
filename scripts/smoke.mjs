@@ -79,9 +79,14 @@ async function runScenario() {
       }),
     });
     check(`${name} created`, created.status === 201, JSON.stringify(created.body));
+    // FR-87: publish carries the required reason and the head's If-Match token.
     const published = await request(`/v1/notification-templates/${created.body.id}/publish`, {
       method: 'POST',
-      headers: write,
+      headers: {
+        ...write,
+        'If-Match': created.headers.get('etag') ?? '',
+      },
+      body: JSON.stringify({ publishReason: 'Seeded by the smoke scenario.' }),
     });
     check(`${name} published`, published.status === 200, JSON.stringify(published.body));
   };
@@ -1445,7 +1450,7 @@ async function requestOn(serverPort, path, init) {
   } catch {
     // Keep the raw body.
   }
-  return { status: response.status, body };
+  return { status: response.status, body, headers: response.headers };
 }
 
 function check(label, condition, detail = '') {

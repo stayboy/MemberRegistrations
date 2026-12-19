@@ -1,8 +1,9 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../api/errors';
+import type { NotificationDefaults } from '../../api/notification-defaults';
 import { NO_SAMPLE_COPY } from '../../components/TemplatePreviewBlocks';
 import type {
   NotificationTemplateContent,
@@ -63,6 +64,7 @@ const DEFAULTS = {
   whatsappTemplates: { announce: 'service_announce_v1', reminder: 'service_reminder_v1' },
   slots: [],
   smsConfirmThreshold: 250,
+  smsMaxSegments: 3,
 };
 
 type SaveDetailSpy = ReturnType<
@@ -247,6 +249,8 @@ function renderWizard(
     readonly onSave?: (request: SlotSaveRequest) => Promise<NotificationTemplateDetail>;
     readonly onReload?: () => Promise<unknown>;
     readonly onClose?: () => void;
+    /** `null` is the defaults read still in flight: no cap, no warning. */
+    readonly defaults?: NotificationDefaults | null;
   } = {},
 ): SaveDetailSpy {
   const onSave = vi.fn(async () => detailAt(SAVED_HEAD)) as unknown as SaveDetailSpy;
@@ -261,7 +265,7 @@ function renderWizard(
         }}
         schedule={SCHEDULE}
         content={CONTENT}
-        defaults={DEFAULTS}
+        defaults={options.defaults === null ? undefined : (options.defaults ?? DEFAULTS)}
         resolvedText="resolves 2026-12-04 09:00 for Sunday Service"
         openedFrom="opened from the Email line"
         initialStep={options.step ?? 'message'}
@@ -297,13 +301,33 @@ describe('the slot wizard', () => {
     expect(dialog()).toHaveTextContent('Save the slot first');
   });
 
-  it('counts the SMS body without stating a limit', () => {
+  it('counts the SMS body against the defaults cap without warning under it', () => {
     renderWizard({ channel: 'sms', step: 'content' });
 
-    // The counter is the measured count and nothing else: no cap, no "of N".
     const counter = screen.getByText(/characters · 1 segment/);
     expect(counter.textContent).toMatch(/^\d+ characters · 1 segment/);
-    expect(counter.textContent).not.toMatch(/limit|of \d/);
+    expect(counter.textContent).toContain('the cap is 3');
+    expect(counter.textContent).not.toContain('over the cap');
+  });
+
+  it('warns when the SMS body runs over the defaults cap', () => {
+    renderWizard({ channel: 'sms', step: 'content' });
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Body' }), {
+      target: { value: 'x'.repeat(470) },
+    });
+
+    const counter = screen.getByText(/characters · 4 segments/);
+    expect(counter.textContent).toContain('the cap is 3');
+    expect(counter.textContent).toContain('over the cap');
+  });
+
+  it('shows no cap and no warning while the defaults read is in flight', () => {
+    renderWizard({ channel: 'sms', step: 'content', defaults: null });
+
+    const counter = screen.getByText(/characters · 1 segment/);
+    expect(counter.textContent).not.toContain('the cap is');
+    expect(counter.textContent).not.toContain('over the cap');
   });
 
   it('reads the SMS body in the inbox until the officer customises it', async () => {

@@ -1,7 +1,7 @@
 import { Button, Dropdown, Field, Option, Text, Textarea } from '@fluentui/react-components';
 import { AddRegular, DeleteRegular } from '@fluentui/react-icons';
 import type { NotificationSlotKind } from '../../api/notification-templates';
-import { smsSegments, ussdScreens } from '../../format/notification-counters';
+import { smsCapViolation, smsSegments, ussdScreens } from '../../format/notification-counters';
 import {
   WHATSAPP_PARAMETER_NAMES,
   whatsappParameterMap,
@@ -15,20 +15,28 @@ import { useTemplateStyles } from './templates-styles';
  * The **SMS** pane of the slot wizard's Content step (FR-57, FR-68, N-7).
  *
  * SMS is plain text: one field and a **live counter**. The counter shows the
- * measured count and no limit - the church's segment cap is not enforced by
- * template save today (`sms_max_segments` does not exist on the defaults), so
- * the pane states no limit it cannot honour (AC-64, N-7).
+ * measured count against the church's `sms_max_segments` and warns over it
+ * (observe-first: template save does not refuse). While the defaults read is in
+ * flight the pane shows neither the cap nor a warning - never a 0 fallback
+ * (AC-64, 2026-12-19).
  */
 export interface SmsContentPaneProps {
   readonly body: TextBody | null;
   readonly readOnly: boolean;
+  /** The church's cap; absent while the defaults read is in flight. */
+  readonly smsMaxSegments?: number;
   readonly onChange: (body: TextBody | null) => void;
 }
 
-export function SmsContentPane({ body, readOnly, onChange }: SmsContentPaneProps) {
+export function SmsContentPane({ body, readOnly, smsMaxSegments, onChange }: SmsContentPaneProps) {
   const styles = useTemplateStyles();
   const text = body?.bodyText ?? '';
   const count = smsSegments(text);
+  const cap = smsMaxSegments === undefined ? null : smsCapViolation(count.segments, smsMaxSegments);
+  const capText =
+    smsMaxSegments === undefined || cap === null
+      ? ''
+      : ` · the cap is ${smsMaxSegments}${cap.overCap ? ' · over the cap' : ''}`;
 
   return (
     <div className={styles.paneFields}>
@@ -41,7 +49,7 @@ export function SmsContentPane({ body, readOnly, onChange }: SmsContentPaneProps
         />
       </Field>
       <Text size={200} className={styles.muted}>
-        {`${count.length} characters · ${count.segments} segment${count.segments === 1 ? '' : 's'}`}
+        {`${count.length} characters · ${count.segments} segment${count.segments === 1 ? '' : 's'}${capText}`}
         {count.encoding === 'ucs2' ? ' · UCS-2' : ''}
         {' · SMS is plain text with a live counter.'}
       </Text>

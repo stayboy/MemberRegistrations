@@ -307,6 +307,7 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
         whatsappTemplates: {},
         slots: [],
         smsConfirmThreshold: state.smsThreshold,
+        smsMaxSegments: 3,
       };
     }),
   };

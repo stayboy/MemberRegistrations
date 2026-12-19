@@ -215,6 +215,18 @@ describe('0030_event_notifications', () => {
          values ('church','[]'::jsonb,'Church','sometimes','seed')`,
       ),
     ).rejects.toThrow(/notification_defaults_send_mode_check/);
+
+    // FR-57's cap is bounded 1-10 in the database as well as the write schema.
+    for (const smsMaxSegments of [0, 11]) {
+      await expect(
+        db.query(
+          `insert into notification_defaults
+             (id, slots, church_name, send_mode, updated_by, sms_max_segments)
+           values ('church','[]'::jsonb,'Church','always','seed',$1)`,
+          [smsMaxSegments],
+        ),
+      ).rejects.toThrow(/notification_defaults_sms_max_segments_check/);
+    }
   });
 });
 

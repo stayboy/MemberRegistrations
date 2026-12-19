@@ -16220,6 +16220,11 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "smsMaxSegments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
           "whatsappTemplates": {
             "type": "object",
             "propertyNames": {
@@ -16298,6 +16303,7 @@
           "emailSignature",
           "emailReplyTo",
           "smsConfirmThreshold",
+          "smsMaxSegments",
           "whatsappTemplates",
           "sendMode",
           "sendFrom",
@@ -16371,6 +16377,11 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "smsMaxSegments": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
           },
           "whatsappTemplates": {
             "type": "object",
@@ -37436,6 +37447,7 @@
                       "emailSignature": "Grace Assembly · Events Desk",
                       "emailReplyTo": "events@example.org",
                       "smsConfirmThreshold": 250,
+                      "smsMaxSegments": 3,
                       "whatsappTemplates": {
                         "announce": "event_announce",
                         "last": "event_last_call"
@@ -37532,6 +37544,7 @@
                       "emailSignature": "Grace Assembly · Events Desk",
                       "emailReplyTo": "events@example.org",
                       "smsConfirmThreshold": 250,
+                      "smsMaxSegments": 3,
                       "whatsappTemplates": {
                         "announce": "event_announce",
                         "last": "event_last_call"

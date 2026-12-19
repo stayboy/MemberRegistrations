@@ -286,10 +286,19 @@ describe('the Content step (FR-83; drawings 56, 58)', () => {
     });
   });
 
-  it('states the sample’s count with the cap, never a range', () => {
-    expect(smsCounterText(1)).toBe('Sample recipient · 1 segment · the cap is 3');
-    expect(smsCounterText(2)).toBe('Sample recipient · 2 segments · the cap is 3');
+  it('states the sample’s count against the cap, never a range', () => {
+    expect(smsCounterText(1, 3)).toBe('Sample recipient · 1 segment · the cap is 3');
+    expect(smsCounterText(2, 3)).toBe('Sample recipient · 2 segments · the cap is 3');
     expect(inboxCounterText(2)).toBe('Sample recipient · 2 screens · the cap is 4');
+  });
+
+  it('warns over the cap and stays quiet at or under it', () => {
+    expect(smsCounterText(3, 3)).toBe('Sample recipient · 3 segments · the cap is 3');
+    expect(smsCounterText(4, 3)).toBe(
+      'Sample recipient · 4 segments · the cap is 3 · over the cap',
+    );
+    // In flight: no cap and no warning, never a zero fallback.
+    expect(smsCounterText(2, undefined)).toBe('Sample recipient · 2 segments');
   });
 
   it('offers the closed body names plus reason as the notice’s WhatsApp grammar', () => {

@@ -143,6 +143,7 @@ vi.mock('../../api/notification-defaults', async (importOriginal) => {
       },
       slots: [],
       smsConfirmThreshold: 50,
+      smsMaxSegments: 3,
     })),
   };
 });

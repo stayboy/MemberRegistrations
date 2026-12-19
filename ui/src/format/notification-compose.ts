@@ -9,6 +9,7 @@ import { venueLabel } from './events';
 import { zonedDateTime } from './datetime';
 import { NOTIFICATION_BODY_VARIABLE_NAMES } from './notification-variables';
 import { slotKindWord, suppressionValue } from './notification-plans';
+import { smsCapViolation } from './notification-counters';
 
 /**
  * The change-notice composer's pure facts and copy (FR-83; drawings 31, 32, 59,
@@ -332,18 +333,25 @@ export function composeChannelState(facts: ComposeChannelStateFacts): ComposeCha
 }
 
 /**
- * The caps a notice's body is measured against - the server's ceilings
- * (`SMS_MAX_SEGMENTS` 3, `INBOX_MAX_SCREENS` 4), stated as ceilings. A notice
- * claims **no range** (C4): its counters are the draft result's sample counts.
+ * The caps a notice's body is measured against - the inbox's ceiling
+ * (`INBOX_SCREEN_CAP` 4) and the church's own SMS segment cap, which travels on
+ * the defaults read (`smsMaxSegments`). A notice claims **no range** (C4): its
+ * counters are the draft result's sample counts.
  */
-export const SMS_SEGMENT_CAP = 3;
 export const INBOX_SCREEN_CAP = 4;
 
 export const SAMPLE_RECIPIENT = 'Sample recipient';
 
-/** `Sample recipient · 1 segment · the cap is 3`. */
-export function smsCounterText(segments: number): string {
-  return `${SAMPLE_RECIPIENT} · ${segments} segment${segments === 1 ? '' : 's'} · the cap is ${SMS_SEGMENT_CAP}`;
+/**
+ * `Sample recipient · 1 segment · the cap is 3`, or `Sample recipient · 1
+ * segment` while the defaults read is in flight (no cap, never a 0 fallback),
+ * with ` · over the cap` when the measured count exceeds it (FR-57).
+ */
+export function smsCounterText(segments: number, cap: number | undefined): string {
+  const base = `${SAMPLE_RECIPIENT} · ${segments} segment${segments === 1 ? '' : 's'}`;
+  if (cap === undefined) return base;
+  const check = smsCapViolation(segments, cap);
+  return `${base} · the cap is ${cap}${check.overCap ? ' · over the cap' : ''}`;
 }
 
 /** `Sample recipient · 2 screens · the cap is 4`. */

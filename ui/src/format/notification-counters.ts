@@ -146,6 +146,22 @@ export function ussdScreens(text: string, budget: number = USSD_SCREEN_BUDGET): 
   return ussdScreenBodies(text, budget).length;
 }
 
+/** FR-57's measured count and whether it exceeds the church's `sms_max_segments`. */
+export interface NotificationSmsCapCheck {
+  readonly segments: number;
+  readonly overCap: boolean;
+}
+
+/**
+ * FR-57's cap comparison, the client parity of `smsCapViolation` in
+ * `src/domain/notifications/render.ts`: the caller measures the body, the
+ * comparison reads only the cap the defaults read carries. The caller owns the
+ * words; an absent cap (the defaults read in flight) is never passed here.
+ */
+export function smsCapViolation(segments: number, cap: number): NotificationSmsCapCheck {
+  return { segments, overCap: segments > cap };
+}
+
 /**
  * The screens themselves, at the adapter budget. `ussdScreens` counts them; a
  * caller that draws the handset's own screens (the reason editor's sample, which

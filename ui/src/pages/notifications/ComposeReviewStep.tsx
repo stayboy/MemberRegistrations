@@ -101,6 +101,8 @@ export interface ComposeReviewStepProps {
   readonly suppressions: Readonly<Record<NotificationChannel, NotificationSuppression | null>>;
   /** The reach warning above the counts, for a kind or plan reason. */
   readonly warning: string | null;
+  /** The church's cap; absent while the defaults read is in flight, so no warning. */
+  readonly smsMaxSegments?: number;
   readonly timing: ComposeTiming;
   readonly nextSendAt: string | null;
   readonly withPlan: WithPlanAvailability;
@@ -123,6 +125,7 @@ export function ComposeReviewStep({
   counts,
   suppressions,
   warning,
+  smsMaxSegments,
   timing,
   nextSendAt,
   withPlan,
@@ -136,7 +139,7 @@ export function ComposeReviewStep({
   ) as readonly NotificationChannel[];
 
   function counterCaption(channel: NotificationChannel): string | null {
-    if (channel === 'sms') return smsCounterText(sample.sms.segments);
+    if (channel === 'sms') return smsCounterText(sample.sms.segments, smsMaxSegments);
     if (channel === 'ussd') return inboxCounterText(sample.inbox.screens.length);
     if (channel === 'whatsapp') return sample.whatsapp ? WHATSAPP_SAMPLE_CAPTION : null;
     return null;

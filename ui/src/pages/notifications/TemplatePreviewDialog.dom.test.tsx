@@ -101,7 +101,22 @@ function preview(
 const state = vi.hoisted(() => ({
   calls: [] as { sampleEventId?: string; revision?: number }[],
   replies: [] as unknown[],
+  smsMaxSegments: 3,
 }));
+
+vi.mock('../../api/notification-defaults', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../api/notification-defaults')>();
+  return {
+    ...actual,
+    getNotificationDefaults: vi.fn(async () => ({
+      churchName: 'Grace Chapel',
+      whatsappTemplates: {},
+      slots: [],
+      smsConfirmThreshold: 250,
+      smsMaxSegments: state.smsMaxSegments,
+    })),
+  };
+});
 
 vi.mock('../../api/notification-templates', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../api/notification-templates')>();
@@ -157,6 +172,7 @@ describe('the page preview dialog', () => {
   beforeEach(() => {
     state.calls = [];
     state.replies = [];
+    state.smsMaxSegments = 3;
   });
 
   it('sends the first matching event explicitly and draws the chosen pair alone', async () => {
@@ -297,6 +313,25 @@ describe('the page preview dialog', () => {
     expect(within(rail()).getByText('Email 64')).toBeVisible();
     expect(within(rail()).getByText('Inbox 118')).toBeVisible();
     expect(within(rail()).getByText('SMS 1–2 segments')).toBeVisible();
+  });
+
+  it('states the segment cap without warning when the range is at or under it', async () => {
+    state.replies = [preview()];
+    renderDialog({ initialSlotId: 'slot_announce', initialChannel: 'sms' });
+
+    const caption = await screen.findByText(/1–2 SMS segments/);
+    expect(caption.textContent).toContain('the cap is 3');
+    expect(caption.textContent).not.toContain('over the cap');
+  });
+
+  it('warns when the audience range maximum runs over the cap', async () => {
+    state.smsMaxSegments = 1;
+    state.replies = [preview()];
+    renderDialog({ initialSlotId: 'slot_announce', initialChannel: 'sms' });
+
+    const caption = await screen.findByText(/1–2 SMS segments/);
+    expect(caption.textContent).toContain('the cap is 1');
+    expect(caption.textContent).toContain('over the cap');
   });
 
   it('reports a read failure that is not a refused sample without offering a refresh', async () => {

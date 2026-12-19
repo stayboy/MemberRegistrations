@@ -149,6 +149,8 @@ export interface ComposeContentStepProps {
    * server - so the scratch picker never offers it.
    */
   readonly includeReasonParameter: boolean;
+  /** The church's cap; absent while the defaults read is in flight, so no warning. */
+  readonly smsMaxSegments?: number;
   readonly fieldErrors: {
     readonly body?: string;
     readonly subject?: string;
@@ -190,6 +192,7 @@ export function ComposeContentStep({
   content,
   whatsappAllowlist,
   includeReasonParameter,
+  smsMaxSegments,
   fieldErrors,
   busy,
   onPageChange,
@@ -248,7 +251,11 @@ export function ComposeContentStep({
 
   function renderCaption(): ReactNode {
     if (page === 'sms') {
-      return <Text className={preview.caption}>{smsCounterText(sample.sms.segments)}</Text>;
+      return (
+        <Text className={preview.caption}>
+          {smsCounterText(sample.sms.segments, smsMaxSegments)}
+        </Text>
+      );
     }
     if (page === 'ussd') {
       return (

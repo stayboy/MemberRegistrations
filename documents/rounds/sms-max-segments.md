@@ -1,17 +1,17 @@
 # Round - sms-max-segments (the SMS segment cap, finally enforced)
 
-|                        |                                                                                              |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — spec amendment APPROVED with both §17 gates named (2026-12-19); worker slices next    |
-| Tier                   | 1 — pending grill (Q1 settles it; a defaults field carries a migration gate, §17)            |
-| Mode                   | `attended` (owner opened the round; answers wait for the owner)                              |
-| Base                   | `92289f1`                                                                                    |
-| Review rounds          | 0                                                                                            |
-| Gate runs in parent    | 1                                                                                            |
-| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause) |
-| Workers                | `single`                                                                                     |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)`                      |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                            |
+|                        |                                                                                                                                                                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — spec amendment APPROVED with both §17 gates named (2026-12-19); worker slices next                                                                      |
+| Tier                   | 2 — Q1 settled: migration + wire field + independent review (migration also carries the §17 gate)                                                              |
+| Mode                   | `attended` (owner opened the round; answers wait for the owner)                                                                                                |
+| Base                   | `92289f1`                                                                                                                                                      |
+| Review rounds          | 0                                                                                                                                                              |
+| Gate runs in parent    | 1                                                                                                                                                              |
+| Spec                   | `documents/specs/member-registrations-event-notifications.md` (FR-57, AC-64, budgets clause)                                                                   |
+| Workers                | `single`                                                                                                                                                       |
+| Implementer            | `worker ollama-cloud/deepseek-v4.1-flash:1017 (implementation, transplanted by parent); parent ollama-cloud/deepseek-v4.1-flash:1017 (round doc, integration)` |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                                              |
 
 ## Context
 
@@ -358,6 +358,18 @@ Round open: the base passes the fast gate in this worktree before the grill is w
 
 gate-run 2026-12-18T13:01:25.385Z profile=fast steps=4/4 lines=4 bytes=916
 
+Implementation slice (worker `ollama-cloud/deepseek-v4.1-flash:1017`, transplanted by the parent from
+the publish tree where the dispatch had landed, then re-verified here): migration 0046 + Drizzle
+mirror, `smsMaxSegments` wire field with absent-row fallback 3, `smsCapViolation` helper, both
+hardcodes retired (notice refusal now reads the field), warning counters on editor/composer/reason
+sample/preview with in-flight silence, fixtures updated. Red first (9 failures across root/UI lanes);
+one pre-existing stale `scripts/smoke.mjs` publish call was fixed in-slice (0045 contract) so the
+mandatory smoke gate could run. Parent `verify:fast` 4/4 after isolating two load timeouts
+(`announce-once-migration`, `pgboss-schema`; both pass alone) and one re-run, and `npm run smoke`
+PASS with 0046 applied:
+
+gate-run 2026-12-19T13:26:41.682Z profile=fast steps=4/4 lines=4 bytes=881
+
 ## Acceptance
 
 Pending.
@@ -365,6 +377,22 @@ Pending.
 ## Review
 
 Seat: pending — no reviewer has run yet.
+
+## Mock sign-off
+
+Folder: `C:\Users\skwar\source\repos\memberregistrations\mockups\notifications\`. No drawing was
+re-cut this round: the counter cap/warning is a value-state inside the already-signed surfaces
+below (layout, steps and previews unchanged); the over-cap warning styling itself is deferred
+(coverage line). Signed states are the catalogue's recorded owner signatures.
+
+| State                                                   | Version | Signed | sha256 (full)                                                      | Changed                                              |
+| ------------------------------------------------------- | ------- | ------ | ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `mockups/notifications/39b-slot-wizard.png`             | —       | signed | `34a1fe986db662e55261626d755f8c0277effdcdaa318ffbc41e2a1b9d163df7` | slot counter states the cap and warns over it        |
+| `mockups/notifications/46-template-slot-dialog-sms.png` | —       | signed | `582c50a65dd9121daa249876bb5ff1fd76d67807ed285a46302820270e51a752` | SMS pane counter against the cap                     |
+| `mockups/notifications/51-change-reason-editor.png`     | v9      | signed | `026725de99384ec1a7d132b6e8215d683322e31a345527227c984b5c5bf8c5cb` | reason sample SMS count warns over the cap           |
+| `mockups/notifications/29-notification-preview.png`     | —       | signed | `c3ae31d46cca2fd2ce592cd9cf36d62f326d2ce68f465b52bdf6092257b6e9ae` | preview flags when the range maximum exceeds the cap |
+
+Mock coverage: claimed 4 · e2e-only 0 · deferred 1 · prose 0.
 
 ## Deviations
 

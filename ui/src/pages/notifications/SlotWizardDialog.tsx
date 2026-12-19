@@ -571,6 +571,7 @@ export function SlotWizardDialog({
                       <SmsContentPane
                         body={draft.bodies.sms}
                         readOnly={!draft.owns}
+                        smsMaxSegments={defaults?.smsMaxSegments}
                         onChange={(body) =>
                           setDraft((current) => ({
                             ...current,
@@ -640,6 +641,7 @@ export function SlotWizardDialog({
                           onChannelChange={setPreviewChannel}
                           sampleName={storedPreview.sampleName}
                           headNote={`slot ${position} · revision ${storedPreview.preview.revision}`}
+                          smsMaxSegments={defaults?.smsMaxSegments}
                         />
                       </>
                     ) : null}

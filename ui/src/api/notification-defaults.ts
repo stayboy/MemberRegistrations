@@ -27,6 +27,12 @@ export interface NotificationDefaults {
    * officer to type the count before it proceeds.
    */
   readonly smsConfirmThreshold: number;
+  /**
+   * FR-57's content cap: the church's SMS segment ceiling the counters warn
+   * against. The server's default is 3 and the change-notice path refuses above
+   * it; template save/publish do not refuse (observe-first, 2026-12-19).
+   */
+  readonly smsMaxSegments: number;
 }
 
 const SLOT_KINDS: readonly NotificationSlotKind[] = ['announce', 'reminder', 'starts', 'last'];
@@ -104,6 +110,11 @@ export async function getNotificationDefaults(
       typeof record.smsConfirmThreshold === 'number' && Number.isFinite(record.smsConfirmThreshold)
         ? record.smsConfirmThreshold
         : 0,
+    // The server's own default, never 0: a zero cap would warn on every body.
+    smsMaxSegments:
+      typeof record.smsMaxSegments === 'number' && Number.isFinite(record.smsMaxSegments)
+        ? record.smsMaxSegments
+        : 3,
   };
 }
 

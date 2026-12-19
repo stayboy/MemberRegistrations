@@ -3310,7 +3310,26 @@ alter table notification_template_revisions
   drop constraint if exists notification_template_revisions_publish_stamp_check;
 alter table notification_template_revisions
   add constraint notification_template_revisions_publish_stamp_check
-  check ((publish_summary is null and publish_reason is null) or published_at is not null);
+    check ((publish_summary is null and publish_reason is null) or published_at is not null);
+`,
+  },
+  {
+    version: '0046_notification_defaults_sms_max_segments',
+    sql: `
+-- FR-57's content cap (observe-first, 2026-12-19): the church's SMS segment
+-- ceiling the editor, composer, reason editor and preview warn against, and the
+-- change-notice path refuses above. Additive with a column default, so a legacy
+-- row takes 3 without a backfill; the named check keeps the wire's 1-10 bounds
+-- so a typo cannot authorise a 40-segment send. Drop-then-create keeps a re-run
+-- idempotent.
+alter table notification_defaults
+  add column if not exists sms_max_segments integer not null default 3;
+
+alter table notification_defaults
+  drop constraint if exists notification_defaults_sms_max_segments_check;
+alter table notification_defaults
+  add constraint notification_defaults_sms_max_segments_check
+  check (sms_max_segments between 1 and 10);
 `,
   },
 ];

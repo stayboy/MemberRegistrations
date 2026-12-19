@@ -34,6 +34,7 @@ describe('/v1/notification-defaults', () => {
     expect(response.body).toMatchObject({
       churchName: 'The Church',
       smsConfirmThreshold: 250,
+      smsMaxSegments: 3,
       sendMode: 'window',
       churchTimezone: 'Africa/Lagos',
       failureDigestEnabled: true,
@@ -52,6 +53,7 @@ describe('/v1/notification-defaults', () => {
         emailReplyTo: 'events@example.org',
         slots: TEMPLATE,
         whatsappTemplates: { announce: 'event_announce' },
+        smsMaxSegments: 5,
       });
 
     expect(written.status).toBe(200);
@@ -60,6 +62,7 @@ describe('/v1/notification-defaults', () => {
       emailReplyTo: 'events@example.org',
       slots: TEMPLATE,
       whatsappTemplates: { announce: 'event_announce' },
+      smsMaxSegments: 5,
       // Untouched fields keep their values.
       smsConfirmThreshold: 250,
       sendMode: 'window',
@@ -69,6 +72,26 @@ describe('/v1/notification-defaults', () => {
 
     const read = await request(app).get('/v1/notification-defaults').set(readHeaders);
     expect(read.body).toEqual(written.body);
+  });
+
+  it('refuses a segment cap outside 1-10 and keeps the stored value', async () => {
+    const raised = await request(app)
+      .put('/v1/notification-defaults')
+      .set(writeHeaders)
+      .send({ smsMaxSegments: 5 });
+    expect(raised.status).toBe(200);
+
+    for (const smsMaxSegments of [0, 11]) {
+      const response = await request(app)
+        .put('/v1/notification-defaults')
+        .set(writeHeaders)
+        .send({ smsMaxSegments });
+      expect(response.status).toBe(422);
+      expect(response.body.code).toBe('validation_error');
+    }
+
+    const read = await request(app).get('/v1/notification-defaults').set(readHeaders);
+    expect(read.body.smsMaxSegments).toBe(5);
   });
 
   it('refuses a slot template whose anchor its kind does not allow', async () => {

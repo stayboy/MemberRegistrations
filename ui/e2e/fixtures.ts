@@ -3293,6 +3293,7 @@ const NOTIFICATION_DEFAULTS = {
   emailSignature: '',
   emailReplyTo: null,
   smsConfirmThreshold: 250,
+  smsMaxSegments: 3,
   whatsappTemplates: { announce: 'service_announce_v1', reminder: 'service_reminder_v1' },
   sendMode: 'window',
   sendFrom: '08:00',
