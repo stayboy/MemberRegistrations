@@ -147,11 +147,8 @@ Confirmation pass: pending.
 
 ## Acceptance
 
-Pending: confirmation pass ACCEPT and owner approval of the amended text.
-
-## Acceptance
-
-Pending: independent spec review ACCEPT, owner approval of the amended text, docs profile green.
+Pending: confirmation pass ACCEPT and owner approval of the amended text (docs and fast profiles
+green; 1214 spec review REWORK findings applied).
 
 ## Deviations
 

@@ -207,7 +207,9 @@ composer. The assistant:
   copy; an unconfigured level keeps the palette working and says the model is not configured.
 
 The server route sits under `/v1` behind the gateway session credential; the model receives only the
-current page context and bounded, minimised tool results (no OTP, no bearer, no raw contact values),
+page- or workflow-scoped prompt built from registry metadata, the typed minimal page context and
+bounded client history (single-shot: no server read-tool loop; no OTP, no bearer, no raw contact
+values),
 and the provider is a named data processor (no-training/no-retention, DPA before production). The
 conversational transcript lives in memory for the session only and is cleared on sign-out/expiry;
 a server-side **append-only action audit** records assistant actions (actor derived by the gateway,
@@ -359,9 +361,11 @@ direct instructions the same day:
 36. As a reviewer, I want every assistant write to go through the existing domain routes with the
     derived actor, ETags, idempotency keys and problem+json mapping, so that append-only history and
     audit stay truthful.
-37. As a reviewer, I want the model to see tool results and member text as data, with a fixed tool
-    allowlist and validated typed generative-UI blocks rendered only by a component map to Fluent
-    components, so that prompt injection cannot execute a new action or render arbitrary content.
+37. As a reviewer, I want the model to receive only the registry prompt, the typed minimal page
+    context and bounded client history as data (single-shot, no server read-tool loop), with a fixed
+    capability allowlist and validated typed generative-UI blocks rendered only by a component map
+    to Fluent components, so that prompt injection cannot widen the allowed set, execute a new
+    action or render arbitrary content.
 38. As a reviewer, I want generative UI to open the existing owning dialogs rather than duplicate
     their forms, so that component-first and mock parity hold and the product has one form per act.
 39. As a reviewer, I want the assistant to surface the API's refusal codes in the officer's words at
@@ -507,8 +511,9 @@ Assistant"`, `aria-expanded`, focus return) opens a **floating chat window** anc
   directly; the key is server-only; a deterministic fake model implements the provider port in
   tests. Provider failure/rate limit/budget exhaustion degrades to the palette with a visible notice
   (Q15); no partial write, no silent retry of mutating actions; unsupported STT falls back to typing.
-- **Data-processor boundary (Q5).** The model sees only the current page context and bounded,
-  minimised tool results the intent needs (ids, field labels, masked contact values); never OTP
+- **Data-processor boundary (Q5).** The model sees only the page- or workflow-scoped registry prompt, the
+  typed minimal page context and bounded client history (ids, field labels, state enums, masked
+  values); never a server read-tool loop; never OTP
   codes, tokens, session credentials, the bearer or full member records. The provider is a named
   data processor with no-training/no-retention and a DPA before production; no prompt containing
   member PII is logged; responses `Cache-Control: no-store`; no PII in logs/telemetry/storage;
@@ -672,11 +677,12 @@ speaker. A test command that runs zero tests is a failure; the repo's two-re-run
 **Agreed seams (highest first — approved with the spec, 2026-12-17).**
 
 1. **Server assistant/tool seam (Q4 hybrid).** A service/route at the API seam (`run`/supertest +
-   PGlite, like `tests/api/*`), with a fake model port returning scripted calls, asserting: the tool
-   allowlist and parameter validation (Zod); a destructive/typed act is never executed by a tool (it
-   opens/returns the owning surface intent); writes go through the existing domain
-   service/repository so the derived actor and append-only rows are recorded; prompt-injection text
-   in tool results does not call an unintended tool; rate limits are Postgres-backed and return
+   PGlite, like `tests/api/*`), with a fake model port returning scripted responses, asserting: the
+   closed output schema and parameter validation (Zod); unknown or off-scope capability ids are
+   rejected; a destructive/typed act is never executed by the model (the owning surface opens);
+   writes go through the existing domain service/repository so the derived actor and append-only
+   rows are recorded; prompt-injection text in page context or registry metadata does not widen the
+   allowed set or call an unintended capability; rate limits are Postgres-backed and return
    `429`; refusals map to the existing problem codes; responses are `no-store`; no PII/OTP/contact
    value in responses or logs. The palette only still covers the deterministic path. If routes are
    added, the OpenAPI snapshot + conformance test follow the existing contract pattern. Also the
@@ -701,7 +707,8 @@ speaker. A test command that runs zero tests is a failure; the repo's two-re-run
    suggestion opens the floating chat window with the pre-prompt started and **performs no write**.
    It also covers the 3-level intelligence control (three labelled levels in a Fluent control, no
    model/provider text, persisted/validated `mr.assistant.level.v1`, sends only the level) and the
-   admin settings page when built (three priority lists, validation error, save pending/disabled).
+   admin settings page when built (three priority lists with the per-level effort control, validation
+   error, save pending/disabled).
    The **guided prefill flow** is covered here too: registry field/validator alignment meta tests,
    advancing with valid answers and blocking with the owning surface's messages, `Back`/`Skip` and
    the summary's masked fields, `Open <Surface>` opening the real owning page/dialog prefilled from
@@ -719,7 +726,8 @@ speaker. A test command that runs zero tests is a failure; the repo's two-re-run
    stripping; palette-first dispatch (a palette match or pre-prompt issues no model call); closed
    output schema (unknown ids, off-page ids, HTML/URLs, malformed JSON, injection fixtures, reasoning
    stripped); provider candidate pass including a schema-invalid response then palette degradation;
-   effort mapped through the adapter and never officer-visible; sensitive-input guard; audit rows for
+   effort mapped through the adapter and never shown in the floating chat window, responses or error
+   copy; sensitive-input guard; audit rows for
    validated proposals with outcome `proposed`; route-only fallback for a page without a publisher;
    mid-flow other-capability refusal and the page-explanation escape (page-scoped request without
    `selectedCapabilityId`); workflow-filtered history; `PROMPT_VERSION`/schema version recorded and the
