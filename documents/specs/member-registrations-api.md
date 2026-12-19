@@ -20,6 +20,17 @@ downstream round. No migration or code lands in the spec round.
 
 ## Change log
 
+- 2026-12-19 (required create-member fields; owner, 2026-12-19, wire-contract hard gate approved by
+  name for R3): `POST /v1/members` (`createMemberSchema`) requires `dob` (real calendar date, not in
+  the future), `gender` (an explicit `male | female | other | undisclosed` choice; `undisclosed`
+  stays selectable) and `placeOfResidence` (non-empty text) in addition to `memberNo`, `firstName`
+  and `lastName`; a missing/invalid value is `422 validation_error` naming the field and writes
+  nothing. `updateMemberSchema` stays partial; the UI add/edit form requires the same fields on
+  save. The member import, `POST /v1/visitors` (first-time visitor registration) and USSD registration approval keep their optional handling as documented exceptions until a data-quality round; existing rows may stay null/`undisclosed` until next edit
+  (no backfill migration). OpenAPI snapshot and API tests change in the same R3 round; see
+  `member-registrations-ui.md` and `member-registrations-member-record.md` for the matching form and
+  record ACs. Adds AC-41.
+
 - 2026-12-09: the member-scoped contribution summary (`GET /v1/members/{memberNo}/contributions/summary`)
   is specified as `MemberContributionSummary` and gains `lastPaid` (the latest paid member contribution by
   `created_at desc, id desc` in the aggregate's `currency`, its `paidOn` the UTC date of that instant); the
@@ -517,8 +528,7 @@ deployed to Vercel as a single function.
 - FR-35: `POST /v1/visitors` MUST register a first-time visitor as a registered visitor: normalise and
   hash the phone, create the member with `visitor` status and an owned phone contact, and write an
   append-only `first_time_visitor_identities` link so the giving history follows the person id without
-  rewriting any contribution row. A linked phone MUST be `409 visitor_already_registered`. Neither
-  registration nor promotion may create a second record for the person.
+  rewriting any contribution row. A linked phone MUST be `409 visitor_already_registered`. Neither registration nor promotion may create a second record for the person. `POST /v1/visitors` is a documented exception to the three create-required personal fields (`dob`, `gender`, `placeOfResidence`): the phone-only first-time visitor registration keeps them optional with the existing defaults/nulls until a data-quality round.
 - FR-36: An event MUST carry `tracksMembers` (boolean, default true) but no separate ministry or
   presbyter flag: applicability is `audienceId` (FR-32), and the retired `ministry`/`presbyterOnly`
   columns are read-only legacy projections during the transition and are refused on write. When
@@ -546,27 +556,27 @@ deployed to Vercel as a single function.
 
 ### Member
 
-| Field                             | Notes                                                                                                                       |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `memberNo`                        | Immutable, case-insensitively unique, never reused (tombstone survives).                                                    |
-| `firstName`, `lastName`           | Required.                                                                                                                   |
-| `otherNames`                      | Single free-text field.                                                                                                     |
-| `maidenName`, `alias`             | Optional free text.                                                                                                         |
-| `dob`                             | Date, nullable.                                                                                                             |
-| `gender`                          | `male` \| `female` \| `other` \| `undisclosed`.                                                                             |
-| `membershipStatus`                | `visitor` \| `active` \| `archived` (derived from `archivedAt`); default `active`; a visitor is a promotable member record. |
-| `age` (derived)                   | Completed years at today (UTC); null when `dob` is null or in the future. Never stored.                                     |
-| `ageMonths` (derived)             | Completed months at today (UTC), same null rule; lets a picker say `8m` rather than `0y`.                                   |
-| `placeOfResidence`, `addressLine` | Free text.                                                                                                                  |
-| `joinedOn`                        | Date; defaults to the registration date when omitted.                                                                       |
-| `isPresbyter`                     | Boolean, default `false`; officer eligibility for shepherding.                                                              |
-| `presbyterRank`                   | Positive integer (≥ 1), nullable; 1 = most senior. Any non-null rank makes the presbyter senior.                            |
-| `title`                           | Presbyter title and its optional `titledOn`; codes from `/v1/presbyter-titles`; see the officers spec.                      |
-| `membershipCardNo`                | Free text, nullable; 1–32 characters, trimmed, unique case-insensitively when present.                                      |
-| `confirmedAt`                     | Timestamp, nullable; the officer confirmation, audited; read-only.                                                          |
-| `verifiedContacts`                | The proven contacts: `{ id, channel, masked, verifiedAt }[]`; read-only.                                                    |
-| `archivedAt`                      | Set by archive, cleared by restore.                                                                                         |
-| `purgedAt`                        | Tombstone marker; PII is nulled and the number stays reserved.                                                              |
+| Field                             | Notes                                                                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `memberNo`                        | Immutable, case-insensitively unique, never reused (tombstone survives).                                                                                                                                                              |
+| `firstName`, `lastName`           | Required.                                                                                                                                                                                                                             |
+| `otherNames`                      | Single free-text field.                                                                                                                                                                                                               |
+| `maidenName`, `alias`             | Optional free text.                                                                                                                                                                                                                   |
+| `dob`                             | Date; required (real date, not in the future) on `POST /v1/members` (`createMemberSchema`, 2026-12-19); nullable in storage for legacy rows; update partial; import, `POST /v1/visitors` and USSD approval are documented exceptions. |
+| `gender`                          | `male` \| `female` \| `other` \| `undisclosed`; required explicit choice on create (`undisclosed` is selectable, not a client default); legacy/import/`POST /v1/visitors`/USSD rows may carry `undisclosed`.                          |
+| `membershipStatus`                | `visitor` \| `active` \| `archived` (derived from `archivedAt`); default `active`; a visitor is a promotable member record.                                                                                                           |
+| `age` (derived)                   | Completed years at today (UTC); null when `dob` is null or in the future. Never stored.                                                                                                                                               |
+| `ageMonths` (derived)             | Completed months at today (UTC), same null rule; lets a picker say `8m` rather than `0y`.                                                                                                                                             |
+| `placeOfResidence`, `addressLine` | `placeOfResidence` is required (non-empty text) on `POST /v1/members` (`createMemberSchema`, 2026-12-19); `addressLine` is free text optional; import/`POST /v1/visitors`/USSD exceptions; update partial.                            |
+| `joinedOn`                        | Date; defaults to the registration date when omitted.                                                                                                                                                                                 |
+| `isPresbyter`                     | Boolean, default `false`; officer eligibility for shepherding.                                                                                                                                                                        |
+| `presbyterRank`                   | Positive integer (≥ 1), nullable; 1 = most senior. Any non-null rank makes the presbyter senior.                                                                                                                                      |
+| `title`                           | Presbyter title and its optional `titledOn`; codes from `/v1/presbyter-titles`; see the officers spec.                                                                                                                                |
+| `membershipCardNo`                | Free text, nullable; 1–32 characters, trimmed, unique case-insensitively when present.                                                                                                                                                |
+| `confirmedAt`                     | Timestamp, nullable; the officer confirmation, audited; read-only.                                                                                                                                                                    |
+| `verifiedContacts`                | The proven contacts: `{ id, channel, masked, verifiedAt }[]`; read-only.                                                                                                                                                              |
+| `archivedAt`                      | Set by archive, cleared by restore.                                                                                                                                                                                                   |
+| `purgedAt`                        | Tombstone marker; PII is nulled and the number stays reserved.                                                                                                                                                                        |
 
 Invariants: `memberNo` never changes; a purged member is read-only and invisible; an archived member
 is invisible to default reads but readable with `includeArchived=true`.
@@ -1000,9 +1010,7 @@ and are `no-store` on read.
   defaults to the approval date. The pending request keeps the caller's number encrypted under
   `REGISTRATION_PHONE_KEY`; approval decrypts it, writes it as an owned phone contact when
   `phoneOwnership = own`, or links it to the guardian when `borrowed` (the member then has no own
-  contact and the guardian is validated by MR-40's rules, 18+, reachable, chain). The member, its
-  contact and the guardian link are written in one transaction; the ordinary create validation and
-  audit still run. A missing guardian where one is required is `422 validation_error` naming the field,
+  contact and the guardian is validated by MR-40's rules, 18+, reachable, chain). The member, its contact and the guardian link are written in one transaction; the ordinary create validation and audit still run except that the three create-required personal fields (`dob`, `gender`, `placeOfResidence`) stay optional on this USSD registration exception path (`gender` defaults to `undisclosed`; `dob` and `placeOfResidence` stay null). A missing guardian where one is required is `422 validation_error` naming the field,
   and an ineligible guardian is refused with MR-40's codes; any refusal leaves the request `pending`.
   The request becomes `approved` with `decidedBy`/`decidedAt` and links the created member, and the
   encrypted number is erased (`reject` and `purge` erase it too). A request is decided once; a second
@@ -1283,53 +1291,53 @@ The V2 additions are `GET /v1/events`, `GET /v1/events/{eventId}` and
 
 ### Members
 
-| Method   | Path                                                | Result                                                                                                                         |
-| -------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `GET`    | `/v1/members`                                       | Paged summary list (`q`, `contact`, `status`, `include`, `seriesId`, `guardianEligible`, `forMemberNo`, `limit`, `cursor`)     |
-| `POST`   | `/v1/members`                                       | `201` + `Location`; `409` duplicate member number                                                                              |
-| `GET`    | `/v1/members/{memberNo}`                            | Full DTO + `ETag`; `404` unknown/archived unless flagged                                                                       |
-| `PUT`    | `/v1/members/{memberNo}`                            | Update; stale `If-Match` → `409`                                                                                               |
-| `DELETE` | `/v1/members/{memberNo}`                            | Archive; `204`                                                                                                                 |
-| `POST`   | `/v1/members/{memberNo}/restore`                    | Un-archive; `409` when not archived                                                                                            |
-| `POST`   | `/v1/members/{memberNo}/promote`                    | Promote a visitor to `active`, append the status event; `409 not_a_visitor`                                                    |
-| `POST`   | `/v1/visitors`                                      | Register a first-time visitor as a registered visitor, matched by phone; `201` + `Location`; `409 visitor_already_registered`  |
-| `POST`   | `/v1/members/{memberNo}/purge`                      | Hard delete PII; body must repeat the member number                                                                            |
-| `POST`   | `/v1/members/{memberNo}/verification/otp`           | Start a code; `202` destination + expiry; `409 no_own_contact`; `429 too_many_requests`; `503 delivery_unavailable`            |
-| `DELETE` | `/v1/members/{memberNo}/verification`               | Withdraw every contact proof and the confirmation, audited; `204`                                                              |
-| `POST`   | `/v1/members/{memberNo}/confirmation`               | Officer confirmation `{ reason }`; `201` + `confirmedAt`                                                                       |
-| `DELETE` | `/v1/members/{memberNo}/confirmation`               | Withdraw the confirmation, audited; `204`                                                                                      |
-| `POST`   | `/portal/verification/accept`                       | Public; `{ token, code }` -> `200` `{ channel, masked }`; `400` code errors; `429`                                             |
-| `GET`    | `/v1/members/{memberNo}/attendance`                 | Per-event counts + rows (the parent id keeps its `seriesId` wire name during the transition)                                   |
-| `GET`    | `/v1/members/{memberNo}/attendance/summary?from&to` | Windowed attendance totals for the member                                                                                      | ticket 24b |
-| `GET`    | `/v1/members/{memberNo}/contributions/summary`      | Week/quarter/year paid totals, the last paid and the top three events (`MemberContributionSummary`)                            | ticket 24a |
-| `GET`    | `/v1/members/{memberNo}/profile`                    | Demographics, ministries, attendance regularity and shepherd                                                                   | ticket 24b |
-| `GET`    | `/v1/members/{memberNo}/subscriptions`              | Owned and inherited welfare cover with payer, period and claimed total                                                         | ticket 24c |
-| `POST`   | `/v1/members/{memberNo}/attendance`                 | `{ seriesId, date }`; `seriesId` is the parent event id, `date` resolves the occurrence; `422` when not held or headcount-only |
-| `DELETE` | `/v1/members/{memberNo}/attendance/{attendanceId}`  | Remove a row (writes a suppression for imports)                                                                                |
-| `POST`   | `/v1/members/{memberNo}/contacts`                   | Add contact; `409` on duplicate value                                                                                          |
-| `PUT`    | `/v1/members/{memberNo}/contacts/{contactId}`       | Update kind/value/order                                                                                                        |
-| `DELETE` | `/v1/members/{memberNo}/contacts/{contactId}`       | Remove contact                                                                                                                 |
-| `POST`   | `/v1/members/{memberNo}/contacts/link`              | Link another member's contact (dependent sharing)                                                                              |
-| `DELETE` | `/v1/members/{memberNo}/contacts/link/{contactId}`  | Unlink                                                                                                                         |
-| `POST`   | `/v1/members/{memberNo}/subscriptions`              | Create subscription (optional coverage)                                                                                        |
-| `DELETE` | `/v1/members/{memberNo}/subscriptions/{id}`         | End subscription                                                                                                               |
-| `POST`   | `/v1/subscriptions/{id}/coverage`                   | Add a covered member                                                                                                           |
-| `DELETE` | `/v1/subscriptions/{id}/coverage/{memberNo}`        | Remove a covered member                                                                                                        |
-| `POST`   | `/v1/subscriptions/{id}/renew`                      | Renew one period from `max(periodEnd, today)`                                                                                  |
-| `GET`    | `/v1/subscriptions/{id}/payments`                   | List recorded member-paid periods (`no-store`)                                                                                 |
-| `POST`   | `/v1/subscriptions/{id}/payments`                   | Record one member-paid period (idempotent)                                                                                     |
-| `GET`    | `/v1/subscriptions/{id}/claims`                     | List claims (`no-store`)                                                                                                       |
-| `POST`   | `/v1/subscriptions/{id}/claims`                     | Record a claim                                                                                                                 |
-| `POST`   | `/v1/subscriptions/{id}/claims/{claimId}/decide`    | Decide a claim (`approved`/`rejected`/`paid`)                                                                                  |
-| `GET`    | `/v1/subscription-products`                         | List products; active only unless `?includeInactive=true`                                                                      |
-| `GET`    | `/v1/subscription-products/{code}`                  | Product detail                                                                                                                 |
-| `POST`   | `/v1/subscription-products`                         | Create a product; `201` + `Location`                                                                                           |
-| `PUT`    | `/v1/subscription-products/{code}`                  | Set `active` only                                                                                                              |
-| `POST`   | `/v1/members/{memberNo}/ministries`                 | Assign by ministry `code`                                                                                                      |
-| `DELETE` | `/v1/members/{memberNo}/ministries/{code}`          | Unassign                                                                                                                       |
-| `GET`    | `/v1/members/{memberNo}/relationships`              | Spouse, dependents, guardians                                                                                                  |
-| `POST`   | `/v1/members/{memberNo}/relationships`              | `{ relatedMemberNo, type, isDependent }`                                                                                       |
-| `DELETE` | `/v1/members/{memberNo}/relationships/{id}`         | Remove the edge                                                                                                                |
+| Method   | Path                                                | Result                                                                                                                              |
+| -------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/v1/members`                                       | Paged summary list (`q`, `contact`, `status`, `include`, `seriesId`, `guardianEligible`, `forMemberNo`, `limit`, `cursor`)          |
+| `POST`   | `/v1/members`                                       | `201` + `Location`; `409` duplicate member number; `422 validation_error` for missing/invalid `dob`, `gender` or `placeOfResidence` |
+| `GET`    | `/v1/members/{memberNo}`                            | Full DTO + `ETag`; `404` unknown/archived unless flagged                                                                            |
+| `PUT`    | `/v1/members/{memberNo}`                            | Update; stale `If-Match` → `409`                                                                                                    |
+| `DELETE` | `/v1/members/{memberNo}`                            | Archive; `204`                                                                                                                      |
+| `POST`   | `/v1/members/{memberNo}/restore`                    | Un-archive; `409` when not archived                                                                                                 |
+| `POST`   | `/v1/members/{memberNo}/promote`                    | Promote a visitor to `active`, append the status event; `409 not_a_visitor`                                                         |
+| `POST`   | `/v1/visitors`                                      | Register a first-time visitor as a registered visitor, matched by phone; `201` + `Location`; `409 visitor_already_registered`       |
+| `POST`   | `/v1/members/{memberNo}/purge`                      | Hard delete PII; body must repeat the member number                                                                                 |
+| `POST`   | `/v1/members/{memberNo}/verification/otp`           | Start a code; `202` destination + expiry; `409 no_own_contact`; `429 too_many_requests`; `503 delivery_unavailable`                 |
+| `DELETE` | `/v1/members/{memberNo}/verification`               | Withdraw every contact proof and the confirmation, audited; `204`                                                                   |
+| `POST`   | `/v1/members/{memberNo}/confirmation`               | Officer confirmation `{ reason }`; `201` + `confirmedAt`                                                                            |
+| `DELETE` | `/v1/members/{memberNo}/confirmation`               | Withdraw the confirmation, audited; `204`                                                                                           |
+| `POST`   | `/portal/verification/accept`                       | Public; `{ token, code }` -> `200` `{ channel, masked }`; `400` code errors; `429`                                                  |
+| `GET`    | `/v1/members/{memberNo}/attendance`                 | Per-event counts + rows (the parent id keeps its `seriesId` wire name during the transition)                                        |
+| `GET`    | `/v1/members/{memberNo}/attendance/summary?from&to` | Windowed attendance totals for the member                                                                                           | ticket 24b |
+| `GET`    | `/v1/members/{memberNo}/contributions/summary`      | Week/quarter/year paid totals, the last paid and the top three events (`MemberContributionSummary`)                                 | ticket 24a |
+| `GET`    | `/v1/members/{memberNo}/profile`                    | Demographics, ministries, attendance regularity and shepherd                                                                        | ticket 24b |
+| `GET`    | `/v1/members/{memberNo}/subscriptions`              | Owned and inherited welfare cover with payer, period and claimed total                                                              | ticket 24c |
+| `POST`   | `/v1/members/{memberNo}/attendance`                 | `{ seriesId, date }`; `seriesId` is the parent event id, `date` resolves the occurrence; `422` when not held or headcount-only      |
+| `DELETE` | `/v1/members/{memberNo}/attendance/{attendanceId}`  | Remove a row (writes a suppression for imports)                                                                                     |
+| `POST`   | `/v1/members/{memberNo}/contacts`                   | Add contact; `409` on duplicate value                                                                                               |
+| `PUT`    | `/v1/members/{memberNo}/contacts/{contactId}`       | Update kind/value/order                                                                                                             |
+| `DELETE` | `/v1/members/{memberNo}/contacts/{contactId}`       | Remove contact                                                                                                                      |
+| `POST`   | `/v1/members/{memberNo}/contacts/link`              | Link another member's contact (dependent sharing)                                                                                   |
+| `DELETE` | `/v1/members/{memberNo}/contacts/link/{contactId}`  | Unlink                                                                                                                              |
+| `POST`   | `/v1/members/{memberNo}/subscriptions`              | Create subscription (optional coverage)                                                                                             |
+| `DELETE` | `/v1/members/{memberNo}/subscriptions/{id}`         | End subscription                                                                                                                    |
+| `POST`   | `/v1/subscriptions/{id}/coverage`                   | Add a covered member                                                                                                                |
+| `DELETE` | `/v1/subscriptions/{id}/coverage/{memberNo}`        | Remove a covered member                                                                                                             |
+| `POST`   | `/v1/subscriptions/{id}/renew`                      | Renew one period from `max(periodEnd, today)`                                                                                       |
+| `GET`    | `/v1/subscriptions/{id}/payments`                   | List recorded member-paid periods (`no-store`)                                                                                      |
+| `POST`   | `/v1/subscriptions/{id}/payments`                   | Record one member-paid period (idempotent)                                                                                          |
+| `GET`    | `/v1/subscriptions/{id}/claims`                     | List claims (`no-store`)                                                                                                            |
+| `POST`   | `/v1/subscriptions/{id}/claims`                     | Record a claim                                                                                                                      |
+| `POST`   | `/v1/subscriptions/{id}/claims/{claimId}/decide`    | Decide a claim (`approved`/`rejected`/`paid`)                                                                                       |
+| `GET`    | `/v1/subscription-products`                         | List products; active only unless `?includeInactive=true`                                                                           |
+| `GET`    | `/v1/subscription-products/{code}`                  | Product detail                                                                                                                      |
+| `POST`   | `/v1/subscription-products`                         | Create a product; `201` + `Location`                                                                                                |
+| `PUT`    | `/v1/subscription-products/{code}`                  | Set `active` only                                                                                                                   |
+| `POST`   | `/v1/members/{memberNo}/ministries`                 | Assign by ministry `code`                                                                                                           |
+| `DELETE` | `/v1/members/{memberNo}/ministries/{code}`          | Unassign                                                                                                                            |
+| `GET`    | `/v1/members/{memberNo}/relationships`              | Spouse, dependents, guardians                                                                                                       |
+| `POST`   | `/v1/members/{memberNo}/relationships`              | `{ relatedMemberNo, type, isDependent }`                                                                                            |
+| `DELETE` | `/v1/members/{memberNo}/relationships/{id}`         | Remove the edge                                                                                                                     |
 
 **Member summary.** `GET /v1/members` returns `MemberSummary` rows: identity, `isPresbyter`,
 `membershipStatus`, `archivedAt`, `contactCount` (a count only; contact values are never in the list)
@@ -1357,6 +1365,15 @@ excluding the member and its descendants) with `memberNo`, `name`, `contactMaske
 detail projects `guardian` in the same shape. The create contract accepts `titleCode` and `titledOn`;
 `GET /v1/presbyter-titles` lists the active reference titles. See
 `member-registrations-member-record.md`.
+
+**Required personal fields on create (owner, 2026-12-19).** `POST /v1/members` (`createMemberSchema`)
+MUST require `dob` (a real calendar date in `YYYY-MM-DD`, not in the future),
+`gender` (`male | female | other | undisclosed`, an explicit choice), and `placeOfResidence`
+(trimmed non-empty text), in addition to `memberNo`, `firstName` and `lastName`; a missing, blank
+or invalid value MUST be refused `422 validation_error` naming the field and MUST write nothing.
+`updateMemberSchema` remains partial; the UI add/edit form requires the same fields on save.
+`dob`, `gender` and `placeOfResidence` stay nullable/`undisclosed` in storage for legacy rows, member imports, `POST /v1/visitors` (first-time visitor registration) and USSD registration approval (documented exceptions until a data-quality round); no backfill migration lands in this round. The OpenAPI snapshot and API tests change with this
+contract in R3.
 
 ### Subscriptions, payments and claims (24c)
 
@@ -1460,10 +1477,7 @@ Call body: `{ calledOn?, outcome, stillInChurch?, feedback?, issue? }`.
 
 There is deliberately no `DELETE` for a call.
 
-**Registration approval (member-record Phase 1/3).** `POST /v1/registration-requests/:id/approve`
-requires `{ memberNo, phoneOwnership }` and a `guardianMemberNo` when the caller's number is borrowed;
-the guardian is validated (18+, reachable, chain rules) and the member, its phone and the guardian link
-are written in one transaction. A missing required guardian is `422 validation_error` naming the field;
+**Registration approval (member-record Phase 1/3).** `POST /v1/registration-requests/:id/approve` requires `{ memberNo, phoneOwnership }` and a `guardianMemberNo` when the caller's number is borrowed; the guardian is validated (18+, reachable, chain rules) and the member, its phone and the guardian link are written in one transaction. This USSD approval path is a documented exception to the three create-required personal fields (`dob`, `gender`, `placeOfResidence`): the ordinary create validation and audit run except those three stay optional here (`gender` defaults to `undisclosed`, `dob`/`placeOfResidence` null). A missing required guardian is `422 validation_error` naming the field;
 an ineligible guardian uses MR-40's codes; any refusal leaves the request `pending`. The encrypted
 number is erased on the decision, and a purge erases the member's confirmation rows (or nulls their
 `reason`). See `member-registrations-member-record.md` MR-50 and MR-53.
@@ -2193,6 +2207,8 @@ sessions.
 ### AC-39: **Given** legacy `event_instances` rows — a standalone event with JSONB sessions and a series-backed instance — with attendance, suppressions, headcounts (including a correction), offering counts and registration requests, **When** the event-parent migration runs, **Then** each child row resolves to its occurrence, every table's row count is unchanged, the supersession chains still resolve, the unique keys are the target keys, and a second run adds nothing. (FR-1, FR-4, FR-5)
 
 ### AC-40: **Given** a legacy instance whose status is `draft`, **When** the migration runs, **Then** its parent reads `draft` and its occurrence reads `scheduled` regardless of the copied session status; **Given** a series with `archived_at`, **Then** its parent reads `archived`; **Given** an offering attachment on a series-backed instance, **Then** its `event_offerings` row carries that occurrence's `occurrence_id`, while a series-level attachment and a standalone instance's attachment carry none. (FR-1, FR-10)
+
+### AC-41: **Given** `POST /v1/members`, **When** `dob`, `gender` or `placeOfResidence` is missing, blank or invalid (unreal/future date, unknown gender, empty residence), **Then** the API answers `422 validation_error` naming each offending field and writes no member; **When** a complete payload with all three plus `memberNo`, `firstName` and `lastName` is sent, **Then** it returns `201` with the values stored; **Given** an update (`PUT /v1/members/{memberNo}`) omitting them, **Then** the partial update contract is unchanged; **Given** member import, `POST /v1/visitors` (first-time visitor registration) or USSD registration approval, **Then** their documented optional-field exceptions still apply. (UI spec FR-71; 2026-12-19)
 
 ## Edge Cases
 
