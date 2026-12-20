@@ -1,17 +1,17 @@
 # Round - mvp-local-release (cut the local `v0.1.0-mvp` claim)
 
-|                        |                                                                                                                    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN — owner signed all 25 auto-signed states and approved the clean-volume boot (2026-12-20); catalogue pass next |
-| Tier                   | 1 — ops/docs round; the tag itself is a separate owner verb (§9), the catalogue edits are §10a-gated               |
-| Mode                   | `attended` (owner\'s verdicts gate the sitting; tag waits for its own word)                                        |
-| Base                   | `9c29467`                                                                                                          |
-| Review rounds          | 0                                                                                                                  |
-| Gate runs in parent    | 1                                                                                                                  |
-| Spec                   | `documents/releases/v0.1.0-mvp.md` (the draft claim being certified) + OS-21                                       |
-| Workers                | `single`                                                                                                           |
-| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (checklist, gates, claim update)`                                    |
-| Verbs this round needs | `branch, commit, push, pr, merge` (tag on its own word only)                                                       |
+|                        |                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | READY FOR TAG — sitting, catalogue pass, clean-volume boot and the claim table are done (2026-12-20); the `v0.1.0-mvp` tag awaits the owner's word |
+| Tier                   | 1 — ops/docs round; the tag itself is a separate owner verb (§9), the catalogue edits are §10a-gated                                               |
+| Mode                   | `attended` (owner\'s verdicts gate the sitting; tag waits for its own word)                                                                        |
+| Base                   | `9c29467`                                                                                                                                          |
+| Review rounds          | 0                                                                                                                                                  |
+| Gate runs in parent    | 1                                                                                                                                                  |
+| Spec                   | `documents/releases/v0.1.0-mvp.md` (the draft claim being certified) + OS-21                                                                       |
+| Workers                | `single`                                                                                                                                           |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (checklist, gates, claim update)`                                                                    |
+| Verbs this round needs | `branch, commit, push, pr, merge` (tag on its own word only)                                                                                       |
 
 ## Context
 
@@ -83,13 +83,30 @@ Round open: the base passes the fast gate in this worktree before the catalogue 
 
 gate-run 2026-12-20T00:10:44.201Z profile=fast steps=4/4 lines=4 bytes=1075
 
+### Results (2026-12-20)
+
+- **Catalogue pass:** 25 auto-signed → owner-signed via the protected-writer seat (cline-pass serving
+  after the ollama weekly limit); §10a ACCEPT on the cline-pass 1214 rung (free daily limit, ollama
+  weekly limit; fallbackReason recorded); record re-pins in commit `27236cd`; parity sheet closed at 0
+  states; `protected-doc-review` + `parity-sheet` guards 9/9.
+- **Clean-volume boot:** `docker compose down -v` on the reserved tree (synced to `9c29467`), then
+  `build` (exit 0), `up -d` (exit 0) — db healthy, `migrate` **exit 0** (schema at
+  `0046_notification_defaults_sms_max_segments`), app/ui healthy, `/health` 200, UI `/` 200.
+- **Claim table re-run:** `npm run smoke:local` **16/16** (after fixing the stale member-create payload
+  to include the MR-38 contact); `npm run verify` **7/7** (full profile, pg lane against a scratch
+  postgres, `2010 passed` in 153 files, 1 skipped); `npm run verify:fast` **4/4**
+  (`gate-run 2026-12-20T00:22:56Z`); `npm run ui:e2e` **152 passed**; `npm run drill:backup` PASS —
+  189.0 KiB dump, 4 tables exact in 2.6 s, thin fresh stack (1 member, 3 tables empty; the probe list
+  corrected from the removed `event_instances` to `notification_slot_instances`).
+- **Claim updated** with these numbers (`documents/releases/v0.1.0-mvp.md`); status DRAFT, tag pending.
+
 ## Acceptance
 
 Pending.
 
 ## Review
 
-Seat: pending — the §10a catalogue review follows the sitting.
+Seat: consistent — §10a catalogue review ACCEPT on the cline-pass 1214 rung (record re-pinned); reviewer independent of the protected-writer seat and the parent.
 
 ## Deviations
 
