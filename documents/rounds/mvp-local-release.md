@@ -1,144 +1,114 @@
-# Round — mvp-local-release
+# Round - mvp-local-release (cut the local `v0.1.0-mvp` claim)
 
-|                     |                                                                                                                                       |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status              | OPEN                                                                                                                                  |
-| Tier                | 2                                                                                                                                     |
-| Mode                | attended (owner: "yes" to the five-question grill, 2026-11-13)                                                                        |
-| Base                | `c315688`                                                                                                                             |
-| Review rounds       | 0                                                                                                                                     |
-| Gate runs in parent | 0                                                                                                                                     |
-| Spec                | no behavioural spec change; the release contract is `documents/runbooks/local-docker.md`                                              |
-| Workers             | `single`                                                                                                                              |
-| Implementer         | worker ollama-cloud/deepseek-v4.1-flash:1017 (this session, the ranked worker seat: compose, Dockerfile label, smoke script, runbook) |
+|                        |                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | READY FOR TAG — sitting, catalogue pass, clean-volume boot and the claim table are done (2026-12-20); the `v0.1.0-mvp` tag awaits the owner's word |
+| Tier                   | 1 — ops/docs round; the tag itself is a separate owner verb (§9), the catalogue edits are §10a-gated                                               |
+| Mode                   | `attended` (owner\'s verdicts gate the sitting; tag waits for its own word)                                                                        |
+| Base                   | `9c29467`                                                                                                                                          |
+| Review rounds          | 0                                                                                                                                                  |
+| Gate runs in parent    | 1                                                                                                                                                  |
+| Spec                   | `documents/releases/v0.1.0-mvp.md` (the draft claim being certified) + OS-21                                                                       |
+| Workers                | `single`                                                                                                                                           |
+| Implementer            | `parent ollama-cloud/deepseek-v4.1-flash:1017 (checklist, gates, claim update)`                                                                    |
+| Verbs this round needs | `branch, commit, push, pr, merge` (tag on its own word only)                                                                                       |
+
+## Context
+
+Cutting the **local** `v0.1.0-mvp` tag: it certifies the local Docker Compose stack, reproducible
+from a clean volume, screens compared against drawings — explicitly not production (OS-21). The
+draft claim (`documents/releases/v0.1.0-mvp.md`) names the gate in front of the tag and the
+verification table to re-run at the cut.
+
+**The gate:** the owner\'s verdicts over the **25 auto-signed mock states**
+(`documents/parity/auto-signed-review.md`: 17 `v2-shell`, 5 `v2-imports`, 3 `v2-settings`). By rule
+each must end **owner-signed** or drop to **target** (and be re-cut) before the tag may describe
+the catalogue as settled. Catalogue JSONs are §10a-protected: verdicts land through the
+`protected-writer` seat + reviewer pass + hash re-pin in one commit.
+
+**Current local state (2026-12-19):** the reserved publish tree is at `844708f`-era code with the
+merge `9c29467` on top; the stack is **down** (app/db/ui exited ~5h ago; worker restart-loops on
+db DNS). Reviving it needs a publish onto the current tree — the claim\'s first row requires the
+harder proof anyway: `compose down -v` then `up --build -d` on a clean volume.
+
+## Checklist
+
+1. **Owner sitting over the 25 auto-signed states** — verdict per state (sign / drop to target).
+   Parent presents the list with hashes and what moved each set; no catalogue edit before verdicts.
+2. **Catalogue pass** — apply verdicts via `protected-writer` (signatures or target drops), §10a
+   review, record re-pins, in one commit with the guard change if any.
+3. **Clean-volume boot** — `docker compose down -v`, `up --build -d` (the claim\'s first row);
+   db healthy, migrate exit 0, `/health` 200. (Down -v destroys the local test volume — asked
+   explicitly below.)
+4. **Re-run the claim table at the cut** — `npm run smoke:local`, full `npm run verify`,
+   `npm run verify:fast` (record counts), `npm run ui:e2e`, `npm run drill:backup` (the drill is a
+   rehearsal on a thin stack; its row says so).
+5. **Update the claim** (`documents/releases/v0.1.0-mvp.md`): fresh measured numbers/dates, the
+   sitting\'s outcome, status line still DRAFT until the tag.
+6. **Tag** — `v0.1.0-mvp` annotated, on the cut commit, **only on the owner\'s explicit tag word**
+   (§9). Then flip the claim status line ("when the tag is cut, this file\'s status line changes
+   and nothing else needs to be true again").
+
+Out of scope: production readiness (parked round `release-readiness`), the Pages deploy, production
+secrets/tag, the hosted trigger — OS-21 excludes all of it until 0.3.
+
+## Seats
+
+| Seat     | Picked (local) | Window | Class          | Candidate probed | Basis                                                          |
+| -------- | -------------- | ------ | -------------- | ---------------- | -------------------------------------------------------------- |
+| reviewer | pending        | —      | `reviewer-pro` | —                | §10a pass for the catalogue edits, per the ranking at dispatch |
+
+## Grill
+
+No separate grill round: the scope is the draft claim\'s own gate and table, settled 2026-11-16
+(OS-21) and reaffirmed by the owner\'s direction to do the local release first. The sitting
+verdicts are the owner\'s decisions, taken state by state below.
+
+### Owner answers (2026-12-20)
+
+- **Sitting:** sign **all 25** auto-signed states (17 `v2-shell`, 5 `v2-imports`, 3 `v2-settings`) —
+  owner-signed as-is; none drops to `target`.
+- **Clean-volume boot:** approved `docker compose down -v` + publish onto latest `main` (the local
+  test volume is disposable; it was already reset once on 2026-12-17).
+- The **tag** stays on its own separate word (§9).
 
 ## Plan
 
-The local MVP target is the Docker Compose stack. Standing it up on 2026-11-13 found the artefact sound and
-the release contract incomplete: no backup, a smoke set that only asks `/health`, no rollback, no record of
-which commit is running, and — the serious one — **the stack runs with the API bearer gate switched off**.
-
-### What the stack actually does today
-
-`src/create-app.ts:260` installs the bearer gate only when a token is configured, and `src/config/env.ts:70`
-requires one only when `NODE_ENV=production`. `docker-compose.yml` sets none, so on the local stack:
-
-```
-GET /v1/members  (no Authorization) -> 200 {"items":[]}
-GET /v1/events   (no Authorization) -> 200
-GET /gateway/v1/members (no Authorization) -> 401
-```
-
-The gateway still refuses, so a browser flow is not obviously broken, but the local release does not model the
-auth posture it ships with, and no smoke can prove a `401` because there is nothing to prove it against.
-
-### Changes
-
-1. `docker-compose.yml`: set `API_BEARER_TOKEN` for the `app` service (a local development value, documented).
-   The browser path is unchanged because `gatewayAuth` injects the configured bearer exactly as production
-   does; direct `/v1` callers must now send it.
-2. `scripts/smoke-local.mjs` (new, no dependencies): refuses politely when the stack is down; asserts `/health`
-   and the CORS matrix; asserts `401` without a bearer and `200` with it on a protected read; writes a member
-   and reads it back; prints the image revision. Exits non-zero on the first failure.
-3. `Dockerfile`: `ARG GIT_SHA` + `LABEL org.opencontainers.image.revision`, so `docker inspect` and the smoke
-   can say which commit an image is.
-4. `docker-compose.yml`: pass `GIT_SHA` as a build arg, defaulting to `dev`.
-5. `documents/runbooks/local-docker.md`: the smoke command, the backup/restore drill (exercised), the rollback
-   procedure (snapshot and restore exercised, the image-roll leg described) and the version stamp, each
-   recorded with the output it produced where it was run.
-
-### Backup, restore and rollback
-
-`pg_dump -Fc` from the `db` container into a git-ignored `backups/` directory; restore with
-`pg_restore --clean --if-exists`. Migrations have **no down path**, so rollback is: snapshot the database,
-roll the image back to the previous commit, restore the snapshot. Rebuilding the previous commit without a
-snapshot is documented as safe only when no migration ran between the two commits.
-
-### Proof
-
-Exercised on the running stack, in order: build, up, smoke green; seed through the smoke; `pg_dump`; destroy
-the volume with `down -v`; `up -d` (fresh migrate); `pg_restore`; the seeded member is present again.
-
-**What is exercised and what is not.** The backup/restore half is exercised end to end and recorded with its
-output. The rollback's image-roll leg (`git checkout <previous-commit>` → rebuild) is **described, not
-exercised**: this round has no earlier image to roll back to, because the working tree is the only build in
-play, and a synthetic rollback would prove the commands, not the release. The claim is narrowed to that.
+Owner sitting (item 1 question) → catalogue pass → clean-volume boot + table re-runs → claim
+update → tag on the owner's word.
 
 ## Verification
 
-`npm run verify` **7/7** on the final code:
+Round open: the base passes the fast gate in this worktree before the catalogue pass.
 
-gate-run 2026-11-13T08:18:31.461Z profile=full steps=7/7 lines=7 bytes=854
+gate-run 2026-12-20T00:10:44.201Z profile=fast steps=4/4 lines=4 bytes=1075
 
-The stack, exercised after the compose/Dockerfile change:
+### Results (2026-12-20)
 
-| Step                                                              | Output                                                                                                  |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `docker compose build` (`GIT_SHA=c315688`, base `24.22.3-alpine`) | `member-registrations-api:local` and `-ui:local` built                                                  |
-| `docker compose up -d`                                            | `db`, `app`, `ui` healthy; `migrate` exited 0                                                           |
-| `npm run smoke:local`                                             | **11/11 checks passed**, sample member `SMOKE-MWEPCDEO`                                                 |
-| gate                                                              | `GET /v1/members` without a bearer → `401`; with it → `200`                                             |
-| dump                                                              | `pg_dump -Fc` inside `db`, copied out; `backups/20261113-081542.pgc`, 127,368 bytes                     |
-| destroy                                                           | `docker compose down -v` removed `member-registrations_db-data`                                         |
-| fresh up                                                          | `up -d` re-migrated; the seeded member answered `404`                                                   |
-| restore                                                           | `pg_restore --clean --if-exists`; the same member answered `200` with its original `id` and `createdAt` |
-| smoke again                                                       | **11/11 checks passed** on the restored stack                                                           |
-
-Before the change the same stack answered `200 {"items":[]}` on `/v1/members` with no bearer, and the runbook's
-"verify" was three health curls.
-
-## Review
-
-Tier 2, independent seat `ollama-cloud/deepseek-v4-pro:0813` (08:2x local, outside the window).
-
-**Round 1: REWORK**, two blocking findings, both fair:
-
-1. The Implementer row named `opencode/deepseek-v4.1-flash-free`, which is not the ranked worker seat and
-   carried no fallback reason. The session's actual model is `ollama-cloud/deepseek-v4.1-flash:1017`, the
-   ranked first choice, so the row is corrected to that and the Deviations explain the split.
-2. Plan item 5 claimed the rollback was "exercised rather than described"; only its restore leg was.
-
-Two P2s in the same review: the runbook did not say that the old image's `migrate` runs against the forward
-schema before the restore, and the Proof section promised verbatim output that lived only in the runbook.
-
-**Round 2 confirmation: REWORK on one item.** Blocker 1 closed, both P2s closed; blocker 2 was closed only in
-the Proof and Review paragraphs, while plan item 5 still carried the over-claim. The confirmation named the
-exact sentence, it was corrected, and that closes the finding without a third round — the remaining change was
-the wording the reviewer specified, not a judgement call.
-
-Seat: consistent — the flash worker seat implemented, the pro seat reviewed, and the reviewer never authored.
-
-## Mock sign-off
-
-n/a — no visual surface.
-
-## Mock parity
-
-n/a — no surface changed.
+- **Catalogue pass:** 25 auto-signed → owner-signed via the protected-writer seat (cline-pass serving
+  after the ollama weekly limit); §10a ACCEPT on the cline-pass 1214 rung (free daily limit, ollama
+  weekly limit; fallbackReason recorded); record re-pins in commit `27236cd`; parity sheet closed at 0
+  states; `protected-doc-review` + `parity-sheet` guards 9/9.
+- **Clean-volume boot:** `docker compose down -v` on the reserved tree (synced to `9c29467`), then
+  `build` (exit 0), `up -d` (exit 0) — db healthy, `migrate` **exit 0** (schema at
+  `0046_notification_defaults_sms_max_segments`), app/ui healthy, `/health` 200, UI `/` 200.
+- **Claim table re-run:** `npm run smoke:local` **16/16** (after fixing the stale member-create payload
+  to include the MR-38 contact); `npm run verify` **7/7** (full profile, pg lane against a scratch
+  postgres, `2010 passed` in 153 files, 1 skipped); `npm run verify:fast` **4/4**
+  (`gate-run 2026-12-20T00:22:56Z`); `npm run ui:e2e` **152 passed**; `npm run drill:backup` PASS —
+  189.0 KiB dump, 4 tables exact in 2.6 s, thin fresh stack (1 member, 3 tables empty; the probe list
+  corrected from the removed `event_instances` to `notification_slot_instances`).
+- **Claim updated** with these numbers (`documents/releases/v0.1.0-mvp.md`); status DRAFT, tag pending.
 
 ## Acceptance
 
-**ACCEPTED** (round 2; see Review).
+Pending.
 
-| Criterion                                | Evidence                                                                                                                            |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Q5 — the API gate is on locally          | compose sets `API_BEARER_TOKEN`; smoke asserts `401` anonymous and `200` with the bearer; the gateway still injects for the browser |
-| Q2 — a real smoke set                    | `scripts/smoke-local.mjs`, 11 external checks, exit 2 when the stack is down, exit 1 on a failed check, `npm run smoke:local`       |
-| Q3 — logical backup and restore, drilled | dump 127,368 bytes, `down -v`, fresh migrate, `404`, `pg_restore`, `200` with the original id                                       |
-| Q4 — rollback ordering                   | runbook: snapshot → roll image → restore; the image-roll leg is described, the restore leg exercised                                |
-| Q1 — version stamp                       | `GIT_SHA` build arg → OCI `revision` label on both images; the smoke prints it                                                      |
+## Review
 
-Not covered: the rollback's image-roll leg (no earlier image exists in this round), and the USSD and payment
-subsystems locally, which are enabled but not smoked — they need their own secrets and a phone/gateway
-counterpart.
+Seat: consistent — §10a catalogue review ACCEPT on the cline-pass 1214 rung (record re-pinned); reviewer independent of the protected-writer seat and the parent.
 
 ## Deviations
 
-- The parent session **is** the ranked worker seat (`ollama-cloud/deepseek-v4.1-flash:1017`), so the Tier 2
-  split is satisfied by model family: the flash worker implements, the pro seat (`0813`) reviews, and the
-  reviewer never authored. An earlier draft of this row named `opencode/deepseek-v4.1-flash-free`, which was
-  wrong; the reviewer caught it.
-- The rollback's image-roll leg is described rather than exercised; the round has no earlier image to roll
-  back to. The restore leg — the one that saves the data — is exercised and recorded.
-- While writing the runbook I briefly deleted the `## Configuration` heading (an edit whose boundary ran past
-  the section it was inserting into); it was restored before any gate ran.
+- Opened directly on the owner\'s "skip this for all mvp local release first" (2026-12-19), which
+  parked `release-readiness` (#379). No tag is cut by this round opening.

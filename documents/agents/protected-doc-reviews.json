@@ -156,40 +156,6 @@
       "at": "2026-11-22"
     },
     {
-      "path": "documents/mock-claims/v2-imports.json",
-      "sha256": "195304886f7e0a8878097b2ecd17d39a356612082cc38a347ab07ae980a8608b",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: the second event-parent mock re-cut - the one-verb events list on the members grid with the row kebab and no Open link, the side-by-side schedule-versions/exceptions, the fleshed-out standalone detail with KPIs and summary, the round lane chips in the headcount dialog, and the import panel with a drop zone, template download and explicit End session; plus the v2-imports capture-pattern wording and the ended-state claim, aligned to the amended explicit-end spec. why: the owner rejected the first re-cut and accepted eight decisions (2026-11-22), including that a capture never ends a session. rejected: claiming the owner signed (the sign-off is the milestone); leaving the old capture-ends copy or the bundled import-panel claim.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; Sunday off-peak) read the exact working-tree text of both catalogues, the five amended specs and the guard's absence/state rule. The spec amendment ACCEPTed with one P2 (which channel carries the explicit end) and four nits; the catalogue pass REWORKed on three cross-spec contradictions and one non-atomic claim; all were fixed and the confirmation ACCEPTed. The six re-cut states are `auto-signed` with `by: \"unattended\"` and a pending-owner basis; no state claims the owner signed. The owner's sign-off is the milestone and flips them to `signed`.",
-      "at": "2026-11-22"
-    },
-    {
-      "path": "documents/mock-claims/v2-settings.json",
-      "sha256": "26c558dffebab1c93d982301ba532f67fa48b1aafb4d6d9e22e3906dd90814ff",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: the mock-claim catalogues join the protected set - `AGENTS.md` §10a and `documents/agents/orchestrator-policy.md` add `documents/mock-claims/*.json`, and `tests/meta/protected-doc-review.test.ts` protects the same files - on the owner's 2026-11-22 rule. The two aligned catalogues (`v2-events.json`, `headcount.json`) carry the spec round's AC alignment. why: the owner requires the higher-model review of every mock-claim change, and the spec round renumbered the ACs, voiding the old quotes and slices. rejected: a lighter review of only the two changed catalogues; keeping the retired series form's surface, story, entry and state; a signed block on the pre-change states.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; outside the 12:00-18:00 window) read the exact working-tree text of `AGENTS.md`, `documents/agents/orchestrator-policy.md`, `tests/meta/protected-doc-review.test.ts` and all eight `documents/mock-claims/*.json` catalogues, plus the two specs they cite, and returned ACCEPT. One P2: the AC-5 e2e test name in `v2-events.json` is stale against the merged event/series detail; the test resolves and the rename is the round-3 item. Nits/gaps recorded, not applied: the `reference` coverage value is undocumented; the owner-signed coverage versus the reviewer-gated catalogue file should be stated; the glob is JSON-only rather than a whole directory; the four auto-signed states remain pending the reviewer second look at the unattended close. The catalogues' claims, quotes, surfaces, inventory and coverage were checked against the amended ACs; the `target` states carry no signed block; the guard and the two doc lists agree on the same eight paths. Hash recomputation is the parent's and `tests/meta/protected-doc-review.test.ts` is the tripwire.",
-      "at": "2026-11-22"
-    },
-    {
-      "path": "documents/mock-claims/v2-shell.json",
-      "sha256": "89de1a0191e2e2f5090470d402397566be926df68da46fe70cf1686039929f51",
-      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1017, the record's window seat, confirmation round, 2026-12-11)",
-      "model": "deepseek-v4.1-flash-1017",
-      "build": "1017",
-      "reason": "changes: the member overview's notifications panel lands in the v2-shell catalogue - state 19-member-overview-collapsed is re-signed at v22 (mock and signed sha256 9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d, owner, 2026-12-11), the baseline pointer ui/e2e/baseline/member-detail-overview.png unchanged, its note recording the Notifications panel in the left column with the sidebar listing (upcoming; recently sent with failures named and sent rows marked Read/Unread; mutes and blocks with authorisation indicators; themed subhead bars; header Inbox button), Relationships at the top of the right column and no head verb; a new signed state 19-member-overview-no-notifications (d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876, owner, 2026-12-11) draws the empty standing ('No notifications yet', static) with the Inbox button present. Nothing else changes. why: the owner signed both states on 2026-12-11 against the panel direction (FR-51/AC-55), and the round needs the signed bytes recorded before the code lands; the first pass's P1 (the layout contradicting the ui spec's left-column Relationships rule) is resolved by the owning spec's 2026-12-11 amendment - member-registrations-ui.md:591-593 now pins Relationships at the top of the right column with the notifications panel in the left column, its Status line records the amendment reviewed ACCEPT by this seat on 2026-12-11 and its decision table carries the dated row - and the first pass's P2 is fixed by the note naming the failed deliveries and Read/Unread marks. rejected: keeping the 2026-11-18 ab2e955476169920757f483cc736580e1fae56c4d3b2c1256bd32f26df5487ae cut; a head Notifications verb (the owner put it in the Actions menu); a second populated or a failed state; a baseline pointer change; leaving the note's 'upcoming, recently sent' summary without the failed rows; and touching another 19 state.",
-      "verdict": "accepted",
-      "attestation": "ACCEPT, no findings. Confirmation round after the first pass's REWORK. Read .catalogue-proposed-shell.json's two edited states and the neighbouring 19 states against documents/mock-claims/v2-shell.json: only the note line changed since the first pass (the file stays 1,495 lines, the +16-line structural delta against the tracked file is unchanged, and the four neighbouring 19 hashes are identical), and the note now names the failed deliveries and Read/Unread marks. Verified the P1 fix in the owning spec: member-registrations-ui.md:591-593 pins Relationships at the top of the right column with the notifications panel in the left column, Status :7 records the amendment reviewed ACCEPT by this seat on 2026-12-11 and the decision table carries the dated row; AC-12's column-free 'fixed panel' wording remains true. Both signed blocks' mock and signed sha256 are equal and owner/2026-12-11 against the round doc's sign-off. Could not verify: the sha256 value itself (this seat's shell is denied; the parent's Get-FileHash and tests/meta/protected-doc-review.test.ts are the recomputation), any gate result, and the PNGs (mockups/ absent). This attestation covers only these exact bytes; any further edit moves the hash and needs a re-read.",
-      "fallbackReason": "Ran on the record's reviewer-pro window seat cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build 1017) because section 10a's outside-window first choice, ollama-cloud/deepseek-v4-pro:0813, was unavailable on 2026-12-11: its provider returned the weekly usage limit exhausted, which section 10a counts as unavailable. The substitution and its basis are recorded here as section 10a and tests/meta/protected-doc-review.test.ts require.",
-      "at": "2026-12-11T04:01:19.449Z"
-    },
-    {
       "path": "documents/mock-claims/mvp-offerings.json",
       "sha256": "fe653ac616116e599125d95aa5b4a68795b62c5915881ef98288d380f0db40d5",
       "reviewedBy": "ollama-cloud/deepseek-v4-pro",
@@ -222,17 +188,6 @@
       "attestation": "ACCEPT. Read .catalogue-proposed-ussd.json and diffed it against documents/mock-claims/ussd.json: the 19 states gain coverage \"signed\" with signed.by owner, signed.at 2026-12-13 and a signed.sha256 equal to their mock.sha256; muted-items changes its mock hash from 94abd41c… to 4ef96a72… and the remaining 18 mock hashes are unchanged; the entries/inventory differ only in the one-item acsMatch/ac arrays being expanded (no claim, quote, story or target change). Verified the muted-items v2 hash against the brief and the 18 unchanged hashes against the tracked file; confirmed the 19 states are the set the round's sitting names (the notifications-plans Q5/Q11 sitting and the ussd catalogue). Could not recompute the file or PNG hashes (the shell allowed the diff, not the hash one-liner; the mockups are outside the worktree); the parent's Get-FileHash and tests/meta/protected-doc-review.test.ts are the recomputation. This attestation covers only these exact bytes.",
       "at": "2026-12-13T21:07:12.631Z",
       "fallbackReason": "Ran on the record's reviewer-pro window seat cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build 1017) because section 10a's outside-window first choice, ollama-cloud/deepseek-v4-pro:0813, was unavailable on 2026-12-11: its provider returned the weekly usage limit exhausted, which section 10a counts as unavailable. The substitution and its basis are recorded here as section 10a and tests/meta/protected-doc-review.test.ts require."
-    },
-    {
-      "path": "documents/mock-claims/v2-imports.json",
-      "sha256": "0214238cafc0499173227da98cc7b91fb83692adaa20175544e123be47c5d9fc",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: AC-20 and AC-7a on `imports-attendance` move from `deferred` (the backlog row) to `e2e-only` with test titles, and `acsMatch` changes \"End session\" to \"End of session\". why: both named cases exist in `ui/e2e/attendance-panel.spec.ts` and assert the ACs' core — AC-20 lists the offending row against the chosen session and sends nothing; AC-7a's confirmation dialog and disabled-after-close are asserted. The `acsMatch` change is required because \"End session\" is not a substring of the amended AC-7a's \"End of session\". rejected: none blocking; one P2 accepted knowingly — the AC-7a disposition cannot express \"partly proved\", and its \"offered only while live\" clause (past-open and not-started occurrences read their state without the action) is asserted by neither the named case nor any drawing. It is recorded as a backlog row rather than claimed.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; outside the 12:00-18:00 window) read the exact working-tree text of both catalogues, `ui/e2e/attendance-panel.spec.ts`, `documents/specs/member-registrations-events-offerings.md` (the amended AC-7a and its changelog) and `documents/backlog.md`, and returned ACCEPT with two P2s. It confirmed `target` is honest and that voiding an owner signature through it follows section 17 (only the owner restores `signed`), that AC-20's case proves \"lists the offending rows against the chosen session\" without overclaiming, that the confirmation clause of AC-7a is asserted, and that changing `acsMatch` to the shipped label was the correct fix rather than keeping the old one. P2s: AC-7a's \"offered only while live\" clause is unproven and is backlogged rather than claimed; `AD-END-SESSION`'s wording is stale and corrects at the re-cut. Hash recomputation is the parent's; `tests/meta/mock-claims.test.ts` and `tests/meta/protected-doc-review.test.ts` are the tripwires.",
-      "at": "2026-11-23"
     },
     {
       "path": "documents/agents/parallel-ui-api.md",
@@ -480,6 +435,42 @@
       "verdict": "accepted",
       "attestation": "Attested: I reviewed the exact hash-matched bytes of .gates/review-assistant-workflow-onboarding-skill-r3f.md (483 lines; recomputed normalized SHA-256 9b56b7a68c7c088dd8aaf4dc5b8124a7c85f485f3e9bebbc7c7369297401cac3 matches the pinned value) against the recorded reason, the prior review findings, and the r3f amended assistant, UI, API and member-record specs (assistant spec hash fd5983746d8bf25ce1db9362da325725268c73b566316ee75228179fd9334dab matched). Every prior finding is dispositioned as accepted and verified in the final text: both original P2s (page-context publisher wiring and bundle-completeness/curated-selector-membership meta test) and all eleven original P3s were applied by r3e, and the residual P2s (consent-line processor-name exception and Quick Paste optional-field handoff) and P3s (palette-only selector-meta carve-out, PageContext booleans wording, slot-1 precedence and omitted-slot outcome, grill-me wrapper wording in section 9.2/9.3) are applied by r3f. The document remains consistent with the amended specs on static declarations and no runtime generation, absolute client-side duties with the model unrestricted inside the security/privacy/closed-schema boundary, the required-only Add a New Member flow, R5 extraction (mode: extract, tokenisation, consent, DPA), AC-25 handling, R3 mock parity and slot-1 selection, while remaining developer/reviewer documentation only. No blocking or non-blocking findings remain open, and the reviewed bytes are accepted for the protected-doc-reviews record entry.",
       "at": "2026-12-19T18:47:10.101Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-shell.json",
+      "sha256": "09c07048951d55fee8d126d5335f05cd5728232a64f07cf1b489325e4ad722b2",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: the 17 auto-signed states (roster, 01/02/03/05/06/07/09/10/12/13/14/17, 22-photo x4) now carry coverage \"signed\" with signed {by: owner, at: 2026-12-20, sha256 = mock.sha256 unchanged}; the superseded auto-sign basis text dropped. why: owner sitting 2026-12-20 signed all 25 auto-signed states as-is (documents/rounds/mvp-local-release.md; parity sheet closed). rejected: none dropped to target; the 24 pre-existing owner-signed states are byte-identical.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-imports.json",
+      "sha256": "05331b97e266f5f2c67eb52d348100f707c57ea6bf246e359b05a9479f3fcdb6",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: all 5 auto-signed attendance capture/members-import states now owner-signed (2026-12-20, hashes unchanged); basis dropped. why: owner sitting 2026-12-20. rejected: none.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-settings.json",
+      "sha256": "fd15da808eab0dc6c49d10f9912d6b12b5c649bf6faca8a024e7185511efb537",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: all 3 auto-signed date-time states now owner-signed (2026-12-20, hashes unchanged); basis dropped. why: owner sitting 2026-12-20. rejected: none.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

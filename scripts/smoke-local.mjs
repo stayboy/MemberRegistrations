@@ -112,6 +112,8 @@ async function writeThenRead() {
       firstName: 'Release',
       lastName: 'Smoke',
       gender: 'undisclosed',
+      // MR-38: a member needs an own contact or a guardian; the smoke gives one.
+      contacts: [{ kind: 'email', value: `${memberNo.toLowerCase()}@example.test` }],
     }),
   });
   record('a member is created', created.status === 201, `status ${created.status}`);

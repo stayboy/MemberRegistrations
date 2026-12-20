@@ -22,12 +22,11 @@
         "source": "mockups/v2-settings/01-date-time-settings.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "f6b66b7f834175cb372c5f4f90105f99fc4560b994f432f3ca1187b687a971be",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "f6b66b7f834175cb372c5f4f90105f99fc4560b994f432f3ca1187b687a971be"
       }
     },
     "02-date-time-sidebar": {
@@ -36,12 +35,11 @@
         "sha256": "e2d7cb056baaf8cab1f61eeb9bebb54d545eade65b6617f62b5b18ac343f2bc1"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "e2d7cb056baaf8cab1f61eeb9bebb54d545eade65b6617f62b5b18ac343f2bc1",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "e2d7cb056baaf8cab1f61eeb9bebb54d545eade65b6617f62b5b18ac343f2bc1"
       }
     },
     "02b-display-menu": {
@@ -50,12 +48,11 @@
         "sha256": "071da92a6e430a93f151d696c5fbf75c545e4b5c9412dc4dc64b9597070a2be6"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "071da92a6e430a93f151d696c5fbf75c545e4b5c9412dc4dc64b9597070a2be6",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "071da92a6e430a93f151d696c5fbf75c545e4b5c9412dc4dc64b9597070a2be6"
       }
     }
   },
