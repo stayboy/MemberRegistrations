@@ -25,6 +25,20 @@ export interface QueueRetryPolicy {
   backoff?: boolean;
 }
 
+/**
+ * Bounds for the connection-phase retry in `start()`. A connect timeout is
+ * transient (the database is restarting, DNS is not yet up); a schema mismatch
+ * is not, and it is checked before this ladder ever runs.
+ */
+export interface QueueStartRetryPolicy {
+  /** Total attempts, including the first one. */
+  attempts?: number;
+  /** Wait after the first failed attempt in milliseconds; doubles per attempt. */
+  baseDelayMs?: number;
+  /** Ceiling for one wait, so the ladder stays bounded. */
+  maxDelayMs?: number;
+}
+
 export interface PgBossQueueOptions {
   /**
    * The register's own handle. Used for the schema-version boot check, and so
@@ -33,6 +47,8 @@ export interface PgBossQueueOptions {
   db: Db;
   connection: QueueConnection;
   retry?: QueueRetryPolicy;
+  /** Bounds for retrying `start()`'s connection phase. */
+  startRetry?: QueueStartRetryPolicy;
   /**
    * pg-boss queue policy. `exclusive` (the default) holds at most one live job
    * per singleton key, which is the spec's "one job per unit" (N-8). A keyless
@@ -52,6 +68,13 @@ export interface PgBossQueueOptions {
   pollingIntervalSeconds?: number;
   /** Receives lifecycle lines; the worker wires it to its logger. */
   log?: (line: string) => void;
+  /**
+   * Test seam: receives each pg-boss instance as it is constructed, before
+   * `start()`. The adapter attaches its own listeners first, so a suite can
+   * emit a lifecycle event or script a failed start without reimplementing
+   * pg-boss.
+   */
+  onInstance?: (boss: PgBoss) => void;
 }
 
 const DEFAULT_RETRY: Required<QueueRetryPolicy> = {
@@ -60,6 +83,23 @@ const DEFAULT_RETRY: Required<QueueRetryPolicy> = {
   delaySeconds: 30,
   backoff: true,
 };
+
+const DEFAULT_START_RETRY: Required<QueueStartRetryPolicy> = {
+  // Five attempts, exponential from ~1s: 1s, 2s, 4s, 8s — about 15s in total.
+  // Long enough to ride out a restarting database, short enough that a dead one
+  // still surfaces to the supervisor promptly.
+  attempts: 5,
+  baseDelayMs: 1000,
+  maxDelayMs: 15_000,
+};
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 /** The dead-letter queue for a kind. Readable as any other pg-boss queue. */
 export function deadLetterFor(kind: string): string {
@@ -91,6 +131,8 @@ function schemaMismatch(found: string): string {
  */
 export function createPgBossQueue(options: PgBossQueueOptions): Queue {
   const retry = { ...DEFAULT_RETRY, ...options.retry };
+  const startRetry = { ...DEFAULT_START_RETRY, ...options.startRetry };
+  const attempts = Math.max(1, startRetry.attempts);
   const concurrency = options.concurrency ?? 5;
   const pollingIntervalSeconds = options.pollingIntervalSeconds ?? 2;
   const log = options.log ?? (() => {});
@@ -100,20 +142,31 @@ export function createPgBossQueue(options: PgBossQueueOptions): Queue {
   let started = false;
 
   function instance(): PgBoss {
-    if (options.connection.driver === 'pglite') {
-      return new PgBoss({
-        db: fromPglite(options.connection.engine),
-        backend: 'pglite',
-        schema: PGBOSS_SCHEMA,
-        migrate: false,
-      });
-    }
-    return new PgBoss({
-      connectionString: options.connection.connectionString,
-      backend: 'postgres',
-      schema: PGBOSS_SCHEMA,
-      migrate: false,
+    const created =
+      options.connection.driver === 'pglite'
+        ? new PgBoss({
+            db: fromPglite(options.connection.engine),
+            backend: 'pglite',
+            schema: PGBOSS_SCHEMA,
+            migrate: false,
+          })
+        : new PgBoss({
+            connectionString: options.connection.connectionString,
+            backend: 'postgres',
+            schema: PGBOSS_SCHEMA,
+            migrate: false,
+          });
+
+    // pg-boss surfaces connection failures as an `error` event. An EventEmitter
+    // with no listener throws on the emitting stack, which is how a connect
+    // timeout killed the worker on 2026-12-19. Log it and stay alive: the tick
+    // works against the database directly, and a failed enqueue is already
+    // caught and logged by its caller.
+    created.on('error', (error) => {
+      log(`queue: pg-boss error: ${error.message}`);
     });
+    options.onInstance?.(created);
+    return created;
   }
 
   async function assertSchemaVersion(): Promise<void> {
@@ -183,11 +236,41 @@ export function createPgBossQueue(options: PgBossQueueOptions): Queue {
     async start(): Promise<void> {
       if (started) return;
 
+      // The schema check is a deployment defect when it fails, so it stays
+      // outside the retry ladder and fails immediately.
       await assertSchemaVersion();
 
-      const fresh = instance();
+      let fresh: PgBoss | undefined;
+      let lastError: unknown;
+      for (let attempt = 1; attempt <= attempts; attempt += 1) {
+        const candidate = instance();
+        try {
+          await candidate.start();
+          fresh = candidate;
+          break;
+        } catch (error) {
+          lastError = error;
+          await candidate.stop({ graceful: false }).catch(() => {});
+          if (attempt === attempts) break;
+          const delayMs = Math.min(
+            startRetry.baseDelayMs * 2 ** (attempt - 1),
+            startRetry.maxDelayMs,
+          );
+          log(
+            `queue: start attempt ${attempt}/${attempts} failed (${messageOf(error)}); ` +
+              `retrying in ${delayMs}ms`,
+          );
+          await sleep(delayMs);
+        }
+      }
+      if (!fresh) {
+        // Exhausted: throw so the worker exits non-zero, but leave one line a
+        // supervisor can read as "the database is genuinely unreachable".
+        log(`queue: start failed after ${attempts} attempt(s): ${messageOf(lastError)}`);
+        throw lastError;
+      }
+
       try {
-        await fresh.start();
         for (const [kind, handler] of handlers) {
           await register(fresh, kind, handler);
         }
