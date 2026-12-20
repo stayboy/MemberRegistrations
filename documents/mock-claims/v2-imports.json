@@ -46,12 +46,11 @@
         "source": "mockups/v2-imports/02-attendance-live.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "4abf39a93eaac85f2f7bf0115f163db551833490325eb1ec65e485117c8b74f5",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "4abf39a93eaac85f2f7bf0115f163db551833490325eb1ec65e485117c8b74f5"
       }
     },
     "attendance-ended": {
@@ -61,12 +60,11 @@
         "source": "mockups/v2-imports/03-attendance-ended.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "287aac46b226dd47409e25c68e080be3b7e281fb604a852f7f2843c9512b01ce",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "287aac46b226dd47409e25c68e080be3b7e281fb604a852f7f2843c9512b01ce"
       }
     },
     "attendance-past-open": {
@@ -76,12 +74,11 @@
         "source": "mockups/v2-imports/04-attendance-past-open.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "3072ed27e89886a9d8f017cc30ed051a0f5197c96bf01eba8102c5ef065963b9",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "3072ed27e89886a9d8f017cc30ed051a0f5197c96bf01eba8102c5ef065963b9"
       }
     },
     "attendance-not-started": {
@@ -91,12 +88,11 @@
         "source": "mockups/v2-imports/05-attendance-not-started.html"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "64b2e8e9afbf0f1522ea10c7cddb695f044ae08b9abbaa324126509db5c4de6e",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "64b2e8e9afbf0f1522ea10c7cddb695f044ae08b9abbaa324126509db5c4de6e"
       }
     },
     "01-members-import": {
@@ -105,12 +101,11 @@
         "sha256": "6eaf15676fa6a12ec72fcd05c16bb3bd30cb6e3dd259e6a14034dfcae5be8636"
       },
       "baseline": null,
-      "coverage": "auto-signed",
+      "coverage": "signed",
       "signed": {
-        "by": "unattended",
-        "at": "2026-11-15",
-        "sha256": "6eaf15676fa6a12ec72fcd05c16bb3bd30cb6e3dd259e6a14034dfcae5be8636",
-        "basis": "owner pre-authorisation 2026-11-15 (AGENTS.md section 17, auto-signed mocks); pending the reviewer second look"
+        "by": "owner",
+        "at": "2026-12-20",
+        "sha256": "6eaf15676fa6a12ec72fcd05c16bb3bd30cb6e3dd259e6a14034dfcae5be8636"
       }
     }
   },
