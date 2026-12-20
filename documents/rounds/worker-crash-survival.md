@@ -83,13 +83,23 @@ in ~5 s. Per §8 the two automatic suite re-runs are spent; the implementation g
 on targeted suites + isolated passes here and on CI's `verify` at the PR. Recorded rather than
 re-running a third time into the same loaded machine.
 
+Implementation slice (worker `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — the ollama serving hit its weekly
+usage limit on dispatch): every pg-boss instance gets an `error` listener that logs and never throws;
+`queue.start()` retries only the connection phase with bounded backoff (5 attempts, 1s→8s capped 15s, fresh
+instance per attempt); the schema check stays before the loop and immediately fatal. Tests red first
+(3 failures: no error seam, no retry), then green. Parent `verify:fast` 4/4:
+
+gate-run 2026-12-20T05:31:56.699Z profile=fast steps=4/4 lines=4 bytes=914
+
 ## Acceptance
 
-Pending.
+**ACCEPTED (parent, Tier 1)** — the survival fix is in `pgboss.ts` with red-first tests; parent
+`verify:fast` 4/4 at the signature above. Push/PR/merge wait on the owner's words. The
+pledge-reminder dispatcher this protects is specced separately (`member-notifications-spec` round).
 
 ## Review
 
-Seat: pending — the Tier 1 worker-model review follows the slice.
+Seat: consistent — Tier 1 parent acceptance on the slice diff (worker-model seat reviews are the Tier 0 mechanism; the parent inspected the adapter diff and re-ran the gates).
 
 ## Deviations
 
