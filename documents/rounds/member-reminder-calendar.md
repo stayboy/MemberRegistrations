@@ -1,0 +1,114 @@
+# Round - member-reminder-calendar (round 2: member calendar in USSD + non-attended events)
+
+|                        |                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — round 2 opened on merged `main` (2026-12-21); **awaiting the owner naming the gates**                                       |
+| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
+| Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
+| Review rounds          | 1 (spec review of `member-notifications-spec`, ACCEPT at `1d6ea49`; spec APPROVED 2026-12-21)                                      |
+| Gate runs in parent    | 1                                                                                                                                  |
+| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED 2026-12-21)                                               |
+| Workers                | `single`                                                                                                                           |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                  |
+
+Worktree `wt-notif-r2`, branch `feat/member-reminder-calendar`, cut from `21736e6` (round 1 and the
+seat-policy round are merged and their worktrees removed).
+
+## Context
+
+Build round **2 of 3** of the approved member-notifications spec. This slice makes the member's own
+calendar real:
+
+- **Non-attended events:** `eventType: 'attended' | 'non_attended'` (default `attended`);
+  non-attended events carry stored `startDate`/nullable `endDate`/optional times and occurrences as
+  **anchors only** (weekly Early Bird; per-member birthday occurrences generated from dates of birth,
+  occurrence-scoped audience of one) — no roster, attendance, clock-in, headcount or codes, no
+  attendance rows. Offerings expiry chain honours the effective end (attachment `availableUntil`,
+  else terms, else event end; open-ended with occurrences uses the last non-cancelled occurrence);
+  open-ended events listable for the periodic admin audit (no auto-expiry).
+- **Member calendar in USSD:** Alert settings gains `3 Reminders` — upcoming pending pledge
+  reminders across pledges (paginated to the screen budget), add / move date / change channel /
+  cancel, each editable until sent; **five live (`pending`/`failed`) per pledge**, one per
+  `(pledge, date, channel)`; supersede-style edits (cancel old + insert new, ledger `moved` with the
+  superseded row id in `reason`) under the round-1 partial unique index; channels offered only when
+  own-or-guardian destination resolves; officer move/cancel carry the mutes' authorisation pair;
+  actor `member:<memberNo>`, source `ussd`.
+- **Member-added event reminders:** sibling table `member_event_reminders` with live-row unique
+  `(member_id, event_id, scheduled_for, channel) where status in ('pending','failed')`, five live
+  per member per event, church template text only (no free member text), private to the member,
+  dispatched through the same tick/gates/metering (`instance_ref = member_reminder:<id>`), listed in
+  the same USSD calendar. Ledger gains `reminder_kind` `pledge|member` and `member_reminder:<id>`
+  refs; purge erases the member's member-added rows, their ledger entries and birthday occurrences
+  (PII erasure) — never the shared event.
+- **Quiet hours:** two nullable columns `member_notification_settings.quiet_from` (time) +
+  `quiet_hours` (integer 1–4, max four hours), interpreted in `church_timezone` and intersected with
+  the church window; a due reminder inside the window is **held** to the first opening (recorded
+  `held`, re-checked at dispatch), `starts`/`change` bypass; settable in USSD and by officers at the
+  member's request. Round 1's dispatch then applies the hold (its skip-and-note clause retires).
+
+Out of scope (round 3): admin USSD feature blocks (`ussd_feature_block_events`, menu filtering,
+stale-session notice).
+
+## Gates  must name
+
+1. **Migration:** `events.event_type` (+ stored dates/times handling), birthday-occurrence
+   generation, `member_event_reminders` (+ live-row unique), `member_notification_settings.quiet_from`
+   / `quiet_hours`, ledger `reminder_kind` / `member_reminder:<id>` adjustments — additive, both
+   drivers.
+2. **Wire contract:** event routes carry `eventType` (and non-attended date semantics), officer
+   reminder verbs, USSD flow responses — regenerated `openapi.json` where the read/write shape moves.
+3. **USSD review:** the spec opens each build round under it; the USSD calendar/settings flow goes
+   through the named review alongside the Tier 2 code review.
+
+**Neither the migration nor the wire half may be dispatched until the owner's word names them**
+(17); the USSD review runs in the round either way once named.
+
+## Seats
+
+| Seat             | Picked (local) | Window | Class              | Candidate probed                                 | Basis                                                                                                                               |
+| ---------------- | -------------- | ------ | ------------------ | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| worker           | 2026-12-21     | peak   | `worker-flash`     | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` | free opencode 1214 rung failed today (usage limit, disabled for the day) → peak paid 1214 rung; owner's worker ranking (2026-12-21) |
+| reviewer         | 2026-12-21     | peak   | `reviewer-pro`     | `ollama-cloud/mimo-v2.6-pro`                     | peak reviewer is mimo pro (owner, 2026-12-21); probed in the seat-policy round today                                                |
+| protected-writer | 2026-12-21     | peak   | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | peak provider order; needed for mock-claim catalogue additions (§10a)                                                               |
+
+## Mocks (R6 before close)
+
+States to cut and get the owner's signature on: USSD Alert settings `3 Reminders` (upcoming list, add,
+move, change-channel, cancel, quiet-hours window) and the non-attended event surfaces (create/detail,
+open-ended audit list). Catalogue entries are protected (`documents/mock-claims/*.json`): written
+through `protected-writer`, reviewed under §10a, hash re-pinned in one commit.
+
+## Grill
+
+No new grill: the frontier was settled by the spec round (R1 22 + R2 19 questions, owner answers,
+approval 2026-12-21, including the two parent decisions confirmed inside approval). The owner's gate
+naming is this round's open item.
+
+## Plan
+
+Owner names the three gates → mocks cut and signed (catalogue entries through `protected-writer` +
+§10a) → worker implements the slice red-first → parent `verify:fast` + `smoke` (migration) → Tier 2
+code review + USSD review → owner words for push/pr/merge.
+
+## Verification
+
+Base (branch cut from merged `main` `21736e6`, 2026-12-21):
+
+gate-run 2026-12-21T17:46:59.232Z profile=fast steps=4/4 lines=4 bytes=911
+
+Slice verification pending.
+
+## Acceptance
+
+Pending.
+
+## Review
+
+Seat: pending — the Tier 2 review (and the named USSD review) follows the slice.
+
+## Deviations
+
+- Opened directly on the owner's "go to round 2" (2026-12-21); round 1 and the seat-policy round were
+  merged (#387, #386) and their round worktrees cleaned up first.
