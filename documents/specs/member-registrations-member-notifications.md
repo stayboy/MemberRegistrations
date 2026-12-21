@@ -1,162 +1,258 @@
-# Spec - Member notifications (pledge reminders that send, member-chosen schedules)
+# Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **DRAFT - synthesised 2026-12-20 from the owner's brief via `to-spec`; pending the
-grill round's missed-feature pass and owner approval.** No implementation is authorised by this
-text. It extends the notifications spec's seams (N-8 tick, N-10 preferences) and the pledges spec's
-reminder records; where it touches behaviour those specs own, it amends them by name in its
-decisions below.
+**Status:** **DRAFT - rewritten 2026-12-21 after two grill rounds (owner answers recorded in
+`documents/rounds/member-notifications-spec.md`); pending reviewer seat and owner approval.** No
+implementation is authorised by this text. This spec amends, when approved: the events spec
+(non-attended event type), the events-offerings spec (reminder delivery, opt-out, quiet hours —
+decided there as Q6/NFR-8 but deferred to "the delivery integration" this spec is), the
+notifications spec (tick dispatch scope, inbox `reminder` kind, exclusion list), the USSD spec
+(Alert settings surface, feature blocks) and the service-plans spec (reminder sends as a fifth
+SP-FR-4 admission point).
 
 ## Problem Statement
 
-A member who pledges against an event offering — or a standalone offering — gets reminders on a
-schedule they did not choose and cannot change: three SMS rows are written at pledge creation for
-seven days before the expected date, the due date, and seven days after. Worse, nothing sends them:
-the `reminders` rows are inserted and read (the worklist shows the next one) but no code path
-dispatches a due reminder, so the rows sit `pending` forever. The same gap surrounds every
-member-side schedule control the specs promise: pledge reminders are to respect opt-out and quiet
-hours (events-offerings NFR-8, decided Q6), a member may opt out of an event's or a period's
-notifications in self-service (notifications spec N-10, owner's 2026-11-25 ruling), and a member's
-cadence (`all`/`essential`/`minimal`) exists in the send skip logic — but a member who finds the
-notification schedule unsuitable, or who wants **more** reminders for their own pledge (an extra
-nudge, an earlier warning, a different channel), has no surface to define that calendar. Officers
-can add reminder rows by hand; members cannot. And there is no personal-notification concept at
-all: an officer-defined one-off reminder for an individual member can only be faked today by
-abusing the pledge row it does not belong to.
+A member who pledges against an event offering gets reminders on a fixed schedule they did not
+choose — three SMS rows at −7 days, the due date and +7 days — and, worse, **nothing sends them**:
+the rows are inserted and read by the worklist, but no dispatch path exists, so they sit `pending`
+forever. The same gap surrounds every member-side schedule control the specs promise: pledge
+reminders were to respect opt-out and quiet hours (events-offerings Q6/NFR-8), members may opt out
+of an event's or period's notifications in self-service (notifications N-10), and a member's cadence
+(`all`/`essential`/`minimal`) exists in the send skip logic — but a member who finds the schedule
+unsuitable, or who wants **more** reminders for their own pledge (an extra nudge, an earlier
+warning, another channel — a paid extra at the church's plan allowance), has no surface to define
+that calendar. Officers can add reminder rows by hand; members cannot. And whole classes of
+recurring nudges have no home at all: a building-project fund with pledges over months, an
+Early Bird Sunday (in by 07:00, reminded the day before), or birthday announcements — none of
+these is an attended event with occurrences to materialise, so today they cannot be events, and
+without an event there is nowhere for their notifications to attach.
 
 ## Solution
 
-Make the member's own notification calendar real, in three parts:
+Every notification belongs to an event — attended or **non-attended** — and members shape their
+own reminder calendar inside it:
 
-1. **Pledge reminders dispatch.** The notification tick — the same crash-repair sweep that enqueues
-   due slot instances and pending deliveries — also finds due `pending` reminders and sends them
-   through the existing senders, recording `sent`/`sent_at` (or `failed`) on the row. A reminder
-   the member has muted, blocked or cadence-filtered is skipped, never sent.
-2. **The member owns the pledge reminder schedule.** At pledge creation (and until a reminder has
-   sent) the member can see and change the reminder dates and channels for **their own** pledge:
-   move a date, drop a reminder, add one, switch SMS to WhatsApp/email where the member is
-   reachable. The three default rows remain the starting point, not a fixed fate. Officers keep
-   their existing add-reminder verb on the same rows.
-3. **Personal notifications.** A member can define a small number of their own one-off reminders —
-   a date, a channel, a short text the church sends them — independent of any pledge or event
-   (the "remind me to honour my tithe pledge on the 28th" case where the pledge itself is not the
-   object). These ride the same due-reminder dispatch, the same mute/block/cadence gates, and the
-   same sender adapters; they are entries in the same calendar a pledge's reminders live in.
-
-Everything stays inside the existing preference model: cadence (`all`/`essential`/`minimal`),
-event/period mutes with durations, and channel blocks still gate every send. Nothing here creates a
-second preference system or a second dispatcher.
+1. **Non-attended events.** A distinct event type (admin/officer-created like any event) for
+   things that are not gatherings to track: a long-running building project collecting offerings,
+   an Early Bird Sunday recurring weekly, birthday announcements. A non-attended event may carry
+   occurrences as **dates/times for anchoring** (every Sunday 07:00; each member's birthday) but
+   has no roster, attendance, clock-in, headcount or codes. It may be open-ended
+   (`endDate` null); admins audit open-ended events periodically and clean up stale ones.
+2. **Pledge reminders dispatch.** The notification tick — the existing crash-repair sweep —
+   also finds due `pending` pledge reminders and sends them through the existing senders and
+   skip gates, recording the outcome on the row and in a reminder ledger.
+3. **The member owns their pledge reminder schedule, in USSD.** From the USSD Alert settings
+   screen a member sees their upcoming pledge reminders and can add, move, change channel or
+   cancel pending ones — within a live cap per pledge. The three default rows are the starting
+   point, not a fixed fate. Officers keep the same verbs, with the authorisation pair mutes carry.
+4. **Member-added reminders on scheduled events.** Beyond the system/officer set, a member can
+   add their own reminder to a scheduled event they belong to (their pledge's event, or any event
+   whose audience they are in) — an extra paid nudge, metered against the plan's per-channel
+   allowance like every other send. Always event-backed; there is no notification without an
+   event.
+5. **Bounded quiet hours.** A member may set one short daily quiet window (at most four hours,
+   church time, off by default). Reminders due inside it are **held** to the next opening, never
+   silently dropped; `starts` alerts and change notices bypass quiet hours as time-critical.
+6. **Admin USSD feature blocks.** An officer may block whole USSD domains church-wide for budget
+   reasons (required reason, append-only audit); blocked domains disappear from the member menu,
+   and a stale session hitting one gets a plain notice. Blocks are manual policy, independent of
+   plan caps.
 
 ## User Stories
 
-1. As a member, I want my pledge reminders to actually arrive, so that the schedule I was promised at pledge creation happens.
-2. As a member, I want the three default pledge reminders (7 days before, due date, 7 days after) proposed to me, so that I can adjust them before my first warning.
-3. As a member, I want to move a pledge reminder to a different date, so that it lands when I am paid or when I will act on it.
-4. As a member, I want to add an extra reminder to my pledge, so that I can get a nudge on the day I plan to give.
-5. As a member, I want to remove a reminder I do not want, so that I am not chased on a date that suits nobody.
-6. As a member, I want a pledge reminder on a channel I actually read (email or WhatsApp instead of SMS), so that the reminder reaches me.
-7. As a member pledging against a standalone offering (no event session), I want the same reminder calendar as an event pledge, so that my reminders do not depend on there being a service that week.
+1. As a member, I want my pledge reminders to actually arrive, so that the schedule proposed at pledge creation happens.
+2. As a member, I want the three default pledge reminders (−7 days, due date, +7 days) proposed to me, so that I can adjust them before my first warning.
+3. As a member, I want to move a pledge reminder to a different date in USSD, so that it lands when I am paid or when I will act on it.
+4. As a member, I want to add an extra reminder to my pledge in USSD, so that I can get a nudge on the day I plan to give.
+5. As a member, I want to remove a pledge reminder I do not want, so that I am not chased on a date that suits nobody.
+6. As a member, I want a pledge reminder on a channel I actually read (email or WhatsApp instead of SMS), chosen from the channels that can reach me, so that the reminder reaches me.
+7. As a member pledging against a standalone (one-off) event, I want the same reminder calendar as a recurring event's pledge, so that my reminders do not depend on there being a series.
 8. As a member, I want to stop my pledge reminders without cancelling the pledge itself, so that I can quiet the chasing while keeping the promise.
-9. As a member, I want my reminder stops to respect the same durations as other opt-outs (30 days, 90 days, a year), so that silencing is predictable, not permanent by accident.
-10. As a member, I want quiet hours I set myself respected by every reminder, so that no church message lands at 2 a.m.
-11. As a member, I want my cadence (`all`, `essential`, `minimal`) to apply to pledge and personal reminders exactly as it applies to event notifications, so that one preference means one thing everywhere.
-12. As a member, I want a change of plan (cancellation, venue change) to still reach me even on `minimal`, so that essential news is never filtered by my own setting.
-13. As a member, I want to define a personal reminder unrelated to any pledge — "remind me on the 28th to prepare my tithe" — with a date, a channel and my own words, so that the church calendar holds my intentions too.
-14. As a member, I want personal reminders to be mine alone — no officer can read my list beyond what operations need — so that asking for a nudge is not a public act.
-15. As an officer, I want due pledge reminders to send without me pressing anything, so that the worklist stops being a promise the system does not keep.
-16. As an officer, I want a sent pledge reminder to show as sent (with its time and channel), so that follow-up conversations start from the record, not from memory.
-17. As an officer, I want a failed reminder dispatch to be visible and retryable, so that a provider outage does not silently swallow a member's reminder.
-18. As an officer, I want the member's own schedule edits to appear in the pledge history, so that who moved a date is never a mystery.
-19. As an officer, I want reminders to honour mutes, channel blocks and cadence exactly like event sends, so that a member who opted out is never reminded by the back door.
-20. As an officer, I want a member who asks for more reminders than the church affords to hit the plan's channel allowance with a clear shortfall message, so that generosity is never an unbounded bill.
-21. As a member, I want to see my whole notification calendar — pledge reminders, personal reminders, and what is coming from events — in one place, so that I can judge whether the church is nagging or helping.
-22. As a member, I want to mark a reminder preview as read or done, so that my list shows what I have acted on.
-23. As a guardian-linked member, I want my reminders routed the way my other notifications are routed, so that a reminder never leaks by a different path than the messages beside it.
-24. As an auditor, I want every reminder send, skip and failure recorded with its reason, so that "did we remind them?" is answerable months later.
+9. As a member, I want a short daily quiet window I set myself respected by every reminder, so that no church message lands in the small hours — and I want that window bounded, never a permanent silence by accident.
+10. As a member, I want my existing event and period opt-outs (30/90/365 days) to remain the timed stops, so that silencing everything for a season still works exactly as before.
+11. As a member, I want my cadence (`all`/`essential`/`minimal`) to keep governing church-generated event sends, while reminders I asked for myself are never silently filtered by it, so that my own requests are not cancelled by my own setting.
+12. As a member, I want a change of plan (cancellation, venue change) to still reach me even on `minimal` and inside quiet hours, so that essential news is never filtered by my own setting.
+13. As a member, I want to add my own reminder to a scheduled event I belong to — an extra nudge on a date and channel I choose, counted against the church's message allowance — so that the church calendar holds my intentions too.
+14. As a member, I want my added reminder to be mine alone: not broadcast, not shown on another member's record, so that asking for a nudge is not a public act.
+15. As an officer, I want due pledge reminders to send without anyone pressing anything, so that the worklist stops being a promise the system does not keep.
+16. As an officer, I want a sent pledge reminder to show as sent (time, channel, inbox row), so that follow-up conversations start from the record, not from memory.
+17. As an officer, I want a failed reminder dispatch to be visible and retryable by an explicit Retry, so that a provider outage does not silently swallow a member's reminder or double-send it.
+18. As an officer, I want the member's own schedule edits in USSD to appear in the pledge history with actor and source, so that who moved a date is never a mystery.
+19. As an officer, I want reminders to honour mutes, channel blocks and quiet hours exactly like event sends, so that a member who opted out is never reminded by the back door.
+20. As an officer, I want a member asking for more reminders than the church's plan allowance to hit a clear shortfall message, so that generosity is never an unbounded bill.
+21. As an officer administering a long-running building project, I want it as a non-attended event with offerings attached, so that pledges and gifts accumulate against the project without fake occurrences or attendance.
+22. As an officer, I want an Early Bird Sunday as a non-attended weekly event (07:00 start, reminder the day before), so that members are nudged to be early without tracking who was.
+23. As an officer, I want birthday announcements as a non-attended event whose occurrences are members' birthdays, announced to the birthday member and reminded beforehand, so that no attendance fiction is needed.
+24. As an officer, I want open-ended non-attended events listed for my periodic audit, so that stale projects are archived by a human decision, not by silent expiry.
+25. As an administrator for budget, I want to block a whole USSD domain (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members see a plain "ask the office" notice, never our budget reasoning.
+26. As a member, I want blocked USSD features hidden from my menu rather than erroring, so that my phone only offers what the church currently affords.
+27. As a member, I want every dispatched reminder in my inbox like any other church message, so that I can re-read it, mute its event from it, and see one history in one place.
+28. As a member, I want to see my whole calendar — pledge reminders, my added event reminders, and what is coming from events — in one USSD list, so that I can judge whether the church is nagging or helping.
+29. As a guardian-linked member, I want my reminders routed the way my other notifications are routed, so that a reminder never leaks by a different path than the messages beside it.
+30. As an auditor, I want every reminder send, skip, hold and failure recorded with its reason, so that "did we remind them?" is answerable months later.
 
 ## Implementation Decisions
 
 - **One dispatcher seam (the tick).** Due-reminder dispatch joins the existing notification tick
-  sweep (`runNotificationTick`): it already runs crash-repair enqueueing for instances and
-  deliveries; it gains due reminders in the same pass. No second scheduler, no second worker.
-  (Highest existing seam; the only new seam is the reminder-send handler beside the existing
-  fan-out/send handlers.)
-- **One send path.** A due reminder renders through the same sender adapters and the same
-  skip precedence (channel block → event/period mute → cadence → destination) as an event send.
-  A skipped reminder records its skip reason; it is not retried into a send later.
-- **The reminders table is the member's calendar for pledges.** Rows already carry
-  `(pledge_id, scheduled_for, channel, status, sent_at)` with a uniqueness rule per
-  pledge/date/channel. Member edits are row edits: move `scheduled_for`, change `channel`, or
-  cancel the row — all before its send, all appended to pledge history. Cancelling a reminder
-  never cancels the pledge.
-- **Defaults stay, ownership moves.** Creation still proposes the three SMS rows at −7/0/+7 days
-  (past ones cancelled at creation, as today), but they are the member's rows to edit from the
-  first screen, not a fixed system schedule.
-- **Personal notifications are reminders without a pledge.** The same due-dispatch and gates
-  apply; the object differs (a member-authored date/channel/text). Whether they share the
-  `reminders` table (nullable pledge) or a sibling table is the grill's call — the dispatcher and
-  gates must not fork either way.
-- **Quiet hours are a member preference**, stored with the existing notification settings, applied
-  at dispatch time: a reminder due inside quiet hours sends at the first moment outside them (or
-  is skipped if it has a hard expiry — grill decides), never silently dropped without a record.
-- **Opt-out durations reuse the mute model.** Event and period mutes (30/90/365 days, inbox still
-  written) already govern member-visible messages; pledge/personal reminders honour them. A
-  reminder-only stop is a cancelled row, not a new mute kind.
-- **Cadence is unchanged and applies.** `essential` filters reminder-kind sends; `minimal` keeps
-  announce/starts/last semantics for events and the equivalent essential-only behaviour for
-  reminders is a grill decision (see Further Notes). Change notices are never cadence-filtered
-  (existing rule, kept).
-- **Plan metering applies.** Reminder sends count against the service plan's per-channel monthly
-  allowance like every other outbound message (SP-FR-8 seam): a member asking for "more" is
-  admitted only while the church's allowance remains, and the shortfall message names it. This
-  spec adds no new metering.
-- **Self-service surfaces.** Members manage their calendar where members already manage
-  themselves: the USSD settings flow (existing spec surface) and the acceptance-page/member web
-  surface when it lands. Officers keep the existing worklist verbs; officer edits and member edits
-  write the same rows and the same history.
-- **Guardian routing follows the delivery destination rules** already used for event sends; a
-  reminder never invents a new destination.
+  sweep: it already enqueues due slot instances and pending deliveries (the crash repair). It
+  gains due pledge reminders and due member-added event reminders in the same pass — same senders,
+  same skip precedence, no second scheduler or worker. Member-added reminders reserve against the
+  plan allowance before enqueue (SP-FR-4 fifth admission point, below); pledge reminders ride the
+  same admission.
+- **Non-attended events (new event type).** `eventType: 'attended' | 'non_attended'` (default
+  `attended`). A non-attended event has **no roster, attendance, clock-in, headcount or codes**;
+  `tracksMembers: false` remains the separate attended headcount-only type. It carries required
+  `startDate`, **nullable `endDate`** (open-ended allowed), optional `startTime`/`endTime`, and
+  the usual name/description/audience. It **may carry occurrences** as dates/times used purely
+  for anchoring (weekly Early Bird; per-member birthday occurrences carry their member) — the
+  absence of attendance tracking, not of dates, is what makes it non-attended. Date ranges that
+  could not resolve are refused; date reads that today derive start/end from occurrences use the
+  stored dates/times for this type. Officer-created through the existing event routes (V2 has no
+  admin role); the periodic stale-event cleanup is an admin duty recorded operationally, with
+  open-ended events listable for audit — no automatic expiry is introduced.
+- **Offerings on non-attended events.** Event-level offerings attach/detach exactly as today;
+  effective expiry is attachment `availableUntil`, else terms `availableUntil`, else event end
+  (null end ⇒ no event-end fallback). Gifts/pledges need no occurrence check (gift date = today
+  UTC when omitted; pledge `sessionDate` optional but, when supplied on an occurrence-bearing
+  non-attended event, must be one of its occurrence dates). Detach/expiry blocks only **new**
+  gifts and pledges; pending pledges and their reminders live on until terminal or archive.
+  Per-session counts and date exceptions do not exist on non-attended events.
+- **Non-attended plans.** Anchors: `announce` on `revision`/`event_start`, `reminder` on
+  `event_start`/`event_end` **and on occurrence anchors where occurrences exist**
+  (`occurrence_start` offsets, e.g. Early Bird `occurrence_start −1440`), `last` on `event_end`,
+  `starts` allowed only on occurrence-anchored non-attended events (it is a time-critical alert,
+  not attendance). The future check is "event end is today or later" (null end always passes).
+  A non-attended plan **must** have at least one `announce` slot whose resolved instant precedes
+  every reminder's — announce to first receivers, then remind — refused at opening otherwise
+  (new code). "First receiver" is every member resolved from the audience at the first announce;
+  there is no RSVP/response targeting.
+- **Birthday occurrences.** A birthday event's occurrences are generated from member dates of
+  birth (one per member per year, anchored to the event); each occurrence targets **that member**
+  (occurrence-scoped audience of one), announced in advance and reminded per its slots. No
+  attendance record is created by them.
+- **Pledge reminders dispatch.** Tick finds `pending` reminders whose `scheduled_for` is today
+  (church time) or past and not yet sent, evaluates gates, and sends each through the existing
+  adapters. Delivery rows do not exist for reminders; outcomes land on the reminder row
+  (`sent`+`sent_at`, `failed`, `cancelled`) and in the ledger (below). A failed send waits for an
+  officer's explicit Retry verb — the tick never auto-resends.
+- **The member owns the rows (USSD).** Alert settings gains `3 Reminders`: the member's upcoming
+  pending pledge reminders across their pledges (paginated to the screen budget), each editable
+  until sent: add, move date, change channel (only channels with a resolvable own-or-guardian
+  destination are offered), cancel. Cap: **five live (`pending`/`failed`) reminders per pledge**,
+  one per `(pledge, date, channel)`; sent/cancelled rows are immutable. Edits are
+  **supersede-style** — cancelling the old row and inserting a new pending one — under a **partial
+  unique index** on `(pledge_id, scheduled_for, channel) where status in ('pending','failed')`,
+  so history never blocks re-adding a date. The defaults at creation stay −7/0/+7 SMS (past dates
+  cancelled at creation, as today). Officers get move/cancel on the same rows, always with the
+  mutes' authorisation pair (`authorisedVia` + `reference`); member edits actor `member:<memberNo>`,
+  source `ussd`. Event-plan reminders are not listed or editable here — mutes/blocks govern them.
+- **Member-added event reminders (personal reminders, event-backed).** A member may add a reminder
+  to a scheduled (attended or non-attended) event they belong to: own date and channel, church
+  reminder template text (no free member text in v1), capped at five live per member per event,
+  one per `(member, event, date, channel)`. They dispatch through the same tick/gates/metering
+  as pledge reminders, appear in the same USSD calendar list, and are private to the member's
+  record (officers see them as any member field — V2's open register; nothing is broadcast).
+  There is no reminder without an event.
+- **Quiet hours.** Two nullable columns on `member_notification_settings`: `quiet_from` (time)
+  and `quiet_hours` (integer 1–4); null/equal or absent = off. One daily window, at most four
+  hours, interpreted in `church_timezone`, intersected with the church send window. Settable in
+  USSD Alert settings and by officers at the member's request. A reminder due inside quiet hours
+  (or outside the church window) is **held** to the first opening outside both, re-checked at
+  dispatch (blocks, mutes, terminal state, current quiet hours), and recorded `held`; it is
+  skipped with a reason only if ineligible at the opening. `starts` alerts and `change` notices
+  bypass quiet hours. No perpetual or all-day window exists; the member's own timezone is not
+  introduced.
+- **Gates, in existing precedence.** Channel block → event mute → period mute → destination,
+  with quiet hours as a hold (not a skip reason) and cadence **not** applied to member-row
+  reminders (pledge rows and member-added rows): cadence filters church-generated event slots
+  only. Event/period mutes apply to pledge reminders (event-scoped); member-added reminders
+  evaluate channel block, quiet hours and destination (they have no event mute of their own
+  beyond the event they attach to, whose mute does apply — grill-settled shape: pledge rows take
+  event/period mutes, member-added rows take the attached event's mute only). Existing timed
+  opt-outs (event/period mutes 30/90/365 days, channel blocks) remain the only timed stops;
+  there is no reminder-pause kind and no stop-all-reminders verb in v1.
+- **Terminal states close reminders.** Honor, dishonor, settlement, event cancellation/archive
+  and member archive cancel every pending reminder row for the pledge in the same transaction;
+  purge erases personal/member-added rows and their events (added to the member-record purge set)
+  and cancels pledge rows without dispatch. Dispatch re-checks status at send time. Unarchive
+  never restores cancelled rows.
+- **Ledger.** One append-only `reminder_events` table (`reminder_id`, `pledge_id` nullable,
+  `member_id`, `kind` in `created|moved|cancelled|held|sent|failed|skipped|retried`,
+  `scheduled_for`/`channel` snapshot, `actor`, `source`, `reason`, `at`); rows hold current
+  state only. Default rows at pledge creation carry actor `system`. Pledge history joins this
+  ledger rather than growing `pledge_events` kinds.
+- **Inbox visibility.** A dispatched reminder writes one `notification_messages` row under a new
+  `kind = 'reminder'` (`event_id` required — the pledge's or attached event — `instance_id`
+  null), title the event/offering label, body the reminder text. Sent and gated (muted/blocked)
+  reminders write it; `no_contact` and terminal-pledge refusals do not. USSD renders the kind
+  like an event row (open, mark-read, `2 Mute event`, `3 Mute period` when live). A plan-allowance
+  refusal also writes the inbox row (free) with a `plan_allowance` skip and no delivery.
+  Existing event-plan reminder rows (`kind = 'event'`, slotKind `reminder`) are unchanged.
+- **Plan metering (SP-FR-4 fifth point).** Before enqueue, each reminder send reserves one
+  `channel_out` unit on its channel (`instance_ref = reminder:<id>` / `member_reminder:<id>`)
+  against the current UTC month; exhausted allowance ⇒ no enqueue, `plan_allowance` skip recorded
+  on the row, ledger and both surfaces. Members are never billed; "paid" describes the church's
+  plan units, counted like every other outbound message. `sms_max_segments` stays a separate
+  content rule (SP-FR-8): this spec counts messages, never segments, for metering.
+- **Admin USSD feature blocks (new feature).** Blockable set = the seven top-level USSD domains
+  (Offerings, Activities, Attendance, Welfare, Notifications, Profile, Register). Any
+  authenticated officer (V2 has no admin role) may block/unblock a domain church-wide with a
+  **required reason**; current state + append-only `ussd_feature_block_events` audit (feature,
+  blocked flag, actor, reason, timestamp), readable on the officer surface. Blocked domains are
+  omitted from the member menu (remaining keys renumber); a stale session submitting inside a
+  blocked domain gets `error.feature_blocked` ("Not available. Ask the office.") and returns to
+  the main menu. The budget reason is never shown to members. Blocks are **manual policy,
+  independent of service-plan caps** (carriers bill per session, not per feature; hiding a feature
+  does not reduce a session's charge) — the monthly USSD session cap remains the separate SP-FR-4
+  gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
+- **Channels.** Reminder delivery channels are `email|sms|whatsapp` only; `ussd` leaves the
+  reminder channel vocabulary (it is an inbox body, not a delivery channel). Destination
+  resolution is the existing own-then-guardian chain for every send.
 
 ## Testing Decisions
 
-- Test at the tick seam: seed due/pending reminders, run one tick, assert sends, skips with
-  reasons, and row transitions (`pending → sent` with `sent_at`; muted/blocked/cadence-filtered
-  rows record their skip). Prior art: the existing tick crash-repair suites for instances and
-  deliveries.
-- Test the member's calendar edits at the pledge API seam: move/add/cancel a reminder before its
-  due moment changes what the tick sends; edits after send are refused; duplicates stay refused.
-- Test quiet hours and opt-out durations at dispatch: a reminder due inside quiet hours is held,
-  not sent and not lost; an expired mute admits sends again.
-- Test personal notifications end-to-end at the same seam: create → due → sent; and that a
-  personal reminder never appears in any other member's reads.
-- Test both drivers (PGlite + pg) for any schema change, per AGENTS §12.
+- Test at the tick seam: seed due/pending reminders (pledge and member-added), run one tick,
+  assert sends, holds, skips with reasons, and row + ledger transitions. Prior art: the existing
+  tick crash-repair suites for instances and deliveries.
+- Test member calendar edits through the USSD flow seam: add/move/change-channel/cancel before
+  due changes what the tick sends; edits after send/cancel are refused; the five-live cap and
+  one-per-date/channel rules refuse with copy; duplicates under the partial index behave.
+- Test non-attended events end-to-end: create (incl. open-ended), offering attach, gift/pledge
+  without occurrence dates, plan opening refuses reminder-before-announce and occurrence anchors
+  on occurrence-less events, Early Bird weekly occurrence + day-before reminder, birthday
+  occurrence targeting exactly one member, expiry blocking only new gifts.
+- Test quiet hours at dispatch: held, not sent and not lost; released at the first opening;
+  `starts`/`change` bypass; a >4-hour window is refused at write.
+- Test feature blocks in USSD: blocked domain absent from menu; stale-session action returns
+  `error.feature_blocked`; audit rows written with reason; unblock restores.
+- Test both drivers (PGlite + pg) for every schema change (event type, quiet columns, kind
+  extension, partial index, ledger tables), per AGENTS §12.
 
 ## Out of Scope
 
-- Unifying pledge reminders into the event notification **plan** machinery (the notifications spec
-  excludes it; this spec keeps reminders their own rows with their own dispatcher hook).
-- Birthday wishes and any other scheduled-wish pipeline (named beside pledge reminders in the
-  notifications spec's exclusions; can reuse this dispatcher later).
-- Per-member personalisation of event template content beyond the closed variable set.
-- User-defined named variables per event/church (separate backlog row).
-- Member-to-member or ministry-leader messaging.
-- A public email-preferences page (listed out of scope in the notifications spec).
-- Paid member requests beyond the plan allowance (top-up purchase flows belong to plan billing,
-  parked behind its own gate in the service-plans spec).
+- Unifying pledge reminders into the event notification **plan** machinery (the notifications
+  spec's exclusion stands; dispatch and gates are shared, plans are not).
+- Birthday _wishes_ as a separate pipeline (birthday **announcements** are in; generic wishes
+  ride this later).
+- Free member-authored reminder text (closed church templates in v1; moderation design deferred).
+- A member web portal or native app surface (USSD is the v1 self-service channel).
+- Per-member timezones, all-day/perpetual quiet hours, and a stop-all-reminders verb.
+- Automatic plan-driven USSD feature degradation (blocks are manual policy).
+- Member-to-member or ministry-leader messaging; a public email-preferences page.
+- Payment/top-up purchase flows (plan billing stays parked in the service-plans spec).
 
 ## Further Notes
 
-- **Missed-feature candidates for the grill:** (a) quiet-hours storage shape and the hold-vs-skip
-  rule; (b) whether `minimal` cadence filters pledge reminders at all — the member asked for those
-  reminders, which argues they are essential-by-definition; (c) whether personal reminders need a
-  short text template from the church or free member text (abuse/spam surface); (d) cap on personal
-  reminders per member; (e) whether a cancelled pledge cancels its pending reminders (presumably
-  yes — grill to confirm); (f) reminder previews in the member's calendar (the plan preview's
-  sample-recipient pattern); (g) what happens to reminders when the member is archived or purged;
-  (h) whether officers may edit a member's reminder rows beyond adding/cancelling (the row's
-  history must say who moved what).
-- The `windowed` skip reasons (`event_muted`, `period_muted`, `channel_blocked`,
-  `cadence_filtered`, `no_contact`) already exist for event deliveries; reminder skips should reuse
-  the same vocabulary so the audit story is one story.
-- This spec amends, when approved: the events-offerings spec (reminder delivery + opt-out/quiet
-  hours, today deferred to "the delivery integration" that this is) and the notifications spec's
-  exclusion list (unification stays out; dispatch is shared).
+- **What changed from the first draft, per the owner's directions:** personal reminders are not
+  standalone — they are member-added, metered reminders **on a scheduled event**, and the system
+  has no notification without an event; quiet hours are a bounded ≤4-hour daily window, never
+  perpetual; member self-service is USSD-first (officer portal is the back-office twin, not the
+  member surface); admin USSD feature blocking is a new feature built here, not a flag rename.
+- The open-ended event (`endDate` null) is deliberate for long-running projects: the offering
+  expiry chain then falls back to attachment/terms dates only, and the cleanup duty is human
+  (periodic admin audit of open-ended events), recorded here rather than automated.
+- Birthday occurrences make the occurrence table member-scoped for this event type; the
+  generation rule (from members' dates of birth, yearly) and its refresh on member edits belong
+  to the build round and must not create attendance rows.
+- Reminder dispatch inherits the worker-survival fix (pg-boss error handling, this programme's
+  companion round): the tick is the only dispatcher, so its crash-safety is the reminders'
+  delivery guarantee.
