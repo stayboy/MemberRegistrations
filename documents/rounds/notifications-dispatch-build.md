@@ -50,6 +50,8 @@ if the column slice has landed — otherwise skip the hold and note it).
 
 **Neither may be dispatched until the owner's go names both gates** (§17).
 
+**Owner word 2026-12-21: "name both gates" — both gates named; dispatch authorised.**
+
 ## Seats
 
 | Seat     | Picked (local) | Window             | Class        | Candidate probed                               | Basis                                                                                                |
