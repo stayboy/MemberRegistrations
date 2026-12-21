@@ -761,6 +761,19 @@ describe('check-round: the mock sign-off (R6)', () => {
     expect(failures).toEqual([]);
   });
 
+  it('resolves a row under a group subfolder (mockups/<set>/<group>/<state>.png)', () => {
+    // Grouping convention (owner, 2026-12-21): reminders live in mockups/ussd/reminders/.
+    const nested = 'mockups/ussd/reminders/63-event-reminders.png';
+    const row = `| ${nested} | not-live | signed |`;
+    const failures = checkSurface(
+      roundDoc({ mockSignOff: [row, COVERAGE] }),
+      { [V2_EVENTS]: notificationsCatalogueText(nested) },
+      undefined,
+      { listCatalogues: () => ['v2-events'] },
+    );
+    expect(failures).toEqual([]);
+  });
+
   it('walks the listing sorted, so a shared path resolves the same way in any listing order', () => {
     // Two catalogues claim the same image and differ in coverage; the worse one
     // carries the later name, which the injected listing happens to name first.

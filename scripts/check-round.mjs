@@ -53,7 +53,7 @@ const UI_SRC_NON_SURFACE = [
   /\.stories\.tsx?$/,
 ];
 const CATALOGUE_DIR = 'documents/mock-claims/';
-const MOCK_ROW_PATTERN = /mockups\/([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]+\.png)/g;
+const MOCK_ROW_PATTERN = /mockups\/((?:[A-Za-z0-9._-]+\/)+[A-Za-z0-9._-]+\.png)/g;
 const MOCK_COVERAGE_PATTERN =
   /^\s*(?:[-*]\s+)?Mock coverage: claimed \d+ .* e2e-only \d+ .* deferred \d+ .* prose \d+/m;
 // The policy exempts Tier 0 and Tier 1 bug/copy-only rounds from mock parity ("Mock parity",
@@ -378,12 +378,12 @@ function catalogueNames() {
   }
 }
 
-/** The `mockups/<set>/<state>.png` paths a `## Mock sign-off` row names, with that row's text. */
+/** The `mockups/<set>/<state>.png` or `mockups/<set>/<group>/<state>.png` paths a `## Mock sign-off` row names, with that row's text. */
 function mockSignOffRows(text) {
   const rows = [];
   for (const line of sectionLines(text, 'Mock sign-off')) {
     for (const match of line.matchAll(MOCK_ROW_PATTERN)) {
-      rows.push({ path: `mockups/${match[1]}/${match[2]}`, line });
+      rows.push({ path: `mockups/${match[1]}`, line });
     }
   }
   return rows;
