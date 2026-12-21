@@ -5,9 +5,8 @@
     "build": "0813"
   },
   "fallback": {
-    "model": "deepseek-v4.1-flash-free",
-    "provider": "opencode",
-    "build": "1214"
+    "model": "mimo-v2.6-pro",
+    "provider": "ollama-cloud"
   },
   "reviews": [
     {
@@ -324,14 +323,14 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "6e8f8eb72ee52ac18f64186d65de25d8ea2959e3898456f4183911c24c6f1756",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, the section 10a pin this amendment demotes to second rung)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: section 3 (Tier 2) and section 10a now rank the review role 1214 first and `0813` second (owner, 2026-12-17), naming the window provider for the 1214 rung (cline-pass at peak, ollama-cloud off-peak). `0813` stays preferred on quality for protected text but is not budget friendly, so in an attended round over budget the parent asks the owner to choose 0813 or 1214, no answer parks, and a 1214 dispatch that fails after it starts parks rather than falling mid-review. why: the day's temporary 1214 direction is replaced by a ranking, and the 2026-12-15 0813-only pin becomes the second rung. rejected: an \"0813 is non-code only\" clause (owner kept the text as-is); an off-peak-only prompt (the trigger is budget within the attended flow). Findings G2-G6 closed on the reviewed bytes; G7 kept by the owner.",
+      "sha256": "473439c6d86edddf3a221e71bdd47f9d1158daf79d7764da502691c1ed32e2b5",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, the peak lead restored by this amendment)",
+      "model": "mimo-v2.6-pro",
+      "reason": "changes: owner direction 2026-12-21 restores reviewer-pro peak to the mimo chain (ollama-cloud/mimo-v2.6-pro, cline-pass/mimo-v2.6-pro, ollama-cloud/deepseek-v4-pro:0813; off-peak unchanged) and moves worker-flash to the 1214 build with the free opencode 1214 serving first in both windows, then the window paid 1214 serving, then ollama-cloud/minimax-m3.1-flash fallback in both windows. Sections 3 (Tier 2), 10a (protected-review ranking) and 17 (Worker seat) updated; the code-reviewer rule now falls to the peak mimo rung when the worker ran on 1214. why: the owner confirmed 2026-12-21 that the peak reviewer is mimo pro and directed worker on 1214 with minimax flash kept as fallback in both windows; the 2026-12-17 1214-first ranking is superseded at peak only. rejected: dropping minimax from the worker fallback; removing 1214 from reviewer off-peak (unchanged by owner answer).",
       "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on the exact bytes by the 0813 seat: hash recomputed and matched; G2-G6 closed (window provider named, prompt carried for non-code reviews, providers named in section 10a, no-answer parks, post-start failure parks); G7 kept by the owner (no non-code-only clause, budget-triggered prompt rather than off-peak); section 3, section 17 and the reviewer-pro seat entry checked for contradiction.",
-      "at": "2026-12-17T16:18:18.745Z"
+      "attestation": "Section 10a ACCEPT on the exact bytes by the ollama-cloud/mimo-v2.6-pro peak seat (owner direction 2026-12-21): hash recomputed and matched; the amended text was checked against the owner direction (REWORK then ACCEPT: the stale peak parenthetical, off-peak code-reviewer fall-through and worker-window sentence were corrected) (reviewer-pro peak mimo chain with off-peak unchanged; worker-flash 1214 free first, paid window rung, minimax flash fallback both windows) and against seats.json; no contradictions remain in sections 3, 10a, 17 and the policy table.",
+      "at": "2026-12-21T15:38:34.431Z",
+      "fallbackReason": "Peak window seat per owner direction 2026-12-21 (mimo chain restored as reviewer-pro peak lead; away from 1214, worker runs 1214); the amended peak seat reviews its own promotion."
     },
     {
       "path": ".github/merge-policy.md",
@@ -346,15 +345,14 @@
     },
     {
       "path": "documents/agents/orchestrator-policy.md",
-      "sha256": "f5c4507a7058bfd538edb99d688d386abbd11fdd9d2f20d3a435740cae632d4d",
-      "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round ci-path-aware-gating)",
-      "model": "deepseek-v4.1-flash:1214",
-      "build": "1214",
-      "fallbackReason": "Owner directed 2026-12-17 that spec and protected-text reviews for rounds opened that day run on the temporary 1214 rung; the 0813 pin is deferred for these rounds only. The keep-1214-or-revert prompt is owed from the first round starting 2026-12-18.",
-      "reason": "changes: section Gates now reads that `npm run verify` is the full form of the required `verify` check and that a docs-only pull request satisfies that check through the `docs` profile (AGENTS.md section 7). why: consistency with the amended AGENTS.md section 7 in the same round; the old \"this is the required gate\" sentence would contradict the docs profile. rejected: leaving the stale sentence.",
+      "sha256": "216d98b37c5a886de6218038c48ca9b61fea7959e77995d6a8e1224f124abb48",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, the peak lead restored by this amendment)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window seat per owner direction 2026-12-21 (mimo chain restored as reviewer-pro peak lead; away from 1214, worker runs 1214); the amended peak seat reviews its own promotion.",
+      "reason": "changes: the pre-table note records the 2026-12-21 re-ranking and the Worker table row now reads the free opencode 1214 serving first in both periods, then the windowed paid 1214 rung, then ollama-cloud/minimax-m3.1-flash fallback in both windows; the reviewer row already defers to AGENTS section 10a. why: consistency with amended AGENTS.md sections 3, 10a and 17 and documents/agents/seats.json in the same round. rejected: leaving the stale worker row that named cline-pass first at peak.",
       "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on the exact bytes above by the temporary 1214 seat (see fallbackReason): all three hashes recomputed and matched; the three REWORK findings closed (full verify profile versus UI no-ops wording, \"verify remains required\", and the policy Gates line aligned); accepted gap clauses G3-G8 intact; no remaining false statement about the gate and no contradiction with the merge policy Status checks.",
-      "at": "2026-12-17T10:03:17.895Z"
+      "attestation": "Section 10a ACCEPT on the exact bytes by the ollama-cloud/mimo-v2.6-pro peak seat (owner direction 2026-12-21): hash recomputed and matched; the amended text was checked against the owner direction (REWORK then ACCEPT: the stale peak parenthetical, off-peak code-reviewer fall-through and worker-window sentence were corrected) (reviewer-pro peak mimo chain with off-peak unchanged; worker-flash 1214 free first, paid window rung, minimax flash fallback both windows) and against seats.json; no contradictions remain in sections 3, 10a, 17 and the policy table.",
+      "at": "2026-12-21T15:38:34.431Z"
     },
     {
       "path": "documents/mock-claims/assistant.json",
@@ -465,5 +463,10 @@
       "at": "2026-12-21T09:54:12.583Z"
     }
   ],
-  "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]
+  "previousWindowSeats": [
+    "mimo-v2.6-pro",
+    "deepseek-v4.1-flash-1017",
+    "deepseek-v4.1-flash:1214",
+    "deepseek-v4.1-flash-free"
+  ]
 }
