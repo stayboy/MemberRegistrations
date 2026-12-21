@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - frontier written, awaiting the owner's answers                                                                 |
+| Status                 | ACCEPTED - owner answered 2026-12-21; spec amendment + re-approval next                                               |
 | Tier                   | 1                                                                                                                     |
 | Mode                   | `attended`                                                                                                            |
 | Base                   | `774fb5f`                                                                                                             |
@@ -174,6 +174,42 @@ Cost: about 2 days when built, and it must then obey the same gates as any churc
 ➡️ Yes: round 2 pauses before the worker dispatch; the answers amend the spec (occurrence source/anchor field, ordering carve-out, opt-out, audit exclusion), and the slice then carries `event_type` + occurrence source + birthday generation + quiet hours + the USSD calendar. Membership-anniversary generation can be a follow-up slice in the same round or round 3, at the owner's call.
 
 Cost: one to two days' delay and a spec re-approval (a behavioural change); the alternative builds the birthday flag now and rewrites at the second life event.
+
+## Answers
+
+Answered by the owner, 2026-12-21. The owner's exact words: "Q5: agreed. except explicitly done
+triggered for broadcast / all other yes".
+
+| Question | Answer                                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Q1-Q4    | Yes - accepted as recommended                                                                                                                                                                                      |
+| Q5       | Yes, no **automatic** broadcast in v1 - except a broadcast may be **explicitly triggered** (done deliberately, not automatic); the consent, name-display and moderation controls stay as the recommendation states |
+| Q6-Q20   | Yes - accepted as recommended                                                                                                                                                                                      |
+
+Settled decisions carried into the spec amendment:
+
+- **Q1:** `eventType: 'attended' | 'non_attended'` stays one value; `occurrenceSource: 'series' | 'manual' | 'member_date'` plus `memberDateField: 'dob' | 'joined_on'` select the generator. Birthday is `non_attended` + `member_date` + `dob`.
+- **Q2:** v1 anchors on `dob` and `joined_on`; wedding and bereavement anniversaries wait for a member field.
+- **Q3:** at most one live member-date event per anchor field church-wide.
+- **Q4:** a member-date occurrence targets exactly the member whose date generated it, and generation requires that member to match the event audience on that date.
+- **Q5:** no automatic congregational broadcast; a broadcast is an explicit officer action, still behind the consent, name-display and moderation controls.
+- **Q6:** persistent per-member `life_event_opt_out`, default false, gating member-date sends only.
+- **Q7:** date edits recompute not-yet-announced future occurrences; announced ones stay as history; a cleared date cancels future occurrences with a reason.
+- **Q8:** the daily maintenance sweep rolls member-date occurrences over the 90-day horizon, idempotently.
+- **Q9:** announce-before-reminder stays a plan-authoring rule; a late occurrence materialises its future slots only.
+- **Q10:** member-date events allow exactly one announce per occurrence and at most one reminder before it; the day-of announce may follow the reminder.
+- **Q11:** member-date events allow `announce` and `reminder` only; defaults are announce at `occurrence_start + 0` and reminder at `occurrence_start - 1440`.
+- **Q12:** offerings are refused on member-date events.
+- **Q13:** member-date events are excluded from the member-added reminder list.
+- **Q14:** generation is audience-gated; the rollover cancels future occurrences for members who left the audience and regenerates on rejoin.
+- **Q15:** 29 February generates 28 February in non-leap years; defaults are 09:00 local for the day-of announce and 09:00 the day before for the reminder.
+- **Q16:** the open-ended audit lists `series`/`manual` non-attended events only, with the Archive verb.
+- **Q17:** round 2 keeps plan sends out of the USSD calendar; a read-only "Coming up" list is round 3.
+- **Q18:** member-date sends are metered normally, with projected volume at publish and no hard cap.
+- **Q19:** no officer celebrations digest in v1; backlog.
+- **Q20:** round 2 pauses before the worker dispatch; the answers amend the spec and need its re-approval first.
+
+The spec amendment and its re-approval are the next step; no code is authorised by this section.
 
 ## Plan
 
