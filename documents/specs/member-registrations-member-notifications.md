@@ -19,7 +19,7 @@ reminders were to respect opt-out and quiet hours (events-offerings Q6/NFR-8), m
 of an event's or period's notifications in self-service (notifications N-10), and a member's cadence
 (`all`/`essential`/`minimal`) exists in the send skip logic — but a member who finds the schedule
 unsuitable, or who wants **more** reminders for their own pledge (an extra nudge, an earlier
-warning, another channel — a paid extra at the church's plan allowance), has no surface to define
+warning, another channel — an extra reminder counted against the church's plan allowance (never billed to the member)), has no surface to define
 that calendar. Officers can add reminder rows by hand; members cannot. And whole classes of
 recurring nudges have no home at all: a building-project fund with pledges over months, an
 Early Bird Sunday (in by 07:00, reminded the day before), or birthday announcements — none of
@@ -129,9 +129,12 @@ own reminder calendar inside it:
   not attendance). The future check is one occurrence-aware rule: an occurrence-bearing event (either end state)
   passes while its last non-cancelled occurrence is today or later; an occurrence-less event
   passes while `endDate` is null or today or later.
-  A non-attended plan **must** have at least one `announce` slot whose resolved instant precedes
-  every reminder's — announce to first receivers, then remind — refused at opening otherwise
-  (new code). "First receiver" is every member resolved from the audience at the first announce (for a
+  Cadence evaluates per **event frame** when there is no occurrence (R2-6): `essential` filters
+  `reminder`; `minimal` keeps `starts`/`last`, or the first and last event-anchored instances when
+  those kinds are absent; mutes and blocks apply exactly as today, and change notices bypass
+  cadence. A non-attended plan **must** have at least one `announce` slot, and **per occurrence** the announce's
+  resolved instant must strictly precede that occurrence's reminders' resolved instants — announce
+  to first receivers, then remind — refused at opening otherwise (new code). "First receiver" is every member resolved from the audience at the first announce (for a
   per-member occurrence, that occurrence's member);
   there is no RSVP/response targeting.
 - **Birthday occurrences.** A birthday event's occurrences are generated from member dates of birth
@@ -192,7 +195,7 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   beyond the event they attach to, whose mute does apply: pledge rows take
   event/period mutes, member-added rows take the attached event's mute only). **Parent decisions recorded for owner confirmation at approval**
   (no grill round settled them): that attached-event mute shape and the five-per-member-per-event cap
-  for member-added reminders below. (The five-per-pledge live cap was settled by R2-10.) Existing timed
+  for member-added reminders above. (The five-per-pledge live cap was settled by R2-10.) Existing timed
   opt-outs (event/period mutes 30/90/365 days, channel blocks) remain the only timed stops;
   there is no reminder-pause kind and no stop-all-reminders verb in v1.
 - **Terminal states close reminders.** Honor, dishonor, USSD redemption, settlement, event cancellation/archive
@@ -213,7 +216,8 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   `kind = 'reminder'` (`event_id` required — the pledge's or attached event — `instance_id`
   null, plus a new nullable text `reminder_id` carrying `reminder:<id>` or `member_reminder:<id>` under
   a partial unique index `where reminder_id is not null`, so a tick retry can never duplicate
-  the inbox row), title the event/offering label, body the reminder text. Sent and gated (muted/blocked)
+  the inbox row — the write itself is `on conflict (reminder_id) do nothing`, so an officer Retry
+  after an adapter failure never fails on the inbox insert), title the event/offering label, body the reminder text. Sent and gated (muted/blocked)
   reminders write it; `no_contact` and terminal-pledge refusals do not. USSD renders the kind
   like an event row (open, mark-read, `2 Mute event`, `3 Mute period` when live). A plan-allowance
   refusal also writes the inbox row (free) with a `plan_allowance` skip and no delivery.
@@ -255,6 +259,8 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   without occurrence dates, plan opening refuses reminder-before-announce and occurrence anchors
   on occurrence-less events, Early Bird weekly occurrence + day-before reminder, birthday
   occurrence targeting exactly one member, expiry blocking only new gifts.
+- Test cadence on an occurrence-less non-attended plan: `minimal` receives only the first and last
+  event-anchored sends; `essential` filters reminders.
 - Test quiet hours at dispatch: held, not sent and not lost; released at the first opening;
   `starts`/`change` bypass; a >4-hour window is refused at write.
 - Test feature blocks in USSD: blocked domain absent from menu; stale-session action returns
