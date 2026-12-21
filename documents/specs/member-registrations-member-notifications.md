@@ -1,6 +1,6 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **AMENDED 2026-12-21 — §2 review ACCEPT; awaiting owner re-approval** (base approved
+**Status:** **APPROVED 2026-12-21 (amended) by the owner** — §2 review ACCEPT (base approved
 2026-12-21: seven-pass spec review ACCEPT at `1d6ea49` on the free 1214 seat; the two flagged parent
 decisions — attached-event mute shape for member-added reminders and the five-live-per-member-per-event
 cap — confirmed inside the approval; the life-events occurrence grill round of 2026-12-21 amends
@@ -384,4 +384,4 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   (Q14), leap day and 09:00 defaults (Q15), audit list excludes member-date events (Q16), USSD
   calendar round-2 exclusion + round-3 "Coming up" (Q17), preview projected sends and no hard cap
   (Q18), no officer celebrations digest in v1 (Q19), round 2 paused for this amendment and its
-  re-approval (Q20). Status: amended — §2 review ACCEPT (two REWORK rounds closed on the current bytes); awaiting owner re-approval.
+  re-approval (Q20). Status: approved by the owner 2026-12-21 after §2 review ACCEPT (two REWORK rounds closed on the current bytes).
