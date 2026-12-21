@@ -73,6 +73,14 @@ stale-session notice).
 | reviewer         | 2026-12-21     | peak   | `reviewer-pro`     | `ollama-cloud/mimo-v2.6-pro`                     | peak reviewer is mimo pro (owner, 2026-12-21); probed in the seat-policy round today                                                |
 | protected-writer | 2026-12-21     | peak   | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` | peak provider order; needed for mock-claim catalogue additions (§10a)                                                               |
 
+**Window flip:** out of peak at 18:00 local (owner, 2026-12-21 18:17). Rows above were written in
+window; every dispatch after 18:00 picks from the **off-peak** ranking: worker `opencode 1214`
+(disabled for the day) → `ollama-cloud/deepseek-v4.1-flash:1214` → `ollama-cloud/minimax-m3.1-flash`;
+code reviewer (worker runs 1214) → the next non-1214 off-peak rung `ollama-cloud/deepseek-v4-pro:0813`;
+protected-writer `ollama-cloud/deepseek-v4.1-flash:1017` → cline-pass; grill `ollama-cloud/deepseek-v4.1-flash:1017`
+→ cline-pass. The `grill-flash` dispatch of this round was cut at the boundary on the cline-pass 1017
+rung — recorded as a deviation beside the seat's round when it returns.
+
 ## Mocks (R6 before close)
 
 States to cut and get the owner's signature on: USSD Alert settings `3 Reminders` (upcoming list, add,
