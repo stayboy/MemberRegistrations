@@ -827,7 +827,12 @@ gate-run 2026-12-20T05:21:52.968Z profile=docs steps=4/4 lines=4 bytes=733
 
 ## Acceptance
 
-Pending.
+**ACCEPTED / CLOSED.** Two grill rounds (22 + 19 questions), a six-pass spec review, and the
+owner's approval with the flagged parent decisions confirmed. The spec covers non-attended events,
+tick dispatch of pledge reminders, the USSD member calendar, member-added paid event reminders,
+bounded quiet hours, inbox reminder kind, plan metering as the fifth SP-FR-4 point, and admin
+USSD feature blocks. Build rounds (dispatch, calendar, feature blocks) open separately under
+their own gates.
 
 ## Review
 

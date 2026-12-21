@@ -1,13 +1,10 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **DRAFT - rewritten 2026-12-21 after two grill rounds (owner answers recorded in
-`documents/rounds/member-notifications-spec.md`); pending reviewer seat and owner approval.** No
-implementation is authorised by this text. This spec amends, when approved: the events spec
-(non-attended event type), the events-offerings spec (reminder delivery, opt-out, quiet hours —
-decided there as Q6/NFR-8 but deferred to "the delivery integration" this spec is), the
-notifications spec (tick dispatch scope, inbox `reminder` kind, exclusion list), the USSD spec
-(Alert settings surface, feature blocks) and the service-plans spec (reminder sends as a fifth
-SP-FR-4 admission point).
+**Status:** **APPROVED 2026-12-21 by the owner** (seven-pass spec review ACCEPT at `1d6ea49` on the
+free 1214 seat; the two flagged parent decisions — attached-event mute shape for member-added
+reminders and the five-live-per-member-per-event cap — confirmed inside the approval). No code is
+authorised by this text beyond the build rounds named in its delivery order; each opens under its
+own gates (migration §17, wire, USSD review).
 
 ## Problem Statement
 
