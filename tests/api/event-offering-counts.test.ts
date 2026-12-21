@@ -605,6 +605,8 @@ let cachedMemberNo: string | null = null;
 async function ensureMember(): Promise<string> {
   if (cachedMemberNo) return cachedMemberNo;
   const response = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'OC-MEMBER',
     firstName: 'Count',
     lastName: 'Member',

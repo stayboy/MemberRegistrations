@@ -151,6 +151,9 @@ async function seedDataset(db: Db): Promise<void> {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo,
         firstName: index === 0 ? 'Ama' : `Member${index + 1}`,
         lastName: index === 0 ? 'Mensah' : 'Seed',

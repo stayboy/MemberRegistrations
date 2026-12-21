@@ -37,21 +37,26 @@ import {
   OpenRegular,
   SearchRegular,
 } from '@fluentui/react-icons';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { isUnauthorized } from '../api/errors';
 import {
   listMembers,
+  restoreMember,
   type MemberSummary,
   type MemberStatus,
   type SubscriptionSummary,
 } from '../api/members';
 import { listSeries } from '../api/series';
 import { useSession } from '../auth/SessionProvider';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { ContactsDialog } from '../components/ContactsDialog';
+import { DialogShell } from '../components/DialogShell';
 import { MemberAvatar } from '../components/MemberAvatar';
 import { PageFrame } from '../components/PageFrame';
+import { usePublishPageContext } from '../assistant/page-context';
+import { routePatternForPath } from '../assistant/routes';
 import {
   attendanceDescription,
   contactLabel,
@@ -223,6 +228,19 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalS,
   },
+  restoreContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    maxHeight: '320px',
+    overflowY: 'auto',
+  },
+  restoreList: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: tokens.spacingVerticalXS,
+  },
   empty: {
     display: 'flex',
     flexDirection: 'column',
@@ -369,6 +387,7 @@ function StatusCell({ member }: { member: MemberSummary }) {
 export function MembersPage({ defaultStatus = 'active' }: { defaultStatus?: MemberStatus }) {
   const styles = useStyles();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { baseUrl, session, signOut } = useSession();
   const token = session?.token ?? '';
 
@@ -382,6 +401,35 @@ export function MembersPage({ defaultStatus = 'active' }: { defaultStatus?: Memb
   const [findByContactOpen, setFindByContactOpen] = useState(false);
   // Read once: the report link seeds the filter; afterwards the chip owns it.
   const [unassigned, setUnassigned] = useState(() => searchParams.get('unassigned') === 'true');
+  const queryClient = useQueryClient();
+  const [restoreFor, setRestoreFor] = useState<MemberSummary | null>(null);
+  const [restorePickerOpen, setRestorePickerOpen] = useState(false);
+  const [restorePick, setRestorePick] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const restoreReturnFocus = useRef<(() => void) | null>(null);
+
+  const restoreMutation = useMutation({
+    mutationFn: (memberNo: string) => restoreMember(baseUrl, token, memberNo),
+  });
+  usePublishPageContext(
+    status === 'archived'
+      ? {
+          routePattern: routePatternForPath(pathname) ?? '/members',
+          verification: null,
+          archived: true,
+          hasUnprovenContact: false,
+          confirmed: false,
+        }
+      : null,
+    {
+      'restore-member': (returnFocus) => {
+        restoreReturnFocus.current = returnFocus ?? null;
+        setRestorePick(null);
+        setRestoreError(null);
+        setRestorePickerOpen(true);
+      },
+    },
+  );
 
   const setParam = useCallback(
     (key: string, value: string | null) => {
@@ -445,6 +493,35 @@ export function MembersPage({ defaultStatus = 'active' }: { defaultStatus?: Memb
   const pages = membersQuery.data?.pages ?? [];
   const currentPage = pages[Math.min(pageIndex, Math.max(pages.length - 1, 0))];
   const members = currentPage?.items ?? [];
+
+  const archivedItems = membersQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  function returnRestoreFocus(): void {
+    const cb = restoreReturnFocus.current;
+    restoreReturnFocus.current = null;
+    cb?.();
+  }
+
+  function runRestore(memberNo: string): void {
+    setRestoreError(null);
+    restoreMutation.mutate(memberNo, {
+      onSuccess: () => {
+        setRestoreFor(null);
+        setRestorePickerOpen(false);
+        setRestorePick(null);
+        void queryClient.invalidateQueries({ queryKey: ['members', baseUrl] });
+        returnRestoreFocus();
+      },
+      onError: (error: unknown) => {
+        if (isUnauthorized(error)) {
+          void signOut();
+          return;
+        }
+        setRestoreError(
+          error instanceof Error && error.message ? error.message : 'The restore failed.',
+        );
+      },
+    });
+  }
   const seriesOptions = seriesQuery.data ?? [];
   const selectedSeries = seriesOptions.find((series) => series.id === seriesId);
 
@@ -732,6 +809,11 @@ export function MembersPage({ defaultStatus = 'active' }: { defaultStatus?: Memb
                                     <MenuItem onClick={() => setContactsFor(member)}>
                                       Contacts
                                     </MenuItem>
+                                    {member.archivedAt ? (
+                                      <MenuItem onClick={() => setRestoreFor(member)}>
+                                        Restore
+                                      </MenuItem>
+                                    ) : null}
                                   </MenuList>
                                 </MenuPopover>
                               </Menu>
@@ -794,6 +876,71 @@ export function MembersPage({ defaultStatus = 'active' }: { defaultStatus?: Memb
       />
 
       <FindByContactDialog open={findByContactOpen} onOpenChange={setFindByContactOpen} />
+
+      <ConfirmDialog
+        open={restoreFor !== null}
+        title={`Restore ${restoreFor ? memberLabel(restoreFor) : 'this member'}?`}
+        message={
+          restoreError
+            ? `The restore failed: ${restoreError}`
+            : 'The member returns to the active register with their history intact. The record is reactivated only when you confirm.'
+        }
+        confirmLabel="Restore member"
+        busy={restoreMutation.isPending}
+        onConfirm={() => {
+          if (restoreFor) runRestore(restoreFor.memberNo);
+        }}
+        onCancel={() => {
+          setRestoreFor(null);
+          returnRestoreFocus();
+        }}
+      />
+
+      <DialogShell
+        open={restorePickerOpen}
+        title="Restore a Member"
+        confirmLabel="Restore member"
+        confirmDisabled={!restorePick}
+        pending={restoreMutation.isPending}
+        onConfirm={() => {
+          if (restorePick) runRestore(restorePick);
+        }}
+        onCancel={() => {
+          setRestorePickerOpen(false);
+          setRestorePick(null);
+          setRestoreError(null);
+          returnRestoreFocus();
+        }}
+        contentClassName={styles.restoreContent}
+      >
+        <Text size={200}>
+          Choose the archived member to restore. Nothing changes until you confirm.
+        </Text>
+        {restoreError ? (
+          <MessageBar intent="error">
+            <MessageBarBody>
+              <MessageBarTitle>The member was not restored</MessageBarTitle>
+              {restoreError}
+            </MessageBarBody>
+          </MessageBar>
+        ) : null}
+        <div className={styles.restoreList}>
+          {archivedItems.length === 0 ? (
+            <Text size={200}>No archived member is in view.</Text>
+          ) : (
+            archivedItems.map((member) => (
+              <Button
+                key={member.memberNo}
+                appearance={restorePick === member.memberNo ? 'primary' : 'secondary'}
+                aria-pressed={restorePick === member.memberNo}
+                onClick={() => setRestorePick(member.memberNo)}
+              >
+                {memberLabel(member)}
+              </Button>
+            ))
+          )}
+        </div>
+      </DialogShell>
     </PageFrame>
   );
 }

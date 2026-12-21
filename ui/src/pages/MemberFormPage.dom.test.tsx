@@ -1,5 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { StrictMode, useState } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../api/errors';
@@ -27,7 +28,8 @@ import { assignMember, listOfficers, type OfficerSummary } from '../api/shepherd
 import { listWelfareProducts, type WelfareProduct } from '../api/welfare';
 import { DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
-import { renderWithProviders } from '../test/render';
+import { createTestQueryClient, renderWithProviders } from '../test/render';
+import { AssistantHandoffProvider, useAssistantHandoff } from '../assistant/handoff';
 import { MemberFormPage } from './MemberFormPage';
 
 /**
@@ -353,6 +355,11 @@ async function fillPerson(
   if (options.memberNo !== undefined) await user.type(field('Member number'), options.memberNo);
   await user.type(field('First name'), 'Kofi');
   await user.type(field('Other names'), 'Mensah');
+  // 2026-12-19: date of birth, gender and place of residence are required.
+  await user.click(combobox(/^Gender/));
+  await user.click(await screen.findByRole('option', { name: 'Female' }));
+  fireEvent.change(field('Date of birth'), { target: { value: '1990-01-01' } });
+  await user.type(field('Place of residence'), 'Accra');
   if (options.phone) await user.type(field('Phone'), options.phone);
 }
 
@@ -1066,5 +1073,134 @@ describe('MemberFormPage fields and sections', () => {
     await waitFor(() => expect(addMemberMinistryMock).toHaveBeenCalledTimes(1));
     expect(addMemberMinistryMock.mock.calls[0]?.slice(2)).toEqual(['M-1001', 'CHOIR']);
     expect(updateMemberMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('the assistant handoff (R3, AC-23)', () => {
+  it('merges the in-memory handoff into a new form at Review under StrictMode', async () => {
+    const user = userEvent.setup();
+    const handoff = {
+      token: 'handoff-test',
+      capabilityId: 'add-member',
+      values: {
+        memberNo: 'M-9001',
+        firstName: 'Ama',
+        lastName: 'Mensah',
+        dob: '1990-01-01',
+        gender: 'female',
+        placeOfResidence: 'Tema',
+        phone: '+233 20 000 0001',
+      },
+    };
+
+    renderWithProviders(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/members/new?step=review']}>
+          <ThemeProvider>
+            <DateTimeProvider>
+              <AssistantHandoffProvider initial={handoff}>
+                <Routes>
+                  <Route path="/members/new" element={<MemberFormPage />} />
+                </Routes>
+              </AssistantHandoffProvider>
+            </DateTimeProvider>
+          </ThemeProvider>
+        </MemoryRouter>
+      </StrictMode>,
+      { client: createTestQueryClient() },
+    );
+
+    await waitForForm();
+    expect(stepHeading()).toHaveTextContent('Review');
+    expect(screen.getByText('Ama Mensah')).toBeVisible();
+    expect(screen.getByText('M-9001')).toBeVisible();
+
+    // The prefill rides the form's own state: the first card shows the values.
+    await user.click(stepButton(/Person and contact/));
+    expect(field('First name')).toHaveValue('Ama');
+    expect(field('Member number')).toHaveValue('M-9001');
+    expect(field('Place of residence')).toHaveValue('Tema');
+    expect(combobox(/^Gender/)).toHaveTextContent('Female');
+  });
+
+  const HANDOFF = {
+    token: 'handoff-cleanup',
+    capabilityId: 'add-member',
+    values: {
+      memberNo: 'M-9002',
+      firstName: 'Akosua',
+      lastName: 'Owusu',
+      dob: '1990-01-01',
+      gender: 'female',
+      placeOfResidence: 'Tema',
+      phone: '+233 20 000 0002',
+    },
+  };
+
+  function HandoffProbe() {
+    const handoff = useAssistantHandoff();
+    return <div data-testid="queued-handoff">{handoff.current?.token ?? 'none'}</div>;
+  }
+
+  it('clears an unconsumed handoff on unmount', async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [show, setShow] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setShow(false)}>
+            Leave form
+          </button>
+          <HandoffProbe />
+          {show ? (
+            <Routes>
+              <Route path="/members/new" element={<MemberFormPage />} />
+            </Routes>
+          ) : null}
+        </>
+      );
+    }
+
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/members/new?step=review']}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <AssistantHandoffProvider initial={HANDOFF}>
+              <Harness />
+            </AssistantHandoffProvider>
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+      { client: createTestQueryClient() },
+    );
+
+    await waitForForm();
+    await user.click(screen.getByRole('button', { name: 'Leave form' }));
+    await waitFor(() => expect(screen.getByTestId('queued-handoff')).toHaveTextContent('none'));
+  });
+
+  it('consumes the handoff as soon as the member is created', async () => {
+    const user = userEvent.setup();
+    createMemberMock.mockResolvedValue(DETAIL);
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/members/new?step=review']}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <AssistantHandoffProvider initial={HANDOFF}>
+              <HandoffProbe />
+              <Routes>
+                <Route path="/members/new" element={<MemberFormPage />} />
+                <Route path="/members/:memberNo" element={<div>Member record</div>} />
+              </Routes>
+            </AssistantHandoffProvider>
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+      { client: createTestQueryClient() },
+    );
+
+    await waitForForm();
+    await user.click(screen.getByRole('button', { name: 'Create member' }));
+    await waitFor(() => expect(screen.getByTestId('queued-handoff')).toHaveTextContent('none'));
   });
 });

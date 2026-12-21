@@ -19,6 +19,8 @@ function shiftDate(date: string, days: number): string {
 
 async function createMember(value: string): Promise<void> {
   const response = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: value,
     firstName: 'Head',
     lastName: value,

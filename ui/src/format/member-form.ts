@@ -75,7 +75,12 @@ export interface MemberFormValues {
   readonly maidenName: string;
   readonly alias: string;
   readonly dob: string;
-  readonly gender: Gender;
+  /**
+   * 2026-12-19: an explicit choice, so `''` until the officer picks one. The
+   * `undisclosed` default is retired from the create form; `undisclosed` stays a
+   * selectable value.
+   */
+  readonly gender: Gender | '';
   readonly placeOfResidence: string;
   readonly addressLine: string;
   readonly joinedOn: string;
@@ -213,10 +218,20 @@ export function validateMemberForm(values: MemberFormValues): MemberFormErrors {
   const alias = optionalText(values.alias, 'Alias', 100);
   if (alias) errors.alias = alias;
 
-  const dob = optionalDate(values.dob, 'Date of birth');
-  if (dob) errors.dob = dob;
+  // 2026-12-19: date of birth, gender and place of residence are required on the
+  // create contract and on both forms' save (API AC-41, UI AC-68, AC-MR47).
+  const dobValue = values.dob.trim();
+  if (dobValue.length === 0) {
+    errors.dob = 'Date of birth is required.';
+  } else if (!parseCalendarDate(dobValue)) {
+    errors.dob = 'Enter a real date of birth.';
+  } else if (dobValue > utcToday()) {
+    errors.dob = 'Date of birth cannot be in the future.';
+  }
 
-  const placeOfResidence = optionalText(values.placeOfResidence, 'Place of residence', 200);
+  if (values.gender === '') errors.gender = 'Choose a gender.';
+
+  const placeOfResidence = requiredText(values.placeOfResidence, 'Place of residence', 200);
   if (placeOfResidence) errors.placeOfResidence = placeOfResidence;
 
   const addressLine = optionalText(values.addressLine, 'Address line', 300);
@@ -338,7 +353,7 @@ export function validateMemberStep(
 /** MR-12: the picker offers the active titles the selected gender allows. */
 export function titleOptionsForGender(
   titles: readonly PresbyterTitleOption[],
-  gender: Gender,
+  gender: Gender | '',
 ): PresbyterTitleOption[] {
   return titles.filter(
     (title) =>
@@ -350,7 +365,7 @@ export function titleOptionsForGender(
 export function titleForbiddenByGender(
   titles: readonly PresbyterTitleOption[],
   titleCode: string,
-  gender: Gender,
+  gender: Gender | '',
 ): PresbyterTitleOption | null {
   const trimmed = titleCode.trim();
   if (trimmed.length === 0) return null;
@@ -368,7 +383,7 @@ export function createEmptyMemberForm(joinedOn: string = utcToday()): MemberForm
     maidenName: '',
     alias: '',
     dob: '',
-    gender: 'undisclosed',
+    gender: '',
     placeOfResidence: '',
     addressLine: '',
     joinedOn,
@@ -454,6 +469,10 @@ export function toContactInputs(values: MemberFormValues): ContactInput[] {
  * form follows the create with `POST …/subscriptions` (FR-29a).
  */
 export function toCreatePayload(values: MemberFormValues): MemberInput {
+  if (values.gender === '') {
+    throw new Error('Choose a gender before submitting the member form.');
+  }
+
   const payload: MemberInput = {
     memberNo: values.memberNo.trim(),
     firstName: values.firstName.trim(),

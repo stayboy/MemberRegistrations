@@ -21,6 +21,7 @@ import {
   validateMemberStep,
   validateReachability,
   validateSubscriptionDraft,
+  type MemberFormValues,
 } from './member-form';
 
 function detail(overrides: Partial<MemberDetail> = {}): MemberDetail {
@@ -67,17 +68,43 @@ function detail(overrides: Partial<MemberDetail> = {}): MemberDetail {
   };
 }
 
+/**
+ * A form that passes the 2026-12-19 create contract, so a test states only the
+ * field it is about. `createEmptyMemberForm` itself starts with a blank gender.
+ */
+function baseForm(overrides: Partial<MemberFormValues> = {}): MemberFormValues {
+  return {
+    ...createEmptyMemberForm('2026-11-04'),
+    gender: 'undisclosed',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
+    ...overrides,
+  };
+}
+
 describe('validateMemberForm', () => {
-  it('requires the member number and both names', () => {
+  it('requires the member number, both names, date of birth, gender and residence', () => {
     const errors = validateMemberForm(createEmptyMemberForm('2026-11-04'));
     expect(errors.memberNo).toBeDefined();
     expect(errors.firstName).toBeDefined();
     expect(errors.lastName).toBeDefined();
+    expect(errors.dob).toBe('Date of birth is required.');
+    expect(errors.gender).toBe('Choose a gender.');
+    expect(errors.placeOfResidence).toBe('Place of residence is required.');
+  });
+
+  it('rejects an unreal or future date of birth', () => {
+    expect(validateMemberForm(baseForm({ dob: '2026-02-30' })).dob).toBe(
+      'Enter a real date of birth.',
+    );
+    expect(validateMemberForm(baseForm({ dob: '2999-01-01' })).dob).toBe(
+      'Date of birth cannot be in the future.',
+    );
   });
 
   it('mirrors the member-number and date constraints', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: '-bad number',
       firstName: 'Ama',
       lastName: 'Mensah',
@@ -92,11 +119,10 @@ describe('validateMemberForm', () => {
 
   it('accepts a valid form, including empty optional dates', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
-      dob: '',
       joinedOn: '',
     });
 
@@ -105,7 +131,7 @@ describe('validateMemberForm', () => {
 
   it('enforces the API text limits', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -117,7 +143,7 @@ describe('validateMemberForm', () => {
 
   it('mirrors the API contact constraints on the three optional fields', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -133,10 +159,10 @@ describe('validateMemberForm', () => {
 });
 
 describe('createEmptyMemberForm', () => {
-  it('defaults the join date to UTC today and gender to undisclosed', () => {
+  it('defaults the join date to UTC today and leaves gender unchosen', () => {
     const form = createEmptyMemberForm('2026-11-04');
     expect(form.joinedOn).toBe('2026-11-04');
-    expect(form.gender).toBe('undisclosed');
+    expect(form.gender).toBe('');
     expect(form.isPresbyter).toBe(false);
   });
 
@@ -149,12 +175,11 @@ describe('createEmptyMemberForm', () => {
 describe('toCreatePayload', () => {
   it('trims required text and turns blank optionals into null', () => {
     const payload = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: ' M-1009 ',
       firstName: ' Kofi ',
       lastName: ' Mensah ',
       alias: 'K',
-      dob: '',
       placeOfResidence: ' Adenta ',
     });
 
@@ -162,9 +187,15 @@ describe('toCreatePayload', () => {
     expect(payload.firstName).toBe('Kofi');
     expect(payload.lastName).toBe('Mensah');
     expect(payload.alias).toBe('K');
-    expect(payload.dob).toBeNull();
+    expect(payload.dob).toBe('1990-01-01');
     expect(payload.placeOfResidence).toBe('Adenta');
     expect(payload.gender).toBe('undisclosed');
+  });
+
+  it('refuses to build a create body without an explicit gender choice', () => {
+    expect(() => toCreatePayload(baseForm({ gender: '' }))).toThrow(
+      'Choose a gender before submitting the member form.',
+    );
   });
 });
 
@@ -197,7 +228,7 @@ describe('toUpdatePayload', () => {
 describe('contacts on the create body (FR-29a)', () => {
   it('makes one row per entered value in the section order and skips blanks', () => {
     const payload = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -213,7 +244,7 @@ describe('contacts on the create body (FR-29a)', () => {
 
   it('omits the contacts key entirely when every value is blank', () => {
     const payload = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -226,7 +257,7 @@ describe('contacts on the create body (FR-29a)', () => {
 describe('ministries on the create body (FR-71)', () => {
   it('sends the chosen ministry codes and omits the key when none is chosen', () => {
     const withMinistries = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -235,7 +266,7 @@ describe('ministries on the create body (FR-71)', () => {
     expect(withMinistries.ministries).toEqual(['CHOIR', 'USHER']);
 
     const without = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -252,7 +283,7 @@ describe('ministries on the create body (FR-71)', () => {
 
 describe('membership fields (FR-29)', () => {
   it('leaves assemblyJoinedOn blank on a new form and sends null for every blank field', () => {
-    const form = createEmptyMemberForm('2026-11-04');
+    const form = baseForm();
     expect(form.assemblyJoinedOn).toBe('');
 
     const payload = toCreatePayload({
@@ -293,7 +324,7 @@ describe('membership fields (FR-29)', () => {
 
   it('rejects an unreal assembly join or move-out date', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -314,7 +345,7 @@ describe('the create form subscription (FR-29a)', () => {
   it('sends the product alone when the product names its payer', () => {
     expect(
       toSubscriptionInput({
-        ...createEmptyMemberForm('2026-11-04'),
+        ...baseForm(),
         subscriptionProductCode: 'FUNERAL',
       }),
     ).toEqual({ productCode: 'FUNERAL' });
@@ -323,7 +354,7 @@ describe('the create form subscription (FR-29a)', () => {
   it('sends the payer when the operator chose one', () => {
     expect(
       toSubscriptionInput({
-        ...createEmptyMemberForm('2026-11-04'),
+        ...baseForm(),
         subscriptionProductCode: 'HEALTH',
         subscriptionPaidBy: 'church',
       }),
@@ -335,7 +366,7 @@ describe('the create form subscription (FR-29a)', () => {
     expect(subscriptionPayerError('church', '')).toBeNull();
 
     const values = {
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       subscriptionProductCode: 'HEALTH',
     };
     expect(validateSubscriptionDraft(values, 'either')).toEqual({
@@ -352,7 +383,7 @@ describe('the create form subscription (FR-29a)', () => {
 describe('contactConflictErrors', () => {
   it('puts a 409 that quotes an entered value against that field', () => {
     const values = {
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       phone: '+233 20 000 0002',
       email: 'Kofi@Example.test',
     };
@@ -373,7 +404,7 @@ describe('contactConflictErrors', () => {
   });
 
   it('leaves a duplicate member number to the member-number field', () => {
-    const values = { ...createEmptyMemberForm('2026-11-04'), phone: '+233 24 555 0109' };
+    const values = { ...baseForm(), phone: '+233 24 555 0109' };
 
     expect(
       contactConflictErrors(
@@ -472,7 +503,7 @@ describe('isStaleConflictError', () => {
 
 /** A form with a valid member number, for the reachability and title cases. */
 function form(overrides: Record<string, unknown> = {}) {
-  return { ...createEmptyMemberForm('2026-11-04'), memberNo: 'M-1009', ...overrides };
+  return { ...baseForm(), memberNo: 'M-1009', ...overrides };
 }
 
 describe('reachability and the guardian on the form (MR-38, MR-48)', () => {
@@ -598,6 +629,9 @@ describe('step validation (MR-48)', () => {
     const personOnly = validateMemberStep('person', createEmptyMemberForm('2026-11-04'));
     expect(personOnly.memberNo).toBe('Member number is required.');
     expect(personOnly.firstName).toBe('First name is required.');
+    expect(personOnly.dob).toBe('Date of birth is required.');
+    expect(personOnly.gender).toBe('Choose a gender.');
+    expect(personOnly.placeOfResidence).toBe('Place of residence is required.');
     expect(personOnly.titledOn).toBeUndefined();
 
     const churchOnly = validateMemberStep('church', createEmptyMemberForm('2026-11-04'));
@@ -607,7 +641,7 @@ describe('step validation (MR-48)', () => {
 
   it('validates everything on Review', () => {
     const errors = validateMemberStep('review', {
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       titledOn: '2020-02-03',
     });
     expect(errors.memberNo).toBe('Member number is required.');
@@ -618,7 +652,7 @@ describe('step validation (MR-48)', () => {
 describe('the second name field (MR-49)', () => {
   it('writes lastName and never sends otherNames', () => {
     const payload = toCreatePayload({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
       lastName: 'Mensah',
@@ -639,7 +673,7 @@ describe('the second name field (MR-49)', () => {
 
   it('names the second required field Other names in its message', () => {
     const errors = validateMemberForm({
-      ...createEmptyMemberForm('2026-11-04'),
+      ...baseForm(),
       memberNo: 'M-1009',
       firstName: 'Kofi',
     });

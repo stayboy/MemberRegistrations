@@ -181,6 +181,9 @@ beforeAll(async () => {
   });
 
   const presbyter = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'PG-9001',
     firstName: 'Grace',
     lastName: 'Okafor',
@@ -190,10 +193,15 @@ beforeAll(async () => {
   expect(presbyter.status).toBe(201);
 
   for (const memberNo of ['PG-1001', 'PG-1002']) {
-    const member = await request(harness.app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo, firstName: 'Member', lastName: memberNo, contacts: reachableContacts() });
+    const member = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo,
+      firstName: 'Member',
+      lastName: memberNo,
+      contacts: reachableContacts(),
+    });
     expect(member.status).toBe(201);
   }
 

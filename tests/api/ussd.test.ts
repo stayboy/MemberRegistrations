@@ -90,6 +90,9 @@ async function createMember(
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Member',
       lastName: memberNo,
@@ -226,6 +229,9 @@ beforeAll(async () => {
   today = new Date().toISOString().slice(0, 10);
 
   const presbyter = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'USSD-9001',
     firstName: 'Grace',
     lastName: 'Okafor',

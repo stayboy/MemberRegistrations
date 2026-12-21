@@ -31,6 +31,9 @@ const WINDOW = { from: shiftDate(TODAY, -30), to: shiftDate(TODAY, 30) };
 
 async function createMember(memberNo: string): Promise<string> {
   const response = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: 'Parent',
     lastName: memberNo,
@@ -175,6 +178,9 @@ beforeAll(async () => {
   archivedId = archived.eventId;
 
   const presbyter = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'PR-PRES',
     firstName: 'Presbyter',
     lastName: 'Member',

@@ -44,6 +44,7 @@ async function createMember(memberNo: string, firstName: string, dob: string): P
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      placeOfResidence: 'Accra',
       memberNo,
       firstName,
       lastName: 'Narrow',
@@ -435,6 +436,8 @@ describe('the live list carries the identity and the narrowing (N-12, FR-44)', (
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo,
         firstName: 'No dob',
         lastName: 'Narrow',
@@ -443,6 +446,9 @@ describe('the live list carries the identity and the narrowing (N-12, FR-44)', (
         contacts: [{ kind: 'phone', value: testPhone() }],
       });
     expect(response.status).toBe(201);
+    // The test's subject is the legacy row without a date of birth, which the
+    // create contract no longer accepts; the read's null-age rule still applies.
+    await harness.db.query('update members set dob = null where member_no = $1', [memberNo]);
 
     await request(app)
       .post(`/v1/members/${memberNo}/notification-mutes`)

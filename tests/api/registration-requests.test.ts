@@ -69,6 +69,8 @@ async function guardianMember(options: { underAge?: boolean } = {}): Promise<str
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Adwoa',
       lastName: `Guardian ${guardianNo}`,
@@ -325,6 +327,9 @@ describe('approval', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'REQ-OWNER',
         firstName: 'Owner',
         lastName: 'Number',
@@ -378,6 +383,9 @@ describe('approval', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'REQ-TAKEN',
         firstName: 'Existing',
         lastName: 'Member',
@@ -578,6 +586,8 @@ describe.skipIf(!testDatabaseUrl)('registration requests on the pooled pg driver
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        placeOfResidence: 'Accra',
         memberNo: 'PG-REQ-GUARDIAN',
         firstName: 'Adwoa',
         lastName: 'Guardian',
@@ -683,6 +693,9 @@ describe.skipIf(!testDatabaseUrl)('registration requests on the pooled pg driver
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'PG-REQ-OWNER',
         firstName: 'Owner',
         lastName: 'Number',

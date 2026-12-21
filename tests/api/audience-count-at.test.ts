@@ -24,6 +24,9 @@ beforeAll(async () => {
 
   // One member joined after the earlier count date, so the two counts differ.
   const created = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'COUNT-LATER',
     firstName: 'Count',
     lastName: 'Later',

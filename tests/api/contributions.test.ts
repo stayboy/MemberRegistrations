@@ -85,6 +85,9 @@ beforeAll(async () => {
   harness = await createTestApp();
 
   const member = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'C-1001',
     firstName: 'Ama',
     lastName: 'Mensah',
@@ -93,6 +96,9 @@ beforeAll(async () => {
   expect(member.status).toBe(201);
 
   const secondMember = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'C-2002',
     firstName: 'Kofi',
     lastName: 'Boateng',
@@ -101,6 +107,9 @@ beforeAll(async () => {
   expect(secondMember.status).toBe(201);
 
   const archivedMember = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'C-3003',
     firstName: 'Yaa',
     lastName: 'Owusu',
@@ -700,10 +709,15 @@ describe('idempotency outranks later state changes', () => {
 
   beforeAll(async () => {
     for (const memberNo of ['C-4004', 'C-5005']) {
-      const member = await request(harness.app)
-        .post('/v1/members')
-        .set(writeHeaders)
-        .send({ memberNo, firstName: 'Retry', lastName: memberNo, contacts: reachableContacts() });
+      const member = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
+        memberNo,
+        firstName: 'Retry',
+        lastName: memberNo,
+        contacts: reachableContacts(),
+      });
       expect(member.status).toBe(201);
     }
 

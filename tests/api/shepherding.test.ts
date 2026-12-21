@@ -47,6 +47,8 @@ async function create(memberNo: string, extra: Record<string, unknown> = {}) {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Member',
       lastName: memberNo,

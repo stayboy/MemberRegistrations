@@ -21,6 +21,8 @@ async function create(memberNo: string, extra: Record<string, unknown> = {}) {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Ama',
       lastName: 'Mensah',
@@ -100,7 +102,14 @@ describe('authentication and attribution', () => {
     const response = await request(app)
       .post('/v1/members')
       .set({ Authorization: writeHeaders.Authorization })
-      .send({ memberNo: 'M-NOACTOR', firstName: 'A', lastName: 'B' });
+      .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
+        memberNo: 'M-NOACTOR',
+        firstName: 'A',
+        lastName: 'B',
+      });
     expect(response.status).toBe(422);
     expect(response.body.detail).toContain('X-Actor-Id');
   });
@@ -121,10 +130,14 @@ describe('member lifecycle', () => {
   });
 
   it('rejects a duplicate member number case-insensitively', async () => {
-    const response = await request(app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo: 'm-1001', firstName: 'Other', lastName: 'Person' });
+    const response = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo: 'm-1001',
+      firstName: 'Other',
+      lastName: 'Person',
+    });
 
     expect(response.status).toBe(409);
     expect(response.body.code).toBe('conflict');
@@ -140,6 +153,9 @@ describe('member lifecycle', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'M-1016',
         firstName: 'Other',
         lastName: 'Holder',
@@ -185,11 +201,17 @@ describe('member lifecycle', () => {
     expect(list.body.items[0]).toMatchObject({ age: 30 });
     expect(list.body.items[0]).not.toHaveProperty('dob');
 
-    const unknown = await create('M-1011');
-    expect(unknown.body.age).toBeNull();
+    await create('M-1011');
+    // The create contract now requires a date of birth; the null-age derivation
+    // still applies to legacy rows, so the row is aged directly for this read.
+    await harness.db.query(`update members set dob = null where member_no = 'M-1011'`);
+    const unknownRead = await request(app).get('/v1/members/M-1011').set(readHeaders);
+    expect(unknownRead.body.age).toBeNull();
 
-    const future = await create('M-1012', { dob: `${new Date().getUTCFullYear() + 1}-01-01` });
-    expect(future.body.age).toBeNull();
+    await create('M-1012');
+    await harness.db.query(`update members set dob = '2999-01-01' where member_no = 'M-1012'`);
+    const futureRead = await request(app).get('/v1/members/M-1012').set(readHeaders);
+    expect(futureRead.body.age).toBeNull();
   });
 
   it('derives ageMonths with the same rule, so an eight-month-old is not zero years', async () => {
@@ -200,9 +222,12 @@ describe('member lifecycle', () => {
     expect(list.body.items[0]).toMatchObject({ age: 0, ageMonths: 8 });
     expect(list.body.items[0]).not.toHaveProperty('dob');
 
-    const unknown = await create('M-1014');
-    expect(unknown.body.age).toBeNull();
-    expect(unknown.body.ageMonths).toBeNull();
+    await create('M-1014');
+    // Legacy rows may still lack a date of birth; the create contract requires one.
+    await harness.db.query(`update members set dob = null where member_no = 'M-1014'`);
+    const unknownRead = await request(app).get('/v1/members/M-1014').set(readHeaders);
+    expect(unknownRead.body.age).toBeNull();
+    expect(unknownRead.body.ageMonths).toBeNull();
   });
 
   it('rejects a stale If-Match', async () => {
@@ -267,10 +292,14 @@ describe('member lifecycle', () => {
       .set(readHeaders)
       .expect(404);
 
-    const recreate = await request(app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo: 'M-1005', firstName: 'New', lastName: 'Person' });
+    const recreate = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo: 'M-1005',
+      firstName: 'New',
+      lastName: 'Person',
+    });
 
     expect(recreate.status).toBe(409);
   });
@@ -415,7 +444,6 @@ describe('relationships', () => {
       memberNo: 'M-3001',
       type: 'spouse',
       gender: 'female',
-      age: null,
     });
 
     const holder = await request(app).get('/v1/members/M-3001/relationships').set(readHeaders);
@@ -473,6 +501,9 @@ describe('member card and verification', () => {
     expect(list.body.items[0]).not.toHaveProperty('verifiedContacts');
 
     const duplicate = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'M-5002',
       firstName: 'Other',
       lastName: 'Person',
@@ -485,6 +516,9 @@ describe('member card and verification', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'M-5003',
         firstName: 'Long',
         lastName: 'Card',
@@ -500,6 +534,9 @@ describe('member card and verification', () => {
     expect(cleared.body.membershipCardNo).toBeNull();
 
     const reissued = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'M-5004',
       firstName: 'Card',
       lastName: 'Reissue',
@@ -737,10 +774,15 @@ describe('membership fields and the overview projection', () => {
   });
 
   it('rejects a membership date that is not an ISO calendar date', async () => {
-    const badCreate = await request(app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo: 'M-7101', firstName: 'A', lastName: 'B', assemblyJoinedOn: '03/03/2019' });
+    const badCreate = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo: 'M-7101',
+      firstName: 'A',
+      lastName: 'B',
+      assemblyJoinedOn: '03/03/2019',
+    });
     expect(badCreate.status).toBe(422);
 
     const badUpdate = await request(app)

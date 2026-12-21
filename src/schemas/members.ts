@@ -24,6 +24,31 @@ export const MEMBERSHIP_WRITE_STATUSES = ['visitor', 'active'] as const;
 export const membershipStatusSchema = z.enum(MEMBERSHIP_STATUSES);
 export const membershipStatusInputSchema = z.enum(MEMBERSHIP_WRITE_STATUSES);
 
+function isRealCalendarDate(value: string): boolean {
+  const [year, month, day] = value.split('-').map(Number) as [number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+  );
+}
+
+function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * `POST /v1/members` requires a real calendar date of birth, not in the future
+ * (API AC-41; decision 27, 2026-12-19). Storage stays nullable for legacy rows,
+ * the member import, `POST /v1/visitors` and USSD approval.
+ */
+export const createDobSchema = dateStringSchema
+  .refine(isRealCalendarDate, 'must be a real calendar date')
+  .refine((value) => value <= todayUtc(), 'must not be in the future');
+
+/**
+ * The create contract's three required personal fields (2026-12-19). The update
+ * contract stays partial, while the owning add/edit form requires them on save.
+ */
 export const createMemberSchema = z.object({
   memberNo: memberNoParamSchema,
   firstName: z.string().min(1).max(100),
@@ -31,10 +56,10 @@ export const createMemberSchema = z.object({
   otherNames: z.string().max(200).nullable().optional(),
   maidenName: z.string().max(100).nullable().optional(),
   alias: z.string().max(100).nullable().optional(),
-  dob: dateStringSchema.nullable().optional(),
-  gender: z.enum(GENDERS).optional(),
+  dob: createDobSchema,
+  gender: z.enum(GENDERS),
   membershipStatus: membershipStatusInputSchema.default('active'),
-  placeOfResidence: z.string().max(200).nullable().optional(),
+  placeOfResidence: z.string().trim().min(1).max(200),
   addressLine: z.string().max(300).nullable().optional(),
   joinedOn: dateStringSchema.nullable().optional(),
   assemblyJoinedOn: dateStringSchema.nullable().optional(),

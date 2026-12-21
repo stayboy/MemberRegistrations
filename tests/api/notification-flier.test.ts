@@ -787,6 +787,9 @@ describe('preview flier fidelity (FR-78, rework)', () => {
         .post('/v1/members')
         .set(writeHeaders)
         .send({
+          gender: 'female',
+          dob: '1990-01-01',
+          placeOfResidence: 'Accra',
           memberNo: member.memberNo,
           firstName: member.firstName,
           lastName: 'Preview',

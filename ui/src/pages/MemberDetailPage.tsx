@@ -38,7 +38,7 @@ import {
   ShieldCheckmarkRegular,
 } from '@fluentui/react-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { isUnauthorized } from '../api/errors';
 import {
@@ -75,6 +75,7 @@ import {
 import { PageFrame } from '../components/PageFrame';
 import type { PageAction } from '../components/PageActions';
 import { memberInitials, memberLabel, memberLabelFromName, memberName } from '../format/member';
+import { usePublishPageContext } from '../assistant/page-context';
 import { isNotFoundError } from '../format/member-form';
 import { contactsAction } from '../overview/cards';
 import { useDateTimeFormat } from '../shell/DateTimeProvider';
@@ -138,6 +139,7 @@ export function MemberDetailPage() {
     null,
   );
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const [purgeOpen, setPurgeOpen] = useState(false);
   const [purgeConfirm, setPurgeConfirm] = useState('');
   const [assignOpen, setAssignOpen] = useState(false);
@@ -275,6 +277,83 @@ export function MemberDetailPage() {
   const member = detailQuery.data?.member;
   const isArchived = Boolean(member?.archivedAt);
 
+  // The assistant's typed minimal page context (decision 13): loaded values
+  // only, `null` until the record arrives; the label stays memory-only.
+  const assistantProofIds = new Set(member?.verifiedContacts.map((contact) => contact.id) ?? []);
+  const assistantConfirmed = member?.confirmedAt != null;
+  const assistantVerification = member
+    ? assistantConfirmed || assistantProofIds.size > 0
+      ? ('verified' as const)
+      : ('unverified' as const)
+    : null;
+  const assistantHasUnprovenContact = member
+    ? member.contacts.some((contact) => !contact.linked && !assistantProofIds.has(contact.id))
+    : false;
+  const publishedContext = member
+    ? {
+        routePattern: '/members/:memberNo',
+        memberNo: member.memberNo,
+        displayLabel: memberLabel(member),
+        verification: assistantVerification,
+        archived: isArchived,
+        hasUnprovenContact: assistantHasUnprovenContact,
+        confirmed: assistantConfirmed,
+      }
+    : null;
+  const assistantReturn = useRef<
+    Partial<
+      Record<
+        | 'contacts'
+        | 'assign-shepherd'
+        | 'revoke-verification'
+        | 'archive-member'
+        | 'restore-member'
+        | 'member-notifications',
+        () => void
+      >
+    >
+  >({});
+
+  function rememberAssistantFocus(
+    surface: keyof typeof assistantReturn.current,
+    cb?: () => void,
+  ): void {
+    if (cb) assistantReturn.current[surface] = cb;
+  }
+
+  function returnAssistantFocus(surface: keyof typeof assistantReturn.current): void {
+    const cb = assistantReturn.current[surface];
+    delete assistantReturn.current[surface];
+    cb?.();
+  }
+
+  usePublishPageContext(publishedContext, {
+    contacts: (returnFocus) => {
+      rememberAssistantFocus('contacts', returnFocus);
+      setContactsOpen(true);
+    },
+    'assign-shepherd': (returnFocus) => {
+      rememberAssistantFocus('assign-shepherd', returnFocus);
+      setAssignOpen(true);
+    },
+    'revoke-verification': (returnFocus) => {
+      rememberAssistantFocus('revoke-verification', returnFocus);
+      setRevokeVerificationOpen(true);
+    },
+    'archive-member': (returnFocus) => {
+      rememberAssistantFocus('archive-member', returnFocus);
+      setArchiveOpen(true);
+    },
+    'restore-member': (returnFocus) => {
+      rememberAssistantFocus('restore-member', returnFocus);
+      setRestoreOpen(true);
+    },
+    'member-notifications': (returnFocus) => {
+      rememberAssistantFocus('member-notifications', returnFocus);
+      setNotificationDrawerTab('inbox');
+    },
+  });
+
   function failAction(error: unknown): void {
     if (isUnauthorized(error)) {
       void signOut();
@@ -288,11 +367,13 @@ export function MemberDetailPage() {
     archiveMutation.mutate(undefined, {
       onSuccess: () => {
         setArchiveOpen(false);
+        returnAssistantFocus('archive-member');
         invalidate();
         navigate('/members');
       },
       onError: (error: unknown) => {
         setArchiveOpen(false);
+        returnAssistantFocus('archive-member');
         failAction(error);
       },
     });
@@ -302,9 +383,15 @@ export function MemberDetailPage() {
     setActionError(null);
     restoreMutation.mutate(undefined, {
       onSuccess: () => {
+        setRestoreOpen(false);
+        returnAssistantFocus('restore-member');
         invalidate();
       },
-      onError: failAction,
+      onError: (error: unknown) => {
+        setRestoreOpen(false);
+        returnAssistantFocus('restore-member');
+        failAction(error);
+      },
     });
   }
 
@@ -354,10 +441,12 @@ export function MemberDetailPage() {
     revokeVerificationMutation.mutate(undefined, {
       onSuccess: () => {
         setRevokeVerificationOpen(false);
+        returnAssistantFocus('revoke-verification');
         invalidate();
       },
       onError: (error: unknown) => {
         setRevokeVerificationOpen(false);
+        returnAssistantFocus('revoke-verification');
         failAction(error);
       },
     });
@@ -621,7 +710,7 @@ export function MemberDetailPage() {
           kind: 'verb',
           label: 'Restore',
           icon: <ArrowUndoRegular />,
-          onSelect: confirmRestore,
+          onSelect: () => setRestoreOpen(true),
           disabled: restoreMutation.isPending,
           destructive: true,
         }
@@ -751,7 +840,15 @@ export function MemberDetailPage() {
         </div>
       </div>
 
-      <ContactsDialog member={member} open={contactsOpen} onOpenChange={setContactsOpen} editable />
+      <ContactsDialog
+        member={member}
+        open={contactsOpen}
+        onOpenChange={(next) => {
+          setContactsOpen(next);
+          if (!next) returnAssistantFocus('contacts');
+        }}
+        editable
+      />
 
       <MemberNotificationDrawer
         key={`${member.memberNo}-${notificationDrawerTab ?? 'closed'}`}
@@ -759,7 +856,10 @@ export function MemberDetailPage() {
         memberNo={member.memberNo}
         displayName={memberName(member)}
         initialTab={notificationDrawerTab ?? 'inbox'}
-        onClose={() => setNotificationDrawerTab(null)}
+        onClose={() => {
+          setNotificationDrawerTab(null);
+          returnAssistantFocus('member-notifications');
+        }}
       />
 
       {assignOpen ? (
@@ -780,7 +880,10 @@ export function MemberDetailPage() {
                 }
               : null
           }
-          onClose={() => setAssignOpen(false)}
+          onClose={() => {
+            setAssignOpen(false);
+            returnAssistantFocus('assign-shepherd');
+          }}
           onAssigned={invalidateShepherding}
         />
       ) : null}
@@ -802,7 +905,25 @@ export function MemberDetailPage() {
         confirmLabel="Archive member"
         busy={archiveMutation.isPending}
         onConfirm={confirmArchive}
-        onCancel={() => setArchiveOpen(false)}
+        onCancel={() => {
+          setArchiveOpen(false);
+          returnAssistantFocus('archive-member');
+        }}
+      />
+
+      <ConfirmDialog
+        open={restoreOpen}
+        title={`Restore ${memberLabel(member)}?`}
+        message="The member returns to the active register with their history intact. The record is reactivated only when you confirm."
+        confirmLabel="Restore member"
+        busy={restoreMutation.isPending}
+        onConfirm={() => {
+          confirmRestore();
+        }}
+        onCancel={() => {
+          setRestoreOpen(false);
+          returnAssistantFocus('restore-member');
+        }}
       />
 
       <ConfirmDialog
@@ -812,7 +933,10 @@ export function MemberDetailPage() {
         confirmLabel="Revoke verification"
         busy={revokeVerificationMutation.isPending}
         onConfirm={confirmRevokeVerification}
-        onCancel={() => setRevokeVerificationOpen(false)}
+        onCancel={() => {
+          setRevokeVerificationOpen(false);
+          returnAssistantFocus('revoke-verification');
+        }}
       />
 
       <Dialog

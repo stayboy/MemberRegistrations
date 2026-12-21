@@ -20,6 +20,8 @@ async function create(memberNo: string, extra: Record<string, unknown> = {}) {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Ama',
       lastName: 'Mensah',
@@ -185,6 +187,9 @@ describe('member row operations', () => {
     await request(app).get('/v1/members/C-3001').set(readHeaders).expect(404);
 
     const recreate = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'C-3001',
       firstName: 'New',
       lastName: 'Person',
@@ -203,10 +208,14 @@ describe('member row operations', () => {
   it('rejects a duplicate member number case-insensitively', async () => {
     await create('C-4001');
 
-    const duplicate = await request(app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo: 'c-4001', firstName: 'Other', lastName: 'Person' });
+    const duplicate = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo: 'c-4001',
+      firstName: 'Other',
+      lastName: 'Person',
+    });
 
     expect(duplicate.status).toBe(409);
     expect(duplicate.body.code).toBe('conflict');
@@ -279,6 +288,9 @@ describe('membership status', () => {
     expect(refused.body.code).toBe('validation_error');
 
     const createRefused = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'MS-2002',
       firstName: 'No',
       lastName: 'Archive',

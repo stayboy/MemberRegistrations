@@ -1,7 +1,8 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchMemberPhoto, type MemberSummary } from '../api/members';
+import { fetchMemberPhoto, restoreMember, type MemberSummary } from '../api/members';
 import { DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
@@ -49,11 +50,22 @@ const MEMBERS: readonly MemberSummary[] = [
   },
 ];
 
+const ARCHIVED: MemberSummary = {
+  ...MEMBERS[0]!,
+  memberNo: 'M-3003',
+  firstName: 'Yaa',
+  lastName: 'Owusu',
+  archivedAt: '2026-02-01T00:00:00.000Z',
+};
+
 vi.mock('../api/members', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api/members')>();
   return {
     ...actual,
-    listMembers: vi.fn(async () => ({ items: MEMBERS })),
+    listMembers: vi.fn(async (_baseUrl: string, _token: string, query?: { status?: string }) => ({
+      items: query?.status === 'archived' ? [ARCHIVED] : MEMBERS,
+    })),
+    restoreMember: vi.fn(async () => ({ memberNo: ARCHIVED.memberNo })),
     fetchMemberPhoto: vi.fn(async () => new Blob(['photo'], { type: 'image/webp' })),
   };
 });
@@ -147,5 +159,27 @@ describe('MembersPage single-verb action row', () => {
       expect.any(String),
       'M-2002',
     ]);
+  });
+
+  it('restores an archived member from the owning confirm and writes only after it', async () => {
+    const user = userEvent.setup();
+    const restoreMock = vi.mocked(restoreMember);
+    renderWithProviders(
+      <MemoryRouter initialEntries={['/members/archived']}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <MembersPage defaultStatus="archived" />
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole('button', { name: /More actions for .*M-3003/ }));
+    await user.click(screen.getByRole('menuitem', { name: 'Restore' }));
+    const dialog = await screen.findByRole('dialog', { name: /^Restore / });
+    expect(restoreMock).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Restore member' }));
+    await waitFor(() => expect(restoreMock).toHaveBeenCalledTimes(1));
+    expect(restoreMock.mock.calls[0]?.slice(2)).toEqual(['M-3003']);
   });
 });

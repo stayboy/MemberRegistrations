@@ -41,7 +41,14 @@ async function create(body: Record<string, unknown>): Promise<request.Response> 
   return request(app)
     .post('/v1/members')
     .set(writeHeaders)
-    .send({ firstName: 'Test', lastName: 'Member', ...body });
+    .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      firstName: 'Test',
+      lastName: 'Member',
+      ...body,
+    });
 }
 
 /** A member with an own contact, so it can be a guardian. */

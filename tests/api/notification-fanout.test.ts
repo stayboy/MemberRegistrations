@@ -58,6 +58,8 @@ async function createMember(
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName,
       lastName: 'Fanout',
@@ -432,6 +434,9 @@ describe('the flier variables at fan-out (FR-14, N-9)', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'M-FAN-P',
         firstName: 'Poster',
         lastName: 'Fanout',
@@ -528,6 +533,9 @@ describe('the frozen defaults at fan-out (FR-78, AC-85)', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'M-FAN-R',
         firstName: 'Frozen',
         lastName: 'Fanout',

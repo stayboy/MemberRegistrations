@@ -27,8 +27,9 @@ import {
 } from '@fluentui/react-components';
 import { CheckmarkRegular, OpenRegular, SaveRegular } from '@fluentui/react-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { useAssistantHandoff } from '../assistant/handoff';
 import { isUnauthorized } from '../api/errors';
 import {
   addMemberMinistry,
@@ -429,6 +430,8 @@ function MemberFormView({
   initial,
   initialEtag,
   onFetchLatest,
+  onCreated,
+  initialNotice,
 }: {
   isEdit: boolean;
   memberNo: string;
@@ -437,6 +440,10 @@ function MemberFormView({
   initial: MemberFormValues;
   initialEtag: string | null;
   onFetchLatest?: () => Promise<MemberDetailResult>;
+  /** Clears the in-memory assistant handoff once the member is created. */
+  onCreated?: () => void;
+  /** A handoff that could not be applied completely opens normally with this note. */
+  initialNotice?: string;
 }) {
   const styles = useStyles();
   const navigate = useNavigate();
@@ -660,6 +667,10 @@ function MemberFormView({
       const shepherd = toShepherdInput(values);
       createMutation.mutate(toCreatePayload(values), {
         onSuccess: (created) => {
+          // The handoff is consumed as soon as the member exists, before the
+          // optional subscription: a failed subscription must not leave a record
+          // that re-prefills a later /members/new.
+          onCreated?.();
           void queryClient.invalidateQueries({ queryKey: ['members', baseUrl] });
           const memberNoCreated = created.memberNo;
 
@@ -1062,6 +1073,14 @@ function MemberFormView({
         }}
         noValidate
       >
+        {initialNotice ? (
+          <MessageBar intent="info">
+            <MessageBarBody>
+              <MessageBarTitle>{initialNotice}</MessageBarTitle>
+              Complete the required fields here, or start the assistant flow again.
+            </MessageBarBody>
+          </MessageBar>
+        ) : null}
         {formError ? (
           <MessageBar intent="error">
             <MessageBarBody>
@@ -1185,13 +1204,18 @@ function MemberFormView({
                       />
                     </Field>
 
-                    <Field label="Gender">
+                    <Field
+                      label="Gender"
+                      required
+                      validationState={errors.gender ? 'error' : 'none'}
+                      validationMessage={errors.gender}
+                    >
                       <Dropdown
                         value={
                           GENDER_OPTIONS.find((option) => option.value === values.gender)?.label ??
-                          'Undisclosed'
+                          'Select gender'
                         }
-                        selectedOptions={[values.gender]}
+                        selectedOptions={values.gender ? [values.gender] : []}
                         onOptionSelect={(_, data) => {
                           const option = GENDER_OPTIONS.find(
                             (candidate) => candidate.value === data.optionValue,
@@ -1209,6 +1233,7 @@ function MemberFormView({
 
                     <Field
                       label="Date of birth"
+                      required
                       validationState={errors.dob ? 'error' : 'none'}
                       validationMessage={errors.dob}
                       hint="UTC calendar date"
@@ -1255,6 +1280,7 @@ function MemberFormView({
                 <div className={styles.grid}>
                   <Field
                     label="Place of residence"
+                    required
                     validationState={errors.placeOfResidence ? 'error' : 'none'}
                     validationMessage={errors.placeOfResidence}
                   >
@@ -1279,8 +1305,8 @@ function MemberFormView({
                 <div className={styles.note}>
                   <Text size={200}>
                     {isEdit
-                      ? 'Residence and address are part of the save. Contact values live below and are changed through the contacts dialog.'
-                      : 'Residence and address are optional and are part of the create payload.'}
+                      ? 'Residence is required on save; the address line is optional. Contact values live below and are changed through the contacts dialog.'
+                      : 'Residence is required and is part of the create payload; the address line is optional.'}
                   </Text>
                   {isEdit ? (
                     <Link to={`/members/${encodeURIComponent(memberNo)}`}>Open member record</Link>
@@ -1846,7 +1872,7 @@ function MemberFormView({
                     label="Gender"
                     value={
                       GENDER_OPTIONS.find((option) => option.value === values.gender)?.label ??
-                      'Undisclosed'
+                      'Not chosen'
                     }
                   />
                   <ReviewItem label="Date of birth" value={values.dob || '—'} />
@@ -2085,6 +2111,35 @@ export function MemberFormPage() {
   const memberNo = routeMemberNo ?? '';
   const { baseUrl, session, signOut } = useSession();
   const token = session?.token ?? '';
+  const handoff = useAssistantHandoff();
+  const consumeHandoff = handoff.consume;
+  const handoffRecord = handoff.current?.capabilityId === 'add-member' ? handoff.current : null;
+  const initialValues = useMemo<MemberFormValues>(() => {
+    const base = createEmptyMemberForm();
+    return handoffRecord
+      ? { ...base, ...(handoffRecord.values as Partial<MemberFormValues>) }
+      : base;
+  }, [handoffRecord]);
+  const handoffTokenRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    handoffTokenRef.current = handoffRecord?.token ?? null;
+  }, [handoffRecord?.token]);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      // A real unmount clears an unconsumed handoff; StrictMode's replay remounts
+      // before this microtask, so the record survives the double mount.
+      queueMicrotask(() => {
+        if (mountedRef.current) return;
+        const token = handoffTokenRef.current;
+        if (token) consumeHandoff(token);
+      });
+    };
+  }, [consumeHandoff]);
+  const handoffIncomplete =
+    handoffRecord !== null && Object.keys(validateMemberForm(initialValues)).length > 0;
 
   const detailQuery = useQuery({
     queryKey: ['member', baseUrl, memberNo],
@@ -2114,8 +2169,12 @@ export function MemberFormPage() {
         key="new-member"
         isEdit={false}
         memberNo=""
-        initial={createEmptyMemberForm()}
+        initial={initialValues}
         initialEtag={null}
+        initialNotice={handoffIncomplete ? 'The assistant’s details were incomplete.' : undefined}
+        onCreated={() => {
+          if (handoffRecord) handoff.consume(handoffRecord.token);
+        }}
       />
     );
   }

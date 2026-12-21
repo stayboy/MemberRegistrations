@@ -8,6 +8,12 @@ import { TopNav } from './TopNav';
 import { BRAND_ICON, sectionForPath, titleForPath } from './navigation';
 import { persistSidebarState, readSidebarState, type SidebarState } from './nav-state';
 import { useMediaQuery } from './useMediaQuery';
+import { AssistantLauncher } from '../assistant/AssistantLauncher';
+import { AssistantPanel } from '../assistant/AssistantPanel';
+import { AssistantProvider } from '../assistant/AssistantProvider';
+import { AssistantHandoffProvider } from '../assistant/handoff';
+import { PageContextProvider } from '../assistant/page-context';
+import { assistantEnabled } from '../assistant/flag';
 
 const useStyles = makeStyles({
   shell: {
@@ -95,6 +101,18 @@ const useStyles = makeStyles({
 });
 
 export function AppShell() {
+  return (
+    <PageContextProvider>
+      <AssistantHandoffProvider>
+        <AssistantProvider enabled={assistantEnabled()}>
+          <ShellLayout />
+        </AssistantProvider>
+      </AssistantHandoffProvider>
+    </PageContextProvider>
+  );
+}
+
+function ShellLayout() {
   const styles = useStyles();
   const location = useLocation();
   const isNarrow = useMediaQuery('(max-width: 860px)');
@@ -103,6 +121,9 @@ export function AppShell() {
   const section = sectionForPath(location.pathname);
   const title = titleForPath(location.pathname);
   const mainRef = useRef<HTMLElement>(null);
+  // The assistant is absent on the session-less Connect page; `/v` never mounts
+  // the shell at all. The flag is build-time, so both flags are constant.
+  const assistantOn = assistantEnabled() && location.pathname !== '/connect';
 
   useEffect(() => {
     document.title = `${title} · Church Register`;
@@ -166,6 +187,12 @@ export function AppShell() {
           </Suspense>
         </main>
       </div>
+      {assistantOn ? (
+        <>
+          <AssistantLauncher />
+          <AssistantPanel />
+        </>
+      ) : null}
     </div>
   );
 }

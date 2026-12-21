@@ -26,6 +26,8 @@ async function createMember(
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Member',
       lastName: memberNo,
@@ -357,6 +359,9 @@ describe('presbyter rank', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'RANK-1',
         firstName: 'Rank',
         lastName: 'One',
@@ -378,13 +383,21 @@ describe('presbyter rank', () => {
   });
 
   it('rejects a rank without the presbyter flag and non-positive ranks', async () => {
-    const withoutFlag = await request(app)
-      .post('/v1/members')
-      .set(writeHeaders)
-      .send({ memberNo: 'RANK-BAD-1', firstName: 'A', lastName: 'B', presbyterRank: 3 });
+    const withoutFlag = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
+      memberNo: 'RANK-BAD-1',
+      firstName: 'A',
+      lastName: 'B',
+      presbyterRank: 3,
+    });
     expect(withoutFlag.status).toBe(422);
 
     const zero = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'RANK-BAD-2',
       firstName: 'A',
       lastName: 'B',

@@ -146,6 +146,22 @@ the twenty-six plans, event-detail and Reasons captures), not the whole folder.
 | `notifications-compose-why-cancel.png`        | Why on a standing date: the cancel door, the register note and Next unavailable                                                | 1440 × 900  | `notifications/` 59 v4 (signed 2026-12-16)                             |
 | `notifications-compose-reasons-empty.png`     | No live reason: the scratch entry alone, the no-fit message and the scratch fields                                             | 1440 × 1250 | `notifications/` 72 v3 (signed 2026-12-16)                             |
 | `notifications-compose-stale.png`             | Review after a send refused `409 compose_stale`: the banner and the demoted foot                                               | 1440 × 2200 | `notifications/` 73 (signed 2026-12-16)                                |
+| `assistant-shell-expanded.png`                | Member record with five suggestions + `View more...`                                                                           | 1440 × 990  | `chat-assistant/14-sidebar-five.png`                                   |
+| `assistant-rail-menu.png`                     | 56 px rail Menu (five, `View more...`, `Open Assistant`)                                                                       | 1440 × 990  | `chat-assistant/16-rail-five-menu.png`                                 |
+| `assistant-view-more.png`                     | `Suggested Workflows` dialog: context-card grid, search, pager                                                                 | 1440 × 990  | `chat-assistant/15-view-more-dialog.png`                               |
+| `assistant-panel-open.png`                    | 420×560 panel, Verify explain-only pre-prompt/explanation                                                                      | 1440 × 990  | `chat-assistant/05-panel-open.png`                                     |
+| `assistant-flow-step.png`                     | Add a New Member, Step 1 Identity                                                                                              | 1440 × 990  | `chat-assistant/11-flow-step.png`                                      |
+| `assistant-flow-validation.png`               | Step 2 Personal required messages                                                                                              | 1440 × 990  | `chat-assistant/12-flow-validation.png`                                |
+| `assistant-flow-reach.png`                    | Step 3 Reach, contact-or-guardian                                                                                              | 1440 × 990  | `chat-assistant/18-flow-reach.png`                                     |
+| `assistant-flow-summary.png`                  | Ready to Open four-row masked summary                                                                                          | 1440 × 990  | `chat-assistant/13-flow-summary.png`                                   |
+| `assistant-flow-paste.png`                    | Quick Paste proposal + unmatched-line warning                                                                                  | 1440 × 990  | `chat-assistant/19-flow-paste.png`                                     |
+| `assistant-panel-360.png`                     | Panel as full-width sheet at 360 px                                                                                            | 360 × 988   | `chat-assistant/17-panel-360.png`                                      |
+
+The ten assistant captures were added by round `assistant-r3-pilot`, shot from a second flag-on build
+(`VITE_ASSISTANT=true`, port 4174) with `npx playwright test --config playwright.capture-assistant.config.ts`
+from `ui/`, verified by `playwright.verify-assistant.config.ts` at zero tolerance; the default flag-off
+capture suite and its baselines are unchanged except `member-add.png`, re-shot in the same round for the
+required-field labels/asterisks and the `Select gender` placeholder.
 
 The eight Plans captures were added by the `notifications-plans-port` round, which ported the parked
 `notifications-plans` UI onto current main (the predecessor's PNGs were not carried). They mirror the signed

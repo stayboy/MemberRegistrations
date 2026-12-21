@@ -1590,15 +1590,8 @@
             ]
           },
           "dob": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "gender": {
             "type": "string",
@@ -1610,15 +1603,9 @@
             "enum": ["visitor", "active"]
           },
           "placeOfResidence": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200
-              },
-              {
-                "type": "null"
-              }
-            ]
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           },
           "addressLine": {
             "anyOf": [
@@ -1780,7 +1767,7 @@
             ]
           }
         },
-        "required": ["memberNo", "firstName", "lastName"]
+        "required": ["memberNo", "firstName", "lastName", "dob", "gender", "placeOfResidence"]
       },
       "UpdateMember": {
         "type": "object",

@@ -111,6 +111,9 @@ beforeAll(async () => {
   offeringId = await createOffering();
 
   const member = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'SG-1',
     firstName: 'Guard',
     lastName: 'Member',
