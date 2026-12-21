@@ -27,15 +27,15 @@
       ]
     },
     "grill-flash": {
-      "offPeak": [
-        "opencode/deepseek-v4.1-flash-free",
-        "ollama-cloud/deepseek-v4.1-flash:1017",
-        "cline-pass/cline-pass/deepseek-v4.1-flash-1017"
-      ],
       "peak": [
         "opencode/deepseek-v4.1-flash-free",
-        "cline-pass/cline-pass/deepseek-v4.1-flash-1017",
-        "ollama-cloud/minimax-m3.1-flash"
+        "cline-pass/cline-pass/deepseek-v4.1-flash-1214",
+        "cline-pass/cline-pass/deepseek-v4.1-flash-1017"
+      ],
+      "offPeak": [
+        "opencode/deepseek-v4.1-flash-free",
+        "ollama-cloud/deepseek-v4.1-flash:1214",
+        "ollama-cloud/deepseek-v4.1-flash:1017"
       ]
     },
     "git-executor": {
@@ -103,7 +103,7 @@
     "peak": "Peak (12:00-18:00 local Monday-Friday) moves the worker, grill and reviewer classes; off-peak (all other periods, weekends included) the off-peak ranking applies; the git and publish executors are not clocked. Peak fallback (owner, 2026-12-15): when clinepass is unavailable at peak, dispatches fall to `ollama-cloud/minimax-m3.1-flash` (ranked after the clinepass rung in worker-flash, reviewer-pro and grill-flash).",
     "publish-executor": "Runs only on clean `main` after a merge (owner, 2026-11-18). Like the git executor it is unclocked, so probe it on first use after a merge rather than at round open. `opencode/deepseek-v4.1-flash-free` is the free rung and `publish-executor-fallback.md` serves the metered second rung; a free provider exhausted twice in a day is replaced at the round's end. **Owner ranking, 2026-12-17:** mirrors the git executor clean-up - `opencode/deepseek-v4.1-flash-free` first, `ollama-cloud/mimo-v2.6-flash` second, `cline-pass/cline-pass/deepseek-v4.1-flash-1017` last; `openrouter` dropped (unreachable).",
     "freemode-worker": "FreeMode's worker (owner, 2026-12-04; amended 2026-12-14). `default` is not a model id: the class is unpinned, so a dispatch omits the model and uses the configured OpenCode default at dispatch time, and the round doc records the resolved model. Before the first worker dispatch of a FreeMode round the parent presents the probed-and-free models - probed correct that day (a one-line dispatch answered) and free (zero catalogue input/output cost, or the provider Free tier) - grouped by provider in the order opencode, ollama-cloud, cline-pass, and the owner explicitly confirms the default or names a presented model; no confirmation, no dispatch. A catalogue entry that was not probed, and a probed model that is not free, are never presented as free choices. If none answers, the round parks or the owner names a model; the seat invents no second rung.",
-    "grill-flash": " **Free lead (owner, 2026-12-15):** opencode/deepseek-v4.1-flash-free (free 1214 serving, probed PROBE_OK 2026-12-15) leads both peak and off-peak; paid rungs serve only on failure (a failed probe/dispatch disables that rung for the day) in window order behind it."
+    "grill-flash": " **Free lead (owner, 2026-12-15):** opencode/deepseek-v4.1-flash-free (free 1214 serving) leads both peak and off-peak; paid rungs serve only on failure (a failed probe/dispatch disables that rung for the day). **Ranking (owner, 2026-12-21):** free 1214 serving -> paid 1214 serving for the window (peak cline-pass, off-peak ollama-cloud) -> paid 1017 serving for the window (peak cline-pass, off-peak ollama-cloud); provider follows the window."
   },
   "probedAt": {
     "worker-flash": "2026-12-15",
