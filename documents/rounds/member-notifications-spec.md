@@ -803,6 +803,17 @@ archive/purge handling, no read/done states.
 - **R2-2 (finite dates) is superseded by the R2-1 amendment** (null end allowed); `startDate` still
   required so anchors resolve.
 
+### Spec review (2026-12-21)
+
+The rewritten draft went through six passes on the free 1214 seat (independent of the parent
+author): REWORK (storage shapes, purge scope, birthday targeting, metering finalisation, quiet
+scope), REWORK (per-member announce anchoring, occurrence uniques, held-slot record), REWORK
+(R2-6 cadence rule missing, inbox idempotency, per-occurrence ordering), REWORK (occurrence-less
+announce ordering vacuous, conflict predicate), then **ACCEPT** on `1d6ea49`. Two parent decisions
+remain flagged in the spec for the owner's confirmation at approval: the attached-event mute shape
+for member-added reminders, and the five-live-per-member-per-event cap. Pending owner approval; no
+build round opens before it.
+
 ## Plan
 
 Grill → amend spec → reviewer pass → owner approval → build rounds (dispatch first, then member
