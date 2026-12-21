@@ -134,7 +134,8 @@ own reminder calendar inside it:
   those kinds are absent; mutes and blocks apply exactly as today, and change notices bypass
   cadence. A non-attended plan **must** have at least one `announce` slot, and **per occurrence** the announce's
   resolved instant must strictly precede that occurrence's reminders' resolved instants — announce
-  to first receivers, then remind — refused at opening otherwise (new code). "First receiver" is every member resolved from the audience at the first announce (for a
+  to first receivers, then remind — refused at opening otherwise (new code); for an
+  occurrence-less plan the announce's resolved instant precedes every reminder's. "First receiver" is every member resolved from the audience at the first announce (for a
   per-member occurrence, that occurrence's member);
   there is no RSVP/response targeting.
 - **Birthday occurrences.** A birthday event's occurrences are generated from member dates of birth
@@ -216,7 +217,7 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   `kind = 'reminder'` (`event_id` required — the pledge's or attached event — `instance_id`
   null, plus a new nullable text `reminder_id` carrying `reminder:<id>` or `member_reminder:<id>` under
   a partial unique index `where reminder_id is not null`, so a tick retry can never duplicate
-  the inbox row — the write itself is `on conflict (reminder_id) do nothing`, so an officer Retry
+  the inbox row — the write itself is `on conflict (reminder_id) where reminder_id is not null do nothing`, so an officer Retry
   after an adapter failure never fails on the inbox insert), title the event/offering label, body the reminder text. Sent and gated (muted/blocked)
   reminders write it; `no_contact` and terminal-pledge refusals do not. USSD renders the kind
   like an event row (open, mark-read, `2 Mute event`, `3 Mute period` when live). A plan-allowance
