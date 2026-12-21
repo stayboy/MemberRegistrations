@@ -111,7 +111,8 @@ own reminder calendar inside it:
   open-ended events listable for audit — no automatic expiry is introduced.
 - **Offerings on non-attended events.** Event-level offerings attach/detach exactly as today;
   effective expiry is attachment `availableUntil`, else terms `availableUntil`, else event end
-  (null end ⇒ no event-end fallback). Attach validates `availableUntil` against the effective
+  (null end ⇒ no event-end fallback; for an open-ended event **with** occurrences the effective end
+  for attach validation is its last non-cancelled occurrence date). Attach validates `availableUntil` against the effective
   end only when one exists: an open-ended event with no occurrence end imposes no attach bound,
   and plan opening's future check for an occurrence-bearing open-ended event is "last
   non-cancelled occurrence is today or later" — a dead open-ended event whose occurrences have
@@ -120,18 +121,24 @@ own reminder calendar inside it:
   non-attended event, must be one of its occurrence dates). Detach/expiry blocks only **new**
   gifts and pledges; pending pledges and their reminders live on until terminal or archive.
   Per-session counts and date exceptions do not exist on non-attended events.
-- **Non-attended plans.** Anchors: `announce` on `revision`/`event_start`, `reminder` on
+- **Non-attended plans.** Anchors: `announce` on `revision`/`event_start` and, where occurrences exist, `occurrence_start`
+  (a per-member birthday occurrence announces to that member alone), `reminder` on
   `event_start`/`event_end` **and on occurrence anchors where occurrences exist**
   (`occurrence_start` offsets, e.g. Early Bird `occurrence_start −1440`), `last` on `event_end`,
   `starts` allowed only on occurrence-anchored non-attended events (it is a time-critical alert,
-  not attendance). The future check is "event end is today or later" (null end always passes).
+  not attendance). The future check is one occurrence-aware rule: an occurrence-bearing event (either end state)
+  passes while its last non-cancelled occurrence is today or later; an occurrence-less event
+  passes while `endDate` is null or today or later.
   A non-attended plan **must** have at least one `announce` slot whose resolved instant precedes
   every reminder's — announce to first receivers, then remind — refused at opening otherwise
-  (new code). "First receiver" is every member resolved from the audience at the first announce;
+  (new code). "First receiver" is every member resolved from the audience at the first announce (for a
+  per-member occurrence, that occurrence's member);
   there is no RSVP/response targeting.
 - **Birthday occurrences.** A birthday event's occurrences are generated from member dates of birth
-  (one per member per year): `event_occurrences` gains a nullable `member_id`, unique on
-  `(event_id, date, member_id)`, so two members sharing a birthday never collide. Generation runs
+  (one per member per year): `event_occurrences` gains a nullable `member_id`; the existing `(event_id, date)` unique is
+  **dropped** and replaced by two partial uniques — `(event_id, date) where member_id is null` and
+  `(event_id, date, member_id) where member_id is not null` — so attended occurrences stay
+  unique exactly as today, shared birthdays never collide, and no NULL-distinct loophole opens. Generation runs
   on the same horizon as maintenance materialisation (the 90-day window) and again for the one
   member whose date of birth is edited; archived/purged members and members with no date of birth
   generate no occurrence. Each occurrence targets **that member** (occurrence-scoped audience of
@@ -171,7 +178,9 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   outside both, re-checked at dispatch (blocks, mutes, terminal state, current quiet hours), and
   recorded `held`; it is skipped with a reason only if ineligible at the opening. The hold applies
   at fan-out admission (the job carries a recomputed `startAfter`) and to plan slot kinds
-  `announce`/`reminder`/`last` the same way; `starts` alerts and `change` notices bypass quiet
+  `announce`/`reminder`/`last` the same way — recorded only as the recomputed `delivery_at` and the instance's
+  existing status (the reminder ledger holds reminder rows only, never plan slots);
+  `starts` alerts and `change` notices bypass quiet
   hours. A held reminder whose event has ended or been archived by the opening skips with its
   recorded reason; one still eligible sends late and records `held`. No perpetual or all-day window exists; the member's own timezone is not
   introduced.
@@ -180,27 +189,29 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   reminders (pledge rows and member-added rows): cadence filters church-generated event slots
   only. Event/period mutes apply to pledge reminders (event-scoped); member-added reminders
   evaluate channel block, quiet hours and destination (they have no event mute of their own
-  beyond the event they attach to, whose mute does apply — grill-settled shape: pledge rows take
+  beyond the event they attach to, whose mute does apply: pledge rows take
   event/period mutes, member-added rows take the attached event's mute only). **Parent decisions recorded for owner confirmation at approval**
-  (no grill round settled them): that attached-event mute shape, the five-per-pledge live cap
-  (R2-10), and the five-per-member-per-event cap for member-added reminders below. Existing timed
+  (no grill round settled them): that attached-event mute shape and the five-per-member-per-event cap
+  for member-added reminders below. (The five-per-pledge live cap was settled by R2-10.) Existing timed
   opt-outs (event/period mutes 30/90/365 days, channel blocks) remain the only timed stops;
   there is no reminder-pause kind and no stop-all-reminders verb in v1.
 - **Terminal states close reminders.** Honor, dishonor, USSD redemption, settlement, event cancellation/archive
   and member archive cancel every pending reminder row for the pledge in the same transaction;
   purge erases the member's member-added rows, their ledger entries and their birthday occurrences
   only (PII erasure, added to the member-record purge set) — **never the event itself**, which is
-  a shared church event other members' reminders may attach to
-  and cancels pledge rows without dispatch. Dispatch re-checks status at send time. Unarchive
+  a shared church event other members' reminders may attach to. Pledge reminder rows stay with the
+  pledge history but are cancelled and never dispatched. Dispatch re-checks status at send time. Unarchive
   never restores cancelled rows.
-- **Ledger.** One append-only `reminder_events` table (`reminder_id`, `pledge_id` nullable,
+- **Ledger.** One append-only `reminder_events` table (`reminder_id` text — `reminder:<id>` for pledge rows,
+  `member_reminder:<id>` for member-added rows, matching the metering `instance_ref` scheme —
+  plus a `reminder_kind` discriminator (`pledge` | `member`), `pledge_id` nullable,
   `member_id`, `kind` in `created|moved|cancelled|held|sent|failed|skipped|retried`,
   `scheduled_for`/`channel` snapshot, `actor`, `source`, `reason`, `at`); rows hold current
   state only. Default rows at pledge creation carry actor `system`. Pledge history joins this
   ledger rather than growing `pledge_events` kinds.
 - **Inbox visibility.** A dispatched reminder writes one `notification_messages` row under a new
   `kind = 'reminder'` (`event_id` required — the pledge's or attached event — `instance_id`
-  null, plus a new nullable `reminder_id` carrying the pledge-reminder or member-reminder id under
+  null, plus a new nullable text `reminder_id` carrying `reminder:<id>` or `member_reminder:<id>` under
   a partial unique index `where reminder_id is not null`, so a tick retry can never duplicate
   the inbox row), title the event/offering label, body the reminder text. Sent and gated (muted/blocked)
   reminders write it; `no_contact` and terminal-pledge refusals do not. USSD renders the kind
