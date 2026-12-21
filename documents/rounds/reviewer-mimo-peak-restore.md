@@ -42,8 +42,15 @@ Base (branch cut, 2026-12-21):
 gate-run 2026-12-21T15:34:07.804Z profile=fast steps=3/4 lines=25 bytes=1914
 
 That run lost `tests/db/announce-once-migration.test.ts > 0044 ... announce-once index` to the
-known 15 s timeout under load (1 failed / 1938 passed); isolated pass recorded below with the final
-slice gate run.
+known 15 s timeout under load (1 failed / 1938 passed); isolated re-run: 1 file, 4/4 passed
+(2026-12-21).
+
+Second full run (post-commit): gate-run 2026-12-21T15:43:05.994Z profile=fast steps=3/4 — two 15 s
+load timeouts (`notification-plan-opening` 1, `event-audiences-migration` 1; 1937 passed / 2 failed);
+isolated re-run of both files: 2 files, 33/33 passed (2026-12-21). Guard tests (`protected-doc-review`,
+`seat-model`, `seat-rule-agreement`): 20/20 passed. Pre-commit on the policy commit: gate-run
+2026-12-21T15:39:11.547Z profile=precommit steps=4/4. This is the round's second full-suite timeout
+event; both failing files pass isolated, no third full run attempted.
 
 ## Acceptance
 
