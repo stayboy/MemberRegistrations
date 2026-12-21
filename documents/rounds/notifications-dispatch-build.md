@@ -1,17 +1,17 @@
 # Round - notifications-dispatch-build (round 1: pledge reminders actually send)
 
-|                        |                                                                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner moved to the notifications feature (2026-12-21); **awaiting the owner naming the gates**            |
-| Tier                   | 2 — migration + wire contract + independent review                                                               |
-| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                      |
-| Base                   | `4cbb753`                                                                                                        |
-| Review rounds          | 1 (spec review of `member-notifications-spec`, ACCEPT at `1d6ea49`)                                              |
-| Gate runs in parent    | 1                                                                                                                |
-| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED 2026-12-21)                             |
-| Workers                | `single`                                                                                                         |
-| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1017 (slice); parent ollama-cloud/deepseek-v4.1-flash:1017 (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                |
+|                        |                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — owner moved to the notifications feature (2026-12-21); **awaiting the owner naming the gates**                              |
+| Tier                   | 2 — migration + wire contract + independent review                                                                                 |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
+| Base                   | `4cbb753`                                                                                                                          |
+| Review rounds          | 1 (spec review of `member-notifications-spec`, ACCEPT at `1d6ea49`)                                                                |
+| Gate runs in parent    | 1                                                                                                                                  |
+| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED 2026-12-21)                                               |
+| Workers                | `single`                                                                                                                           |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                  |
 
 ## Context
 
@@ -52,9 +52,10 @@ if the column slice has landed — otherwise skip the hold and note it).
 
 ## Seats
 
-| Seat     | Picked (local) | Window   | Class          | Candidate probed | Basis                       |
-| -------- | -------------- | -------- | -------------- | ---------------- | --------------------------- |
-| reviewer | pending        | off-peak | `reviewer-pro` | —                | Free rung first at dispatch |
+| Seat     | Picked (local) | Window             | Class        | Candidate probed                               | Basis                                                                                                |
+| -------- | -------------- | ------------------ | ------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| worker   | 2026-12-21     | peak (15:11 local) | worker-flash | cline-pass/cline-pass/deepseek-v4.1-flash-1214 | owner override 2026-12-21: worker on 1214; peak serves 1214 via cline-pass (ollama weekly limit hit) |
+| reviewer | pending        | peak (15:11 local) | eviewer-pro  | ollama-cloud/deepseek-v4-pro:0813              | owner override 2026-12-21: reviewer on the fallback rung, away from 1214 (worker runs 1214)          |
 
 ## Grill
 
@@ -83,6 +84,10 @@ Pending.
 Seat: pending — the Tier 2 review follows the slice.
 
 ## Deviations
+
+- **Owner seat override (2026-12-21):** worker moved to 1214 (peak: cline-pass serving; ollama
+  weekly limit exhausted); reviewer moved to the fallback rung ollama-cloud/deepseek-v4-pro:0813,
+  away from 1214.
 
 - Opened directly on the owner's "move to notifications feature" (2026-12-21); release-readiness was
   parked first (its round doc names its branch lineage).
