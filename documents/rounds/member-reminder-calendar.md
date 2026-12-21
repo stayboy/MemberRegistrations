@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — round 2 opened on merged `main` (2026-12-21); **awaiting the owner naming the gates**                                       |
+| Status                 | OPEN — gates named by the owner (migration + wire + USSD review, 2026-12-21); slice + mock cut in progress                         |
 | Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
 | Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
