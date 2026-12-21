@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | PAUSED — grill round life-events-occurrence-grill open; awaiting the owner answers before the slice dispatches (2026-12-21)        |
+| Status                 | PAUSED — spec amendment §2 review ACCEPT; awaiting owner re-approval of the amended member-notifications spec (2026-12-21)         |
 | Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
 | Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
@@ -101,6 +101,8 @@ round 2 pauses before the worker dispatch until its answers land, then the spec 
 re-approved (behavioural change, §1/§2).
 
 ## Plan
+
+**Spec amendment (life-events grill answers Q1–Q20):** drafted in documents/specs/member-registrations-member-notifications.md; §2 review on ollama-cloud/deepseek-v4.1-flash:1214 REWORK (7 findings) -> REWORK (1 ordering contradiction) -> **ACCEPT** on the current bytes (2026-12-21). Awaiting the owner's explicit re-approval before the worker dispatch.
 
 Owner names the three gates → mocks cut and signed (catalogue entries through `protected-writer` +
 §10a) → worker implements the slice red-first → parent `verify:fast` + `smoke` (migration) → Tier 2

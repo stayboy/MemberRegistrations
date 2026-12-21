@@ -1,10 +1,13 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **APPROVED 2026-12-21 by the owner** (seven-pass spec review ACCEPT at `1d6ea49` on the
-free 1214 seat; the two flagged parent decisions — attached-event mute shape for member-added
-reminders and the five-live-per-member-per-event cap — confirmed inside the approval). No code is
-authorised by this text beyond the build rounds named in its delivery order; each opens under its
-own gates (migration §17, wire, USSD review).
+**Status:** **AMENDED 2026-12-21 — §2 review ACCEPT; awaiting owner re-approval** (base approved
+2026-12-21: seven-pass spec review ACCEPT at `1d6ea49` on the free 1214 seat; the two flagged parent
+decisions — attached-event mute shape for member-added reminders and the five-live-per-member-per-event
+cap — confirmed inside the approval; the life-events occurrence grill round of 2026-12-21 amends
+non-attended occurrence sources, member-date occurrences, ordering, opt-out, audit and metering —
+answers Q1–Q20 recorded in `documents/rounds/life-events-occurrence-grill.md`). No code is authorised
+by this text beyond the build rounds named in its delivery order; each opens under its own gates
+(migration §17, wire, USSD review).
 
 ## Problem Statement
 
@@ -78,7 +81,7 @@ own reminder calendar inside it:
 20. As an officer, I want a member asking for more reminders than the church's plan allowance to hit a clear shortfall message, so that generosity is never an unbounded bill.
 21. As an officer administering a long-running building project, I want it as a non-attended event with offerings attached, so that pledges and gifts accumulate against the project without fake occurrences or attendance.
 22. As an officer, I want an Early Bird Sunday as a non-attended weekly event (07:00 start, reminder the day before), so that members are nudged to be early without tracking who was.
-23. As an officer, I want birthday announcements as a non-attended event whose occurrences are members' birthdays, announced to the birthday member and reminded beforehand, so that no attendance fiction is needed.
+23. As an officer, I want member-date events (birthdays and membership anniversaries) whose occurrences come from each member's date, announced to that member and reminded beforehand, so that no attendance fiction is needed.
 24. As an officer, I want open-ended non-attended events listed for my periodic audit, so that stale projects are archived by a human decision, not by silent expiry.
 25. As an administrator for budget, I want to block a whole USSD domain (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members see a plain "ask the office" notice, never our budget reasoning.
 26. As a member, I want blocked USSD features hidden from my menu rather than erroring, so that my phone only offers what the church currently affords.
@@ -100,14 +103,29 @@ own reminder calendar inside it:
   `tracksMembers: false` remains the separate attended headcount-only type. It carries required
   `startDate`, **nullable `endDate`** (open-ended allowed), optional `startTime`/`endTime`, and
   the usual name/description/audience. It **may carry occurrences** as dates/times used purely
-  for anchoring (weekly Early Bird; per-member birthday occurrences carry their member) — the
+  for anchoring (weekly Early Bird; per-member member-date occurrences carry their member) — the
   absence of attendance tracking, not of dates, is what makes it non-attended. Date ranges that
   could not resolve are refused; date reads that today derive start/end from occurrences use the
   stored dates/times for this type. Officer-created through the existing event routes (V2 has no
   admin role); the periodic stale-event cleanup is an admin duty recorded operationally, with
-  open-ended events listable for audit — no automatic expiry is introduced.
-- **Offerings on non-attended events.** Event-level offerings attach/detach exactly as today;
-  effective expiry is attachment `availableUntil`, else terms `availableUntil`, else event end
+  open-ended events listable for audit — no automatic expiry is introduced. The audit list shows
+  open-ended `series`/`manual` non-attended events only (name, created date, age, next occurrence,
+  live offering count, pending pledge count) with an Archive verb that cancels future instances;
+  member-date events are excluded and there is no automatic alert.
+- **Occurrence source (2026-12-21).** `eventType` stays `attended | non_attended`; a non-attended
+  event also carries `occurrenceSource: 'series' | 'manual' | 'member_date'` and nullable
+  `memberDateField: 'dob' | 'joined_on'`, required when the source is `member_date`. A birthday
+  event is `non_attended` + `member_date` + `dob`; a membership anniversary is `member_date` +
+  `joined_on`; the next life event is another row, not another event type. v1 anchors are `dob`
+  and `joined_on` only; wedding, baptism and bereavement anchors are backlog until a member field
+  exists. At most one live member-date event per `memberDateField` church-wide (partial unique
+  index over non-archived member-date events); a second create is refused with "a birthday event
+  already exists; edit or archive it first" (copy adapted to the field). Ministry-scoped
+  birthday lists wait for a later decision.
+- **Offerings on non-attended events.** Event-level offerings attach/detach exactly as today on
+  `series`/`manual` non-attended events; on a **member-date event** event-level offerings are
+  refused at attach time (409) — a rolling member anniversary set has no meaningful effective end.
+  Effective expiry is attachment `availableUntil`, else terms `availableUntil`, else event end
   (null end ⇒ no event-end fallback; for an open-ended event **with** occurrences the effective end
   for attach validation is its last non-cancelled occurrence date). Attach validates `availableUntil` against the effective
   end only when one exists: an open-ended event with no occurrence end imposes no attach bound,
@@ -119,31 +137,54 @@ own reminder calendar inside it:
   gifts and pledges; pending pledges and their reminders live on until terminal or archive.
   Per-session counts and date exceptions do not exist on non-attended events.
 - **Non-attended plans.** Anchors: `announce` on `revision`/`event_start` and, where occurrences exist, `occurrence_start`
-  (a per-member birthday occurrence announces to that member alone), `reminder` on
+  (a per-member member-date occurrence announces to that member alone), `reminder` on
   `event_start`/`event_end` **and on occurrence anchors where occurrences exist**
   (`occurrence_start` offsets, e.g. Early Bird `occurrence_start −1440`), `last` on `event_end`,
-  `starts` allowed only on occurrence-anchored non-attended events (it is a time-critical alert,
-  not attendance). The future check is one occurrence-aware rule: an occurrence-bearing event (either end state)
+  `starts` allowed only on occurrence-anchored `series`/`manual` non-attended events (it is a
+  time-critical alert, not attendance). The future check is one occurrence-aware rule: an occurrence-bearing event (either end state)
   passes while its last non-cancelled occurrence is today or later; an occurrence-less event
   passes while `endDate` is null or today or later.
   Cadence evaluates per **event frame** when there is no occurrence (R2-6): `essential` filters
   `reminder`; `minimal` keeps `starts`/`last`, or the first and last event-anchored instances when
   those kinds are absent; mutes and blocks apply exactly as today, and change notices bypass
-  cadence. A non-attended plan **must** have at least one `announce` slot, and **per occurrence** the announce's
-  resolved instant must strictly precede that occurrence's reminders' resolved instants — announce
-  to first receivers, then remind — refused at opening otherwise (new code); for an
-  occurrence-less plan the announce's resolved instant precedes every reminder's. "First receiver" is every member resolved from the audience at the first announce (for a
+  cadence. A `series`/`manual` non-attended plan **must** have at least one `announce` slot, and
+  **per occurrence** the announce's resolved instant must strictly precede that occurrence's
+  reminders' resolved instants — announce to first receivers, then remind — refused at opening
+  otherwise (new code); for an occurrence-less plan the announce's resolved instant precedes every
+  reminder's. Member-date events use their own ordering rule below (the reminder precedes the
+  day-of announce). "First receiver" is every member resolved from the audience at the first announce (for a
   per-member occurrence, that occurrence's member);
   there is no RSVP/response targeting.
-- **Birthday occurrences.** A birthday event's occurrences are generated from member dates of birth
-  (one per member per year): `event_occurrences` gains a nullable `member_id`; the existing `(event_id, date)` unique is
-  **dropped** and replaced by two partial uniques — `(event_id, date) where member_id is null` and
-  `(event_id, date, member_id) where member_id is not null` — so attended occurrences stay
-  unique exactly as today, shared birthdays never collide, and no NULL-distinct loophole opens. Generation runs
-  on the same horizon as maintenance materialisation (the 90-day window) and again for the one
-  member whose date of birth is edited; archived/purged members and members with no date of birth
-  generate no occurrence. Each occurrence targets **that member** (occurrence-scoped audience of
-  one), announced in advance and reminded per its slots. No attendance record is created by them.
+  **Member-date events (2026-12-21)** allow `announce` and `reminder` slots only (`starts` and
+  `last` are refused); the default plan is `announce` at the occurrence's 09:00 local time and
+  `reminder` at occurrence −1440 min (09:00 the day before). Per occurrence a member-date event
+  carries **exactly one** `announce` and at most one `reminder`, and that reminder must precede
+  the announce; the day-of announce may follow the reminder (a second announce or second reminder
+  is refused). A late occurrence (generated after the plan opened)
+  materialises only slots whose instant is still future; a missing announce does not block a
+  reminder, which is then the valid first contact, and late materialisation is recorded on the
+  instance.
+- **Member-date occurrences (birthday and membership anniversary; 2026-12-21).** A `member_date`
+  event's occurrences are generated from the anchor member date (`dob` or `joined_on`), one per
+  eligible member per year: `event_occurrences` gains a nullable `member_id`; the existing
+  `(event_id, date)` unique is **dropped** and replaced by two partial uniques — `(event_id, date)
+where member_id is null` and `(event_id, date, member_id) where member_id is not null` — so
+  attended occurrences stay unique exactly as today, shared dates never collide, and no
+  NULL-distinct loophole opens. A daily maintenance-sweep step generates member-date occurrences
+  across the same 90-day horizon as plan materialisation, idempotently, plus on the member edit
+  that changes the anchor date; archived/purged members, members with no date and members outside
+  the event audience on the occurrence date generate no occurrence. Each occurrence targets
+  **that member alone** (occurrence-scoped audience of one; guardian routing applies at delivery).
+  No attendance record is created. Leap-day dates (29 February) generate 28 February in non-leap
+  years; occurrences are calendar dates in `church_timezone`. **Date-edit reconciliation:** on a
+  date edit future occurrences are recomputed — not-yet-announced ones are deleted and regenerated
+  under the new date, an occurrence whose announce has fired stays as history, and a cleared date
+  cancels future occurrences with a recorded reason. The rollover cancels future occurrences for
+  members who no longer match the audience (reason `audience_left`); rejoining regenerates them.
+  **Broadcast:** no automatic congregational broadcast in v1, and no broadcast send path ships in
+  v1 — the member (guardian for a minor) receives their own notice. An officer **explicitly
+  triggered** broadcast (done deliberately, never automatic), with its consent, name-display and
+  moderation rules, is backlog. Member-date events are excluded from member-added event reminders.
 - **Pledge reminders dispatch.** Tick finds `pending` reminders whose `scheduled_for` is today
   (church time) or past and not yet sent, evaluates gates, and sends each through the existing
   adapters. Delivery rows do not exist for reminders; outcomes land on the reminder row
@@ -162,6 +203,8 @@ own reminder calendar inside it:
   cancelled at creation, as today). Officers get move/cancel on the same rows, always with the
   mutes' authorisation pair (required on move/cancel; on add where supplied — Q11) (`authorisedVia` + `reference`); member edits actor `member:<memberNo>`,
   source `ussd`. Event-plan reminders are not listed or editable here — mutes/blocks govern them.
+  Member-date notices are event-plan sends: they stay out of the USSD list in round 2 (the inbox
+  row is the open/mute path); a read-only "Coming up" list covering plan sends arrives in round 3.
 - **Member-added event reminders (personal reminders, event-backed).** Stored in a sibling table
   `member_event_reminders` (`member_id`, `event_id`, `scheduled_for`, `channel`, `template_id`,
   `status`, `sent_at`) under a live-row unique on `(member_id, event_id, scheduled_for, channel)
@@ -171,7 +214,9 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   one per `(member, event, date, channel)`. They dispatch through the same tick/gates/metering
   as pledge reminders, appear in the same USSD calendar list, and are private to the member's
   record (officers see them as any member field — V2's open register; nothing is broadcast).
-  There is no reminder without an event.
+  There is no reminder without an event. **Member-date events are excluded** from member-added
+  reminders (their plan owns the notices) — a member cannot stack extra nudges on their own
+  member-date notifications.
 - **Quiet hours.** Two nullable columns on `member_notification_settings`: `quiet_from` (time)
   and `quiet_hours` (integer 1–4); absent = off. One daily window, at most four
   hours, interpreted in `church_timezone`, intersected with the church send window. Settable in
@@ -184,8 +229,13 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   `starts` alerts and `change` notices bypass quiet
   hours. A held reminder whose event has ended or been archived by the opening skips with its
   recorded reason; one still eligible sends late and records `held`. No perpetual or all-day window exists; the member's own timezone is not
-  introduced.
-- **Gates, in existing precedence.** Channel block → event mute → period mute → destination,
+  introduced. A persistent per-member `life_event_opt_out` (default false) on
+  `member_notification_settings` gates member-date sends only: checked after the channel block and before mutes/cadence;
+  settable in USSD Alert settings and by officers at the member's request; timed mutes stay as they
+  are. This is the one persistent stop (2026-12-21): no general reminder-pause kind and no
+  stop-all-reminders verb exist in v1.
+- **Gates, in existing precedence.** Channel block → `life_event_opt_out` (member-date sends
+  only) → event mute → period mute → destination,
   with quiet hours as a hold (not a skip reason) and cadence **not** applied to member-row
   reminders (pledge rows and member-added rows): cadence filters church-generated event slots
   only. Event/period mutes apply to pledge reminders (event-scoped); member-added reminders
@@ -194,12 +244,14 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   event/period mutes, member-added rows take the attached event's mute only). **Parent decisions recorded for owner confirmation at approval**
   (no grill round settled them): that attached-event mute shape and the five-per-member-per-event cap
   for member-added reminders above. (The five-per-pledge live cap was settled by R2-10.) Existing timed
-  opt-outs (event/period mutes 30/90/365 days, channel blocks) remain the only timed stops;
-  there is no reminder-pause kind and no stop-all-reminders verb in v1.
+  opt-outs (event/period mutes 30/90/365 days, channel blocks) remain the timed stops; the
+  persistent `life_event_opt_out` gates member-date sends only (after the channel block and
+  before mutes/cadence); there is no general reminder-pause kind and no stop-all-reminders verb in
+  v1.
 - **Terminal states close reminders.** Honor, dishonor, USSD redemption, settlement, event cancellation/archive
   and member archive cancel every pending reminder row for the pledge in the same transaction;
-  purge erases the member's member-added rows, their ledger entries and their birthday occurrences
-  only (PII erasure, added to the member-record purge set) — **never the event itself**, which is
+  purge erases the member's member-added rows, their ledger entries and their member-date
+  occurrences (`dob` and `joined_on`) only (PII erasure, added to the member-record purge set) — **never the event itself**, which is
   a shared church event other members' reminders may attach to. Pledge reminder rows stay with the
   pledge history but are cancelled and never dispatched. Dispatch re-checks status at send time. Unarchive
   never restores cancelled rows.
@@ -229,7 +281,9 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   approval amends SP-FR-4's "a refusal creates neither inbox nor delivery rows" to except the
   reminder inbox row (SP-FR-5/AC-6 of service-plans unchanged otherwise). Members are never billed; "paid" describes the church's
   plan units, counted like every other outbound message. `sms_max_segments` stays a separate
-  content rule (SP-FR-8): this spec counts messages, never segments, for metering.
+  content rule (SP-FR-8): this spec counts messages, never segments, for metering. The publish
+  preview shows projected member-date sends (eligible audience count × slots per year) with a
+  warning above a threshold; there is no hard cap.
 - **Admin USSD feature blocks (new feature).** Blockable set = the seven top-level USSD domains
   (Offerings, Activities, Attendance, Welfare, Notifications, Profile, Register). Any
   authenticated officer (V2 has no admin role) may block/unblock a domain church-wide with a
@@ -254,13 +308,23 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   due changes what the tick sends; edits after send/cancel are refused; the five-live cap and
   one-per-date/channel rules refuse with copy; duplicates under the partial index behave.
 - Test non-attended events end-to-end: create (incl. open-ended), offering attach, gift/pledge
-  without occurrence dates, plan opening refuses reminder-before-announce and occurrence anchors
-  on occurrence-less events, Early Bird weekly occurrence + day-before reminder, birthday
-  occurrence targeting exactly one member, expiry blocking only new gifts.
+  without occurrence dates, plan opening refuses reminder-before-announce on `series`/`manual`
+  non-attended events and occurrence anchors on occurrence-less events, Early Bird weekly occurrence
+  - day-before reminder, member-date occurrence targeting exactly one member, expiry blocking only
+    new gifts.
 - Test cadence on an occurrence-less non-attended plan: `minimal` receives only the first and last
   event-anchored sends; `essential` filters reminders.
 - Test quiet hours at dispatch: held, not sent and not lost; released at the first opening;
   `starts`/`change` bypass; a >4-hour window is refused at write.
+- Test member-date occurrences: `dob` and `joined_on` generation over the 90-day horizon
+  (idempotent daily sweep + member-edit trigger), audience gating on the occurrence date,
+  `audience_left` cancellation and regeneration on rejoin, leap day (29 Feb → 28 Feb), date-edit
+  reconciliation (unannounced regenerated, announced stays history, cleared date cancels with
+  reason), exactly-one announce / at-most-one reminder and the late-occurrence future-slots rule,
+  one live member-date event per anchor field (409), member-date events refuse `starts`/`last`
+  slots and event-level offerings (409), member-added reminders excluded, `life_event_opt_out`
+  precedence (after channel block, before mutes/cadence), audit list exclusion, no broadcast send
+  path in v1, preview projected sends with threshold.
 - Test feature blocks in USSD: blocked domain absent from menu; stale-session action returns
   `error.feature_blocked`; audit rows written with reason; unblock restores.
 - Test both drivers (PGlite + pg) for every schema change (event type, quiet columns, kind
@@ -270,8 +334,10 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
 
 - Unifying pledge reminders into the event notification **plan** machinery (the notifications
   spec's exclusion stands; dispatch and gates are shared, plans are not).
-- Birthday _wishes_ as a separate pipeline (birthday **announcements** are in; generic wishes
-  ride this later).
+- Automatic congregational broadcasts and any explicit-trigger broadcast path (a member-date
+  notice is personal in v1; the officer-triggered broadcast surface and its consent, name-display
+  and moderation controls are backlog), an officer celebrations digest, ministry-scoped
+  member-date events, and wedding/baptism/bereavement anchors until member fields exist.
 - Free member-authored reminder text (closed church templates in v1; moderation design deferred).
 - A member web portal or native app surface (USSD is the v1 self-service channel).
 - Per-member timezones, all-day/perpetual quiet hours, and a stop-all-reminders verb.
@@ -289,9 +355,33 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
 - The open-ended event (`endDate` null) is deliberate for long-running projects: the offering
   expiry chain then falls back to attachment/terms dates only, and the cleanup duty is human
   (periodic admin audit of open-ended events), recorded here rather than automated.
-- Birthday occurrences make the occurrence table member-scoped for this event type; the
-  generation rule (from members' dates of birth, yearly) and its refresh on member edits belong
-  to the build round and must not create attendance rows.
+- Member-date occurrences make the occurrence table member-scoped for this event type; the
+  generation rule (from the anchored member date, `dob` or `joined_on`, yearly), its daily
+  rollover over the 90-day horizon and its refresh on member edits belong to the build round and
+  must not create attendance rows.
+- **Life-events occurrence grill (2026-12-21):** the owner confirmed birthday is the example, not
+  the feature — `non_attended` + `occurrenceSource`/`memberDateField` is the general class.
+  Answers Q1–Q20 (all yes, Q5 with an explicit officer-triggered broadcast exception) are in
+  `documents/rounds/life-events-occurrence-grill.md`; the settled decisions are written into the
+  Implementation Decisions above (occurrence source, member-date occurrences, ordering carve-out,
+  `life_event_opt_out`, audit exclusion, metering preview, USSD round-3 list).
 - Reminder dispatch inherits the worker-survival fix (pg-boss error handling, this programme's
   companion round): the tick is the only dispatcher, so its crash-safety is the reminders'
   delivery guarantee.
+
+## Change log
+
+- **2026-12-21 (life-events occurrence grill).** Owner-answered grill round
+  `life-events-occurrence-grill` (20 questions, all yes; Q5: no automatic broadcast, an explicit
+  officer-triggered broadcast is allowed). Amends the Implementation Decisions: occurrence source
+  `series|manual|member_date` + `memberDateField: dob|joined_on` (Q1–Q2), one live member-date
+  event per anchor field (Q3), occurrence targets that member and is audience-gated (Q4), no
+  automatic congregational broadcast; explicit officer trigger only (Q5), persistent
+  `life_event_opt_out` (Q6), date-edit reconciliation (Q7), daily rollover sweep (Q8),
+  late-occurrence future slots only (Q9), member-date ordering carve-out exactly one announce and
+  at most one reminder (Q10), member-date slot kinds and defaults (Q11), offerings refused on
+  member-date events (Q12), member-added reminders excluded (Q13), `audience_left` cancellation
+  (Q14), leap day and 09:00 defaults (Q15), audit list excludes member-date events (Q16), USSD
+  calendar round-2 exclusion + round-3 "Coming up" (Q17), preview projected sends and no hard cap
+  (Q18), no officer celebrations digest in v1 (Q19), round 2 paused for this amendment and its
+  re-approval (Q20). Status: amended — §2 review ACCEPT (two REWORK rounds closed on the current bytes); awaiting owner re-approval.
