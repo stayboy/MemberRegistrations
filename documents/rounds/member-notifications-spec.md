@@ -389,6 +389,27 @@ surface exists) assembles upcoming rows with their status.
 
 Cost: story 22 is removed; a member who has acted early still receives the reminder unless they cancel that row; the officer UI gets no "acted on" flag and must rely on the pledge status instead.
 
+### Owner directions (2026-12-21) — amendments before regrill
+
+- **Pledge stays against an event (Q1 confirmed and extended).** Offerings are only relevant in an
+  event. The "standalone" case is a **non-attended event**: an admin-created event type for things
+  like a long-running building project (funds/offerings attached over its life) or an Early Bird
+  Sunday (members in by 07:00; reminder the day before). Every notification belongs to an event —
+  attended or non-attended; there is **no notification without an event**.
+- **Announcement shape for non-attended events:** announced to first receivers, then reminded
+  subsequently (announce → reminder sequence), admin-created custom events included.
+- **Quiet hours shorter, never perpetual (Q4/Q5 amended):** the quiet window must be bounded and
+  short — no open-ended/perpetual quiet-hours window.
+- **Member self-service lives in the USSD application (Q2 reversed).** Member calendar edits are
+  self-service USSD actions, not officer-mediated. **Admins may block certain USSD features for
+  budget reasons** — a new feature that itself needs interview and grilling.
+- **Q10 clarified by the owner:** reminders are still seen in the inbox (the Q18 inbox row).
+  Removing `ussd` from the reminder _delivery-channel_ vocabulary does not remove inbox visibility.
+
+Regrill round 2 settles: the non-attended event type, the USSD self-service surface, admin USSD
+feature blocking, bounded quiet hours, and what remains of "personal reminders" when every
+notification needs an event.
+
 ## Plan
 
 Grill → amend spec → reviewer pass → owner approval → build rounds (dispatch first, then member
