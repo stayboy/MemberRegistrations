@@ -156,40 +156,6 @@
       "at": "2026-11-22"
     },
     {
-      "path": "documents/mock-claims/v2-imports.json",
-      "sha256": "195304886f7e0a8878097b2ecd17d39a356612082cc38a347ab07ae980a8608b",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: the second event-parent mock re-cut - the one-verb events list on the members grid with the row kebab and no Open link, the side-by-side schedule-versions/exceptions, the fleshed-out standalone detail with KPIs and summary, the round lane chips in the headcount dialog, and the import panel with a drop zone, template download and explicit End session; plus the v2-imports capture-pattern wording and the ended-state claim, aligned to the amended explicit-end spec. why: the owner rejected the first re-cut and accepted eight decisions (2026-11-22), including that a capture never ends a session. rejected: claiming the owner signed (the sign-off is the milestone); leaving the old capture-ends copy or the bundled import-panel claim.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; Sunday off-peak) read the exact working-tree text of both catalogues, the five amended specs and the guard's absence/state rule. The spec amendment ACCEPTed with one P2 (which channel carries the explicit end) and four nits; the catalogue pass REWORKed on three cross-spec contradictions and one non-atomic claim; all were fixed and the confirmation ACCEPTed. The six re-cut states are `auto-signed` with `by: \"unattended\"` and a pending-owner basis; no state claims the owner signed. The owner's sign-off is the milestone and flips them to `signed`.",
-      "at": "2026-11-22"
-    },
-    {
-      "path": "documents/mock-claims/v2-settings.json",
-      "sha256": "26c558dffebab1c93d982301ba532f67fa48b1aafb4d6d9e22e3906dd90814ff",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: the mock-claim catalogues join the protected set - `AGENTS.md` §10a and `documents/agents/orchestrator-policy.md` add `documents/mock-claims/*.json`, and `tests/meta/protected-doc-review.test.ts` protects the same files - on the owner's 2026-11-22 rule. The two aligned catalogues (`v2-events.json`, `headcount.json`) carry the spec round's AC alignment. why: the owner requires the higher-model review of every mock-claim change, and the spec round renumbered the ACs, voiding the old quotes and slices. rejected: a lighter review of only the two changed catalogues; keeping the retired series form's surface, story, entry and state; a signed block on the pre-change states.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; outside the 12:00-18:00 window) read the exact working-tree text of `AGENTS.md`, `documents/agents/orchestrator-policy.md`, `tests/meta/protected-doc-review.test.ts` and all eight `documents/mock-claims/*.json` catalogues, plus the two specs they cite, and returned ACCEPT. One P2: the AC-5 e2e test name in `v2-events.json` is stale against the merged event/series detail; the test resolves and the rename is the round-3 item. Nits/gaps recorded, not applied: the `reference` coverage value is undocumented; the owner-signed coverage versus the reviewer-gated catalogue file should be stated; the glob is JSON-only rather than a whole directory; the four auto-signed states remain pending the reviewer second look at the unattended close. The catalogues' claims, quotes, surfaces, inventory and coverage were checked against the amended ACs; the `target` states carry no signed block; the guard and the two doc lists agree on the same eight paths. Hash recomputation is the parent's and `tests/meta/protected-doc-review.test.ts` is the tripwire.",
-      "at": "2026-11-22"
-    },
-    {
-      "path": "documents/mock-claims/v2-shell.json",
-      "sha256": "89de1a0191e2e2f5090470d402397566be926df68da46fe70cf1686039929f51",
-      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1017, the record's window seat, confirmation round, 2026-12-11)",
-      "model": "deepseek-v4.1-flash-1017",
-      "build": "1017",
-      "reason": "changes: the member overview's notifications panel lands in the v2-shell catalogue - state 19-member-overview-collapsed is re-signed at v22 (mock and signed sha256 9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d, owner, 2026-12-11), the baseline pointer ui/e2e/baseline/member-detail-overview.png unchanged, its note recording the Notifications panel in the left column with the sidebar listing (upcoming; recently sent with failures named and sent rows marked Read/Unread; mutes and blocks with authorisation indicators; themed subhead bars; header Inbox button), Relationships at the top of the right column and no head verb; a new signed state 19-member-overview-no-notifications (d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876, owner, 2026-12-11) draws the empty standing ('No notifications yet', static) with the Inbox button present. Nothing else changes. why: the owner signed both states on 2026-12-11 against the panel direction (FR-51/AC-55), and the round needs the signed bytes recorded before the code lands; the first pass's P1 (the layout contradicting the ui spec's left-column Relationships rule) is resolved by the owning spec's 2026-12-11 amendment - member-registrations-ui.md:591-593 now pins Relationships at the top of the right column with the notifications panel in the left column, its Status line records the amendment reviewed ACCEPT by this seat on 2026-12-11 and its decision table carries the dated row - and the first pass's P2 is fixed by the note naming the failed deliveries and Read/Unread marks. rejected: keeping the 2026-11-18 ab2e955476169920757f483cc736580e1fae56c4d3b2c1256bd32f26df5487ae cut; a head Notifications verb (the owner put it in the Actions menu); a second populated or a failed state; a baseline pointer change; leaving the note's 'upcoming, recently sent' summary without the failed rows; and touching another 19 state.",
-      "verdict": "accepted",
-      "attestation": "ACCEPT, no findings. Confirmation round after the first pass's REWORK. Read .catalogue-proposed-shell.json's two edited states and the neighbouring 19 states against documents/mock-claims/v2-shell.json: only the note line changed since the first pass (the file stays 1,495 lines, the +16-line structural delta against the tracked file is unchanged, and the four neighbouring 19 hashes are identical), and the note now names the failed deliveries and Read/Unread marks. Verified the P1 fix in the owning spec: member-registrations-ui.md:591-593 pins Relationships at the top of the right column with the notifications panel in the left column, Status :7 records the amendment reviewed ACCEPT by this seat on 2026-12-11 and the decision table carries the dated row; AC-12's column-free 'fixed panel' wording remains true. Both signed blocks' mock and signed sha256 are equal and owner/2026-12-11 against the round doc's sign-off. Could not verify: the sha256 value itself (this seat's shell is denied; the parent's Get-FileHash and tests/meta/protected-doc-review.test.ts are the recomputation), any gate result, and the PNGs (mockups/ absent). This attestation covers only these exact bytes; any further edit moves the hash and needs a re-read.",
-      "fallbackReason": "Ran on the record's reviewer-pro window seat cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build 1017) because section 10a's outside-window first choice, ollama-cloud/deepseek-v4-pro:0813, was unavailable on 2026-12-11: its provider returned the weekly usage limit exhausted, which section 10a counts as unavailable. The substitution and its basis are recorded here as section 10a and tests/meta/protected-doc-review.test.ts require.",
-      "at": "2026-12-11T04:01:19.449Z"
-    },
-    {
       "path": "documents/mock-claims/mvp-offerings.json",
       "sha256": "fe653ac616116e599125d95aa5b4a68795b62c5915881ef98288d380f0db40d5",
       "reviewedBy": "ollama-cloud/deepseek-v4-pro",
@@ -224,17 +190,6 @@
       "fallbackReason": "Ran on the record's reviewer-pro window seat cline-pass/cline-pass/deepseek-v4.1-flash-1017 (build 1017) because section 10a's outside-window first choice, ollama-cloud/deepseek-v4-pro:0813, was unavailable on 2026-12-11: its provider returned the weekly usage limit exhausted, which section 10a counts as unavailable. The substitution and its basis are recorded here as section 10a and tests/meta/protected-doc-review.test.ts require."
     },
     {
-      "path": "documents/mock-claims/v2-imports.json",
-      "sha256": "0214238cafc0499173227da98cc7b91fb83692adaa20175544e123be47c5d9fc",
-      "reviewedBy": "ollama-cloud/deepseek-v4-pro",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: AC-20 and AC-7a on `imports-attendance` move from `deferred` (the backlog row) to `e2e-only` with test titles, and `acsMatch` changes \"End session\" to \"End of session\". why: both named cases exist in `ui/e2e/attendance-panel.spec.ts` and assert the ACs' core — AC-20 lists the offending row against the chosen session and sends nothing; AC-7a's confirmation dialog and disabled-after-close are asserted. The `acsMatch` change is required because \"End session\" is not a substring of the amended AC-7a's \"End of session\". rejected: none blocking; one P2 accepted knowingly — the AC-7a disposition cannot express \"partly proved\", and its \"offered only while live\" clause (past-open and not-started occurrences read their state without the action) is asserted by neither the named case nor any drawing. It is recorded as a backlog row rather than claimed.",
-      "verdict": "ACCEPT",
-      "attestation": "`deepseek-v4-pro:0813` (first choice; outside the 12:00-18:00 window) read the exact working-tree text of both catalogues, `ui/e2e/attendance-panel.spec.ts`, `documents/specs/member-registrations-events-offerings.md` (the amended AC-7a and its changelog) and `documents/backlog.md`, and returned ACCEPT with two P2s. It confirmed `target` is honest and that voiding an owner signature through it follows section 17 (only the owner restores `signed`), that AC-20's case proves \"lists the offending rows against the chosen session\" without overclaiming, that the confirmation clause of AC-7a is asserted, and that changing `acsMatch` to the shipped label was the correct fix rather than keeping the old one. P2s: AC-7a's \"offered only while live\" clause is unproven and is backlogged rather than claimed; `AD-END-SESSION`'s wording is stale and corrects at the re-cut. Hash recomputation is the parent's; `tests/meta/mock-claims.test.ts` and `tests/meta/protected-doc-review.test.ts` are the tripwires.",
-      "at": "2026-11-23"
-    },
-    {
       "path": "documents/agents/parallel-ui-api.md",
       "sha256": "3903ce377416c94971165936de025ce26327c334fa8ea684a2f73c2d675204da",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro)",
@@ -266,17 +221,6 @@
       "verdict": "accepted",
       "attestation": "0813 re-review of the merged text ACCEPT 2026-12-15 (P3 wording correction adopted in the reason above); merged normalized sha256 2e6a7414… recomputed parent-side before dispatch and on disk at write; both parent diffs verified leaf-exact by the reviewer.",
       "at": "2026-12-15T11:30:35.343Z"
-    },
-    {
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "verdict": "accepted",
-      "at": "2026-12-16T13:19:24.798Z",
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "8c1734683f70dee5d246dfe6bd291fb0ba4360d0299e8e28a2ed6ee532e7862a",
-      "reason": "changes: merge union (Agent procedure + table from main; U4a rows/drifts from the branch) plus Slice C rows for template-revision-description (publish dialog + rail-expanded captures, drift paragraph). why: PR merge resolution reviewed on exact bytes; Slice C capture rows added under the capture-verify procedure. rejected: either side alone (would drop the procedure section or the U4a rows); stale column ordinals in the port drift (fixed to named columns).",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (5699854a pin superseded by 1e769186 after Slice C rows): hash recomputes; both sides intact; rows/drifts verified against capture.spec viewports and signed drawings 69 v2 / 39c v6. Slice C drift fix (+9/-8, two bullets) re-reviewed ACCEPT on exact bytes (32831e84): both removed drifts verified fixed in product code and re-shot captures. Slice C drift fix (47 viewport sentence corrected to the capture deliberately 108px taller than the drawing) re-reviewed ACCEPT on exact bytes (8c173468): drawing 47 is 1372px, capture 1480px."
     },
     {
       "path": ".opencode/skills/mock-build/SKILL.md",
@@ -345,17 +289,6 @@
       "at": "2026-12-16T20:46:16.155Z"
     },
     {
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "ab2471b64e13bca89ded97d662f1a4f75715a2b44b38302bbe14a672dae8dec6",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: publish-opening-ui slice 2 - coverage sentence eleven -> sixteen; event-detail-draft row updated (Publish primary, v2-events/ 13 v11 signed 2026-12-16); five new rows for the publish-door captures (event-publish-pick-dialog 28 v5, -acknowledgement 29 v5, -held 30 v2, -opened 31 v2, -refused 32 v4, all signed 2026-12-16); notifications-plan-not-revised-several mock ref 44c v2 signed 2026-12-16; new prose block \"The six event-detail captures...\" with seven drift bullets (pick facts line omitted, held multiline bar + AC-52 card note, opened fixture dates vs 31, refusal composition, ack label fallback, form refusal stays mounted, event_draft string unchanged / DRAFT_CANCEL_REASON reads Publish). why: the five new signed publish-door states needed baselines and the 13/44c captions changed with the re-cuts; drift bullets record what the captures honestly differ from drawings 28-32. rejected: editing the README without the 44c catalogue fix (re-review P1: the README signed claim must be backed by the catalogue); listing 13b/13c rows (no capture case/baseline exists).",
-      "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT: hash recomputes (ab2471b6); 83 rows = 78 prior + 5, no duplicates, every PNG exists; coverage sentence matches capture-verify 16 baselines; all six v2-events pins match catalogue and drawings; prose drift claims cross-checked against PublishDoor.tsx, write-errors.ts, EventDetailPage.tsx, EventFormPage.tsx, EventPlanPage.tsx and capture specs; protected-writer seat applied the edit under ui prettier config. P1 (44c README claim not backed by catalogue) resolved by the companion catalogue entry at 01cb52d9.",
-      "at": "2026-12-16T20:46:16.155Z"
-    },
-    {
       "path": "documents/mock-claims/v2-events.json",
       "sha256": "eef8d1acdbcf500c240c5a9f8fa6c7f1b282d2f3a4555459067fa2202afa7050",
       "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
@@ -364,17 +297,6 @@
       "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor revisions-tab pass) into feat/notifications-u4b-composer - kept main newer 69-template-publish-dialog note (v4 re-cut addendum) followed by HEAD U4b states 70-74 and their NTF-COMPOSER-*/NTF-NOTICE-PER-DATE/NTF-REASONS-EMPTY/NTF-REVIEW-STALE/NTF-PLANS-LIST/NTF-DSN-TOOLKIT claims; main re-pinned 39/39d/39f/40/42/46/47/48/69 states and NTF-EDT-* claims retained; union of both independent additions. why: PR #356 merge needed conflicts solved on the protected catalogue; both sides independently edited adjacent regions from the bf02f57 base. rejected: either side alone (would drop the other round signed states/claims); taking HEAD note for 69 (main v4 note is newer and carries the re-cut addendum).",
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact merged bytes (eef8d1ac): hash recomputes; valid JSON, 80 states, 205 entry ids, no duplicates; both parents additions survive; 69 signed sha matches disk; all 46 AC-104/AC-92/AC-88 quotes verbatim in the auto-merged notifications spec; no conflict markers. Parent guards mock-claims + events-implementation 81/81 green.",
-      "at": "2026-12-16T20:04:59.319Z"
-    },
-    {
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "427ad0d289b2e457f61c467bdc390be0f22a59c2f6fee53938e330e013b949b0",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: merge-conflict resolution of origin/main (#354 template-editor re-cut captures table/prose) into feat/notifications-u4b-composer - table is the union of HEAD 86 and main 78 rows into 90 (HEAD newer 65 v9 row kept; main newer template-editor/revisions/variables/publish-dialog/slot-dialog rows kept; retired notifications-template-rail-expanded.png row not re-added; HEAD door 70/71/74 and nine compose rows added); prose union with U4b thirteen change-notice captures block before main notification-editor re-cut block; obsolete five-editor paragraph dropped. why: PR #356 merge needed the conflict solved on the protected baseline README; both sides independently rewrote the table. rejected: either side alone (would drop the other round rows); keeping the retired rail-expanded row; keeping the obsolete five-editor paragraph.",
-      "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (427ad0d2): hash recomputes; 90 rows no duplicates; only row lost is the retired rail-expanded (deliberate); each prose block appears exactly once in intended order; no conflict markers. Parent protected-doc guard green after record. Re-confirmed ACCEPT after formatting under the ui workspace prettier config (whitespace/table padding only, 90 rows identical).",
       "at": "2026-12-16T20:04:59.319Z"
     },
     {
@@ -389,17 +311,6 @@
       "at": "2026-12-16T20:56:42.266Z"
     },
     {
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "96e7ecb97444f1ab3e4620c35fa57693aff4ad2c3cebd02e46733d758d31553c",
-      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, section 10a pin, 2026-12-16)",
-      "model": "deepseek-v4-pro",
-      "build": "0813",
-      "reason": "changes: merge-conflict resolution of origin/main (U4b merged) into feat/publish-opening-ui - table union: main/U4b 90 rows (compose/notice rows + template-editor re-cut rows + 65 v9) plus publish-opening five new publish-door rows after event-detail-draft and the two newer rows (event-detail-draft Publish primary 13 v11; notifications-plan-not-revised-several 44c v2), 95 rows total; prose keeps both blocks (six event-detail captures + seven drift bullets; thirteen change-notice captures + drift bullets); coverage sentence sixteen. why: PR merge needed both rounds protected README edits kept; both texts were separately accepted (ab2471b6 and 427ad0d2) before the merge. rejected: either side alone (would drop the other round rows/prose).",
-      "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on exact merged bytes (96e7ecb9): hash recomputes; 95 rows, no duplicates, every PNG exists; mock references match the merged catalogue and on-disk drawings; both prose blocks and coverage sentence intact; no conflict markers; ui prettier clean. Full e2e 148/148 on the merged tree.",
-      "at": "2026-12-16T20:56:42.266Z"
-    },
-    {
       "path": "documents/mock-claims/v2-events.json",
       "sha256": "e73bad35a65d3d51e89c9aa043a122572688e39ede54c27270759b887b192401",
       "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round notifications-reasons-page)",
@@ -410,18 +321,6 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact bytes (e73bad35) by the temporary 1214 seat (see fallbackReason): all six pins match disk PNGs and history.json; four new spec quotes and the rewritten AC-105 quote verbatim in the amended spec; 51/75/76 toggles, measured captions and 17 palette buttons spot-checked in HTML; 77/78/79 visible copy matches claims; inventory untouched; diff confined to the catalogue. Two P3 notes (claim at-the-cursor rests on the recorded owner decision, not the static drawing; dead .lock-banner CSS rule in 51 HTML) - no change required. Parent guards mock-claims 77/77 + events-implementation 4/4 green.",
       "at": "2026-12-17T06:14:27.213Z"
-    },
-    {
-      "path": "ui/e2e/baseline/README.md",
-      "sha256": "ce29776e818cb3ab7da4dfa4fc973b68884fba8e300d8cc6e11e3bd816a9f5cc",
-      "reviewedBy": "reviewer-pro seat fallback (ollama-cloud/deepseek-v4.1-flash:1214, owner temporary direction 2026-12-17, round notifications-reasons-page)",
-      "model": "deepseek-v4.1-flash:1214",
-      "build": "1214",
-      "fallbackReason": "Owner directed 2026-12-17 that spec and protected-writes reviews this round run on 1214 for budget reasons (temporary); the 0813 pin is deferred for this round only. Prompt owed only for rounds starting 2026-12-18 or later: keep 1214 or revert to 0813.",
-      "reason": "changes: round notifications-reasons-page captures - coverage sentence sixteen -> twenty-six; ten new rows (notifications-reasons.png 50 v6, -empty 77 v1, -search-miss 78 v1, -read-failure 79 v1, notification-reason-editor.png 51 v9, -editor-email 52 v6, -editor-whatsapp 53 v5, -editor-review 54 v7, notification-reason-new.png 75 v1, notification-reason-email-only.png 76 v1); prose block with four drift bullets (ChannelRender inbox/whatsapp samples vs mock handset menu/templated sentence; single-click field-scoped palette as circular Fluent Buttons; 52 Nothing-to-fill-twice banner not drawn, content is the deviation note; read-failure Fluent error intent vs warm tint) plus head-meta wrap, Dec 3 date style and Actions-for label adaptations. why: slices 2-3 built the Reasons page and stepped editor against signed drawings 50-54/75-79; the baseline table must name the new captures and record where the build honestly differs. rejected: separate README passes per slice (one protected pass at close instead); claiming counts on the read-failure row (none drawn or claimed).",
-      "verdict": "accepted",
-      "attestation": "Section 10a ACCEPT on exact bytes (ce29776e) by the temporary 1214 seat (see fallbackReason): hash recomputes; 105 rows no duplicates, every PNG exists at the tabled viewport; coverage count matches capture-verify 26; versions/dates match history.json and catalogue signed blocks; prose cross-checked against ReasonsPage/ReasonEditorDialog/ReasonEditorSample and fixture story isolation. No findings. Parent ui format clean.",
-      "at": "2026-12-17T07:30:02.987Z"
     },
     {
       "path": "AGENTS.md",
@@ -482,6 +381,54 @@
       "at": "2026-12-19T18:47:10.101Z"
     },
     {
+      "path": "documents/mock-claims/v2-shell.json",
+      "sha256": "09c07048951d55fee8d126d5335f05cd5728232a64f07cf1b489325e4ad722b2",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: the 17 auto-signed states (roster, 01/02/03/05/06/07/09/10/12/13/14/17, 22-photo x4) now carry coverage \"signed\" with signed {by: owner, at: 2026-12-20, sha256 = mock.sha256 unchanged}; the superseded auto-sign basis text dropped. why: owner sitting 2026-12-20 signed all 25 auto-signed states as-is (documents/rounds/mvp-local-release.md; parity sheet closed). rejected: none dropped to target; the 24 pre-existing owner-signed states are byte-identical.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-imports.json",
+      "sha256": "05331b97e266f5f2c67eb52d348100f707c57ea6bf246e359b05a9479f3fcdb6",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: all 5 auto-signed attendance capture/members-import states now owner-signed (2026-12-20, hashes unchanged); basis dropped. why: owner sitting 2026-12-20. rejected: none.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-settings.json",
+      "sha256": "fd15da808eab0dc6c49d10f9912d6b12b5c649bf6faca8a024e7185511efb537",
+      "reviewedBy": "reviewer-pro seat fallback (cline-pass/cline-pass/deepseek-v4.1-flash-1214, owner ranking 1214 first; free and ollama rungs unavailable, round mvp-local-release)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Runner order on 2026-12-20: free opencode 1214 returned \"Free usage limit reached\", ollama-cloud 1214 returned the weekly usage limit, so the cline-pass serving of the same 1214 model (reviewer-pro rung 4) ran the §10a pass.",
+      "reason": "changes: all 3 auto-signed date-time states now owner-signed (2026-12-20, hashes unchanged); basis dropped. why: owner sitting 2026-12-20. rejected: none.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the cline-pass 1214 seat (see fallbackReason): full JSON tree diffed against HEAD per catalogue; 17/5/3 auto-signed states turned owner-signed with signed.sha256 = mock.sha256 unchanged; zero auto-signed remain; dropped basis is schema-optional and outdated once signed; key order and neighbouring states untouched; image bytes not present in the worktree, catalogue hashes verified.",
+      "at": "2026-12-20T00:16:08.885Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "a01675bf4198d682ad10c52cf5150ef9c06389028c941da07361ccfdd943b7c4",
+      "reviewedBy": "reviewer-pro seat fallback (opencode/deepseek-v4.1-flash-free, ranking first rung, round reshot-reason-baselines)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "reason": "changes: the two Reasons-editor rows (drawings 51, 54) gain a harmonised pointer recording that the SMS sample caption now states the cap, and the Reasons drift list gains one bullet beside the Inbox/WhatsApp bullet noting the cap is 3 appended where 51 writes 1 segment (FR-57 observe-first, baselines re-shot 2026-12-20 in this commit). why: the sms_max_segments round changed reasonSmsCaption; both baselines re-shot (103px each, caption only). rejected: drift prose only in the table rows (review REWORK: README step 2 puts build-owned differences in the section notes). Reformat pass: rewrapped under the UI workspace Prettier config (whitespace-normalised diff still only the two pointers and the bullet); both format checks pass.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the free 1214 seat: hash recomputed and matched; diff confined to the two row pointers and one drift bullet; accuracy checked against reasonSmsCaption and the re-shot captures; placement matches README step 2. Re-attested after the reformat: whitespace-normalised diff vs HEAD shows only the accepted pointers and bullet.",
+      "at": "2026-12-20T04:47:53.551Z",
+      "fallbackReason": "Ranking first rung: the free OpenCode serving of 1214 (probed PROBE_OK 2026-12-19) ran this section 10a pass; recorded per the record convention for window-seat reviews."
+    },
+    {
       "path": "ui/e2e/baseline/README.md",
       "sha256": "6b3fd6b200c44da097b445231fbd00f4536b3fd2ef44637df59f036c5b19d33d",
       "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1214, 1214-first non-code ranking; free rung hit usage limit and ollama-cloud weekly-limited 2026-12-20)",
@@ -504,6 +451,18 @@
       "verdict": "accepted",
       "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-2.md (normalized SHA-256 2da49d2993b4eb4c2d640a342e9d9b221c0c9381f28cab0f94d62d7e2e7b655e; 491 lines, byte-identical to the worktree README) against the prior accepted text; the only delta is the assistant-captures paragraph lines 161-164. The paragraph now invokes the capture config directly from ui/ with npx playwright test --config playwright.capture-assistant.config.ts, with ui/package.json confirmed free of the removed assistant scripts, both configs present on port 4174 with VITE_ASSISTANT=true, the verify twin at zero tolerance, and Prettier passing. The ten captures, the flag-off-unchanged-except-member-add.png claim and all other rows/notes are unchanged and still accurate. Findings disposed: prior P3-2 resolved by the new wording; P3-1, P3-3 and P3-4 remain non-blocking notes; no blocking findings. The reviewed bytes are accepted for the protected-doc-reviews.json entry.",
       "at": "2026-12-21T09:49:41.112Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809",
+      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1214, 1214-first non-code ranking; free rung hit dispatch limit and ollama-cloud weekly-limited 2026-12-20/21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Non-code reviews rank 1214 first under AGENTS.md section 10a; the free opencode 1214 rung hit its free usage limit on dispatch and ollama-cloud is weekly-limited, so the next 1214 rung on cline-pass served this confirmation review.",
+      "reason": "changes: re-applied the accepted R3 assistant additions (10 rows + paragraph invoking the capture configs directly from ui/) onto current main after merge resolution (12 insertions, 0 deletions vs origin/main); supersedes the pre-merge text accepted as 2da49d29. why: main moved (#379-#382) during review, reformatting the table and re-shooting reason-editor baselines; the merged text must be re-pinned. rejected: dropping the assistant rows, keeping superseded text, or a cosmetic lockfile change to keep removed npm scripts. Prior P3 notes carry over non-blocking (mock 06 uncaptured, round-doc evidence, intro unchanged).",
+      "verdict": "accepted",
+      "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-merged.md (normalized SHA-256 633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809; byte-identical to ui/e2e/baseline/README.md, 489 lines) and verified the merge resolution against origin/main: removing lines 149-160 restores main blob exactly, so the delta is precisely the 10 accepted assistant rows plus the accepted paragraph (12 insertions, 0 deletions). Main reformatted table and reason-editor notes intact, Prettier passes, all 10 rows match PNGs/cases/viewports/signed mocks. Prior P3 notes carry over non-blocking; no blocking findings; reviewed bytes accepted for the record entry.",
+      "at": "2026-12-21T09:54:12.583Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

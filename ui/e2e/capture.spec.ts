@@ -820,7 +820,8 @@ test('notification reason editor', async ({ page, gateway }) => {
   // Drawing 51 v9: the Reason step of drawing 50's weather reason - its label,
   // About, the body with its single-click palette, both channel toggles ticked,
   // and the measured SMS and Inbox samples beneath. The caps lock-banner the
-  // earlier cut drew is gone (AC-105, corrected 2026-12-09).
+  // earlier cut drew is gone (AC-105, corrected 2026-12-09); the SMS counter now
+  // states the cap and warns over it (FR-57 observe-first, 2026-12-19).
   gateway.useChangeReasonsDrawing50();
   await openReasonEditor(page, 'Cancellation - weather', 1450);
 
@@ -832,7 +833,7 @@ test('notification reason editor', async ({ page, gateway }) => {
   ).toHaveCount(0);
   await expect(page.getByText('Sample recipient · 1 segment')).toBeVisible();
   await expect(page.getByText('Sample recipient · 2 screens')).toBeVisible();
-  await expect(page.getByText(/the cap is/)).toHaveCount(0);
+  await expect(page.getByText(/the cap is/)).toBeVisible();
   await capture(page, 'notification-reason-editor');
 });
 

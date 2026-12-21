@@ -24,7 +24,7 @@ const SOURCE = process.env.DRILL_SOURCE_DB ?? 'member_registrations';
 const TARGET = 'drill_restore';
 
 /** The tables the claim rests on: the register, its sessions, and the records that hang off them. */
-const TABLES = ['members', 'event_instances', 'contributions', 'attendance'];
+const TABLES = ['members', 'notification_slot_instances', 'contributions', 'attendance'];
 
 function run(what, command, argv, input) {
   const result = spawnSync(command, argv, {
