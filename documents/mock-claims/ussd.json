@@ -294,6 +294,171 @@
         "at": "2026-12-13",
         "sha256": "21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298"
       }
+    },
+    "activity-detail": {
+      "mock": {
+        "path": "mockups/ussd/10-activity-detail.png",
+        "sha256": "d150f432af915d26918183ac6df022b21f64778668ba6e66d5477e19b83597fb",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "d150f432af915d26918183ac6df022b21f64778668ba6e66d5477e19b83597fb"
+      },
+      "note": "re-cut 2026-12-21 in round member-reminder-calendar: gains 3 Reminders opening the event reminder screen; owner-signed"
+    },
+    "my-pledges": {
+      "mock": {
+        "path": "mockups/ussd/20-my-pledges.png",
+        "sha256": "2d8d007cd5c506b36f9b9d3343d478d44905e115b481f199350c5782855e6730",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "2d8d007cd5c506b36f9b9d3343d478d44905e115b481f199350c5782855e6730"
+      },
+      "note": "re-cut 2026-12-21: caption Pick one to pay -> Pick one to open; row opens the pledge detail; owner-signed"
+    },
+    "pledge-detail": {
+      "mock": {
+        "path": "mockups/ussd/20b-pledge-detail.png",
+        "sha256": "2e6e564d8e3b2bae27adf7693deeea88746c5502baefd15823a910180840928b",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "2e6e564d8e3b2bae27adf7693deeea88746c5502baefd15823a910180840928b"
+      },
+      "note": "new 2026-12-21: one pledge, 1 Pay now / 2 Reminders (opens the pledge reminders); owner-signed"
+    },
+    "event-reminders": {
+      "mock": {
+        "path": "mockups/ussd/reminders/63-event-reminders.png",
+        "sha256": "ba5cdae19e3c99c2ad9048265c1197aed173a49e2664fc265d712093264865e1",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "ba5cdae19e3c99c2ad9048265c1197aed173a49e2664fc265d712093264865e1"
+      },
+      "note": "new 2026-12-21: single-event reminder screen (own reminders, add, quiet hours, mute); group folder mockups/ussd/reminders/; owner-signed"
+    },
+    "event-reminder-detail": {
+      "mock": {
+        "path": "mockups/ussd/reminders/64-event-reminder-detail.png",
+        "sha256": "c46ae58e1bd9289eac32b89fdf63c60514836e1067466de7b48c66fb31517f6b",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "c46ae58e1bd9289eac32b89fdf63c60514836e1067466de7b48c66fb31517f6b"
+      },
+      "note": "new 2026-12-21: reminder detail move/channel/cancel; owner-signed"
+    },
+    "event-reminder-add": {
+      "mock": {
+        "path": "mockups/ussd/reminders/65-event-reminder-add.png",
+        "sha256": "ad74ec8bec561228d833970b839d30c4ecabc42a4db75982ba4c53aeb41d02d7",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "ad74ec8bec561228d833970b839d30c4ecabc42a4db75982ba4c53aeb41d02d7"
+      },
+      "note": "new 2026-12-21: add a reminder to the event; owner-signed"
+    },
+    "event-reminder-move": {
+      "mock": {
+        "path": "mockups/ussd/reminders/66-event-reminder-move.png",
+        "sha256": "1412ed0618e134ec3e03226561d2a35cd831dbab301eca042834b3889cea2698",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "1412ed0618e134ec3e03226561d2a35cd831dbab301eca042834b3889cea2698"
+      },
+      "note": "new 2026-12-21: move date prompt; owner-signed"
+    },
+    "event-reminder-channel": {
+      "mock": {
+        "path": "mockups/ussd/reminders/67-event-reminder-channel.png",
+        "sha256": "b99ffdcbed4d68f23b2e5dad0852cd590d4051858ea351da46a970fd759ce7a1",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "b99ffdcbed4d68f23b2e5dad0852cd590d4051858ea351da46a970fd759ce7a1"
+      },
+      "note": "new 2026-12-21: change channel; owner-signed"
+    },
+    "event-reminder-cancel": {
+      "mock": {
+        "path": "mockups/ussd/reminders/68-event-reminder-cancel.png",
+        "sha256": "d328affb75647a41a40dc71d1439d589a3fc9f23c6f8a5dd2983c5f692f0548c",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "d328affb75647a41a40dc71d1439d589a3fc9f23c6f8a5dd2983c5f692f0548c"
+      },
+      "note": "new 2026-12-21: cancel confirmation; owner-signed"
+    },
+    "pledge-reminders": {
+      "mock": {
+        "path": "mockups/ussd/reminders/69-pledge-reminders.png",
+        "sha256": "248b9eb24223a5cb8f59ed672e79376174fa5b9571a19231e4ebad4c8b871c6f",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "248b9eb24223a5cb8f59ed672e79376174fa5b9571a19231e4ebad4c8b871c6f"
+      },
+      "note": "new 2026-12-21: one pledge's pending reminders, reached from pledge detail 2 Reminders; owner-signed"
+    },
+    "quiet-hours": {
+      "mock": {
+        "path": "mockups/ussd/reminders/70-quiet-hours.png",
+        "sha256": "bd5a5c9f87d1fc425dbf3cb74d2ac4a8825397e92eb76297329aa5034d2ee8c5",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "bd5a5c9f87d1fc425dbf3cb74d2ac4a8825397e92eb76297329aa5034d2ee8c5"
+      },
+      "note": "new 2026-12-21: bounded daily quiet window reached from the event reminder screen; owner-signed"
     }
   },
   "inventory": [

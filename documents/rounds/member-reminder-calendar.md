@@ -81,12 +81,37 @@ protected-writer `ollama-cloud/deepseek-v4.1-flash:1017` → cline-pass; grill `
 → cline-pass. The `grill-flash` dispatch of this round was cut at the boundary on the cline-pass 1017
 rung — recorded as a deviation beside the seat's round when it returns.
 
-## Mocks (R6 before close)
+## Mocks (signed 2026-12-21)
 
-States to cut and get the owner's signature on: USSD Alert settings `3 Reminders` (upcoming list, add,
-move, change-channel, cancel, quiet-hours window) and the non-attended event surfaces (create/detail,
-open-ended audit list). Catalogue entries are protected (`documents/mock-claims/*.json`): written
-through `protected-writer`, reviewed under §10a, hash re-pinned in one commit.
+Owner-signed states cut by the mock-builder seat (folders: `mockups/ussd`, `mockups/ussd/reminders`,
+`mockups/v2-events`), after the owner's UX iterations: compact `33`; reminders **out of Settings** and
+found from events (`10-activity-detail` `3 Reminders` → `63-event-reminders` → 64–68, quiet hours 70);
+`63` single-context only; pledge reminders via `04 Offerings → 3 My pledges → 20b-pledge-detail →
+2 Reminders → 69`. Group-folder convention `mockups/<set>/<group>/` adopted (R6 guard adapted in
+`61e5956`). Catalogue entries appended by the protected-writer seat to `documents/mock-claims/ussd.json`
+(11 states) and `v2-events.json` (3 states); §10a review on `ollama-cloud/deepseek-v4.1-flash:1214`
+**ACCEPT**; hashes re-pinned in `documents/agents/protected-doc-reviews.json` in the same commit.
+
+## Mock sign-off
+
+| Mock                                                   | State                        | Coverage          | Basis                   |
+| ------------------------------------------------------ | ---------------------------- | ----------------- | ----------------------- |
+| `mockups/ussd/10-activity-detail.png`                  | activity-detail              | signed 2026-12-21 | gains 3 Reminders       |
+| `mockups/ussd/20-my-pledges.png`                       | my-pledges                   | signed 2026-12-21 | Pick one to open        |
+| `mockups/ussd/20b-pledge-detail.png`                   | pledge-detail                | signed 2026-12-21 | 1 Pay now / 2 Reminders |
+| `mockups/ussd/reminders/63-event-reminders.png`        | event-reminders              | signed 2026-12-21 | single-event reminders  |
+| `mockups/ussd/reminders/64-event-reminder-detail.png`  | event-reminder-detail        | signed 2026-12-21 | move/channel/cancel     |
+| `mockups/ussd/reminders/65-event-reminder-add.png`     | event-reminder-add           | signed 2026-12-21 | add reminder            |
+| `mockups/ussd/reminders/66-event-reminder-move.png`    | event-reminder-move          | signed 2026-12-21 | typed date move         |
+| `mockups/ussd/reminders/67-event-reminder-channel.png` | event-reminder-channel       | signed 2026-12-21 | channel change          |
+| `mockups/ussd/reminders/68-event-reminder-cancel.png`  | event-reminder-cancel        | signed 2026-12-21 | cancel confirm          |
+| `mockups/ussd/reminders/69-pledge-reminders.png`       | pledge-reminders             | signed 2026-12-21 | one pledge's rows       |
+| `mockups/ussd/reminders/70-quiet-hours.png`            | quiet-hours                  | signed 2026-12-21 | bounded window          |
+| `mockups/v2-events/33-event-create-non-attended.png`   | 33-event-create-non-attended | signed 2026-12-21 | compact create          |
+| `mockups/v2-events/34-event-detail-member-date.png`    | 34-event-detail-member-date  | signed 2026-12-21 | member-date detail      |
+| `mockups/v2-events/35-open-ended-events.png`           | 35-open-ended-events         | signed 2026-12-21 | audit list              |
+
+Mock coverage: claimed 14 (round-2 states signed 2026-12-21) · e2e-only 0 · deferred 0 · prose 0
 
 ## Grill
 

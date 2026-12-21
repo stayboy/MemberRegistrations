@@ -461,6 +461,30 @@
       "verdict": "accepted",
       "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-merged.md (normalized SHA-256 633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809; byte-identical to ui/e2e/baseline/README.md, 489 lines) and verified the merge resolution against origin/main: removing lines 149-160 restores main blob exactly, so the delta is precisely the 10 accepted assistant rows plus the accepted paragraph (12 insertions, 0 deletions). Main reformatted table and reason-editor notes intact, Prettier passes, all 10 rows match PNGs/cases/viewports/signed mocks. Prior P3 notes carry over non-blocking; no blocking findings; reviewed bytes accepted for the record entry.",
       "at": "2026-12-21T09:54:12.583Z"
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "16e9d62515a4e6c470a659aa1e04dd3f4fe496a18d15a5edb90d622faaaea870",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4.1-flash:1214, off-peak rung, 2026-12-21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Off-peak window seat per the 2026-12-21 §10a ranking: the free opencode 1214 rung was disabled today by its usage limit; paid 1214 used (owner direction 2026-12-21).",
+      "verdict": "accepted",
+      "at": "2026-12-21T19:53:40.404Z",
+      "reason": "changes: 11 owner-signed states appended under states for round member-reminder-calendar — activity-detail re-cut (gains 3 Reminders), my-pledges re-cut (Pick one to open), pledge-detail (1 Pay now / 2 Reminders), and event-reminders, event-reminder-detail, event-reminder-add, event-reminder-move, event-reminder-channel, event-reminder-cancel, pledge-reminders, quiet-hours added under the grouped folder mockups/ussd/reminders/; settings and settings-nalo pins unchanged (Alert settings reverted, no reminders there); all signed by owner 2026-12-21 with signed.sha256 == mock.sha256; parent recomputed all PNG bytes and matched. why: owner signed the round-2 mock states after the event-first UX direction (reminders found from the event screen and the pledge detail; no Settings home; group-folder convention). rejected: reminders under Alert settings; a multi-context 63 mixing event and pledge reminders.",
+      "attestation": "Section 10a ACCEPT on the exact added JSON bytes (off-peak reviewer-pro rung ollama-cloud/deepseek-v4.1-flash:1214): additions only, existing states untouched; 14 states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case; mockups/ussd/reminders/ grouping followed; notes match history.json; parent recomputed the 14 PNG digests and all match (P3-1 closed); the P3-2 note wording difference is harmless."
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "3b6d546041a7745b04430fec88c8fa3cdffcd9789f2b6afc4a520cdbc319e0c0",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4.1-flash:1214, off-peak rung, 2026-12-21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Off-peak window seat per the 2026-12-21 §10a ranking: the free opencode 1214 rung was disabled today by its usage limit; paid 1214 used (owner direction 2026-12-21).",
+      "verdict": "accepted",
+      "at": "2026-12-21T19:53:40.404Z",
+      "reason": "changes: three owner-signed states appended under states for round member-reminder-calendar — 33-event-create-non-attended (compact create with event type, occurrence source, member-date anchor, nullable end, audience, offerings-refusal warning), 34-event-detail-member-date, 35-open-ended-events (series/manual audit list with Archive); signed by owner 2026-12-21 with signed.sha256 == mock.sha256; parent recomputed the PNG bytes and matched. why: owner signed the round-2 mock states; existing states untouched. rejected: stacked radio cards (non-compact); member-date events in the audit list.",
+      "attestation": "Section 10a ACCEPT on the exact added JSON bytes (off-peak reviewer-pro rung ollama-cloud/deepseek-v4.1-flash:1214): additions only, existing states untouched; 14 states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case; mockups/ussd/reminders/ grouping followed; notes match history.json; parent recomputed the 14 PNG digests and all match (P3-1 closed); the P3-2 note wording difference is harmless."
     }
   ],
   "previousWindowSeats": [

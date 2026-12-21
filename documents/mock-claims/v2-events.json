@@ -1492,6 +1492,51 @@
         "sha256": "a680f868bf947ba61f8280b159acd68cfa15feb2a04d8c1901dc46a64c60552d"
       },
       "note": "new 2026-12-17 in round notifications-reasons-page (owner-signed, Grill Q5/Q10; AC-106's failure pattern): the read failed - a warning MessageBar with Retry in the panel - and no chips, no search and no panel meta are drawn, so the head claims no count. Signed by the owner 2026-12-17."
+    },
+    "33-event-create-non-attended": {
+      "mock": {
+        "path": "mockups/v2-events/33-event-create-non-attended.png",
+        "sha256": "7ad35418b52c800624ec55228d27e45166406dbab54b90606b789ec633b6b3d5",
+        "source": "mockups/v2-events/33-event-create-non-attended.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "7ad35418b52c800624ec55228d27e45166406dbab54b90606b789ec633b6b3d5"
+      },
+      "note": "new 2026-12-21: compact non-attended event create (event type, occurrence source, member-date anchor, open-ended end, times, audience, offerings-refusal warning); owner-signed"
+    },
+    "34-event-detail-member-date": {
+      "mock": {
+        "path": "mockups/v2-events/34-event-detail-member-date.png",
+        "sha256": "3311dcc2739daaf41d50b1ceebf1ee7fa9583ae23146ced28a3bb417b214b171",
+        "source": "mockups/v2-events/34-event-detail-member-date.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "3311dcc2739daaf41d50b1ceebf1ee7fa9583ae23146ced28a3bb417b214b171"
+      },
+      "note": "new 2026-12-21: member-date event detail (occurrences targeting one member, default slots, offerings refused); owner-signed"
+    },
+    "35-open-ended-events": {
+      "mock": {
+        "path": "mockups/v2-events/35-open-ended-events.png",
+        "sha256": "5639c2e00fee94ce0581423170999cb43ca3847ab8ddb2a22759b2a73ef90cca",
+        "source": "mockups/v2-events/35-open-ended-events.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-21",
+        "sha256": "5639c2e00fee94ce0581423170999cb43ca3847ab8ddb2a22759b2a73ef90cca"
+      },
+      "note": "new 2026-12-21: open-ended audit list (series/manual only) with Archive; owner-signed"
     }
   },
   "inventory": [
