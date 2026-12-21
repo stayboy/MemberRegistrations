@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — gates named by the owner (migration + wire + USSD review, 2026-12-21); slice + mock cut in progress                         |
+| Status                 | PAUSED — grill round life-events-occurrence-grill open; awaiting the owner answers before the slice dispatches (2026-12-21)        |
 | Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
 | Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
@@ -90,9 +90,15 @@ through `protected-writer`, reviewed under §10a, hash re-pinned in one commit.
 
 ## Grill
 
-No new grill: the frontier was settled by the spec round (R1 22 + R2 19 questions, owner answers,
-approval 2026-12-21, including the two parent decisions confirmed inside approval). The owner's gate
-naming is this round's open item.
+No new grill was planned: the frontier was settled by the spec round (R1 22 + R2 19 questions, owner
+answers, approval 2026-12-21, including the two parent decisions confirmed inside approval).
+
+**Superseded 2026-12-21 (owner):** the owner asked for a thorough grill on the life-events use case
+(birthday was the spec's example, not the feature) — occurrences as the notification-management driver
+for the `non_attended` class. The `grill-flash` seat wrote its own round
+`documents/rounds/life-events-occurrence-grill.md` (20 numbered questions, recommendations + costs);
+round 2 pauses before the worker dispatch until its answers land, then the spec is amended and
+re-approved (behavioural change, §1/§2).
 
 ## Plan
 
