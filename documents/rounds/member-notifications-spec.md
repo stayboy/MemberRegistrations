@@ -776,6 +776,33 @@ Cost: a reminder can arrive after the project or offering has expired; the churc
 event or cancel the pledge to stop it; event end and offering expiry are not reminder expiry; the
 officer worklist may show overdue pledges after expiry.
 
+### Owner answers (2026-12-21)
+
+**Round 1 (Q1-Q22):** accepted as recommended **except** where round 2 or the 2026-12-21 directions
+override: Q2 (officer portal → USSD self-service, see R2-9/R2-10), Q4 (quiet hours → bounded short
+window, R2-11/R2-12), Q13-Q17 personal-reminder shape (superseded by R2-8: event-backed member-added
+reminders). Everything else stands: dispatch through the tick, supersede edits + partial unique,
+ussd channel removed, reminder_events ledger, freeze/cancel semantics, officer retry only,
+archive/purge handling, no read/done states.
+
+**Round 2 (R2-1..R2-19): all yes, with three amendments:**
+
+- **R2-1 amended:** `endDate` may be **null** (open-ended non-attended events allowed); admins audit
+  and clean up stale events periodically — an operational duty recorded in the spec, not an expiry rule.
+- **R2-3 amended:** a non-attended event **may carry occurrences** (Early Bird Sunday recurs weekly):
+  occurrences exist as dates/times for anchoring but there is no headcount/attendance/clock-in — that
+  absence is what makes it non-attended. Reminders anchor to the day (occurrence/event anchors).
+  R2-4 follows: occurrence anchors are allowed where occurrences exist; `starts` remains refused only
+  where it would imply attendance tracking (grill settled in spec: starts allowed on occurrence-anchored
+  non-attended events as a time-critical alert).
+- **R2-7 agreed, extended:** birthday announcements are the same shape — a non-attended event whose
+  occurrences are members' birthdays (per-member occurrence targeting), announced then reminded.
+- **R2-8 amended:** personal reminders are **not dropped** — they are the member's own **paid, added
+  reminder on a scheduled event**, beyond the system/officer set. Event-backed always; metered by the
+  plan allowance like every channel send.
+- **R2-2 (finite dates) is superseded by the R2-1 amendment** (null end allowed); `startDate` still
+  required so anchors resolve.
+
 ## Plan
 
 Grill → amend spec → reviewer pass → owner approval → build rounds (dispatch first, then member
