@@ -170,6 +170,11 @@ test('the add-member route creates the member and lands on the detail', async ({
   await page.getByLabel('Member number').fill('M-1004');
   await page.getByLabel('First name').fill('Yaa');
   await page.getByLabel('Other names').fill('Owusu');
+  // 2026-12-19: date of birth, gender and place of residence are required on create.
+  await page.getByLabel('Date of birth').fill('1992-05-01');
+  await page.getByRole('combobox', { name: 'Gender' }).click();
+  await page.getByRole('option', { name: 'Female' }).click();
+  await page.getByLabel('Place of residence').fill('Kumasi');
   // FR-29a: the three contact fields ride the one create request; the blank WhatsApp field
   // contributes no row at all.
   await page.getByLabel('Phone').fill('+233 24 555 0104');
@@ -199,6 +204,9 @@ test('the add-member route creates the member and lands on the detail', async ({
     memberNo: 'M-1004',
     firstName: 'Yaa',
     lastName: 'Owusu',
+    dob: '1992-05-01',
+    gender: 'female',
+    placeOfResidence: 'Kumasi',
     contacts: [
       { kind: 'phone', value: '+233 24 555 0104' },
       { kind: 'email', value: 'yaa.owusu@example.test' },
@@ -230,6 +238,9 @@ test('a contact value another member owns returns 409 against its field and keep
   await page.getByLabel('Member number').fill('M-1007');
   await page.getByLabel('First name').fill('Akosua');
   await page.getByLabel('Other names').fill('Boateng');
+  await page.getByLabel('Date of birth').fill('1990-01-01');
+  await page.getByRole('combobox', { name: 'Gender' }).click();
+  await page.getByRole('option', { name: 'Female' }).click();
   await page.getByLabel('Place of residence').fill('Adenta');
   // Owned by M-1002 in the fixture register.
   await page.getByLabel('Phone').fill('+233 20 000 0002');
