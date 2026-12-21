@@ -76,6 +76,8 @@ interface Slot {
 
 function createMember(memberNo: string, contacts: Array<{ kind: 'phone'; value: string }>) {
   return request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: 'Suppress',
     lastName: 'Member',

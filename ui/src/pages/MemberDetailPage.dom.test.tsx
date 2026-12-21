@@ -8,6 +8,7 @@ import {
   listMinistries,
   requestMemberVerification,
   revokeMemberVerification,
+  restoreMember,
   type MemberDetail,
   type Ministry,
 } from '../api/members';
@@ -15,6 +16,11 @@ import { ApiError } from '../api/errors';
 import { DATE_TIME_STORAGE_KEY, DateTimeProvider } from '../shell/DateTimeProvider';
 import { ThemeProvider } from '../theme/ThemeProvider';
 import { renderWithProviders } from '../test/render';
+import { PageContextProvider, usePagePublishedContext } from '../assistant/page-context';
+import { AssistantProvider } from '../assistant/AssistantProvider';
+import { AssistantHandoffProvider } from '../assistant/handoff';
+import { AssistantPanel } from '../assistant/AssistantPanel';
+import { SuggestedWorkflows } from '../assistant/SuggestedWorkflows';
 import { MemberDetailPage } from './MemberDetailPage';
 
 /**
@@ -33,6 +39,7 @@ vi.mock('../api/members', async (importOriginal) => {
     listMinistries: vi.fn(),
     requestMemberVerification: vi.fn(),
     revokeMemberVerification: vi.fn(),
+    restoreMember: vi.fn(),
     confirmMember: vi.fn(),
   };
 });
@@ -263,6 +270,7 @@ const fetchMemberDetailMock = vi.mocked(fetchMemberDetail);
 const listMinistriesMock = vi.mocked(listMinistries);
 const requestVerificationMock = vi.mocked(requestMemberVerification);
 const revokeVerificationMock = vi.mocked(revokeMemberVerification);
+const restoreMemberMock = vi.mocked(restoreMember);
 const confirmMemberMock = vi.mocked(confirmMember);
 
 beforeEach(() => {
@@ -634,6 +642,26 @@ describe('MemberDetailPage action row (MR-1..MR-4, AC-MR1..AC-MR3)', () => {
     expect(screen.getByRole('menuitem', { name: 'Restore' })).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: 'Purge' })).toBeInTheDocument();
+  });
+
+  it('guards Restore with the shared confirmation and writes only after it is confirmed', async () => {
+    const user = userEvent.setup();
+    restoreMemberMock.mockResolvedValue({ memberNo: EMPTY.memberNo } as never);
+    fetchMemberDetailMock.mockResolvedValue({
+      member: { ...EMPTY, archivedAt: '2026-02-01T00:00:00.000Z' },
+      etag: '"v4"',
+    });
+    renderDetail(EMPTY.memberNo);
+
+    await user.click(await screen.findByRole('button', { name: 'Actions' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Restore' }));
+
+    const dialog = await screen.findByRole('dialog', { name: /^Restore / });
+    expect(within(dialog).getByText(/returns to the active register/)).toBeVisible();
+    expect(restoreMemberMock).not.toHaveBeenCalled();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Restore member' }));
+    await waitFor(() => expect(restoreMemberMock).toHaveBeenCalledTimes(1));
   });
 
   it('opens the contacts dialog from the menu', async () => {
@@ -1194,5 +1222,114 @@ describe('MemberDetailPage guardian projection (MR-41, AC-MR26)', () => {
       'Via Adwoa Mensah (A-1001)',
     );
     expect(screen.getByRole('button', { name: /View Contacts/ })).toBeVisible();
+  });
+});
+
+describe('the assistant page context (R3, decision 13)', () => {
+  function ContextProbe() {
+    const published = usePagePublishedContext();
+    return <div data-testid="assistant-context">{JSON.stringify(published?.context ?? null)}</div>;
+  }
+
+  it('publishes the typed minimal context only after the record loads', async () => {
+    fetchMemberDetailMock.mockResolvedValueOnce({ member: EMPTY, etag: '"v1"' });
+    renderWithProviders(
+      <MemoryRouter initialEntries={[`/members/${EMPTY.memberNo}`]}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <PageContextProvider>
+              <ContextProbe />
+              <Routes>
+                <Route path="/members/:memberNo" element={<MemberDetailPage />} />
+              </Routes>
+            </PageContextProvider>
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      const published = JSON.parse(screen.getByTestId('assistant-context').textContent ?? 'null');
+      expect(published).toMatchObject({
+        routePattern: '/members/:memberNo',
+        memberNo: EMPTY.memberNo,
+        verification: 'unverified',
+        archived: false,
+        confirmed: false,
+      });
+      expect(published.displayLabel).toContain('Ama');
+      // The context carries no contact value and no name field beyond the label.
+      expect(JSON.stringify(published)).not.toContain('+233');
+    });
+  });
+
+  it('publishes verified, confirmed and archived states truthfully', async () => {
+    fetchMemberDetailMock.mockResolvedValueOnce({
+      member: {
+        ...EMPTY,
+        contacts: DETAIL.contacts,
+        confirmedAt: '2026-01-01T00:00:00.000Z',
+        archivedAt: null,
+      },
+      etag: '"v2"',
+    });
+    renderWithProviders(
+      <MemoryRouter initialEntries={[`/members/${EMPTY.memberNo}`]}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <PageContextProvider>
+              <ContextProbe />
+              <Routes>
+                <Route path="/members/:memberNo" element={<MemberDetailPage />} />
+              </Routes>
+            </PageContextProvider>
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() => {
+      const published = JSON.parse(screen.getByTestId('assistant-context').textContent ?? 'null');
+      expect(published.verification).toBe('verified');
+      expect(published.confirmed).toBe(true);
+      expect(published.hasUnprovenContact).toBe(true);
+    });
+  });
+
+  it('returns focus to the composer after the assistant-opened contacts dialog closes', async () => {
+    const user = userEvent.setup();
+    fetchMemberDetailMock.mockResolvedValueOnce({ member: DETAIL, etag: '"v1"' });
+
+    renderWithProviders(
+      <MemoryRouter initialEntries={[`/members/${DETAIL.memberNo}`]}>
+        <ThemeProvider>
+          <DateTimeProvider>
+            <PageContextProvider>
+              <AssistantHandoffProvider>
+                <AssistantProvider enabled>
+                  <SuggestedWorkflows collapsed={false} />
+                  <AssistantPanel />
+                  <Routes>
+                    <Route path="/members/:memberNo" element={<MemberDetailPage />} />
+                  </Routes>
+                </AssistantProvider>
+              </AssistantHandoffProvider>
+            </PageContextProvider>
+          </DateTimeProvider>
+        </ThemeProvider>
+      </MemoryRouter>,
+    );
+
+    await screen.findByRole('heading', { level: 1 });
+    await user.click(await screen.findByRole('button', { name: 'Manage Contacts' }));
+
+    const dialog = await screen.findByRole('dialog', { name: 'Contacts' });
+    // While the owning dialog is open, focus stays in it (the panel does not take it).
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Write a message' })).toHaveFocus(),
+    );
   });
 });

@@ -32,6 +32,8 @@ async function createMember(memberNo: string): Promise<void> {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Capture',
       lastName: memberNo,

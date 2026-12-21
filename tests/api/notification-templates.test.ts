@@ -125,6 +125,9 @@ async function createMember(
   contacts: Array<{ kind: 'phone' | 'email' | 'whatsapp'; value: string }>,
 ) {
   const response = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName,
     lastName: 'Template',

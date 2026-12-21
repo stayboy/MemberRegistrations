@@ -336,6 +336,9 @@ describe('gateway', () => {
         memberNo: 'M-GATEWAY',
         firstName: 'Gateway',
         lastName: 'Member',
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         contacts: [{ kind: 'phone', value: '0801 555 9001' }],
       });
 

@@ -52,6 +52,8 @@ afterAll(async () => {
 
 async function create(memberNo: string): Promise<void> {
   const response = await request(app).post('/v1/members').set(writeHeaders).send({
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: 'Ama',
     lastName: 'Mensah',
@@ -263,6 +265,8 @@ describe.skipIf(!testDatabaseUrl)('member photo endpoints on the pooled pg drive
 
   it('round-trips the bytes, serves the ETag contract and clears the photo', async () => {
     const created = await request(pgApp).post('/v1/members').set(writeHeaders).send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'PG-PHOTO-1',
       firstName: 'Ama',
       lastName: 'Mensah',

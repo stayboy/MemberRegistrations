@@ -92,6 +92,9 @@ async function createMember(
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Veri',
       lastName: memberNo,
@@ -364,6 +367,9 @@ describe('officer issue (MR-23, MR-24, MR-27, MR-29, MR-35)', () => {
       dob: '1980-01-01',
     });
     const dependent = await request(app).post('/v1/members').set(writeHeaders).send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'VER-D1',
       firstName: 'Dependent',
       lastName: 'One',
@@ -418,6 +424,9 @@ describe('officer issue (MR-23, MR-24, MR-27, MR-29, MR-35)', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'VER-U1',
         firstName: 'Unconfigured',
         lastName: 'Channel',

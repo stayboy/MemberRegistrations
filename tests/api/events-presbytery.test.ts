@@ -22,6 +22,8 @@ async function createMember(
   joinedOn = '2020-01-01',
 ): Promise<void> {
   const response = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: 'Member',
     lastName: memberNo,

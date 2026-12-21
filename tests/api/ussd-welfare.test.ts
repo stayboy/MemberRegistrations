@@ -54,6 +54,7 @@ async function createMember(memberNo: string, phone: string, extra: Record<strin
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: memberNo,
       lastName: 'Member',
@@ -322,6 +323,9 @@ describe('USSD Welfare & Services', () => {
         .post('/v1/members')
         .set(writeHeaders)
         .send({
+          gender: 'female',
+          dob: '1990-01-01',
+          placeOfResidence: 'Accra',
           memberNo: 'W-EMPTY',
           firstName: 'Empty',
           lastName: 'Member',

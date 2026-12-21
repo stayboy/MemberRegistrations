@@ -53,12 +53,15 @@ export function LogCallDialog({
   assignmentId,
   memberName,
   assignedOn,
+  initial,
   onClose,
   onLogged,
 }: {
   assignmentId: string;
   memberName: string;
   assignedOn: string;
+  /** The assistant's guided-flow answers, merged over an empty call form. */
+  initial?: Partial<CallFormValues>;
   onClose: () => void;
   onLogged: () => void;
 }) {
@@ -67,7 +70,10 @@ export function LogCallDialog({
   const { formatDate } = useDateTimeFormat();
   const token = session?.token ?? '';
 
-  const [values, setValues] = useState<CallFormValues>(() => createEmptyCallForm());
+  const [values, setValues] = useState<CallFormValues>(() => ({
+    ...createEmptyCallForm(),
+    ...initial,
+  }));
   const [errors, setErrors] = useState<CallFormErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
 

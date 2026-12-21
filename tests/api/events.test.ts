@@ -61,6 +61,8 @@ beforeAll(async () => {
 
   for (const memberNo of ['EL-001', 'EL-002']) {
     const created = await request(app).post('/v1/members').set(writeHeaders).send({
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Event',
       lastName: memberNo,

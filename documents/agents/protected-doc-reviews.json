@@ -427,6 +427,42 @@
       "attestation": "Section 10a ACCEPT on the exact bytes by the free 1214 seat: hash recomputed and matched; diff confined to the two row pointers and one drift bullet; accuracy checked against reasonSmsCaption and the re-shot captures; placement matches README step 2. Re-attested after the reformat: whitespace-normalised diff vs HEAD shows only the accepted pointers and bullet.",
       "at": "2026-12-20T04:47:53.551Z",
       "fallbackReason": "Ranking first rung: the free OpenCode serving of 1214 (probed PROBE_OK 2026-12-19) ran this section 10a pass; recorded per the record convention for window-seat reviews."
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "6b3fd6b200c44da097b445231fbd00f4536b3fd2ef44637df59f036c5b19d33d",
+      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1214, 1214-first non-code ranking; free rung hit usage limit and ollama-cloud weekly-limited 2026-12-20)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Non-code reviews rank 1214 first under AGENTS.md section 10a; the free opencode 1214 rung hit its free usage limit on dispatch and the ollama-cloud provider is weekly-limited on 2026-12-20, so the next 1214 rung on cline-pass served the review.",
+      "reason": "changes: appends 10 assistant baseline rows (assistant-shell-expanded, assistant-rail-menu, assistant-view-more, assistant-panel-open, assistant-flow-step, assistant-flow-validation, assistant-flow-reach, assistant-flow-summary, assistant-flow-paste, assistant-panel-360) plus one paragraph naming round assistant-r3-pilot, the second flag-on build (VITE_ASSISTANT=true, port 4174, capture-assistant config, zero-tolerance verify twin), and that the default flag-off suite is unchanged except re-shot member-add.png (required-field labels/asterisks and Select gender placeholder); purely additive, 16 lines. why: R3 implementation round shot 10 committed assistant baselines from the flag-on build; this protected README is their durable index mirroring every capture name/screen/viewport/mock reference. rejected: editing PNGs by hand, re-shooting flag-off baselines, changing existing rows/notes, a runtime flag in the default suite. P3 dispositions: P3-1 (uncaptured signed mock 06) and P3-3 (\"verified by\" evidence) recorded in the round doc; P3-2 (commands from ui/) recorded in the round doc; P3-4 intro unchanged by design.",
+      "verdict": "accepted",
+      "attestation": "Reviewed the exact hash-matched bytes of .gates/review-baseline-readme-r3.md (64,112 bytes; recomputed normalized SHA-256 6b3fd6b200c44da097b445231fbd00f4536b3fd2ef44637df59f036c5b19d33d matches the pinned value) against the recorded reason, AGENTS.md sections 10a/14, the protected-documents policy, the assistant capture/verify specs and configs, ui/package.json, the baseline folder, and round assistant-r3-pilot Plan/Verification. All ten added rows exist as PNG + capture case + verify case with correct 1440x990 / 360x988 viewports and signed chat-assistant mock references; the flag-on build details and the member-add.png re-shoot note are accurate; the change is purely additive (16 lines) and Prettier/pipe alignment pass. Four non-blocking P3 gap notes are recorded and none contradicts the text; no blocking P1/P2 findings remain.",
+      "at": "2026-12-20T07:15:33.987Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "2da49d2993b4eb4c2d640a342e9d9b221c0c9381f28cab0f94d62d7e2e7b655e",
+      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1214, 1214-first non-code ranking per AGENTS.md section 10a; free rung hit dispatch limit and ollama-cloud weekly-limited 2026-12-20)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Non-code reviews rank 1214 first under AGENTS.md section 10a; the free opencode 1214 rung hit its free usage limit on dispatch and ollama-cloud is weekly-limited on 2026-12-20, so the next 1214 rung on cline-pass served this confirmation review.",
+      "reason": "changes: assistant-captures paragraph only - replaces the removed npm run capture:assistant / capture:assistant:verify script names with direct Playwright invocations (npx playwright test --config playwright.capture-assistant.config.ts from ui/, verified by playwright.verify-assistant.config.ts at zero tolerance). why: the R3 change set dropped the ui/package.json script additions because check-round R8 requires the root lockfile to move with any manifest move and a scripts-only change produces no lockfile diff. rejected: keeping the scripts with a cosmetic lockfile change, and bypassing the pre-commit gate. P3 dispositions: command-location ambiguity resolved by \"from ui/\"; uncaptured mock 06 and intro wording remain non-blocking notes recorded in the round doc.",
+      "verdict": "accepted",
+      "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-2.md (normalized SHA-256 2da49d2993b4eb4c2d640a342e9d9b221c0c9381f28cab0f94d62d7e2e7b655e; 491 lines, byte-identical to the worktree README) against the prior accepted text; the only delta is the assistant-captures paragraph lines 161-164. The paragraph now invokes the capture config directly from ui/ with npx playwright test --config playwright.capture-assistant.config.ts, with ui/package.json confirmed free of the removed assistant scripts, both configs present on port 4174 with VITE_ASSISTANT=true, the verify twin at zero tolerance, and Prettier passing. The ten captures, the flag-off-unchanged-except-member-add.png claim and all other rows/notes are unchanged and still accurate. Findings disposed: prior P3-2 resolved by the new wording; P3-1, P3-3 and P3-4 remain non-blocking notes; no blocking findings. The reviewed bytes are accepted for the protected-doc-reviews.json entry.",
+      "at": "2026-12-21T09:49:41.112Z"
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809",
+      "reviewedBy": "reviewer-pro seat (cline-pass/cline-pass/deepseek-v4.1-flash-1214, 1214-first non-code ranking; free rung hit dispatch limit and ollama-cloud weekly-limited 2026-12-20/21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Non-code reviews rank 1214 first under AGENTS.md section 10a; the free opencode 1214 rung hit its free usage limit on dispatch and ollama-cloud is weekly-limited, so the next 1214 rung on cline-pass served this confirmation review.",
+      "reason": "changes: re-applied the accepted R3 assistant additions (10 rows + paragraph invoking the capture configs directly from ui/) onto current main after merge resolution (12 insertions, 0 deletions vs origin/main); supersedes the pre-merge text accepted as 2da49d29. why: main moved (#379-#382) during review, reformatting the table and re-shooting reason-editor baselines; the merged text must be re-pinned. rejected: dropping the assistant rows, keeping superseded text, or a cosmetic lockfile change to keep removed npm scripts. Prior P3 notes carry over non-blocking (mock 06 uncaptured, round-doc evidence, intro unchanged).",
+      "verdict": "accepted",
+      "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-merged.md (normalized SHA-256 633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809; byte-identical to ui/e2e/baseline/README.md, 489 lines) and verified the merge resolution against origin/main: removing lines 149-160 restores main blob exactly, so the delta is precisely the 10 accepted assistant rows plus the accepted paragraph (12 insertions, 0 deletions). Main reformatted table and reason-editor notes intact, Prettier passes, all 10 rows match PNGs/cases/viewports/signed mocks. Prior P3 notes carry over non-blocking; no blocking findings; reviewed bytes accepted for the record entry.",
+      "at": "2026-12-21T09:54:12.583Z"
     }
   ],
   "previousWindowSeats": ["mimo-v2.6-pro", "deepseek-v4.1-flash-1017", "deepseek-v4.1-flash:1214"]

@@ -224,6 +224,9 @@ async function previewContract({ app, db }: Contract): Promise<void> {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'M-PREVIEW-1',
       firstName: 'Ada',
       lastName: 'Mensah',

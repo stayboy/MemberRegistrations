@@ -59,6 +59,9 @@ beforeAll(async () => {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo: 'M-DEL-1',
       firstName: 'Ada',
       lastName: 'Delivery',

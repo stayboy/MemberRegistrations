@@ -2,6 +2,8 @@ import { Button, Tooltip, makeStyles, tokens } from '@fluentui/react-components'
 import { PanelLeftContractRegular, PanelLeftExpandRegular } from '@fluentui/react-icons';
 import { Link, useLocation } from 'react-router-dom';
 import { DateTimeMenu } from '../components/DateTimeMenu';
+import { SuggestedWorkflows } from '../assistant/SuggestedWorkflows';
+import { assistantEnabled } from '../assistant/flag';
 import { visibleNavItems, type NavSection } from './navigation';
 import { ThemeControl } from './ThemeControl';
 
@@ -218,6 +220,10 @@ export function Sidebar({
           })}
         </ul>
       </nav>
+
+      {assistantEnabled() && pathname !== '/connect' ? (
+        <SuggestedWorkflows key={pathname} collapsed={collapsed} />
+      ) : null}
 
       <div className={styles.footer}>
         <DateTimeMenu collapsed={collapsed} />

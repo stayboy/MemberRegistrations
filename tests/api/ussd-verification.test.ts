@@ -57,6 +57,9 @@ async function createMember(
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Ussd',
       lastName: memberNo,

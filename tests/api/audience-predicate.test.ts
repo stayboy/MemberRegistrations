@@ -260,6 +260,7 @@ describe('clocking is authority, not audience', () => {
         .post('/v1/members')
         .set(writeHeaders)
         .send({
+          placeOfResidence: 'Accra',
           memberNo,
           firstName: 'Clock',
           lastName: memberNo,

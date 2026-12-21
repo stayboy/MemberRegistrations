@@ -43,6 +43,8 @@ async function createEvent(dates: string[]): Promise<string> {
 
 async function createMember(memberNo: string): Promise<string> {
   const response = await request(app).post('/v1/members').set(writeHeaders).send({
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: 'Ama',
     lastName: 'Mensah',

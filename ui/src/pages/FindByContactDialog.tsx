@@ -87,9 +87,12 @@ function errorMessage(error: unknown): string {
  */
 export function FindByContactDialog({
   open,
+  initialContact,
   onOpenChange,
 }: {
   open: boolean;
+  /** The assistant's contact guard: an in-memory value searched inside this dialog. */
+  initialContact?: string;
   onOpenChange: (open: boolean) => void;
 }) {
   const styles = useStyles();
@@ -97,8 +100,8 @@ export function FindByContactDialog({
   const token = session?.token ?? '';
   const queryClient = useQueryClient();
 
-  const [contact, setContact] = useState('');
-  const [submittedContact, setSubmittedContact] = useState('');
+  const [contact, setContact] = useState(initialContact ?? '');
+  const [submittedContact, setSubmittedContact] = useState(initialContact ?? '');
   const [contactsFor, setContactsFor] = useState<MemberSummary | null>(null);
 
   const trimmed = contact.trim();

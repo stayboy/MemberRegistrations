@@ -96,6 +96,7 @@ beforeAll(async () => {
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      placeOfResidence: 'Accra',
       memberNo: 'M-5001',
       firstName: 'Ama',
       lastName: 'Mensah',
@@ -317,6 +318,7 @@ describe('imports', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        placeOfResidence: 'Accra',
         memberNo: 'M-5002',
         firstName: 'Bisi',
         lastName: 'Okafor',
@@ -800,6 +802,9 @@ describe('generation backfill', () => {
       {
         memberNo: 'M-5101',
         firstName: 'Manual',
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         lastName: 'First',
         joinedOn: '2026-12-01',
         contacts: reachableContacts(),
@@ -807,6 +812,9 @@ describe('generation backfill', () => {
       {
         memberNo: 'M-5102',
         firstName: 'Imported',
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         lastName: 'Second',
         joinedOn: '2026-12-01',
         contacts: reachableContacts(),
@@ -1111,7 +1119,13 @@ describe('event attendance per session', () => {
       const created = await request(app)
         .post('/v1/members')
         .set(writeHeaders)
-        .send({ ...member, contacts: reachableContacts() });
+        .send({
+          gender: 'female',
+          dob: '1990-01-01',
+          placeOfResidence: 'Accra',
+          ...member,
+          contacts: reachableContacts(),
+        });
       expect(created.status).toBe(201);
     }
 
@@ -1119,6 +1133,9 @@ describe('event attendance per session', () => {
       .post('/v1/members')
       .set(writeHeaders)
       .send({
+        gender: 'female',
+        dob: '1990-01-01',
+        placeOfResidence: 'Accra',
         memberNo: 'M-7004',
         firstName: 'Archived',
         lastName: 'Member',

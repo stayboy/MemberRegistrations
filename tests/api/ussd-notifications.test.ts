@@ -89,6 +89,9 @@ async function createMember(memberNo: string, phones: string[], email?: string) 
   }));
   if (email) contacts.push({ kind: 'email', value: email });
   const response = await request(app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo,
     firstName: memberNo,
     lastName: 'Reader',

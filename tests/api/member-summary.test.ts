@@ -89,6 +89,9 @@ beforeAll(async () => {
   today = new Date().toISOString().slice(0, 10);
 
   const member = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'SUM-1001',
     firstName: 'Ama',
     lastName: 'Mensah',
@@ -96,6 +99,9 @@ beforeAll(async () => {
   });
   expect(member.status).toBe(201);
   const empty = await request(harness.app).post('/v1/members').set(writeHeaders).send({
+    gender: 'female',
+    dob: '1990-01-01',
+    placeOfResidence: 'Accra',
     memberNo: 'SUM-1002',
     firstName: 'Kojo',
     lastName: 'Owusu',

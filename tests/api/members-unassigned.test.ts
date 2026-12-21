@@ -18,6 +18,9 @@ async function create(memberNo: string, extra: Record<string, unknown> = {}): Pr
     .post('/v1/members')
     .set(writeHeaders)
     .send({
+      gender: 'female',
+      dob: '1990-01-01',
+      placeOfResidence: 'Accra',
       memberNo,
       firstName: 'Test',
       lastName: memberNo,
