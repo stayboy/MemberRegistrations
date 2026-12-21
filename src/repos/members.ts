@@ -23,6 +23,7 @@ import {
 } from '../domain/contacts.js';
 import { seriesStart, todayIn } from '../domain/series.js';
 import type { PhotoContentType } from '../domain/photos.js';
+import { cancelPendingRemindersForMember } from './reminders.js';
 import { legacyProjection } from '../domain/audiences.js';
 import type { AudienceMember } from '../domain/audience-evaluator.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
@@ -1384,6 +1385,7 @@ export class MemberRepository {
           updatedBy: actor,
         })
         .where(eq(members.id, row.id));
+      await cancelPendingRemindersForMember(tx, row.id, 'member_archived', actor, 'admin');
     });
   }
 
@@ -1482,6 +1484,7 @@ export class MemberRepository {
           updatedBy: actor,
         })
         .where(eq(members.id, row.id));
+      await cancelPendingRemindersForMember(tx, row.id, 'member_purged', actor, 'admin');
     });
   }
 

@@ -4226,7 +4226,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Schedule a reminder record',
           description:
-            'Only a pending or overdue pledge accepts reminders. A date before today (UTC) is 422 invalid_reminder_date; a duplicate (pledge, date, channel) is 409.',
+            'Only a pending or overdue pledge accepts reminders. Channels are email, sms or whatsapp (ussd is an inbox body, never a reminder delivery channel). A date before today (UTC) is 422 invalid_reminder_date; a duplicate live (pledge, date, channel) is 409.',
           parameters: [
             { name: 'id', in: 'path', required: true, schema: { type: 'string' } },
             actorHeader,
@@ -4241,6 +4241,25 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             404: notFound,
             409: conflict,
             422: validation,
+          },
+        },
+      },
+
+      '/v1/pledges/{id}/reminders/{reminderId}/retry': {
+        parameters: [idParam('id'), idParam('reminderId')],
+        post: {
+          summary: 'Retry a failed pledge reminder once (officer verb)',
+          description:
+            "Accepts only a `failed` reminder (`409 reminder_not_failed` otherwise). Resets it to `pending`, records `retried` in `reminder_events` with the actor and `source = admin`, reserves its plan unit (an adjustment row when the first reservation was finalised) and re-enqueues one send attempt keyed to the same reminder unit. The tick never auto-resends a failed reminder. When the channel's monthly allowance is exhausted, nothing is enqueued: the row becomes `cancelled` with `reason: plan_allowance`, the `plan_allowance` skip is recorded in the ledger, and the free inbox row is written; the 200 response carries that cancelled row. Responses carry Cache-Control: no-store.",
+          parameters: [actorHeader],
+          responses: {
+            200: json(
+              'The reminder after the verb: pending when admitted, or cancelled with reason plan_allowance when the allowance is exhausted.',
+              'Reminder',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: problem('The reminder is not failed (reminder_not_failed).'),
           },
         },
       },

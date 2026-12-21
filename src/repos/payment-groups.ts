@@ -14,6 +14,7 @@ import { sqlState } from '../errors/sqlstate.js';
 import type { PaymentGateway, PaymentItem, PaymentPayer } from '../payments/gateway.js';
 import type { ContributionRepository } from './contributions.js';
 import type { ContributionItem } from '../schemas/contributions.js';
+import { cancelPendingRemindersForPledge } from './reminders.js';
 import type {
   CreatePaymentGroupInput,
   PaymentCallbackInput,
@@ -445,6 +446,13 @@ export class PaymentGroupRepository {
         `insert into pledge_events (pledge_id, kind, actor)
          values ($1, 'honored', $2)`,
         [pledge.id, `gateway:${reference}`],
+      );
+      await cancelPendingRemindersForPledge(
+        db,
+        pledge.id,
+        'pledge_settled',
+        `gateway:${reference}`,
+        'gateway',
       );
       return;
     }

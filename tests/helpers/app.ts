@@ -173,7 +173,7 @@ export interface MemoryJob {
   id: string;
   kind: string;
   payload: unknown;
-  options?: { singletonKey?: string; startAfter?: Date };
+  options?: { singletonKey?: string; startAfter?: Date; attempts?: number };
 }
 
 /** A queue double: it records enqueues and can drain a kind through its handler. */
@@ -188,7 +188,7 @@ export class MemoryQueue implements Queue {
   async enqueue(
     kind: string,
     payload: unknown,
-    options?: { singletonKey?: string; startAfter?: Date },
+    options?: { singletonKey?: string; startAfter?: Date; attempts?: number },
   ): Promise<string | null> {
     this.sequence += 1;
     const id = `job-${this.sequence}`;

@@ -222,12 +222,19 @@ export function createPgBossQueue(options: PgBossQueueOptions): Queue {
 
     async enqueue(kind: string, payload: unknown, enqueueOptions: EnqueueOptions = {}) {
       if (!boss) throw new Error(`queue.enqueue(${kind}) was called before queue.start()`);
-      const sendOptions: { singletonKey?: string; startAfter?: Date } = {};
+      const sendOptions: {
+        singletonKey?: string;
+        startAfter?: Date;
+        retryLimit?: number;
+      } = {};
       if (enqueueOptions.singletonKey !== undefined) {
         sendOptions.singletonKey = enqueueOptions.singletonKey;
       }
       if (enqueueOptions.startAfter !== undefined) {
         sendOptions.startAfter = enqueueOptions.startAfter;
+      }
+      if (enqueueOptions.attempts !== undefined) {
+        sendOptions.retryLimit = Math.max(0, enqueueOptions.attempts - 1);
       }
       const data = payload === undefined ? null : (payload as object | null);
       return boss.send(kind, data, sendOptions);

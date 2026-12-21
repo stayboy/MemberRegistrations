@@ -1538,8 +1538,9 @@ function renderedNotificationItem(context: UssdContext, session: UssdSessionInfo
   const actions: string[] = [`1 ${t('notifications.open')}`];
   const options: UssdOption[] = [{ key: '1', label: t('notifications.open') }];
   // A system message has no event and no period, so it never offers a mute
-  // (N-11); `3` appears only when the event carries a live period.
-  if (message?.kind === 'event') {
+  // (N-11); `3` appears only when the event carries a live period. A reminder
+  // renders like an event row (member-notifications spec Q18).
+  if (message?.kind === 'event' || message?.kind === 'reminder') {
     actions.push(`2 ${t('notifications.mute_event')}`);
     options.push({ key: '2', label: t('notifications.mute_event') });
     if (context.notificationPeriod) {
@@ -3985,7 +3986,7 @@ export async function advance(
       }
     }
     if (value === '2') {
-      if (message.kind !== 'event' || !message.eventId) {
+      if ((message.kind !== 'event' && message.kind !== 'reminder') || !message.eventId) {
         return invalid(state, context, 'error.invalid_choice');
       }
       return {
@@ -4006,7 +4007,7 @@ export async function advance(
     }
     if (value === '3') {
       const period = context.notificationPeriod;
-      if (message.kind !== 'event' || !period) {
+      if ((message.kind !== 'event' && message.kind !== 'reminder') || !period) {
         return invalid(state, context, 'error.invalid_choice');
       }
       return {

@@ -770,15 +770,17 @@ export const notificationDeliveryListSchema = z.object({
  */
 export const notificationInboxMessageSchema = z.object({
   id: z.string(),
-  /** `event` is a slot's broadcast; `system` is a notice with no event (N-14). */
-  kind: z.enum(['event', 'system']),
-  /** The derived title: the event name and slot kind, or the system notice's title. */
+  /** `event` is a slot's broadcast; `system` is a notice with no event (N-14); `reminder` is a pledge reminder. */
+  kind: z.enum(['event', 'system', 'reminder']),
+  /** The derived title: the event name and slot kind, the system notice's title, or the event/offering label. */
   title: z.string(),
   /** The rendered body, as the text the member received. */
   bodyText: z.string(),
   eventId: z.string().nullable(),
   eventName: z.string().nullable(),
   instanceId: z.string().nullable(),
+  /** The reminder the message came from (`reminder:<id>`); null for other kinds. */
+  reminderId: z.string().nullable(),
   /** The slot the message came from; null for a system message. */
   slotKind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']).nullable(),
   /** The instant its instance was due, which the drawer dates the message by; null for a system message. */

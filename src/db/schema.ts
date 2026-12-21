@@ -1360,6 +1360,8 @@ export const notificationMessages = pgTable(
     flierId: uuid('flier_id'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     readAt: timestamp('read_at', { withTimezone: true }),
+    // 0047 appended the reminder pointer; ALTER TABLE adds it after read_at.
+    reminderId: text('reminder_id'),
   },
   (table) => [
     foreignKey({
@@ -1382,7 +1384,10 @@ export const notificationMessages = pgTable(
       columns: [table.flierId],
       foreignColumns: [eventFliers.id],
     }),
-    check('notification_messages_kind_check', sql`${table.kind} in ('event', 'system')`),
+    check(
+      'notification_messages_kind_check',
+      sql`${table.kind} in ('event', 'system', 'reminder')`,
+    ),
     check(
       'notification_messages_event_shape_check',
       sql`${table.kind} <> 'event' or (${table.instanceId} is not null and ${table.eventId} is not null)`,
@@ -1391,9 +1396,16 @@ export const notificationMessages = pgTable(
       'notification_messages_system_shape_check',
       sql`${table.kind} <> 'system' or (${table.instanceId} is null and ${table.eventId} is null)`,
     ),
+    check(
+      'notification_messages_reminder_shape_check',
+      sql`${table.kind} <> 'reminder' or (${table.eventId} is not null and ${table.instanceId} is null and ${table.reminderId} is not null)`,
+    ),
     uniqueIndex('notification_messages_instance_member')
       .on(table.instanceId, table.memberId)
       .where(sql`${table.instanceId} is not null`),
+    uniqueIndex('notification_messages_reminder_id')
+      .on(table.reminderId)
+      .where(sql`${table.reminderId} is not null`),
     index('notification_messages_inbox').on(
       table.memberId,
       sql`(${table.readAt} is not null)`,

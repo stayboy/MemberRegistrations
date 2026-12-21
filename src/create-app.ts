@@ -205,7 +205,7 @@ export function createApp(options: AppOptions): Express {
   const offerings = new OfferingRepository(options.db);
   const visitorPhonePepper = options.visitorPhonePepper ?? DEFAULT_VISITOR_PHONE_PEPPER;
   const contributions = new ContributionRepository(options.db, visitorPhonePepper);
-  const pledges = new PledgeRepository(options.db);
+  const pledges = new PledgeRepository(options.db, options.notificationQueue);
   const gateway = options.paymentGateway ?? new StubPaymentGateway();
   const paymentGroups = new PaymentGroupRepository(
     options.db,
