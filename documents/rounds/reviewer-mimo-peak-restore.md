@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                               |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner direction 2026-12-21; protected amendment under review                                                                                           |
+| Status                 | ACCEPTED — owner direction 2026-12-21; protected amendment reviewed ACCEPT on the mimo peak seat                                                              |
 | Tier                   | 1 — review-seat ranking and worker model only, no product behaviour                                                                                           |
 | Mode                   | `attended` (owner gave the direction directly, 2026-12-21)                                                                                                    |
 | Base                   | `4cbb753`                                                                                                                                                     |
@@ -47,7 +47,7 @@ slice gate run.
 
 ## Acceptance
 
-Pending owner review.
+**ACCEPTED.** Section 10a review on ollama-cloud/mimo-v2.6-pro (peak seat): REWORK (3 findings: stale peak parenthetical in §10a, off-peak code-reviewer fall-through, stale worker-window sentence in the policy paragraph) then **ACCEPT** on the fixed bytes. The §10a record entries for AGENTS.md and documents/agents/orchestrator-policy.md are re-pinned in this commit with the amended text. Owner direction 2026-12-21: reviewer-pro peak mimo chain, off-peak unchanged; worker-flash 1214 free first, minimax flash fallback both windows.
 
 ## Seats
 
