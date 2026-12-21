@@ -485,6 +485,17 @@
       "at": "2026-12-21T19:53:40.404Z",
       "reason": "changes: three owner-signed states appended under states for round member-reminder-calendar — 33-event-create-non-attended (compact create with event type, occurrence source, member-date anchor, nullable end, audience, offerings-refusal warning), 34-event-detail-member-date, 35-open-ended-events (series/manual audit list with Archive); signed by owner 2026-12-21 with signed.sha256 == mock.sha256; parent recomputed the PNG bytes and matched. why: owner signed the round-2 mock states; existing states untouched. rejected: stacked radio cards (non-compact); member-date events in the audit list.",
       "attestation": "Section 10a ACCEPT on the exact added JSON bytes (off-peak reviewer-pro rung ollama-cloud/deepseek-v4.1-flash:1214): additions only, existing states untouched; 14 states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case; mockups/ussd/reminders/ grouping followed; notes match history.json; parent recomputed the 14 PNG digests and all match (P3-1 closed); the P3-2 note wording difference is harmless."
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "420a34065267d2881d4f6ed4f97c26a2a631e0af5bafe700b9b482da67313003",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: owner direction 2026-12-21 corrects off-peak reviewer-pro to rank deepseek-v4-pro build 0813 first with the 1214 rungs behind it; peak stays the mimo chain (ollama-cloud mimo-v2.6-pro, its cline-pass serving, then 0813). Sections 3 (Tier 2 code-reviewer fall-through and non-code ranking) and 10a updated; budget sentences now read \"0813 or the other leading candidate for that window\"; the failure-parks sentence reads \"the window's leading rung other than 0813\". why: the 2026-12-21 morning direction had left off-peak 1214-first; owner corrected it to 0813 first for off-peak. rejected: leaving off-peak 1214-first; the stale \"next non-1214 rung\" wording.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the off-peak first rank (ollama-cloud/deepseek-v4-pro:0813): REWORK (P2 peak list omitted the cline-pass mimo rung; P3 stale next non-1214 wording; P3 ambiguous leading rung at peak) then ACCEPT after fixes; sections 3 and 10a agree with each other and with seats.json reviewer-pro.offPeak; worker and grill seat wording untouched and consistent.",
+      "at": "2026-12-21T19:57:26.392Z"
     }
   ],
   "previousWindowSeats": [
