@@ -3332,4 +3332,155 @@ alter table notification_defaults
   check (sms_max_segments between 1 and 10);
 `,
   },
+  {
+    version: '0047_member_notifications_dispatch',
+    sql: `
+-- Round 1 of the member-notifications spec: pledge-reminder dispatch, the
+-- append-only reminder ledger, the reminder inbox row and the SP-FR-4 fifth
+-- admission point's service_usage ledger. Additive: legacy ussd reminder rows
+-- stay readable (the narrowed channel check is NOT VALID), and the old
+-- (pledge, date, channel) unique becomes a live-row partial unique so history
+-- never blocks re-adding a date (supersede edits).
+create table service_plans (
+  id text primary key,
+  label text not null,
+  limits jsonb not null,
+  constraint service_plans_id_check check (id in ('free', 'starter', 'standard', 'growth')),
+  constraint service_plans_label_check check (char_length(btrim(label)) > 0)
+);
+
+create table service_plan_settings (
+  id text primary key default 'church',
+  plan_id text not null,
+  changed_at timestamptz not null default now(),
+  changed_by text not null,
+  constraint service_plan_settings_id_check check (id = 'church'),
+  constraint service_plan_settings_plan_fkey
+    foreign key (plan_id) references service_plans(id)
+);
+
+create table service_plan_events (
+  id uuid primary key default gen_random_uuid(),
+  from_plan_id text,
+  to_plan_id text not null,
+  changed_at timestamptz not null default now(),
+  changed_by text not null,
+  note text,
+  constraint service_plan_events_from_fkey
+    foreign key (from_plan_id) references service_plans(id),
+  constraint service_plan_events_to_fkey
+    foreign key (to_plan_id) references service_plans(id)
+);
+create index service_plan_events_changed on service_plan_events (changed_at desc, id desc);
+
+create table service_usage (
+  id uuid primary key default gen_random_uuid(),
+  plan_id text not null,
+  kind text not null,
+  channel text,
+  period_start date not null,
+  instance_ref text not null,
+  quantity integer not null,
+  status text not null default 'reserved',
+  adjustment boolean not null default false,
+  created_at timestamptz not null default now(),
+  finalized_at timestamptz,
+  constraint service_usage_plan_fkey
+    foreign key (plan_id) references service_plans(id),
+  constraint service_usage_kind_check
+    check (kind in ('channel_out', 'channel_in', 'ai_requests')),
+  constraint service_usage_channel_check
+    check (channel is null or channel in ('sms', 'email', 'whatsapp', 'ussd')),
+  constraint service_usage_channel_required_check
+    check ((kind in ('channel_out', 'channel_in') and channel is not null)
+      or (kind = 'ai_requests' and channel is null)),
+  constraint service_usage_quantity_check check (quantity >= 0),
+  constraint service_usage_status_check check (status in ('reserved', 'final')),
+  constraint service_usage_finalized_check
+    check ((status = 'reserved' and finalized_at is null)
+      or (status = 'final' and finalized_at is not null)),
+  constraint service_usage_period_check
+    check (period_start = date_trunc('month', period_start)::date)
+);
+-- At most one non-adjustment reservation per unit; retries append an
+-- adjustment row so a finalised zero stays immutable.
+create unique index service_usage_reservation_key
+  on service_usage (kind, channel, instance_ref) where adjustment = false;
+
+insert into service_plans (id, label, limits) values
+  ('free', 'Free', '{
+     "activeMembers": 100, "sms": 500, "email": 2000, "whatsapp": 100, "ussd": 100,
+     "aiRequests": 100, "aiMaxOutputTokens": 500, "aiLevels": ["quick"]
+   }'::jsonb),
+  ('starter', 'Starter', '{
+     "activeMembers": 500, "sms": 2000, "email": 10000, "whatsapp": 500, "ussd": 500,
+     "aiRequests": 500, "aiMaxOutputTokens": 1500, "aiLevels": ["quick", "thoughtful"]
+   }'::jsonb),
+  ('standard', 'Standard', '{
+     "activeMembers": 2500, "sms": 12000, "email": 50000, "whatsapp": 2500, "ussd": 2500,
+     "aiRequests": 1500, "aiMaxOutputTokens": 1500, "aiLevels": ["quick", "thoughtful"]
+   }'::jsonb),
+  ('growth', 'Growth', '{
+     "activeMembers": 10000, "sms": 50000, "email": 250000, "whatsapp": 10000, "ussd": 10000,
+     "aiRequests": 6000, "aiMaxOutputTokens": 4000,
+     "aiLevels": ["quick", "thoughtful", "deep"]
+   }'::jsonb);
+
+insert into service_plan_settings (id, plan_id, changed_by)
+  values ('church', 'standard', 'seed');
+insert into service_plan_events (from_plan_id, to_plan_id, changed_by, note)
+  values (null, 'standard', 'seed', 'seed');
+
+create table reminder_events (
+  id uuid primary key default gen_random_uuid(),
+  reminder_id text not null,
+  reminder_kind text not null,
+  pledge_id uuid,
+  member_id uuid not null,
+  kind text not null,
+  scheduled_for date not null,
+  channel text not null,
+  actor text not null,
+  source text not null,
+  reason text,
+  at timestamptz not null default now(),
+  constraint reminder_events_reminder_kind_check
+    check (reminder_kind in ('pledge', 'member')),
+  constraint reminder_events_kind_check
+    check (kind in ('created', 'moved', 'cancelled', 'held', 'sent', 'failed', 'skipped', 'retried')),
+  constraint reminder_events_channel_check
+    check (channel in ('email', 'sms', 'whatsapp', 'ussd')),
+  constraint reminder_events_pledge_fkey
+    foreign key (pledge_id) references pledges(id),
+  constraint reminder_events_member_fkey
+    foreign key (member_id) references members(id)
+);
+create index reminder_events_reminder on reminder_events (reminder_id, at, id);
+create index reminder_events_pledge on reminder_events (pledge_id, at desc, id desc);
+
+alter table reminders add column if not exists reason text;
+alter table reminders add column if not exists claimed_at timestamptz;
+alter table reminders
+  drop constraint if exists reminders_pledge_id_scheduled_for_channel_key;
+create unique index reminders_live_key
+  on reminders (pledge_id, scheduled_for, channel) where status in ('pending', 'failed');
+alter table reminders drop constraint if exists reminders_channel_check;
+alter table reminders
+  add constraint reminders_channel_check
+  check (channel in ('email', 'sms', 'whatsapp')) not valid;
+
+alter table notification_messages add column if not exists reminder_id text;
+alter table notification_messages drop constraint if exists notification_messages_kind_check;
+alter table notification_messages
+  add constraint notification_messages_kind_check
+  check (kind in ('event', 'system', 'reminder'));
+alter table notification_messages
+  drop constraint if exists notification_messages_reminder_shape_check;
+alter table notification_messages
+  add constraint notification_messages_reminder_shape_check
+  check (kind <> 'reminder' or (event_id is not null and instance_id is null and reminder_id is not null));
+create unique index notification_messages_reminder_id
+  on notification_messages (reminder_id) where reminder_id is not null;
+`,
+  },
 ];

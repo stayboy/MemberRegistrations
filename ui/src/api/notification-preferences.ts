@@ -58,13 +58,15 @@ export interface NotificationPreferenceRow {
  */
 export interface NotificationInboxMessage {
   readonly id: string;
-  /** `event` is a slot's broadcast; `system` is a notice with no event. */
-  readonly kind: 'event' | 'system';
+  /** `event` is a slot's broadcast; `system` is a notice with no event; `reminder` is a pledge reminder. */
+  readonly kind: 'event' | 'system' | 'reminder';
   readonly title: string;
   readonly bodyText: string;
   readonly eventId: string | null;
   readonly eventName: string | null;
   readonly instanceId: string | null;
+  /** The reminder row's ref (`reminder:<id>`), or null for other kinds. */
+  readonly reminderId: string | null;
   readonly slotKind: 'announce' | 'reminder' | 'starts' | 'last' | 'change' | null;
   readonly sentAt: string | null;
   readonly createdAt: string;

@@ -15,6 +15,12 @@ import {
   ValidationError,
 } from '../errors/domain-errors.js';
 import { sqlState } from '../errors/sqlstate.js';
+import type { Queue } from '../queue/port.js';
+import {
+  cancelPendingRemindersForPledge,
+  insertReminderEvent,
+  retryFailedReminder,
+} from './reminders.js';
 import type {
   AddReminderInput,
   CreatePledgeInput,
@@ -88,6 +94,7 @@ type ReminderRow = {
   scheduled_for: unknown;
   channel: string;
   status: string;
+  reason: string | null;
   sent_at: unknown;
 };
 
@@ -165,7 +172,7 @@ const KIND_LABELS: Record<string, string> = {
 };
 
 const REMINDER_COLUMNS = `
-  id, pledge_id, scheduled_for, channel, status, sent_at`;
+  id, pledge_id, scheduled_for, channel, status, reason, sent_at`;
 
 function isoDate(value: unknown): string | null {
   if (value === null || value === undefined) return null;
@@ -246,12 +253,16 @@ function reminderFromRow(row: ReminderRow): ReminderItem {
     scheduledFor: isoDate(row.scheduled_for)!,
     channel: row.channel as ReminderItem['channel'],
     status: row.status as ReminderItem['status'],
+    reason: row.reason,
     sentAt: isoTimestamp(row.sent_at),
   };
 }
 
 export class PledgeRepository {
-  constructor(private readonly db: Db) {}
+  constructor(
+    private readonly db: Db,
+    private readonly queue?: Queue,
+  ) {}
 
   async create(input: CreatePledgeInput, actor: string): Promise<CreatedPledge> {
     const today = todayUtcDate();
@@ -405,11 +416,41 @@ export class PledgeRepository {
 
         for (const days of [-7, 0, 7]) {
           const scheduledFor = shiftDate(expectedOn, days);
-          await tx.query(
-            `insert into reminders (pledge_id, scheduled_for, channel, status)
-             values ($1, $2, 'sms', $3)`,
-            [inserted!.id, scheduledFor, scheduledFor < today ? 'cancelled' : 'pending'],
+          const [reminder] = await tx.query<{ id: string }>(
+            `insert into reminders (pledge_id, scheduled_for, channel, status, reason)
+             values ($1, $2, 'sms', $3, $4)
+             returning id`,
+            [
+              inserted!.id,
+              scheduledFor,
+              scheduledFor < today ? 'cancelled' : 'pending',
+              scheduledFor < today ? 'past_date' : null,
+            ],
           );
+          await insertReminderEvent(tx, {
+            reminderId: reminder!.id,
+            pledgeId: inserted!.id,
+            memberId: memberLookup.id,
+            kind: 'created',
+            scheduledFor,
+            channel: 'sms',
+            actor: 'system',
+            source: 'system',
+            reason: null,
+          });
+          if (scheduledFor < today) {
+            await insertReminderEvent(tx, {
+              reminderId: reminder!.id,
+              pledgeId: inserted!.id,
+              memberId: memberLookup.id,
+              kind: 'cancelled',
+              scheduledFor,
+              channel: 'sms',
+              actor: 'system',
+              source: 'system',
+              reason: 'past_date',
+            });
+          }
         }
 
         return inserted!.id;
@@ -480,6 +521,7 @@ export class PledgeRepository {
         `insert into pledge_events (pledge_id, kind, actor) values ($1, 'honored', $2)`,
         [pledge.id, actor],
       );
+      await cancelPendingRemindersForPledge(tx, pledge.id, 'pledge_honored', actor, 'admin');
     });
     return this.getById(id);
   }
@@ -558,6 +600,7 @@ export class PledgeRepository {
          values ($1, 'honored', $2)`,
         [id, actor],
       );
+      await cancelPendingRemindersForPledge(tx, id, 'pledge_settled', actor, 'admin');
     });
 
     return this.getById(id);
@@ -573,6 +616,7 @@ export class PledgeRepository {
          values ($1, 'dishonored', $2, $3)`,
         [pledge.id, actor, trimmed],
       );
+      await cancelPendingRemindersForPledge(tx, pledge.id, 'pledge_dishonored', actor, 'admin');
     });
     return this.getById(id);
   }
@@ -605,15 +649,15 @@ export class PledgeRepository {
     return this.getById(id);
   }
 
-  async addReminder(id: string, input: AddReminderInput, _actor: string): Promise<ReminderItem> {
+  async addReminder(id: string, input: AddReminderInput, actor: string): Promise<ReminderItem> {
     const scheduledFor = assertDate(input.scheduledFor, 'scheduledFor');
     const today = todayUtcDate();
     if (scheduledFor < today) {
       throw new InvalidReminderDateError(`scheduledFor ${scheduledFor} is before today (UTC)`);
     }
 
-    const [pledge] = await this.db.query<{ status: string }>(
-      'select status from pledges where id = $1',
+    const [pledge] = await this.db.query<{ status: string; member_id: string }>(
+      'select status, member_id from pledges where id = $1',
       [id],
     );
     if (!pledge) throw new NotFoundError(`Pledge ${id} was not found`);
@@ -624,13 +668,27 @@ export class PledgeRepository {
     }
 
     try {
-      const [row] = await this.db.query<ReminderRow>(
-        `insert into reminders (pledge_id, scheduled_for, channel, status)
-         values ($1, $2, $3, 'pending')
-         returning ${REMINDER_COLUMNS}`,
-        [id, scheduledFor, input.channel],
-      );
-      return reminderFromRow(row!);
+      const row = await this.db.transaction(async (tx) => {
+        const [inserted] = await tx.query<ReminderRow>(
+          `insert into reminders (pledge_id, scheduled_for, channel, status)
+           values ($1, $2, $3, 'pending')
+           returning ${REMINDER_COLUMNS}`,
+          [id, scheduledFor, input.channel],
+        );
+        await insertReminderEvent(tx, {
+          reminderId: inserted!.id,
+          pledgeId: id,
+          memberId: pledge.member_id,
+          kind: 'created',
+          scheduledFor,
+          channel: input.channel,
+          actor,
+          source: 'admin',
+          reason: null,
+        });
+        return inserted!;
+      });
+      return reminderFromRow(row);
     } catch (error) {
       if (sqlState(error) === '23505') {
         throw new ConflictError(
@@ -639,6 +697,16 @@ export class PledgeRepository {
       }
       throw error;
     }
+  }
+
+  async retryReminder(pledgeId: string, reminderId: string, actor: string): Promise<ReminderItem> {
+    await retryFailedReminder(this.db, pledgeId, reminderId, actor, this.queue, new Date());
+    const [row] = await this.db.query<ReminderRow>(
+      `select ${REMINDER_COLUMNS} from reminders where id = $1 and pledge_id = $2`,
+      [reminderId, pledgeId],
+    );
+    if (!row) throw new NotFoundError(`Reminder ${reminderId} was not found`);
+    return reminderFromRow(row);
   }
 
   async listReminders(id: string): Promise<ReminderItem[]> {

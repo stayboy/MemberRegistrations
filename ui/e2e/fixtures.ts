@@ -3654,12 +3654,13 @@ const MEMBER_DELIVERY_FIXTURES: readonly DeliveryFixtureRow[] = [
 
 interface InboxFixtureMessage {
   readonly id: string;
-  readonly kind: 'event' | 'system';
+  readonly kind: 'event' | 'system' | 'reminder';
   readonly title: string;
   readonly bodyText: string;
   readonly eventId: string | null;
   readonly eventName: string | null;
   readonly instanceId: string | null;
+  readonly reminderId: string | null;
   readonly slotKind: 'announce' | 'reminder' | 'starts' | 'last' | 'change' | null;
   readonly sentAt: string | null;
   readonly createdAt: string;
@@ -3676,6 +3677,7 @@ const MEMBER_INBOX_FIXTURES: Readonly<Record<string, readonly InboxFixtureMessag
       eventId: 'event-1',
       eventName: 'Sunday Service',
       instanceId: 'inst-1001-2',
+      reminderId: null,
       slotKind: 'reminder',
       sentAt: '2026-11-26T09:00:00.000Z',
       createdAt: '2026-11-26T09:00:00.000Z',
@@ -3690,6 +3692,7 @@ const MEMBER_INBOX_FIXTURES: Readonly<Record<string, readonly InboxFixtureMessag
       eventId: 'event-carols',
       eventName: 'Carols by Candlelight',
       instanceId: 'inst-1001-4',
+      reminderId: null,
       slotKind: 'reminder',
       sentAt: '2026-11-25T14:00:00.000Z',
       createdAt: '2026-11-25T14:00:00.000Z',
@@ -3704,6 +3707,7 @@ const MEMBER_INBOX_FIXTURES: Readonly<Record<string, readonly InboxFixtureMessag
       eventId: 'event-communion',
       eventName: 'Communion Week',
       instanceId: 'inst-1001-7',
+      reminderId: null,
       slotKind: 'announce',
       sentAt: '2026-11-19T09:00:00.000Z',
       createdAt: '2026-11-19T09:00:00.000Z',

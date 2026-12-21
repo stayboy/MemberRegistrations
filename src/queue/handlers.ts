@@ -8,6 +8,13 @@ import {
   fanOutInstance,
   pendingDeliveries,
 } from '../repos/notification-deliveries.js';
+import {
+  NOTIFICATION_REMINDER_KIND,
+  deliverPledgeReminder,
+  dispatchDueReminders,
+} from '../repos/reminders.js';
+
+export { NOTIFICATION_REMINDER_KIND };
 
 /**
  * The notification queue (N-2, N-8; FR-20, FR-42).
@@ -54,6 +61,15 @@ export function registerNotificationHandlers(
     );
   });
 
+  queue.work<{ reminderId: string }>(NOTIFICATION_REMINDER_KIND, async (job) => {
+    await deliverPledgeReminder(
+      dependencies.db,
+      dependencies.senders,
+      job.payload.reminderId,
+      new Date(),
+    );
+  });
+
   queue.work(NOTIFICATION_MAINTENANCE_KIND, async () => {
     await runMaintenance(dependencies, new Date());
   });
@@ -92,6 +108,11 @@ export async function runNotificationTick(
     );
     if (id) enqueued += 1;
   }
+
+  // Due pledge reminders (member-notifications round 1) ride the same tick;
+  // quiet hours are not held here because the quiet-hours columns do not exist
+  // yet in this slice.
+  enqueued += await dispatchDueReminders(db, queue, now);
 
   return enqueued;
 }

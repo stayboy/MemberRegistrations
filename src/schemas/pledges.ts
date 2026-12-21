@@ -4,7 +4,8 @@ import { dateStringSchema } from './common.js';
 /** `overdue` is derived on read; it is never stored. */
 export const PLEDGE_STATUSES = ['pending', 'honored', 'dishonored', 'overdue'] as const;
 export const PLEDGE_STORED_STATUSES = ['pending', 'honored', 'dishonored'] as const;
-export const REMINDER_CHANNELS = ['sms', 'whatsapp', 'ussd', 'email'] as const;
+/** Reminder delivery channels: `ussd` is an inbox body, never a reminder delivery. */
+export const REMINDER_CHANNELS = ['email', 'sms', 'whatsapp'] as const;
 export const REMINDER_STATUSES = ['pending', 'sent', 'failed', 'cancelled'] as const;
 
 export const pledgeStatusSchema = z.enum(PLEDGE_STATUSES);
@@ -95,6 +96,8 @@ export const reminderSchema = z.object({
   scheduledFor: z.string(),
   channel: reminderChannelSchema,
   status: reminderStatusSchema,
+  /** The recorded outcome reason (e.g. `plan_allowance`, a skip gate, a provider code). */
+  reason: z.string().nullable(),
   sentAt: z.string().nullable(),
 });
 

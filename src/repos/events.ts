@@ -13,6 +13,7 @@ import { assertDate } from '../domain/contacts.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import { resolveCalendarOccurrences, resolveSeriesOccurrences } from './occurrences.js';
 import { sweepOccurrenceCancelled } from './notification-instances.js';
+import { cancelPendingRemindersForEvent } from './reminders.js';
 import type { PlanOpener } from './plan-opener.js';
 import type { NotificationOpenedPlan } from '../schemas/notifications.js';
 import {
@@ -2474,11 +2475,14 @@ export class EventRepository {
     if (current.status === 'archived') {
       throw new ConflictError(`Event ${id} is already archived`);
     }
-    await this.db.query(
-      `update events set status = 'archived', archived_at = now(), updated_at = now()
-        where id = $1`,
-      [id],
-    );
+    await this.db.transaction(async (tx) => {
+      await tx.query(
+        `update events set status = 'archived', archived_at = now(), updated_at = now()
+          where id = $1`,
+        [id],
+      );
+      await cancelPendingRemindersForEvent(tx, id, 'event_archived', 'system', 'admin');
+    });
     const window = await this.parentWindow(this.db, id);
     return (await this.getParent(id, window.from, window.to))!;
   }
@@ -2551,6 +2555,14 @@ export class EventRepository {
         note: reason,
         actor,
       });
+      const [remaining] = await tx.query<{ count: number | string }>(
+        `select count(*) as count from event_occurrences
+          where event_id = $1 and status <> 'cancelled'`,
+        [id],
+      );
+      if (Number(remaining?.count ?? 0) === 0) {
+        await cancelPendingRemindersForEvent(tx, id, 'event_cancelled', actor, 'admin');
+      }
     });
 
     const parent = await this.getParent(id, sessionDate, sessionDate);

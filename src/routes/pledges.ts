@@ -95,5 +95,15 @@ export function pledgesRouter(repo: PledgeRepository): Router {
     res.status(201).json(reminder);
   });
 
+  // Officer Retry on a failed reminder only (member-notifications spec Q20):
+  // resets to pending, records `retried` and re-enqueues one attempt.
+  router.post('/:id/reminders/:reminderId/retry', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const reminderId = idSchema.parse(req.params.reminderId);
+    const reminder = await repo.retryReminder(id, reminderId, actor(req));
+    noStore(res);
+    res.json(reminder);
+  });
+
   return router;
 }

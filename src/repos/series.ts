@@ -6,6 +6,7 @@ import type { SeriesSummary } from '../schemas/reference.js';
 import type { NotificationOpenedPlan } from '../schemas/notifications.js';
 import type { Db, DbClient, Row } from '../db/sql.js';
 import { sqlState } from '../errors/sqlstate.js';
+import { cancelPendingRemindersForEvent } from './reminders.js';
 import { audienceMembers } from './audience-members.js';
 import { audienceRules, eventAudiences, replaceEventAudiences } from './event-audiences.js';
 import { resolveSeriesOccurrences } from './occurrences.js';
@@ -569,6 +570,9 @@ export class SeriesRepository {
           `update events set ${sets.join(', ')}, updated_at = now() where id = $1`,
           params,
         );
+        if (input.archived === true) {
+          await cancelPendingRemindersForEvent(tx, id, 'event_archived', actor, 'admin');
+        }
         // A series is single-audience, so a ministry or presbyter edit replaces
         // its one-row set in the same transaction as the parent (A-2a).
         if (nextAudienceId) await replaceEventAudiences(tx, id, [nextAudienceId]);

@@ -35,6 +35,7 @@ export function notificationMessages(): NotificationInboxMessage[] {
     eventId,
     eventName,
     instanceId: kind === 'event' ? `i-${id}` : null,
+    reminderId: null,
     slotKind: kind === 'event' ? 'announce' : null,
     sentAt,
     createdAt,

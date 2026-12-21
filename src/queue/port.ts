@@ -17,6 +17,11 @@ export interface EnqueueOptions {
   singletonKey?: string;
   /** The absolute instant the job may first run; omitted means now. */
   startAfter?: Date;
+  /**
+   * Total attempts, including the first; omitted uses the adapter default.
+   * Reminder sends pass 1 (no queue retry; officer Retry only).
+   */
+  attempts?: number;
 }
 
 export interface QueueJob<T = unknown> {

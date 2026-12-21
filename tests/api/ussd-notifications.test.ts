@@ -277,6 +277,28 @@ describe('the inbox', () => {
 });
 
 describe('the item summary and body', () => {
+  it('renders a reminder kind like an event row with the mute actions', async () => {
+    const phone = '0801 500 0099';
+    const ip = '10.9.2.99';
+    const member = await createMember('M-USD-REM', [phone]);
+    await harness.db.query(
+      `insert into notification_messages
+         (member_id, kind, event_id, title, body_text, reminder_id, created_at)
+       values ($1, 'reminder', $2, 'Building Fund', 'Pledge reminder body',
+               'reminder:test-ussd', '2026-12-10T09:00:00Z')`,
+      [member.id, communionEventId],
+    );
+    const session = await start(phone, ip);
+    const inbox = await frame(session.sessionId, phone, '5', 2, ip);
+    expect(inbox.state).toBe('notifications');
+    const row = rowKey(inbox.text, 'Communion Service');
+    const summary = await frame(session.sessionId, phone, row, 3, ip);
+    expect(summary.state).toBe('notifications.item');
+    expect(summary.text).toContain('2 Mute event');
+    expect(summary.text).toContain('3 Mute period');
+    expect(summary.text).toContain('4 Read');
+  });
+
   it('marks read on Open, hides 4 afterwards and keeps the pending head honest', async () => {
     const phone = PHONE.readA;
     const ip = '10.9.2.1';

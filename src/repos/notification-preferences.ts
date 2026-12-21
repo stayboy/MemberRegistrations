@@ -927,12 +927,13 @@ export class NotificationPreferenceRepository {
 /** One inbox message with its event and slot facts. */
 interface InboxRow extends Row {
   id: string;
-  kind: 'event' | 'system';
+  kind: 'event' | 'system' | 'reminder';
   title: string;
   body_text: string;
   event_id: string | null;
   event_name: string | null;
   instance_id: string | null;
+  reminder_id: string | null;
   slot_kind: string | null;
   send_at: Date | string | null;
   created_at: Date | string;
@@ -942,7 +943,8 @@ interface InboxRow extends Row {
 }
 
 const INBOX_COLUMNS = `g.id, g.kind, g.title, g.body_text, g.event_id, e.name as event_name,
-                       g.instance_id, i.kind as slot_kind, i.send_at, g.created_at, g.read_at,
+                       g.instance_id, g.reminder_id, i.kind as slot_kind, i.send_at,
+                       g.created_at, g.read_at,
                        to_char(g.created_at at time zone 'UTC',
                                'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as created_at_exact`;
 
@@ -955,6 +957,7 @@ function toInboxMessage(row: InboxRow): NotificationInboxMessage {
     eventId: row.event_id,
     eventName: row.event_name,
     instanceId: row.instance_id,
+    reminderId: row.reminder_id,
     slotKind: (row.slot_kind ?? null) as NotificationInboxMessage['slotKind'],
     sentAt: row.send_at ? iso(row.send_at) : null,
     createdAt: iso(row.created_at),

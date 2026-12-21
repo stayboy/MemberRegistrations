@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner moved to the notifications feature (2026-12-21); **awaiting the owner naming the gates**                 |
+| Status                 | OPEN — slice implemented, gates green, Tier 2 review ACCEPT (2026-12-21); owner push/pr/merge words pending           |
 | Tier                   | 2 — migration + wire contract + independent review                                                                    |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                           |
 | Base                   | `4cbb753`                                                                                                             |
@@ -54,10 +54,10 @@ if the column slice has landed — otherwise skip the hold and note it).
 
 ## Seats
 
-| Seat     | Picked (local) | Window             | Class                                            | Candidate probed                               | Basis                                                                                                                                                                                                                                    |
-| -------- | -------------- | ------------------ | ------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| worker   | 2026-12-21     | peak (15:11 local) | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` | cline-pass/cline-pass/deepseek-v4.1-flash-1214 | owner direction 2026-12-21 (take 1): 1214 free first, paid window 1214 then minimax fallback. Free opencode 1214 failed a probe/dispatch today ("Free usage limit reached") -> fallback to the peak paid 1214 rung; disabled for the day |
-| reviewer | pending        | peak (15:11 local) | eviewer-pro                                      | ollama-cloud/mimo-v2.6-pro                     | owner direction 2026-12-21: peak reviewer is mimo pro, away from 1214 (worker runs 1214)                                                                                                                                                 |
+| Seat     | Picked (local) | Window             | Class          | Candidate probed                                 | Basis                                                                                                                                                                                                                                    |
+| -------- | -------------- | ------------------ | -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker   | 2026-12-21     | peak (15:11 local) | `worker-flash` | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` | owner direction 2026-12-21 (take 1): 1214 free first, paid window 1214 then minimax fallback. Free opencode 1214 failed a probe/dispatch today ("Free usage limit reached") -> fallback to the peak paid 1214 rung; disabled for the day |
+| reviewer | 2026-12-21     | peak (15:11 local) | `reviewer-pro` | `ollama-cloud/mimo-v2.6-pro`                     | owner direction 2026-12-21: peak reviewer is mimo pro, away from 1214 (worker runs 1214); Tier 2 review REWORK then ACCEPT                                                                                                               |
 
 ## Grill
 
@@ -66,8 +66,37 @@ six-pass review, approval 2026-12-21). The owner's gate naming is this round's o
 
 ## Plan
 
-Owner names the two gates → worker implements dispatch slice red-first → parent `verify:fast` +
-`smoke` (migration) → Tier 2 review → owner words for push/pr/merge.
+Owner named both gates ("name both gates", 2026-12-21) -> worker implemented the dispatch slice red-first ->
+parent `verify:fast` + `smoke` green -> Tier 2 review REWORK then ACCEPT -> owner words for
+push/pr/merge.
+
+### Slice record (2026-12-21)
+
+- **Migration `0047_member_notifications_dispatch`** (additive): `reminder_events` append-only ledger;
+  `reminders.reason`, `reminders.claimed_at`, live-row partial unique, channel check narrowed to
+  `email|sms|whatsapp` (`NOT VALID` for legacy rows); `notification_messages.reminder_id`, extended
+  `kind` check, reminder shape check, partial unique over `reminder_id`; minimal service-plan
+  foundation (`service_plans`, `service_plan_settings`, `service_plan_events`, `service_usage`,
+  Standard seeded) required by the SP-FR-4 fifth admission point, matching the service-plans spec
+  schema.
+- **Dispatch seam** `src/repos/reminders.ts` + tick job `notification.reminder` (`attempts: 1`):
+  gates (channel block -> event mute -> period mute -> destination, cadence exempt), inbox row
+  `kind = 'reminder'`, plan admission (`channel_out`, `instance_ref = reminder:<id>`, finalise 1
+  on sent / 0 on failed-cancelled-skipped), atomic `claimed_at` claim before provider with stale
+  reclaim and pre-send re-check, per-candidate try/catch, 23505 reuse.
+- **Terminal states** cancel pending reminder rows in-transaction and finalise their reservation to 0:
+  honor/dishonor/USSD redemption/settlement, event cancel/archive, member archive/purge
+  (`member_purged` reason).
+- **Officer Retry** `POST /v1/pledges/{id}/reminders/{reminderId}/retry` on failed rows only
+  (adjustment reservation, shared `reminder:<id>` singleton key, returns pending or
+  cancelled/`plan_allowance`).
+- **Wire**: `openapi.json` regenerated (retry path, inbox `reminder` kind + required
+  `reminderId`, reminder `reason`, narrowed channel docs); UI inbox type aligned (`reminderId:
+string | null` required); USSD renders reminder rows with mute actions; `ussd` rejected as a
+  reminder channel.
+- **Out of scope / notes**: quiet-hours hold skipped (no quiet-hours columns yet; noted in
+  `handlers.ts`); pooled `pg` migration test skipped locally (`TEST_DATABASE_URL` unset); review
+  notes recorded (bare catch without log, test-only seam, at-least-once resend after stale reclaim).
 
 ## Verification
 
@@ -75,15 +104,42 @@ Base (branch cut, 2026-12-21):
 
 gate-run 2026-12-21T12:23:28.638Z profile=fast steps=4/4 lines=4 bytes=915
 
-Slice verification pending.
+Worker first full run: gate-run 2026-12-21T16:15:10.667Z profile=fast steps=3/4 (one unrelated load
+timeout `event-parent-migration`, isolated 9/9 in 4.22s). Parent pre-review run: gate-run
+2026-12-21T16:18:48.594Z profile=fast steps=3/4 (known 15 s load timeout in
+`notification-plan-opening`; raced the review fixes; 1965 passed / 1 failed / 81 skipped). Worker
+final full run: gate-run 2026-12-21T16:24:43.845Z profile=fast steps=4/4 lines=4 bytes=1236 (157
+passed/1 skipped files; 1972 passed / 81 skipped; dispatch suite 26, migration suite 6+1 skipped,
+affected 6 files 101 passed / 1 skipped).
+
+Parent final gate: gate-run 2026-12-21T16:28:14.846Z profile=fast steps=4/4 lines=4 bytes=914.
+
+Parent smoke (migration + wire change): `npm run smoke` — **PASS** (worker drains a probe job end to
+end; USSD disabled switch; compiled server on PGlite, 2026-12-21).
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent at Tier 2 (2026-12-21), after independent review returned ACCEPT on the
+fixed bytes. Migration and wire gates were named by the owner ("name both gates"); commit of the
+slice and round doc is the parent's integration step; push, PR and merge await the owner's words.
+
+## Mock sign-off
+
+| State                         | Mock                                                      | Coverage | Basis                                                                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 34-notifications-member-inbox | `mockups/notifications/34-notifications-member-inbox.png` | signed   | no new mock: round 1's UI change is type-only wire alignment (`reminder` kind renders in the existing event-row shape; `reminderId` required); the signed inbox state covers the surface |
+
+Mock coverage: claimed 1 (existing signed state 34; no new mock) · e2e-only 0 · deferred 0 · prose 0
 
 ## Review
 
-Seat: pending — the Tier 2 review follows the slice.
+Seat: `ollama-cloud/mimo-v2.6-pro` (peak `reviewer-pro`, independent of the worker
+`cline-pass/cline-pass/deepseek-v4.1-flash-1214`). Round 1: **REWORK** — P1 metered unit leaked on
+post-enqueue cancellation; P2 retry double-send window and reservation 23505 race/unguarded tick loop;
+P3 legacy `ussd` ledger channel snapshot, purge reason, retry/`plan_allowance` response wording, UI
+`reminderId` type. Round 2: **ACCEPT** — all seven closed on current bytes; non-blocking notes
+recorded (bare `catch` without log; test-only seam; at-least-once resend if a crash lands between
+provider accept and the sent commit after the 5-minute stale reclaim).
 
 ## Deviations
 

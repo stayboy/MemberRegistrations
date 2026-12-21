@@ -13911,17 +13911,20 @@
           },
           "channel": {
             "type": "string",
-            "enum": ["sms", "whatsapp", "ussd", "email"]
+            "enum": ["email", "sms", "whatsapp"]
           },
           "status": {
             "type": "string",
             "enum": ["pending", "sent", "failed", "cancelled"]
           },
+          "reason": {
+            "type": ["string", "null"]
+          },
           "sentAt": {
             "type": ["string", "null"]
           }
         },
-        "required": ["id", "pledgeId", "scheduledFor", "channel", "status", "sentAt"],
+        "required": ["id", "pledgeId", "scheduledFor", "channel", "status", "reason", "sentAt"],
         "additionalProperties": false
       },
       "ReminderList": {
@@ -13943,17 +13946,28 @@
                 },
                 "channel": {
                   "type": "string",
-                  "enum": ["sms", "whatsapp", "ussd", "email"]
+                  "enum": ["email", "sms", "whatsapp"]
                 },
                 "status": {
                   "type": "string",
                   "enum": ["pending", "sent", "failed", "cancelled"]
                 },
+                "reason": {
+                  "type": ["string", "null"]
+                },
                 "sentAt": {
                   "type": ["string", "null"]
                 }
               },
-              "required": ["id", "pledgeId", "scheduledFor", "channel", "status", "sentAt"],
+              "required": [
+                "id",
+                "pledgeId",
+                "scheduledFor",
+                "channel",
+                "status",
+                "reason",
+                "sentAt"
+              ],
               "additionalProperties": false
             }
           }
@@ -13970,7 +13984,7 @@
           },
           "channel": {
             "type": "string",
-            "enum": ["sms", "whatsapp", "ussd", "email"]
+            "enum": ["email", "sms", "whatsapp"]
           }
         },
         "required": ["scheduledFor", "channel"]
@@ -18058,7 +18072,7 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["event", "system"]
+            "enum": ["event", "system", "reminder"]
           },
           "title": {
             "type": "string"
@@ -18073,6 +18087,9 @@
             "type": ["string", "null"]
           },
           "instanceId": {
+            "type": ["string", "null"]
+          },
+          "reminderId": {
             "type": ["string", "null"]
           },
           "slotKind": {
@@ -18104,6 +18121,7 @@
           "eventId",
           "eventName",
           "instanceId",
+          "reminderId",
           "slotKind",
           "sentAt",
           "createdAt",
@@ -18124,7 +18142,7 @@
                 },
                 "kind": {
                   "type": "string",
-                  "enum": ["event", "system"]
+                  "enum": ["event", "system", "reminder"]
                 },
                 "title": {
                   "type": "string"
@@ -18139,6 +18157,9 @@
                   "type": ["string", "null"]
                 },
                 "instanceId": {
+                  "type": ["string", "null"]
+                },
+                "reminderId": {
                   "type": ["string", "null"]
                 },
                 "slotKind": {
@@ -18170,6 +18191,7 @@
                 "eventId",
                 "eventName",
                 "instanceId",
+                "reminderId",
                 "slotKind",
                 "sentAt",
                 "createdAt",
@@ -31427,7 +31449,7 @@
       },
       "post": {
         "summary": "Schedule a reminder record",
-        "description": "Only a pending or overdue pledge accepts reminders. A date before today (UTC) is 422 invalid_reminder_date; a duplicate (pledge, date, channel) is 409.",
+        "description": "Only a pending or overdue pledge accepts reminders. Channels are email, sms or whatsapp (ussd is an inbox body, never a reminder delivery channel). A date before today (UTC) is 422 invalid_reminder_date; a duplicate live (pledge, date, channel) is 409.",
         "parameters": [
           {
             "name": "id",
@@ -31499,6 +31521,82 @@
           },
           "422": {
             "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pledges/{id}/reminders/{reminderId}/retry": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "reminderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Retry a failed pledge reminder once (officer verb)",
+        "description": "Accepts only a `failed` reminder (`409 reminder_not_failed` otherwise). Resets it to `pending`, records `retried` in `reminder_events` with the actor and `source = admin`, reserves its plan unit (an adjustment row when the first reservation was finalised) and re-enqueues one send attempt keyed to the same reminder unit. The tick never auto-resends a failed reminder. When the channel's monthly allowance is exhausted, nothing is enqueued: the row becomes `cancelled` with `reason: plan_allowance`, the `plan_allowance` skip is recorded in the ledger, and the free inbox row is written; the 200 response carries that cancelled row. Responses carry Cache-Control: no-store.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reminder after the verb: pending when admitted, or cancelled with reason plan_allowance when the allowance is exhausted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The reminder is not failed (reminder_not_failed).",
             "content": {
               "application/problem+json": {
                 "schema": {
