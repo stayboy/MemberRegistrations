@@ -54,10 +54,10 @@ if the column slice has landed — otherwise skip the hold and note it).
 
 ## Seats
 
-| Seat     | Picked (local) | Window             | Class        | Candidate probed                               | Basis                                                                                                |
-| -------- | -------------- | ------------------ | ------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| worker   | 2026-12-21     | peak (15:11 local) | worker-flash | cline-pass/cline-pass/deepseek-v4.1-flash-1214 | owner override 2026-12-21: worker on 1214; peak serves 1214 via cline-pass (ollama weekly limit hit) |
-| reviewer | pending        | peak (15:11 local) | eviewer-pro  | ollama-cloud/mimo-v2.6-pro                     | owner direction 2026-12-21: peak reviewer is mimo pro, away from 1214 (worker runs 1214)             |
+| Seat     | Picked (local) | Window             | Class                                            | Candidate probed                               | Basis                                                                                                                                                                                                                                    |
+| -------- | -------------- | ------------------ | ------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| worker   | 2026-12-21     | peak (15:11 local) | `cline-pass/cline-pass/deepseek-v4.1-flash-1214` | cline-pass/cline-pass/deepseek-v4.1-flash-1214 | owner direction 2026-12-21 (take 1): 1214 free first, paid window 1214 then minimax fallback. Free opencode 1214 failed a probe/dispatch today ("Free usage limit reached") -> fallback to the peak paid 1214 rung; disabled for the day |
+| reviewer | pending        | peak (15:11 local) | eviewer-pro                                      | ollama-cloud/mimo-v2.6-pro                     | owner direction 2026-12-21: peak reviewer is mimo pro, away from 1214 (worker runs 1214)                                                                                                                                                 |
 
 ## Grill
 
