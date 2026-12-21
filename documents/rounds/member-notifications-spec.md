@@ -410,6 +410,372 @@ Regrill round 2 settles: the non-attended event type, the USSD self-service surf
 feature blocking, bounded quiet hours, and what remains of "personal reminders" when every
 notification needs an event.
 
+### Round 2 (regrill)
+
+Seat: `grill-flash`, skill `grilling` loaded via `grill-me`. This round builds on the owner
+directions of 2026-12-21 above. **Yes** accepts the recommendation; **no** names the replacement.
+Nothing below is settled.
+
+#### Facts checked before round 2 (my job)
+
+- **Events cannot exist without occurrences today.** `POST /v1/events` requires at least one
+  `occurrences`, `recurrence` or `period` entry (`src/schemas/events.ts`, `src/repos/events.ts`);
+  `startDate`/`endDate` are derived from `event_occurrences`, not stored on `events`. The only
+  non-attendance flag is `tracksMembers: false`, which is a **headcount-only attended event** and
+  still has occurrences. There is no `eventType` field and no admin role: any bearer-authenticated
+  officer can create an event.
+- **Offerings attach at event level and require an event end date.** `attachToEvent` refuses an
+  archived event, an all-cancelled event and an event whose derived end date is in the past;
+  `availableUntil` on the attachment must be on or after that event end. Effective expiry is
+  `attachment.availableUntil ?? terms.availableUntil ?? event end`. Gifts require a
+  `sessionDate` that is a non-cancelled occurrence; pledges may omit `sessionDate`, but when it is
+  supplied it must be an occurrence. Offering exceptions and per-session offering counts are keyed
+  to occurrence dates.
+- **Plan slots already have occurrence-free anchors.** `announce` allows `revision`/`event_start`,
+  `reminder` allows `event_start`/`occurrence_start`/`event_end`, `starts` allows
+  `occurrence_start`, and `last` allows `occurrence_end`/`event_end`. `revision` resolves to "now";
+  `event_start`/`event_end` resolve from the event's dates/times. Publish and plan opening still
+  refuse an event with no future **occurrence** (`event_has_no_future_occurrence`), and there is no
+  rule that an announce must precede a reminder. Cadence is evaluated per occurrence, with
+  first/last instances standing in when the plan has no `starts`/`last`.
+- **USSD has one menu tree and tight budgets.** Screens are capped at 182 characters (Nalo 120),
+  digit keys only, sessions idle-expire after 3 minutes, and `ussd_sessions` stores no completion
+  state. Notifications opens the inbox; `8 Alert settings` offers only `1 Muted items` and
+  `2 Blocked channels`. There is no reminder calendar and no quiet-hours screen. Feature-level
+  blocks do not exist: `USSD_ENABLED` is a whole-app switch, and the service-plans spec's USSD
+  meter is a monthly session-start cap (`channel_in`) whose writer is not built.
+- **Inbox kinds are closed.** `notification_messages.kind` is `event|system`; `event` requires
+  both `instance_id` and `event_id`, `system` requires both null. USSD renders an `event` row with
+  `2 Mute event` and, when the event has a live period, `3 Mute period`; a `system` row has no mute
+  action. Existing event-plan reminder sends are `kind = 'event'` with `slotKind = 'reminder'`.
+  There is no reminder kind for row-based pledge reminders.
+- **Personal reminders still do not exist.** There is no personal-reminder table; round 1 proposed
+  a sibling table. `pledges.event_id` is `NOT NULL`; `reminders` has no dispatch path, allows the
+  `ussd` channel, has a full unique constraint, and has no actor or reason column (round 1 facts).
+- **The service-plan gate is not a feature gate.** SP-FR-4 enforcement points are members, channel
+  fan-out, AI and USSD session start; there is no feature-level entitlement. USSD is billed per
+  session by carriers, so hiding one menu feature does not by itself reduce a member's session
+  charge; only the whole-app off switch or the session cap does.
+
+---
+
+❓ **R2-1.** - **Is the non-attended event a distinct event type with explicit dates and no
+occurrences?** A non-attended event needs a shape that the current occurrence-backed event cannot
+hold. I recommend adding `eventType: 'attended' | 'non_attended'` (default `attended`) to events.
+A non-attended event carries required `startDate`/`endDate`, optional `startTime`/`endTime`, the
+usual name/description/audience, and **no `event_occurrences`**; it has no roster, attendance,
+clock-in, headcount, codes or venue roster. Its lifecycle is the same draft → active → archived,
+and any authenticated officer creates one through the existing event create route (V2 has no admin
+role). `tracksMembers: false` stays the attended headcount-only type, not a synonym.
+
+➡️ Yes. Distinct `eventType`; non-attended events carry explicit dates and no occurrences; any
+authenticated officer can create one.
+
+Cost: a migration, schema, wire and UI branch; every range read that derives start/end from
+occurrences must use the stored dates; event cards, calendar and Activities need a non-attended
+presentation; if the owner wants admin-only event creation, that needs a new role/RBAC design.
+
+---
+
+❓ **R2-2.** - **Must a non-attended event have a finite date range, with no open-ended event?** A
+long-running building project could otherwise be unbounded, which leaves offering expiry and the
+plan future gate undefined. I recommend `startDate` and `endDate` are both required (the end may
+be far in the future and extended by editing), with optional `startTime`/`endTime` for deadline
+events such as Early Bird Sunday. No null/endless event.
+
+➡️ Yes. Finite required start/end dates; optional times; no open-ended non-attended event.
+
+Cost: an open-ended project needs an end date and an extension edit; if the owner later wants an
+open-ended event, the offering expiry chain and plan future gate need explicit null-end rules.
+
+---
+
+❓ **R2-3.** - **Do non-attended events reuse event-level offerings and allow gifts/pledges
+without an occurrence date?** I recommend reusing `event_offerings` at the event level with the
+same attach/detach verbs and effective expiry chain (attachment `availableUntil`, else terms
+`availableUntil`, else event end), with attachment `availableUntil` on or after the event end. For
+gifts and pledges on a non-attended event: no occurrence check; a contribution's `sessionDate` is
+the gift date (today UTC when omitted) and stays `NOT NULL`; a pledge's `sessionDate` may be null.
+Detach and offering expiry block only new gifts/pledges; existing pending pledges survive. There
+are no per-session offering counts or date exceptions on a non-attended event because it has no
+occurrences.
+
+➡️ Yes. Reuse event-level offerings; no occurrence check for non-attended gifts/pledges; gift
+date for contributions, optional `sessionDate` for pledges; expiry/detach block new gifts only.
+
+Cost: contribution and pledge repositories gain an event-type branch; wire semantics for
+`sessionDate` differ by event type; offering counts and exceptions are unavailable on non-attended
+events; stats and landing queries aggregate by event; both drivers need tests.
+
+---
+
+❓ **R2-4.** - **Do non-attended plans use only revision/event-start/event-end anchors, with no
+occurrence anchors or `starts`?** Existing slots can already resolve without occurrences. I
+recommend non-attended plans allow `announce` on `revision`/`event_start`, `reminder` on
+`event_start`/`event_end`, and `last` on `event_end`; refuse `starts` and all
+`occurrence_start`/`occurrence_end` anchors. Replace the publish/opening future check with "the
+event's end date is today or later" for non-attended events; `revision` still resolves to "now",
+and `event_start`/`event_end` use the stored dates/times. Offsets remain minutes, including
+negative days (for example `event_start -1440` is the day before).
+
+➡️ Yes. Only revision/event-start/event-end anchors for non-attended events; no `starts` or
+occurrence anchors; future check uses the event end date.
+
+Cost: the plan validator, repository, preview, UI and `materialisePublished` branch by event type;
+templates mixing occurrence anchors and event anchors cannot open on non-attended events; there is
+no per-occurrence repetition or `starts` kind; an `event_start` slot already in the past is refused
+or dropped as today.
+
+---
+
+❓ **R2-5.** - **Is a "first receiver" every member eligible for the event's first announce slot,
+and must the first announce precede every reminder on a non-attended event?** I recommend "first
+receiver" means every member resolved from the event audience at the first announce slot's send
+time — no RSVP, response or attendance filter exists. For non-attended events require at least one
+`announce` slot and require the first announce's resolved send instant to be strictly earlier than
+every reminder's resolved send instant; refuse opening/publishing with a new code if a reminder
+precedes the first announce. Reminders go to the same resolved audience. Attended events keep their
+existing plan rules.
+
+➡️ Yes. First receiver = first-announce audience; require an announce and first-announce-before-
+first-reminder for non-attended events.
+
+Cost: reminder-only templates cannot be used on non-attended events; a new refusal code, copy and
+tests are needed; there is no "only members who have not responded" targeting; members who already
+gave still receive pledge reminders unless they cancel them; the church send window can defer both
+announce and reminder to the same opening, so a later check may need to compare delivery times if
+strict delivery order is required.
+
+---
+
+❓ **R2-6.** - **Does cadence evaluate per event frame for non-attended events, with mutes and
+blocks unchanged?** I recommend cadence use the event as the frame when there is no occurrence:
+`essential` filters `reminder`; `minimal` keeps `starts`/`last`, or the first and last
+event-anchored instances when those kinds are absent. Event and period mutes and channel blocks
+apply exactly as today; change notices bypass them.
+
+➡️ Yes. Cadence per event frame for non-attended events; mutes and blocks unchanged.
+
+Cost: the cadence helper is occurrence-oriented and fan-out must compute event-frame first/last;
+`minimal` may receive only the first and last sends; a member who muted the event gets no reminder
+unless they unmute; with `starts` unavailable the `minimal` fallback depends on first/last
+instances.
+
+---
+
+❓ **R2-7.** - **Is Early Bird Sunday a non-attended single-moment event, not an attended
+occurrence, unless the church needs attendance or clock-in?** I recommend Early Bird Sunday be a
+non-attended event with a start date and `startTime` 07:00 (end time optional), no roster or
+attendance, an announce at `revision` or `event_start`, and a reminder at `event_start -1440`
+(the day before). If the church wants to track who clocked in or was present by 07:00, it should
+instead create an attended event with a 07:00 occurrence. No conversion between types.
+
+➡️ Yes. Early Bird Sunday is non-attended unless attendance/clock-in is required; a 07:00 start
+time anchors the day-before reminder.
+
+Cost: "members in by 07:00" is not tracked as attendance; the reminder is delivered at the next
+church window or after quiet hours, not guaranteed at 07:00; switching to an attended event later
+means creating a new event.
+
+---
+
+❓ **R2-8.** - **Are standalone personal reminders dropped, with every reminder event-backed?** Under
+"no notification without an event", a private reminder unrelated to any event cannot exist. I
+recommend dropping `member_reminders` and the personal-reminder stories (13 and 14) from v1: all
+reminders attach to an event — pledge reminders through `pledge.event_id`, event reminders through
+the event's plan. An admin can create a non-attended custom event when the church wants a nudge
+about something; there are no member-created events or private member reminders in v1.
+
+➡️ Yes. Drop standalone personal reminders; every reminder is event-backed; admins may create a
+non-attended event for a church-wide nudge.
+
+Cost: a member cannot set a private one-off nudge; the personal-reminder cap, closed template list
+and personal guardian-routing work disappear; the "whole calendar" story covers only event and
+pledge reminders; if a private reminder is wanted later, it needs an event-backed design; the
+member's alternative today is their phone or the office.
+
+---
+
+❓ **R2-9.** - **Does the USSD reminder calendar live at Notifications > Alert settings > 3
+Reminders and list only member-editable pledge reminders?** I recommend adding `3 Reminders` to
+Alert settings beside `1 Muted items` and `2 Blocked channels`. It lists the member's upcoming
+pending pledge reminders across their pledges, paginated at three rows on 182 and two on 120,
+showing offering/pledge, date and channel; selecting one opens its detail and actions. Event-plan
+reminders stay plan-owned and are not listed or edited here; members control them through the
+existing event/period mutes and channel blocks.
+
+➡️ Yes. Alert settings gains `3 Reminders`; it lists and edits only pending pledge reminders;
+event-plan reminders stay plan-owned and mute-controlled.
+
+Cost: new USSD states, glossary keys and services; a member cannot edit an event-plan reminder
+schedule; event reminders are managed only through the inbox, mutes and blocks; the 182/120 budget
+limits rows per screen.
+
+---
+
+❓ **R2-10.** - **Can a member add, move, change channel and cancel pending pledge reminders in
+USSD, under a five-live-reminder cap per pledge?** I recommend the member can add a reminder,
+move its date (`DDMMYYYY`), change its channel and cancel it while it is pending. The channel menu
+offers only channels with a resolvable own-or-guardian destination, with SMS as the default when
+available. Cap live (`pending`/`failed`) reminders at five per pledge across member and officer
+edits, one per `(pledge, date, channel)`; sent and cancelled rows are immutable; an add over the
+cap is refused with a glossary notice. No free text and no template choice.
+
+➡️ Yes. Add/move/change-channel/cancel pending pledge reminders in USSD; five live reminders per
+pledge; destination-aware channel menu; immutable sent/cancelled rows.
+
+Cost: several new states, screens and services; the cap is an arbitrary number the owner may tune;
+available channels depend on the member's contacts; the three-minute idle expiry may force a
+member to re-enter a long edit; no editing after send.
+
+---
+
+❓ **R2-11.** - **Are quiet hours one daily window of at most four hours, off by default, in church
+time, set by start time and length?** The owner's direction rules out an open-ended or perpetual
+window. I recommend one daily quiet window per member, maximum four hours, default off, interpreted
+in `church_timezone` (default `Africa/Lagos`), set as a start time plus a length of one to four
+hours. No member timezone, no all-day window, and no window that repeats without a bound; the
+setting persists until changed and is settable from USSD Alert settings and the officer surface.
+
+➡️ Yes. One daily window, max four hours, default off, church time, start time + 1–4 hour length;
+no member timezone or all-day window.
+
+Cost: a member abroad uses the church's clock; four hours may not cover a full night; a migration
+touches the settings table on both drivers; a later member-timezone feature reinterprets stored
+times; four hours is an arbitrary cap.
+
+---
+
+❓ **R2-12.** - **Do quiet hours hold to the next opening rather than skip, and do `starts` and
+`change` bypass them?** I recommend **hold**: a reminder due inside quiet hours or outside the
+church send window is enqueued for the first instant outside both, recorded as `held`, and
+re-checked at dispatch for blocks, mutes, terminal state and current quiet hours. If the pledge or
+event is terminal or archived before the opening, skip with the recorded reason. `change` notices
+and `starts` alerts bypass quiet hours as time-critical sends; `announce`, `reminder` and `last`
+are held.
+
+➡️ Yes. Hold to the next opening outside both windows, re-check at dispatch, and let `change` and
+`starts` bypass quiet hours.
+
+Cost: a `starts` alert can arrive during quiet hours; holding can push a reminder past its due
+date or the event start; the queue job must carry a recomputed `startAfter` and re-check state at
+dispatch; a new `held` event/reason and send-policy branch are needed.
+
+---
+
+❓ **R2-13.** - **Do existing opt-outs remain the only timed stops, with USSD row-cancel for a
+specific reminder?** I recommend no new reminder-pause kind: stopping a specific reminder means
+cancelling its pending row, while the existing event/period mutes (30/90/365 days) and channel
+blocks remain the timed opt-outs, managed from the inbox and Alert settings. Alert settings gains
+Reminders and Quiet hours beside Muted items and Blocked channels. There is no one-key "stop all
+reminders" in v1.
+
+➡️ Yes. Cancel a row to stop that reminder; existing mutes and blocks remain the timed opt-outs;
+Alert settings gains Reminders and Quiet hours.
+
+Cost: a member wanting a 30-day pause must cancel and re-add; there is no one-key stop-all; mutes
+still let change notices through; cancelling a row is permanent for that row; an event mute also
+stops that event's plan sends.
+
+---
+
+❓ **R2-14.** - **Is any authenticated officer the "admin" for USSD feature blocks, with a required
+reason and append-only audit?** V2 has no per-officer authorization and no admin role. I recommend
+keeping it that way: any bearer-authenticated officer can set a church-wide USSD feature block,
+with a required reason; a current-state table plus an append-only `ussd_feature_block_events`
+table records feature, blocked/unblocked, actor, reason and timestamp, readable on the officer
+settings surface. Member routes stay unchanged.
+
+➡️ Yes. Any authenticated officer may block features; church-wide setting; required reason;
+append-only audit; no new role.
+
+Cost: any officer can block features, with no separation of duties; two tables and a migration;
+if true admin-only control is wanted, a separate role/RBAC design is needed.
+
+---
+
+❓ **R2-15.** - **Are the blockable USSD features only the seven top-level domains, hidden from
+the menu with a stale-session notice?** I recommend the blockable set be the seven top-level
+domains: Offerings, Activities, Attendance, Welfare, Notifications, Profile and Register. No
+per-action granularity in v1. A blocked domain is omitted from the main menu (the remaining keys
+renumber); a stale session that submits an action inside a now-blocked domain returns a glossary
+notice, `error.feature_blocked` ("Not available. Ask the office."), and returns to the main menu.
+The budget reason is not shown to the member.
+
+➡️ Yes. Seven top-level blockable domains; hidden from the menu; stale actions get the
+"Not available. Ask the office." notice; no budget detail shown.
+
+Cost: the church cannot block only Give/Pledge/Welfare Subscribe while keeping read-only views;
+blocking Notifications removes the inbox and reminder calendar; the menu layout varies by
+configuration; stale-session guards and every-config screen tests are needed; members may not know
+why a feature disappeared.
+
+---
+
+❓ **R2-16.** - **Is a USSD feature block a manual policy switch independent of service-plan
+limits?** The service-plans spec has only per-channel monthly caps, and its USSD meter is a
+session-start gate that is not built; carriers bill USSD per session, not per feature. I
+recommend feature blocks be a manual church-wide policy switch, independent of plan caps. The
+USSD monthly session cap remains a separate SP-FR-4 gate at session start when its writer is
+built; no automatic block at 80% or 100%; a feature block creates no allowance or refund; the
+whole-app `USSD_ENABLED` switch remains the only global off switch.
+
+➡️ Yes. Manual church-wide feature blocks, independent of plan caps; no automatic blocking;
+session cap remains a separate gate.
+
+Cost: budget control is manual and coarse; a church at its session cap still refuses all USSD
+sessions; automatic plan-driven feature degradation is deferred; the plan page does not show
+feature blocks.
+
+---
+
+❓ **R2-17.** - **Does a pledge reminder get a new inbox kind `reminder`, rendered in USSD like an
+event row?** Existing event-plan reminder sends are `kind = 'event'` with `slotKind = 'reminder'`.
+I recommend extending `notification_messages.kind` with `reminder` for row-based pledge reminders,
+with `event_id` required (the pledge's event) and `instance_id` null; existing event-plan reminder
+rows stay as they are. The title is the event/offering label and the body the reminder text. USSD
+renders the new kind like an event row: title/event name and date, open and mark-read, `2 Mute
+event`, and `3 Mute period` when the event has a live period; no reminder-specific action. An
+inbox row is written for sent and muted/blocked reminders, not for `no_contact` or terminal ones.
+
+➡️ Yes. New `reminder` inbox kind for pledge reminders, event-scoped and rendered like an event
+row in USSD; existing event-plan reminder rows unchanged.
+
+Cost: a migration extends the kind check and the wire schema; the USSD renderer and inbox tests
+need the new branch; two representations of "reminder" (event slot vs pledge row) must be
+documented; inbox volume grows.
+
+---
+
+❓ **R2-18.** - **Does a plan-allowance refusal still write a free inbox row for the reminder?**
+Under round 1's Q19 a reminder whose channel allowance is exhausted is not enqueued. I recommend
+it still writes its `reminder` inbox row (inbox costs no outbound unit), records a
+`plan_allowance` skip, and creates no delivery row; the member sees the reminder in USSD. The
+calendar shows it as not sent on the chosen channel.
+
+➡️ Yes. A plan-allowance refusal writes the inbox row and the skip, with no delivery.
+
+Cost: this diverges from SP-FR-4's fan-out rule that a refusal creates neither inbox nor delivery
+rows; a member may think the channel reminder was sent; copy and audit must distinguish inbox-only
+from sent; plan allowance still stops outbound sends.
+
+---
+
+❓ **R2-19.** - **Do offering expiry and event end stop only new gifts/pledges, leaving pending
+pledge reminders alive until a terminal state or archive?** I recommend offering expiry and the
+event end date block only new gifts and pledges. Existing pending pledges and their reminders
+continue until the pledge is honored, dishonored or otherwise terminal, the event is archived, or
+the member is archived; `expectedOn` may be after the event end as today; detach blocks only new
+gifts/pledges; archiving the event cancels pending reminders (round 1 Q8). There is no automatic
+reminder cancellation at offering expiry or event end.
+
+➡️ Yes. Expiry and event end block new gifts/pledges only; pending pledges and their reminders
+continue until terminal or archive; no automatic cancellation at expiry.
+
+Cost: a reminder can arrive after the project or offering has expired; the church must archive the
+event or cancel the pledge to stop it; event end and offering expiry are not reminder expiry; the
+officer worklist may show overdue pledges after expiry.
+
 ## Plan
 
 Grill → amend spec → reviewer pass → owner approval → build rounds (dispatch first, then member
