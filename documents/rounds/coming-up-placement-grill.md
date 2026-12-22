@@ -303,3 +303,91 @@ Skill: `grill-me` (which wraps `grilling`) remains loaded for this extension; no
     Recommendation: Yes: cut and sign those Admin landing/dialog states and the Admin sidebar re-cut before the slice, under `mockups/v2-shell/` with catalogue entries through the protected-writer and section 10a review; no new USSD member drawing is added for blocking.
 
     Cost: one mock-builder pass plus owner signature time before the worker; building the new Admin page without signed drawings is a P1 mock-parity finding, and a later re-cut of the landing, dialog or sidebar reopens this frontier.
+
+## Answers
+
+Owner, 2026-12-22. Exact words: "Q17-Q24: all yes."
+
+| Questions | Answer                                         |
+| --------- | ---------------------------------------------- |
+| Q17-Q24   | Accepted as recommended - all yes (2026-12-22) |
+
+Q17-Q24 are settled as recommended in the landing and multi-block frontier above: Admin / USSD menu
+nav home; the seven-domain landing with selection, open-only checkboxes, derived child-screen counts,
+per-domain unblock and audit history below; shared required officer-only reason (1-500 characters)
+with one audit row per affected domain; confirmation dialog and post-action refresh; atomic refusal
+of stale selections and full rollback on failure; per-domain unblock with null-reason audit rows;
+and signed Admin drawings plus Admin sidebar re-cut before the slice. This entry records no answer
+for Q13-Q16; Q1-Q12 are dispositioned below.
+
+## Re-pose (Q1-Q12 against settled decisions, 2026-12-22)
+
+Grill seat: grill-flash cline-pass/cline-pass/deepseek-v4.1-flash-1214 (peak) - skill: grilling
+
+The owner asked whether Q1-Q12 still need a grill. Re-mapped against spec Q17, the silent-bulk
+direction and the Q17-Q24 answers:
+
+| Q   | Topic                      | Disposition             | Settling decision or why still open                                                                                                                                                                                                                                                             |
+| --- | -------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1  | Home and entry key         | **STILL OPEN**          | No owner answer; spec Q17 fixes read-only plan sends, not the member-USSD home; silent-bulk only makes a blocked host's cascade silent. Re-posed 1.                                                                                                                                             |
+| Q2  | Feature-block relationship | **SETTLED**             | Silent-bulk direction (`member-registrations-member-notifications.md:340-353`, `:484-488`): seven top-level blockable domains, parent block cascades to children, stale sessions return silently to main, no `error.feature_blocked`. No new blockable key; Q2's notice sentence is superseded. |
+| Q3  | Source and horizon         | **STILL OPEN**          | Spec Q17 names plan sends but not materialised instances versus read-time projection, the 90-day horizon or a caption. Re-posed 2.                                                                                                                                                              |
+| Q4  | Whose sends only           | **SETTLED**             | Spec Q17 plus member-date targeting (`:176-182`): each occurrence targets that member alone, guardian routing is delivery-only, audience-only receipt, no broadcast; caller-only own-targeted list.                                                                                             |
+| Q5  | Which sends appear         | **STILL OPEN (narrow)** | Spec Q17 settles plan sends and member-date notices included, no past; `63`/`69` own editable member rows (`:237-255`). Future scheduled `change` notices are not settled. Re-posed 3.                                                                                                          |
+| Q6  | Row content and date basis | **STILL OPEN**          | Spec Q17 does not settle row fields, channels, clock time or the date basis. Re-posed 4.                                                                                                                                                                                                        |
+| Q7  | Preference filtering       | **STILL OPEN**          | Spec `:252-253` says mutes/blocks govern the sends, but not whether the list evaluates send-time gates, hides skipped rows or shows markers. Re-posed 5.                                                                                                                                        |
+| Q8  | Ordering and paging        | **STILL OPEN**          | Not settled by spec Q17, silent-bulk or Q17-Q24. Re-posed 6.                                                                                                                                                                                                                                    |
+| Q9  | Interaction                | **STILL OPEN (narrow)** | Spec Q17 settles the list is read-only and the inbox row is the open/mute path; silent-bulk settles silent stale return. Row selectability and paging/navigation consequence remain open. Re-posed 7.                                                                                           |
+| Q10 | Naming and copy            | **STILL OPEN (narrow)** | The name `Coming up` is settled by spec Q17; the row-kind labels are not. Folded into re-posed 4.                                                                                                                                                                                               |
+| Q11 | Empty state                | **STILL OPEN**          | Not settled by spec Q17, silent-bulk or Q17-Q24. Re-posed 8.                                                                                                                                                                                                                                    |
+| Q12 | Drawings before build      | **SETTLED**             | Q24 accepted (2026-12-22) requires owner-signed drawings before the build under the attended-round rule through protected-writer and section 10a; earlier reminder-entry Q6 applies the same rule to new/changed USSD states.                                                                   |
+
+### Re-posed frontier
+
+1. **(Q1) Home and entry key** - Should Notifications own Coming up as a fixed `7 Coming up` action on the inbox, rather than Profile `3`, an event-screen action or an eighth main-menu entry; with silent parent-cascade, blocking Notifications also removes that entry silently and no fallback entry appears in Profile or main?
+
+   Recommendation: Yes: Notifications inbox `7 Coming up`; blocking Notifications hides inbox and Coming up silently with renumbered keys, no fallback; the mock cut records the 120 inbox frame trade (keep two rows, `0 More` when needed, `8 Profile`).
+
+   Cost: re-cut `48-inbox` and `49-inbox-empty` (and the 120 inbox layout if row width moves), roughly two characters of event name per row at 120; Profile `3` forces a data-line drop at 182 and re-cuts `06`/`07`/`42`; event-screen placement cannot be the cross-event list; an eighth main entry breaks the seven-domain frame.
+
+2. **(Q3) Source and horizon** - Should Coming up read materialised `notification_slot_instances` that are `scheduled` and future on active events within the 90-day horizon, with no horizon caption, rather than recompute from the in-force plan at read time?
+
+   Recommendation: Yes: materialised `scheduled` instances with `send_at >= now()` on active events, no extra caption.
+
+   Cost: sends beyond 90 days (for example a birthday notice ten months out) do not appear until daily materialisation; recomputing duplicates slot and audience resolution and can list unqueued sends; a caption costs a line at 120.
+
+3. **(Q5 narrow) Scheduled change notices** - Besides the four authored slot kinds and member-date notices, should future scheduled `change` notices appear in Coming up as `Change` rows?
+
+   Recommendation: Yes: include scheduled `change` instances as plan sends to the caller.
+
+   Cost: one more row label, skip-gate exemption test and mock row; omitting them hides a queued cancellation or update from the upcoming view.
+
+4. **(Q6 + Q10 narrow) Row content, date and labels** - Should each row show event name (truncated per budget), kind label and `send_at`'s UTC calendar date, with no channels and no clock time; and should the row labels be `Notice` (`announce`, matching `63b`), `Reminder`, `Starts`, `Last call` and `Change`, under the settled title `Coming up`?
+
+   Recommendation: Yes: event, kind and scheduled date only; labels `Notice`, `Reminder`, `Starts`, `Last call`, `Change`; title stays `Coming up`.
+
+   Cost: the member cannot see channel from USSD; channels would force one or two rows per screen; time/`delivery_at` adds width and cannot predict send-policy or quiet-hour shifts; new glossary keys replace the lowercase narrowing labels.
+
+5. **(Q7) Preference filtering** - Should Coming up apply the dispatch skip gates at each scheduled send's instant (channel block, member-date `life_event_opt_out`, event/period mute, cadence, destination), drop skipped rows, omit blocked channels, and keep quiet-hour-held rows on their slot date with no muted or held marker?
+
+   Recommendation: Yes: evaluate the existing skip gates at send time using shared helpers, drop skipped rows, keep held rows on their slot date with no marker.
+
+   Cost: the read query must reuse destination, cadence and skip evaluation with expiry/cadence tests; raw plan rows are cheaper but promise sends dispatch will skip; a marker costs width and page size; quiet-hour shifts are volatile.
+
+6. **(Q8) Ordering and paging** - Should rows list soonest first by `send_at` with deterministic ties, paged with `0 More` at the existing notification page sizes (three rows at 182, two at 120), with no total count in the heading?
+
+   Recommendation: Yes: chronological ascending by scheduled instant, deterministic ties, `0 More` at 3/2 rows per page, plain `Coming up` heading.
+
+   Cost: a busy calendar needs `0 More` state over several pages; a one-screen cap hides sends; a total count spends heading characters at 120 and must be recomputed after filtering.
+
+7. **(Q9 narrow) Row interaction and silent return** - Should the rows be plain non-selectable display lines (no numeric row keys, no row opening an event or an inbox row), accepting only `0 More`, `9 Back` and `00 Main`; and should any input on a stale Coming up frame while Notifications is blocked return silently to main, discarding page state, with no Coming-up notice, copy or screen?
+
+   Recommendation: Yes: pure read-only rows with no row action; only paging/navigation accept input; global handler silently returns a stale blocked frame to main and drops page state; no `error.feature_blocked` copy or mock.
+
+   Cost: an unwanted send requires leaving the list for the event/pledge or Profile; opening an event adds resolution, back stack and mocks; an inbox row does not exist before fan-out; tests must cover every nav key and paging through silent return and assert no notice text.
+
+8. **(Q11) Empty state** - Should an empty list render `Coming up` followed by `Nothing coming up` with only the standard `9 Back` and `00 Main` footer and no shortcut or explanation?
+
+   Recommendation: Yes: `Coming up` + `Nothing coming up`, standard footer only, no link to Activities or Profile.
+
+   Cost: one glossary key and empty mock; reusing `notifications.empty` ("No messages") blurs inbox with schedule; an extra shortcut costs an action line at 120.
