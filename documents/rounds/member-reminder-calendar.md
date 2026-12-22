@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — amended spec APPROVED by owner (2026-12-21); gates named; worker + mock-builder dispatched                                  |
+| Status                 | PAUSED — combined amendment (USSD entry + Profile + life events) §2 review ACCEPT on 0813; awaiting owner re-approval (2026-12-22) |
 | Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
 | Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
@@ -126,6 +126,8 @@ round 2 pauses before the worker dispatch until its answers land, then the spec 
 re-approved (behavioural change, §1/§2).
 
 ## Plan
+
+**Combined amendment (2026-12-22):** reminder-entry grill (Q1, Q3–Q12 yes; Q2 Profile direction) + funeral/wedding/naming grill (Q2–Q15 yes incl. `wedding_on`; Q5 profile-history direction; Q1 standing-event direction) drafted into the spec; §2 review on `ollama-cloud/deepseek-v4-pro:0813` REWORK (7) -> **ACCEPT**. Awaiting owner re-approval before the worker USSD re-point and mock re-cuts (Profile muted entry, member-date `63` opt-out variant, `69` quiet line, non-attended detail).
 
 **Spec amendment (life-events grill answers Q1–Q20):** drafted in documents/specs/member-registrations-member-notifications.md; §2 review on ollama-cloud/deepseek-v4.1-flash:1214 REWORK (7 findings) -> REWORK (1 ordering contradiction) -> **ACCEPT** on the current bytes (2026-12-21). **Owner re-approved the amended spec 2026-12-21** ('Approve amended spec'); worker and mock-builder dispatched.
 

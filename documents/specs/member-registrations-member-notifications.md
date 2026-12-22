@@ -1,11 +1,12 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **AMENDED 2026-12-22 — awaiting §2 review and owner re-approval** (base approved
+**Status:** **AMENDED 2026-12-22 — §2 review ACCEPT; awaiting owner re-approval** (base approved
 2026-12-21, seven-pass review ACCEPT at `1d6ea49`; life-events occurrence amendment approved
-2026-12-21 after §2 review ACCEPT; this amendment: reminder USSD-entry grill + funeral/wedding/naming
-grill answered 2026-12-22 — event-first entry, Profile muted home, standing life events,
-profile-history mapping, `wedding_on`). No code is authorised by this text beyond the build rounds
-named in its delivery order; each opens under its own gates (migration §17, wire, USSD review).
+2026-12-21; this amendment: reminder USSD-entry grill + funeral/wedding/naming grill answered
+2026-12-22 — event-first entry, Profile muted home, standing life events, profile-history
+mapping, `wedding_on`; §2 review on `deepseek-v4-pro` build `0813` REWORK (7) then ACCEPT).
+No code is authorised by this text beyond the build rounds named in its delivery order; each opens
+under its own gates (migration §17, wire, USSD review).
 
 ## Problem Statement
 
