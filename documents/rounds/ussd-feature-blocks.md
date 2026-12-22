@@ -1,17 +1,17 @@
 # Round - ussd-feature-blocks (round 3: admin USSD feature blocks + Coming up list)
 
-|                        |                                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — round 3 opened on merged `main` (2026-12-22); **awaiting the owner naming the gates**                           |
-| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                         |
-| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                            |
-| Base                   | `78e478b` (merged `main` after PR #388)                                                                                |
-| Review rounds          | 1 (spec `member-notifications-spec` APPROVED as amended 2026-12-22; §2 reviews ACCEPT on the amendments)               |
-| Gate runs in parent    | 1                                                                                                                      |
-| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED as amended 2026-12-22)                        |
-| Workers                | `single`                                                                                                               |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice, peak); parent opencode/muse-ember-1.1-free (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                      |
+|                        |                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — gates named by owner (migration + wire + USSD review, 2026-12-22); grill Coming-up placement + feature-block mocks in progress |
+| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                        |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                           |
+| Base                   | `78e478b` (merged `main` after PR #388)                                                                                               |
+| Review rounds          | 1 (spec `member-notifications-spec` APPROVED as amended 2026-12-22; §2 reviews ACCEPT on the amendments)                              |
+| Gate runs in parent    | 1                                                                                                                                     |
+| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED as amended 2026-12-22)                                       |
+| Workers                | `single`                                                                                                                              |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice, peak); parent opencode/muse-ember-1.1-free (integration)                |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                     |
 
 Worktree `wt-notif-r3`, branch `feat/ussd-feature-blocks`, cut from `78e478b` (rounds 1–2 merged;
 round worktrees removed).
@@ -53,6 +53,8 @@ USSD session cap writer (SP-FR-4 gate when built), officer celebrations digest (
 
 **Neither the migration nor the wire half may be dispatched until the owner's word names them**
 (§17); the USSD review runs in the round either way once named.
+
+**Owner word 2026-12-22: "Name all three (Recommended)" — migration, wire and USSD review all named; dispatch authorised (Coming-up placement grill first).**
 
 ## Open item requiring a grill (§2)
 
