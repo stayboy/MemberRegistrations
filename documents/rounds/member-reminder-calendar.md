@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                    |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — combined amendment APPROVED by owner (2026-12-22); mock re-cuts then worker USSD re-point                                   |
+| Status                 | OPEN — combined amendment APPROVED; facelift scope rows 1-5,7,8 confirmed (owner, 2026-12-22); mock facelift set then worker       |
 | Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
 | Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
@@ -126,6 +126,8 @@ round 2 pauses before the worker dispatch until its answers land, then the spec 
 re-approved (behavioural change, §1/§2).
 
 ## Plan
+
+**Facelift scope (owner, 2026-12-22):** UI audit of officer surfaces done; this round carries rows 1-5, 7, 8 — events landing search/filters/badges, event form type/source/anchor/open-ended + venue-keyed occurrence rows, event detail (non-attended presentation, add-occurrence, member-date attach refusal), open-ended audit page, wedding_on end-to-end + profile-history display, preview projected sends + instances grouping, settings read-only display. Officer reminder-verbs UI and sessionless-pledge redesign trail. Mock re-cuts signed before the worker builds each surface (Q6).
 
 **Combined amendment (2026-12-22):** reminder-entry grill (Q1, Q3–Q12 yes; Q2 Profile direction) + funeral/wedding/naming grill (Q2–Q15 yes incl. `wedding_on`; Q5 profile-history direction; Q1 standing-event direction) drafted into the spec; §2 review on `ollama-cloud/deepseek-v4-pro:0813` REWORK (7) -> **ACCEPT**. **Owner approved the combined amendment 2026-12-22** ('Approve (Recommended)'). Next: mock re-cuts for signature (Q6), then the worker re-points USSD (event-first + Profile) and adds `wedding_on`, standing life events (venue+date key) and profile-history mapping; `33` v5 left as-is unsigned at owner's direction.
 
