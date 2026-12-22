@@ -551,12 +551,35 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions/re-cuts only, signed fields consistent (coverage/by/at/sha), paths/sources exact case, notes truthful, no PII; parent recomputed all 8 PNG digests from disk and matched (seat shell-restricted); P2 note-wording items non-blocking.",
       "at": "2026-12-22T09:50:30.772Z"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "ca16dfe055a649916c0ff4fe7671f2d66e13d9bd70339b993f94c775d74637ff",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-22 retiring deepseek-v4-pro build 0813 for the ollama provider: ollama-cloud/mistral-large-4 (PROBE_OK today) is the new off-peak first rank and reviews its own promotion; recorded via the window-seat path, historical 0813 entries untouched.",
+      "verdict": "accepted",
+      "at": "2026-12-22T11:00:18.136Z",
+      "reason": "changes: owner direction 2026-12-22 retires deepseek-v4-pro build 0813 for the ollama provider in favour of mistral-large-4 (ollama-cloud): section 3 fall-through and non-code ranking, section 10a peak-second/off-peak-first ranking, budget sentences and failure-parks sentence re-pointed to mistral-large-4. why: owner directed the ollama reviewer rung move to mistral-large-4 (probed PROBE_OK 2026-12-22); seats.json updated in the same commit. rejected: keeping 0813 as an ollama rung; altering the historical 0813 review mention in section 3a.",
+      "attestation": "Section 10a ACCEPT on the exact bytes by ollama-cloud/mistral-large-4 (off-peak first rank): sections 3 and 10a agree with seats.json reviewer-pro (peak mimo/mimo/mistral, off-peak mistral first); historical 0813 mention retained verbatim; no contradictions."
+    },
+    {
+      "path": "documents/agents/orchestrator-policy.md",
+      "sha256": "2bf79c9328ce0ad5bdfe9265f561f99aa3a3a59709be5af0ffe04ee0bc283730",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-22 retiring deepseek-v4-pro build 0813 for the ollama provider: ollama-cloud/mistral-large-4 (PROBE_OK today) is the new off-peak first rank and reviews its own promotion; recorded via the window-seat path, historical 0813 entries untouched.",
+      "verdict": "accepted",
+      "at": "2026-12-22T11:00:18.136Z",
+      "reason": "changes: the deepseek-v4-pro:0813 output-limit-override paragraph is replaced with the retirement note (mistral-large-4 replaced 0813 as the ollama reviewer rung 2026-12-22; 0813 retired for ollama, historical-seat-only). why: consistency with amended AGENTS.md sections 3 and 10a in the same commit. rejected: keeping the override paragraph for a retired rung.",
+      "attestation": "Section 10a ACCEPT on the exact bytes by ollama-cloud/mistral-large-4: retirement note matches amended AGENTS.md and seats.json; no other policy text changed."
     }
   ],
   "previousWindowSeats": [
     "mimo-v2.6-pro",
     "deepseek-v4.1-flash-1017",
     "deepseek-v4.1-flash:1214",
-    "deepseek-v4.1-flash-free"
+    "deepseek-v4.1-flash-free",
+    "mistral-large-4"
   ]
 }

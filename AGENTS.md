@@ -63,11 +63,10 @@ body).
   whenever the worker did not run on the 1214 model; when it did, or when that rung fails (a probe or
   dispatch failure disables it for the day), the reviewer falls to the next `reviewer-pro` rung (at
   peak `ollama-cloud/mimo-v2.6-pro`, restored as peak lead 2026-12-21, then its cline-pass serving;
-  off-peak the leading rung is `deepseek-v4-pro` build `0813`). Non-code reviews — spec reviews and §10a protected-text
+  off-peak the leading rung is `mistral-large-4` on ollama-cloud). Non-code reviews — spec reviews and §10a protected-text
   reviews — follow the same `reviewer-pro` ranking: peak leads `ollama-cloud/mimo-v2.6-pro`, then its
-  cline-pass serving, then `deepseek-v4-pro` build `0813`; off-peak leads `deepseek-v4-pro` build `0813` (owner, 2026-12-21) with the 1214 rungs behind it. `0813` is preferred on
-  quality for protected text but is not budget friendly, so in an attended round over budget the
-  parent asks the owner whether the review runs on 0813 or the other leading candidate for that window
+  cline-pass serving, then `mistral-large-4` (ollama-cloud); off-peak leads `mistral-large-4` (ollama-cloud, owner, 2026-12-22 — retiring build `0813` for the ollama provider) with the 1214 rungs behind it. In an attended round over budget the
+  parent asks the owner whether the review runs on mistral-large-4 or the other leading candidate for that window
   before dispatch. The
   worker seat (`worker-flash`) runs on the 1214 build: the free OpenCode serving first in both
   windows (owner, 2026-12-21), then the window's paid 1214 serving, then
@@ -259,11 +258,10 @@ Durable process rules live in `documents/lessons.md`; `npm run verify` and `veri
 2026-12-15), and every markdown file in the canonical orchestrator skill
 (`~/.agents/skills/orchestrator/`) are **protected**: a change lands only after the
 reviewer seat has reviewed the exact text — `reviewer-pro` peak ranks `mimo-v2.6-pro` first
-(ollama-cloud, then its cline-pass serving) and `0813` second; off-peak ranks `deepseek-v4-pro` build
-`0813` first with the 1214 rungs behind it (owner, 2026-12-21). `0813` is preferred on quality for protected text but is not budget friendly; in an
-attended round over budget the parent asks the owner to choose 0813 or the other leading candidate for
+(ollama-cloud, then its cline-pass serving) and `mistral-large-4` (ollama-cloud) second; off-peak ranks `mistral-large-4` (ollama-cloud) first with the 1214 rungs behind it (owner, 2026-12-22, retiring build `0813`). In an
+attended round over budget the parent asks the owner to choose mistral-large-4 or the other leading candidate for
 that window before dispatching, and no answer parks the dispatch. A dispatch of the window's leading
-rung other than `0813` that fails after it starts parks the review rather than falling to `0813` mid-review. When no provider answers with the first
+rung other than `mistral-large-4` that fails after it starts parks the review rather than falling to `mistral-large-4` mid-review. When no provider answers with the first
 seat — credit exhaustion, HTTP 429 and timeouts count as unavailable; a registry listing does not —
 a fallback review states its basis in `fallbackReason`.
 
