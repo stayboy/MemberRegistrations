@@ -529,6 +529,28 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): REWORK (P1 parent hash recompute for 42, P2 stale settings entries) then ACCEPT; parent recomputed all PNG digests from disk and matched (42 identical to 06 confirmed); signed states check coverage/by/at/sha; settings entries retained at target; no PII.",
       "at": "2026-12-22T06:42:04.931Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "61ce52c4e77f93041854edb80300bcb55f941a518d0d5eb0e0158b09cd52dc0f",
+      "reviewedBy": "reviewer-pro seat (deepseek-v4-pro build 0813, off-peak first rank, 2026-12-22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: facelift states signed by owner 2026-12-22 — 01-events-list re-cut (search + type/source/anchor/status/open-ended filters, new badges/footer), 26-events-list-filtered-period catalogued, 33-event-create-non-attended v7 (wedding_on anchor + venue-keyed manual rows; held v5 superseded unsigned), new 36-event-detail-standing-add-occurrence and 37-event-plan-preview-member-date (projected sends + warning). why: owner confirmed facelift scope rows 1-5,7,8 and signed the set; parent recomputed all PNG digests and matched. rejected: building the landing/form/detail facelift without signed drawings.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions/re-cuts only, signed fields consistent (coverage/by/at/sha), paths/sources exact case, notes truthful, no PII; parent recomputed all 8 PNG digests from disk and matched (seat shell-restricted); P2 note-wording items non-blocking.",
+      "at": "2026-12-22T09:50:30.772Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-shell.json",
+      "sha256": "f531282d7bb34b1a6eb9fd9948ee758cb2ee6a9f2e7df6c63800f278643787bc",
+      "reviewedBy": "reviewer-pro seat (deepseek-v4-pro build 0813, off-peak first rank, 2026-12-22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: facelift states signed by owner 2026-12-22 — 21-add-church re-cut (Wedding on beside Joined on), 19-member-overview-collapsed re-cut (Notifications Settings read-only subhead: quiet window + life-event opt-out), new 29-member-profile-history (birth/wedding/death entries, life-event vs ceremony dates). why: owner confirmed facelift scope and signed the set; parent recomputed all PNG digests and matched. rejected: officer quiet/opt-out editors this round (PATCH-only per grill Q10).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions/re-cuts only, signed fields consistent (coverage/by/at/sha), paths/sources exact case, notes truthful, no PII; parent recomputed all 8 PNG digests from disk and matched (seat shell-restricted); P2 note-wording items non-blocking.",
+      "at": "2026-12-22T09:50:30.772Z"
     }
   ],
   "previousWindowSeats": [

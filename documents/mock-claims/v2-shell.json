@@ -294,17 +294,17 @@
     "19-member-overview-collapsed": {
       "mock": {
         "path": "mockups/v2-shell/19-member-overview-collapsed.png",
-        "sha256": "9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d",
+        "sha256": "df21945e09fb0ffc309685878d2a95625e59d0547130eba5efa7b03bc80c5b88",
         "source": "mockups/v2-shell/19-member-overview-collapsed.html"
       },
       "baseline": "ui/e2e/baseline/member-detail-overview.png",
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-11",
-        "sha256": "9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d"
+        "at": "2026-12-22",
+        "sha256": "df21945e09fb0ffc309685878d2a95625e59d0547130eba5efa7b03bc80c5b88"
       },
-      "note": "re-cut 2026-12-11 in round notifications-deliveries-drawer (owner-signed): the Notifications panel takes the left-column slot (sidebar listing: upcoming, recently sent with failures named and sent rows marked Read/Unread, mutes & blocks with authorisation indicators; themed subhead bars; header Inbox button opening the drawer), Relationships moves to the top of the right column above Ministries, and there is no head verb (Notifications lives in the Actions menu). Signed by the owner 2026-12-11."
+      "note": "re-cut 2026-12-11 in round notifications-deliveries-drawer (owner-signed): the Notifications panel takes the left-column slot (sidebar listing: upcoming, recently sent with failures named and sent rows marked Read/Unread, mutes & blocks with authorisation indicators; themed subhead bars; header Inbox button opening the drawer), Relationships moves to the top of the right column above Ministries, and there is no head verb (Notifications lives in the Actions menu). Signed by the owner 2026-12-11. Re-cut 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed). Signed by the owner 2026-12-22."
     },
     "19-member-overview-no-notifications": {
       "mock": {
@@ -408,16 +408,17 @@
     "21-add-church": {
       "mock": {
         "path": "mockups/v2-shell/21-add-church.png",
-        "sha256": "85c46f2eb79a071896d3b48256d2fa1022df70394ed0c11aed9f18f9429a831b",
+        "sha256": "88d58a3bb84ec2130c55215bcab2e7b8aad5323b8db8f8f41fef4d60a9ca1287",
         "source": "mockups/v2-shell/21-add-church.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-11-18",
-        "sha256": "85c46f2eb79a071896d3b48256d2fa1022df70394ed0c11aed9f18f9429a831b"
-      }
+        "at": "2026-12-22",
+        "sha256": "88d58a3bb84ec2130c55215bcab2e7b8aad5323b8db8f8f41fef4d60a9ca1287"
+      },
+      "note": "re-cut 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed). Signed by the owner 2026-12-22."
     },
     "21-add-relationships": {
       "mock": {
@@ -661,6 +662,21 @@
         "at": "2026-11-22",
         "sha256": "ce8c80ec45f0842e3177fb2f2e1453dab085f5e398f67fa1e0a89ed61ef11711"
       }
+    },
+    "29-member-profile-history": {
+      "mock": {
+        "path": "mockups/v2-shell/29-member-profile-history.png",
+        "sha256": "327f8a12190e8e2703b144e0546a2d5b1b77aaa410fbbce4e4ed1f44ffde6268",
+        "source": "mockups/v2-shell/29-member-profile-history.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "327f8a12190e8e2703b144e0546a2d5b1b77aaa410fbbce4e4ed1f44ffde6268"
+      },
+      "note": "new 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the member profile's history display. Signed by the owner 2026-12-22."
     }
   },
   "inventory": [

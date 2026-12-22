@@ -150,7 +150,7 @@
     "01-events-list": {
       "mock": {
         "path": "mockups/v2-events/01-events-list.png",
-        "sha256": "3d748143b1ba624c7f9553fb27d8895eebe70c54eb38aeec4d60dfbfc8f0898b",
+        "sha256": "fcbb3f11de5d3c521e474916e14e6aa2fe8417fcf2809cf19edba5b80d15e48a",
         "source": "mockups/v2-events/01-events-list.html"
       },
       "baseline": null,
@@ -158,10 +158,10 @@
       "previousBaseline": "events-list.png",
       "signed": {
         "by": "owner",
-        "at": "2026-12-01",
-        "sha256": "3d748143b1ba624c7f9553fb27d8895eebe70c54eb38aeec4d60dfbfc8f0898b"
+        "at": "2026-12-22",
+        "sha256": "fcbb3f11de5d3c521e474916e14e6aa2fe8417fcf2809cf19edba5b80d15e48a"
       },
-      "note": "v15 cut 2026-12-01 by round `events-occurrences`: the list gains the **Occurrences in window** column (`3 of 5 held`, cancelled only when non-zero), a `Next` date on every live row, a dash in both cells for the draft row, the Status column on the parent lifecycle, and the invented `All statuses` filter gone; the window moved to 2 Sep 2026 - 28 Feb 2027 and the period row keeps its `Period` mark. Signed by the owner 2026-12-01; the previous cut is in history.json and `_archive`."
+      "note": "v15 cut 2026-12-01 by round `events-occurrences`: the list gains the **Occurrences in window** column (`3 of 5 held`, cancelled only when non-zero), a `Next` date on every live row, a dash in both cells for the draft row, the Status column on the parent lifecycle, and the invented `All statuses` filter gone; the window moved to 2 Sep 2026 - 28 Feb 2027 and the period row keeps its `Period` mark. Signed by the owner 2026-12-01; the previous cut is in history.json and `_archive`. Re-cut v17 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the landing carries search, filters and badges. Signed by the owner 2026-12-22."
     },
     "02-event-detail": {
       "mock": {
@@ -492,6 +492,21 @@
         "at": "2026-11-30",
         "sha256": "76a675d32304915515e9b4d749a4c2f4df6923a1751980855f039db062221f3d"
       }
+    },
+    "26-events-list-filtered-period": {
+      "mock": {
+        "path": "mockups/v2-events/26-events-list-filtered-period.png",
+        "sha256": "699c6605c8b686a0952d63131f7ee6e002f3303d0e579fc9f535a85f6e52c55c",
+        "source": "mockups/v2-events/26-events-list-filtered-period.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "699c6605c8b686a0952d63131f7ee6e002f3303d0e579fc9f535a85f6e52c55c"
+      },
+      "note": "new 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the events landing filtered to a period, recorded in the catalogue for the first time. Signed by the owner 2026-12-22."
     },
     "27-notifications-deliveries": {
       "mock": {
@@ -1496,17 +1511,17 @@
     "33-event-create-non-attended": {
       "mock": {
         "path": "mockups/v2-events/33-event-create-non-attended.png",
-        "sha256": "7ad35418b52c800624ec55228d27e45166406dbab54b90606b789ec633b6b3d5",
+        "sha256": "51e025285485873a2c001bb5eb5409f7af9357090321800e90baea9aab31897a",
         "source": "mockups/v2-events/33-event-create-non-attended.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-21",
-        "sha256": "7ad35418b52c800624ec55228d27e45166406dbab54b90606b789ec633b6b3d5"
+        "at": "2026-12-22",
+        "sha256": "51e025285485873a2c001bb5eb5409f7af9357090321800e90baea9aab31897a"
       },
-      "note": "new 2026-12-21: compact non-attended event create (event type, occurrence source, member-date anchor, open-ended end, times, audience, offerings-refusal warning); owner-signed"
+      "note": "new 2026-12-21: compact non-attended event create (event type, occurrence source, member-date anchor, open-ended end, times, audience, offerings-refusal warning); owner-signed. Re-cut v7 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the `wedding_on` anchor and the venue-keyed manual occurrence rows; supersedes the held v5, which stays unsigned. Signed by the owner 2026-12-22."
     },
     "34-event-detail-member-date": {
       "mock": {
@@ -1537,6 +1552,36 @@
         "sha256": "5639c2e00fee94ce0581423170999cb43ca3847ab8ddb2a22759b2a73ef90cca"
       },
       "note": "new 2026-12-21: open-ended audit list (series/manual only) with Archive; owner-signed"
+    },
+    "36-event-detail-standing-add-occurrence": {
+      "mock": {
+        "path": "mockups/v2-events/36-event-detail-standing-add-occurrence.png",
+        "sha256": "968a724487eb6dd7472773f6c2e56a2575f4c62980405a392fe99333b906938b",
+        "source": "mockups/v2-events/36-event-detail-standing-add-occurrence.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "968a724487eb6dd7472773f6c2e56a2575f4c62980405a392fe99333b906938b"
+      },
+      "note": "new 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the standing event detail's Add occurrence state. Signed by the owner 2026-12-22."
+    },
+    "37-event-plan-preview-member-date": {
+      "mock": {
+        "path": "mockups/v2-events/37-event-plan-preview-member-date.png",
+        "sha256": "0334d571909ac32faff17b74560ea80cfe0bb777d04e02d5d693444eca1fa898",
+        "source": "mockups/v2-events/37-event-plan-preview-member-date.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "0334d571909ac32faff17b74560ea80cfe0bb777d04e02d5d693444eca1fa898"
+      },
+      "note": "new 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the event plan preview for a member-date event, carrying its projected sends. Signed by the owner 2026-12-22."
     }
   },
   "inventory": [
