@@ -518,6 +518,17 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on the exact current bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions only, existing states untouched; 14 signed states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case including mockups/ussd/reminders/; notes truthful and free of PII/secrets; parent-recomputed PNG digests matched.",
       "at": "2026-12-21T19:58:57.673Z"
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "13454cbe6a1107054b82c0ec1edca13e8a592beb175880f299a710bf7ef8e8d4",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21/22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: round member-reminder-calendar re-cuts signed by owner 2026-12-22 — my-profile-regular, my-profile-non-regular and verify-profile (Profile gains Muted notifications; 42 bytes identical to 06 via shared renderer, parent-recomputed), activities-week-member-date, member-date-reminders (63b Stop toggle + read-only notices), event-reminders-muted (63c), pledge-reminders re-cut (69 gains Quiet hours), activity-detail-non-attended (10b announcement-only: no attendance, no offerings); settings/settings-nalo retargeted to target with superseded notes (Profile owns muted notifications); UN-20-SETTINGS* entries retargeted to the Profile states. why: owner signed the event-first re-cuts after the Profile restructure; 10b held until the no-offerings re-cut, then signed. rejected: keeping Alert settings as the muted home; a Give verb on announcement-only Early Bird.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): REWORK (P1 parent hash recompute for 42, P2 stale settings entries) then ACCEPT; parent recomputed all PNG digests from disk and matched (42 identical to 06 confirmed); signed states check coverage/by/at/sha; settings entries retained at target; no PII.",
+      "at": "2026-12-22T06:42:04.931Z"
     }
   ],
   "previousWindowSeats": [
