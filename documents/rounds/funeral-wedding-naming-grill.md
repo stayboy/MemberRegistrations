@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - grill round written by the `grill-flash` seat; owner answers next                                            |
+| Status                 | ACCEPTED - owner answered 2026-12-22; spec amendment + re-approval next                                             |
 | Tier                   | 1                                                                                                                   |
 | Mode                   | `attended`                                                                                                          |
 | Base                   | `6e0913b`                                                                                                           |
@@ -358,3 +358,25 @@ n/a - no surface changed; this round is documents only.
 - The worktree carries the round-2 worker slice and a modified `reminder-ussd-entry-grill.md`; the gate run above
   therefore reports on that tree, not on `6e0913b` alone. The seat edits no spec, source, mock or catalogue file and
   makes no commit.
+
+## Answers
+
+Answered by the owner, 2026-12-22. The owner's exact words:
+
+> "Q5: events that correspond to memberdate, must be mapped to member profile history. eg. naming gives birth, funeral corresponds to death of individual, though actual event date not really member date. / Q1: how do we separate out these life events and others, from actual events for headcounts and offering without categorisation. could one event 'Funeral' be used to carry all event occurrences, same with birth, to avoid repetition. however note, venue and date are key for these events / all other yes"
+
+| Question           | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q2, Q3, Q4, Q6-Q15 | Yes - accepted as recommended. Q4 yes includes the new nullable `wedding_on` member date and the yearly member-date wedding-anniversary stream.                                                                                                                                                                                                                                                                                                                                             |
+| Q1                 | Recorded verbatim above as the owner's direction and open question for the spec amendment, not answered by the seat: how life events are separated from actual (headcount/offering) events without categorisation, and the standing-event direction that one event (`Funeral`, likewise `birth`) could carry all occurrences to avoid repetition, with venue and date key per occurrence.                                                                                                   |
+| Q5                 | Accepted with the owner's direction, not as recommended: life events that correspond to a member date must be mapped to **member profile history** - e.g. a naming ceremony records a birth in the mother's profile history; a funeral corresponds to an individual's death in profile history, though the actual event (ceremony) date is not itself the member date. The amendment must carry the distinction between the life-event date (birth/death) and the ceremony occurrence date. |
+
+Directions carried into the spec amendment:
+
+- **Q2, Q3, Q4, Q6-Q15:** accepted as recommended (yes); Q4 includes the `wedding_on` member date.
+- **Q5:** accepted with the owner's direction (not as recommended): life events that correspond to a member date are
+  mapped to member profile history (naming records a birth in the mother's profile history; funeral corresponds to an
+  individual's death in profile history), while the actual event (ceremony) date is not the member date; the amendment
+  must distinguish life-event date (birth/death) from ceremony occurrence date.
+- **Q1:** the owner's separation question and standing-event direction are recorded verbatim above for the spec
+  amendment; the seat does not resolve them here.
