@@ -1,12 +1,10 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **APPROVED 2026-12-22 (combined amendment) by the owner** — §2 review ACCEPT
-(on `deepseek-v4-pro` build `0813`) (base approved 2026-12-21, seven-pass review ACCEPT at
-`1d6ea49`; life-events occurrence amendment approved 2026-12-21; this amendment: reminder
-USSD-entry grill + funeral/wedding/naming grill answered 2026-12-22 — event-first entry,
-Profile muted home, standing life events, profile-history mapping, `wedding_on`). No code is
-authorised by this text beyond the build rounds named in its delivery order; each opens under
-its own gates (migration §17, wire, USSD review).
+**Status:** **AMENDED 2026-12-22 — §2 review ACCEPT; awaiting owner re-approval** (approved as
+amended earlier on 2026-12-22 after §2 review ACCEPT; this amendment: owner direction that blocked
+USSD menus go **silent with no notice**, blocking is bulk-capable with a reason, and a parent-domain
+block blocks all children). No code is authorised by this text beyond the build rounds named in its
+delivery order; each opens under its own gates (migration §17, wire, USSD review).
 
 ## Problem Statement
 
@@ -55,7 +53,7 @@ own reminder calendar inside it:
    silently dropped; `starts` alerts and change notices bypass quiet hours as time-critical.
 6. **Admin USSD feature blocks.** An officer may block whole USSD domains church-wide for budget
    reasons (required reason, append-only audit); blocked domains disappear from the member menu,
-   and a stale session hitting one gets a plain notice. Blocks are manual policy, independent of
+   and a stale session inside one goes silent back to the main menu — no notice at all. Blocks are manual policy, independent of
    plan caps.
 
 ## User Stories
@@ -84,7 +82,7 @@ own reminder calendar inside it:
 22. As an officer, I want an Early Bird Sunday as a non-attended weekly event (07:00 start, reminder the day before), so that members are nudged to be early without tracking who was.
 23. As an officer, I want member-date events (birthdays and membership anniversaries) whose occurrences come from each member's date, announced to that member and reminded beforehand, so that no attendance fiction is needed.
 24. As an officer, I want open-ended non-attended events listed for my periodic audit, so that stale projects are archived by a human decision, not by silent expiry.
-25. As an administrator for budget, I want to block a whole USSD domain (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members see a plain "ask the office" notice, never our budget reasoning.
+25. As an administrator for budget, I want to block whole USSD domains (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members simply never see it (no notice, never our budget reasoning).
 26. As a member, I want blocked USSD features hidden from my menu rather than erroring, so that my phone only offers what the church currently affords.
 27. As a member, I want every dispatched reminder in my inbox like any other church message, so that I can re-read it, mute its event from it, and see one history in one place.
 28. As a member, I want to find my reminders where they belong — my pledge's reminders from the pledge, and my added event reminders from the event (event-plan reminders are not listed there; they arrive as inbox messages), so that I can judge whether the church is nagging or helping from the thing itself.
@@ -339,17 +337,23 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   content rule (SP-FR-8): this spec counts messages, never segments, for metering. The publish
   preview shows projected member-date sends (eligible audience count × slots per year) with a
   warning above a threshold; there is no hard cap.
-- **Admin USSD feature blocks (new feature).** Blockable set = the seven top-level USSD domains
-  (Offerings, Activities, Attendance, Welfare, Notifications, Profile, Register). Any
-  authenticated officer (V2 has no admin role) may block/unblock a domain church-wide with a
-  **required reason**; current state + append-only `ussd_feature_block_events` audit (feature,
-  blocked flag, actor, reason, timestamp), readable on the officer surface. Blocked domains are
-  omitted from the member menu (remaining keys renumber); a stale session submitting inside a
-  blocked domain gets `error.feature_blocked` ("Not available. Ask the office.") and returns to
-  the main menu. The budget reason is never shown to members. Blocks are **manual policy,
-  independent of service-plan caps** (carriers bill per session, not per feature; hiding a feature
-  does not reduce a session's charge) — the monthly USSD session cap remains the separate SP-FR-4
-  gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
+- **Admin USSD feature blocks (new feature; silent + bulk, 2026-12-22).** Blockable set = the
+  seven top-level USSD domains (Offerings, Activities, Attendance, Welfare, Notifications,
+  Profile, Register). Any authenticated officer (V2 has no admin role) may block/unblock domains
+  church-wide from the **web portal** (USSD sessions are charged per session by the provider, so a
+  domain the church no longer uses still costs money while reachable — the rationale is
+  officer-side only and is never shown to members). Blocking is **bulk-capable**: the officer
+  selects one or more domains and blocks them with a **single required reason** (unblocking is
+  per-domain); the action writes one append-only `ussd_feature_block_events` audit row per
+  affected domain sharing the reason, actor and timestamp (feature, blocked flag, actor, reason,
+  timestamp), readable on the officer surface, with current state derived alongside. Blocking a
+  whole domain (the parent menu) **blocks all its child screens**. Blocked domains are omitted
+  from the member menu silently (remaining keys renumber) with **no notice anywhere**: a stale
+  session inside a blocked domain (or any child of it) returns silently to the main menu — no
+  error copy, no domain name, no reason. Blocks are **manual policy, independent of
+  service-plan caps** (carriers bill per session, not per feature; hiding a feature does not
+  reduce a session charge already open) — the monthly USSD session cap remains the separate
+  SP-FR-4 gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
 - **Channels.** Reminder delivery channels are `email|sms|whatsapp` only; `ussd` leaves the
   reminder channel vocabulary (it is an inbox body, not a delivery channel). Destination
   resolution is the existing own-then-guardian chain for every send.
@@ -391,8 +395,11 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   mother's history, death into the deceased's, ceremony date distinct from life-event date,
   relative linked-member case, subject-link shapes 0/1/2 (wedding two spouses) and purge erases mapped entries and subject links only), `wedding_on` anniversary
   generation, audience-only receipt and disclosure.
-- Test feature blocks in USSD: blocked domain absent from menu; stale-session action returns
-  `error.feature_blocked`; audit rows written with reason; unblock restores.
+- Test feature blocks in USSD: blocked domain absent from menu silently (keys renumbered, no
+  notice screen); stale session inside a blocked domain — and inside any child of a blocked parent
+  domain — returns silently to the main menu with no error copy and no reason; bulk block of
+  multiple domains with one required reason writes one audit row per domain sharing
+  reason/actor/time; unblock restores; a block with no reason is refused.
 - Test both drivers (PGlite + pg) for every schema change (event type, quiet columns, kind
   extension, partial index, ledger tables), per AGENTS §12.
 
@@ -472,4 +479,11 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   `member_date` incl. new `wedding_on`. Life events map to member profile history (birth into
   mother's, death into the deceased's; ceremony date distinct from life-event date; linked-member
   case for relatives; purge scope extended). Status: amended — awaiting §2 review and owner
+  re-approval.
+
+- **2026-12-22 (silent bulk blocking).** Owner direction superseding the notice wording:
+  blocked USSD menus go silent with no notice (the `error.feature_blocked` screen is deleted;
+  stale sessions return silently to the main menu), blocking is managed from the web portal and
+  is bulk-capable (multiple domains, one required reason, one audit row per domain), and blocking
+  a parent domain blocks all its children. Status: amended — awaiting §2 review and owner
   re-approval.
