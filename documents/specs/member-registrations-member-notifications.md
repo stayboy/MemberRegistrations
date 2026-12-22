@@ -1,12 +1,10 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **AMENDED 2026-12-22 — §2 review ACCEPT; awaiting owner re-approval** (approved as
-amended earlier on 2026-12-22 after §2 review ACCEPT; silent-bulk amendment §2-ACCEPTED; this
-amendment: Coming-up placement + portal landing/multi-block semantics from
-`documents/rounds/coming-up-placement-grill.md` — Q17–Q24 and re-posed 1–8 all accepted by the
-owner 2026-12-22; §2 review on `mistral-large-4` ACCEPT with supersession confirmation). No code
-is authorised by this text beyond the build rounds named in its delivery order; each opens under
-its own gates (migration §17, wire, USSD review).
+**Status:** **APPROVED 2026-12-22 (Coming-up + landing amendment) by the owner** — §2 review
+ACCEPT (on `mistral-large-4`, with supersession confirmation) (approved as amended earlier on
+2026-12-22 after §2 review ACCEPT; silent-bulk amendment §2-ACCEPTED). No code is authorised by
+this text beyond the build rounds named in its delivery order; each opens under its own gates
+(migration §17, wire, USSD review).
 
 ## Problem Statement
 
