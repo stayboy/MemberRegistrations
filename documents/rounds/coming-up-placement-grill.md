@@ -210,3 +210,96 @@ n/a - no mock compared; this round changes no surface.
 - Tier 2 parent-authored: the `grill-flash` seat wrote the round doc; no worker slice is authorised by this grill and no spec, source, mock or catalogue file is touched.
 - Base row names the brief's `2bd1178`; the worktree HEAD also carries the parent's gates-named commit `0c91f3f` (which touched only `documents/rounds/ussd-feature-blocks.md`).
 - The mock drawings are git-ignored and not present in this worktree; the sign-off rows resolve against `documents/mock-claims/ussd.json` as the R6 rule requires.
+
+## Re-grill (silent bulk blocking, 2026-12-22)
+
+Grill seat: grill-flash cline-pass/cline-pass/deepseek-v4.1-flash-1214 (peak) - skill: grilling
+
+Skill discipline: this seat loaded `grill-me` (which wraps `grilling`) for this round and keeps the same loaded `grilling` method for this re-grill; no answers are recorded here - Q1-Q12 remain unanswered. The owner's 2026-12-22 direction (`documents/specs/member-registrations-member-notifications.md:340-353`, change log `:484-488`) changes feature blocks: blocked USSD menus go silent with no notice, `error.feature_blocked` is deleted, a stale session inside a blocked domain or any child returns silently to the main menu, blocking moves to the web portal, is bulk-capable (multiple domains, one required reason, one audit row per domain), and blocking a parent domain blocks all children. The original Q1-Q12 above are preserved byte-identical; this section re-maps the frontier.
+
+### What stands and what changes
+
+- **Stands unchanged:** Q3 (materialised 90-day instances), Q4 (caller-only targeting), Q5 (which plan sends appear), Q6 (row content and date basis), Q7 (preference filtering), Q8 (row ordering and paging), Q10 (naming and copy), and Q11 (empty state). None depends on the deleted notice screen, the web-portal UI or parent cascade.
+- **Q12 (drawings before build) stands in substance:** the Coming-up drawings (inbox re-cut, populated list and empty state) still need owner signatures before worker dispatch, but the round-3 feature-block mock set drops the deleted `error.feature_blocked` notice and adds no Coming-up blocked state (Q16 below).
+- **Q2 changes (re-posed as Q13):** the original recommendation assumed `error.feature_blocked`; under the owner direction the stale-session behaviour is silent return to main with no notice, no domain name and no reason, and blocking a parent domain cascades to all children. The host-domain principle (no new blockable key) is retained; the stale-session behaviour is re-posed.
+- **Q1 changes in its entry-visibility consequence (re-posed as Q14):** the placement recommendation (Notifications inbox, `7 Coming up`) stands, but a blocked Notifications domain now removes the whole domain and all its children silently, and the main menu renumbers remaining keys; the inbox entry and Coming up are unreachable while blocked. Whether a fallback entry exists is new frontier.
+- **Q9 changes in its interaction and paging consequence (re-posed as Q15):** pure read-only rows still stand, but with silent return a stale session inside Coming up - including a member pressing `0 More`, `9 Back`, `00 Main` or any row input - goes to the main menu with no notice and discards the page state; there is no `error.feature_blocked` copy or screen.
+- **Bulk web-portal blocking** does not add a member-USSD surface or a new blockable key; its only Coming-up consequence is the parent-cascade and audit behaviour covered by Q13 and the mock set in Q16.
+
+### Re-grill frontier
+
+13. **Host-domain governance and silent stale sessions** (re-poses Q2) - Should Coming up stay a child of the Notifications domain, with no new blockable key, so a Notifications block cascades to it and a stale session submitting anywhere inside Coming up (including `0 More`, `9 Back`, `00 Main`) returns silently to the main menu with no notice, domain name or reason? Bulk blocking from the web portal selects top-level domains only (one required reason, one audit row per domain); keeping Coming up as a child means it rides Notifications' block without its own picker entry or audit row.
+
+    Recommendation: Yes: hosted-domain governance; the seven top-level blockable keys stand; a Notifications block hides Coming up as a child and any stale input returns silently to main with no `error.feature_blocked` state, copy, field or mock.
+
+    Cost: members and support cannot tell from USSD why Coming up vanished, and mid-session keypresses jump to main; splitting Coming up into its own blockable key or child domain would require an eighth picker entry, an audit row per Coming up block, a separate block-state check and spec/wire changes. Silent return also means no Coming-up copy can explain the block, by design.
+
+14. **Entry visibility when Notifications is blocked** (re-poses Q1's host consequence) - With Q1's home and Q13's governance, blocking Notifications omits `5 Notifications` from the member menu and renumbers the remaining keys (`6 Profile` becomes `5 Profile`, `7 Exit` becomes `6 Exit`); the inbox's `7 Coming up` action disappears with the inbox, and no Profile or main entry offers Coming up while Notifications is blocked. Should Coming up have no fallback entry outside its host domain, and should the menu show only the renumbered remaining domains with no placeholder for the blocked one?
+
+    Recommendation: Yes: one entry under Notifications; no fallback entry in Profile or main; blocking Notifications removes the entry and renumbers keys silently; a stale session in the inbox or Coming up returns to the renumbered main menu.
+
+    Cost: a member who wants to see only the schedule while the inbox is blocked cannot reach it, and support cannot point to a visible path; adding a Profile or main fallback would need its own block check, a second entry and mock, and would weaken parent cascade. If Q1 is later answered as Profile, the same single-host rule applies to Profile's block instead.
+
+15. **Interaction, copy and paging under silent return** (re-poses Q9) - Should Coming up stay pure read-only with only `0 More`, `9 Back` and `00 Main` accepting input, and leave block handling entirely to the global handler: any input on a stale Coming up frame while Notifications is blocked (including `0 More`, `9 Back`, `00 Main`) returns silently to the main menu, discards the page context, and shows no Coming-up-specific notice, error copy or "unavailable" screen; no `error.feature_blocked` glossary key or mock remains for Coming up?
+
+    Recommendation: Yes: no local block guard, copy or screen; every input on a stale blocked Coming up frame goes silently to main and drops its page state; keep `error.feature_blocked` deleted from the glossary, state registry and round-3 mock set; the rows keep no row action.
+
+    Cost: a member paging with `0 More` or pressing `9 Back` is dropped to main with no explanation and must reopen the menu; tests must cover paging plus every navigation key through the global block handler and assert no notice text; adding a notice or preserving the page contradicts the owner's silent direction and adds a mock.
+
+16. **Bulk portal and drawing consequences** (re-poses Q12 and the round-3 mock set) - Should bulk blocking live only on the web portal (multi-select domains, one required reason, one audit row per domain; unblock per domain) with no USSD officer block screen, should the deleted `error.feature_blocked` notice be dropped from the round-3 mock set, and should Coming up have no blocked-state drawing of its own (only the member-menu drawing showing the blocked domain absent with keys renumbered, plus the Q12 Coming-up drawings)?
+
+    Recommendation: Yes: web-portal-only bulk blocking, no USSD officer screen and no `error.feature_blocked` drawing; the round-3 member-menu mock shows the hidden domain with renumbered keys; Coming up keeps only the inbox re-cut, populated list and empty-state drawings from Q12; silent return is proved by API and route tests rather than a Coming-up mock.
+
+    Cost: there is no visual Coming-up artefact for the silent stale-session jump; the meta and protected-catalogue updates for the changed round-3 state set still go through the protected-writer and §10a review; adding a blocked Coming-up screen or notice drawing contradicts the silent direction.
+
+### Landing and multi-block frontier (owner scope, 2026-12-22)
+
+Skill: `grill-me` (which wraps `grilling`) remains loaded for this extension; no answers are recorded here - Q1-Q16 remain as posed. The Admin section currently holds Ministries, API connection and Settings (`ui/src/shell/navigation.ts:251-273`), the USSD section is handset operator tooling (`:194-246`), and `/admin/*` paths resolve to Admin (`:296-300`). Existing officer pages build from `PageFrame`, Fluent `Table`, `MessageBar`, `Spinner` and dialog components (`ui/src/pages/OpenEndedEventsPage.tsx`, `ui/src/pages/notifications/PublishDialog.tsx`). The owner adds the portal landing page (`Admin / USSD menu`) and multiple block-with-reason to this round's frontier.
+
+17. **Portal navigation home (`Admin / USSD menu`)** - Where does the blocking landing live in the portal: the Admin section, the USSD operator section, or Settings? The Admin section owns church-wide reference and policy pages (Ministries, notification defaults), the USSD section owns handset operator tools, and Settings owns personal appearance, navigation and session controls.
+
+    Recommendation: Yes: Admin section at `#/admin/ussd-menu`, labelled `USSD menu` in the Admin submenu (after Ministries, before API connection/Settings), rendered with `PageFrame` for Admin and title/submenu `USSD menu`; no item in the USSD operator submenu and no Settings link.
+
+    Cost: one new route, Admin nav item, route/shell test and sidebar mock re-cut. Putting it in the USSD section mixes church-wide policy with operator capture tools and gives the wrong breadcrumb; putting it in Settings hides a church-wide policy under personal preferences and breaks the `Admin / USSD menu` home the owner named.
+
+18. **Landing information architecture, list and selection model** - What does the `Admin / USSD menu` landing show? Should it have one purpose caption (blocking hides the chosen domains and all their child screens from the member USSD menu silently, is church-wide and independent of plan caps), then one Fluent `Table` of all seven domains in member-menu order (`Offerings`, `Activities`, `Attendance`, `Welfare`, `Notifications`, `Profile`, `Register`), each row carrying a selection checkbox on open domains only, the domain name, a read-only derived child-screen count, a `Blocked` or `Open` state badge, and an `Unblock` row action on blocked rows; a header select-all for open domains; one visible primary `Block selected` button showing the selected count and opening the reason dialog; no per-child selection and no inline reason field; and the audit history as a second panel below the table?
+
+    Recommendation: Yes: one page, seven fixed ordered rows, checkboxes only on open domains, read-only child-screen count derived from the USSD state tree, state badge, per-row `Unblock` on blocked rows, visible `Block selected (N)` primary verb, reason entered only in its confirmation dialog, and audit history below.
+
+    Cost: one new Admin page with table, selection state, dialog and refresh wiring; the child-screen count must be derived from the state registry so it cannot drift when child screens change. A card grid or per-row block dialogs duplicate the selection and reason flow and lose the bulk action; showing per-child checkboxes would imply child-level blocks the spec does not allow.
+
+19. **Audit history placement and page states** - Should the append-only audit history sit on the same landing page below the domain table, newest first, with columns `When`, `Domain`, `Action`, `Officer` and `Reason`, showing the latest 50 events with no pager in v1 (the existing change-notices pattern) and an empty caption `No menu changes yet`; should the domain table stay visible in every state (it always has seven rows), with a spinner while loading, an error `MessageBar` with `Retry` when either read fails, and a success `MessageBar` after a write?
+
+    Recommendation: Yes: audit history as the lower panel on the same page, newest first, latest 50, with `No menu changes yet` when empty; the seven-domain table never has an empty state; loading uses `Spinner`, read failure uses an error `MessageBar` with `Retry`, and writes surface success or refusal without hiding the table.
+
+    Cost: older than 50 audit rows are unreachable until a later pager or export; a separate History tab hides the audit trail from the landing and adds a tab/mock; loading the whole unbounded history on every visit slows the page as blocks accumulate.
+
+20. **Shared reason, audit shape and reason rules** - Should a bulk block take one shared reason entered once in the confirmation dialog for all selected domains, with one append-only `ussd_feature_block_events` row written per affected domain sharing the same reason, actor and timestamp (no separate batch row); should the reason be trimmed, required and capped at 500 characters (`422 reason_required` / `reason_too_long`, matching the existing notification note/publish-reason limit), and remain officer-only - shown in the portal dialog and audit history, never in member USSD screens, member messages or inbox text?
+
+    Recommendation: Yes: single shared reason per batch, one audit row per affected domain with the shared reason/actor/timestamp and no batch row; trimmed nonblank reason required, 1-500 characters, validation errors inline and as `422 reason_required` / `reason_too_long`; officer-only visibility, never rendered to members.
+
+    Cost: an officer cannot give different reasons in one batch and must run separate batches for distinct reasons; a batch audit row would break per-domain history and current-state derivation, and per-domain reason inputs would multiply dialog state and contest the one-timestamp contract. The 500-character cap may limit detail, and longer free text would still never be member-visible.
+
+21. **Confirmation step and what the officer sees before and after** - Should `Block selected` open a Fluent confirmation `Dialog` that names the selected domains and their child-screen counts, states that blocking hides each domain and all child screens from the member USSD menu silently with no member notice, and carries the required reason `Textarea` with an officer-only helper line and `Cancel` plus `Block N domains` (confirm disabled until the trimmed reason is nonblank); should the list not update optimistically, and on success close the dialog, clear selection, invalidate and refetch the domain list and audit history, mark the rows `Blocked`, prepend one audit row per domain, and show a success `MessageBar` naming the blocked domains; on failure keep the dialog, selection and typed reason for retry?
+
+    Recommendation: Yes: explicit confirmation dialog with selected domains, cascade consequence, required reason and disabled confirm until valid; no optimistic blocked state; after success close, clear selection, refetch both reads and show a success `MessageBar` naming the blocked domains; on failure keep the dialog and edits and show the error there.
+
+    Cost: one extra confirmation step before a church-wide write; without the preview naming domains and cascade an accidental bulk block is easy. Optimistic rows or closing on failure would misreport the state after a refusal or network error.
+
+22. **Already-blocked selections, concurrency and partial failure** - Selection excludes currently blocked rows in the UI, but another officer can block a selected domain before submit. Should the server validate all selected top-level keys and current state in one transaction and refuse the whole batch atomically when any is already blocked or unknown (`409 stale_selection` or `422` before any write), write zero audit rows for the refused batch, return the changed domains so the portal refreshes the list and audit and asks the officer to reselect, with no skip-already-blocked path and no partial success; and if storage fails should the transaction roll back entirely so the dialog keeps selection and reason for retry?
+
+    Recommendation: Yes: atomic all-or-nothing batch; UI selections are open domains only; a stale selection is refused with zero writes, the portal refreshes list and audit, reports which domains changed and clears the stale selection; unknown or child keys are rejected before write; storage failure rolls back every row and leaves the dialog intact.
+
+    Cost: a concurrent block makes the officer reselect; an idempotent skip-and-block-the-rest path is friendlier but would silently omit the officer's shared reason for already-blocked domains and obscure why fewer audit rows appeared. Atomic refusal keeps one reason/one timestamp/one transaction integrity, while partial-failure support would add reconciliation state, per-domain outcome UI and more tests.
+
+23. **Unblocking scope and audit record** - Should unblocking stay per-domain only (spec: unblocking is per-domain), triggered from the blocked row's `Unblock` action with a lightweight Fluent confirm dialog naming the domain and warning that it and all child screens return to the member USSD menu silently, with no reason field and no bulk unblock; and should the unblock's audit row record `blocked=false`, actor, timestamp and a null reason (shown as `-` in history), with success refreshing list and audit and showing `Unblocked <domain>.`?
+
+    Recommendation: Yes: per-domain `Unblock` only, confirm before restore, no reason required, audit row with `blocked=false`, actor/timestamp and null reason; no bulk unblock in v1.
+
+    Cost: restoring several blocked domains takes repeated confirmations, and unblock audit rows carry no why; bulk unblock would need multi-select over blocked rows, a new endpoint and mock states, and a reason policy the spec does not set. An optional unblock note can be added later without changing block semantics.
+
+24. **Portal landing and dialog drawings before build** - Should the attended round cut and owner-sign the new Admin/USSD-menu drawings before the worker dispatches: a populated landing with mixed open and blocked domains, selection chips/checkbox state and populated audit history; the bulk confirmation dialog with selected domains, reason field and validation state; a post-bulk success landing with changed rows, prepended audit rows and success `MessageBar`; an audit-empty/landing empty-history state; and the Admin sidebar re-cut carrying `USSD menu`, in `mockups/v2-shell/` beside `25-admin-audiences.png`?
+
+    Recommendation: Yes: cut and sign those Admin landing/dialog states and the Admin sidebar re-cut before the slice, under `mockups/v2-shell/` with catalogue entries through the protected-writer and section 10a review; no new USSD member drawing is added for blocking.
+
+    Cost: one mock-builder pass plus owner signature time before the worker; building the new Admin page without signed drawings is a P1 mock-parity finding, and a later re-cut of the landing, dialog or sidebar reopens this frontier.
