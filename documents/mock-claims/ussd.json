@@ -190,12 +190,8 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "61e73773474cc7f1388e217bcff9bd759dd507d96cb89639e7d5fb6b00e96af2"
-      }
+      "coverage": "target",
+      "note": "superseded 2026-12-22: Alert settings home retired — muted notifications live in Profile; drawings kept for history, not a live home"
     },
     "settings-nalo": {
       "mock": {
@@ -204,12 +200,8 @@
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
-      "coverage": "signed",
-      "signed": {
-        "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "d91a65c2aec709e65157c91a1bbb4ab58587b7e79d8c3e82e475ae93dc2201c0"
-      }
+      "coverage": "target",
+      "note": "superseded 2026-12-22: Alert settings home retired — muted notifications live in Profile; drawings kept for history, not a live home"
     },
     "muted-items": {
       "mock": {
@@ -295,6 +287,66 @@
         "sha256": "21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298"
       }
     },
+    "my-profile-regular": {
+      "mock": {
+        "path": "mockups/ussd/06-my-profile-regular.png",
+        "sha256": "466f87997d85615b14de982cc75119404e64312925d404112013d72e37a19efa",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "466f87997d85615b14de982cc75119404e64312925d404112013d72e37a19efa"
+      },
+      "note": "re-cut 2026-12-22 (round member-reminder-calendar): gains 2 Muted notifications — Profile is the home for muted notifications; owner-signed"
+    },
+    "my-profile-non-regular": {
+      "mock": {
+        "path": "mockups/ussd/07-my-profile-non-regular.png",
+        "sha256": "e733978bf476e036918e8f03a24a91ce577bb26214febe991d0d864ed3e3e8ff",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "e733978bf476e036918e8f03a24a91ce577bb26214febe991d0d864ed3e3e8ff"
+      },
+      "note": "re-cut 2026-12-22 (round member-reminder-calendar): gains 2 Muted notifications — the Non-Regular profile is the home for muted notifications; owner-signed"
+    },
+    "verify-profile": {
+      "mock": {
+        "path": "mockups/ussd/42-verify-profile.png",
+        "sha256": "466f87997d85615b14de982cc75119404e64312925d404112013d72e37a19efa",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "466f87997d85615b14de982cc75119404e64312925d404112013d72e37a19efa"
+      },
+      "note": "re-cut 2026-12-22: shares the Profile text with 06; owner-signed"
+    },
+    "activities-week-member-date": {
+      "mock": {
+        "path": "mockups/ussd/09b-activities-week-member-date.png",
+        "sha256": "5947440f95b31de84baeda694933d0d1dad397843c48f9980fb75dc287a97adb",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "5947440f95b31de84baeda694933d0d1dad397843c48f9980fb75dc287a97adb"
+      },
+      "note": "new 2026-12-22: week list shows only the caller's own member-date occurrence; owner-signed"
+    },
     "activity-detail": {
       "mock": {
         "path": "mockups/ussd/10-activity-detail.png",
@@ -309,6 +361,21 @@
         "sha256": "d150f432af915d26918183ac6df022b21f64778668ba6e66d5477e19b83597fb"
       },
       "note": "re-cut 2026-12-21 in round member-reminder-calendar: gains 3 Reminders opening the event reminder screen; owner-signed"
+    },
+    "activity-detail-non-attended": {
+      "mock": {
+        "path": "mockups/ussd/10b-activity-detail-non-attended.png",
+        "sha256": "3ccae0ea1c3e4972de35e6e918708fab6a5e710e9f918bc288a06ed641270b11",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "3ccae0ea1c3e4972de35e6e918708fab6a5e710e9f918bc288a06ed641270b11"
+      },
+      "note": "new 2026-12-22: non-attended detail (Early Bird announcement-only: no attendance, no offerings, 1 Reminders); owner-signed"
     },
     "my-pledges": {
       "mock": {
@@ -354,6 +421,36 @@
         "sha256": "ba5cdae19e3c99c2ad9048265c1197aed173a49e2664fc265d712093264865e1"
       },
       "note": "new 2026-12-21: single-event reminder screen (own reminders, add, quiet hours, mute); group folder mockups/ussd/reminders/; owner-signed"
+    },
+    "member-date-reminders": {
+      "mock": {
+        "path": "mockups/ussd/reminders/63b-member-date-reminders.png",
+        "sha256": "953b9a610cbf00fb00d1641d8721ba5150cac81f704bd74aef081a26a0fb3c77",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "953b9a610cbf00fb00d1641d8721ba5150cac81f704bd74aef081a26a0fb3c77"
+      },
+      "note": "new 2026-12-22: member-date event reminders with Stop toggle and read-only notices; owner-signed"
+    },
+    "event-reminders-muted": {
+      "mock": {
+        "path": "mockups/ussd/reminders/63c-event-reminders-muted.png",
+        "sha256": "2c0eaa5042b965bc744e2bafe84769869ec400b863d07e32616b816c175b1b99",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "2c0eaa5042b965bc744e2bafe84769869ec400b863d07e32616b816c175b1b99"
+      },
+      "note": "new 2026-12-22: muted 63 reading Notices off until <date>; owner-signed"
     },
     "event-reminder-detail": {
       "mock": {
@@ -433,17 +530,17 @@
     "pledge-reminders": {
       "mock": {
         "path": "mockups/ussd/reminders/69-pledge-reminders.png",
-        "sha256": "248b9eb24223a5cb8f59ed672e79376174fa5b9571a19231e4ebad4c8b871c6f",
+        "sha256": "bde439058ba0f6ecf62468f9ca31c03d4a47090465ceec9fdb6f67ebec7c80fd",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-21",
-        "sha256": "248b9eb24223a5cb8f59ed672e79376174fa5b9571a19231e4ebad4c8b871c6f"
+        "at": "2026-12-22",
+        "sha256": "bde439058ba0f6ecf62468f9ca31c03d4a47090465ceec9fdb6f67ebec7c80fd"
       },
-      "note": "new 2026-12-21: one pledge's pending reminders, reached from pledge detail 2 Reminders; owner-signed"
+      "note": "re-cut 2026-12-22: gains 5 Quiet hours; owner-signed"
     },
     "quiet-hours": {
       "mock": {
@@ -655,8 +752,8 @@
     {
       "id": "UN-20-SETTINGS",
       "story": "UN",
-      "state": "settings",
-      "claim": "The settings screen lists the live mutes and channel blocks.",
+      "state": "my-profile-regular",
+      "claim": "Profile lists the live mutes and channel blocks (via Muted notifications).",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
@@ -672,8 +769,8 @@
     {
       "id": "UN-20-SETTINGS-NALO",
       "story": "UN",
-      "state": "settings-nalo",
-      "claim": "The settings screen lists both entries on the short glossary forms.",
+      "state": "my-profile-non-regular",
+      "claim": "Profile (non-regular) lists both entries.",
       "expect": "PRESENT",
       "class": "spec-required",
       "anchorKind": "ac",
