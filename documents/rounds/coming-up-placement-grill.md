@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - grill round for round 3 (`ussd-feature-blocks`); awaits the owner's answers                                  |
+| Status                 | ACCEPTED - owner answered 2026-12-22; spec amendment + re-approval next                                             |
 | Tier                   | 2 - feeds the Tier 2 build diff                                                                                     |
 | Mode                   | `attended`                                                                                                          |
 | Base                   | `2bd1178`                                                                                                           |
@@ -173,19 +173,19 @@ gate-run 2026-12-22T13:08:06.411Z profile=fast steps=4/4 lines=4 bytes=911
 
 ## Acceptance
 
-| Criterion | Met | Evidence                            | Verdict                     |
-| --------- | --- | ----------------------------------- | --------------------------- |
-| AC1       | yes | `## Grill`, Q1-Q12                  | OPEN - awaits owner answers |
-| AC2       | yes | every Q has Recommendation and Cost | OPEN - awaits owner answers |
-| AC3       | yes | `## Context`, `## Seats`            | OPEN - awaits owner answers |
-| AC4       | yes | this file is the round's only write | OPEN - awaits owner answers |
+| Criterion | Met | Evidence                            | Verdict                      |
+| --------- | --- | ----------------------------------- | ---------------------------- |
+| AC1       | yes | `## Grill`, Q1-Q24, `## Answers`    | ACCEPTED (owner, 2026-12-22) |
+| AC2       | yes | every Q has Recommendation and Cost | ACCEPTED (owner, 2026-12-22) |
+| AC3       | yes | `## Context`, `## Seats`            | ACCEPTED (owner, 2026-12-22) |
+| AC4       | yes | this file is the round's only write | ACCEPTED (owner, 2026-12-22) |
 
 The round is the seat's; the owner's answers settle the frontier, then the spec is amended and
 re-approved before any code, mock or catalogue work depends on them.
 
 ## Review
 
-Seat: consistent - this doc is a grill round, not an implementation: its Implementer row records the parent dispatch to the grill-flash seat, and no worker slice, spec change or code change is claimed until the owner answers. The Tier 2 review of the build follows the slice.
+Seat: consistent - this doc is a grill round, not an implementation: its Implementer row records the parent dispatch to the grill-flash seat, and no worker slice, spec change or code change is claimed; the owner answered 2026-12-22 and the spec amendment and re-approval follow. The Tier 2 review of the build follows the slice.
 
 ## Mock sign-off
 
@@ -319,6 +319,15 @@ with one audit row per affected domain; confirmation dialog and post-action refr
 of stale selections and full rollback on failure; per-domain unblock with null-reason audit rows;
 and signed Admin drawings plus Admin sidebar re-cut before the slice. This entry records no answer
 for Q13-Q16; Q1-Q12 are dispositioned below.
+
+Owner, 2026-12-22 (re-pose). Exact words: "all yes."
+
+| Questions                                                                    | Answer                                         |
+| ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| Re-posed 1-8 (from Q1, Q3, Q5-narrow, Q6+Q10-narrow, Q7, Q8, Q9-narrow, Q11) | Accepted as recommended - all yes (2026-12-22) |
+
+Re-posed questions 1-8 are accepted as recommended; the settled open items from original Q1-Q12 are
+closed, and the spec amendment and re-approval follow before any build.
 
 ## Re-pose (Q1-Q12 against settled decisions, 2026-12-22)
 
