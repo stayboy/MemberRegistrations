@@ -677,6 +677,51 @@
         "sha256": "327f8a12190e8e2703b144e0546a2d5b1b77aaa410fbbce4e4ed1f44ffde6268"
       },
       "note": "new 2026-12-22 in round `member-reminder-calendar` (facelift, owner-signed): the member profile's history display. Signed by the owner 2026-12-22."
+    },
+    "30-admin-ussd-menu": {
+      "mock": {
+        "path": "mockups/v2-shell/30-admin-ussd-menu.png",
+        "sha256": "578e1b8be2204a335506700fa73f581bc4079a744a47cbe97bd0d4910aa58b86",
+        "source": "mockups/v2-shell/30-admin-ussd-menu.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "578e1b8be2204a335506700fa73f581bc4079a744a47cbe97bd0d4910aa58b86"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): the Admin USSD menu landing. Signed by the owner 2026-12-22."
+    },
+    "30b-admin-ussd-menu-confirm": {
+      "mock": {
+        "path": "mockups/v2-shell/30b-admin-ussd-menu-confirm.png",
+        "sha256": "33ffbad5d238d6307bd097c6e05ce5f824f8df205aa1441856e1f2d88f1d4b16",
+        "source": "mockups/v2-shell/30b-admin-ussd-menu-confirm.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "33ffbad5d238d6307bd097c6e05ce5f824f8df205aa1441856e1f2d88f1d4b16"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): the Admin USSD menu confirm. Signed by the owner 2026-12-22."
+    },
+    "30c-admin-ussd-menu-blocked": {
+      "mock": {
+        "path": "mockups/v2-shell/30c-admin-ussd-menu-blocked.png",
+        "sha256": "96c3bf8d58fbb53c84207f06c06a952a087f95f364b87dffdbea4fcc8776a1fc",
+        "source": "mockups/v2-shell/30c-admin-ussd-menu-blocked.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "96c3bf8d58fbb53c84207f06c06a952a087f95f364b87dffdbea4fcc8776a1fc"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): the Admin USSD menu blocked state. Signed by the owner 2026-12-22."
     }
   },
   "inventory": [

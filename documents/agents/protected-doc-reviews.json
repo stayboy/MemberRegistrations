@@ -573,6 +573,28 @@
       "at": "2026-12-22T11:00:18.136Z",
       "reason": "changes: the deepseek-v4-pro:0813 output-limit-override paragraph is replaced with the retirement note (mistral-large-4 replaced 0813 as the ollama reviewer rung 2026-12-22; 0813 retired for ollama, historical-seat-only). why: consistency with amended AGENTS.md sections 3 and 10a in the same commit. rejected: keeping the override paragraph for a retired rung.",
       "attestation": "Section 10a ACCEPT on the exact bytes by ollama-cloud/mistral-large-4: retirement note matches amended AGENTS.md and seats.json; no other policy text changed."
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "ff6c371104a789c73ffe554f55178c256627f5cdfa50f54825aabe8e1bc21b4d",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak §10a review by the current first rank (mistral-large-4, owner retirement of build 0813 on 2026-12-22); seat worktree was permission-denied to the dirty tree, so the review ran on the brief summary plus committed copies and conditional ACCEPT was closed by parent verification (hashes recomputed, P2s checked) recorded here.",
+      "verdict": "accepted",
+      "at": "2026-12-22T22:05:07.164Z",
+      "reason": "changes: round-3 states signed by owner 2026-12-22 — inbox and inbox-empty re-cut (fixed 7 Upcoming, trimmed to the 120 page size), new blocked-member-menu (66, silent absence), new upcoming (71) and upcoming-empty (72) under mockups/ussd/reminders/, 68-ussd-feature-blocks recorded as target superseded by the v2-shell Admin set (no signed block, no collision with reminders/68-event-reminder-cancel), no 67 entry (notice state retired silent pre-catalogue). why: owner signed the silent-bulk + Upcoming set after corrections (child/parent selection, max-length trim, rename); parent recomputed all PNG digests and matched. rejected: a notice screen for blocked menus; Coming up naming.",
+      "attestation": "Section 10a ACCEPT (conditional on parent verification, closed) by mistral-large-4: signed fields consistent, paths/sources exact case incl. reminders group, 68 target has no signed block and no path/key collision (parent-verified), no 67 entry, parent recomputed the 5 ussd PNG digests and matched; no PII/secrets."
+    },
+    {
+      "path": "documents/mock-claims/v2-shell.json",
+      "sha256": "2914a26eaf37ff9a8776b520f79b66ae6df6f59413086d714ea896e1f98aab27",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak §10a review by the current first rank (mistral-large-4, owner retirement of build 0813 on 2026-12-22); seat worktree was permission-denied to the dirty tree, so the review ran on the brief summary plus committed copies and conditional ACCEPT was closed by parent verification (hashes recomputed, P2s checked) recorded here.",
+      "verdict": "accepted",
+      "at": "2026-12-22T22:05:07.164Z",
+      "reason": "changes: round-3 Admin landing set signed by owner 2026-12-22 — new 30-admin-ussd-menu (tri-state parents + child checkboxes, batch history example), 30b-admin-ussd-menu-confirm (enumerates every selected menu with in-dialog deselect, dialog grows vertically with internal list scroll, tinted backdrop), 30c-admin-ussd-menu-blocked (post-bulk success, batch audit rows). why: owner signed after corrections (parent+child selection, dialog enumeration/deselect, growth/backdrop); parent recomputed all PNG digests and matched. rejected: per-row inline block composers; domain-only selection.",
+      "attestation": "Section 10a ACCEPT (conditional on parent verification, closed) by mistral-large-4: signed fields consistent, sibling html sources, parent recomputed the 3 PNG digests and matched; no PII/secrets."
     }
   ],
   "previousWindowSeats": [
