@@ -1,10 +1,12 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
 **Status:** **AMENDED 2026-12-22 — §2 review ACCEPT; awaiting owner re-approval** (approved as
-amended earlier on 2026-12-22 after §2 review ACCEPT; this amendment: owner direction that blocked
-USSD menus go **silent with no notice**, blocking is bulk-capable with a reason, and a parent-domain
-block blocks all children). No code is authorised by this text beyond the build rounds named in its
-delivery order; each opens under its own gates (migration §17, wire, USSD review).
+amended earlier on 2026-12-22 after §2 review ACCEPT; silent-bulk amendment §2-ACCEPTED; this
+amendment: Coming-up placement + portal landing/multi-block semantics from
+`documents/rounds/coming-up-placement-grill.md` — Q17–Q24 and re-posed 1–8 all accepted by the
+owner 2026-12-22; §2 review on `mistral-large-4` ACCEPT with supersession confirmation). No code
+is authorised by this text beyond the build rounds named in its delivery order; each opens under
+its own gates (migration §17, wire, USSD review).
 
 ## Problem Statement
 
@@ -354,6 +356,46 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   service-plan caps** (carriers bill per session, not per feature; hiding a feature does not
   reduce a session charge already open) — the monthly USSD session cap remains the separate
   SP-FR-4 gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
+  The officer home is the portal **Admin / USSD menu** landing (`#/admin/ussd-menu`, `PageFrame` +
+  Fluent `Table`): one caption, then the seven domains in member-menu order (checkbox on open
+  domains only, header select-all for open domains, derived read-only child-screen count, Blocked/
+  Open badge, per-row `Unblock` on blocked rows), one visible `Block selected (N)` primary verb, and
+  the audit history as the lower panel (When/Domain/Action/Officer/Reason, newest first, latest 50,
+  `No menu changes yet` when empty; spinner while loading, error `MessageBar` with Retry, success
+  `MessageBar` after writes; the table is always visible). `Block selected` opens a confirmation
+  `Dialog` naming the selected domains and child counts, stating the silent-hide cascade, with a
+  trimmed required reason `Textarea` (1–500 chars; `422 reason_required` / `422 reason_too_long`;
+  confirm disabled until valid; no optimistic update). The batch is **atomic**: the server validates
+  all selected top-level keys and current state in one transaction and refuses the whole batch
+  (`409 stale_selection` or `422`, zero audit rows) when any is already blocked or unknown; storage
+  failure rolls back entirely and the dialog keeps selection and reason. Unblocking stays
+  **per-domain only** via the row's lightweight confirm (names the domain, warns children return
+  silently, no reason field; audit row `blocked=false` with null reason shown `-`; no bulk
+  unblock in v1). This supersedes any earlier block-and-unblock required-reason wording: a reason
+  is required for blocking only.
+- **Coming up list (USSD, read-only; 2026-12-22).** The Notifications inbox carries a
+  fixed `7 Coming up` action opening a read-only list of upcoming plan sends addressed to the
+  caller (blocking Notifications hides inbox and Coming up silently together, keys renumbered, no
+  fallback entry in Profile or the main menu, and no eighth blockable key). The list reads
+  materialised `scheduled` `notification_slot_instances` with `send_at >= now()` on active events
+  within the existing 90-day materialisation horizon (no horizon caption). Caller-only: ordinary
+  instances where the caller matches the event audience at the occurrence date (or event start),
+  plus member-date occurrences whose `member_id` is the caller — never another member's occurrence
+  and never a guardian-linked dependent's notices. Kinds: every scheduled plan kind (`announce`,
+  `reminder`, `starts`, `last`, including member-date notices) plus future scheduled `change`
+  notices; pledge reminders and member-added rows stay on their editable `69`/`63` screens, and no
+  past or sent history appears. Each row shows the event name (truncated to the frame budget), the
+  kind label (`Notice` for announce, `Reminder`, `Starts`, `Last call`, `Change`) and the
+  scheduled date (`send_at`'s UTC calendar date) — no channels and no clock time. Dispatch skip
+  gates are evaluated at each send's instant (channel block, member-date `life_event_opt_out`,
+  event mute incl. narrowing, period mute, cadence, destination): rows that would be skipped are
+  dropped, blocked channels omitted, and quiet-hour-held rows stay on their slot date with no
+  marker. Ordering is soonest-first by `send_at` with deterministic ties (event name, kind,
+  instance id), paged with `0 More` at the existing notification page sizes (three rows at 182, two
+  at 120) under a plain `Coming up` heading with no total count. Rows are inert display lines (no
+  row selection; only `0 More`, `9 Back`, `00 Main` accept input), and any input on a stale
+  Coming up frame while Notifications is blocked returns silently to the main menu discarding page
+  state. Empty state: `Coming up` + `Nothing coming up` with the standard footer only.
 - **Channels.** Reminder delivery channels are `email|sms|whatsapp` only; `ussd` leaves the
   reminder channel vocabulary (it is an inbox body, not a delivery channel). Destination
   resolution is the existing own-then-guardian chain for every send.
@@ -399,7 +441,17 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   notice screen); stale session inside a blocked domain — and inside any child of a blocked parent
   domain — returns silently to the main menu with no error copy and no reason; bulk block of
   multiple domains with one required reason writes one audit row per domain sharing
-  reason/actor/time; unblock restores; a block with no reason is refused.
+  reason/actor/time; unblock restores; a block with no reason is refused. Portal landing: table
+  selection (open domains only), confirmation dialog (domains + child counts named, confirm
+  disabled until trimmed reason 1–500, `422` codes), atomic stale-selection refusal with zero
+  writes and refresh, per-domain unblock confirm with null-reason audit row, audit panel latest 50
+  with empty caption, loading/error/success states.
+- Test Coming up: inbox `7 Coming up` entry (120 frame trade), materialised scheduled-only rows
+  within 90 days, caller-only audience/member-date targeting (second member's birthday and
+  guardian dependent absent), `change` rows included, event+kind+date rows with no channels/time,
+  skip-gate filtering at send instant (mute/block expiring before vs after, cadence, no
+  destination, quiet-held on slot date), soonest-first `0 More` paging 3/2 with deterministic ties,
+  inert rows with silent stale return under blocked Notifications, empty `Nothing coming up`.
 - Test both drivers (PGlite + pg) for every schema change (event type, quiet columns, kind
   extension, partial index, ledger tables), per AGENTS §12.
 
@@ -487,3 +539,13 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   is bulk-capable (multiple domains, one required reason, one audit row per domain), and blocking
   a parent domain blocks all its children. Status: amended — awaiting §2 review and owner
   re-approval.
+
+- **2026-12-22 (Coming-up placement + portal landing).** Owner-answered grill
+  `coming-up-placement-grill` (Q17–Q24 landing/multi-block all yes; original Q1–Q12 re-posed —
+  Q2/Q4/Q12 settled by earlier decisions, re-posed 1–8 all yes). Coming up lives as fixed
+  `7 Coming up` on the Notifications inbox over materialised scheduled instances (caller-only,
+  skip-gated at send instant, soonest-first paging, inert rows, silent stale return, `Nothing
+coming up` empty state). Blocking manages from the portal Admin/USSD-menu landing (Fluent Table,
+  multi-select, confirmation dialog with shared required reason 1–500, atomic batch refusal,
+  per-domain unblock confirm, audit panel latest 50). Status: amended — awaiting §2 review and
+  owner re-approval.
