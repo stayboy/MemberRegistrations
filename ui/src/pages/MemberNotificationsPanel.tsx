@@ -160,8 +160,10 @@ export function MemberNotificationsPanel({
     enabled,
   });
 
-  const mutes = settingsQuery.data?.mutes ?? [];
-  const blocks = settingsQuery.data?.blocks ?? [];
+  const settings = settingsQuery.data;
+  const mutes = settings?.mutes ?? [];
+  const blocks = settings?.blocks ?? [];
+  const quietWindow = quietHoursLabel(settings?.quietFrom ?? null, settings?.quietHours ?? null);
   const deliveries = deliveriesQuery.data?.items ?? [];
   const pending = upcomingQuery.data?.items ?? [];
   const recent = deliveries
@@ -209,10 +211,9 @@ export function MemberNotificationsPanel({
             <MessageBarTitle>Notifications unavailable</MessageBarTitle>
           </MessageBarBody>
         </MessageBar>
-      ) : nothing ? (
-        <Text className={detailStyles.muted}>No notifications yet</Text>
       ) : (
         <>
+          {nothing ? <Text className={detailStyles.muted}>No notifications yet</Text> : null}
           {upcoming.length > 0 ? (
             <>
               <h3 className={`${styles.subhead} ${styles.pending}`}>Upcoming</h3>
@@ -304,8 +305,36 @@ export function MemberNotificationsPanel({
               </ul>
             </>
           ) : null}
+
+          {settings ? (
+            <>
+              <h3 className={styles.subhead}>Settings</h3>
+              <div className={styles.line}>
+                <span>Quiet hours</span>{' '}
+                <span className={styles.tail}>- {quietWindow} · set in USSD</span>
+              </div>
+              <div className={`${styles.line} ${styles.lineLast}`}>
+                <span>Life-event notices</span>{' '}
+                <span className={styles.tail}>
+                  - {settings.lifeEventOptOut === true ? "Off, at the member's request" : 'On'}
+                </span>
+              </div>
+            </>
+          ) : null}
         </>
       )}
     </section>
   );
+}
+
+function quietHoursLabel(from: string | null, hours: number | null): string | null {
+  if (!from || hours === null || hours === undefined) return 'Off';
+  const [hour, minute] = from.split(':').map(Number);
+  if (hour === undefined || minute === undefined || Number.isNaN(hour) || Number.isNaN(minute)) {
+    return 'Off';
+  }
+  const endHour = (hour + hours) % 24;
+  const fmt = (h: number, m: number) =>
+    `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  return `${fmt(hour, minute)}-${fmt(endHour, minute)}, church time · held, never dropped`;
 }

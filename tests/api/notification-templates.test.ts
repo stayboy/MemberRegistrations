@@ -1204,6 +1204,9 @@ describe('the preview read’s wire additions (FR-78, FR-61)', () => {
       blocks: [],
       counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
       smsSegmentRange: { min: 0, max: 0 },
+      projectedMemberDateSends: 0,
+      memberDateSendWarning: false,
+      memberDateSendWarningThreshold: 300,
     });
   });
 

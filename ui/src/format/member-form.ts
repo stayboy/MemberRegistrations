@@ -29,6 +29,7 @@ export type MemberFormField =
   | 'placeOfResidence'
   | 'addressLine'
   | 'joinedOn'
+  | 'weddingOn'
   | 'assemblyJoinedOn'
   | 'cameFrom'
   | 'movedOutOn'
@@ -84,6 +85,8 @@ export interface MemberFormValues {
   readonly placeOfResidence: string;
   readonly addressLine: string;
   readonly joinedOn: string;
+  /** Nullable wedding date; drives wedding-anniversary member-date notices. */
+  readonly weddingOn: string;
   /**
    * FR-29 membership facts. `assemblyJoinedOn` has no input any more (MR-5) but stays in
    * the model so an edit leaves an existing value untouched; blank becomes `null`.
@@ -240,6 +243,9 @@ export function validateMemberForm(values: MemberFormValues): MemberFormErrors {
   const joinedOn = optionalDate(values.joinedOn, 'Joined on');
   if (joinedOn) errors.joinedOn = joinedOn;
 
+  const weddingOn = optionalDate(values.weddingOn, 'Wedding on');
+  if (weddingOn) errors.weddingOn = weddingOn;
+
   const assemblyJoinedOn = optionalDate(values.assemblyJoinedOn, 'Assembly joined');
   if (assemblyJoinedOn) errors.assemblyJoinedOn = assemblyJoinedOn;
 
@@ -321,6 +327,7 @@ const STEP_FIELDS: Record<'person' | 'church', readonly MemberFormField[]> = {
   ],
   church: [
     'joinedOn',
+    'weddingOn',
     'cameFrom',
     'movedOutOn',
     'movedToAssembly',
@@ -387,6 +394,7 @@ export function createEmptyMemberForm(joinedOn: string = utcToday()): MemberForm
     placeOfResidence: '',
     addressLine: '',
     joinedOn,
+    weddingOn: '',
     assemblyJoinedOn: '',
     cameFrom: '',
     movedOutOn: '',
@@ -426,6 +434,7 @@ export function fromMemberDetail(member: MemberDetail): MemberFormValues {
     placeOfResidence: member.placeOfResidence ?? '',
     addressLine: member.addressLine ?? '',
     joinedOn: member.joinedOn ?? '',
+    weddingOn: member.weddingOn ?? '',
     assemblyJoinedOn: member.assemblyJoinedOn ?? '',
     cameFrom: member.cameFrom ?? '',
     movedOutOn: member.movedOutOn ?? '',
@@ -484,6 +493,7 @@ export function toCreatePayload(values: MemberFormValues): MemberInput {
     placeOfResidence: blankToNull(values.placeOfResidence),
     addressLine: blankToNull(values.addressLine),
     joinedOn: blankToNull(values.joinedOn),
+    weddingOn: blankToNull(values.weddingOn),
     assemblyJoinedOn: blankToNull(values.assemblyJoinedOn),
     cameFrom: blankToNull(values.cameFrom),
     movedOutOn: blankToNull(values.movedOutOn),
@@ -573,6 +583,7 @@ export function toUpdatePayload(
   }
   if (next.addressLine !== base.addressLine) payload.addressLine = next.addressLine;
   if (next.joinedOn !== base.joinedOn) payload.joinedOn = next.joinedOn;
+  if (next.weddingOn !== base.weddingOn) payload.weddingOn = next.weddingOn;
   if (next.assemblyJoinedOn !== base.assemblyJoinedOn) {
     payload.assemblyJoinedOn = next.assemblyJoinedOn;
   }
@@ -632,6 +643,7 @@ export function mergeKeptValues(
       placeOfResidence: kept.placeOfResidence ?? base.placeOfResidence,
       addressLine: kept.addressLine ?? base.addressLine,
       joinedOn: kept.joinedOn ?? base.joinedOn,
+      weddingOn: kept.weddingOn ?? base.weddingOn,
       assemblyJoinedOn: kept.assemblyJoinedOn ?? base.assemblyJoinedOn,
       cameFrom: kept.cameFrom ?? base.cameFrom,
       movedOutOn: kept.movedOutOn ?? base.movedOutOn,

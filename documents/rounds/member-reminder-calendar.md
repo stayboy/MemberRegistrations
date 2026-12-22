@@ -1,17 +1,17 @@
 # Round - member-reminder-calendar (round 2: member calendar in USSD + non-attended events)
 
-|                        |                                                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — combined amendment APPROVED; facelift scope rows 1-5,7,8 confirmed (owner, 2026-12-22); mock facelift set then worker       |
-| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                                     |
-| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                        |
-| Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                                                      |
-| Review rounds          | 1 (spec review of `member-notifications-spec`, ACCEPT at `1d6ea49`; spec APPROVED 2026-12-21)                                      |
-| Gate runs in parent    | 1                                                                                                                                  |
-| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED 2026-12-21)                                               |
-| Workers                | `single`                                                                                                                           |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                  |
+|                        |                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — slice implemented and Tier 2 ACCEPT (2026-12-22); awaiting owner push/pr/merge words             |
+| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                          |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                             |
+| Base                   | `21736e6` (merged `main` after PRs #386/#387)                                                           |
+| Review rounds          | 1 (spec review of `member-notifications-spec`, ACCEPT at `1d6ea49`; spec APPROVED 2026-12-21)           |
+| Gate runs in parent    | 1                                                                                                       |
+| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED 2026-12-21)                    |
+| Workers                | `single`                                                                                                |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1214 (slice); parent opencode/muse-ember-1.1-free (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                       |
 
 Worktree `wt-notif-r2`, branch `feat/member-reminder-calendar`, cut from `21736e6` (round 1 and the
 seat-policy round are merged and their worktrees removed).
@@ -111,7 +111,19 @@ found from events (`10-activity-detail` `3 Reminders` → `63-event-reminders` �
 | `mockups/v2-events/34-event-detail-member-date.png`    | 34-event-detail-member-date  | signed 2026-12-21 | member-date detail      |
 | `mockups/v2-events/35-open-ended-events.png`           | 35-open-ended-events         | signed 2026-12-21 | audit list              |
 
-Mock coverage: claimed 14 (round-2 states signed 2026-12-21) · e2e-only 0 · deferred 0 · prose 0
+| `mockups/v2-events/01-events-list.png` | 01-events-list | signed 2026-12-22 | landing search/filters v17 |
+| `mockups/v2-events/26-events-list-filtered-period.png` | 26-events-list-filtered-period | signed 2026-12-22 | filtered landing |
+| `mockups/v2-events/33-event-create-non-attended.png` | 33-event-create-non-attended | signed 2026-12-22 | v7 wedding_on + venue rows (supersedes held v5) |
+| `mockups/v2-events/36-event-detail-standing-add-occurrence.png` | 36-event-detail-standing-add-occurrence | signed 2026-12-22 | standing detail + add occurrence |
+| `mockups/v2-events/37-event-plan-preview-member-date.png` | 37-event-plan-preview-member-date | signed 2026-12-22 | projected sends preview |
+| `mockups/v2-shell/21-add-church.png` | 21-add-church | signed 2026-12-22 | Wedding on church step |
+| `mockups/v2-shell/19-member-overview-collapsed.png` | 19-member-overview-collapsed | signed 2026-12-22 | Settings read-only subhead |
+| `mockups/v2-shell/29-member-profile-history.png` | 29-member-profile-history | signed 2026-12-22 | profile-history card |
+| `mockups/ussd/10b-activity-detail-non-attended.png` | activity-detail-non-attended | signed 2026-12-22 | announcement-only, no offerings |
+| `mockups/ussd/reminders/63b-member-date-reminders.png` | member-date-reminders | signed 2026-12-22 | Stop toggle + read-only notices |
+| `mockups/ussd/reminders/63c-event-reminders-muted.png` | event-reminders-muted | signed 2026-12-22 | muted 63 |
+
+Mock coverage: claimed 22 (round-2 states signed 2026-12-21/22) · e2e-only 0 · deferred 0 · prose 0
 
 ## Grill
 
@@ -143,17 +155,34 @@ Base (branch cut from merged `main` `21736e6`, 2026-12-21):
 
 gate-run 2026-12-21T17:46:59.232Z profile=fast steps=4/4 lines=4 bytes=911
 
-Slice verification pending.
+Worker full runs: gate-run 2026-12-22T10:58:21.660Z profile=fast steps=4/4 (UI facelift pass;
+ui typecheck/lint/format PASS, ui test 63 files / 770 passed, targeted DOM 274 passed; 2 pre-existing
+TemplatePreview DOM failures in untouched tests noted); P2-fix run gate-run
+2026-12-22T11:19:33.007Z profile=fast steps=4/4 lines=4 bytes=912.
+
+Parent run: gate-run 2026-12-22T11:10:54.578Z profile=fast steps=3/4 — two 15 s load timeouts
+(`notification-plan-materialisation`, `announce-once-migration`; 1995 passed / 2 failed / 82 skipped);
+isolated re-run of both files: 2 files, 16/16 passed (2026-12-22). Parent `npm run smoke`: **PASS**
+(compiled server on PGlite). Meta guards: protected-doc/seat 20/20; mock-claims + events-implementation
+88/88 (before the slice commit).
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent at Tier 2 (2026-12-22) after independent review ACCEPT + confirmation. Migration, wire and USSD gates were named by the owner; spec amendments re-approved (2026-12-21 and 2026-12-22). Slice commit is the parent integration step now; push, PR and merge await the owner's words. Deferred: officer reminder-verbs UI (PATCH-only), sessionless-pledge redesign (row 6), members birthday-month filter (backlog), inbox 48/49 label re-cut.
 
 ## Review
 
-Seat: pending — the Tier 2 review (and the named USSD review) follows the slice.
+Seat: consistent — Tier 2 review by `ollama-cloud/mistral-large-4` (off-peak `reviewer-pro` first rank
+after the 2026-12-22 retirement of build `0813`), independent of the worker
+(`ollama-cloud/deepseek-v4.1-flash:1214`): **ACCEPT** with one P2 (`wedding_on` projection counted 0) and
+two P3 notes (name-regex life-event fallback; past-due pending rows hidden in USSD list filter). P2 fixed
+red-first and confirmed **ACCEPT** on the fixed bytes. The named USSD review is satisfied by the same
+Tier 2 pass over the USSD flow + signed USSD mocks.
 
 ## Deviations
+
+- Off-peak reviewer lead changed mid-round: build `0813` retired for `ollama-cloud/mistral-large-4` (owner, 2026-12-22, commits `9553aaf`/`bb9f69c`); the Tier 2 review ran on mistral-large-4.
+- Announcement-only events carry no mark column (owner note on Early Bird, 2026-12-22): no-offerings presentation follows from nothing attached; worker recorded the deviation.
 
 - Opened directly on the owner's "go to round 2" (2026-12-21); round 1 and the seat-policy round were
   merged (#387, #386) and their round worktrees cleaned up first.

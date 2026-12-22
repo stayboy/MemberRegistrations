@@ -169,6 +169,9 @@ export function notificationSettingsView(): MemberNotificationSettings {
     displayName: 'Ama Mensah',
     cadence: 'essential',
     updatedAt: '2026-12-01T00:00:00.000Z',
+    quietFrom: '22:00',
+    quietHours: 3,
+    lifeEventOptOut: false,
     mutes: notificationMutes(),
     blocks: notificationBlocks(),
   };

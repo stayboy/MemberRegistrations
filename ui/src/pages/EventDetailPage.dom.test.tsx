@@ -2078,3 +2078,92 @@ describe('event detail notifications card (AC-52)', () => {
     expect(within(card).queryByText('Not notified yet')).not.toBeInTheDocument();
   });
 });
+
+describe('EventDetailPage non-attended and member-date facelift (rows 34/36)', () => {
+  const ceremony = {
+    ...PARENT.occurrences[0]!,
+    id: 'occ-ceremony',
+    date: '2026-12-26',
+    status: 'scheduled' as const,
+    venue: "St. Peter's, Tema",
+    subject: 'Funeral and burial, Ama Mensah’s father',
+    subjects: [],
+    capture: null,
+    present: 0,
+    expected: 0,
+    importedRows: 0,
+  };
+
+  it('suppresses capture, headcount, roster and imported rows on a manual non-attended event, and opens the Add occurrence dialog', async () => {
+    const user = userEvent.setup();
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      name: 'Funeral',
+      eventType: 'non_attended',
+      occurrenceSource: 'manual',
+      memberDateField: null,
+      tracksMembers: false,
+      recurrence: null,
+      occurrences: [ceremony],
+      endDate: null,
+    });
+    renderDetail();
+
+    const table = await screen.findByRole('table', { name: 'Ceremonies' });
+    expect(within(table).getByText("St. Peter's, Tema")).toBeVisible();
+    expect(within(table).getByText('Funeral and burial, Ama Mensah’s father')).toBeVisible();
+    expect(within(table).queryByText('Capture')).toBeNull();
+    expect(within(table).queryByText('Headcount')).toBeNull();
+    expect(within(table).queryByText('Present / Roster')).toBeNull();
+    expect(within(table).queryByText('Imported rows')).toBeNull();
+    expect(screen.getByText('Not tracked')).toBeVisible();
+    expect(screen.queryByRole('columnheader', { name: 'Capture' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Add occurrence' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add occurrence' });
+    expect(within(dialog).getByLabelText('Ceremony date')).toBeVisible();
+    expect(within(dialog).getByLabelText('Venue')).toBeVisible();
+    expect(within(dialog).getByLabelText('Subject')).toBeVisible();
+    expect(within(dialog).getByLabelText('Linked member 1')).toBeVisible();
+    expect(within(dialog).getByLabelText('Life-event date')).toBeVisible();
+    expect(within(dialog).getByRole('button', { name: 'Add occurrence' })).toBeVisible();
+  });
+
+  it('shows member-date occurrences with the target member and hides Attach offering with the refusal explanation', async () => {
+    getEventParentMock.mockResolvedValue({
+      ...PARENT,
+      name: 'Birthday blessing',
+      eventType: 'non_attended',
+      occurrenceSource: 'member_date',
+      memberDateField: 'dob',
+      tracksMembers: false,
+      recurrence: null,
+      endDate: null,
+      occurrences: [
+        {
+          ...ceremony,
+          id: 'occ-member',
+          memberId: 'member-1',
+          memberNo: 'M-1006',
+          memberName: 'Kwame Asante',
+          venue: 'Main Auditorium',
+          subject: 'Birthday blessing for Kwame',
+        },
+      ],
+    });
+    renderDetail();
+
+    const table = await screen.findByRole('table', { name: 'Member occurrences' });
+    expect(within(table).getByText('Kwame Asante')).toBeVisible();
+    expect(within(table).getByText('M-1006')).toBeVisible();
+    expect(within(table).getByText('Main Auditorium')).toBeVisible();
+    expect(within(table).getByText('Birthday blessing for Kwame')).toBeVisible();
+    expect(within(table).getByText('Targets this member alone')).toBeVisible();
+    expect(screen.getByText('Member dates')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Attach offering' })).toBeNull();
+    const panel = screen.getByRole('region', { name: 'Active offerings' });
+    expect(
+      within(panel).getByText(/Event-level offerings are refused on member-date events/),
+    ).toBeVisible();
+  });
+});

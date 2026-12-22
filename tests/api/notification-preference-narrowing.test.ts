@@ -522,8 +522,18 @@ describe('the engine skips only the narrowed kinds (N-10, FR-27)', () => {
     expect(reminderInstance).toBeTruthy();
     expect(announceInstance).toBeTruthy();
 
-    await fanOutInstance(harness.db, announceInstance!.id);
-    await fanOutInstance(harness.db, reminderInstance!.id);
+    await fanOutInstance(
+      harness.db,
+      announceInstance!.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
+    await fanOutInstance(
+      harness.db,
+      reminderInstance!.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     // The reminder is muted as `event_muted` on every channel.
     expect(await deliverAndRead(reminderInstance!.id, id)).toEqual([

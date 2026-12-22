@@ -1020,3 +1020,105 @@ describe('toScheduleWrite (FR-42h)', () => {
     expect(toScheduleWrite(seeded, homeCells)).toBeNull();
   });
 });
+
+describe('non-attended event form (facelift row 33/36)', () => {
+  it('builds a manual non-attended payload with venue-keyed occurrences and no tracksMembers', () => {
+    const payload = toCreateEventPayload({
+      ...VALID,
+      eventType: 'non_attended',
+      occurrenceSource: 'manual',
+      openEnded: false,
+      effectiveFrom: '2026-12-01',
+      endsOn: '2027-06-30',
+      startTime: '10:00',
+      occurrences: [
+        {
+          date: '2026-12-11',
+          startTime: '',
+          endTime: '',
+          venue: 'Ridge Chapel',
+          subject: 'Late service',
+        },
+        {
+          date: '2026-12-11',
+          startTime: '',
+          endTime: '',
+          venue: 'Main Auditorium',
+          subject: 'Second',
+        },
+      ],
+    });
+    expect(payload).toMatchObject({
+      eventType: 'non_attended',
+      occurrenceSource: 'manual',
+      tracksMembers: false,
+      startDate: '2026-12-01',
+      endDate: '2027-06-30',
+      startTime: '10:00',
+    });
+    expect(payload.occurrences).toEqual([
+      { date: '2026-12-11', venue: 'Ridge Chapel', subject: 'Late service' },
+      { date: '2026-12-11', venue: 'Main Auditorium', subject: 'Second' },
+    ]);
+    expect(payload).not.toHaveProperty('recurrence');
+  });
+
+  it('builds a member-date payload with no occurrences and the chosen anchor', () => {
+    const payload = toCreateEventPayload({
+      ...VALID,
+      eventType: 'non_attended',
+      occurrenceSource: 'member_date',
+      memberDateField: 'wedding_on',
+      openEnded: true,
+      effectiveFrom: '2026-12-01',
+      occurrences: [{ date: '2026-12-01', startTime: '', endTime: '' }],
+    });
+    expect(payload).toMatchObject({
+      eventType: 'non_attended',
+      occurrenceSource: 'member_date',
+      memberDateField: 'wedding_on',
+      startDate: '2026-12-01',
+      endDate: null,
+      tracksMembers: false,
+    });
+    expect(payload).not.toHaveProperty('occurrences');
+    expect(payload).not.toHaveProperty('recurrence');
+  });
+
+  it('requires the anchor iff member_date, allows same-day different venues, and refuses a duplicate pair', () => {
+    const base = {
+      ...VALID,
+      eventType: 'non_attended' as const,
+      occurrenceSource: 'member_date' as const,
+      memberDateField: '' as const,
+    };
+    expect(validateEventForm(base, { schedule: false }).memberDateField).toBe(
+      'Choose the member-date anchor.',
+    );
+    expect(
+      validateEventForm({ ...base, memberDateField: 'dob' }, { schedule: false }).memberDateField,
+    ).toBeUndefined();
+
+    const manual = {
+      ...VALID,
+      eventType: 'non_attended' as const,
+      occurrenceSource: 'manual' as const,
+      startTime: '',
+      occurrences: [
+        { date: '2026-12-11', startTime: '', endTime: '', venue: 'Ridge Chapel' },
+        { date: '2026-12-11', startTime: '', endTime: '', venue: 'Main Auditorium' },
+      ],
+    };
+    expect(validateEventForm(manual).occurrences).toBeUndefined();
+    const duplicate = {
+      ...manual,
+      occurrences: [
+        ...manual.occurrences,
+        { date: '2026-12-11', startTime: '', endTime: '', venue: 'Ridge Chapel' },
+      ],
+    };
+    expect(validateEventForm(duplicate)[occurrenceErrorKey(2, 'date')]).toBe(
+      'Each date and venue pair must be unique.',
+    );
+  });
+});

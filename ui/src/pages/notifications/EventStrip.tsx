@@ -1,6 +1,7 @@
 import { Badge, Text, makeStyles, tokens } from '@fluentui/react-components';
 import { Link } from 'react-router-dom';
 import type { EventParentDetailItem } from '../../api/events';
+import { eventAnchorLabel, memberDateFieldLabel } from '../../format/events-list';
 
 const useStyles = makeStyles({
   strip: {
@@ -78,7 +79,10 @@ export function EventStrip({
   }
 
   const next = event.occurrences.find((occurrence) => occurrence.status !== 'cancelled');
+  const nonAttended = (event.eventType ?? 'attended') === 'non_attended';
+  const memberDate = event.occurrenceSource === 'member_date';
   const cycle = event.period?.name ?? (event.occurrences.length > 1 ? 'recurring' : 'one date');
+  const nextVenue = next?.venue?.trim() || event.venueName;
   const audience =
     event.audiences.length > 0
       ? event.audiences.map((entry) => entry.name).join(', ')
@@ -98,6 +102,25 @@ export function EventStrip({
           <Badge appearance="outline" size="small">
             {statusWord}
           </Badge>
+          {nonAttended ? (
+            <Badge appearance="tint" color="informative" size="small">
+              Non-attended
+            </Badge>
+          ) : null}
+          {memberDate ? (
+            <Badge appearance="tint" color="brand" size="small">
+              {`Member-date · ${eventAnchorLabel(event)}`}
+            </Badge>
+          ) : null}
+          {nonAttended && event.occurrenceSource ? (
+            <Badge appearance="outline" size="small">
+              {event.occurrenceSource === 'manual'
+                ? 'Manual dates'
+                : event.occurrenceSource === 'member_date'
+                  ? memberDateFieldLabel(event.memberDateField)
+                  : 'Series'}
+            </Badge>
+          ) : null}
           <Text size={200}>· {cycle}</Text>
         </div>
         <Link to={`/events/${encodeURIComponent(event.id)}`}>Open the event</Link>
@@ -105,7 +128,12 @@ export function EventStrip({
       <div className={styles.facts}>
         <Fact label="Cycle" value={cycle} />
         <Fact label="Next occurrence" value={nextLabel} />
-        <Fact label="Venue" value={event.venueName ?? event.venueType} />
+        <Fact
+          label="Venue"
+          value={
+            nonAttended ? (nextVenue ?? 'Per occurrence') : (event.venueName ?? event.venueType)
+          }
+        />
         <Fact
           label="Audience"
           value={audienceCount !== undefined ? `${audience} · ${audienceCount} members` : audience}

@@ -3483,4 +3483,189 @@ create unique index notification_messages_reminder_id
   on notification_messages (reminder_id) where reminder_id is not null;
 `,
   },
+  {
+    version: '0048_member_calendar',
+    sql: `
+-- Round 2 of the member-notifications spec: non-attended events and their
+-- occurrence sources, member-date occurrences, member-added event reminders,
+-- bounded quiet hours and life-event opt-out. Additive on both drivers.
+
+alter table members add column if not exists wedding_on date;
+
+alter table events
+  add column if not exists event_type text not null default 'attended',
+  add column if not exists occurrence_source text,
+  add column if not exists member_date_field text,
+  add column if not exists start_date date,
+  add column if not exists end_date date;
+
+alter table events drop constraint if exists events_event_type_check;
+alter table events add constraint events_event_type_check
+  check (event_type in ('attended', 'non_attended'));
+
+alter table events drop constraint if exists events_occurrence_source_check;
+alter table events add constraint events_occurrence_source_check
+  check (occurrence_source is null or occurrence_source in ('series', 'manual', 'member_date'));
+
+alter table events drop constraint if exists events_member_date_field_check;
+alter table events add constraint events_member_date_field_check
+  check (member_date_field is null or member_date_field in ('dob', 'joined_on', 'wedding_on'));
+
+alter table events drop constraint if exists events_non_attended_shape_check;
+alter table events add constraint events_non_attended_shape_check
+  check (
+    (
+      event_type = 'attended'
+      and occurrence_source is null
+      and member_date_field is null
+      and start_date is null
+      and end_date is null
+    )
+    or (
+      event_type = 'non_attended'
+      and occurrence_source is not null
+      and start_date is not null
+      and (end_date is null or end_date >= start_date)
+      and ((occurrence_source = 'member_date') = (member_date_field is not null))
+    )
+  );
+
+-- At most one live member-date event per anchor field church-wide.
+create unique index if not exists events_live_member_date_field
+  on events (member_date_field)
+  where event_type = 'non_attended'
+    and occurrence_source = 'member_date'
+    and status <> 'archived';
+
+-- Occurrences become member-scoped for member-date events: the shared
+-- (event, date) unique is replaced by two partial uniques so a NULL member
+-- never opens a collision loophole.
+alter table event_occurrences
+  add column if not exists member_id uuid references members(id),
+  add column if not exists venue text not null default '',
+  add column if not exists subject text;
+drop index if exists event_occurrences_event_date;
+drop index if exists event_occurrences_event_date_shared;
+create unique index if not exists event_occurrences_event_date_venue_shared
+  on event_occurrences (event_id, date, venue) where member_id is null;
+create unique index if not exists event_occurrences_event_date_member
+  on event_occurrences (event_id, date, member_id) where member_id is not null;
+create index if not exists event_occurrences_member
+  on event_occurrences (member_id) where member_id is not null;
+
+-- Structured member links for a ceremony occurrence (profile-history mapping
+-- and purge erasure only; never targeting, offerings or addressing). The
+-- subject remains free text in occurrence.subject / event name/description.
+create table if not exists occurrence_subjects (
+  occurrence_id uuid not null references event_occurrences(id) on delete cascade,
+  member_id uuid not null references members(id),
+  life_event_date date not null,
+  primary key (occurrence_id, member_id)
+);
+create index if not exists occurrence_subjects_member
+  on occurrence_subjects (member_id);
+
+-- Member profile history: life-event entries written from ceremonies. Distinct
+-- from the ceremony date/venue; purge erases a purged member's entries only.
+create table if not exists member_profile_history (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null references members(id),
+  kind text not null check (kind in ('birth', 'death', 'wedding')),
+  subject text,
+  life_event_date date not null,
+  ceremony_date date not null,
+  venue text not null default '',
+  event_id uuid references events(id),
+  occurrence_id uuid references event_occurrences(id) on delete set null,
+  event_name text not null,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  constraint member_profile_history_occurrence_member_kind unique (occurrence_id, member_id, kind)
+);
+create index if not exists member_profile_history_member
+  on member_profile_history (member_id, life_event_date desc, id desc);
+
+-- Member-added personal event reminders. Church template text only; one live
+-- row per (member, event, date, channel).
+create table if not exists member_event_reminders (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid not null references members(id),
+  event_id uuid not null references events(id) on delete cascade,
+  scheduled_for date not null,
+  channel text not null check (channel in ('email', 'sms', 'whatsapp')),
+  template_id text not null default 'member_event_reminder',
+  status text not null default 'pending'
+    check (status in ('pending', 'sent', 'failed', 'cancelled')),
+  reason text,
+  sent_at timestamptz,
+  claimed_at timestamptz,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists member_event_reminders_live_key
+  on member_event_reminders (member_id, event_id, scheduled_for, channel)
+  where status in ('pending', 'failed');
+create index if not exists member_event_reminders_member
+  on member_event_reminders (member_id, scheduled_for);
+
+-- Bounded quiet hours and the persistent life-event opt-out on the member's
+-- notification settings. A window is 1-4 hours in the church timezone; absent
+-- means off.
+alter table member_notification_settings
+  add column if not exists quiet_from time,
+  add column if not exists quiet_hours integer,
+  add column if not exists life_event_opt_out boolean not null default false;
+
+alter table member_notification_settings
+  drop constraint if exists member_notification_settings_quiet_pair_check;
+alter table member_notification_settings
+  add constraint member_notification_settings_quiet_pair_check
+  check ((quiet_from is null) = (quiet_hours is null));
+
+alter table member_notification_settings
+  drop constraint if exists member_notification_settings_quiet_hours_check;
+alter table member_notification_settings
+  add constraint member_notification_settings_quiet_hours_check
+  check (quiet_hours is null or quiet_hours between 1 and 4);
+
+-- Ledger: officer authorisation pair on reminder writes (move/cancel), and an
+-- index for the member's history.
+alter table reminder_events
+  add column if not exists authorised_via text,
+  add column if not exists reference text;
+create index if not exists reminder_events_member
+  on reminder_events (member_id, at desc, id desc);
+
+-- The instance key includes the occurrence id so two member-date occurrences
+-- for different members on the same calendar date never collide. The
+-- occurrence_date coalesce remains so the 0032 contract stays stable.
+drop index if exists notification_slot_instances_key;
+create unique index notification_slot_instances_key
+  on notification_slot_instances (
+    plan_id,
+    coalesce(occurrence_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(occurrence_date, '0001-01-01'::date),
+    send_at
+  )
+  where status <> 'cancelled';
+
+-- Late occurrence materialisation is recorded on the instance (member-date
+-- occurrences generated after the plan opened materialise only future slots).
+alter table notification_slot_instances
+  add column if not exists late_materialised boolean not null default false;
+
+-- The member-date opt-out gate is a delivery skip reason between a channel
+-- block and the event/period mutes.
+alter table notification_deliveries drop constraint if exists notification_deliveries_skip_reason_check;
+alter table notification_deliveries
+  add constraint notification_deliveries_skip_reason_check
+  check (
+    skip_reason in
+      ('occurrence_cancelled', 'event_suppressed', 'channel_blocked',
+       'life_event_opt_out', 'event_muted', 'period_muted', 'cadence_filtered',
+       'no_template', 'no_contact')
+  );
+`,
+  },
 ];

@@ -357,8 +357,15 @@ export class NotificationPreferenceRepository {
   /** The drawer's settings line and the same live rows, named with row ids (FR-51). */
   async settingsFor(memberNo: string, now: Date = new Date()): Promise<MemberNotificationSettings> {
     const member = await memberByNo(this.db, memberNo);
-    const [setting] = await this.db.query<{ cadence: string; updated_at: Date | string | null }>(
-      `select cadence, updated_at
+    const [setting] = await this.db.query<{
+      cadence: string;
+      updated_at: Date | string | null;
+      quiet_from: string | null;
+      quiet_hours: number | null;
+      life_event_opt_out: boolean;
+    }>(
+      `select cadence, updated_at, quiet_from::text as quiet_from, quiet_hours,
+              life_event_opt_out
          from member_notification_settings
         where member_id = $1`,
       [member.id],
@@ -383,6 +390,9 @@ export class NotificationPreferenceRepository {
       ...person(member),
       cadence: (setting?.cadence ?? 'all') as MemberNotificationSettings['cadence'],
       updatedAt: setting?.updated_at ? iso(setting.updated_at) : null,
+      quietFrom: setting?.quiet_from ? setting.quiet_from.slice(0, 5) : null,
+      quietHours: setting?.quiet_hours ?? null,
+      lifeEventOptOut: setting?.life_event_opt_out === true,
       mutes: mutes.map(toPreferenceRow),
       blocks: blocks.map(toPreferenceRow),
     };
@@ -429,6 +439,124 @@ export class NotificationPreferenceRepository {
       );
     });
 
+    return this.settingsFor(memberNo, now);
+  }
+
+  /**
+   * Write one or more settings on the member's row: cadence, bounded quiet
+   * hours (1-4 hours in the church timezone, absent = off) and the persistent
+   * life-event opt-out. Every write appends one audit row per field.
+   */
+  async updateSettings(
+    memberNo: string,
+    input: {
+      cadence?: PreferenceCadence;
+      quietFrom?: string | null;
+      quietHours?: number | null;
+      lifeEventOptOut?: boolean;
+    },
+    source: PreferenceSource,
+    actor: string,
+    now: Date = new Date(),
+  ): Promise<MemberNotificationSettings> {
+    if (input.cadence !== undefined) assertCadence(input.cadence);
+    if (input.quietHours !== undefined && input.quietHours !== null) {
+      if (!Number.isInteger(input.quietHours) || input.quietHours < 1 || input.quietHours > 4) {
+        throw new ValidationError(
+          'quietHours must be between 1 and 4 hours',
+          'invalid_quiet_hours',
+        );
+      }
+    }
+    if (input.quietFrom !== undefined && input.quietFrom !== null) {
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.quietFrom)) {
+        throw new ValidationError('quietFrom must be a 24-hour time (HH:MM)');
+      }
+    }
+    if (input.quietFrom !== undefined || input.quietHours !== undefined) {
+      const fromSet = input.quietFrom !== undefined;
+      const hoursSet = input.quietHours !== undefined;
+      if (fromSet !== hoursSet) {
+        throw new ValidationError('quietFrom and quietHours must be supplied together');
+      }
+      if ((input.quietFrom === null) !== (input.quietHours === null)) {
+        throw new ValidationError(
+          'quietFrom and quietHours must both be null to turn quiet hours off',
+        );
+      }
+    }
+    const member = await memberByNo(this.db, memberNo);
+    await this.db.transaction(async (tx) => {
+      const [prior] = await tx.query<{
+        cadence: string;
+        quiet_from: string | null;
+        quiet_hours: number | null;
+        life_event_opt_out: boolean;
+      }>(
+        `select cadence, quiet_from::text as quiet_from, quiet_hours, life_event_opt_out
+           from member_notification_settings where member_id = $1`,
+        [member.id],
+      );
+      const before = {
+        cadence: prior?.cadence ?? 'all',
+        quietFrom: prior?.quiet_from ? prior.quiet_from.slice(0, 5) : null,
+        quietHours: prior?.quiet_hours ?? null,
+        lifeEventOptOut: prior?.life_event_opt_out === true,
+      };
+      const nextCadence = input.cadence ?? before.cadence;
+      const nextQuietFrom = input.quietFrom !== undefined ? input.quietFrom : before.quietFrom;
+      const nextQuietHours = input.quietHours !== undefined ? input.quietHours : before.quietHours;
+      const nextOptOut = input.lifeEventOptOut ?? before.lifeEventOptOut;
+
+      await tx.query(
+        `insert into member_notification_settings
+           (member_id, cadence, quiet_from, quiet_hours, life_event_opt_out,
+            updated_at, updated_by, updated_source)
+         values ($1,$2,$3::time,$4::int,$5,$6,$7,$8)
+         on conflict (member_id) do update
+           set cadence = excluded.cadence,
+               quiet_from = excluded.quiet_from,
+               quiet_hours = excluded.quiet_hours,
+               life_event_opt_out = excluded.life_event_opt_out,
+               updated_at = excluded.updated_at,
+               updated_by = excluded.updated_by,
+               updated_source = excluded.updated_source`,
+        [member.id, nextCadence, nextQuietFrom, nextQuietHours, nextOptOut, now, actor, source],
+      );
+      if (input.cadence !== undefined) {
+        await tx.query(
+          `insert into notification_preference_events
+             (member_id, field, from_value, to_value, source, actor, at)
+           values ($1, 'cadence', $2, $3, $4, $5, $6)`,
+          [member.id, before.cadence, nextCadence, source, actor, now],
+        );
+      }
+      if (input.quietFrom !== undefined || input.quietHours !== undefined) {
+        await tx.query(
+          `insert into notification_preference_events
+             (member_id, field, from_value, to_value, source, actor, at)
+           values ($1, 'quiet_hours', $2, $3, $4, $5, $6)`,
+          [
+            member.id,
+            before.quietFrom && before.quietHours
+              ? `${before.quietFrom}/${before.quietHours}`
+              : 'off',
+            nextQuietFrom && nextQuietHours ? `${nextQuietFrom}/${nextQuietHours}` : 'off',
+            source,
+            actor,
+            now,
+          ],
+        );
+      }
+      if (input.lifeEventOptOut !== undefined) {
+        await tx.query(
+          `insert into notification_preference_events
+             (member_id, field, from_value, to_value, source, actor, at)
+           values ($1, 'life_event_opt_out', $2, $3, $4, $5, $6)`,
+          [member.id, String(before.lifeEventOptOut), String(nextOptOut), source, actor, now],
+        );
+      }
+    });
     return this.settingsFor(memberNo, now);
   }
 

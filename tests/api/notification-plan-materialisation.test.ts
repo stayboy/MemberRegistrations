@@ -311,7 +311,12 @@ describe('send-time resolution', () => {
     const reminder = (made.body.instances as Array<{ id: string; kind: string; sendAt: string }>)
       .filter((instance) => instance.kind === 'reminder')
       .sort((left, right) => left.sendAt.localeCompare(right.sendAt))[1]!;
-    await fanOutInstance(harness.db, reminder.id);
+    await fanOutInstance(
+      harness.db,
+      reminder.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const [message] = await harness.db.query<{ body_text: string }>(
       'select body_text from notification_messages where instance_id = $1',
       [reminder.id],
@@ -335,7 +340,12 @@ describe('send-time resolution', () => {
     });
     const made = await revise(app, eventId, template.templateId);
     const instanceId = (made.body.instances as Array<{ id: string }>)[0]!.id;
-    await fanOutInstance(harness.db, instanceId);
+    await fanOutInstance(
+      harness.db,
+      instanceId,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     const [row] = await harness.db.query<{ inbox_skipped: boolean }>(
       'select inbox_skipped from notification_slot_instances where id = $1',
@@ -395,7 +405,12 @@ describe('send-time resolution', () => {
 
     const sentBodies = new Map<string, string>();
     for (const reminder of reminders) {
-      await fanOutInstance(harness.db, reminder.id);
+      await fanOutInstance(
+        harness.db,
+        reminder.id,
+        {},
+        new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+      );
       const [message] = await harness.db.query<{ body_text: string }>(
         'select body_text from notification_messages where instance_id = $1',
         [reminder.id],

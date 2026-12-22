@@ -805,9 +805,12 @@ describe('USSD pledges', () => {
     expect(list.body.text).toContain('Welfare Fund');
     expect(list.body.text).toContain('GHS 70.00');
     const one = await frame(harness.app, sessionId, phone, '1', 4, ip);
-    expect(one.body.state).toBe('pledges.confirm');
-    expect(one.body.text).toContain('1 Pay');
-    const paid = await frame(harness.app, sessionId, phone, '1', 5, ip);
+    expect(one.body.state).toBe('pledges.detail');
+    expect(one.body.text).toContain('1 Pay now');
+    const confirm = await frame(harness.app, sessionId, phone, '1', 5, ip);
+    expect(confirm.body.state).toBe('pledges.confirm');
+    expect(confirm.body.text).toContain('1 Pay');
+    const paid = await frame(harness.app, sessionId, phone, '1', 6, ip);
     expect(paid.body.done).toBe(true);
     const reference = /Ref (MR-[A-Z2-7]{10})/.exec(paid.body.text)![1]!;
     const group = await groupForReference(reference);

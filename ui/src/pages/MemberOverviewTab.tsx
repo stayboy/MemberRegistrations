@@ -150,8 +150,12 @@ export function MemberOverviewTab({
                 label="Joined"
                 value={member.joinedOn ? formatDate(member.joinedOn) : '—'}
               />
-              <DetailItem label="Date of birth" value={member.dob ? formatDate(member.dob) : '—'} />
-              <DetailItem label="Place of residence" value={member.placeOfResidence ?? '—'} />
+              <DetailItem label="Date of birth" value={member.dob ? formatDate(member.dob) : '-'} />
+              <DetailItem
+                label="Wedding on"
+                value={member.weddingOn ? formatDate(member.weddingOn) : '-'}
+              />
+              <DetailItem label="Place of residence" value={member.placeOfResidence ?? '-'} />
               <DetailItem label="Address line" value={member.addressLine ?? '—'} />
             </div>
 
@@ -193,6 +197,41 @@ export function MemberOverviewTab({
                 {member.guardian.via.length > 0 ? ` · via ${member.guardian.via.join(' → ')}` : ''}
               </Text>
             ) : null}
+          </section>
+
+          <section className={styles.section} aria-labelledby="member-profile-history-heading">
+            <div className={styles.sectionHeader}>
+              <h2 id="member-profile-history-heading" className={styles.sectionTitle}>
+                {`Profile history ${(member.profileHistory ?? []).length}`}
+              </h2>
+            </div>
+            <Text size={200} className={styles.muted}>
+              Life events written from the ceremonies the church held. The life-event date is the
+              event itself; the ceremony date is when it was held, and the two may differ.
+            </Text>
+            {(member.profileHistory ?? []).length === 0 ? (
+              <Text className={styles.muted}>No profile history yet</Text>
+            ) : (
+              <ul className={styles.panelList} aria-label="Profile history">
+                {(member.profileHistory ?? []).map((entry) => (
+                  <li key={entry.id} className={styles.panelRow}>
+                    <span className={styles.panelRowMain}>
+                      <Text weight="semibold">
+                        {historyKindLabel(entry.kind)} · {entry.subject || entry.eventName}
+                      </Text>
+                      <Text size={200} className={styles.muted}>
+                        {`Life-event date ${formatDate(entry.lifeEventDate)} · ceremony ${formatDate(entry.ceremonyDate)} · ${entry.eventName}${entry.venue ? ` · ${entry.venue}` : ''}`}
+                      </Text>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Text size={200} className={styles.muted}>
+              Written only by an officer-recording ceremony; a relative&apos;s death sits on the
+              linked member. A purged member&apos;s entries are erased with their member-date
+              occurrences.
+            </Text>
           </section>
 
           {notificationsPanel}
@@ -278,6 +317,12 @@ export function MemberOverviewTab({
       </div>
     </div>
   );
+}
+
+function historyKindLabel(kind: 'birth' | 'death' | 'wedding'): string {
+  if (kind === 'birth') return 'Birth';
+  if (kind === 'death') return 'Death';
+  return 'Wedding';
 }
 
 function DetailItem({ label, value }: { label: string; value: string }) {

@@ -45,6 +45,7 @@ export interface MemberImportRow {
   readonly gender?: MemberGender;
   readonly dob?: string;
   readonly joinedOn?: string;
+  readonly weddingOn?: string;
   readonly placeOfResidence?: string;
   readonly addressLine?: string;
   readonly isPresbyter?: boolean;

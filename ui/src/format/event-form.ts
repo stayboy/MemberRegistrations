@@ -45,6 +45,10 @@ export const EVENT_VENUE_OPTIONS: readonly {
   label: VENUE_LABELS[value],
 }));
 
+export type EventFormEventType = 'attended' | 'non_attended';
+export type EventFormOccurrenceSource = 'series' | 'manual' | 'member_date';
+export type EventFormMemberDateField = 'dob' | 'joined_on' | 'wedding_on';
+
 /** One date row: a UTC date and two optional wall-clock times (FR-42b). */
 export interface OccurrenceFormValues {
   readonly date: string;
@@ -52,6 +56,10 @@ export interface OccurrenceFormValues {
   readonly startTime: string;
   /** Blank inherits the event's end time (or leaves it open-ended). */
   readonly endTime: string;
+  /** Ceremony venue key for a non-attended manual occurrence. */
+  readonly venue?: string;
+  /** Free-text subject for display. */
+  readonly subject?: string;
 }
 
 /** The period modes the create offers: one cycle resolved once, or a recurrence. */
@@ -110,6 +118,14 @@ export interface EventFormValues {
   readonly startTime: string;
   readonly endTime: string;
   readonly tracksMembers: boolean;
+  /** Undefined on the attended default (the API defaults to attended). */
+  readonly eventType?: EventFormEventType;
+  /** Non-attended occurrence source; undefined on the attended default. */
+  readonly occurrenceSource?: EventFormOccurrenceSource;
+  /** Required iff the source is member_date. */
+  readonly memberDateField?: EventFormMemberDateField | '';
+  /** Non-attended: an absent end date (open-ended). */
+  readonly openEnded?: boolean;
   /** Repeats off = a standalone event whose date rows are its occurrences. */
   readonly repeats: boolean;
   readonly schedule: EventScheduleForm;
@@ -130,6 +146,10 @@ export type EventFormField =
   | 'description'
   | 'venueType'
   | 'venueName'
+  | 'eventType'
+  | 'occurrenceSource'
+  | 'memberDateField'
+  | 'openEnded'
   | 'startTime'
   | 'endTime'
   | 'occurrences'
@@ -144,18 +164,27 @@ export type EventFormField =
   | 'periodDays'
   | `occurrence-${number}-date`
   | `occurrence-${number}-start`
-  | `occurrence-${number}-end`;
+  | `occurrence-${number}-end`
+  | `occurrence-${number}-venue`
+  | `occurrence-${number}-subject`;
 
 export type EventFormErrors = Partial<Record<EventFormField, string>>;
 
-export type OccurrenceTimeField = 'startTime' | 'endTime';
+export type OccurrenceTimeField = 'startTime' | 'endTime' | 'venue' | 'subject';
 
 /** The one place the row key shape is built, shared by the validator and the page. */
 export function occurrenceErrorKey(
   index: number,
   field: 'date' | OccurrenceTimeField,
 ): EventFormField {
-  const suffix = field === 'date' ? 'date' : field === 'startTime' ? 'start' : 'end';
+  const suffix =
+    field === 'date'
+      ? 'date'
+      : field === 'startTime'
+        ? 'start'
+        : field === 'endTime'
+          ? 'end'
+          : field;
   return `occurrence-${index}-${suffix}`;
 }
 
@@ -185,16 +214,31 @@ function validateOccurrence(
   index: number,
   errors: EventFormErrors,
   seenDates: Set<string>,
+  nonAttendedManual = false,
 ): void {
   const date = row.date.trim();
+  const venue = (row.venue ?? '').trim();
+  if (nonAttendedManual) {
+    if (venue.length === 0) errors[occurrenceErrorKey(index, 'venue')] = 'Venue is required.';
+    else if (venue.length > 120) {
+      errors[occurrenceErrorKey(index, 'venue')] = 'Venue must be 120 characters or fewer.';
+    }
+    const subject = (row.subject ?? '').trim();
+    if (subject.length > 300) {
+      errors[occurrenceErrorKey(index, 'subject')] = 'Subject must be 300 characters or fewer.';
+    }
+  }
+  const key = nonAttendedManual ? `${date}|${venue}` : date;
   if (date.length === 0) {
     errors[occurrenceErrorKey(index, 'date')] = 'Choose the date.';
   } else if (!isRealCalendarDate(date)) {
     errors[occurrenceErrorKey(index, 'date')] = 'The date must be a real date in YYYY-MM-DD form.';
-  } else if (seenDates.has(date)) {
-    errors[occurrenceErrorKey(index, 'date')] = 'Each date must be unique.';
+  } else if (seenDates.has(key)) {
+    errors[occurrenceErrorKey(index, 'date')] = nonAttendedManual
+      ? 'Each date and venue pair must be unique.'
+      : 'Each date must be unique.';
   } else {
-    seenDates.add(date);
+    seenDates.add(key);
   }
 
   const start = row.startTime.trim();
@@ -332,9 +376,12 @@ export function validateEventForm(
     errors.audienceIds = 'Choose at least one audience.';
   }
 
+  const nonAttended = values.eventType === 'non_attended';
+  const source = values.occurrenceSource ?? 'series';
   const startTime = values.startTime.trim();
-  if (startTime.length === 0) errors.startTime = 'Start time is required.';
-  else if (!TIME_PATTERN.test(startTime)) {
+  if (startTime.length === 0 && !nonAttended) {
+    errors.startTime = 'Start time is required.';
+  } else if (startTime.length > 0 && !TIME_PATTERN.test(startTime)) {
     errors.startTime = 'Start time must be a 24-hour time (HH:MM).';
   }
 
@@ -357,6 +404,46 @@ export function validateEventForm(
 
   if (trimmedLength(values.description) > MAX_DESCRIPTION_LENGTH) {
     errors.description = `Description must be ${MAX_DESCRIPTION_LENGTH} characters or fewer.`;
+  }
+
+  if (nonAttended) {
+    const startDate = values.effectiveFrom.trim();
+    if (startDate.length === 0) {
+      errors.effectiveFrom = 'Choose the date the event starts.';
+    } else if (!isRealCalendarDate(startDate)) {
+      errors.effectiveFrom = 'The start date must be a real date in YYYY-MM-DD form.';
+    }
+    const endsOn = values.endsOn.trim();
+    if (!values.openEnded && endsOn.length > 0 && !isRealCalendarDate(endsOn)) {
+      errors.endsOn = 'The end date must be a real date in YYYY-MM-DD form.';
+    } else if (
+      !errors.effectiveFrom &&
+      !values.openEnded &&
+      endsOn.length > 0 &&
+      endsOn < startDate
+    ) {
+      errors.endsOn = 'The end date must not be before the start date.';
+    }
+    if (source === 'member_date') {
+      if (!values.memberDateField) {
+        errors.memberDateField = 'Choose the member-date anchor.';
+      }
+      return errors;
+    }
+    if (source === 'series') {
+      if (options.schedule !== false) validateSchedule(values, errors);
+      return errors;
+    }
+    // manual: the ceremony rows, keyed by date and venue.
+    if (values.occurrences.length === 0) {
+      errors.occurrences = 'Add at least one occurrence.';
+      return errors;
+    }
+    const seenPairs = new Set<string>();
+    values.occurrences.forEach((row, index) =>
+      validateOccurrence(row, index, errors, seenPairs, true),
+    );
+    return errors;
   }
 
   if (values.repeats) {
@@ -472,16 +559,16 @@ export function fromEventParent(
 ): EventFormValues {
   const schedule = latestSchedule(parent);
   const parsed = schedule ? parseSchedule(schedule.rrule) : null;
-  const base = createEmptySchedule(today);
+  const baseSchedule = createEmptySchedule(today);
   const period = parent.period;
 
   const scheduleValues: EventScheduleForm = period
     ? {
-        ...base,
+        ...baseSchedule,
         mode: 'period',
         periodId: period.id,
         periodFrequency: period.frequency === 'monthly' ? 'monthly' : 'one-cycle',
-        cycleMonth: period.cycle ?? base.cycleMonth,
+        cycleMonth: period.cycle ?? baseSchedule.cycleMonth,
         // The provenance's `days` is already the period vocabulary in canonical
         // order; the catalogue row (and so `periodDates`) is not carried by the
         // parent read - the edit route seeds it from the fetched catalogue once
@@ -490,7 +577,7 @@ export function fromEventParent(
       }
     : parsed
       ? {
-          ...base,
+          ...baseSchedule,
           mode: 'rule',
           cadence: parsed.cadence,
           weekdays: [...parsed.weekdays],
@@ -498,11 +585,11 @@ export function fromEventParent(
           monthlyMode: parsed.monthlyMode,
           dayOfMonth: parsed.dayOfMonth,
           position: parsed.position,
-          positionWeekday: parsed.positionWeekday ?? base.positionWeekday,
+          positionWeekday: parsed.positionWeekday ?? baseSchedule.positionWeekday,
         }
-      : base;
+      : baseSchedule;
 
-  return {
+  const base = {
     eventNo: parent.eventNo,
     name: parent.name,
     audienceIds: audienceIdsOf(parent),
@@ -524,6 +611,31 @@ export function fromEventParent(
             endTime: '',
           }))
         : [{ date: today, startTime: '', endTime: '' }],
+  };
+  if ((parent.eventType ?? 'attended') !== 'non_attended') return base;
+
+  const occurrenceSource = parent.occurrenceSource ?? 'manual';
+  return {
+    ...base,
+    tracksMembers: false,
+    eventType: 'non_attended' as const,
+    occurrenceSource,
+    memberDateField: parent.memberDateField ?? '',
+    openEnded: parent.endDate === null,
+    effectiveFrom: parent.startDate || base.effectiveFrom,
+    endsOn: parent.endDate ?? '',
+    repeats:
+      occurrenceSource === 'series' && (parent.recurrence !== null || parent.period !== null),
+    occurrences:
+      parent.occurrences.length > 0
+        ? parent.occurrences.map((occurrence) => ({
+            date: occurrence.date,
+            startTime: occurrence.startTime ?? '',
+            endTime: occurrence.endTime ?? '',
+            venue: occurrence.venue ?? '',
+            subject: occurrence.subject ?? '',
+          }))
+        : [{ date: today, startTime: '', endTime: '', venue: '', subject: '' }],
   };
 }
 
@@ -717,6 +829,62 @@ export function toCreateEventPayload(values: EventFormValues): CreateEventParent
   const endTime = values.endTime.trim();
   const audienceIds = values.audienceIds.map((id) => id.trim()).filter((id) => id.length > 0);
 
+  if (values.eventType === 'non_attended') {
+    const source = values.occurrenceSource ?? 'manual';
+    const startDate = values.effectiveFrom.trim();
+    const endDate = values.openEnded ? null : values.endsOn.trim() || null;
+    const base = {
+      name,
+      audienceIds,
+      ...(description.length > 0 ? { description } : {}),
+      venueType: values.venueType,
+      ...(venueName.length > 0 ? { venueName } : {}),
+      ...(startTime.length > 0 ? { startTime } : {}),
+      ...(endTime.length > 0 ? { endTime } : {}),
+      tracksMembers: false,
+      eventType: 'non_attended' as const,
+      occurrenceSource: source,
+      ...(source === 'member_date' && values.memberDateField
+        ? { memberDateField: values.memberDateField }
+        : {}),
+      startDate,
+      endDate,
+    };
+    if (source === 'member_date') return base;
+    if (source === 'series') {
+      if (values.schedule.mode === 'period') {
+        return { ...base, period: toPeriodInput(values.schedule, values.effectiveFrom) };
+      }
+      const rrule = toScheduleRrule(values.schedule, startDate);
+      if (!rrule) throw new Error('The recurrence could not be built from these choices.');
+      const endsOn = values.openEnded ? '' : values.endsOn.trim();
+      return {
+        ...base,
+        recurrence: {
+          schedules: [
+            { effectiveFrom: startDate, rrule, ...(endsOn.length > 0 ? { endsOn } : {}) },
+          ],
+        },
+      };
+    }
+    return {
+      ...base,
+      occurrences: values.occurrences.map((row): CreateEventOccurrenceInput => {
+        const rowStart = row.startTime.trim();
+        const rowEnd = row.endTime.trim();
+        const venue = (row.venue ?? '').trim();
+        const subject = (row.subject ?? '').trim();
+        return {
+          date: row.date.trim(),
+          ...(rowStart.length > 0 ? { startTime: rowStart } : {}),
+          ...(rowEnd.length > 0 ? { endTime: rowEnd } : {}),
+          ...(venue.length > 0 ? { venue } : {}),
+          ...(subject.length > 0 ? { subject } : {}),
+        };
+      }),
+    };
+  }
+
   const base = {
     name,
     audienceIds,
@@ -760,6 +928,11 @@ export function toCreateEventPayload(values: EventFormValues): CreateEventParent
   };
 }
 
+/** Whether the form is authoring a non-attended event (the default is attended). */
+export function isNonAttendedForm(values: Pick<EventFormValues, 'eventType'>): boolean {
+  return values.eventType === 'non_attended';
+}
+
 /**
  * The update body (FR-42b): the identity and when/where fields only. The event
  * number is immutable, Members tracking is read-only by decision, and the
@@ -771,12 +944,13 @@ export function toUpdateEventPayload(values: EventFormValues): UpdateEventParent
   const endTime = values.endTime.trim();
   const venueName = values.venueName.trim();
   const description = values.description.trim();
+  const startTime = values.startTime.trim();
 
   return {
     name: values.name.trim(),
     audienceIds: values.audienceIds.map((id) => id.trim()).filter((id) => id.length > 0),
     venueType: values.venueType,
-    startTime: values.startTime.trim(),
+    ...(startTime.length > 0 ? { startTime } : {}),
     endTime: endTime.length > 0 ? endTime : null,
     venueName: venueName.length > 0 ? venueName : null,
     description: description.length > 0 ? description : null,

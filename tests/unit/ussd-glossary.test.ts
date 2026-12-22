@@ -402,7 +402,7 @@ describe('USSD display glossary', () => {
 
   it('renders the notification empty states on their short forms at both budgets', () => {
     const cases: Array<[(typeof STATES)[number], UssdContext, GlossaryKey, string]> = [
-      ['notifications', emptyInboxContext(), 'notifications.empty', '8 Settings'],
+      ['notifications', emptyInboxContext(), 'notifications.empty', '8 Profile'],
       ['notifications.muted_items', emptyMutedContext(), 'notifications.no_mutes', '9 Back'],
     ];
     for (const budget of [182, 120]) {

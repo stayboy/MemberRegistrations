@@ -100,6 +100,8 @@ import {
   headcountSchema,
   issueCodeSchema,
   issuedCodeSchema,
+  openEndedEventListSchema,
+  openEndedEventSchema,
   recurrenceExceptionInputSchema,
   recurrenceScheduleInputSchema,
   updateEventParentSchema,
@@ -141,10 +143,17 @@ import {
   offeringCountSchema,
 } from './schemas/offering-counts.js';
 import {
+  addMemberEventReminderSchema,
   addReminderSchema,
+  cancelMemberEventReminderSchema,
+  cancelReminderSchema,
   createPledgeSchema,
   dishonorSchema,
+  editMemberEventReminderSchema,
   honorSchema,
+  memberEventReminderListSchema,
+  memberEventReminderSchema,
+  moveReminderSchema,
   pledgeEventSchema,
   pledgeListSchema,
   pledgeSchema,
@@ -480,6 +489,9 @@ const createdEventParentExample = {
   endTime: '19:30',
   tracksMembers: true,
   status: 'draft',
+  eventType: 'attended',
+  occurrenceSource: null,
+  memberDateField: null,
   schedule: { locked: false, reasons: [] },
   period: null,
   recurrence: null,
@@ -1000,6 +1012,9 @@ const memberNotificationSettingsExample = {
   displayName: 'Ada Mensah',
   cadence: 'essential',
   updatedAt: '2026-11-19T07:30:00.000Z',
+  quietFrom: '22:00',
+  quietHours: 3,
+  lifeEventOptOut: false,
   mutes: [notificationPreferenceListExample.items[0]],
   blocks: [],
 };
@@ -1691,6 +1706,15 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         NotificationPreferenceList: toSchema(notificationPreferenceListSchema, 'output'),
         MemberNotificationSettings: toSchema(memberNotificationSettingsSchema, 'output'),
         MemberNotificationCadenceWrite: toSchema(notificationCadenceWriteSchema, 'input'),
+        OpenEndedEvent: toSchema(openEndedEventSchema, 'output'),
+        OpenEndedEventList: toSchema(openEndedEventListSchema, 'output'),
+        MoveReminder: toSchema(moveReminderSchema, 'input'),
+        CancelReminder: toSchema(cancelReminderSchema, 'input'),
+        AddMemberEventReminder: toSchema(addMemberEventReminderSchema, 'input'),
+        EditMemberEventReminder: toSchema(editMemberEventReminderSchema, 'input'),
+        CancelMemberEventReminder: toSchema(cancelMemberEventReminderSchema, 'input'),
+        MemberEventReminder: toSchema(memberEventReminderSchema, 'output'),
+        MemberEventReminderList: toSchema(memberEventReminderListSchema, 'output'),
         NotificationMuteCreate: toSchema(notificationMuteCreateSchema, 'input'),
         NotificationChannelBlockCreate: toSchema(notificationChannelBlockCreateSchema, 'input'),
         NotificationPreferenceRevoke: toSchema(notificationPreferenceRevokeInputSchema, 'input'),
@@ -3491,6 +3515,30 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         },
       },
 
+      '/v1/events/open-ended': {
+        get: {
+          summary: 'List open-ended non-attended events for the periodic admin audit',
+          description:
+            'Open-ended (`endDate` null) non-attended `series`/`manual` events only; member-date events are excluded and no automatic expiry runs. Each row carries the name, created date, age, next occurrence, live offering count and pending pledge count. Archive cancels future instances.',
+          responses: {
+            200: json('The open-ended audit list.', 'OpenEndedEventList'),
+            401: unauthorized,
+          },
+        },
+      },
+
+      '/v1/events/audit/open-ended': {
+        get: {
+          summary: 'Alias of the open-ended non-attended event audit list',
+          description:
+            'The same open-ended non-attended event audit list as `/v1/events/open-ended`.',
+          responses: {
+            200: json('The open-ended audit list.', 'OpenEndedEventList'),
+            401: unauthorized,
+          },
+        },
+      },
+
       '/v1/events/{eventId}/archive': {
         parameters: [idParam('eventId')],
         post: {
@@ -4260,6 +4308,48 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             409: problem('The reminder is not failed (reminder_not_failed).'),
+          },
+        },
+      },
+
+      '/v1/pledges/{id}/reminders/{reminderId}/move': {
+        parameters: [idParam('id'), idParam('reminderId')],
+        post: {
+          summary: 'Move or change the channel of a pledge reminder (officer verb)',
+          description:
+            'Supersede-style edit: cancels the pending/failed row and inserts a new pending row, records `moved` on the new row with the superseded row id in `reason`, and requires the mutes’ authorisation pair (`authorisedVia` + `reference`). The five-live-per-pledge cap and one-per-(date, channel) rule apply.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('MoveReminder') } },
+          },
+          responses: {
+            200: json('The superseding pending reminder.', 'Reminder'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/pledges/{id}/reminders/{reminderId}/cancel': {
+        parameters: [idParam('id'), idParam('reminderId')],
+        post: {
+          summary: 'Cancel a pledge reminder (officer verb)',
+          description:
+            'Cancels a pending/failed row with the authorisation pair; sent and cancelled rows are immutable (`409 reminder_immutable`).',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('CancelReminder') } },
+          },
+          responses: {
+            200: json('The cancelled reminder.', 'Reminder'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
           },
         },
       },
@@ -5065,6 +5155,118 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             422: problem('The cadence is outside all, essential, minimal (invalid_cadence).'),
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/reminders': {
+        parameters: [memberNoParam],
+        get: {
+          summary: 'The member’s upcoming reminder calendar',
+          description:
+            'Upcoming pending pledge reminders across the member’s pledges plus their member-added event reminders, sorted by date. Event-plan reminders are not listed here (they arrive as inbox messages, and member-date notices stay out of the USSD list in round 2).',
+          responses: {
+            200: {
+              description: 'The combined reminder calendar.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/event-reminders': {
+        parameters: [memberNoParam],
+        get: {
+          summary: 'List a member’s own member-added event reminders',
+          description:
+            'Private to the member’s record; church template text only, five live per member per event, one per (member, event, date, channel). Member-date events are excluded.',
+          responses: {
+            200: json('The member-added reminders.', 'MemberEventReminderList'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        post: {
+          summary: 'Add a member-added event reminder (officer verb)',
+          description:
+            'Adds a personal reminder on a scheduled event the member belongs to; church template text only, capped at five live per member per event. The authorisation pair is optional on add.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('AddMemberEventReminder') } },
+          },
+          responses: {
+            201: json('The created member-added reminder.', 'MemberEventReminder'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/event-reminders/{id}/move': {
+        parameters: [memberNoParam, idParam('id')],
+        post: {
+          summary: 'Move or change the channel of a member-added event reminder (officer verb)',
+          description:
+            'Supersede-style edit with the mutes’ authorisation pair; the old row is cancelled and a new pending row is recorded as `moved`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('EditMemberEventReminder') } },
+          },
+          responses: {
+            200: json('The superseding reminder.', 'MemberEventReminder'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/event-reminders/{id}/cancel': {
+        parameters: [memberNoParam, idParam('id')],
+        post: {
+          summary: 'Cancel a member-added event reminder (officer verb)',
+          description:
+            'Cancels a pending/failed member-added reminder with the authorisation pair.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('CancelMemberEventReminder') } },
+          },
+          responses: {
+            200: {
+              description: 'The cancelled reminder.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/event-reminders/{id}/retry': {
+        parameters: [memberNoParam, idParam('id')],
+        post: {
+          summary: 'Retry a failed member-added event reminder once (officer verb)',
+          description:
+            'Resets a failed member-added reminder to pending and re-enqueues one attempt.',
+          parameters: [actorHeader],
+          responses: {
+            200: {
+              description: 'The retried reminder.',
+              content: { 'application/json': { schema: { type: 'object' } } },
+            },
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
           },
         },
       },

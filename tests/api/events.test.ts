@@ -208,6 +208,9 @@ describe('GET /v1/events', () => {
       description: 'Weekly service',
       status: 'active',
       source: 'series',
+      eventType: 'attended',
+      occurrenceSource: null,
+      memberDateField: null,
       tracksMembers: true,
       presbyterOnly: false,
       sessions: [

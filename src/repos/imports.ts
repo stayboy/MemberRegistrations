@@ -21,6 +21,7 @@ export interface MemberImportRow {
   gender?: Gender;
   dob?: string | null;
   joinedOn?: string | null;
+  weddingOn?: string | null;
   placeOfResidence?: string | null;
   addressLine?: string | null;
   isPresbyter?: boolean;
@@ -104,6 +105,13 @@ export const IMPORT_FORMATS: ImportFormat[] = [
         required: false,
         type: 'date',
         example: '2026-01-04',
+        notes: 'YYYY-MM-DD',
+      },
+      {
+        name: 'weddingOn',
+        required: false,
+        type: 'date',
+        example: '2018-12-08',
         notes: 'YYYY-MM-DD',
       },
       { name: 'placeOfResidence', required: false, type: 'text', example: 'Accra' },
@@ -266,6 +274,7 @@ interface PreparedMemberRow {
   gender: Gender | undefined;
   dob: string | null;
   joinedOn: string | null;
+  weddingOn: string | null;
   placeOfResidence: string | null;
   addressLine: string | null;
   isPresbyter: boolean | undefined;
@@ -308,6 +317,7 @@ function prepareMemberRow(row: MemberImportRow, rowNumber: number): PreparedMemb
     gender,
     dob: importDate(row.dob, 'dob', rowNumber),
     joinedOn: importDate(row.joinedOn, 'joinedOn', rowNumber),
+    weddingOn: importDate(row.weddingOn, 'weddingOn', rowNumber),
     placeOfResidence: textOrNull(row.placeOfResidence),
     addressLine: textOrNull(row.addressLine),
     isPresbyter: row.isPresbyter,
@@ -746,8 +756,9 @@ export class ImportRepository {
     const [inserted] = await tx.query<{ id: string }>(
       `insert into members (
          member_no, first_name, last_name, other_names, gender, dob,
-         place_of_residence, address_line, joined_on, is_presbyter, created_by, updated_by
-       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+         place_of_residence, address_line, joined_on, wedding_on, is_presbyter,
+         created_by, updated_by
+       ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)
        returning id`,
       [
         row.memberNo,
@@ -759,6 +770,7 @@ export class ImportRepository {
         row.placeOfResidence,
         row.addressLine,
         row.joinedOn,
+        row.weddingOn,
         row.isPresbyter ?? false,
         actor,
         actor,
@@ -805,6 +817,7 @@ export class ImportRepository {
       ['place_of_residence', row.placeOfResidence],
       ['address_line', row.addressLine],
       ['joined_on', row.joinedOn],
+      ['wedding_on', row.weddingOn],
       ['gender', row.gender],
       ['is_presbyter', row.isPresbyter],
     ];

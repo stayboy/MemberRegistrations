@@ -64,7 +64,7 @@ describe('My Profile > Verify contact (MR-54)', () => {
   it('shows option 1 for an identified member with no proof', () => {
     const rendered = render('profile', PROFILE, memberSession(), services(vi.fn()));
     expect(rendered.text).toContain('1 Verify contact');
-    expect(rendered.options.map((option) => option.key)).toEqual(['1', '9', '00']);
+    expect(rendered.options.map((option) => option.key)).toEqual(['1', '2', '9', '00']);
   });
 
   it('hides the action once every owned contact is proven, or the member is confirmed', () => {
@@ -75,7 +75,7 @@ describe('My Profile > Verify contact (MR-54)', () => {
       services(vi.fn()),
     );
     expect(allProven.text).not.toContain('Verify contact');
-    expect(allProven.options.map((option) => option.key)).toEqual(['9', '00']);
+    expect(allProven.options.map((option) => option.key)).toEqual(['2', '9', '00']);
 
     const confirmed = render(
       'profile',

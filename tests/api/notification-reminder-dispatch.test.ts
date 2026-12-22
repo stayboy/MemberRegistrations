@@ -51,6 +51,11 @@ function todayUtc(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** A deterministic in-window instant (12:00 UTC = 13:00 Africa/Lagos). */
+function inWindow(now = new Date()): Date {
+  return new Date(`${now.toISOString().slice(0, 10)}T12:00:00Z`);
+}
+
 function shiftDate(date: string, days: number): string {
   const shifted = new Date(`${date}T00:00:00Z`);
   shifted.setUTCDate(shifted.getUTCDate() + days);
@@ -182,7 +187,7 @@ async function restoreStandardLimits(): Promise<void> {
   );
 }
 
-async function tick(now = new Date()): Promise<void> {
+async function tick(now = inWindow()): Promise<void> {
   await runNotificationTick(harness.db, queue, now);
   await queue.drain(REMINDER_KIND);
 }
@@ -199,6 +204,7 @@ beforeAll(async () => {
     queue,
     senders,
     events: new EventRepository(harness.db),
+    now: () => inWindow(),
   });
 
   const presbyter = await request(app)
@@ -674,8 +680,8 @@ describe('failed sends and the officer Retry', () => {
     senders.sms = slow;
     try {
       await Promise.all([
-        deliverPledgeReminder(harness.db, senders, reminderId, new Date()),
-        deliverPledgeReminder(harness.db, senders, reminderId, new Date()),
+        deliverPledgeReminder(harness.db, senders, reminderId, inWindow()),
+        deliverPledgeReminder(harness.db, senders, reminderId, inWindow()),
       ]);
     } finally {
       senders.sms = originalSms;
@@ -709,7 +715,7 @@ describe('dispatch resilience and admission races', () => {
     } as unknown as Queue;
     try {
       await expect(
-        runNotificationTick(harness.db, flakyQueue, new Date()),
+        runNotificationTick(harness.db, flakyQueue, inWindow()),
       ).resolves.toBeGreaterThanOrEqual(1);
       expect(handled).toHaveLength(1);
       expect([first.reminderId, second.reminderId]).toContain(handled[0]);
@@ -935,7 +941,7 @@ describe('terminal states close pending reminders in-transaction', () => {
 
   it('dispatch re-checks status at send time after the job was enqueued', async () => {
     const { pledgeId, memberId, reminderId } = await seedPledge();
-    await runNotificationTick(harness.db, queue, new Date());
+    await runNotificationTick(harness.db, queue, inWindow());
     expect(queue.ofKind(REMINDER_KIND)).toHaveLength(1);
 
     const honor = await request(app)
@@ -960,7 +966,7 @@ describe('terminal states close pending reminders in-transaction', () => {
 
   it('finalises a stale reservation to 0 when the handler sees a non-pending row', async () => {
     const { memberId, reminderId } = await seedPledge();
-    await runNotificationTick(harness.db, queue, new Date());
+    await runNotificationTick(harness.db, queue, inWindow());
     // A cancellation outside the helper leaves the reserved row behind; the
     // handler's non-pending path must still finalise it to 0.
     await harness.db.query(

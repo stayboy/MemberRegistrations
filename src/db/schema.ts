@@ -97,6 +97,8 @@ export const members = pgTable(
     placeOfResidence: text('place_of_residence'),
     addressLine: text('address_line'),
     joinedOn: date('joined_on'),
+    /** Nullable wedding date; the wedding-anniversary member-date stream reads it. */
+    weddingOn: date('wedding_on'),
     /** UTC date the member joined this assembly; distinct from `joinedOn`. */
     assemblyJoinedOn: date('assembly_joined_on'),
     /** Where the member came from, free text; null when not recorded. */
@@ -215,6 +217,15 @@ export const events = pgTable(
     periodDefinition: text('period_definition'),
     periodFrequency: text('period_frequency'),
     periodDays: text('period_days').array(),
+    /** `attended` (default) or `non_attended` (member-notifications round 2). */
+    eventType: text('event_type').notNull().default('attended'),
+    /** Only on non-attended events: `series`, `manual` or `member_date`. */
+    occurrenceSource: text('occurrence_source'),
+    /** Required for `member_date`: `dob` or `joined_on`. */
+    memberDateField: text('member_date_field'),
+    /** Stored date range for non-attended events; null on attended events. */
+    startDate: date('start_date'),
+    endDate: date('end_date'),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
@@ -252,6 +263,24 @@ export const events = pgTable(
       'events_period_rule_identity_check',
       sql`(${table.periodCycle} is null or ${table.periodId} is not null) and (${table.periodFrequency} is null or ${table.periodId} is not null)`,
     ),
+    check('events_event_type_check', sql`${table.eventType} in ('attended', 'non_attended')`),
+    check(
+      'events_occurrence_source_check',
+      sql`${table.occurrenceSource} is null or ${table.occurrenceSource} in ('series', 'manual', 'member_date')`,
+    ),
+    check(
+      'events_member_date_field_check',
+      sql`${table.memberDateField} is null or ${table.memberDateField} in ('dob', 'joined_on')`,
+    ),
+    check(
+      'events_non_attended_shape_check',
+      sql`((${table.eventType} = 'attended' and ${table.occurrenceSource} is null and ${table.memberDateField} is null and ${table.startDate} is null and ${table.endDate} is null) or (${table.eventType} = 'non_attended' and ${table.occurrenceSource} is not null and ${table.startDate} is not null and (${table.endDate} is null or ${table.endDate} >= ${table.startDate}) and ((${table.occurrenceSource} = 'member_date') = (${table.memberDateField} is not null))))`,
+    ),
+    uniqueIndex('events_live_member_date_field')
+      .on(table.memberDateField)
+      .where(
+        sql`${table.eventType} = 'non_attended' and ${table.occurrenceSource} = 'member_date' and ${table.status} <> 'archived'`,
+      ),
   ],
 );
 
@@ -330,10 +359,24 @@ export const eventOccurrences = pgTable(
     legacyEventNo: text('legacy_event_no'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+    /** Member-date occurrences carry their target member; shared occurrences stay null. */
+    memberId: uuid('member_id').references(() => members.id),
+    /** Venue key per ceremony occurrence (default ''; two venues same day coexist). */
+    venue: text('venue').notNull().default(''),
+    /** Free-text subject for display; never targeting or addressing. */
+    subject: text('subject'),
   },
   (table) => [
-    uniqueIndex('event_occurrences_event_date').on(table.eventId, table.date),
+    uniqueIndex('event_occurrences_event_date_venue_shared')
+      .on(table.eventId, table.date, table.venue)
+      .where(sql`${table.memberId} is null`),
+    uniqueIndex('event_occurrences_event_date_member')
+      .on(table.eventId, table.date, table.memberId)
+      .where(sql`${table.memberId} is not null`),
     index('event_occurrences_event').on(table.eventId),
+    index('event_occurrences_member')
+      .on(table.memberId)
+      .where(sql`${table.memberId} is not null`),
     check(
       'event_occurrences_status_check',
       sql`${table.status} in ('scheduled','held','cancelled')`,
@@ -341,6 +384,60 @@ export const eventOccurrences = pgTable(
     check(
       'event_occurrences_venue_type_check',
       sql`${table.venueType} is null or ${table.venueType} in ('auditorium','virtual','hybrid')`,
+    ),
+  ],
+);
+
+/** Structured member links for a ceremony occurrence (profile-history mapping / purge). */
+export const occurrenceSubjects = pgTable(
+  'occurrence_subjects',
+  {
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'cascade' }),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id),
+    lifeEventDate: date('life_event_date').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.occurrenceId, table.memberId] }),
+    index('occurrence_subjects_member').on(table.memberId),
+  ],
+);
+
+/** Profile-history entries written from ceremonies; distinct life-event and ceremony dates. */
+export const memberProfileHistory = pgTable(
+  'member_profile_history',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id),
+    kind: text('kind').notNull(),
+    subject: text('subject'),
+    lifeEventDate: date('life_event_date').notNull(),
+    ceremonyDate: date('ceremony_date').notNull(),
+    venue: text('venue').notNull().default(''),
+    eventId: uuid('event_id').references(() => events.id),
+    occurrenceId: uuid('occurrence_id').references(() => eventOccurrences.id, {
+      onDelete: 'set null',
+    }),
+    eventName: text('event_name').notNull(),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check('member_profile_history_kind_check', sql`${table.kind} in ('birth', 'death', 'wedding')`),
+    unique('member_profile_history_occurrence_member_kind').on(
+      table.occurrenceId,
+      table.memberId,
+      table.kind,
+    ),
+    index('member_profile_history_member').on(
+      table.memberId,
+      table.lifeEventDate.desc(),
+      table.id.desc(),
     ),
   ],
 );
@@ -1287,6 +1384,8 @@ export const notificationSlotInstances = pgTable(
     inboxSkipped: boolean('inbox_skipped').notNull().default(false),
     /** The resolved design row (0043, FR-22); NULL only where the chain resolves text-only through absence. */
     flierId: uuid('flier_id'),
+    /** True when a late occurrence materialised a slot after the plan opened (0048). */
+    lateMaterialised: boolean('late_materialised').notNull().default(false),
   },
   (table) => [
     foreignKey({
@@ -1335,7 +1434,12 @@ export const notificationSlotInstances = pgTable(
       sql`${table.cancellationCode} is null or ${table.cancellationCode} in ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled')`,
     ),
     uniqueIndex('notification_slot_instances_key')
-      .on(table.planId, sql`coalesce(${table.occurrenceDate}, '0001-01-01'::date)`, table.sendAt)
+      .on(
+        table.planId,
+        sql`coalesce(${table.occurrenceId}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+        sql`coalesce(${table.occurrenceDate}, '0001-01-01'::date)`,
+        table.sendAt,
+      )
       .where(sql`${table.status} <> 'cancelled'`),
     index('notification_slot_instances_due')
       .on(table.status, table.sendAt)
@@ -1478,7 +1582,7 @@ export const notificationDeliveries = pgTable(
     ),
     check(
       'notification_deliveries_skip_reason_check',
-      sql`${table.skipReason} in ('occurrence_cancelled', 'event_suppressed', 'channel_blocked', 'event_muted', 'period_muted', 'cadence_filtered', 'no_template', 'no_contact')`,
+      sql`${table.skipReason} in ('occurrence_cancelled', 'event_suppressed', 'channel_blocked', 'life_event_opt_out', 'event_muted', 'period_muted', 'cadence_filtered', 'no_template', 'no_contact')`,
     ),
     check(
       'notification_deliveries_last_error_code_check',
@@ -1599,6 +1703,9 @@ export const memberNotificationSettings = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text('updated_by').notNull(),
     updatedSource: text('updated_source').notNull(),
+    quietFrom: time('quiet_from'),
+    quietHours: integer('quiet_hours'),
+    lifeEventOptOut: boolean('life_event_opt_out').notNull().default(false),
   },
   (table) => [
     foreignKey({
@@ -1614,6 +1721,52 @@ export const memberNotificationSettings = pgTable(
       'member_notification_settings_source_check',
       sql`${table.updatedSource} in ('ussd', 'admin')`,
     ),
+    check(
+      'member_notification_settings_quiet_pair_check',
+      sql`(${table.quietFrom} is null) = (${table.quietHours} is null)`,
+    ),
+    check(
+      'member_notification_settings_quiet_hours_check',
+      sql`${table.quietHours} is null or ${table.quietHours} between 1 and 4`,
+    ),
+  ],
+);
+
+/** A member-added personal reminder on a scheduled event (member-notifications round 2). */
+export const memberEventReminders = pgTable(
+  'member_event_reminders',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    memberId: uuid('member_id')
+      .notNull()
+      .references(() => members.id),
+    eventId: uuid('event_id')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    scheduledFor: date('scheduled_for').notNull(),
+    channel: text('channel').notNull(),
+    templateId: text('template_id').notNull().default('member_event_reminder'),
+    status: text('status').notNull().default('pending'),
+    reason: text('reason'),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    claimedAt: timestamp('claimed_at', { withTimezone: true }),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check(
+      'member_event_reminders_channel_check',
+      sql`${table.channel} in ('email', 'sms', 'whatsapp')`,
+    ),
+    check(
+      'member_event_reminders_status_check',
+      sql`${table.status} in ('pending', 'sent', 'failed', 'cancelled')`,
+    ),
+    uniqueIndex('member_event_reminders_live_key')
+      .on(table.memberId, table.eventId, table.scheduledFor, table.channel)
+      .where(sql`${table.status} in ('pending', 'failed')`),
+    index('member_event_reminders_member').on(table.memberId, table.scheduledFor),
   ],
 );
 

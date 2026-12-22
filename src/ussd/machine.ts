@@ -29,6 +29,7 @@ export const STATES = [
   'offerings.pledge_date',
   'offerings.pledge_confirm',
   'pledges.list',
+  'pledges.detail',
   'pledges.confirm',
   'pledges.done',
   'payments.summary',
@@ -70,6 +71,17 @@ export const STATES = [
   'notifications.block_channel',
   'notifications.block_done',
   'notifications.block',
+  'notifications.event_reminders',
+  'notifications.member_date_reminders',
+  'notifications.pledge_reminders',
+  'notifications.reminder',
+  'notifications.reminder_add',
+  'notifications.reminder_date',
+  'notifications.reminder_channel',
+  'notifications.reminder_cancel',
+  'notifications.quiet',
+  'notifications.quiet_start',
+  'notifications.quiet_hours',
   'profile',
   'verify.sent',
   'register.code',
@@ -103,6 +115,7 @@ export interface UssdPledge {
   amountMinor: number;
   currency: string;
   expectedOn: string;
+  officerName?: string;
 }
 
 export interface PaidWindow {
@@ -129,6 +142,14 @@ export interface UssdActivity {
   tracksMembers: boolean;
   /** The current non-superseded count; present only for a headcount-only event. */
   headcount?: number;
+  eventType?: 'attended' | 'non_attended';
+  occurrenceSource?: 'series' | 'manual' | 'member_date' | null;
+  memberDateField?: 'dob' | 'joined_on' | 'wedding_on' | null;
+  hasOffering?: boolean;
+  venue?: string;
+  subject?: string | null;
+  memberId?: string | null;
+  startTime?: string | null;
 }
 
 /** The optional member identity that scopes Activities eligibility. */
@@ -280,6 +301,44 @@ export interface UssdVerificationSent {
   channel: 'email' | 'whatsapp' | 'phone';
   masked: string;
 }
+
+/** One row of the member's reminder calendar in USSD (round 2). */
+export interface UssdReminder {
+  id: string;
+  kind: 'pledge' | 'event';
+  pledgeId: string | null;
+  eventId: string;
+  label: string;
+  eventName: string;
+  scheduledFor: string;
+  channel: 'email' | 'sms' | 'whatsapp';
+  status: 'pending' | 'failed';
+}
+
+export interface UssdReminderEvent {
+  id: string;
+  name: string;
+  startDate: string | null;
+}
+
+export interface UssdReminderDraft {
+  mode: 'add' | 'move' | 'channel';
+  kind?: 'pledge' | 'event';
+  id?: string;
+  pledgeId?: string;
+  eventId?: string;
+  label?: string;
+  eventName?: string;
+  scheduledFor?: string;
+  channel?: 'email' | 'sms' | 'whatsapp';
+  date?: string;
+}
+
+export interface UssdMemberDateNotice {
+  kind: 'Notice' | 'Reminder';
+  date: string;
+  time: string;
+}
 export interface CreateGroupInput {
   memberNo?: string;
   visitorName?: string;
@@ -397,6 +456,50 @@ export interface UssdServices {
   ): Promise<NotificationPreferenceRow>;
   notificationLiftMute(memberNo: string, id: string): Promise<NotificationPreferenceRow>;
   notificationLiftBlock(memberNo: string, id: string): Promise<NotificationPreferenceRow>;
+  /** Round 2: the member's reminder calendar (pledge reminders + member-added). */
+  notificationReminders(memberNo: string): Promise<UssdReminder[]>;
+  notificationReminderChannels(
+    memberNo: string,
+  ): Promise<Array<{ channel: 'email' | 'sms' | 'whatsapp' }>>;
+  notificationReminderEvents(memberNo: string): Promise<UssdReminderEvent[]>;
+  /** One event's own member-added reminder rows (63), pending/failed only. */
+  eventReminders(memberNo: string, eventId: string): Promise<UssdReminder[]>;
+  /** One pledge's own reminder rows (69), pending/failed only. */
+  pledgeReminders(memberNo: string, pledgeId: string): Promise<UssdReminder[]>;
+  /** The caller's own member-date notices (63b read-only rows). */
+  memberDateNotices(
+    memberNo: string,
+    eventId: string,
+  ): Promise<{ eventName: string; notices: UssdMemberDateNotice[] }>;
+  /** The live event mute expiry for a member, or null when none is live. */
+  eventMuteUntil(memberNo: string, eventId: string): Promise<string | null>;
+  notificationReminderAdd(
+    memberNo: string,
+    input: {
+      kind: 'pledge' | 'event';
+      pledgeId?: string;
+      eventId?: string;
+      scheduledFor: string;
+      channel: 'email' | 'sms' | 'whatsapp';
+    },
+  ): Promise<UssdReminder>;
+  notificationReminderEdit(
+    memberNo: string,
+    reminder: { kind: 'pledge' | 'event'; id: string },
+    input: { scheduledFor?: string; channel?: 'email' | 'sms' | 'whatsapp' },
+  ): Promise<UssdReminder>;
+  notificationReminderCancel(
+    memberNo: string,
+    reminder: { kind: 'pledge' | 'event'; id: string },
+  ): Promise<{ id: string; status: string }>;
+  notificationSettingsUpdate(
+    memberNo: string,
+    input: {
+      quietFrom?: string | null;
+      quietHours?: number | null;
+      lifeEventOptOut?: boolean;
+    },
+  ): Promise<MemberNotificationSettings>;
 }
 
 /** Everything a screen needs that survives the frame; the raw phone never does. */
@@ -493,6 +596,22 @@ export interface UssdContext {
     | { kind: 'block'; channel: 'email' | 'whatsapp' | 'sms' };
   /** The mute or block a detail screen shows, and the row a confirmation names. */
   selectedPreference?: NotificationPreferenceRow;
+  // -- round 2: the reminder calendar and bounded quiet hours ----------------
+  reminders?: UssdReminder[];
+  selectedReminder?: UssdReminder;
+  reminderDraft?: UssdReminderDraft;
+  reminderChannels?: Array<{ channel: 'email' | 'sms' | 'whatsapp' }>;
+  reminderPledges?: UssdPledge[];
+  reminderEvents?: UssdReminderEvent[];
+  quietFromDraft?: string;
+  quietHoursDraft?: number;
+  remindersBack?: UssdState;
+  remindersList?: UssdState;
+  quietBack?: UssdState;
+  memberDateNotices?: UssdMemberDateNotice[];
+  eventMuteUntil?: string | null;
+  selectedEventReminderContext?: { id: string; name: string };
+  memberDateField?: 'dob' | 'joined_on' | 'wedding_on' | null;
 }
 
 export interface UssdOption {
@@ -725,7 +844,8 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'offerings.pledge_date': 'offerings.select',
   'offerings.pledge_confirm': 'offerings.pledge_date',
   'pledges.list': 'offerings',
-  'pledges.confirm': 'pledges.list',
+  'pledges.detail': 'pledges.list',
+  'pledges.confirm': 'pledges.detail',
   'pledges.done': 'main',
   'payments.summary': 'offerings',
   'welfare.list': 'main',
@@ -759,13 +879,24 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'notifications.body': 'notifications.item',
   'notifications.duration': 'notifications.item',
   'notifications.muted': 'notifications',
-  'notifications.settings': 'notifications',
+  'notifications.settings': 'profile',
   'notifications.muted_items': 'notifications.settings',
   'notifications.mute': 'notifications.muted_items',
   'notifications.blocked': 'notifications.settings',
   'notifications.block_channel': 'notifications.blocked',
   'notifications.block_done': 'notifications.blocked',
   'notifications.block': 'notifications.blocked',
+  'notifications.event_reminders': 'activities.event',
+  'notifications.member_date_reminders': 'activities.event',
+  'notifications.pledge_reminders': 'pledges.detail',
+  'notifications.reminder': 'notifications.event_reminders',
+  'notifications.reminder_add': 'notifications.event_reminders',
+  'notifications.reminder_date': 'notifications.reminder',
+  'notifications.reminder_channel': 'notifications.reminder',
+  'notifications.reminder_cancel': 'notifications.reminder',
+  'notifications.quiet': 'notifications.event_reminders',
+  'notifications.quiet_start': 'notifications.quiet',
+  'notifications.quiet_hours': 'notifications.quiet',
   profile: 'main',
   'verify.sent': 'profile',
   'register.code': 'main',
@@ -779,6 +910,38 @@ export function parentOf(state: UssdState, context: UssdContext = {}): UssdState
   if (state === 'error') return context.returnState ?? 'main';
   if (state === 'activities.event' && context.activitiesBack) return context.activitiesBack;
   if (state === 'notifications.duration') return context.returnState ?? 'notifications.item';
+  if (state === 'notifications.reminder_channel' && context.reminderDraft?.mode === 'channel') {
+    return 'notifications.reminder';
+  }
+  if (
+    state === 'notifications.event_reminders' ||
+    state === 'notifications.member_date_reminders'
+  ) {
+    return context.remindersBack ?? 'activities.event';
+  }
+  if (state === 'notifications.pledge_reminders') return context.remindersBack ?? 'pledges.detail';
+  if (
+    state === 'notifications.reminder' ||
+    state === 'notifications.reminder_add' ||
+    state === 'notifications.reminder_date' ||
+    state === 'notifications.reminder_channel' ||
+    state === 'notifications.reminder_cancel'
+  ) {
+    if (state === 'notifications.reminder_date' && context.reminderDraft?.mode === 'add') {
+      return 'notifications.reminder_add';
+    }
+    if (state === 'notifications.reminder_add') {
+      return context.remindersList ?? 'notifications.event_reminders';
+    }
+    return context.remindersList ?? 'notifications.event_reminders';
+  }
+  if (
+    state === 'notifications.quiet' ||
+    state === 'notifications.quiet_start' ||
+    state === 'notifications.quiet_hours'
+  ) {
+    return context.quietBack ?? 'profile';
+  }
   if ((state === 'attendance.event' || state === 'attendance.code') && context.attendanceBack) {
     return context.attendanceBack;
   }
@@ -1143,6 +1306,70 @@ function renderedPledges(context: UssdContext, session: UssdSessionInfo): Render
     data,
     options,
     more,
+  });
+}
+
+function renderedPledgeDetail(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const pledge = context.selectedPledge;
+  const head = [...noticeLines(context)];
+  if (pledge) {
+    head.push(
+      `${truncate('offering', pledge.offeringName)} ${SEPARATOR} ${money(pledge.amountMinor, pledge.currency)}`,
+      `By ${shortDate(pledge.expectedOn)}`,
+    );
+    if (pledge.officerName) head.push(`Follow-up: ${truncate('member', pledge.officerName)}`);
+  }
+  return fittedScreen('pledges.detail', context, session, {
+    head,
+    actions: [`1 ${t('action.pay_now')}`, `2 ${t('notifications.reminders')}`],
+    data: [],
+    options: [
+      { key: '1', label: t('action.pay_now') },
+      { key: '2', label: t('notifications.reminders') },
+    ],
+  });
+}
+
+function renderedActivityDetail(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const activity = context.activity;
+  const nonAttended = activity?.eventType === 'non_attended';
+  const head = [
+    ...noticeLines(context),
+    truncate('event', activity?.name ?? ''),
+    `${shortDate(activity?.sessionDate ?? '')}${
+      activity?.startTime ? ` ${SEPARATOR} ${activity.startTime}` : ''
+    }`,
+  ];
+  if (activity?.venue) head.push(truncate('event', activity.venue));
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  if (nonAttended) {
+    head.push(t('activities.notices_only'));
+    if (!activity?.hasOffering) head.push(t('activities.no_attendance_offerings'));
+    if (activity?.hasOffering) {
+      actions.push(`1 ${t('action.give')}`);
+      options.push({ key: '1', label: t('action.give') });
+      actions.push(`2 ${t('notifications.reminders')}`);
+      options.push({ key: '2', label: t('notifications.reminders') });
+    } else {
+      actions.push(`1 ${t('notifications.reminders')}`);
+      options.push({ key: '1', label: t('notifications.reminders') });
+    }
+  } else {
+    actions.push(`1 ${t('action.give')}`);
+    options.push({ key: '1', label: t('action.give') });
+    actions.push(`2 ${t('menu.attendance')}`);
+    options.push({ key: '2', label: t('menu.attendance') });
+    if (session.member) {
+      actions.push(`3 ${t('notifications.reminders')}`);
+      options.push({ key: '3', label: t('notifications.reminders') });
+    }
+  }
+  return fittedScreen('activities.event', context, session, {
+    head,
+    actions,
+    data: [],
+    options,
   });
 }
 
@@ -1522,8 +1749,8 @@ function renderedNotifications(context: UssdContext, session: UssdSessionInfo): 
     actions.push(`0 ${t('nav.more')}`);
     options.push({ key: '0', label: t('nav.more') });
   }
-  actions.push(`8 ${t('notifications.settings')}`);
-  options.push({ key: '8', label: t('notifications.settings') });
+  actions.push(`8 ${t('menu.profile')}`);
+  options.push({ key: '8', label: t('menu.profile') });
   return fittedScreen('notifications', context, session, { head, actions, data: [], options });
 }
 
@@ -1762,6 +1989,287 @@ function renderedNotificationBlock(context: UssdContext, session: UssdSessionInf
   });
 }
 
+function reminderChannelLabel(channel: 'email' | 'sms' | 'whatsapp' | null | undefined): string {
+  if (channel === 'email') return t('notifications.channel_email');
+  if (channel === 'whatsapp') return t('notifications.channel_whatsapp');
+  return t('notifications.channel_sms');
+}
+
+function reminderRowLine(key: string, row: UssdReminder, session: UssdSessionInfo): string {
+  void session;
+  return `${key} ${shortDate(row.scheduledFor)}${SEPARATOR}${reminderChannelLabel(row.channel)}`;
+}
+
+function renderedReminderList(
+  state: 'notifications.event_reminders' | 'notifications.pledge_reminders',
+  context: UssdContext,
+  session: UssdSessionInfo,
+): Rendered {
+  const all = context.reminders ?? [];
+  const size = notificationPageSize(session);
+  const page = context.notificationPage ?? 0;
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const event = context.selectedEventReminderContext;
+  const pledge = context.selectedPledge;
+  const head = [...noticeLines(context)];
+  if (state === 'notifications.pledge_reminders') {
+    head.push(t('reminders.pledge_title'));
+    if (pledge) {
+      head.push(
+        `${truncate('offering', pledge.offeringName)} ${SEPARATOR} ${money(pledge.amountMinor, pledge.currency)}`,
+        `${t('reminders.due')} ${shortDate(pledge.expectedOn)}`,
+      );
+    }
+  } else {
+    head.push(t('notifications.reminders'));
+    if (event)
+      head.push(
+        `${truncate('event', event.name)} ${SEPARATOR} ${compactDate(new Date().toISOString())}`,
+      );
+  }
+  const data: string[] = all.length === 0 ? [t('notifications.no_reminders')] : [];
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  if (all.length > 0) data.push(t('reminders.your'));
+  visible.forEach((row, index) => {
+    const key = String(index + 1);
+    const label = reminderRowLine(key, row, session);
+    actions.push(label);
+    options.push({ key, label: `${shortDate(row.scheduledFor)}` });
+  });
+  actions.push(`4 ${t('reminders.add_title')}`);
+  options.push({ key: '4', label: t('reminders.add_title') });
+  actions.push(`5 ${t('notifications.quiet')}`);
+  options.push({ key: '5', label: t('notifications.quiet') });
+  if (state === 'notifications.event_reminders') {
+    if (context.eventMuteUntil) {
+      actions.push(`6 ${t('reminders.notices_off')} ${compactDate(context.eventMuteUntil)}`);
+    } else {
+      actions.push(`6 ${t('reminders.mute_event')}`);
+      options.push({ key: '6', label: t('reminders.mute_event') });
+    }
+  }
+  return fittedScreen(state, context, session, { head, actions, data, options, more });
+}
+
+function renderedMemberDateReminders(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const event = context.selectedEventReminderContext;
+  const member = session.member;
+  const name = member ? [member.firstName, member.lastName].filter(Boolean).join(' ') : '';
+  const head = [...noticeLines(context), t('notifications.reminders')];
+  if (event)
+    head.push(
+      `${truncate('event', event.name)}${name ? ` ${SEPARATOR} ${truncate('member', name)}` : ''}`,
+    );
+  head.push(t('reminders.your_notices'));
+  const data: string[] = [];
+  for (const notice of context.memberDateNotices ?? []) {
+    data.push(`${notice.kind} ${shortDate(notice.date)} ${SEPARATOR} ${notice.time}`);
+  }
+  const optedOut = context.settingsView?.lifeEventOptOut === true;
+  const field = context.memberDateField ?? 'dob';
+  const noun = field === 'dob' ? 'birthday' : field === 'wedding_on' ? 'wedding' : 'membership';
+  const label = optedOut ? `1 Receive ${noun} notices` : `1 Stop ${noun} notices`;
+  return fittedScreen('notifications.member_date_reminders', context, session, {
+    head,
+    actions: [label],
+    data,
+    options: [{ key: '1', label }],
+  });
+}
+
+function renderedReminder(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedReminder;
+  const head = [...noticeLines(context), t('reminders.title')];
+  if (row) {
+    head.push(
+      `${truncate('event', row.label)} ${SEPARATOR} ${shortDate(row.scheduledFor)}`,
+      `${reminderChannelLabel(row.channel)} ${SEPARATOR} ${row.status}`,
+    );
+  }
+  return fittedScreen('notifications.reminder', context, session, {
+    head,
+    actions: [
+      `1 ${t('notifications.move_date')}`,
+      `2 ${t('notifications.change_channel')}`,
+      `3 ${t('notifications.cancel')}`,
+    ],
+    data: [],
+    options: [
+      { key: '1', label: t('notifications.move_date') },
+      { key: '2', label: t('notifications.change_channel') },
+      { key: '3', label: t('notifications.cancel') },
+    ],
+  });
+}
+
+function renderedReminderAdd(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const draft = context.reminderDraft;
+  const channels = context.reminderChannels ?? [];
+  const head = [...noticeLines(context), t('reminders.add_title')];
+  if (draft?.label) head.push(truncate('event', draft.label));
+  if (draft?.date) head.push(`${t('reminders.date')} ${shortDate(draft.date)}`);
+  else head.push(t('reminders.date_hint'));
+  head.push(t('reminders.channel'));
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  const ordered = [...channels].sort((a, b) => {
+    const rank: Record<string, number> = { sms: 0, email: 1, whatsapp: 2 };
+    return (rank[a.channel] ?? 9) - (rank[b.channel] ?? 9);
+  });
+  ordered.forEach((entry, index) => {
+    const key = String(index + 1);
+    const chosen = draft?.channel === entry.channel;
+    const label = `${reminderChannelLabel(entry.channel)}${chosen ? ` ${SEPARATOR} ${t('reminders.chosen')}` : ''}`;
+    actions.push(`${key} ${label}`);
+    options.push({ key, label: reminderChannelLabel(entry.channel) });
+  });
+  actions.push(`0 ${t('reminders.save')}`);
+  options.push({ key: '0', label: t('reminders.save') });
+  return fittedScreen('notifications.reminder_add', context, session, {
+    head,
+    actions,
+    data: [],
+    options,
+  });
+}
+
+function renderedReminderDate(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const head = [...noticeLines(context)];
+  const draft = context.reminderDraft;
+  if (draft?.mode === 'move') {
+    head.push(t('reminders.move_title'));
+    if (draft.label) {
+      head.push(
+        `${truncate('event', draft.label)} ${SEPARATOR} ${shortDate(draft.scheduledFor ?? '')} ${SEPARATOR} ${reminderChannelLabel(draft.channel)}`,
+      );
+    }
+    head.push(t('reminders.enter_new_date'), t('reminders.as_date'), t('reminders.example'));
+  } else {
+    head.push(t('reminders.add_title'));
+    if (draft?.label) head.push(truncate('event', draft.label));
+    head.push(t('reminders.date_hint'));
+  }
+  return fittedScreen('notifications.reminder_date', context, session, {
+    head,
+    actions: [],
+    data: [],
+  });
+}
+
+function renderedReminderChannel(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const channels = context.reminderChannels ?? [];
+  const draft = context.reminderDraft;
+  const head = [...noticeLines(context), t('notifications.change_channel')];
+  if (draft?.label)
+    head.push(
+      `${truncate('event', draft.label)} ${SEPARATOR} ${shortDate(draft.scheduledFor ?? '')}`,
+    );
+  if (draft?.channel) head.push(`${reminderChannelLabel(draft.channel)} ${t('reminders.now')}`);
+  if (channels.length === 0) head.push(t('notifications.no_channels'));
+  const actions: string[] = [];
+  const options: UssdOption[] = [];
+  const ordered = [...channels].sort((a, b) => {
+    const rank: Record<string, number> = { sms: 0, email: 1, whatsapp: 2 };
+    return (rank[a.channel] ?? 9) - (rank[b.channel] ?? 9);
+  });
+  ordered.forEach((entry, index) => {
+    if (draft?.mode === 'channel' && entry.channel === draft.channel) return;
+    const key = String(index + 1);
+    const label = reminderChannelLabel(entry.channel);
+    actions.push(`${key} ${label}`);
+    options.push({ key, label });
+  });
+  return fittedScreen('notifications.reminder_channel', context, session, {
+    head,
+    actions,
+    data: [],
+    options,
+  });
+}
+
+function renderedReminderCancel(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const row = context.selectedReminder;
+  const head = [...noticeLines(context), t('reminders.cancel_confirm')];
+  if (row) {
+    head.push(
+      `${truncate('event', row.label)} ${SEPARATOR} ${shortDate(row.scheduledFor)} ${SEPARATOR} ${reminderChannelLabel(row.channel)}`,
+    );
+  }
+  return fittedScreen('notifications.reminder_cancel', context, session, {
+    head,
+    actions: [`1 ${t('reminders.yes_cancel')}`, `2 ${t('reminders.keep_it')}`],
+    data: [],
+    options: [
+      { key: '1', label: t('reminders.yes_cancel') },
+      { key: '2', label: t('reminders.keep_it') },
+    ],
+  });
+}
+
+function quietValues(context: UssdContext): {
+  from: string;
+  hours: number;
+  on: boolean;
+} {
+  const view = context.settingsView;
+  const on = Boolean(view?.quietFrom && view?.quietHours);
+  return {
+    from: context.quietFromDraft ?? view?.quietFrom ?? '21:00',
+    hours: context.quietHoursDraft ?? view?.quietHours ?? 3,
+    on,
+  };
+}
+
+function renderedQuiet(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const { from, hours, on } = quietValues(context);
+  const head = [
+    ...noticeLines(context),
+    t('notifications.quiet'),
+    on ? `${from} ${SEPARATOR} ${hours}h` : t('notifications.quiet_off'),
+  ];
+  const actions = [
+    `1 From ${from}`,
+    `2 For ${hours} hours (1-4)`,
+    `3 ${on ? t('reminders.turn_off') : t('reminders.turn_on')}`,
+  ];
+  return fittedScreen('notifications.quiet', context, session, {
+    head,
+    actions,
+    data: [],
+    options: [
+      { key: '1', label: `From ${from}` },
+      { key: '2', label: `For ${hours} hours` },
+      { key: '3', label: on ? t('reminders.turn_off') : t('reminders.turn_on') },
+    ],
+  });
+}
+
+function renderedQuietStart(context: UssdContext, session: UssdSessionInfo): Rendered {
+  return fittedScreen('notifications.quiet_start', context, session, {
+    head: [...noticeLines(context), t('notifications.quiet'), 'From HHMM'],
+    actions: [],
+    data: [],
+  });
+}
+
+function renderedQuietHours(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const entries: Array<[string, GlossaryKey]> = [
+    ['1', 'notifications.hour_1'],
+    ['2', 'notifications.hour_2'],
+    ['3', 'notifications.hour_3'],
+    ['4', 'notifications.hour_4'],
+  ];
+  const head = [...noticeLines(context), `For ${quietValues(context).hours} hours (1-4)`];
+  return fittedScreen('notifications.quiet_hours', context, session, {
+    head,
+    actions: entries.map(([key, label]) => `${key} ${t(label)}`),
+    data: [],
+    options: entries.map(([key, label]) => ({ key, label: t(label) })),
+  });
+}
+
 function renderedError(context: UssdContext, session: UssdSessionInfo): Rendered {
   const done = context.terminal ?? false;
   const head = [t(context.messageKey ?? 'error.try_again')];
@@ -1962,19 +2470,13 @@ function renderedProfile(context: UssdContext, session: UssdSessionInfo): Render
             ? t('status.non_regular')
             : t('status.not_enough_data');
       const date = attendance.lastAttendedOn
-        ? `${SEPARATOR}${shortDate(attendance.lastAttendedOn)}`
+        ? `${SEPARATOR}${compactDate(attendance.lastAttendedOn)}`
         : '';
       data.push(`${status}${SEPARATOR}${attendance.attended} of ${attendance.expected}${date}`);
     }
     data.push(
       `${t('profile.shepherd')} ${
-        profile.shepherd
-          ? identityLabel(
-              truncate('member', profile.shepherd.name),
-              profile.shepherd.gender,
-              profile.shepherd.age,
-            )
-          : t('profile.not_assigned')
+        profile.shepherd ? truncate('member', profile.shepherd.name) : t('profile.not_assigned')
       }`,
     );
   }
@@ -1985,6 +2487,10 @@ function renderedProfile(context: UssdContext, session: UssdSessionInfo): Render
   if (session.member && session.member.hasUnprovenContact && !session.member.confirmed) {
     actions.push(`1 ${full('action.verify_contact')}`);
     options.push({ key: '1', label: full('action.verify_contact') });
+  }
+  if (session.member) {
+    actions.push(`2 ${t('profile.muted_notifications')}`);
+    options.push({ key: '2', label: t('profile.muted_notifications') });
   }
   return fittedScreen('profile', context, session, { head, actions, data, options });
 }
@@ -2227,6 +2733,8 @@ export function render(
       return renderedPledgeConfirm(context, session);
     case 'pledges.list':
       return renderedPledges(context, session);
+    case 'pledges.detail':
+      return renderedPledgeDetail(context, session);
     case 'pledges.confirm':
       return renderedPledgeConfirmOne(context, session);
     case 'pledges.done':
@@ -2275,19 +2783,7 @@ export function render(
         t('prompt.date'),
       );
     case 'activities.event':
-      return fittedScreen('activities.event', context, session, {
-        head: [
-          ...noticeLines(context),
-          truncate('event', context.activity?.name ?? ''),
-          shortDate(context.activity?.sessionDate ?? ''),
-        ],
-        actions: [`1 ${t('action.give')}`, `2 ${t('menu.attendance')}`],
-        data: [],
-        options: [
-          { key: '1', label: t('action.give') },
-          { key: '2', label: t('menu.attendance') },
-        ],
-      });
+      return renderedActivityDetail(context, session);
     case 'attendance':
       return renderedAttendance(context, session, true);
     case 'attendance.day':
@@ -2374,6 +2870,27 @@ export function render(
       return renderedNotificationBlockDone(context, session);
     case 'notifications.block':
       return renderedNotificationBlock(context, session);
+    case 'notifications.event_reminders':
+    case 'notifications.pledge_reminders':
+      return renderedReminderList(state, context, session);
+    case 'notifications.member_date_reminders':
+      return renderedMemberDateReminders(context, session);
+    case 'notifications.reminder':
+      return renderedReminder(context, session);
+    case 'notifications.reminder_add':
+      return renderedReminderAdd(context, session);
+    case 'notifications.reminder_date':
+      return renderedReminderDate(context, session);
+    case 'notifications.reminder_channel':
+      return renderedReminderChannel(context, session);
+    case 'notifications.reminder_cancel':
+      return renderedReminderCancel(context, session);
+    case 'notifications.quiet':
+      return renderedQuiet(context, session);
+    case 'notifications.quiet_start':
+      return renderedQuietStart(context, session);
+    case 'notifications.quiet_hours':
+      return renderedQuietHours(context, session);
     case 'profile':
       return renderedProfile(context, session);
     case 'verify.sent':
@@ -2611,12 +3128,22 @@ function errorKey(error: unknown): GlossaryKey {
 function notificationRefusal(error: unknown): GlossaryKey {
   if (error instanceof NotFoundError) return 'notifications.gone';
   if (error instanceof ConflictError) {
-    if ((error as { code?: string }).code === 'preference_not_live') {
-      return 'notifications.not_live';
+    const code = (error as { code?: string }).code;
+    if (code === 'preference_not_live') return 'notifications.not_live';
+    if (code === 'reminder_cap') return 'notifications.cap';
+    if (code === 'reminder_exists' || code === 'reminder_not_failed') return 'notifications.exists';
+    if (code === 'reminder_immutable') return 'notifications.immutable';
+    if (code === 'member_date_excluded' || code === 'event_not_active') {
+      return 'notifications.gone';
     }
     throw error;
   }
-  if (error instanceof ValidationError) return 'error.try_again';
+  if (error instanceof ValidationError) {
+    const code = (error as { code?: string }).code;
+    if (code === 'channel_unavailable') return 'notifications.channel_unavailable';
+    if (code === 'invalid_reminder_date') return 'error.invalid_date';
+    return 'error.try_again';
+  }
   throw error;
 }
 
@@ -2653,6 +3180,158 @@ async function openNotifications(
       selectedMessage: undefined,
       notificationPeriod: undefined,
       bodyPage: undefined,
+      notice: undefined,
+    },
+    done: false,
+  };
+}
+
+async function openEventReminders(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+  activity: UssdActivity,
+  back: UssdState,
+  notice?: GlossaryKey,
+): Promise<AdvanceResult> {
+  const memberNo = session.member!.memberNo;
+  const settingsView = await services.notificationSettings(memberNo);
+  if (activity.eventType === 'non_attended' && activity.occurrenceSource === 'member_date') {
+    const details = await services.memberDateNotices(memberNo, activity.id);
+    return {
+      state: 'notifications.member_date_reminders',
+      context: {
+        ...context,
+        selectedEventReminderContext: { id: activity.id, name: details.eventName || activity.name },
+        memberDateNotices: details.notices,
+        memberDateField: activity.memberDateField ?? null,
+        settingsView,
+        remindersBack: back,
+        notice,
+      },
+      done: false,
+    };
+  }
+  const reminders = await services.eventReminders(memberNo, activity.id);
+  const muteUntil = await services.eventMuteUntil(memberNo, activity.id);
+  return {
+    state: 'notifications.event_reminders',
+    context: {
+      ...context,
+      reminders,
+      selectedEventReminderContext: { id: activity.id, name: activity.name },
+      eventMuteUntil: muteUntil,
+      settingsView,
+      notificationPage: 0,
+      remindersBack: back,
+      remindersList: 'notifications.event_reminders',
+      selectedReminder: undefined,
+      reminderDraft: undefined,
+      notice,
+    },
+    done: false,
+  };
+}
+
+async function openPledgeReminders(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+  pledge: UssdPledge,
+  notice?: GlossaryKey,
+): Promise<AdvanceResult> {
+  const memberNo = session.member!.memberNo;
+  const [rows, settingsView] = await Promise.all([
+    services.pledgeReminders(memberNo, pledge.id),
+    services.notificationSettings(memberNo),
+  ]);
+  return {
+    state: 'notifications.pledge_reminders',
+    context: {
+      ...context,
+      selectedPledge: pledge,
+      reminders: rows,
+      settingsView,
+      notificationPage: 0,
+      remindersBack: 'pledges.detail',
+      remindersList: 'notifications.pledge_reminders',
+      selectedReminder: undefined,
+      reminderDraft: undefined,
+      notice,
+    },
+    done: false,
+  };
+}
+
+async function refreshReminderList(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+  notice?: GlossaryKey,
+): Promise<AdvanceResult> {
+  const list = context.remindersList ?? 'notifications.event_reminders';
+  if (list === 'notifications.pledge_reminders' && context.selectedPledge) {
+    return openPledgeReminders(context, services, session, context.selectedPledge, notice);
+  }
+  if (list === 'notifications.member_date_reminders') {
+    const selected = context.selectedEventReminderContext;
+    const activity: UssdActivity = context.activity ?? {
+      id: selected?.id ?? '',
+      name: selected?.name ?? '',
+      sessionDate: todayIso(),
+      tracksMembers: false,
+      eventType: 'non_attended',
+      occurrenceSource: 'member_date',
+      memberDateField: context.memberDateField ?? null,
+    };
+    return openEventReminders(
+      context,
+      services,
+      session,
+      { ...activity, eventType: 'non_attended', occurrenceSource: 'member_date' },
+      context.remindersBack ?? 'activities.event',
+      notice,
+    );
+  }
+  const selected = context.selectedEventReminderContext;
+  const activity: UssdActivity = context.activity ?? {
+    id: selected?.id ?? '',
+    name: selected?.name ?? '',
+    sessionDate: todayIso(),
+    tracksMembers: true,
+  };
+  return openEventReminders(
+    context,
+    services,
+    session,
+    activity,
+    context.remindersBack ?? 'activities.event',
+    notice,
+  );
+}
+
+function orderedReminderChannels(
+  channels: Array<{ channel: 'email' | 'sms' | 'whatsapp' }>,
+): Array<{ channel: 'email' | 'sms' | 'whatsapp' }> {
+  const rank: Record<string, number> = { sms: 0, email: 1, whatsapp: 2 };
+  return [...channels].sort((a, b) => (rank[a.channel] ?? 9) - (rank[b.channel] ?? 9));
+}
+
+async function openQuietHours(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+  back: UssdState,
+): Promise<AdvanceResult> {
+  const settingsView = await services.notificationSettings(session.member!.memberNo);
+  return {
+    state: 'notifications.quiet',
+    context: {
+      ...context,
+      settingsView,
+      quietBack: back,
+      quietFromDraft: undefined,
+      quietHoursDraft: undefined,
       notice: undefined,
     },
     done: false,
@@ -2822,6 +3501,7 @@ export async function advance(
     if (value === '4') return openWelfare(context, services, session);
     if (value === '5') return openNotifications(context, services, session);
     if (value === '6') return openProfile(context, services, session);
+    void value;
     return invalid(state, context, 'error.invalid_choice');
   }
 
@@ -3161,15 +3841,53 @@ export async function advance(
       return invalid(state, context, 'error.invalid_choice');
     }
     return {
-      state: 'pledges.confirm',
+      state: 'pledges.detail',
       context: {
         ...context,
         selectedPledge: visible[index - 1]!,
-        idempotencyKey: newUssdKey(),
         notice: undefined,
       },
       done: false,
     };
+  }
+
+  if (state === 'pledges.detail') {
+    const pledge = context.selectedPledge;
+    if (!pledge) return invalid(state, context, 'error.invalid_choice');
+    if (value === '1') {
+      return {
+        state: 'pledges.confirm',
+        context: {
+          ...context,
+          idempotencyKey: newUssdKey(),
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    if (value === '2') {
+      try {
+        const rows = await services.pledgeReminders(session.member!.memberNo, pledge.id);
+        const settingsView = await services.notificationSettings(session.member!.memberNo);
+        return {
+          state: 'notifications.pledge_reminders',
+          context: {
+            ...context,
+            reminders: rows,
+            settingsView,
+            notificationPage: 0,
+            remindersBack: 'pledges.detail',
+            remindersList: 'notifications.pledge_reminders',
+            selectedReminder: undefined,
+            notice: undefined,
+          },
+          done: false,
+        };
+      } catch (error) {
+        return notificationRefuse(context, 'pledges.detail', notificationRefusal(error));
+      }
+    }
+    return invalid(state, context, 'error.invalid_choice');
   }
 
   if (state === 'pledges.confirm') {
@@ -3320,26 +4038,44 @@ export async function advance(
   if (state === 'activities.event') {
     const activity = context.activity;
     if (!activity) return invalid(state, context, 'error.invalid_choice');
-    if (value === '1') {
-      return {
-        state: session.anonymous ? 'offerings.name' : 'offerings.amount',
-        context: {
-          ...context,
-          flow: 'give',
-          event: {
-            id: activity.id,
-            name: activity.name,
-            sessionDate: activity.sessionDate,
-          },
-          amountMinor: undefined,
-          selected: undefined,
-          split: undefined,
-          idempotencyKey: undefined,
-          notice: undefined,
+    const nonAttended = activity.eventType === 'non_attended';
+    const openRemindersForActivity = async (): Promise<AdvanceResult> =>
+      openEventReminders(
+        context,
+        services,
+        session,
+        activity,
+        context.activitiesBack ?? 'activities',
+      );
+    const give = (): AdvanceResult => ({
+      state: session.anonymous ? 'offerings.name' : 'offerings.amount',
+      context: {
+        ...context,
+        flow: 'give',
+        event: {
+          id: activity.id,
+          name: activity.name,
+          sessionDate: activity.sessionDate,
         },
-        done: false,
-      };
+        amountMinor: undefined,
+        selected: undefined,
+        split: undefined,
+        idempotencyKey: undefined,
+        notice: undefined,
+      },
+      done: false,
+    });
+    if (nonAttended) {
+      if (activity.hasOffering) {
+        if (value === '1') return give();
+        if (value === '2') return openRemindersForActivity();
+      } else if (value === '1') {
+        return openRemindersForActivity();
+      }
+      return invalid(state, context, 'error.invalid_choice');
     }
+    if (value === '1') return give();
+    if (value === '3') return openRemindersForActivity();
     if (value === '2') {
       if (session.anonymous) return invalid(state, context, 'error.invalid_choice');
       const summary = await services.attendance(
@@ -3947,7 +4683,7 @@ export async function advance(
         context.notificationCursor,
       );
     }
-    if (value === '8') return openNotificationSettings(context, services, session);
+    if (value === '8') return openProfile(context, services, session);
     const index = parseIndex(value, all.length);
     const message = index === null ? undefined : all[index - 1];
     if (!message) return invalid(state, context, 'error.invalid_choice');
@@ -4065,6 +4801,9 @@ export async function advance(
           scopeId: scope.scopeId,
           durationDays,
         });
+        if (context.returnState === 'notifications.event_reminders') {
+          return refreshReminderList(context, services, session);
+        }
         return {
           state: 'notifications.muted',
           context: { ...context, selectedPreference: row, notice: undefined },
@@ -4094,6 +4833,10 @@ export async function advance(
   if (state === 'notifications.muted') {
     // The confirmation accepts no digits; `9` re-reads the inbox and `00` returns.
     return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.muted_items' || state === 'notifications.blocked') {
+    // handled below
   }
 
   if (state === 'notifications.settings') {
@@ -4256,7 +4999,394 @@ export async function advance(
     }
   }
 
+  if (state === 'notifications.event_reminders' || state === 'notifications.pledge_reminders') {
+    const all = context.reminders ?? [];
+    const size = notificationPageSize(session);
+    const page = context.notificationPage ?? 0;
+    if (value === '0') {
+      if (!(all.length > (page + 1) * size)) return invalid(state, context, 'error.invalid_choice');
+      return refreshReminderList({ ...context, notificationPage: page + 1 }, services, session);
+    }
+    if (value === '4') {
+      const memberNo = session.member!.memberNo;
+      try {
+        const channels = orderedReminderChannels(
+          await services.notificationReminderChannels(memberNo),
+        );
+        const draft: UssdReminderDraft =
+          state === 'notifications.pledge_reminders' && context.selectedPledge
+            ? {
+                mode: 'add',
+                kind: 'pledge',
+                pledgeId: context.selectedPledge.id,
+                eventId: context.selectedPledge.eventId,
+                label: context.selectedPledge.offeringName,
+                channel: channels[0]?.channel,
+              }
+            : {
+                mode: 'add',
+                kind: 'event',
+                eventId: context.selectedEventReminderContext?.id,
+                label: context.selectedEventReminderContext?.name,
+                channel: channels[0]?.channel,
+              };
+        return {
+          state: 'notifications.reminder_add',
+          context: {
+            ...context,
+            reminderDraft: draft,
+            reminderChannels: channels,
+            remindersBack: context.remindersBack,
+            remindersList: state,
+            notice: undefined,
+          },
+          done: false,
+        };
+      } catch (error) {
+        return notificationRefuse(context, state, notificationRefusal(error));
+      }
+    }
+    if (value === '5') {
+      return openQuietHours(context, services, session, state);
+    }
+    if (state === 'notifications.event_reminders' && value === '6') {
+      const event = context.selectedEventReminderContext;
+      if (!event || context.eventMuteUntil) return invalid(state, context, 'error.invalid_choice');
+      return {
+        state: 'notifications.duration',
+        context: {
+          ...context,
+          returnState: 'notifications.event_reminders',
+          durationScope: {
+            kind: 'mute',
+            scopeType: 'event',
+            scopeId: event.id,
+            name: event.name,
+          },
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    const visible = all.slice(page * size, (page + 1) * size);
+    const index = parseIndex(value, visible.length);
+    const row = index === null ? undefined : visible[index - 1];
+    if (!row) return invalid(state, context, 'error.invalid_choice');
+    return {
+      state: 'notifications.reminder',
+      context: {
+        ...context,
+        selectedReminder: row,
+        remindersList: state,
+        notice: undefined,
+      },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.member_date_reminders') {
+    if (value !== '1' || !session.member) return invalid(state, context, 'error.invalid_choice');
+    const optedOut = context.settingsView?.lifeEventOptOut === true;
+    try {
+      const settingsView = await services.notificationSettingsUpdate(session.member.memberNo, {
+        lifeEventOptOut: !optedOut,
+      });
+      const event = context.selectedEventReminderContext;
+      const details = event
+        ? await services.memberDateNotices(session.member.memberNo, event.id)
+        : { eventName: '', notices: [] };
+      return {
+        state: 'notifications.member_date_reminders',
+        context: {
+          ...context,
+          settingsView,
+          memberDateNotices: details.notices,
+          notice: optedOut ? 'notifications.life_opt_in_done' : 'notifications.life_opt_out_done',
+        },
+        done: false,
+      };
+    } catch (error) {
+      return notificationRefuse(
+        context,
+        'notifications.member_date_reminders',
+        notificationRefusal(error),
+      );
+    }
+  }
+
+  if (state === 'notifications.reminder') {
+    const row = context.selectedReminder;
+    if (!row) return invalid(state, context, 'error.invalid_choice');
+    const memberNo = session.member!.memberNo;
+    if (value === '1') {
+      return {
+        state: 'notifications.reminder_date',
+        context: {
+          ...context,
+          reminderDraft: {
+            mode: 'move',
+            kind: row.kind,
+            id: row.id,
+            pledgeId: row.pledgeId ?? undefined,
+            eventId: row.eventId,
+            label: row.label,
+            eventName: row.eventName,
+            scheduledFor: row.scheduledFor,
+            channel: row.channel,
+          },
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    if (value === '2') {
+      try {
+        const channels = orderedReminderChannels(
+          await services.notificationReminderChannels(memberNo),
+        );
+        return {
+          state: 'notifications.reminder_channel',
+          context: {
+            ...context,
+            reminderChannels: channels,
+            reminderDraft: {
+              mode: 'channel',
+              kind: row.kind,
+              id: row.id,
+              label: row.label,
+              eventName: row.eventName,
+              scheduledFor: row.scheduledFor,
+              channel: row.channel,
+            },
+            notice: undefined,
+          },
+          done: false,
+        };
+      } catch (error) {
+        return notificationRefuse(context, 'notifications.reminder', notificationRefusal(error));
+      }
+    }
+    if (value === '3') {
+      return {
+        state: 'notifications.reminder_cancel',
+        context: { ...context, selectedReminder: row, notice: undefined },
+        done: false,
+      };
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.reminder_add') {
+    const draft = context.reminderDraft;
+    if (!draft) return invalid(state, context, 'error.invalid_choice');
+    const channels = orderedReminderChannels(context.reminderChannels ?? []);
+    if (value === '0') {
+      if (!draft.date || !draft.channel) return invalid(state, context, 'error.invalid_date');
+      try {
+        await services.notificationReminderAdd(session.member!.memberNo, {
+          kind: draft.kind ?? 'event',
+          pledgeId: draft.pledgeId,
+          eventId: draft.eventId,
+          scheduledFor: draft.date,
+          channel: draft.channel,
+        });
+        return refreshReminderList(context, services, session, 'notifications.reminder_saved');
+      } catch (error) {
+        return notificationRefuse(
+          context,
+          'notifications.reminder_add',
+          notificationRefusal(error),
+        );
+      }
+    }
+    if (/^[0-9\s-]+$/.test(value)) {
+      const digits = value.replace(/\D/g, '');
+      if (digits.length === 8) {
+        const parsed = parseUssdDate(digits, todayIso());
+        if (!parsed) return invalid(state, context, 'error.invalid_date');
+        return {
+          state,
+          context: { ...context, reminderDraft: { ...draft, date: parsed }, notice: undefined },
+          done: false,
+        };
+      }
+    }
+    const index = parseIndex(value, channels.length);
+    const choice = index === null ? undefined : channels[index - 1];
+    if (choice) {
+      return {
+        state,
+        context: {
+          ...context,
+          reminderDraft: { ...draft, channel: choice.channel },
+          notice: undefined,
+        },
+        done: false,
+      };
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.reminder_date') {
+    const draft = context.reminderDraft;
+    if (!draft) return invalid(state, context, 'error.invalid_choice');
+    const digits = value.replace(/\D/g, '');
+    const date = digits.length === 8 ? parseUssdDate(digits, todayIso()) : null;
+    if (!date) return invalid(state, context, 'error.invalid_date');
+    if (draft.mode === 'move' && draft.kind && draft.id) {
+      try {
+        await services.notificationReminderEdit(
+          session.member!.memberNo,
+          { kind: draft.kind, id: draft.id },
+          { scheduledFor: date },
+        );
+        return refreshReminderList(context, services, session, 'notifications.reminder_saved');
+      } catch (error) {
+        return notificationRefuse(
+          context,
+          'notifications.reminder_date',
+          notificationRefusal(error),
+        );
+      }
+    }
+    return {
+      state: 'notifications.reminder_add',
+      context: { ...context, reminderDraft: { ...draft, date }, notice: undefined },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.reminder_channel') {
+    const draft = context.reminderDraft;
+    if (!draft) return invalid(state, context, 'error.invalid_choice');
+    const all = orderedReminderChannels(context.reminderChannels ?? []);
+    const visible =
+      draft.mode === 'channel' ? all.filter((entry) => entry.channel !== draft.channel) : all;
+    const index = parseIndex(value, visible.length);
+    const choice = index === null ? undefined : visible[index - 1];
+    if (!choice) return invalid(state, context, 'error.invalid_choice');
+    if (draft.mode === 'channel' && draft.kind && draft.id) {
+      try {
+        await services.notificationReminderEdit(
+          session.member!.memberNo,
+          { kind: draft.kind, id: draft.id },
+          { channel: choice.channel },
+        );
+        return refreshReminderList(context, services, session, 'notifications.reminder_saved');
+      } catch (error) {
+        return notificationRefuse(
+          context,
+          'notifications.reminder_channel',
+          notificationRefusal(error),
+        );
+      }
+    }
+    return {
+      state: 'notifications.reminder_add',
+      context: {
+        ...context,
+        reminderDraft: { ...draft, channel: choice.channel },
+        notice: undefined,
+      },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.reminder_cancel') {
+    const row = context.selectedReminder;
+    if (!row) return invalid(state, context, 'error.invalid_choice');
+    if (value === '2') {
+      return {
+        state: 'notifications.reminder',
+        context: { ...context, notice: undefined },
+        done: false,
+      };
+    }
+    if (value !== '1') return invalid(state, context, 'error.invalid_choice');
+    try {
+      await services.notificationReminderCancel(session.member!.memberNo, {
+        kind: row.kind,
+        id: row.id,
+      });
+      return refreshReminderList(context, services, session, 'notifications.reminder_cancelled');
+    } catch (error) {
+      return notificationRefuse(
+        context,
+        'notifications.reminder_cancel',
+        notificationRefusal(error),
+      );
+    }
+  }
+
+  if (state === 'notifications.quiet') {
+    if (value === '1') {
+      return {
+        state: 'notifications.quiet_start',
+        context: { ...context, notice: undefined },
+        done: false,
+      };
+    }
+    if (value === '2') {
+      return {
+        state: 'notifications.quiet_hours',
+        context: { ...context, notice: undefined },
+        done: false,
+      };
+    }
+    if (value === '3') {
+      const { from, hours, on } = quietValues(context);
+      try {
+        const view = await services.notificationSettingsUpdate(session.member!.memberNo, {
+          quietFrom: on ? null : from,
+          quietHours: on ? null : hours,
+        });
+        return {
+          state: 'notifications.quiet',
+          context: {
+            ...context,
+            settingsView: view,
+            quietFromDraft: undefined,
+            quietHoursDraft: undefined,
+            notice: 'notifications.quiet_saved',
+          },
+          done: false,
+        };
+      } catch (error) {
+        return notificationRefuse(context, 'notifications.quiet', notificationRefusal(error));
+      }
+    }
+    return invalid(state, context, 'error.invalid_choice');
+  }
+
+  if (state === 'notifications.quiet_start') {
+    const digits = value.replace(/\D/g, '');
+    if (!/^([01]\d|2[0-3])([0-5]\d)$/.test(digits)) {
+      return invalid(state, context, 'error.invalid_date');
+    }
+    const quietFromDraft = `${digits.slice(0, 2)}:${digits.slice(2, 4)}`;
+    return {
+      state: 'notifications.quiet',
+      context: { ...context, quietFromDraft, notice: undefined },
+      done: false,
+    };
+  }
+
+  if (state === 'notifications.quiet_hours') {
+    const hours = Number(value);
+    if (!Number.isInteger(hours) || hours < 1 || hours > 4) {
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    return {
+      state: 'notifications.quiet',
+      context: { ...context, quietHoursDraft: hours, notice: undefined },
+      done: false,
+    };
+  }
+
   if (state === 'profile') {
+    if (value === '2' && session.member) {
+      return openNotificationSettings(context, services, session);
+    }
     // MR-54/MR-55: only the offered action is accepted; a hidden action (already
     // proven or confirmed) is an invalid choice.
     if (

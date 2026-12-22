@@ -82,6 +82,7 @@ import { notificationChangeReasonsRouter } from './routes/notification-change-re
 import { notificationPlanReadsRouter } from './routes/notification-plan-reads.js';
 import { notificationPageRouter } from './routes/notification-page.js';
 import { memberNotificationsRouter } from './routes/member-notifications.js';
+import { memberRemindersRouter } from './routes/member-reminders.js';
 import { notificationTemplatesRouter } from './routes/notification-templates.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
 import { NotificationTemplateRepository } from './repos/notification-templates.js';
@@ -507,6 +508,7 @@ export function createApp(options: AppOptions): Express {
       preferences: notificationPreferences,
     }),
   );
+  v1.use('/members', memberRemindersRouter({ db: options.db, queue: options.notificationQueue }));
   // Registered before /events so /events/:eventId/codes reaches this router.
   v1.use(attendanceCodesRouter(attendanceCodes));
   v1.use('/events', eventsRouter(events, clocking, headcounts, offeringCounts));

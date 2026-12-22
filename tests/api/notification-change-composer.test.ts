@@ -545,7 +545,12 @@ describe('POST .../notification-plan/change', () => {
     });
     expect(sent.status).toBe(201);
 
-    await fanOutInstance(harness.db, sent.body.instance.id as string);
+    await fanOutInstance(
+      harness.db,
+      sent.body.instance.id as string,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     const deliveries = await harness.db.query<{ id: string; channel: string; member_no: string }>(
       `select d.id, d.channel, m.member_no
@@ -599,7 +604,12 @@ describe('POST .../notification-plan/change', () => {
     });
     expect(sent.status).toBe(201);
 
-    await fanOutInstance(harness.db, sent.body.instance.id as string);
+    await fanOutInstance(
+      harness.db,
+      sent.body.instance.id as string,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const deliveries = await harness.db.query<{ id: string; member_no: string }>(
       `select d.id, m.member_no
          from notification_deliveries d join members m on m.id = d.member_id

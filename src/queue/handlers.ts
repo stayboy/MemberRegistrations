@@ -13,6 +13,11 @@ import {
   deliverPledgeReminder,
   dispatchDueReminders,
 } from '../repos/reminders.js';
+import {
+  deliverMemberEventReminder,
+  dispatchDueMemberEventReminders,
+} from '../repos/member-reminders.js';
+import { generateMemberDateOccurrences } from '../repos/member-date-occurrences.js';
 
 export { NOTIFICATION_REMINDER_KIND };
 
@@ -38,17 +43,26 @@ export interface NotificationHandlers {
   events: EventRepository;
   /** The public origin absolute poster links are minted from (N-9). */
   publicBaseUrl?: string;
+  /** Injectable clock for deterministic dispatch tests; defaults to the wall clock. */
+  now?: () => Date;
 }
 
 export function registerNotificationHandlers(
   queue: Queue,
   dependencies: NotificationHandlers,
 ): void {
+  const clock = (): Date => dependencies.now?.() ?? new Date();
+
   queue.work<{ instanceId: string }>(NOTIFICATION_FANOUT_KIND, async (job) => {
-    await fanOutInstance(dependencies.db, job.payload.instanceId, {
-      queue,
-      ...(dependencies.publicBaseUrl ? { publicBaseUrl: dependencies.publicBaseUrl } : {}),
-    });
+    await fanOutInstance(
+      dependencies.db,
+      job.payload.instanceId,
+      {
+        queue,
+        ...(dependencies.publicBaseUrl ? { publicBaseUrl: dependencies.publicBaseUrl } : {}),
+      },
+      clock(),
+    );
   });
 
   queue.work<{ deliveryId: string }>(NOTIFICATION_SEND_KIND, async (job) => {
@@ -56,19 +70,31 @@ export function registerNotificationHandlers(
       dependencies.db,
       dependencies.senders,
       job.payload.deliveryId,
-      new Date(),
+      clock(),
       dependencies.publicBaseUrl,
     );
   });
 
-  queue.work<{ reminderId: string }>(NOTIFICATION_REMINDER_KIND, async (job) => {
-    await deliverPledgeReminder(
-      dependencies.db,
-      dependencies.senders,
-      job.payload.reminderId,
-      new Date(),
-    );
-  });
+  queue.work<{ reminderId: string; reminderKind?: 'pledge' | 'member' }>(
+    NOTIFICATION_REMINDER_KIND,
+    async (job) => {
+      if (job.payload.reminderKind === 'member') {
+        await deliverMemberEventReminder(
+          dependencies.db,
+          dependencies.senders,
+          job.payload.reminderId,
+          clock(),
+        );
+        return;
+      }
+      await deliverPledgeReminder(
+        dependencies.db,
+        dependencies.senders,
+        job.payload.reminderId,
+        clock(),
+      );
+    },
+  );
 
   queue.work(NOTIFICATION_MAINTENANCE_KIND, async () => {
     await runMaintenance(dependencies, new Date());
@@ -109,10 +135,10 @@ export async function runNotificationTick(
     if (id) enqueued += 1;
   }
 
-  // Due pledge reminders (member-notifications round 1) ride the same tick;
-  // quiet hours are not held here because the quiet-hours columns do not exist
-  // yet in this slice.
+  // Due pledge reminders (member-notifications round 1) and member-added event
+  // reminders (round 2) ride the same tick; quiet hours hold both.
   enqueued += await dispatchDueReminders(db, queue, now);
+  enqueued += await dispatchDueMemberEventReminders(db, queue, now);
 
   return enqueued;
 }
@@ -135,6 +161,9 @@ export async function runMaintenance(
   // `generate` takes no event id: one call expands every active recurring
   // event, which is why the maintenance job calls it once before materialising.
   await events.generate(from, to, 'system');
+  // Member-date occurrences generate over the same 90-day horizon, idempotently,
+  // with audience rollover (`audience_left`) before plans materialise.
+  await generateMemberDateOccurrences(db, now, 'system');
   await repository.materialisePublished(now);
 
   await db.query(

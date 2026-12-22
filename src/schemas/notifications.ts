@@ -341,6 +341,11 @@ export const notificationInstanceSchema = z.object({
   kind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']),
   revision: z.number().int().positive(),
   occurrenceDate: z.string().nullable(),
+  /** Ceremony venue of the occurrence (venue-keyed same-day occurrences). */
+  occurrenceVenue: z.string().nullable().optional(),
+  /** Target member of a member-date occurrence; null on shared occurrences. */
+  memberNo: z.string().nullable().optional(),
+  memberName: z.string().nullable().optional(),
   sendAt: z.string(),
   deliveryAt: z.string().nullable(),
   status: z.enum(['scheduled', 'fanning_out', 'sent', 'cancelled', 'failed']),
@@ -673,6 +678,7 @@ export const notificationDeliverySchema = z.object({
   skipReason: z
     .enum([
       'channel_blocked',
+      'life_event_opt_out',
       'event_muted',
       'period_muted',
       'cadence_filtered',
@@ -863,6 +869,14 @@ export const memberNotificationSettingsSchema = z.object({
   cadence: z.enum(['all', 'essential', 'minimal']),
   /** When the cadence was last written; null while it is the default. */
   updatedAt: z.string().nullable(),
+  /** Quiet window start (`HH:MM`, church timezone) and length 1-4; null is off. */
+  quietFrom: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+    .nullable(),
+  quietHours: z.number().int().min(1).max(4).nullable(),
+  /** Persistent stop for member-date sends only (default false). */
+  lifeEventOptOut: z.boolean(),
   /** That member's live `event_mute` and `period_mute` rows only. */
   mutes: z.array(notificationPreferenceRowSchema),
   /** That member's live `channel_block` rows only. */
@@ -893,9 +907,42 @@ export const notificationPreferenceRevokeResultSchema = notificationPreferenceRo
  */
 export const notificationCadenceWriteSchema = z
   .object({
-    cadence: z.enum(['all', 'essential', 'minimal']),
+    cadence: z.enum(['all', 'essential', 'minimal']).optional(),
+    quietFrom: z
+      .string()
+      .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'must be a 24-hour time (HH:MM)')
+      .nullable()
+      .optional(),
+    quietHours: z.number().int().min(1).max(4).nullable().optional(),
+    lifeEventOptOut: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, ctx) => {
+    if (
+      value.cadence === undefined &&
+      value.quietFrom === undefined &&
+      value.quietHours === undefined &&
+      value.lifeEventOptOut === undefined
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['cadence'],
+        message: 'supply at least one setting to update',
+      });
+    }
+    if (value.quietFrom !== undefined || value.quietHours !== undefined) {
+      const from = value.quietFrom;
+      const hours = value.quietHours;
+      if ((from === null || from === undefined) !== (hours === null || hours === undefined)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['quietHours'],
+          message:
+            'quietFrom and quietHours must be supplied together, or both null to turn quiet hours off',
+        });
+      }
+    }
+  });
 
 export type NotificationCadenceWrite = z.infer<typeof notificationCadenceWriteSchema>;
 
@@ -1508,6 +1555,11 @@ export const notificationTemplatePublishPreviewSchema = z
         byRevision: z.array(notificationTemplatePublishPlanCountSchema),
       })
       .strict(),
+    /** Q18: projected member-date sends across member-date events in scope. */
+    projectedMemberDateSends: z.number().int().nonnegative(),
+    /** True when projected member-date sends exceed the warning threshold. */
+    memberDateSendWarning: z.boolean(),
+    memberDateSendWarningThreshold: z.number().int().positive(),
   })
   .strict();
 
@@ -1616,6 +1668,10 @@ export const notificationTemplatePreviewSchema = z
         max: z.number().int().nonnegative(),
       })
       .strict(),
+    /** Q18: projected member-date sends for the sample event (eligible audience × slots/year). */
+    projectedMemberDateSends: z.number().int().nonnegative(),
+    memberDateSendWarning: z.boolean(),
+    memberDateSendWarningThreshold: z.number().int().positive(),
   })
   .strict();
 
@@ -1651,6 +1707,11 @@ export const notificationPlanPreviewSchema = z
         max: z.number().int().nonnegative(),
       })
       .strict(),
+    /** Q18: projected member-date sends (eligible audience × slots per year). */
+    projectedMemberDateSends: z.number().int().nonnegative(),
+    /** True when projected member-date sends exceed the warning threshold. */
+    memberDateSendWarning: z.boolean(),
+    memberDateSendWarningThreshold: z.number().int().positive(),
   })
   .strict();
 

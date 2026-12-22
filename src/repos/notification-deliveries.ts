@@ -56,6 +56,10 @@ import {
 import { channelSuppressed, suppressionForInstance } from './event-notification-suppressions.js';
 import { encodeCursor, decodeCursor, cursorTimestampSchema } from './cursors.js';
 import { displayName } from './notification-plans.js';
+import { audienceRegister } from './audience-members.js';
+import { audienceRules, eventAudiences } from './event-audiences.js';
+import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
+import { quietHoldUntil } from '../domain/notifications/quiet-hours.js';
 
 /**
  * Fan-out and the send path (N-4, N-5, N-6, N-8; FR-7..FR-11, FR-21).
@@ -77,6 +81,10 @@ interface InstanceRow extends Row {
   revision: number;
   slot_id: string | null;
   occurrence_date: string | null;
+  occurrence_id: string | null;
+  occurrence_member_id: string | null;
+  event_type: string;
+  occurrence_source: string | null;
   status: string;
   event_name: string;
   event_timezone: string;
@@ -189,17 +197,20 @@ function toDelivery(row: DeliveryRow): NotificationDelivery {
 
 const INSTANCE_SQL = `
   select i.id, i.plan_id, i.kind, i.revision, i.slot_id, i.occurrence_date::text as occurrence_date,
+         i.occurrence_id, o.member_id as occurrence_member_id,
          i.status, i.change_notice_id, i.inbox_skipped, i.flier_id,
-         p.event_id,
+         p.event_id, e.event_type, e.occurrence_source,
          e.name as event_name, e.timezone as event_timezone, e.venue_name,
          e.period_name, e.period_id, e.start_time, e.end_time,
          coalesce(
-           (select max(o.date) from event_occurrences o where o.event_id = e.id),
-           (e.created_at at time zone e.timezone)::date
-         )::text as event_end_date
+           case when e.event_type = 'non_attended' then e.end_date::text else null end,
+           (select max(o.date) from event_occurrences o where o.event_id = e.id)::text,
+           (e.created_at at time zone e.timezone)::date::text
+         ) as event_end_date
     from notification_slot_instances i
     join notification_plans p on p.id = i.plan_id
-    join events e on e.id = p.event_id`;
+    join events e on e.id = p.event_id
+    left join event_occurrences o on o.id = i.occurrence_id`;
 
 async function loadInstance(client: DbClient, instanceId: string): Promise<InstanceRow | null> {
   const [row] = await client.query<InstanceRow>(`${INSTANCE_SQL} where i.id = $1`, [instanceId]);
@@ -354,13 +365,18 @@ async function bodyContext(
   const inbox = inboxSource(payload);
   const body = inbox?.text ?? null;
   const bodyDerived = inbox?.derived ?? false;
-  const [occurrence] = instance.occurrence_date
+  const [occurrence] = instance.occurrence_id
     ? await client.query<{ start_time: string | null; end_time: string | null }>(
-        `select start_time, end_time from event_occurrences
-          where event_id = $1 and date = $2`,
-        [instance.event_id, instance.occurrence_date],
+        `select start_time, end_time from event_occurrences where id = $1`,
+        [instance.occurrence_id],
       )
-    : [];
+    : instance.occurrence_date
+      ? await client.query<{ start_time: string | null; end_time: string | null }>(
+          `select start_time, end_time from event_occurrences
+            where event_id = $1 and date = $2 and member_id is null`,
+          [instance.event_id, instance.occurrence_date],
+        )
+      : [];
   return {
     title: `${instance.event_name} (${instance.kind})`,
     body,
@@ -524,6 +540,82 @@ export async function fanOutInstance(
     return;
   }
 
+  const previewInstance = await loadInstance(db, instanceId);
+  if (!previewInstance) return;
+
+  const occurrenceDate =
+    previewInstance.occurrence_date ?? (await eventStartDate(db, previewInstance.event_id));
+  const members = previewInstance.occurrence_member_id
+    ? await (async () => {
+        // A member-date occurrence targets that member alone; the audience gate
+        // still holds at the occurrence date (archived/purged members drop out).
+        const rules = audienceRules(await eventAudiences(db, previewInstance.event_id));
+        const register = await audienceRegister(db, occurrenceDate);
+        const member = register.find((entry) => entry.id === previewInstance.occurrence_member_id);
+        return member && memberMatchesEventAudiences(rules, member, occurrenceDate) ? [member] : [];
+      })()
+    : await recipientsAt(db, previewInstance.event_id, occurrenceDate);
+
+  // Quiet hours hold at fan-out admission for announce/reminder/last: recompute
+  // the opening outside the member's quiet hours and the church window, record
+  // it as the instance's delivery_at, and leave the status scheduled.
+  if (
+    members.length > 0 &&
+    (previewInstance.kind === 'announce' ||
+      previewInstance.kind === 'reminder' ||
+      previewInstance.kind === 'last')
+  ) {
+    const [defaultsRow] = await db.query<{
+      send_mode: 'always' | 'window' | 'daily';
+      send_from: string;
+      send_to: string;
+      send_hour: string;
+      church_timezone: string;
+    }>(
+      `select send_mode, send_from::text as send_from, send_to::text as send_to,
+              send_hour::text as send_hour, church_timezone
+         from notification_defaults where id = 'church'`,
+    );
+    const defaults = {
+      sendMode: defaultsRow?.send_mode ?? 'window',
+      sendFrom: (defaultsRow?.send_from ?? '08:00').slice(0, 5),
+      sendTo: (defaultsRow?.send_to ?? '20:00').slice(0, 5),
+      sendHour: (defaultsRow?.send_hour ?? '14:00').slice(0, 5),
+      churchTimezone: defaultsRow?.church_timezone ?? 'Africa/Lagos',
+    };
+    const periodId = await eventPeriodId(db, previewInstance.event_id);
+    const states = await preferenceStates(
+      db,
+      members.map((entry) => entry.id),
+      previewInstance.event_id,
+      periodId,
+      now,
+    );
+    let opening = new Date(now.getTime());
+    for (const member of members) {
+      const state = states.get(member.id);
+      if (!state) continue;
+      const held = quietHoldUntil(
+        now,
+        previewInstance.kind,
+        { quietFrom: state.quietFrom, quietHours: state.quietHours },
+        defaults,
+      );
+      if (held.getTime() > opening.getTime()) opening = held;
+    }
+    if (opening.getTime() > now.getTime()) {
+      // Record the recomputed opening on the instance; the tick sweeps the
+      // still-scheduled instance and enqueues with this delivery_at as startAfter.
+      await db.query(
+        `update notification_slot_instances
+            set delivery_at = $2
+          where id = $1 and status = 'scheduled' and cancellation_code is null`,
+        [instanceId, opening],
+      );
+      return;
+    }
+  }
+
   const claimed = await db.query<{ id: string }>(
     `update notification_slot_instances
         set status = 'fanning_out', started_at = coalesce(started_at, $2)
@@ -534,14 +626,7 @@ export async function fanOutInstance(
   );
   if (claimed.length === 0) return;
 
-  const instance = await loadInstance(db, instanceId);
-  if (!instance) return;
-
-  const members = await recipientsAt(
-    db,
-    instance.event_id,
-    instance.occurrence_date ?? (await eventStartDate(db, instance.event_id)),
-  );
+  const instance = previewInstance;
   const resolved = await resolveRecipients(
     db,
     members.map((entry) => entry.id),
@@ -696,20 +781,27 @@ interface CadenceContext {
 
 async function cadenceContext(
   client: DbClient,
-  instance: Pick<InstanceRow, 'plan_id' | 'occurrence_date'>,
+  instance: Pick<InstanceRow, 'plan_id' | 'occurrence_date' | 'occurrence_id'>,
   deliveryInstanceRowId: string,
 ): Promise<CadenceContext> {
   // An event-anchored instance has no occurrence date; it is judged against
   // the whole revision so a publish-anchored `announce` is still filtered by a
-  // `minimal` member when the plan has a `starts` or `last`.
+  // `minimal` member when the plan has a `starts` or `last`. A member-date
+  // occurrence is its own frame, so two members sharing a date stay separate.
   const siblings = await client.query<{ id: string; kind: string }>(
     // A notice is not part of the cadence shape (FR-10): counting it would let a
     // sent notice take a date's first or last stand-in away from a slot.
     `select id, kind from notification_slot_instances
       where plan_id = $1 and status <> 'cancelled' and kind <> 'change'
-        and ($2::date is null or coalesce(occurrence_date, '0001-01-01'::date) = $2::date)
+        and (
+          ($3::uuid is not null and occurrence_id = $3::uuid)
+          or ($3::uuid is null and $2::date is not null
+              and coalesce(occurrence_date, '0001-01-01'::date) = $2::date
+              and occurrence_id is null)
+          or ($3::uuid is null and $2::date is null)
+        )
       order by send_at, id`,
-    [instance.plan_id, instance.occurrence_date],
+    [instance.plan_id, instance.occurrence_date, instance.occurrence_id],
   );
   const kinds = new Set(siblings.map((row) => row.kind));
   return {
@@ -809,8 +901,11 @@ export async function deliverNotification(
   const occurrence = await cadenceContext(db, instance, instance.id);
   const allowed = cadenceAllows(cadence, instance.kind, occurrence);
 
+  const memberDateSend =
+    instance.event_type === 'non_attended' && instance.occurrence_source === 'member_date';
   const skip = evaluateSkip({
     channelBlocked: state.blocked.has(current.channel),
+    lifeEventOptOut: memberDateSend && state.lifeEventOptOut,
     eventMuted: state.eventMuted,
     eventMutedKinds: [...state.eventMutedKinds],
     periodMuted: state.periodMuted,
@@ -1423,6 +1518,7 @@ interface ReplaySourceRow extends Row {
   instance_status: string;
   cancellation_code: string | null;
   occurrence_date: string | null;
+  occurrence_id: string | null;
   plan_id: string;
   event_id: string;
   event_status: string;
@@ -1436,7 +1532,7 @@ const REPLAY_SQL = `
          d.status, d.skip_reason, d.attempts, d.last_error_code, d.sent_at, d.created_at,
          d.replay_of, d.anonymised_at,
          i.kind, i.change_notice_id, i.status as instance_status, i.cancellation_code,
-         i.occurrence_date::text as occurrence_date, i.plan_id,
+         i.occurrence_date::text as occurrence_date, i.occurrence_id, i.plan_id,
          p.event_id, e.status as event_status, e.period_id,
          o.status as occurrence_status
     from notification_deliveries d

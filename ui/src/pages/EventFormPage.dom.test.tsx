@@ -1948,3 +1948,64 @@ describe('ScheduleBuilder - the read-only period arm', () => {
     );
   });
 });
+
+describe('EventFormPage non-attended facelift (row 33 v7)', () => {
+  it('lets the officer author a manual non-attended event with venue per occurrence and hides Members tracking', async () => {
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Funeral');
+    await user.click(screen.getByRole('radio', { name: 'Non-attended' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'New non-attended event' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Manual dates' })).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Members tracking' })).toBeNull();
+    expect(screen.getByRole('switch', { name: 'Open-ended' })).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Occurrence 1 venue'), 'Ridge Chapel');
+    await user.type(screen.getByLabelText('Occurrence 1 subject'), 'Late service for Akosua');
+    expect(screen.queryByLabelText('Occurrence 1 start time')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
+    expect(lastCreatePayload()).toMatchObject({
+      name: 'Funeral',
+      eventType: 'non_attended',
+      occurrenceSource: 'manual',
+      tracksMembers: false,
+      endDate: null,
+    });
+    expect(lastCreatePayload().occurrences).toEqual([
+      {
+        date: today(),
+        venue: 'Ridge Chapel',
+        subject: 'Late service for Akosua',
+      },
+    ]);
+  });
+
+  it('authors a member-date event from the chosen anchor and generates no occurrences', async () => {
+    const user = userEvent.setup();
+    renderCreate();
+    await waitForDefaultAudience();
+
+    await user.type(screen.getByLabelText(/^Name/), 'Wedding Anniversaries');
+    await user.click(screen.getByRole('radio', { name: 'Non-attended' }));
+    await user.click(screen.getByRole('radio', { name: 'Member dates' }));
+    await user.click(screen.getByRole('radio', { name: 'Wedding anniversary (wedding on)' }));
+    expect(
+      screen.getByText(/One occurrence per eligible member per year is generated/),
+    ).toBeVisible();
+    expect(screen.queryByRole('table', { name: 'Manual occurrence rows' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(() => expect(createMock).toHaveBeenCalledTimes(1));
+    expect(lastCreatePayload()).toMatchObject({
+      eventType: 'non_attended',
+      occurrenceSource: 'member_date',
+      memberDateField: 'wedding_on',
+      tracksMembers: false,
+    });
+    expect(lastCreatePayload()).not.toHaveProperty('occurrences');
+  });
+});

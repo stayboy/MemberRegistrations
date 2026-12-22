@@ -54,7 +54,7 @@ async function seedAttendance(seriesId: string, memberNo: string, date: string):
   const [instance] = await harness.db.query<{ id: string }>(
     `insert into event_occurrences (event_id, date, start_time, end_time, status)
      values ($1, $2, null, null, 'scheduled')
-     on conflict (event_id, date) do update set status = excluded.status
+     on conflict (event_id, date, venue) where member_id is null do update set status = excluded.status
      returning id`,
     [seriesId, date],
   );
@@ -917,6 +917,7 @@ describe('import formats and templates', () => {
       'gender',
       'dob',
       'joinedOn',
+      'weddingOn',
       'placeOfResidence',
       'addressLine',
       'isPresbyter',

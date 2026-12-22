@@ -11,7 +11,12 @@
 export type Cadence = 'all' | 'essential' | 'minimal';
 
 export type SkipReason =
-  'channel_blocked' | 'event_muted' | 'period_muted' | 'cadence_filtered' | 'no_contact';
+  | 'channel_blocked'
+  | 'life_event_opt_out'
+  | 'event_muted'
+  | 'period_muted'
+  | 'cadence_filtered'
+  | 'no_contact';
 
 export type SkipKind = 'announce' | 'reminder' | 'starts' | 'last' | 'change';
 
@@ -49,6 +54,11 @@ export function cadenceAllows(
 
 export interface SkipInput {
   channelBlocked: boolean;
+  /**
+   * The member's persistent life-event opt-out, evaluated after the channel
+   * block and before mutes on member-date sends only (round 2).
+   */
+  lifeEventOptOut?: boolean;
   /** The whole event is muted: a mute with no narrowing (N-10). */
   eventMuted: boolean;
   /**
@@ -67,6 +77,7 @@ export interface SkipInput {
 /** The first applicable reason, in FR-9's order; null means deliver. */
 export function evaluateSkip(input: SkipInput): SkipReason | null {
   if (input.channelBlocked) return 'channel_blocked';
+  if (input.lifeEventOptOut) return 'life_event_opt_out';
   if (input.eventMuted) return 'event_muted';
   // A narrowed mute skips its own kinds only, and never a change notice: a
   // cancellation is not a preference (N-10, FR-27).

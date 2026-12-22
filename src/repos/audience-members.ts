@@ -20,6 +20,7 @@ const REGISTER_COLUMNS = `
          m.other_names,
          coalesce(m.joined_on, m.created_at::date)::text as joined_on,
          m.dob::text as dob,
+         m.wedding_on::text as wedding_on,
          m.gender,
          m.is_presbyter,
          m.membership_status,
@@ -52,6 +53,7 @@ ${REGISTER_COLUMNS}
 interface AudienceMemberRow extends Row {
   joined_on: string;
   dob: string | null;
+  wedding_on: string | null;
   gender: string;
   is_presbyter: boolean;
   membership_status: string;
@@ -62,6 +64,7 @@ function toMember(row: AudienceMemberRow): AudienceMember {
   return {
     joinedOn: row.joined_on,
     dob: row.dob,
+    weddingOn: row.wedding_on,
     gender: row.gender,
     isPresbyter: row.is_presbyter === true,
     membershipStatus: row.membership_status,
@@ -85,6 +88,7 @@ interface RegisterRow extends Row {
   other_names: string | null;
   joined_on: string;
   dob: string | null;
+  wedding_on: string | null;
   gender: string;
   is_presbyter: boolean;
   membership_status: string;

@@ -74,14 +74,15 @@ describe('USSD screen budget (182 and 120)', () => {
     const wide = render('profile', contextFor('profile'), sessionFor(182), services);
     const narrow = render('profile', contextFor('profile'), sessionFor(120), services);
     expect(wide.text).not.toBe(narrow.text);
-    expect(wide.text).toContain('Shepherd Grace Okafor (Female, 40y)');
+    expect(wide.text).toContain('2 Muted notifications');
+    expect(wide.text).toContain('Ministries Welfare, Music');
     expect(narrow.text.length).toBeLessThanOrEqual(120);
   });
 });
 
 describe('the notification empty states', () => {
   const cases: Array<[string, () => UssdContext, GlossaryKey, string[]]> = [
-    ['notifications', emptyInboxContext, 'notifications.empty', ['8 Settings', '9 Back']],
+    ['notifications', emptyInboxContext, 'notifications.empty', ['8 Profile', '9 Back']],
     ['notifications.muted_items', emptyMutedContext, 'notifications.no_mutes', ['9 Back']],
   ];
 
@@ -297,7 +298,7 @@ describe('the adapter budget and page size reach the machine', () => {
     expect(narrow.length).toBeLessThanOrEqual(120);
     expect(narrow).not.toBe(wide);
     expect(narrow).toContain('1 Verify contact');
-    expect(wide).toContain('Shepherd Grace Okafor (Female, 40y)');
+    expect(wide).toContain('2 Muted notifications');
   });
 
   it('carries the adapter page size beside the budget, unread as a cap', async () => {
@@ -315,6 +316,6 @@ describe('the adapter budget and page size reach the machine', () => {
       { ...sessionFor(182), budget: undefined },
       services,
     );
-    expect(rendered.text).toContain('Shepherd Grace Okafor (Female, 40y)');
+    expect(rendered.text).toContain('2 Muted notifications');
   });
 });

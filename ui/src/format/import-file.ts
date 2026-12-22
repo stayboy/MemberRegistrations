@@ -114,6 +114,7 @@ interface MemberRowDraft {
   gender?: MemberGender;
   dob?: string;
   joinedOn?: string;
+  weddingOn?: string;
   placeOfResidence?: string;
   addressLine?: string;
   isPresbyter?: boolean;
@@ -199,6 +200,7 @@ function buildMemberRow(
     gender,
     dob: date('dob'),
     joinedOn: date('joinedOn'),
+    weddingOn: date('weddingOn'),
     placeOfResidence: text('placeOfResidence'),
     addressLine: text('addressLine'),
     isPresbyter,

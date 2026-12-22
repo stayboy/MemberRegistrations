@@ -11,6 +11,7 @@ import {
   eventAttendanceQuerySchema,
   eventGenerateQuerySchema,
   eventListQuerySchema,
+  eventOccurrenceInputSchema,
   eventParentDetailQuerySchema,
   eventParentListQuerySchema,
   eventPreviewInputSchema,
@@ -34,6 +35,7 @@ import type { OfferingCountRepository } from '../repos/offering-counts.js';
 const eventIdSchema = z.string().uuid();
 const attendanceIdSchema = z.string().uuid();
 const headcountIdSchema = z.string().uuid();
+const uuidLike = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** `If-Match: *` means "any current version"; an absent header skips the check. */
 function expectedEtag(req: Request): string | null {
@@ -162,6 +164,15 @@ export function eventsRouter(
     res.json(await repo.preview(input));
   });
 
+  // The periodic admin audit of open-ended non-attended events. Defined before
+  // /:id so the literal segment is never read as an event id.
+  const openEnded = async (_req: Request, res: Response): Promise<void> => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ items: await repo.listOpenEnded() });
+  };
+  router.get('/open-ended', openEnded);
+  router.get('/audit/open-ended', openEnded);
+
   // Defined before /:id so the nested attendance paths can never be shadowed.
   router.get('/:id/attendance', async (req, res) => {
     const id = eventIdSchema.parse(req.params.id);
@@ -271,9 +282,9 @@ export function eventsRouter(
     await sendParent(repo, res, parent);
   });
 
-  router.post('/:id/occurrences/:date/cancel', async (req, res) => {
+  router.post('/:id/occurrences/:key/cancel', async (req, res) => {
     const id = eventIdSchema.parse(req.params.id);
-    const date = dateStringSchema.parse(req.params.date);
+    const key = req.params.key ?? '';
     const actor = actorOf(req);
     // The contract's reason is `note`; an empty one is `reason_required`, not a
     // generic schema failure.
@@ -284,9 +295,31 @@ export function eventsRouter(
       throw new ValidationError('note: a cancellation reason is required', 'reason_required');
     }
     const input = cancelOccurrenceSchema.parse(req.body);
-    const occurrence = await repo.cancelOccurrence(id, date, input.note, actor);
+    const occurrence = uuidLike.test(key)
+      ? await repo.cancelOccurrenceById(id, key, input.note, actor)
+      : await repo.cancelOccurrence(
+          id,
+          dateStringSchema.parse(key),
+          input.note,
+          actor,
+          input.venue,
+        );
     res.setHeader('Cache-Control', 'no-store');
     res.json(occurrence);
+  });
+
+  // Standing-event occurrence verbs: add a dated occurrence and cancel by occurrence id.
+  router.post('/:id/occurrences', async (req, res) => {
+    const id = eventIdSchema.parse(req.params.id);
+    const input = eventOccurrenceInputSchema.parse(req.body);
+    const occurrence = await repo.addOccurrence(
+      id,
+      { ...input, venue: input.venue ?? '' },
+      actorOf(req),
+    );
+    res.setHeader('Location', `/v1/events/${encodeURIComponent(id)}/occurrences/${occurrence.id}`);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(201).json(occurrence);
   });
 
   router.post('/:id/recurrence/versions', async (req, res) => {

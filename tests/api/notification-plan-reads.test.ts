@@ -91,7 +91,12 @@ async function createMember(memberNo: string, firstName: string): Promise<void> 
 /** Fan out an instance and send every pending row, so the counts are reached rows. */
 async function sendAll(instanceIds: readonly string[]): Promise<void> {
   for (const instanceId of instanceIds) {
-    await fanOutInstance(harness.db, instanceId);
+    await fanOutInstance(
+      harness.db,
+      instanceId,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const rows = await harness.db.query<{ id: string; status: string }>(
       'select id, status from notification_deliveries where instance_id = $1',
       [instanceId],

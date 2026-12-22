@@ -173,7 +173,12 @@ afterAll(async () => {
 
 describe('fan-out', () => {
   it('writes the inbox before any provider call, and only for members owning a contact', async () => {
-    await fanOutInstance(harness.db, instanceId);
+    await fanOutInstance(
+      harness.db,
+      instanceId,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     expect(calls().email).toHaveLength(0);
     expect(calls().sms).toHaveLength(0);
     expect(calls().whatsapp).toHaveLength(0);
@@ -194,7 +199,12 @@ describe('fan-out', () => {
   });
 
   it('creates no duplicate on a re-run (AC-14)', async () => {
-    await fanOutInstance(harness.db, instanceId);
+    await fanOutInstance(
+      harness.db,
+      instanceId,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const [messages] = await harness.db.query<{ count: number }>(
       'select count(*)::int as count from notification_messages where instance_id = $1',
       [instanceId],
@@ -232,7 +242,12 @@ describe('fan-out', () => {
       [instanceId],
     );
 
-    await fanOutInstance(harness.db, fresh!.id, { batchSize: 2 });
+    await fanOutInstance(
+      harness.db,
+      fresh!.id,
+      { batchSize: 2 },
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     const [messages] = await harness.db.query<{ count: number }>(
       'select count(*)::int as count from notification_messages where instance_id = $1',
@@ -242,7 +257,12 @@ describe('fan-out', () => {
 
     // A second run with the same batch size adds nothing: each batch inserts under
     // `unique (instance_id, member_id)` and the resume is the rows that do not yet exist.
-    await fanOutInstance(harness.db, fresh!.id, { batchSize: 2 });
+    await fanOutInstance(
+      harness.db,
+      fresh!.id,
+      { batchSize: 2 },
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const [again] = await harness.db.query<{ count: number }>(
       'select count(*)::int as count from notification_messages where instance_id = $1',
       [fresh!.id],
@@ -311,7 +331,12 @@ describe('fan-out', () => {
     const instances = published.body.instances as Array<{ id: string; kind: string }>;
 
     for (const instance of instances) {
-      await fanOutInstance(harness.db, instance.id);
+      await fanOutInstance(
+        harness.db,
+        instance.id,
+        {},
+        new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+      );
       await deliverAll(instance.id);
     }
 
@@ -367,7 +392,12 @@ describe('the inbox body a slot sends (FR-70, AC-85, AC-90)', () => {
       content,
     });
     const announce = made.instances.find((instance) => instance.kind === 'announce')!;
-    await fanOutInstance(harness.db, announce.id);
+    await fanOutInstance(
+      harness.db,
+      announce.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const [message] = await harness.db.query<{ body_text: string }>(
       'select body_text from notification_messages where instance_id = $1 and member_id = $2',
       [announce.id, memberA],
@@ -482,7 +512,12 @@ describe('the flier variables at fan-out (FR-14, N-9)', () => {
     expect(design.status).toBe(201);
 
     const instance = made.instances.find((entry) => entry.kind === 'starts')!;
-    await fanOutInstance(local.db, instance.id);
+    await fanOutInstance(
+      local.db,
+      instance.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const rows = await local.db.query<{ id: string; channel: string }>(
       `select id, channel from notification_deliveries where instance_id = $1 and member_id = $2`,
       [instance.id, member.body.id],
@@ -561,7 +596,12 @@ describe('the frozen defaults at fan-out (FR-78, AC-85)', () => {
     expect(changed.status).toBe(200);
 
     const instance = made.instances.find((entry) => entry.kind === 'announce')!;
-    await fanOutInstance(local.db, instance.id);
+    await fanOutInstance(
+      local.db,
+      instance.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const rows = await local.db.query<{ id: string; channel: string }>(
       `select id, channel from notification_deliveries
         where instance_id = $1 and member_id = $2`,

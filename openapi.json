@@ -230,6 +230,9 @@
           "joinedOn": {
             "type": ["string", "null"]
           },
+          "weddingOn": {
+            "type": ["string", "null"]
+          },
           "isPresbyter": {
             "type": "boolean"
           },
@@ -472,6 +475,9 @@
             "type": ["string", "null"]
           },
           "joinedOn": {
+            "type": ["string", "null"]
+          },
+          "weddingOn": {
             "type": ["string", "null"]
           },
           "isPresbyter": {
@@ -942,6 +948,54 @@
               ],
               "additionalProperties": false
             }
+          },
+          "profileHistory": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["birth", "death", "wedding"]
+                },
+                "subject": {
+                  "type": ["string", "null"]
+                },
+                "lifeEventDate": {
+                  "type": "string"
+                },
+                "ceremonyDate": {
+                  "type": "string"
+                },
+                "venue": {
+                  "type": "string"
+                },
+                "eventId": {
+                  "type": ["string", "null"]
+                },
+                "occurrenceId": {
+                  "type": ["string", "null"]
+                },
+                "eventName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "subject",
+                "lifeEventDate",
+                "ceremonyDate",
+                "venue",
+                "eventId",
+                "occurrenceId",
+                "eventName"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
@@ -954,6 +1008,7 @@
           "ageMonths",
           "placeOfResidence",
           "joinedOn",
+          "weddingOn",
           "isPresbyter",
           "title",
           "photoUpdatedAt",
@@ -1039,6 +1094,9 @@
                   "type": ["string", "null"]
                 },
                 "joinedOn": {
+                  "type": ["string", "null"]
+                },
+                "weddingOn": {
                   "type": ["string", "null"]
                 },
                 "isPresbyter": {
@@ -1629,6 +1687,17 @@
               }
             ]
           },
+          "weddingOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "assemblyJoinedOn": {
             "anyOf": [
               {
@@ -1857,6 +1926,17 @@
             ]
           },
           "joinedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weddingOn": {
             "anyOf": [
               {
                 "type": "string",
@@ -4375,7 +4455,7 @@
             "type": "string"
           },
           "endDate": {
-            "type": "string"
+            "type": ["string", "null"]
           },
           "startTime": {
             "type": "string"
@@ -4400,6 +4480,32 @@
           "source": {
             "type": "string",
             "enum": ["series", "manual", "import"]
+          },
+          "eventType": {
+            "type": "string",
+            "enum": ["attended", "non_attended"]
+          },
+          "occurrenceSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["series", "manual", "member_date"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberDateField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["dob", "joined_on", "wedding_on"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tracksMembers": {
             "type": "boolean"
@@ -4428,6 +4534,12 @@
                 "venueType": {
                   "type": "string",
                   "enum": ["auditorium", "virtual", "hybrid"]
+                },
+                "venue": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": ["string", "null"]
                 },
                 "capture": {
                   "anyOf": [
@@ -4744,6 +4856,9 @@
           "description",
           "status",
           "source",
+          "eventType",
+          "occurrenceSource",
+          "memberDateField",
           "tracksMembers",
           "presbyterOnly",
           "sessions",
@@ -4799,7 +4914,7 @@
                   "type": "string"
                 },
                 "endDate": {
-                  "type": "string"
+                  "type": ["string", "null"]
                 },
                 "startTime": {
                   "type": "string"
@@ -4824,6 +4939,32 @@
                 "source": {
                   "type": "string",
                   "enum": ["series", "manual", "import"]
+                },
+                "eventType": {
+                  "type": "string",
+                  "enum": ["attended", "non_attended"]
+                },
+                "occurrenceSource": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["series", "manual", "member_date"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "memberDateField": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["dob", "joined_on", "wedding_on"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "tracksMembers": {
                   "type": "boolean"
@@ -4852,6 +4993,12 @@
                       "venueType": {
                         "type": "string",
                         "enum": ["auditorium", "virtual", "hybrid"]
+                      },
+                      "venue": {
+                        "type": "string"
+                      },
+                      "subject": {
+                        "type": ["string", "null"]
                       },
                       "capture": {
                         "anyOf": [
@@ -5168,6 +5315,9 @@
                 "description",
                 "status",
                 "source",
+                "eventType",
+                "occurrenceSource",
+                "memberDateField",
                 "tracksMembers",
                 "presbyterOnly",
                 "sessions",
@@ -5488,6 +5638,34 @@
                   "type": "string",
                   "enum": ["auditorium", "virtual", "hybrid"]
                 },
+                "venue": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": ["string", "null"]
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "memberId": {
+                        "type": "string"
+                      },
+                      "memberNo": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "lifeEventDate": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+                    "additionalProperties": false
+                  }
+                },
                 "capture": {
                   "anyOf": [
                     {
@@ -5531,6 +5709,15 @@
                   "enum": ["import", "manual", "mixed", "none"]
                 },
                 "legacyEventNo": {
+                  "type": ["string", "null"]
+                },
+                "memberId": {
+                  "type": ["string", "null"]
+                },
+                "memberNo": {
+                  "type": ["string", "null"]
+                },
+                "memberName": {
                   "type": ["string", "null"]
                 }
               },
@@ -5581,6 +5768,34 @@
             "type": "string",
             "enum": ["auditorium", "virtual", "hybrid"]
           },
+          "venue": {
+            "type": "string"
+          },
+          "subject": {
+            "type": ["string", "null"]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "memberId": {
+                  "type": "string"
+                },
+                "memberNo": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "lifeEventDate": {
+                  "type": "string"
+                }
+              },
+              "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+              "additionalProperties": false
+            }
+          },
           "capture": {
             "anyOf": [
               {
@@ -5624,6 +5839,15 @@
             "enum": ["import", "manual", "mixed", "none"]
           },
           "legacyEventNo": {
+            "type": ["string", "null"]
+          },
+          "memberId": {
+            "type": ["string", "null"]
+          },
+          "memberNo": {
+            "type": ["string", "null"]
+          },
+          "memberName": {
             "type": ["string", "null"]
           }
         },
@@ -5934,6 +6158,32 @@
             "type": "string",
             "enum": ["draft", "active", "archived"]
           },
+          "eventType": {
+            "type": "string",
+            "enum": ["attended", "non_attended"]
+          },
+          "occurrenceSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["series", "manual", "member_date"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberDateField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["dob", "joined_on", "wedding_on"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "schedule": {
             "type": "object",
             "properties": {
@@ -6096,6 +6346,34 @@
                   "type": "string",
                   "enum": ["auditorium", "virtual", "hybrid"]
                 },
+                "venue": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": ["string", "null"]
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "memberId": {
+                        "type": "string"
+                      },
+                      "memberNo": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "lifeEventDate": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+                    "additionalProperties": false
+                  }
+                },
                 "capture": {
                   "anyOf": [
                     {
@@ -6139,6 +6417,15 @@
                   "enum": ["import", "manual", "mixed", "none"]
                 },
                 "legacyEventNo": {
+                  "type": ["string", "null"]
+                },
+                "memberId": {
+                  "type": ["string", "null"]
+                },
+                "memberNo": {
+                  "type": ["string", "null"]
+                },
+                "memberName": {
                   "type": ["string", "null"]
                 }
               },
@@ -6594,6 +6881,9 @@
           "endTime",
           "tracksMembers",
           "status",
+          "eventType",
+          "occurrenceSource",
+          "memberDateField",
           "schedule",
           "period",
           "recurrence",
@@ -6720,6 +7010,32 @@
           "status": {
             "type": "string",
             "enum": ["draft", "active", "archived"]
+          },
+          "eventType": {
+            "type": "string",
+            "enum": ["attended", "non_attended"]
+          },
+          "occurrenceSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["series", "manual", "member_date"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberDateField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["dob", "joined_on", "wedding_on"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "schedule": {
             "type": "object",
@@ -6883,6 +7199,34 @@
                   "type": "string",
                   "enum": ["auditorium", "virtual", "hybrid"]
                 },
+                "venue": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": ["string", "null"]
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "memberId": {
+                        "type": "string"
+                      },
+                      "memberNo": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "lifeEventDate": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+                    "additionalProperties": false
+                  }
+                },
                 "capture": {
                   "anyOf": [
                     {
@@ -6926,6 +7270,15 @@
                   "enum": ["import", "manual", "mixed", "none"]
                 },
                 "legacyEventNo": {
+                  "type": ["string", "null"]
+                },
+                "memberId": {
+                  "type": ["string", "null"]
+                },
+                "memberNo": {
+                  "type": ["string", "null"]
+                },
+                "memberName": {
                   "type": ["string", "null"]
                 }
               },
@@ -7428,6 +7781,9 @@
           "endTime",
           "tracksMembers",
           "status",
+          "eventType",
+          "occurrenceSource",
+          "memberDateField",
           "schedule",
           "period",
           "recurrence",
@@ -7555,6 +7911,32 @@
           "status": {
             "type": "string",
             "enum": ["draft", "active", "archived"]
+          },
+          "eventType": {
+            "type": "string",
+            "enum": ["attended", "non_attended"]
+          },
+          "occurrenceSource": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["series", "manual", "member_date"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "memberDateField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["dob", "joined_on", "wedding_on"]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "schedule": {
             "type": "object",
@@ -7734,6 +8116,34 @@
                   "type": "string",
                   "enum": ["auditorium", "virtual", "hybrid"]
                 },
+                "venue": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": ["string", "null"]
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "memberId": {
+                        "type": "string"
+                      },
+                      "memberNo": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "lifeEventDate": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+                    "additionalProperties": false
+                  }
+                },
                 "capture": {
                   "anyOf": [
                     {
@@ -7777,6 +8187,15 @@
                   "enum": ["import", "manual", "mixed", "none"]
                 },
                 "legacyEventNo": {
+                  "type": ["string", "null"]
+                },
+                "memberId": {
+                  "type": ["string", "null"]
+                },
+                "memberNo": {
+                  "type": ["string", "null"]
+                },
+                "memberName": {
                   "type": ["string", "null"]
                 }
               },
@@ -8232,6 +8651,9 @@
           "endTime",
           "tracksMembers",
           "status",
+          "eventType",
+          "occurrenceSource",
+          "memberDateField",
           "schedule",
           "period",
           "recurrence",
@@ -8363,6 +8785,32 @@
                 "status": {
                   "type": "string",
                   "enum": ["draft", "active", "archived"]
+                },
+                "eventType": {
+                  "type": "string",
+                  "enum": ["attended", "non_attended"]
+                },
+                "occurrenceSource": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["series", "manual", "member_date"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "memberDateField": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": ["dob", "joined_on", "wedding_on"]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 },
                 "schedule": {
                   "type": "object",
@@ -8526,6 +8974,34 @@
                         "type": "string",
                         "enum": ["auditorium", "virtual", "hybrid"]
                       },
+                      "venue": {
+                        "type": "string"
+                      },
+                      "subject": {
+                        "type": ["string", "null"]
+                      },
+                      "subjects": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "memberId": {
+                              "type": "string"
+                            },
+                            "memberNo": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "lifeEventDate": {
+                              "type": "string"
+                            }
+                          },
+                          "required": ["memberId", "memberNo", "name", "lifeEventDate"],
+                          "additionalProperties": false
+                        }
+                      },
                       "capture": {
                         "anyOf": [
                           {
@@ -8569,6 +9045,15 @@
                         "enum": ["import", "manual", "mixed", "none"]
                       },
                       "legacyEventNo": {
+                        "type": ["string", "null"]
+                      },
+                      "memberId": {
+                        "type": ["string", "null"]
+                      },
+                      "memberNo": {
+                        "type": ["string", "null"]
+                      },
+                      "memberName": {
                         "type": ["string", "null"]
                       }
                     },
@@ -9024,6 +9509,9 @@
                 "endTime",
                 "tracksMembers",
                 "status",
+                "eventType",
+                "occurrenceSource",
+                "memberDateField",
                 "schedule",
                 "period",
                 "recurrence",
@@ -9839,6 +10327,40 @@
             "default": true,
             "type": "boolean"
           },
+          "eventType": {
+            "type": "string",
+            "enum": ["attended", "non_attended"]
+          },
+          "occurrenceSource": {
+            "type": "string",
+            "enum": ["series", "manual", "member_date"]
+          },
+          "memberDateField": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["dob", "joined_on", "wedding_on"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "occurrences": {
             "description": "A standalone event's dates; mutually exclusive with `recurrence` or `period`.",
             "minItems": 1,
@@ -9864,6 +10386,59 @@
                       "type": "null"
                     }
                   ]
+                },
+                "venue": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "subject": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 300
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "subjectMemberNos": {
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "linkedMemberNos": {
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+                  }
+                },
+                "lifeEventDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lifeEventKind": {
+                  "type": "string",
+                  "enum": ["birth", "death", "wedding"]
                 }
               },
               "required": ["date"]
@@ -9991,7 +10566,7 @@
             ]
           }
         },
-        "required": ["name", "venueType", "startTime"]
+        "required": ["name"]
       },
       "UpdateEvent": {
         "type": "object",
@@ -10226,6 +10801,10 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "venue": {
+            "type": "string",
+            "maxLength": 120
           }
         },
         "required": ["note"]
@@ -13985,9 +14564,18 @@
           "channel": {
             "type": "string",
             "enum": ["email", "sms", "whatsapp"]
+          },
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
           }
         },
-        "required": ["scheduledFor", "channel"]
+        "required": ["scheduledFor", "channel"],
+        "additionalProperties": false
       },
       "ImportBatch": {
         "type": "object",
@@ -14111,6 +14699,17 @@
                   ]
                 },
                 "joinedOn": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "weddingOn": {
                   "anyOf": [
                     {
                       "type": "string",
@@ -15535,6 +16134,15 @@
                 "occurrenceDate": {
                   "type": ["string", "null"]
                 },
+                "occurrenceVenue": {
+                  "type": ["string", "null"]
+                },
+                "memberNo": {
+                  "type": ["string", "null"]
+                },
+                "memberName": {
+                  "type": ["string", "null"]
+                },
                 "sendAt": {
                   "type": "string"
                 },
@@ -16926,6 +17534,15 @@
               "occurrenceDate": {
                 "type": ["string", "null"]
               },
+              "occurrenceVenue": {
+                "type": ["string", "null"]
+              },
+              "memberNo": {
+                "type": ["string", "null"]
+              },
+              "memberName": {
+                "type": ["string", "null"]
+              },
               "sendAt": {
                 "type": "string"
               },
@@ -17404,6 +18021,15 @@
           "occurrenceDate": {
             "type": ["string", "null"]
           },
+          "occurrenceVenue": {
+            "type": ["string", "null"]
+          },
+          "memberNo": {
+            "type": ["string", "null"]
+          },
+          "memberName": {
+            "type": ["string", "null"]
+          },
           "sendAt": {
             "type": "string"
           },
@@ -17629,6 +18255,7 @@
                 "type": "string",
                 "enum": [
                   "channel_blocked",
+                  "life_event_opt_out",
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
@@ -17860,6 +18487,7 @@
                 "type": "string",
                 "enum": [
                   "channel_blocked",
+                  "life_event_opt_out",
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
@@ -17980,6 +18608,7 @@
                       "type": "string",
                       "enum": [
                         "channel_blocked",
+                        "life_event_opt_out",
                         "event_muted",
                         "period_muted",
                         "cadence_filtered",
@@ -18462,6 +19091,32 @@
           "updatedAt": {
             "type": ["string", "null"]
           },
+          "quietFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quietHours": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lifeEventOptOut": {
+            "type": "boolean"
+          },
           "mutes": {
             "type": "array",
             "items": {
@@ -18681,7 +19336,17 @@
             }
           }
         },
-        "required": ["memberNo", "displayName", "cadence", "updatedAt", "mutes", "blocks"],
+        "required": [
+          "memberNo",
+          "displayName",
+          "cadence",
+          "updatedAt",
+          "quietFrom",
+          "quietHours",
+          "lifeEventOptOut",
+          "mutes",
+          "blocks"
+        ],
         "additionalProperties": false
       },
       "MemberNotificationCadenceWrite": {
@@ -18690,9 +19355,342 @@
           "cadence": {
             "type": "string",
             "enum": ["all", "essential", "minimal"]
+          },
+          "quietFrom": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quietHours": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lifeEventOptOut": {
+            "type": "boolean"
           }
         },
-        "required": ["cadence"],
+        "additionalProperties": false
+      },
+      "OpenEndedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventNo": {
+            "type": ["string", "null"]
+          },
+          "name": {
+            "type": "string"
+          },
+          "occurrenceSource": {
+            "type": "string",
+            "enum": ["series", "manual"]
+          },
+          "createdDate": {
+            "type": "string"
+          },
+          "ageDays": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "nextOccurrence": {
+            "type": ["string", "null"]
+          },
+          "liveOfferingCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "pendingPledgeCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "id",
+          "eventNo",
+          "name",
+          "occurrenceSource",
+          "createdDate",
+          "ageDays",
+          "nextOccurrence",
+          "liveOfferingCount",
+          "pendingPledgeCount"
+        ],
+        "additionalProperties": false
+      },
+      "OpenEndedEventList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "eventNo": {
+                  "type": ["string", "null"]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "occurrenceSource": {
+                  "type": "string",
+                  "enum": ["series", "manual"]
+                },
+                "createdDate": {
+                  "type": "string"
+                },
+                "ageDays": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "nextOccurrence": {
+                  "type": ["string", "null"]
+                },
+                "liveOfferingCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "pendingPledgeCount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "eventNo",
+                "name",
+                "occurrenceSource",
+                "createdDate",
+                "ageDays",
+                "nextOccurrence",
+                "liveOfferingCount",
+                "pendingPledgeCount"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
+        "additionalProperties": false
+      },
+      "MoveReminder": {
+        "type": "object",
+        "properties": {
+          "scheduledFor": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email", "sms", "whatsapp"]
+          },
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["authorisedVia", "reference"],
+        "additionalProperties": false
+      },
+      "CancelReminder": {
+        "type": "object",
+        "properties": {
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["authorisedVia", "reference"],
+        "additionalProperties": false
+      },
+      "AddMemberEventReminder": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email", "sms", "whatsapp"]
+          },
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["eventId", "scheduledFor", "channel"],
+        "additionalProperties": false
+      },
+      "EditMemberEventReminder": {
+        "type": "object",
+        "properties": {
+          "scheduledFor": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email", "sms", "whatsapp"]
+          },
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["authorisedVia", "reference"],
+        "additionalProperties": false
+      },
+      "CancelMemberEventReminder": {
+        "type": "object",
+        "properties": {
+          "authorisedVia": {
+            "type": "string",
+            "enum": ["in_person", "phone", "ussd_code"]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["authorisedVia", "reference"],
+        "additionalProperties": false
+      },
+      "MemberEventReminder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "scheduledFor": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email", "sms", "whatsapp"]
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "sentAt": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": [
+          "id",
+          "eventId",
+          "scheduledFor",
+          "channel",
+          "templateId",
+          "status",
+          "reason",
+          "sentAt"
+        ],
+        "additionalProperties": false
+      },
+      "MemberEventReminderList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "eventId": {
+                  "type": "string"
+                },
+                "scheduledFor": {
+                  "type": "string"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": ["email", "sms", "whatsapp"]
+                },
+                "templateId": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": ["string", "null"]
+                },
+                "sentAt": {
+                  "type": ["string", "null"]
+                }
+              },
+              "required": [
+                "id",
+                "eventId",
+                "scheduledFor",
+                "channel",
+                "templateId",
+                "status",
+                "reason",
+                "sentAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["items"],
         "additionalProperties": false
       },
       "NotificationMuteCreate": {
@@ -18965,6 +19963,7 @@
                 "type": "string",
                 "enum": [
                   "channel_blocked",
+                  "life_event_opt_out",
                   "event_muted",
                   "period_muted",
                   "cadence_filtered",
@@ -22007,6 +23006,19 @@
             },
             "required": ["min", "max"],
             "additionalProperties": false
+          },
+          "projectedMemberDateSends": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "memberDateSendWarning": {
+            "type": "boolean"
+          },
+          "memberDateSendWarningThreshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -22016,7 +23028,10 @@
           "slots",
           "blocks",
           "counts",
-          "smsSegmentRange"
+          "smsSegmentRange",
+          "projectedMemberDateSends",
+          "memberDateSendWarning",
+          "memberDateSendWarningThreshold"
         ],
         "additionalProperties": false
       },
@@ -22113,6 +23128,19 @@
             },
             "required": ["total", "byRevision"],
             "additionalProperties": false
+          },
+          "projectedMemberDateSends": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "memberDateSendWarning": {
+            "type": "boolean"
+          },
+          "memberDateSendWarningThreshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -22122,7 +23150,10 @@
           "unchanged",
           "summary",
           "sections",
-          "inForce"
+          "inForce",
+          "projectedMemberDateSends",
+          "memberDateSendWarning",
+          "memberDateSendWarningThreshold"
         ],
         "additionalProperties": false
       },
@@ -22364,6 +23395,19 @@
             },
             "required": ["min", "max"],
             "additionalProperties": false
+          },
+          "projectedMemberDateSends": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "memberDateSendWarning": {
+            "type": "boolean"
+          },
+          "memberDateSendWarningThreshold": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -22373,7 +23417,10 @@
           "slots",
           "blocks",
           "counts",
-          "smsSegmentRange"
+          "smsSegmentRange",
+          "projectedMemberDateSends",
+          "memberDateSendWarning",
+          "memberDateSendWarningThreshold"
         ],
         "additionalProperties": false
       }
@@ -27738,6 +28785,9 @@
                       "endTime": "19:30",
                       "tracksMembers": true,
                       "status": "draft",
+                      "eventType": "attended",
+                      "occurrenceSource": null,
+                      "memberDateField": null,
                       "schedule": {
                         "locked": false,
                         "reasons": []
@@ -28432,6 +29482,9 @@
                       "endTime": "19:30",
                       "tracksMembers": true,
                       "status": "draft",
+                      "eventType": "attended",
+                      "occurrenceSource": null,
+                      "memberDateField": null,
                       "schedule": {
                         "locked": false,
                         "reasons": []
@@ -28635,6 +29688,9 @@
                       "endTime": "19:30",
                       "tracksMembers": true,
                       "status": "active",
+                      "eventType": "attended",
+                      "occurrenceSource": null,
+                      "memberDateField": null,
                       "schedule": {
                         "locked": false,
                         "reasons": []
@@ -28821,6 +29877,62 @@
         }
       }
     },
+    "/v1/events/open-ended": {
+      "get": {
+        "summary": "List open-ended non-attended events for the periodic admin audit",
+        "description": "Open-ended (`endDate` null) non-attended `series`/`manual` events only; member-date events are excluded and no automatic expiry runs. Each row carries the name, created date, age, next occurrence, live offering count and pending pledge count. Archive cancels future instances.",
+        "responses": {
+          "200": {
+            "description": "The open-ended audit list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenEndedEventList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/events/audit/open-ended": {
+      "get": {
+        "summary": "Alias of the open-ended non-attended event audit list",
+        "description": "The same open-ended non-attended event audit list as `/v1/events/open-ended`.",
+        "responses": {
+          "200": {
+            "description": "The open-ended audit list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenEndedEventList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/events/{eventId}/archive": {
       "parameters": [
         {
@@ -28888,6 +30000,9 @@
                       "endTime": "19:30",
                       "tracksMembers": true,
                       "status": "archived",
+                      "eventType": "attended",
+                      "occurrenceSource": null,
+                      "memberDateField": null,
                       "schedule": {
                         "locked": false,
                         "reasons": []
@@ -31608,6 +32723,198 @@
         }
       }
     },
+    "/v1/pledges/{id}/reminders/{reminderId}/move": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "reminderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Move or change the channel of a pledge reminder (officer verb)",
+        "description": "Supersede-style edit: cancels the pending/failed row and inserts a new pending row, records `moved` on the new row with the superseded row id in `reason`, and requires the mutes’ authorisation pair (`authorisedVia` + `reference`). The five-live-per-pledge cap and one-per-(date, channel) rule apply.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveReminder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The superseding pending reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/pledges/{id}/reminders/{reminderId}/cancel": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "reminderId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Cancel a pledge reminder (officer verb)",
+        "description": "Cancels a pending/failed row with the authorisation pair; sent and cancelled rows are immutable (`409 reminder_immutable`).",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelReminder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cancelled reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/payments/callback": {
       "post": {
         "summary": "Gateway callback (signature-verified, not bearer-protected)",
@@ -34036,6 +35343,9 @@
                       "displayName": "Ada Mensah",
                       "cadence": "essential",
                       "updatedAt": "2026-11-19T07:30:00.000Z",
+                      "quietFrom": "22:00",
+                      "quietHours": 3,
+                      "lifeEventOptOut": false,
                       "mutes": [
                         {
                           "id": "8b9194a5-c6d7-4e4b-9c7d-8e9f01122334",
@@ -34129,6 +35439,9 @@
                       "displayName": "Ada Mensah",
                       "cadence": "essential",
                       "updatedAt": "2026-11-19T07:30:00.000Z",
+                      "quietFrom": "22:00",
+                      "quietHours": 3,
+                      "lifeEventOptOut": false,
                       "mutes": [
                         {
                           "id": "8b9194a5-c6d7-4e4b-9c7d-8e9f01122334",
@@ -34175,6 +35488,451 @@
           },
           "422": {
             "description": "The cadence is outside all, essential, minimal (invalid_cadence).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/reminders": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "The member’s upcoming reminder calendar",
+        "description": "Upcoming pending pledge reminders across the member’s pledges plus their member-added event reminders, sorted by date. Event-plan reminders are not listed here (they arrive as inbox messages, and member-date notices stay out of the USSD list in round 2).",
+        "responses": {
+          "200": {
+            "description": "The combined reminder calendar.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/event-reminders": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        }
+      ],
+      "get": {
+        "summary": "List a member’s own member-added event reminders",
+        "description": "Private to the member’s record; church template text only, five live per member per event, one per (member, event, date, channel). Member-date events are excluded.",
+        "responses": {
+          "200": {
+            "description": "The member-added reminders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberEventReminderList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a member-added event reminder (officer verb)",
+        "description": "Adds a personal reminder on a scheduled event the member belongs to; church template text only, capped at five live per member per event. The authorisation pair is optional on add.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMemberEventReminder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created member-added reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberEventReminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/event-reminders/{id}/move": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Move or change the channel of a member-added event reminder (officer verb)",
+        "description": "Supersede-style edit with the mutes’ authorisation pair; the old row is cancelled and a new pending row is recorded as `moved`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditMemberEventReminder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The superseding reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberEventReminder"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/event-reminders/{id}/cancel": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Cancel a member-added event reminder (officer verb)",
+        "description": "Cancels a pending/failed member-added reminder with the authorisation pair.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelMemberEventReminder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The cancelled reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/members/{memberNo}/event-reminders/{id}/retry": {
+      "parameters": [
+        {
+          "name": "memberNo",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Retry a failed member-added event reminder once (officer verb)",
+        "description": "Resets a failed member-added reminder to pending and re-enqueues one attempt.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The retried reminder.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The requested record was not found.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The request conflicts with the current state.",
             "content": {
               "application/problem+json": {
                 "schema": {

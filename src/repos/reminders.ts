@@ -10,6 +10,7 @@ import {
 import { evaluateSkip } from '../domain/notifications/skip.js';
 import type { DeliveryChannel } from '../domain/notifications/recipients.js';
 import { eventPeriodId, preferenceStates, resolveRecipients } from './notification-recipients.js';
+import { holdReason, quietHoldUntil } from '../domain/notifications/quiet-hours.js';
 
 /**
  * Pledge-reminder dispatch (member-registrations-member-notifications.md, round 1).
@@ -49,6 +50,8 @@ export interface ReminderEventInput {
   actor: string;
   source: string;
   reason: string | null;
+  authorisedVia?: string | null;
+  reference?: string | null;
   at?: Date;
 }
 
@@ -56,19 +59,26 @@ export function reminderRef(id: string): string {
   return `reminder:${id}`;
 }
 
+export function memberReminderRef(id: string): string {
+  return `member_reminder:${id}`;
+}
+
 /** Append one ledger row; the table is append-only and never updated. */
 export async function insertReminderEvent(
   client: DbClient,
   event: ReminderEventInput,
 ): Promise<void> {
+  const reminderKind = event.reminderKind ?? 'pledge';
   await client.query(
     `insert into reminder_events
        (reminder_id, reminder_kind, pledge_id, member_id, kind, scheduled_for, channel,
-        actor, source, reason, at)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        actor, source, reason, authorised_via, reference, at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
     [
-      reminderRef(event.reminderId),
-      event.reminderKind ?? 'pledge',
+      reminderKind === 'member'
+        ? memberReminderRef(event.reminderId)
+        : reminderRef(event.reminderId),
+      reminderKind,
       event.pledgeId,
       event.memberId,
       event.kind,
@@ -77,6 +87,8 @@ export async function insertReminderEvent(
       event.actor,
       event.source,
       event.reason,
+      event.authorisedVia ?? null,
+      event.reference ?? null,
       event.at ?? new Date(),
     ],
   );
@@ -163,6 +175,102 @@ export async function cancelPendingRemindersForEvent(
     [eventId],
   );
   return cancelPending(client, rows, reason, actor, source, at);
+}
+
+/** Event archive/cancel closes every pending member-added reminder attached to the event. */
+export async function cancelPendingMemberEventRemindersForEvent(
+  client: DbClient,
+  eventId: string,
+  reason: string,
+  actor: string,
+  source: string,
+  at: Date = new Date(),
+): Promise<number> {
+  const rows = await client.query<{
+    id: string;
+    member_id: string;
+    scheduled_for: string;
+    channel: string;
+  }>(
+    `select id, member_id, scheduled_for::text as scheduled_for, channel
+       from member_event_reminders
+      where event_id = $1 and status = 'pending'
+      for update`,
+    [eventId],
+  );
+  if (rows.length === 0) return 0;
+  const ids = rows.map((row) => row.id);
+  await client.query(
+    `update member_event_reminders
+        set status = 'cancelled', reason = $2, claimed_at = null, updated_at = $3
+      where id = any($1::uuid[]) and status = 'pending'`,
+    [ids, reason, at],
+  );
+  for (const row of rows) {
+    await insertReminderEvent(client, {
+      reminderId: row.id,
+      reminderKind: 'member',
+      pledgeId: null,
+      memberId: row.member_id,
+      kind: 'cancelled',
+      scheduledFor: row.scheduled_for,
+      channel: row.channel,
+      actor,
+      source,
+      reason,
+      at,
+    });
+    await finaliseChannelOutIn(client, row.channel, memberReminderRef(row.id), 0, at);
+  }
+  return rows.length;
+}
+
+/** Member archive closes the member's pending member-added reminders. */
+export async function cancelPendingMemberEventRemindersForMember(
+  client: DbClient,
+  memberId: string,
+  reason: string,
+  actor: string,
+  source: string,
+  at: Date = new Date(),
+): Promise<number> {
+  const rows = await client.query<{
+    id: string;
+    member_id: string;
+    scheduled_for: string;
+    channel: string;
+  }>(
+    `select id, member_id, scheduled_for::text as scheduled_for, channel
+       from member_event_reminders
+      where member_id = $1 and status = 'pending'
+      for update`,
+    [memberId],
+  );
+  if (rows.length === 0) return 0;
+  const ids = rows.map((row) => row.id);
+  await client.query(
+    `update member_event_reminders
+        set status = 'cancelled', reason = $2, claimed_at = null, updated_at = $3
+      where id = any($1::uuid[]) and status = 'pending'`,
+    [ids, reason, at],
+  );
+  for (const row of rows) {
+    await insertReminderEvent(client, {
+      reminderId: row.id,
+      reminderKind: 'member',
+      pledgeId: null,
+      memberId: row.member_id,
+      kind: 'cancelled',
+      scheduledFor: row.scheduled_for,
+      channel: row.channel,
+      actor,
+      source,
+      reason,
+      at,
+    });
+    await finaliseChannelOutIn(client, row.channel, memberReminderRef(row.id), 0, at);
+  }
+  return rows.length;
 }
 
 /** Member archive/purge closes the member's pending pledge reminders. */
@@ -325,6 +433,17 @@ async function finaliseChannelOutIn(
   );
 }
 
+/** Public seam for the member-added reminder dispatcher. */
+export async function finaliseChannelOut(
+  db: DbClient,
+  channel: string,
+  instanceRef: string,
+  quantity: number,
+  now: Date,
+): Promise<void> {
+  await finaliseChannelOutIn(db, channel, instanceRef, quantity, now);
+}
+
 interface PlanLimits {
   plan_id: string;
   limits: Record<string, unknown>;
@@ -357,8 +476,16 @@ function utcMonthStart(now: Date): string {
  * the non-adjustment reservation is immutable once final.
  */
 async function reserveChannelOut(db: Db, row: ReminderContextRow, now: Date): Promise<boolean> {
-  const channel = row.channel;
-  const ref = reminderRef(row.id);
+  return reserveChannelOutFor(db, row.channel, reminderRef(row.id), now);
+}
+
+/** SP-FR-4 fifth admission point for any reminder row's channel and instance ref. */
+export async function reserveChannelOutFor(
+  db: Db,
+  channel: string,
+  ref: string,
+  now: Date,
+): Promise<boolean> {
   const periodStart = utcMonthStart(now);
   try {
     return await db.transaction(async (tx) => {
@@ -420,6 +547,94 @@ async function reserveChannelOut(db: Db, row: ReminderContextRow, now: Date): Pr
       return true;
     });
   }
+}
+
+/** The church's send-time defaults for quiet-hour evaluation. */
+export async function churchDefaults(db: DbClient): Promise<{
+  sendMode: 'always' | 'window' | 'daily';
+  sendFrom: string;
+  sendTo: string;
+  sendHour: string;
+  churchTimezone: string;
+}> {
+  const [row] = await db.query<{
+    send_mode: 'always' | 'window' | 'daily';
+    send_from: string;
+    send_to: string;
+    send_hour: string;
+    church_timezone: string;
+  }>(
+    `select send_mode, send_from::text as send_from, send_to::text as send_to,
+            send_hour::text as send_hour, church_timezone
+       from notification_defaults where id = 'church'`,
+  );
+  return {
+    sendMode: row?.send_mode ?? 'window',
+    sendFrom: (row?.send_from ?? '08:00').slice(0, 5),
+    sendTo: (row?.send_to ?? '20:00').slice(0, 5),
+    sendHour: (row?.send_hour ?? '14:00').slice(0, 5),
+    churchTimezone: row?.church_timezone ?? 'Africa/Lagos',
+  };
+}
+
+/** One member's quiet-hours settings; absent row/cadence leaves quiet hours off. */
+export async function memberQuietSettings(
+  db: DbClient,
+  memberId: string,
+): Promise<{ quietFrom: string | null; quietHours: number | null; lifeEventOptOut: boolean }> {
+  const [row] = await db.query<{
+    quiet_from: string | null;
+    quiet_hours: number | null;
+    life_event_opt_out: boolean;
+  }>(
+    `select quiet_from::text as quiet_from, quiet_hours, life_event_opt_out
+       from member_notification_settings where member_id = $1`,
+    [memberId],
+  );
+  return {
+    quietFrom: row?.quiet_from ? row.quiet_from.slice(0, 5) : null,
+    quietHours: row?.quiet_hours ?? null,
+    lifeEventOptOut: row?.life_event_opt_out === true,
+  };
+}
+
+/** Record a hold once per open hold window (a repeat hold with the same opening is not duplicated). */
+export async function recordHeldOnce(
+  db: DbClient,
+  input: {
+    reminderId: string;
+    reminderKind: 'pledge' | 'member';
+    pledgeId: string | null;
+    memberId: string;
+    scheduledFor: string;
+    channel: string;
+    reason: string | null;
+    at: Date;
+  },
+): Promise<void> {
+  const ref =
+    input.reminderKind === 'member'
+      ? memberReminderRef(input.reminderId)
+      : reminderRef(input.reminderId);
+  const [latest] = await db.query<{ kind: string; reason: string | null }>(
+    `select kind, reason from reminder_events
+      where reminder_id = $1 order by at desc, id desc limit 1`,
+    [ref],
+  );
+  if (latest?.kind === 'held' && latest.reason === input.reason) return;
+  await insertReminderEvent(db, {
+    reminderId: input.reminderId,
+    reminderKind: input.reminderKind,
+    pledgeId: input.pledgeId,
+    memberId: input.memberId,
+    kind: 'held',
+    scheduledFor: input.scheduledFor,
+    channel: input.channel,
+    actor: 'system',
+    source: 'system',
+    reason: input.reason,
+    at: input.at,
+  });
 }
 
 /** Admission seam used by tests and the tick; reserves this reminder's channel unit. */
@@ -488,6 +703,28 @@ export async function dispatchDueReminders(
           gates.skip !== 'no_contact',
           now,
         );
+        continue;
+      }
+
+      const quiet = await memberQuietSettings(db, row.member_id);
+      const defaults = await churchDefaults(db);
+      const opening = quietHoldUntil(now, 'reminder', quiet, defaults);
+      if (opening.getTime() > now.getTime()) {
+        const reason = holdReason(now, quiet, defaults) ?? 'quiet_hours';
+        await db.query(
+          `update reminders set reason = 'held' where id = $1 and status = 'pending'`,
+          [row.id],
+        );
+        await recordHeldOnce(db, {
+          reminderId: row.id,
+          reminderKind: 'pledge',
+          pledgeId: row.pledge_id,
+          memberId: row.member_id,
+          scheduledFor: row.scheduled_for,
+          channel: row.channel,
+          reason,
+          at: now,
+        });
         continue;
       }
 
@@ -591,6 +828,29 @@ export async function deliverPledgeReminder(
     // an earlier admission; finalise it to 0 (a sent row's unit is already
     // final 1, so this update is a no-op there).
     await finaliseChannelOutIn(db, row.channel, reminderRef(row.id), 0, now);
+    return;
+  }
+
+  // Quiet hours (and the church window) are re-checked at dispatch: a held row
+  // stays pending and its hold is recorded once per open window.
+  const quiet = await memberQuietSettings(db, row.member_id);
+  const defaults = await churchDefaults(db);
+  const opening = quietHoldUntil(now, 'reminder', quiet, defaults);
+  if (opening.getTime() > now.getTime()) {
+    const reason = holdReason(now, quiet, defaults) ?? 'quiet_hours';
+    await db.query(`update reminders set reason = 'held' where id = $1 and status = 'pending'`, [
+      row.id,
+    ]);
+    await recordHeldOnce(db, {
+      reminderId: row.id,
+      reminderKind: 'pledge',
+      pledgeId: row.pledge_id,
+      memberId: row.member_id,
+      scheduledFor: row.scheduled_for,
+      channel: row.channel,
+      reason,
+      at: now,
+    });
     return;
   }
 

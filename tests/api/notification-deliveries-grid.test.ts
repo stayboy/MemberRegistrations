@@ -60,7 +60,12 @@ async function publishAndFanOut(eventId: string, name: string): Promise<string> 
     },
   });
   const instanceId = made.instances[0]!.id;
-  await fanOutInstance(harness.db, instanceId);
+  await fanOutInstance(
+    harness.db,
+    instanceId,
+    {},
+    new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+  );
   return instanceId;
 }
 
@@ -406,7 +411,12 @@ describe('GET /v1/notification-summary', () => {
       },
     });
     const instanceId = made.instances[0]!.id;
-    await fanOutInstance(harness.db, instanceId);
+    await fanOutInstance(
+      harness.db,
+      instanceId,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     await harness.db.query(
       `update notification_slot_instances
