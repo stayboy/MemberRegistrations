@@ -3,7 +3,7 @@
 |                        |                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Status                 | ACCEPTED - owner answered 2026-12-22; spec amendment + re-approval next                                             |
-| Tier                   | 1                                                                                                                   |
+| Tier                   | 2 - Reviewed                                                                                                        |
 | Mode                   | `attended`                                                                                                          |
 | Base                   | `6e0913b`                                                                                                           |
 | Review rounds          | 0                                                                                                                   |
@@ -337,17 +337,25 @@ gate-run 2026-12-22T04:08:26.432Z profile=fast steps=3/4 lines=28 bytes=2108
 The round is accepted when the owner's answers are recorded here and in the spec, and the parent has presented the
 seat's round rather than a paraphrase.
 
+## Review
+
+Seat: consistent - the `Implementer` row names `parent opencode/deepseek-v4.1-flash-free` (the `grill-flash` seat that wrote this grill round); this document carries no implementation diff, and the owner's answers are recorded in `## Answers`.
+
 ## Mock sign-off
 
-n/a - no mock written, re-cut or signed by this round. The signed event states it reasons about are listed in
-`documents/rounds/member-reminder-calendar.md` (`## Mock sign-off`), and Q1, Q4 and Q15 name the drawings or catalogue
-entries a later round would cut or re-cut.
+| Surface                                               | Mock                                                            | State                                   | Coverage          | Basis                                         |
+| ----------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------- | ----------------- | --------------------------------------------- |
+| Event detail - standing Funeral event, Add occurrence | `mockups/v2-events/36-event-detail-standing-add-occurrence.png` | 36-event-detail-standing-add-occurrence | signed 2026-12-22 | owner-signed standing detail + add occurrence |
+
+Mock coverage: claimed 0 · e2e-only 0 · deferred 0 · prose 1
 
 ## Mock parity
 
 n/a - no surface changed; this round is documents only.
 
 ## Deviations
+
+- Tier 2 parent-authored: this is a grill round document only (no source or UI code); the `grill-flash` seat wrote the frontier and answers, feeding the Tier 2 member-reminder-calendar build whose diff sets the R4 floor.
 
 - The owner's direct question (2026-12-21/22: "how do you add funeral events, wedding events, naming ceremonies. these
   could use memberdate or not. funeral for instance, could be a relative as well. it could be attended or not attended")

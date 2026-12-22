@@ -3,7 +3,7 @@
 |                        |                                                                                                                       |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Status                 | ACCEPTED - owner answered 2026-12-21; spec amendment + re-approval next                                               |
-| Tier                   | 1                                                                                                                     |
+| Tier                   | 2 - grill round feeding the Tier 2 member-reminder-calendar build                                                     |
 | Mode                   | `attended`                                                                                                            |
 | Base                   | `774fb5f`                                                                                                             |
 | Review rounds          | 0                                                                                                                     |
@@ -241,11 +241,26 @@ Acceptance criteria:
 
 gate-run 2026-12-21T18:21:50.865Z profile=fast steps=4/4 lines=4 bytes=1071
 
+## Mock sign-off
+
+| Surface                                   | Mock                                                | Capture                          | sha256                                                             | Signer | Date         | Verdict |
+| ----------------------------------------- | --------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------ | ------ | ------------ | ------- |
+| Event detail - member-date (non-attended) | `mockups/v2-events/34-event-detail-member-date.png` | n/a - mock folder is git-ignored | `3311dcc2739daaf41d50b1ceebf1ee7fa9583ae23146ced28a3bb417b214b171` | owner  | `2026-12-21` | signed  |
+
+Mock coverage: claimed 0 · e2e-only 0 · deferred 0 · prose 1
+
+The catalogue state `34-event-detail-member-date` in `documents/mock-claims/v2-events.json` carries
+`coverage: signed`; this grill's member-date occurrences shipped in that signed state.
+
 ## Acceptance
 
-Pending the owner's answers. The round is accepted when the answered frontier is recorded in the spec (the
-owning document) and reflected in the round-2 scope, and the parent has presented the round rather than a
-paraphrase.
+Accepted by the owner's answers of 2026-12-21 (recorded in `## Answers`). The next step is the spec
+amendment and its re-approval; no code is authorised until then.
+
+## Review
+
+Seat: pending - the Tier 2 reviewer verdict follows the spec amendment and the build slice; this grill
+round carries no code for a reviewer to read.
 
 ## Deviations
 
@@ -257,3 +272,5 @@ paraphrase.
   dispatch, per AGENTS section 2.
 - The spec currently names "birthday occurrences" without a stored marker that selects the generator; Q1 is
   that gap, not a preference.
+- Tier 2 parent-authored: the grill seat authored this document and no worker code exists in this round; the
+  parent integrates the text, and the round sits at the floor the `ui/src/` and migration diff sets.

@@ -30,14 +30,30 @@ test('the events list shows one parent row with its audience, next occurrence an
   await expect(table.getByText('2 attached')).toBeVisible();
   await expect(table.getByRole('link', { name: 'Leaders retreat' })).toBeVisible();
   await expect(table.getByText('EVT-2026-777 · Main auditorium', { exact: true })).toBeVisible();
-  // The footer counts the loaded rows themselves.
+  // The footer counts the loaded rows themselves by the event axes.
   await expect(
-    page.getByText('4 events in this window · 1 recurring · 0 period · 3 standalone', {
-      exact: true,
-    }),
+    page.getByText(
+      '4 events in this window · 4 attended · 0 non-attended · 0 member-date · 0 open-ended',
+      { exact: true },
+    ),
   ).toBeVisible();
-  // The dead series filter is gone; the window is the only list control.
+  // The dead series filter is gone; the shipped landing carries search, the axis filters
+  // and the Open-ended toggle.
   await expect(page.getByRole('combobox', { name: 'Series filter' })).toHaveCount(0);
+  const search = page.getByRole('searchbox', {
+    name: 'Search events by name, event number, venue or subject',
+  });
+  await expect(search).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Event type filter' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Occurrence source filter' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Member-date anchor filter' })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Event status filter' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Open-ended' })).toHaveCount(1);
+  // The free-text search narrows the loaded window rows without a server round-trip.
+  await search.fill('Leaders retreat');
+  await expect(table.getByRole('link', { name: 'Leaders retreat' })).toBeVisible();
+  await expect(table.getByRole('link', { name: 'Sunday Service' })).toHaveCount(0);
+  await search.fill('');
   // FR-5/FR-2: the recurring row names the schedule it repeats.
   await expect(table.getByText('Weekly on Sunday', { exact: true }).first()).toBeVisible();
 });

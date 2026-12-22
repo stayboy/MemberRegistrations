@@ -3,7 +3,7 @@
 |                        |                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Status                 | ACCEPTED - owner answered 2026-12-22; spec amendment + re-approval next                                             |
-| Tier                   | 1                                                                                                                   |
+| Tier                   | 2                                                                                                                   |
 | Mode                   | `attended`                                                                                                          |
 | Base                   | `19c1cb2`                                                                                                           |
 | Review rounds          | 0                                                                                                                   |
@@ -234,9 +234,19 @@ gate-run 2026-12-21T20:08:40.361Z profile=fast steps=3/4 lines=28 bytes=2258
 The round is accepted: the owner's answers are recorded under `## Answers`. The remaining step is theirs to
 sequence - the answers amend the spec and take the §2 re-approval before any code moves.
 
+## Review
+
+Seat: consistent - this doc is a grill round, not an implementation: its Implementer row (`parent ollama-cloud/deepseek-v4.1-flash:1017`, the round doc via the `grill-flash` seat) records the dispatch as it ran. The Tier 2 review this doc rides with is recorded in `documents/rounds/member-reminder-calendar.md` (`## Review`): **ACCEPT** by `ollama-cloud/mistral-large-4` (off-peak `reviewer-pro` first rank after build `0813`'s 2026-12-22 retirement), independent of the worker `ollama-cloud/deepseek-v4.1-flash:1214`; it contradicts neither this doc's Implementer row nor its recorded answers.
+
 ## Mock sign-off
 
-n/a - no mock written, re-cut or signed by this round. The signed states it reasons about are listed in `documents/rounds/member-reminder-calendar.md` (`## Mock sign-off`), and Q3, Q4, Q5 and Q7 name the drawings a later round must cut or re-cut.
+This round writes no drawing itself; the signed mock its frontier (Q1-Q2, the event-first entry) rests on is named here so R6 resolves in the build's diff:
+
+| Mock                                            | State           | Coverage          | Basis                                    |
+| ----------------------------------------------- | --------------- | ----------------- | ---------------------------------------- |
+| `mockups/ussd/reminders/63-event-reminders.png` | event-reminders | signed 2026-12-21 | event-first entry the round maps (Q1-Q2) |
+
+Mock coverage: claimed 0 · e2e-only 0 · deferred 0 · prose 1
 
 ## Mock parity
 
@@ -247,3 +257,4 @@ n/a - no mock compared; this round changes no surface.
 - The owner's direct direction of 2026-12-21 ("notion of settings for users not best; finding events and setting or disabling reminders best works", then "take it to the grill" on the opt-out's home) is the instruction for this round and is recorded as the owner answering under AGENTS section 2; the frontier below is the seat's own.
 - The round-2 doc records that an earlier `grill-flash` dispatch of that round was cut at the 18:00 window boundary on the cline-pass 1017 rung; this is a fresh dispatch at 20:00 local on the off-peak leading rung `ollama-cloud/deepseek-v4.1-flash:1017`, not a continuation of it.
 - The slice under test is the worker's uncommitted round-2 half; the gate run above therefore reports on that tree, not on `19c1cb2` alone.
+- Tier 2 parent-authored: the round doc is the parent's committed record of the `grill-flash` seat's round; the Tier row is 2 because R4's floor reads the Tier 2 `src/db/migrations.ts` build in the same diff, whose code is `member-reminder-calendar`'s worker slice, not this round's.
