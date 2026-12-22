@@ -87,6 +87,12 @@ export const SECTIONS: readonly NavSection[] = [
         description: 'Events and their meeting dates.',
       },
       {
+        label: 'Open-ended events',
+        path: '/events/open-ended',
+        icon: ClockRegular,
+        description: 'Audit non-attended events with no end date and archive the stale ones.',
+      },
+      {
         label: 'Offerings',
         path: '/events/offerings',
         icon: MoneyRegular,

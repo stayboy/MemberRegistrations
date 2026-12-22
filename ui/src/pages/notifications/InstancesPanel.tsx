@@ -212,7 +212,15 @@ function InstanceGroupBody({
     kindCounts.set(instance.kind, (kindCounts.get(instance.kind) ?? 0) + 1);
   }
   const dateLabel = group.date
-    ? `${weekdayShort(group.date)} ${formatDate(group.date)}`
+    ? `${weekdayShort(group.date)} ${formatDate(group.date)}${
+        group.venue ? ` · ${group.venue}` : ''
+      }${
+        group.memberName
+          ? ` · ${group.memberName}${group.memberNo ? ` (${group.memberNo})` : ''}`
+          : group.memberNo
+            ? ` · ${group.memberNo}`
+            : ''
+      }`
     : `At revise · ${formatInstantDate(group.firstSendAt)}`;
 
   return (

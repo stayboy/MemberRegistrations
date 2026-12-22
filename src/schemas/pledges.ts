@@ -105,9 +105,91 @@ export const reminderListSchema = z.object({
   items: z.array(reminderSchema),
 });
 
-export const addReminderSchema = z.object({
-  scheduledFor: dateStringSchema,
+const authorisationFields = {
+  authorisedVia: z.enum(['in_person', 'phone', 'ussd_code']).optional(),
+  reference: z.string().trim().min(1).optional(),
+};
+
+function checkAuthPair(
+  value: { authorisedVia?: string; reference?: string },
+  ctx: z.RefinementCtx,
+): void {
+  if ((value.authorisedVia === undefined) !== (value.reference === undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['reference'],
+      message: 'authorisedVia and reference must be sent together',
+    });
+  }
+}
+
+export const addReminderSchema = z
+  .object({
+    scheduledFor: dateStringSchema,
+    channel: reminderChannelSchema,
+    ...authorisationFields,
+  })
+  .strict()
+  .refine((value) => (value.authorisedVia === undefined) === (value.reference === undefined), {
+    message: 'authorisedVia and reference must be sent together',
+  });
+
+export const moveReminderSchema = z
+  .object({
+    scheduledFor: dateStringSchema.optional(),
+    channel: reminderChannelSchema.optional(),
+    authorisedVia: z.enum(['in_person', 'phone', 'ussd_code']),
+    reference: z.string().trim().min(1),
+  })
+  .strict()
+  .refine((value) => value.scheduledFor !== undefined || value.channel !== undefined, {
+    message: 'supply scheduledFor, channel, or both',
+  });
+
+export const cancelReminderSchema = z
+  .object({
+    authorisedVia: z.enum(['in_person', 'phone', 'ussd_code']),
+    reference: z.string().trim().min(1),
+  })
+  .strict();
+
+export const addMemberEventReminderSchema = z
+  .object({
+    eventId: z.string().uuid(),
+    scheduledFor: dateStringSchema,
+    channel: reminderChannelSchema,
+    ...authorisationFields,
+  })
+  .strict()
+  .superRefine(checkAuthPair);
+
+export const editMemberEventReminderSchema = z
+  .object({
+    scheduledFor: dateStringSchema.optional(),
+    channel: reminderChannelSchema.optional(),
+    authorisedVia: z.enum(['in_person', 'phone', 'ussd_code']),
+    reference: z.string().trim().min(1),
+  })
+  .strict()
+  .refine((value) => value.scheduledFor !== undefined || value.channel !== undefined, {
+    message: 'supply scheduledFor, channel, or both',
+  });
+
+export const cancelMemberEventReminderSchema = cancelReminderSchema;
+
+export const memberEventReminderSchema = z.object({
+  id: z.string(),
+  eventId: z.string(),
+  scheduledFor: z.string(),
   channel: reminderChannelSchema,
+  templateId: z.string(),
+  status: z.string(),
+  reason: z.string().nullable(),
+  sentAt: z.string().nullable(),
+});
+
+export const memberEventReminderListSchema = z.object({
+  items: z.array(memberEventReminderSchema),
 });
 
 /** Honor is recorded on payment and carries no body. */

@@ -214,7 +214,7 @@ export async function seedEvent(db: Db, input: SeedEventInput): Promise<SeededEv
         `insert into event_occurrences (
            event_id, date, start_time, end_time, status, note, venue_type
          ) values ($1,$2,$3,$4,$5,$6,$7)
-         on conflict (event_id, date) do update
+         on conflict (event_id, date, venue) where member_id is null do update
            set start_time = excluded.start_time,
                end_time = excluded.end_time,
                status = excluded.status,

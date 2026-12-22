@@ -20,6 +20,8 @@ export interface AudienceMember {
   /** `joined_on`, or the creation date when it was never recorded. */
   joinedOn: string;
   dob: string | null;
+  /** Nullable wedding date; drives wedding-anniversary member-date eligibility. */
+  weddingOn?: string | null;
   gender: string;
   isPresbyter: boolean;
   membershipStatus: string;

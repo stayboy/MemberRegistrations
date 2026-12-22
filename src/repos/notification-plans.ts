@@ -84,6 +84,7 @@ import { recipientsAt, resolveRecipients } from './notification-recipients.js';
 import type { PlanOpeningInput } from './plan-opener.js';
 import type { FlierLocator, FlierStore } from '../storage/flier-store.js';
 import { flierStorageKey } from '../storage/flier-store.js';
+import { projectedMemberDateSends } from './member-date-projection.js';
 
 export type NotificationPlanDetail = z.infer<typeof notificationPlanSchema>;
 
@@ -118,10 +119,10 @@ export class NotificationPlanRepository {
     const [event] = await client.query<EventRow>(EVENT_SQL, [eventId]);
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
     const occurrences = await client.query<OccurrenceRow>(
-      `select id, date::text as date, start_time, end_time, status
+      `select id, date::text as date, start_time, end_time, status, member_id
          from event_occurrences
         where event_id = $1
-        order by date`,
+        order by date, id`,
       [eventId],
     );
     return {
@@ -132,11 +133,16 @@ export class NotificationPlanRepository {
         startTime: event.start_time,
         endTime: event.end_time,
         timezone: event.timezone,
+        eventType: event.event_type === 'non_attended' ? 'non_attended' : 'attended',
+        occurrenceSource: (event.occurrence_source ?? null) as PlanEventFacts['occurrenceSource'],
+        memberDateField: (event.member_date_field ?? null) as PlanEventFacts['memberDateField'],
         occurrences: occurrences.map((occurrence) => ({
+          id: occurrence.id,
           date: occurrence.date,
           startTime: occurrence.start_time,
           endTime: occurrence.end_time,
           status: occurrence.status,
+          memberId: occurrence.member_id ?? null,
         })),
       },
     };
@@ -401,13 +407,17 @@ export class NotificationPlanRepository {
     revision?: number,
   ): Promise<InstanceRow[]> {
     return client.query<InstanceRow>(
-      `select id, plan_id, kind, revision, occurrence_date::text as occurrence_date,
-              send_at, delivery_at, status, recipient_count, sent_count,
-              skipped_count, failed_count, change_notice_id, inbox_skipped,
-              cancellation_code, cancellation_reason, cancelled_at, cancelled_by
-         from notification_slot_instances
-        where plan_id = $1 ${revision === undefined ? '' : 'and revision = $2'}
-        order by send_at, id`,
+      `select i.id, i.plan_id, i.kind, i.revision, i.occurrence_date::text as occurrence_date,
+              o.venue as occurrence_venue, m.member_no, m.other_names as member_other_names,
+              coalesce(nullif(btrim(concat_ws(' ', m.first_name, m.last_name)), ''), m.other_names) as member_name,
+              i.send_at, i.delivery_at, i.status, i.recipient_count, i.sent_count,
+              i.skipped_count, i.failed_count, i.change_notice_id, i.inbox_skipped,
+              i.cancellation_code, i.cancellation_reason, i.cancelled_at, i.cancelled_by
+         from notification_slot_instances i
+         left join event_occurrences o on o.id = i.occurrence_id
+         left join members m on m.id = o.member_id
+        where i.plan_id = $1 ${revision === undefined ? '' : 'and i.revision = $2'}
+        order by i.send_at, i.id`,
       revision === undefined ? [planId] : [planId, revision],
     );
   }
@@ -419,6 +429,9 @@ export class NotificationPlanRepository {
       kind: row.kind,
       revision: row.revision,
       occurrenceDate: row.occurrence_date,
+      occurrenceVenue: row.occurrence_venue ?? null,
+      memberNo: row.member_no ?? null,
+      memberName: row.member_name ?? null,
       sendAt: iso(row.send_at)!,
       deliveryAt: iso(row.delivery_at),
       status: row.status,
@@ -511,7 +524,7 @@ export class NotificationPlanRepository {
     if (offerable.length === 1) {
       const head = await this.newestReady(client, offerable[0]!.id);
       const fault = structuralOpenFault(
-        notificationSchedule(head?.schedule).map((slot) => ({
+        effectiveSchedule(head?.schedule, facts).map((slot) => ({
           kind: slot.kind,
           anchor: slot.anchor,
           offsetMinutes: slot.offsetMinutes,
@@ -802,7 +815,7 @@ export class NotificationPlanRepository {
     acknowledgement?: NotificationPlanRevisionInput['acknowledgement'],
     designs?: ReadonlyMap<string, DesignEntry>,
   ): Promise<{ slots: SlotRow[]; created: number; smsReach: number }> {
-    const schedule = notificationSchedule(ready.schedule);
+    const schedule = effectiveSchedule(ready.schedule, facts);
     const inputs = planSlotInputs(schedule);
     assertTriggerCanHonourStarts(inputs, this.triggerMinutes);
     const resolved = withinHorizon(futureInstances(assertSlots(inputs, facts, now), now), now);
@@ -992,14 +1005,20 @@ export class NotificationPlanRepository {
     defaults: SendDefaults,
     designs?: ReadonlyMap<string, DesignEntry>,
   ): Promise<number> {
-    const occurrenceIds = new Map(
-      (
-        await client.query<{ id: string; date: string }>(
-          `select id, date::text as date from event_occurrences where event_id = $1`,
-          [eventId],
-        )
-      ).map((row) => [row.date, row.id]),
+    const occurrenceRows = await client.query<{
+      id: string;
+      date: string;
+      member_id: string | null;
+    }>(
+      `select id, date::text as date, member_id from event_occurrences where event_id = $1 order by date, id`,
+      [eventId],
     );
+    const occurrenceIds = new Map<string, string>();
+    const memberOccurrenceIds = new Map<string, string>();
+    for (const row of occurrenceRows) {
+      if (row.member_id) memberOccurrenceIds.set(`${row.date}|${row.member_id}`, row.id);
+      else if (!occurrenceIds.has(row.date)) occurrenceIds.set(row.date, row.id);
+    }
     // FR-70/N-2: a `revision`-anchored slot materialises **exactly once per plan
     // revision**, whether the opener was Revise or a publish. The daily horizon
     // job re-resolves that slot against a later "now", which is a different
@@ -1017,6 +1036,13 @@ export class NotificationPlanRepository {
       const slot = schedule[entry.sortOrder]!;
       const slotKey = designKeyFor(slot.kind, positions[entry.sortOrder]!.positionInKind);
       const flierId = designs ? (resolveDesign(designs, slotKey).entry?.id ?? null) : null;
+      const occurrenceId = entry.occurrenceId
+        ? entry.occurrenceId
+        : entry.occurrenceDate
+          ? entry.memberId
+            ? (memberOccurrenceIds.get(`${entry.occurrenceDate}|${entry.memberId}`) ?? null)
+            : (occurrenceIds.get(entry.occurrenceDate) ?? null)
+          : null;
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
@@ -1029,7 +1055,7 @@ export class NotificationPlanRepository {
           slotId,
           entry.kind,
           revision,
-          entry.occurrenceDate ? (occurrenceIds.get(entry.occurrenceDate) ?? null) : null,
+          occurrenceId,
           entry.occurrenceDate,
           entry.instant,
           applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults),
@@ -1126,7 +1152,7 @@ export class NotificationPlanRepository {
           return this.detail(tx, { event, facts });
         }
         const currentSlots = await this.slots(tx, plan.id, inForce.revision);
-        if (sameSchedule(currentSlots, notificationSchedule(newest.schedule))) {
+        if (sameSchedule(currentSlots, effectiveSchedule(newest.schedule, facts))) {
           // An identical schedule moves no instance: that stays a Re-freeze.
           return this.detail(tx, { event, facts });
         }
@@ -1193,7 +1219,7 @@ export class NotificationPlanRepository {
 
       // FR-22: carry the predecessor's design set forward exactly for the keys
       // this revision schedules (new tokens, copied objects; orphans drop silently).
-      const schedule = notificationSchedule(ready.schedule);
+      const schedule = effectiveSchedule(ready.schedule, facts);
       const positions = slotPositions(planSlotInputs(schedule));
       const scheduled = scheduledDesignKeys(
         schedule.map((slot, index) => ({
@@ -1286,7 +1312,7 @@ export class NotificationPlanRepository {
     }
 
     // 3. The structural faults hold rather than refuse.
-    const schedule = notificationSchedule(picked.ready.schedule);
+    const schedule = effectiveSchedule(picked.ready.schedule, facts);
     const inputs = planSlotInputs(schedule);
     if (structuralOpenFault(inputs, facts, now, this.triggerMinutes)) return null;
     const resolved = withinHorizon(upcomingInstances(assertSlots(inputs, facts, now), now), now);
@@ -1887,6 +1913,7 @@ export class NotificationPlanRepository {
     const smsBodies = built.smsBodies;
 
     const { matched, counts } = await previewCounts(this.db, eventId, at, now);
+    const projection = await projectedMemberDateSends(this.db, [eventId], schedule, now);
 
     return {
       revision: inForce.revision,
@@ -1896,6 +1923,7 @@ export class NotificationPlanRepository {
       blocks,
       counts,
       smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
+      ...projection,
     };
   }
 
@@ -2122,14 +2150,21 @@ export function displayName(
 const EVENT_SQL = `
   select e.id, e.name, e.status, e.timezone, e.period_id,
          e.start_time, e.end_time, e.venue_name, e.period_name,
-         coalesce(
-           (select min(o.date) from event_occurrences o where o.event_id = e.id),
-           (e.created_at at time zone e.timezone)::date
-         )::text as start_date,
-         coalesce(
-           (select max(o.date) from event_occurrences o where o.event_id = e.id),
-           (e.created_at at time zone e.timezone)::date
-         )::text as end_date
+         e.event_type, e.occurrence_source, e.member_date_field,
+         case when e.event_type = 'non_attended'
+           then e.start_date::text
+           else coalesce(
+             (select min(o.date) from event_occurrences o where o.event_id = e.id),
+             (e.created_at at time zone e.timezone)::date
+           )::text
+         end as start_date,
+         case when e.event_type = 'non_attended'
+           then e.end_date::text
+           else coalesce(
+             (select max(o.date) from event_occurrences o where o.event_id = e.id),
+             (e.created_at at time zone e.timezone)::date
+           )::text
+         end as end_date
     from events e
    where e.id = $1`;
 
@@ -2143,8 +2178,11 @@ interface EventRow extends Row {
   end_time: string | null;
   venue_name: string | null;
   period_name: string | null;
+  event_type: string;
+  occurrence_source: string | null;
+  member_date_field: string | null;
   start_date: string;
-  end_date: string;
+  end_date: string | null;
 }
 
 interface OccurrenceRow extends Row {
@@ -2153,6 +2191,7 @@ interface OccurrenceRow extends Row {
   start_time: string | null;
   end_time: string | null;
   status: string;
+  member_id: string | null;
 }
 
 interface EventContext {
@@ -2269,6 +2308,9 @@ interface InstanceRow extends Row {
   kind: NotificationInstance['kind'];
   revision: number;
   occurrence_date: string | null;
+  occurrence_venue: string | null;
+  member_no: string | null;
+  member_name: string | null;
   send_at: Date | string;
   delivery_at: Date | string | null;
   status: NotificationInstance['status'];
@@ -2319,6 +2361,37 @@ function notificationSchedule(value: unknown): NotificationTemplateScheduleSlot[
       offsetMinutes: Number(slot.offsetMinutes),
     };
   });
+}
+
+/** The member-date default plan: announce at occurrence 09:00 local, reminder at −1440. */
+export const MEMBER_DATE_DEFAULT_SCHEDULE: NotificationTemplateScheduleSlot[] = [
+  {
+    slotId: 'member-date-announce',
+    kind: 'announce',
+    anchor: 'occurrence_start',
+    offsetMinutes: 0,
+  },
+  {
+    slotId: 'member-date-reminder',
+    kind: 'reminder',
+    anchor: 'occurrence_start',
+    offsetMinutes: -1440,
+  },
+];
+
+function effectiveSchedule(
+  value: unknown,
+  facts: PlanEventFacts,
+): NotificationTemplateScheduleSlot[] {
+  const parsed = notificationSchedule(value);
+  if (
+    parsed.length === 0 &&
+    facts.eventType === 'non_attended' &&
+    facts.occurrenceSource === 'member_date'
+  ) {
+    return MEMBER_DATE_DEFAULT_SCHEDULE.map((slot) => ({ ...slot }));
+  }
+  return parsed;
 }
 
 /** The schedule as the pure resolver takes it (its `slotId` is not part of resolution). */

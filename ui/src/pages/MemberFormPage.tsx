@@ -1421,6 +1421,19 @@ function MemberFormView({
                     />
                   </Field>
 
+                  <Field
+                    label="Wedding on"
+                    validationState={errors.weddingOn ? 'error' : 'none'}
+                    validationMessage={errors.weddingOn}
+                    hint="Optional; the wedding-anniversary notices read it"
+                  >
+                    <Input
+                      type="date"
+                      value={values.weddingOn}
+                      onChange={(_, data) => setField('weddingOn', data.value)}
+                    />
+                  </Field>
+
                   {/* MR-5: the assembly join date has no input any more. The model keeps the
                         value so an edit leaves the stored date untouched. */}
                   <Field
@@ -1890,8 +1903,9 @@ function MemberFormView({
                   Church and involvement
                 </h3>
                 <div className={styles.reviewGrid}>
-                  <ReviewItem label="Joined on" value={values.joinedOn || '—'} />
-                  <ReviewItem label="Came from" value={values.cameFrom || '—'} />
+                  <ReviewItem label="Joined on" value={values.joinedOn || '-'} />
+                  <ReviewItem label="Wedding on" value={values.weddingOn || '-'} />
+                  <ReviewItem label="Came from" value={values.cameFrom || '-'} />
                   <ReviewItem label="Moved out" value={values.movedOutOn || '—'} />
                   <ReviewItem label="Moved to" value={values.movedToAssembly || '—'} />
                   <ReviewItem label="Presbyter" value={values.isPresbyter ? 'Yes' : 'No'} />

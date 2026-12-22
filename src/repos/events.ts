@@ -7,13 +7,17 @@ import {
   SessionClosedError,
   ValidationError,
 } from '../errors/domain-errors.js';
-import { sqlState } from '../errors/sqlstate.js';
+import { sqlConstraint, sqlState } from '../errors/sqlstate.js';
+import { generateMemberDateOccurrencesForEvent } from './member-date-occurrences.js';
 import { ageInYears } from '../domain/age.js';
 import { assertDate } from '../domain/contacts.js';
 import { shiftDate, todayIn, validateRrule } from '../domain/series.js';
 import { resolveCalendarOccurrences, resolveSeriesOccurrences } from './occurrences.js';
 import { sweepOccurrenceCancelled } from './notification-instances.js';
-import { cancelPendingRemindersForEvent } from './reminders.js';
+import {
+  cancelPendingRemindersForEvent,
+  cancelPendingMemberEventRemindersForEvent,
+} from './reminders.js';
 import type { PlanOpener } from './plan-opener.js';
 import type { NotificationOpenedPlan } from '../schemas/notifications.js';
 import {
@@ -71,6 +75,8 @@ export interface EventSessionItem {
   endTime: string | null;
   status: EventSessionStatus;
   venueType?: VenueType;
+  venue?: string;
+  subject?: string;
   /**
    * The session's latest capture of either channel (later `asOf`, then recorded
    * time, then id), with the shared close state. Null when the session has no
@@ -86,6 +92,10 @@ export interface EventSessionItem {
   source: SessionSource;
 }
 
+export type EventType = 'attended' | 'non_attended';
+export type OccurrenceSource = 'series' | 'manual' | 'member_date';
+export type MemberDateField = 'dob' | 'joined_on' | 'wedding_on';
+
 export interface EventItem {
   id: string;
   /** Null while a series-minted event has not been assigned an event number yet. */
@@ -95,7 +105,7 @@ export interface EventItem {
   ministry: { code: string; name: string } | null;
   timezone: string;
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   startTime: string;
   endTime: string | null;
   venueType: VenueType;
@@ -103,6 +113,9 @@ export interface EventItem {
   description: string | null;
   status: EventStatus;
   source: EventSource;
+  eventType: EventType;
+  occurrenceSource: OccurrenceSource | null;
+  memberDateField: MemberDateField | null;
   /** False = headcount-only; per-member attendance does not apply. */
   tracksMembers: boolean;
   /**
@@ -134,6 +147,8 @@ interface StoredSession {
   end_time?: string | null;
   status?: string;
   venue_type?: string | null;
+  venue?: string | null;
+  subject?: string | null;
   note?: string | null;
 }
 
@@ -143,6 +158,8 @@ interface WrittenSession {
   endTime?: string | null;
   status?: EventSessionStatus;
   venueType?: VenueType;
+  venue?: string | null;
+  subject?: string | null;
   note?: string | null;
 }
 
@@ -210,6 +227,9 @@ type EventRow = {
   venue_name: string | null;
   description: string | null;
   status: string;
+  event_type: string;
+  occurrence_source: string | null;
+  member_date_field: string | null;
   tracks_members: boolean;
   presbyter_only: boolean;
   sessions: unknown;
@@ -242,6 +262,9 @@ const EVENT_COLUMNS = `
   e.venue_name,
   e.description,
   e.status,
+  e.event_type,
+  e.occurrence_source,
+  e.member_date_field,
   e.tracks_members,
   e.presbyter_only,
   occ.sessions,
@@ -262,6 +285,8 @@ const EVENT_FROM = `
                  'end_time', o.end_time,
                  'status', o.status,
                  'venue_type', o.venue_type,
+                 'venue', o.venue,
+                 'subject', o.subject,
                  'note', o.note
                )
                order by o.date
@@ -270,8 +295,10 @@ const EVENT_FROM = `
            ) as sessions,
            count(*) as occurrence_count,
            count(*) filter (where o.status = 'cancelled') as cancelled_count,
-           min(o.date) as start_date,
-           max(o.date) as end_date,
+           case when e.event_type = 'non_attended' then e.start_date else min(o.date) end
+             as start_date,
+           case when e.event_type = 'non_attended' then e.end_date else max(o.date) end
+             as end_date,
            exists (
              select 1 from event_recurrence_versions rv where rv.event_id = e.id
            ) as is_series
@@ -433,14 +460,15 @@ where id = $1
 
 const INSERT_OCCURRENCE_SQL = `
 insert into event_occurrences (
-  event_id, date, start_time, end_time, status, note, venue_type
-) values ($1,$2,$3,$4,$5,$6,$7)
-on conflict (event_id, date) do update
+  event_id, date, start_time, end_time, status, note, venue_type, venue, subject
+) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+on conflict (event_id, date, venue) where member_id is null do update
   set start_time = excluded.start_time,
       end_time = excluded.end_time,
       status = excluded.status,
       note = excluded.note,
       venue_type = excluded.venue_type,
+      subject = excluded.subject,
       updated_at = now()
 `;
 
@@ -642,6 +670,8 @@ function normalizeSessions(
       end_time: session.endTime === undefined ? endTime : session.endTime,
       status: session.status ?? 'scheduled',
       venue_type: session.venueType ?? null,
+      venue: (session.venue ?? '').trim(),
+      subject: session.subject?.trim() ? session.subject.trim() : null,
       note: note ? note : null,
     };
   });
@@ -711,6 +741,9 @@ function etagFor(row: EventRowCore): string {
     row.status,
     row.tracks_members,
     row.presbyter_only,
+    row.event_type,
+    row.occurrence_source,
+    row.member_date_field,
     parseJsonArray(row.sessions),
   ]);
   return `"e${createHash('sha256').update(payload).digest('hex').slice(0, 24)}"`;
@@ -745,6 +778,11 @@ interface ParentCoreRow extends Row {
   tracks_members: boolean;
   status: string;
   archived_at: unknown;
+  event_type: string;
+  occurrence_source: string | null;
+  member_date_field: string | null;
+  stored_start_date: unknown;
+  stored_end_date: unknown;
 }
 
 interface NormalizedSchedule {
@@ -928,14 +966,127 @@ function cycleRangeLabel(dates: readonly string[]): string {
   return `${fromDay} ${month(fromMonth)} ${fromYear} - ${toDay} ${month(toMonth)} ${toYear}`;
 }
 
-function assertOccurrenceDates(dates: string[]): void {
+type LifeEventKind = 'birth' | 'death' | 'wedding';
+
+interface OccurrenceCeremonyInput {
+  date: string;
+  venue?: string | null;
+  subject?: string | null;
+  subjectMemberNos?: string[];
+  linkedMemberNos?: string[];
+  lifeEventDate?: string | null;
+  lifeEventKind?: LifeEventKind;
+}
+
+function occurrenceVenue(input: { venue?: string | null }): string {
+  return (input.venue ?? '').trim();
+}
+
+function occurrenceSubjectText(input: { subject?: string | null }): string | null {
+  const trimmed = input.subject?.trim();
+  return trimmed ? trimmed : null;
+}
+
+/** Occurrences are keyed by (date, venue): duplicates in one request are refused. */
+function assertOccurrenceKeys(occurrences: readonly OccurrenceCeremonyInput[]): void {
   const seen = new Set<string>();
-  for (const date of dates) {
-    const value = assertDate(date, 'occurrences.date');
-    if (seen.has(value)) {
-      throw new ValidationError(`occurrences: the date ${value} appears more than once`);
+  for (const occurrence of occurrences) {
+    const date = assertDate(occurrence.date, 'occurrences.date');
+    const key = `${date}|${occurrenceVenue(occurrence)}`;
+    if (seen.has(key)) {
+      throw new ValidationError(
+        `occurrences: the date ${date} and venue "${occurrenceVenue(occurrence)}" appear more than once`,
+      );
     }
-    seen.add(value);
+    seen.add(key);
+  }
+}
+
+function linkMemberNos(input: OccurrenceCeremonyInput): string[] {
+  const links = input.subjectMemberNos ?? input.linkedMemberNos ?? [];
+  return [...new Set(links.map((entry) => entry.trim()).filter(Boolean))];
+}
+
+function inferredLifeEventKind(
+  eventName: string,
+  explicit: LifeEventKind | undefined,
+  links: number,
+): LifeEventKind | null {
+  if (explicit) return explicit;
+  if (links === 0) return null;
+  const name = eventName.toLowerCase();
+  if (/funeral|burial|death|memorial|bereav/.test(name)) return 'death';
+  if (/wedding|marriage|matrimon/.test(name)) return 'wedding';
+  if (/birth|naming|christen|dedicat/.test(name)) return 'birth';
+  if (links === 2) return 'wedding';
+  return 'birth';
+}
+
+/**
+ * Write the structured occurrence links and their profile-history entries in
+ * the caller's transaction. Only officer-created ceremonies with linked members
+ * write history; zero links writes nothing.
+ */
+async function writeOccurrenceSubjects(
+  tx: DbClient,
+  input: {
+    eventId: string;
+    eventName: string;
+    occurrenceId: string;
+    ceremonyDate: string;
+    venue: string;
+    subject: string | null;
+    links: string[];
+    lifeEventDate?: string | null;
+    explicitKind?: LifeEventKind;
+    actor: string;
+    lifeEventDateOnly?: string | null;
+  },
+): Promise<void> {
+  if (input.links.length === 0) return;
+  const kind = inferredLifeEventKind(input.eventName, input.explicitKind, input.links.length);
+  if (!kind) return;
+  const lifeEventDate = input.lifeEventDate
+    ? assertDate(input.lifeEventDate, 'lifeEventDate')
+    : input.ceremonyDate;
+  for (const memberNo of input.links) {
+    const [member] = await tx.query<{ id: string }>(
+      `select id from members where lower(member_no) = lower($1) and purged_at is null`,
+      [memberNo],
+    );
+    if (!member) throw new ValidationError(`subject member ${memberNo} was not found`);
+    await tx.query(
+      `insert into occurrence_subjects (occurrence_id, member_id, life_event_date)
+       values ($1,$2,$3)
+       on conflict (occurrence_id, member_id) do update
+         set life_event_date = excluded.life_event_date`,
+      [input.occurrenceId, member.id, lifeEventDate],
+    );
+    await tx.query(
+      `insert into member_profile_history
+         (member_id, kind, subject, life_event_date, ceremony_date, venue,
+          event_id, occurrence_id, event_name, created_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       on conflict (occurrence_id, member_id, kind) do update
+         set kind = excluded.kind,
+             subject = excluded.subject,
+             life_event_date = excluded.life_event_date,
+             ceremony_date = excluded.ceremony_date,
+             venue = excluded.venue,
+             event_name = excluded.event_name`,
+      [
+        member.id,
+        kind,
+        input.subject ?? input.eventName,
+        lifeEventDate,
+        input.ceremonyDate,
+        input.venue,
+        input.eventId,
+        input.occurrenceId,
+        input.eventName,
+        input.actor,
+      ],
+    );
   }
 }
 
@@ -1031,6 +1182,11 @@ function parentEtagFor(row: ParentCoreRow): string {
     row.end_time,
     row.tracks_members,
     row.status,
+    row.event_type,
+    row.occurrence_source,
+    row.member_date_field,
+    row.stored_start_date,
+    row.stored_end_date,
   ]);
   return `"e${createHash('sha256').update(payload).digest('hex').slice(0, 24)}"`;
 }
@@ -1042,6 +1198,14 @@ export interface EventOccurrenceItem {
   endTime: string | null;
   status: EventSessionStatus;
   venueType?: VenueType;
+  venue: string;
+  subject: string | null;
+  subjects: Array<{
+    memberId: string;
+    memberNo: string;
+    name: string;
+    lifeEventDate: string;
+  }>;
   capture: { asOf: string; ended: boolean } | null;
   note: string | null;
   present: number;
@@ -1049,6 +1213,9 @@ export interface EventOccurrenceItem {
   importedRows: number;
   source: SessionSource;
   legacyEventNo: string | null;
+  memberId?: string | null;
+  memberNo?: string | null;
+  memberName?: string | null;
 }
 
 /**
@@ -1102,6 +1269,9 @@ export interface EventParentItem {
   endTime: string | null;
   tracksMembers: boolean;
   status: EventStatus;
+  eventType: EventType;
+  occurrenceSource: OccurrenceSource | null;
+  memberDateField: MemberDateField | null;
   /** The edit guard's wire form; computed by the same function the write guard calls. */
   schedule: EventScheduleGuardState;
   /** The provenance of a period-created event; null for every other event. */
@@ -1155,6 +1325,11 @@ type ParentRow = {
   period_definition: string | null;
   period_frequency: string | null;
   period_days: unknown;
+  event_type: string;
+  occurrence_source: string | null;
+  member_date_field: string | null;
+  stored_start_date: unknown;
+  stored_end_date: unknown;
 };
 
 type OccurrenceRow = {
@@ -1166,6 +1341,12 @@ type OccurrenceRow = {
   note: string | null;
   venue_type: string | null;
   legacy_event_no: string | null;
+  member_id: string | null;
+  member_no: string | null;
+  member_name: string | null;
+  venue: string;
+  subject: string | null;
+  subjects: unknown;
   present: number | string;
   imported_rows: number | string;
   capture: unknown;
@@ -1188,7 +1369,12 @@ const PARENT_COLUMNS = `
   e.period_name,
   e.period_definition,
   e.period_frequency,
-  e.period_days`;
+  e.period_days,
+  e.event_type,
+  e.occurrence_source,
+  e.member_date_field,
+  e.start_date::text as stored_start_date,
+  e.end_date::text as stored_end_date`;
 
 const PARENT_FROM = `
   from events e`;
@@ -1201,14 +1387,18 @@ const PARENT_FROM = `
 const PARENT_DERIVED = `
 with derived as (
   select e.id,
-         coalesce(
-           least(
-             (select min(o.date) from event_occurrences o where o.event_id = e.id),
-             (select min(rv.effective_from) from event_recurrence_versions rv where rv.event_id = e.id)
-           ),
-           (now() at time zone e.timezone)::date
-         ) as start_date,
          case
+           when e.event_type = 'non_attended' then e.start_date
+           else coalesce(
+             least(
+               (select min(o.date) from event_occurrences o where o.event_id = e.id),
+               (select min(rv.effective_from) from event_recurrence_versions rv where rv.event_id = e.id)
+             ),
+             (now() at time zone e.timezone)::date
+           )
+         end as start_date,
+         case
+           when e.event_type = 'non_attended' then e.end_date
            when exists (
              select 1 from event_recurrence_versions rv
               where rv.event_id = e.id and rv.ends_on is null
@@ -1586,6 +1776,9 @@ export class EventRepository {
       endDate: range.endDate,
       startTime: row.start_time ?? '',
       endTime: row.end_time,
+      eventType: row.event_type === 'non_attended' ? 'non_attended' : 'attended',
+      occurrenceSource: (row.occurrence_source ?? null) as OccurrenceSource | null,
+      memberDateField: (row.member_date_field ?? null) as MemberDateField | null,
       tracksMembers: row.tracks_members,
       status: asStatus(row.status),
       schedule,
@@ -1626,6 +1819,9 @@ export class EventRepository {
       period_id: string | null;
       period_cycle: string | null;
       period_frequency: string | null;
+      event_type: string;
+      start_date: unknown;
+      end_date: unknown;
       first_occ: unknown;
       second_occ: unknown;
       last_occ: unknown;
@@ -1634,7 +1830,8 @@ export class EventRepository {
       unbounded: boolean;
       is_recurring: boolean;
     }>(
-      `select e.period_id, e.period_cycle, e.period_frequency,
+      `select e.period_id, e.period_cycle, e.period_frequency, e.event_type,
+         e.start_date::text as start_date, e.end_date::text as end_date,
          (select min(o.date) from event_occurrences o where o.event_id = $1) as first_occ,
          (select o.date from event_occurrences o where o.event_id = $1
            order by o.date offset 1 limit 1) as second_occ,
@@ -1654,6 +1851,17 @@ export class EventRepository {
         where e.id = $1`,
       [id],
     );
+
+    if (row?.event_type === 'non_attended') {
+      const storedStart = isoOptionalDate(row.start_date);
+      return {
+        startDate: storedStart ?? todayUtc(),
+        endDate: isoOptionalDate(row.end_date),
+        isRecurring: row.is_recurring === true,
+        firstOccurrence: isoOptionalDate(row.first_occ),
+        secondOccurrence: isoOptionalDate(row.second_occ),
+      };
+    }
 
     // A one-cycle period event's range is the cycle it claims, not the widest row
     // it holds (owner, 2026-11-30). A `cancelled` row that outlived the cycle it
@@ -1750,7 +1958,20 @@ export class EventRepository {
   ): Promise<EventOccurrenceItem[]> {
     const rows = await this.db.query<OccurrenceRow>(
       `select o.id, o.date, o.start_time, o.end_time, o.status, o.note, o.venue_type,
-              o.legacy_event_no,
+              o.legacy_event_no, o.member_id, mm.member_no,
+              coalesce(nullif(btrim(concat_ws(' ', mm.first_name, mm.last_name)), ''), mm.other_names) as member_name,
+              o.venue, o.subject,
+              coalesce((
+                select jsonb_agg(jsonb_build_object(
+                         'memberId', s.member_id,
+                         'memberNo', sm.member_no,
+                         'name', coalesce(nullif(btrim(concat_ws(' ', sm.first_name, sm.last_name)), ''), sm.other_names, sm.member_no),
+                         'lifeEventDate', s.life_event_date
+                       ) order by sm.member_no)
+                  from occurrence_subjects s
+                  join members sm on sm.id = s.member_id
+                 where s.occurrence_id = o.id
+              ), '[]'::jsonb) as subjects,
               (select count(*)::int from attendance a where a.occurrence_id = o.id) as present,
               (select count(*)::int from attendance a
                 where a.occurrence_id = o.id and a.source = 'import') as imported_rows,
@@ -1785,9 +2006,10 @@ export class EventRepository {
                  ) g
                 where g.n > 0) as capture
          from event_occurrences o
+         left join members mm on mm.id = o.member_id
         where o.event_id = $1
           and o.date between $2::date and $3::date
-        order by o.date`,
+        order by o.date, o.venue, o.id`,
       [parent.id, from, to],
     );
 
@@ -1797,7 +2019,7 @@ export class EventRepository {
     // one register read up to the last date serves every session in the window.
     const dates = rows.map((row) => isoDate(row.date));
     const expectedByDate = new Map<string, number>();
-    if (parent.tracks_members && dates.length > 0) {
+    if (parent.event_type !== 'non_attended' && parent.tracks_members && dates.length > 0) {
       const register = await audienceMembers(this.db, dates[dates.length - 1]!);
       for (const date of new Set(dates)) {
         expectedByDate.set(
@@ -1821,6 +2043,9 @@ export class EventRepository {
         ...(row.venue_type && VENUE_TYPES.includes(row.venue_type as VenueType)
           ? { venueType: row.venue_type as VenueType }
           : {}),
+        venue: row.venue ?? '',
+        subject: row.subject ?? null,
+        subjects: parseJsonArray(row.subjects) as EventOccurrenceItem['subjects'],
         capture,
         note: row.note,
         present,
@@ -1828,6 +2053,9 @@ export class EventRepository {
         importedRows,
         source: sessionSource(present, importedRows),
         legacyEventNo: row.legacy_event_no,
+        memberId: row.member_id ?? null,
+        memberNo: row.member_no ?? null,
+        memberName: row.member_name ?? null,
       };
     });
   }
@@ -1841,11 +2069,28 @@ export class EventRepository {
    */
   async createParent(input: CreateEventParentInput, actor: string): Promise<EventParentItem> {
     const period = input.period ?? null;
+    const eventType: EventType = input.eventType ?? 'attended';
+    const occurrenceSource: OccurrenceSource | null =
+      eventType === 'non_attended' ? (input.occurrenceSource ?? null) : null;
+    const memberDateField: MemberDateField | null =
+      occurrenceSource === 'member_date' ? (input.memberDateField ?? null) : null;
     const armCount = [input.occurrences, input.recurrence, period].filter(Boolean).length;
-    if (armCount === 0) {
-      throw new ValidationError('occurrences: an event needs occurrences or a recurrence');
-    }
-    if (armCount > 1) {
+    if (eventType === 'attended') {
+      if (armCount === 0) {
+        throw new ValidationError('occurrences: an event needs occurrences or a recurrence');
+      }
+      if (armCount > 1) {
+        throw new ValidationError(
+          'period: supply exactly one of occurrences, a recurrence or a period',
+        );
+      }
+    } else if (occurrenceSource === 'member_date') {
+      if (armCount > 0) {
+        throw new ValidationError(
+          'occurrences: a member-date event generates its occurrences from member dates',
+        );
+      }
+    } else if (armCount > 1) {
       throw new ValidationError(
         'period: supply exactly one of occurrences, a recurrence or a period',
       );
@@ -1855,6 +2100,14 @@ export class EventRepository {
     if (!name) throw new ValidationError('name: name is required');
     const timezone = input.timezone ?? 'UTC';
     todayIn(timezone);
+
+    const startDate =
+      eventType === 'non_attended' ? assertDate(input.startDate ?? '', 'startDate') : null;
+    const endDate =
+      eventType === 'non_attended' && input.endDate ? assertDate(input.endDate, 'endDate') : null;
+    if (startDate !== null && endDate !== null && endDate < startDate) {
+      throw new ValidationError('endDate must not be before startDate');
+    }
 
     const requestedAudienceIds = input.audienceIds ?? (input.audienceId ? [input.audienceId] : []);
     const audiences = requestedAudienceIds.length
@@ -1872,10 +2125,15 @@ export class EventRepository {
     const schedules = (input.recurrence?.schedules ?? []).map(normalizeSchedule);
     const occurrences = input.occurrences ?? [];
     const resolvedPeriod = period ? resolvePeriodWrite(period) : null;
-    if (occurrences.length === 0 && schedules.length === 0 && !resolvedPeriod) {
+    if (
+      eventType === 'attended' &&
+      occurrences.length === 0 &&
+      schedules.length === 0 &&
+      !resolvedPeriod
+    ) {
       throw new ValidationError('occurrences: an event needs occurrences or a recurrence');
     }
-    assertOccurrenceDates(occurrences.map((occurrence) => occurrence.date));
+    assertOccurrenceKeys(occurrences);
     if (resolvedPeriod && resolvedPeriod.dates.length === 0) {
       throw new ValidationError('period: the period resolves to no dates in the window');
     }
@@ -1889,12 +2147,36 @@ export class EventRepository {
         )
       : resolvedPeriod
         ? Number(resolvedPeriod.dates[0]!.slice(0, 4))
-        : currentUtcYear();
+        : startDate
+          ? Number(startDate.slice(0, 4))
+          : currentUtcYear();
 
     const id = await this.db.transaction(async (tx) => {
       // The event number is minted here; the wire never supplies one.
       const eventNo = await mintParentEventNo(tx, year);
       if (schedules.length) await assertRecurringNameFree(tx, name, audienceIds, null);
+
+      if (occurrenceSource === 'member_date' && memberDateField) {
+        const [existing] = await tx.query<{ id: string }>(
+          `select id from events
+            where event_type = 'non_attended'
+              and occurrence_source = 'member_date'
+              and member_date_field = $1
+              and status <> 'archived'
+            limit 1`,
+          [memberDateField],
+        );
+        if (existing) {
+          throw new ConflictError(
+            memberDateField === 'dob'
+              ? 'a birthday event already exists; edit or archive it first'
+              : memberDateField === 'wedding_on'
+                ? 'a wedding anniversary event already exists; edit or archive it first'
+                : 'a membership anniversary event already exists; edit or archive it first',
+            'member_date_event_exists',
+          );
+        }
+      }
 
       let created: { id: string } | undefined;
       try {
@@ -1902,8 +2184,9 @@ export class EventRepository {
           `insert into events (
              event_no, name, audience_id, ministry_id, presbyter_only, timezone, description,
              venue_type, venue_name, start_time, end_time, tracks_members, status,
-             period_id, period_cycle, period_name, period_definition, period_frequency, period_days
-           ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'draft',$13,$14,$15,$16,$17,$18)
+             period_id, period_cycle, period_name, period_definition, period_frequency, period_days,
+             event_type, occurrence_source, member_date_field, start_date, end_date
+           ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'draft',$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
            returning id`,
           [
             eventNo,
@@ -1913,11 +2196,11 @@ export class EventRepository {
             projection.presbyterOnly,
             timezone,
             input.description ?? null,
-            input.venueType,
+            input.venueType ?? 'auditorium',
             input.venueName ?? null,
-            input.startTime,
+            input.startTime ?? null,
             input.endTime ?? null,
-            input.tracksMembers,
+            eventType === 'attended' ? input.tracksMembers : false,
             resolvedPeriod?.provenance.id ?? null,
             resolvedPeriod?.provenance.cycle ?? null,
             resolvedPeriod?.provenance.name ?? null,
@@ -1928,9 +2211,27 @@ export class EventRepository {
             resolvedPeriod && resolvedPeriod.provenance.days.length > 0
               ? resolvedPeriod.provenance.days
               : null,
+            eventType,
+            occurrenceSource,
+            memberDateField,
+            startDate,
+            endDate,
           ],
         );
       } catch (error) {
+        if (
+          sqlState(error) === '23505' &&
+          sqlConstraint(error) === 'events_live_member_date_field'
+        ) {
+          throw new ConflictError(
+            occurrenceSource === 'member_date' && memberDateField === 'dob'
+              ? 'a birthday event already exists; edit or archive it first'
+              : occurrenceSource === 'member_date' && memberDateField === 'wedding_on'
+                ? 'a wedding anniversary event already exists; edit or archive it first'
+                : 'a membership anniversary event already exists; edit or archive it first',
+            'member_date_event_exists',
+          );
+        }
         if (sqlState(error) === '23505') {
           throw new ConflictError(`eventNo: ${eventNo} is already in use`);
         }
@@ -1972,6 +2273,7 @@ export class EventRepository {
         );
       }
 
+      const defaultStartTime = input.startTime ?? (eventType === 'non_attended' ? null : '00:00');
       if (resolvedPeriod) {
         // A period's dates are materialised as resolved, never clamped to the
         // 90-day preview window; each is an ordinary occurrence with the
@@ -1981,26 +2283,54 @@ export class EventRepository {
             `insert into event_occurrences (
                event_id, date, start_time, end_time, status
              ) values ($1,$2,$3,$4,'scheduled')
-             on conflict (event_id, date) do nothing`,
-            [eventId, date, input.startTime, input.endTime ?? null],
+             on conflict (event_id, date, venue) where member_id is null do nothing`,
+            [eventId, date, defaultStartTime, input.endTime ?? null],
           );
         }
       } else if (occurrences.length > 0) {
         for (const occurrence of occurrences) {
-          await tx.query(
-            `insert into event_occurrences (
-               event_id, date, start_time, end_time, status
-             ) values ($1,$2,$3,$4,'scheduled')
-             on conflict (event_id, date) do nothing`,
-            [
-              eventId,
-              assertDate(occurrence.date, 'occurrences.date'),
-              occurrence.startTime ?? input.startTime,
-              occurrence.endTime === undefined ? (input.endTime ?? null) : occurrence.endTime,
-            ],
-          );
+          const venue = occurrenceVenue(occurrence);
+          const subject = occurrenceSubjectText(occurrence);
+          const ceremonyDate = assertDate(occurrence.date, 'occurrences.date');
+          let inserted: { id: string } | undefined;
+          try {
+            [inserted] = await tx.query<{ id: string }>(
+              `insert into event_occurrences (
+                 event_id, date, start_time, end_time, status, venue, subject
+               ) values ($1,$2,$3,$4,'scheduled',$5,$6)
+               returning id`,
+              [
+                eventId,
+                ceremonyDate,
+                occurrence.startTime ?? defaultStartTime,
+                occurrence.endTime === undefined ? (input.endTime ?? null) : occurrence.endTime,
+                venue,
+                subject,
+              ],
+            );
+          } catch (error) {
+            if (sqlState(error) === '23505') {
+              throw new ConflictError(
+                `occurrences: the occurrence on ${ceremonyDate} at venue "${venue}" already exists`,
+                'occurrence_exists',
+              );
+            }
+            throw error;
+          }
+          await writeOccurrenceSubjects(tx, {
+            eventId,
+            eventName: name,
+            occurrenceId: inserted!.id,
+            ceremonyDate,
+            venue,
+            subject,
+            links: linkMemberNos(occurrence),
+            lifeEventDate: occurrence.lifeEventDate,
+            explicitKind: occurrence.lifeEventKind,
+            actor,
+          });
         }
-      } else {
+      } else if (schedules.length > 0) {
         const window = firstWindow(schedules);
         const dates = await resolveSeriesOccurrences(tx, eventId, window.from, window.to);
         for (const date of dates) {
@@ -2008,8 +2338,8 @@ export class EventRepository {
             `insert into event_occurrences (
                event_id, date, start_time, end_time, status
              ) values ($1,$2,$3,$4,'scheduled')
-             on conflict (event_id, date) do nothing`,
-            [eventId, date, input.startTime, input.endTime ?? null],
+             on conflict (event_id, date, venue) where member_id is null do nothing`,
+            [eventId, date, defaultStartTime, input.endTime ?? null],
           );
         }
       }
@@ -2198,6 +2528,20 @@ export class EventRepository {
       // `PATCH` replaces the whole set, in the same transaction as the row and
       // the `audience_id` shim that mirrors its primary (A-2a).
       await replaceEventAudiences(tx, id, audienceIds);
+      if (activating) {
+        // A member-date event has no authored occurrences; materialise the
+        // current 90-day horizon before its publish plan opens.
+        const today = todayUtc();
+        const horizon = new Date(`${today}T00:00:00Z`);
+        horizon.setUTCDate(horizon.getUTCDate() + 89);
+        await generateMemberDateOccurrencesForEvent(
+          tx,
+          id,
+          today,
+          horizon.toISOString().slice(0, 10),
+          actor,
+        );
+      }
       // FR-98: the publish opens the plan after the status write, inside this
       // transaction. A refusal throws here, so the activation rolls back whole.
       if (activating && this.plans) {
@@ -2419,7 +2763,7 @@ export class EventRepository {
         await tx.query(
           `insert into event_occurrences (event_id, date, start_time, end_time, status)
            values ($1,$2,$3,$4,'scheduled')
-           on conflict (event_id, date) do nothing`,
+           on conflict (event_id, date, venue) where member_id is null do nothing`,
           [id, date, event.start_time ?? '00:00', event.end_time],
         );
       }
@@ -2482,15 +2826,252 @@ export class EventRepository {
         [id],
       );
       await cancelPendingRemindersForEvent(tx, id, 'event_archived', 'system', 'admin');
+      // Archive cancels future plan instances and member-added reminders too.
+      await tx.query(
+        `update notification_slot_instances i
+            set status = 'cancelled', finished_at = now(),
+                cancellation_code = coalesce(i.cancellation_code, 'plan_cancelled'),
+                cancellation_reason = coalesce(i.cancellation_reason, 'event_archived'),
+                cancelled_at = coalesce(i.cancelled_at, now()),
+                cancelled_by = coalesce(i.cancelled_by, 'system')
+           from notification_plans p
+          where p.id = i.plan_id and p.event_id = $1
+            and i.status = 'scheduled' and i.change_notice_id is null`,
+        [id],
+      );
+      await cancelPendingMemberEventRemindersForEvent(tx, id, 'event_archived', 'system', 'admin');
     });
     const window = await this.parentWindow(this.db, id);
     return (await this.getParent(id, window.from, window.to))!;
+  }
+
+  /**
+   * The periodic open-ended audit list: non-attended, open-ended (`endDate`
+   * null), `series`/`manual` events only - member-date events are excluded and
+   * no automatic expiry runs.
+   */
+  async listOpenEnded(now: Date = new Date()): Promise<
+    Array<{
+      id: string;
+      eventNo: string | null;
+      name: string;
+      occurrenceSource: 'series' | 'manual';
+      createdDate: string;
+      ageDays: number;
+      nextOccurrence: string | null;
+      liveOfferingCount: number;
+      pendingPledgeCount: number;
+    }>
+  > {
+    const today = now.toISOString().slice(0, 10);
+    const rows = await this.db.query<{
+      id: string;
+      event_no: string | null;
+      name: string;
+      occurrence_source: 'series' | 'manual';
+      created_date: string;
+      age_days: number | string;
+      next_occurrence: string | null;
+      live_offering_count: number | string;
+      pending_pledge_count: number | string;
+    }>(
+      `select e.id, e.event_no, e.name, e.occurrence_source,
+              (e.created_at at time zone 'UTC')::date::text as created_date,
+              (($1::date - (e.created_at at time zone 'UTC')::date))::int as age_days,
+              (select min(o.date)::text from event_occurrences o
+                where o.event_id = e.id and o.status <> 'cancelled' and o.date >= $1::date)
+                as next_occurrence,
+              (select count(*)::int from event_offerings f
+                where f.event_id = e.id and f.detached_on is null) as live_offering_count,
+              (select count(*)::int from pledges p
+                where p.event_id = e.id and p.status = 'pending') as pending_pledge_count
+         from events e
+        where e.event_type = 'non_attended'
+          and e.occurrence_source in ('series', 'manual')
+          and e.end_date is null
+          and e.status <> 'archived'
+        order by e.created_at, e.id`,
+      [today],
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      eventNo: row.event_no,
+      name: row.name,
+      occurrenceSource: row.occurrence_source,
+      createdDate: row.created_date,
+      ageDays: Number(row.age_days),
+      nextOccurrence: row.next_occurrence,
+      liveOfferingCount: Number(row.live_offering_count),
+      pendingPledgeCount: Number(row.pending_pledge_count),
+    }));
   }
 
   /** The parent's current validator, or null when it does not exist. */
   async parentEtag(id: string): Promise<string | null> {
     const row = await this.loadParentCore(id);
     return row ? parentEtagFor(row) : null;
+  }
+
+  /**
+   * `POST /v1/events/{eventId}/occurrences`: add one dated manual occurrence to
+   * an existing event (standing life-event ceremonies). The occurrence is keyed
+   * by (date, venue); linked members write profile-history entries in the same
+   * transaction.
+   */
+  async addOccurrence(
+    id: string,
+    input: OccurrenceCeremonyInput & { startTime?: string; endTime?: string | null },
+    actor: string,
+  ): Promise<EventOccurrenceItem> {
+    const ceremonyDate = assertDate(input.date, 'date');
+    const venue = occurrenceVenue(input);
+    const subject = occurrenceSubjectText(input);
+    const links = linkMemberNos(input);
+    if (links.length > 2) {
+      throw new ValidationError('subjectMemberNos: at most two linked members are accepted');
+    }
+    await this.db.transaction(async (tx) => {
+      const [event] = await tx.query<{
+        id: string;
+        name: string;
+        status: string;
+        start_time: string | null;
+        end_time: string | null;
+      }>(`select id, name, status, start_time, end_time from events where id = $1`, [id]);
+      if (!event) throw new NotFoundError(`Event ${id} was not found`);
+      if (event.status === 'archived') {
+        throw new ConflictError('An archived event is read-only');
+      }
+      let inserted: { id: string } | undefined;
+      try {
+        [inserted] = await tx.query<{ id: string }>(
+          `insert into event_occurrences (
+             event_id, date, start_time, end_time, status, venue, subject
+           ) values ($1,$2,$3,$4,'scheduled',$5,$6) returning id`,
+          [
+            id,
+            ceremonyDate,
+            input.startTime ?? event.start_time,
+            input.endTime === undefined ? event.end_time : input.endTime,
+            venue,
+            subject,
+          ],
+        );
+      } catch (error) {
+        if (sqlState(error) === '23505') {
+          throw new ConflictError(
+            `The occurrence on ${ceremonyDate} at venue "${venue}" already exists`,
+            'occurrence_exists',
+          );
+        }
+        throw error;
+      }
+      await writeOccurrenceSubjects(tx, {
+        eventId: id,
+        eventName: event.name,
+        occurrenceId: inserted!.id,
+        ceremonyDate,
+        venue,
+        subject,
+        links,
+        lifeEventDate: input.lifeEventDate,
+        explicitKind: input.lifeEventKind,
+        actor,
+      });
+    });
+    const parent = await this.getParent(id, ceremonyDate, ceremonyDate);
+    const created = parent?.occurrences.find(
+      (occurrence) => occurrence.date === ceremonyDate && occurrence.venue === venue,
+    );
+    if (!created) throw new NotFoundError(`Event ${id} has no occurrence on ${ceremonyDate}`);
+    return created;
+  }
+
+  /** Cancel one occurrence by its id (date + venue key is unambiguous even same-day). */
+  async cancelOccurrenceById(
+    id: string,
+    occurrenceId: string,
+    note: string,
+    actor: string,
+  ): Promise<EventOccurrenceItem> {
+    const reason = note.trim();
+    if (!reason) {
+      throw new ValidationError('note: a cancellation reason is required', 'reason_required');
+    }
+    const cancelled = await this.db.transaction(async (tx) => {
+      const [event] = await tx.query<{ status: string }>(
+        'select status from events where id = $1',
+        [id],
+      );
+      if (!event) throw new NotFoundError(`Event ${id} was not found`);
+      if (event.status === 'archived') throw new ConflictError('An archived event is read-only');
+      if (event.status === 'draft') {
+        throw new ConflictError(
+          'event_draft: a draft event is not published; activate it before cancelling an occurrence',
+          'event_draft',
+        );
+      }
+      const [occurrence] = await tx.query<{
+        id: string;
+        date: unknown;
+        status: string;
+        note: string | null;
+      }>('select id, date, status, note from event_occurrences where id = $1 and event_id = $2', [
+        occurrenceId,
+        id,
+      ]);
+      if (!occurrence) throw new NotFoundError(`Event ${id} has no occurrence ${occurrenceId}`);
+      const sessionDate = isoDate(occurrence.date);
+      if (occurrence.status === 'cancelled') {
+        if ((occurrence.note ?? '').trim() === reason) {
+          const parent = await this.getParent(id, sessionDate, sessionDate);
+          return parent?.occurrences.find((entry) => entry.id === occurrenceId) ?? null;
+        }
+        throw new ConflictError(
+          `The occurrence on ${sessionDate} is already cancelled with a different reason`,
+          'cancellation_conflict',
+        );
+      }
+      await tx.query(
+        `update event_occurrences set status = 'cancelled', note = $3, updated_at = now()
+          where id = $1 and event_id = $2`,
+        [occurrence.id, id, reason],
+      );
+      await sweepOccurrenceCancelled(tx, {
+        eventId: id,
+        date: sessionDate,
+        occurrenceId: occurrence.id,
+        note: reason,
+        actor,
+      });
+      const [remaining] = await tx.query<{ count: number | string }>(
+        `select count(*) as count from event_occurrences
+          where event_id = $1 and status <> 'cancelled'`,
+        [id],
+      );
+      if (Number(remaining?.count ?? 0) === 0) {
+        await cancelPendingRemindersForEvent(tx, id, 'event_cancelled', actor, 'admin');
+        await cancelPendingMemberEventRemindersForEvent(tx, id, 'event_cancelled', actor, 'admin');
+      }
+      return null;
+    });
+    if (cancelled) return cancelled;
+    const parent = await this.getParent(id, todayUtc(), '2999-12-31');
+    const found = parent?.occurrences.find((entry) => entry.id === occurrenceId);
+    if (!found) {
+      // The window may not cover far-future or historical occurrence dates.
+      const [row] = await this.db.query<{ date: unknown }>(
+        'select date from event_occurrences where id = $1 and event_id = $2',
+        [occurrenceId, id],
+      );
+      if (!row) throw new NotFoundError(`Event ${id} has no occurrence ${occurrenceId}`);
+      const date = isoDate(row.date);
+      const scoped = await this.getParent(id, date, date);
+      const match = scoped?.occurrences.find((entry) => entry.id === occurrenceId);
+      if (!match) throw new NotFoundError(`Event ${id} has no occurrence ${occurrenceId}`);
+      return match;
+    }
+    return found;
   }
 
   /**
@@ -2505,6 +3086,7 @@ export class EventRepository {
     date: string,
     note: string,
     actor: string,
+    venue?: string | null,
   ): Promise<EventOccurrenceItem> {
     const sessionDate = assertDate(date, 'date');
     const reason = note.trim();
@@ -2528,13 +3110,28 @@ export class EventRepository {
         );
       }
 
-      const [occurrence] = await tx.query<{ id: string; status: string; note: string | null }>(
-        'select id, status, note from event_occurrences where event_id = $1 and date = $2',
-        [id, sessionDate],
+      const occurrences = await tx.query<{
+        id: string;
+        venue: string;
+        status: string;
+        note: string | null;
+      }>(
+        `select id, venue, status, note from event_occurrences
+          where event_id = $1 and date = $2
+            and ($3::text is null or venue = $3::text)
+          order by venue, id`,
+        [id, sessionDate, venue ?? null],
       );
-      if (!occurrence) {
+      if (occurrences.length === 0) {
         throw new NotFoundError(`Event ${id} has no occurrence on ${sessionDate}`);
       }
+      if (occurrences.length > 1) {
+        throw new ValidationError(
+          `Event ${id} has more than one occurrence on ${sessionDate}; supply venue or the occurrence id`,
+          'occurrence_venue_required',
+        );
+      }
+      const occurrence = occurrences[0]!;
       if (occurrence.status === 'cancelled') {
         if ((occurrence.note ?? '').trim() === reason) return;
         throw new ConflictError(
@@ -2552,6 +3149,7 @@ export class EventRepository {
       await sweepOccurrenceCancelled(tx, {
         eventId: id,
         date: sessionDate,
+        occurrenceId: occurrence.id,
         note: reason,
         actor,
       });
@@ -2562,11 +3160,16 @@ export class EventRepository {
       );
       if (Number(remaining?.count ?? 0) === 0) {
         await cancelPendingRemindersForEvent(tx, id, 'event_cancelled', actor, 'admin');
+        await cancelPendingMemberEventRemindersForEvent(tx, id, 'event_cancelled', actor, 'admin');
       }
     });
 
     const parent = await this.getParent(id, sessionDate, sessionDate);
-    const cancelled = parent?.occurrences.find((occurrence) => occurrence.date === sessionDate);
+    const cancelled = parent?.occurrences.find(
+      (occurrence) =>
+        occurrence.date === sessionDate &&
+        (venue === undefined || venue === null || occurrence.venue === venue),
+    );
     if (!cancelled) throw new NotFoundError(`Event ${id} has no occurrence on ${sessionDate}`);
     return cancelled;
   }
@@ -2669,6 +3272,8 @@ export class EventRepository {
       `select e.id, e.event_no, e.name, e.timezone,
               e.description, e.venue_type, e.venue_name, e.start_time, e.end_time,
               e.tracks_members, e.status, e.archived_at,
+              e.event_type, e.occurrence_source, e.member_date_field,
+              e.start_date::text as stored_start_date, e.end_date::text as stored_end_date,
               coalesce(
                 (select array_agg(ea.audience_id order by ea.sort_order, ea.audience_id)
                    from event_audiences ea where ea.event_id = e.id),
@@ -2785,7 +3390,8 @@ export class EventRepository {
           `select o.date
              from event_occurrences o
             where o.event_id = $1
-              and o.date between $2::date and $3::date`,
+              and o.date between $2::date and $3::date
+              and o.member_id is null`,
           [row.id, from, to],
         );
         const existing = new Set(existingRows.map((event) => isoDate(event.date)));
@@ -2803,9 +3409,9 @@ export class EventRepository {
           }
           const [inserted] = await tx.query<{ id: string }>(
             `insert into event_occurrences (
-               event_id, date, start_time, end_time, status
-             ) values ($1,$2,$3,$4,'scheduled')
-             on conflict (event_id, date) do nothing
+               event_id, date, start_time, end_time, status, venue
+             ) values ($1,$2,$3,$4,'scheduled','')
+             on conflict (event_id, date, venue) where member_id is null do nothing
              returning id`,
             [row.id, date, startTime, endTime],
           );
@@ -2880,11 +3486,13 @@ export class EventRepository {
       // for an unmoved caller (event-periods §Deviations).
       await replaceEventAudiences(tx, id, [audienceId]);
 
-      const existingRows = await tx.query<{ id: string; date: unknown }>(
-        'select id, date from event_occurrences where event_id = $1',
+      const existingRows = await tx.query<{ id: string; date: unknown; venue: string }>(
+        'select id, date, venue from event_occurrences where event_id = $1',
         [id],
       );
-      const wanted = new Set(sessions.map((session) => isoDate(session.date)));
+      const wanted = new Set(
+        sessions.map((session) => `${isoDate(session.date)}|${session.venue ?? ''}`),
+      );
       for (const session of sessions) {
         const date = isoDate(session.date);
         await tx.query(INSERT_OCCURRENCE_SQL, [
@@ -2895,11 +3503,13 @@ export class EventRepository {
           asSessionStatus(session.status),
           session.note ?? null,
           session.venue_type ?? null,
+          session.venue ?? '',
+          session.subject ?? null,
         ]);
       }
       for (const occurrence of existingRows) {
         const date = isoDate(occurrence.date);
-        if (wanted.has(date)) continue;
+        if (wanted.has(`${date}|${occurrence.venue ?? ''}`)) continue;
         const [child] = await tx.query<{ exists: boolean }>(
           `select exists (select 1 from attendance where occurrence_id = $1)
                or exists (select 1 from event_session_headcounts where occurrence_id = $1)
@@ -3004,12 +3614,14 @@ export class EventRepository {
         tracks_members: boolean;
         presbyter_only: boolean;
         timezone: string;
+        event_type: string;
         occurrence_id: string | null;
         occurrence_status: string | null;
         occurrence_count: number | string;
         cancelled_count: number | string;
       }>(
         `select e.status, e.tracks_members, e.presbyter_only, e.timezone,
+                coalesce(to_jsonb(e)->>'event_type', 'attended') as event_type,
                 o.id as occurrence_id, o.status as occurrence_status,
                 (select count(*) from event_occurrences x where x.event_id = e.id)
                   as occurrence_count,
@@ -3045,6 +3657,12 @@ export class EventRepository {
       if (sessionDate !== todayIn(event.timezone)) {
         throw new ValidationError(
           `Per-member attendance is accepted only for a session dated today in ${event.timezone}`,
+        );
+      }
+      if (event.event_type === 'non_attended') {
+        throw new ValidationError(
+          'A non-attended event has no attendance roster',
+          'non_attended_event',
         );
       }
       if (!event.tracks_members) {
@@ -3234,6 +3852,8 @@ export class EventRepository {
         endTime: session.end_time ?? endTime,
         status: asSessionStatus(session.status),
         ...(sessionVenueType ? { venueType: sessionVenueType } : {}),
+        ...(session.venue ? { venue: session.venue } : {}),
+        ...(session.subject ? { subject: session.subject } : {}),
         capture: capturesByDate.get(date) ?? null,
         note: typeof session.note === 'string' && session.note.trim() ? session.note : null,
         present: count.present,
@@ -3254,7 +3874,7 @@ export class EventRepository {
           : null,
       timezone: row.timezone,
       startDate: startDate ?? '',
-      endDate: endDate ?? '',
+      endDate,
       startTime,
       endTime: row.end_time,
       venueType: asVenueType(row.venue_type),
@@ -3262,6 +3882,9 @@ export class EventRepository {
       description: row.description,
       status,
       source: row.is_series ? 'series' : 'manual',
+      eventType: (row.event_type === 'non_attended' ? 'non_attended' : 'attended') as EventType,
+      occurrenceSource: (row.occurrence_source ?? null) as OccurrenceSource | null,
+      memberDateField: (row.member_date_field ?? null) as MemberDateField | null,
       tracksMembers: row.tracks_members,
       presbyterOnly: row.presbyter_only,
       sessions,

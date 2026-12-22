@@ -399,6 +399,14 @@ export function EventPlanPage() {
   });
 
   const preview = previewQuery.data;
+  const projectedSends = preview?.projectedMemberDateSends ?? 0;
+  const memberDateWarning =
+    preview && projectedSends > 0
+      ? preview.memberDateSendWarning === true
+        ? `Projected sends: ${projectedSends} a year · Above the ${preview.memberDateSendWarningThreshold ?? 300}-send warning threshold. No hard cap: nothing is refused on this screen.`
+        : `Projected sends: ${projectedSends} a year`
+      : null;
+  const memberDateWarningIntent = preview?.memberDateSendWarning === true ? 'warning' : 'info';
   const instanceCount = useMemo(
     () => (preview?.slots ?? []).reduce((total, slot) => total + (slot.occurrenceCount ?? 0), 0),
     [preview?.slots],
@@ -699,6 +707,9 @@ export function EventPlanPage() {
       actions={[headVerb]}
     >
       <div className={styles.page}>
+        {memberDateWarning ? (
+          <MessageBar intent={memberDateWarningIntent}>{memberDateWarning}</MessageBar>
+        ) : null}
         <div className={styles.head}>
           <div className={styles.chips}>
             <Badge

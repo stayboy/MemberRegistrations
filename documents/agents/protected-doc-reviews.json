@@ -461,12 +461,125 @@
       "verdict": "accepted",
       "attestation": "Confirmed the exact hash-matched bytes of .gates/review-baseline-readme-r3-merged.md (normalized SHA-256 633d6fbfcee380f4c53af6d4a36f4c8085c6e87b7dbc37c92e9cb009c7f0b809; byte-identical to ui/e2e/baseline/README.md, 489 lines) and verified the merge resolution against origin/main: removing lines 149-160 restores main blob exactly, so the delta is precisely the 10 accepted assistant rows plus the accepted paragraph (12 insertions, 0 deletions). Main reformatted table and reason-editor notes intact, Prettier passes, all 10 rows match PNGs/cases/viewports/signed mocks. Prior P3 notes carry over non-blocking; no blocking findings; reviewed bytes accepted for the record entry.",
       "at": "2026-12-21T09:54:12.583Z"
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "16e9d62515a4e6c470a659aa1e04dd3f4fe496a18d15a5edb90d622faaaea870",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4.1-flash:1214, off-peak rung, 2026-12-21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Off-peak window seat per the 2026-12-21 §10a ranking: the free opencode 1214 rung was disabled today by its usage limit; paid 1214 used (owner direction 2026-12-21).",
+      "verdict": "accepted",
+      "at": "2026-12-21T19:53:40.404Z",
+      "reason": "changes: 11 owner-signed states appended under states for round member-reminder-calendar — activity-detail re-cut (gains 3 Reminders), my-pledges re-cut (Pick one to open), pledge-detail (1 Pay now / 2 Reminders), and event-reminders, event-reminder-detail, event-reminder-add, event-reminder-move, event-reminder-channel, event-reminder-cancel, pledge-reminders, quiet-hours added under the grouped folder mockups/ussd/reminders/; settings and settings-nalo pins unchanged (Alert settings reverted, no reminders there); all signed by owner 2026-12-21 with signed.sha256 == mock.sha256; parent recomputed all PNG bytes and matched. why: owner signed the round-2 mock states after the event-first UX direction (reminders found from the event screen and the pledge detail; no Settings home; group-folder convention). rejected: reminders under Alert settings; a multi-context 63 mixing event and pledge reminders.",
+      "attestation": "Section 10a ACCEPT on the exact added JSON bytes (off-peak reviewer-pro rung ollama-cloud/deepseek-v4.1-flash:1214): additions only, existing states untouched; 14 states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case; mockups/ussd/reminders/ grouping followed; notes match history.json; parent recomputed the 14 PNG digests and all match (P3-1 closed); the P3-2 note wording difference is harmless."
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "3b6d546041a7745b04430fec88c8fa3cdffcd9789f2b6afc4a520cdbc319e0c0",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4.1-flash:1214, off-peak rung, 2026-12-21)",
+      "model": "deepseek-v4.1-flash:1214",
+      "build": "1214",
+      "fallbackReason": "Off-peak window seat per the 2026-12-21 §10a ranking: the free opencode 1214 rung was disabled today by its usage limit; paid 1214 used (owner direction 2026-12-21).",
+      "verdict": "accepted",
+      "at": "2026-12-21T19:53:40.404Z",
+      "reason": "changes: three owner-signed states appended under states for round member-reminder-calendar — 33-event-create-non-attended (compact create with event type, occurrence source, member-date anchor, nullable end, audience, offerings-refusal warning), 34-event-detail-member-date, 35-open-ended-events (series/manual audit list with Archive); signed by owner 2026-12-21 with signed.sha256 == mock.sha256; parent recomputed the PNG bytes and matched. why: owner signed the round-2 mock states; existing states untouched. rejected: stacked radio cards (non-compact); member-date events in the audit list.",
+      "attestation": "Section 10a ACCEPT on the exact added JSON bytes (off-peak reviewer-pro rung ollama-cloud/deepseek-v4.1-flash:1214): additions only, existing states untouched; 14 states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case; mockups/ussd/reminders/ grouping followed; notes match history.json; parent recomputed the 14 PNG digests and all match (P3-1 closed); the P3-2 note wording difference is harmless."
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "420a34065267d2881d4f6ed4f97c26a2a631e0af5bafe700b9b482da67313003",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: owner direction 2026-12-21 corrects off-peak reviewer-pro to rank deepseek-v4-pro build 0813 first with the 1214 rungs behind it; peak stays the mimo chain (ollama-cloud mimo-v2.6-pro, its cline-pass serving, then 0813). Sections 3 (Tier 2 code-reviewer fall-through and non-code ranking) and 10a updated; budget sentences now read \"0813 or the other leading candidate for that window\"; the failure-parks sentence reads \"the window's leading rung other than 0813\". why: the 2026-12-21 morning direction had left off-peak 1214-first; owner corrected it to 0813 first for off-peak. rejected: leaving off-peak 1214-first; the stale \"next non-1214 rung\" wording.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by the off-peak first rank (ollama-cloud/deepseek-v4-pro:0813): REWORK (P2 peak list omitted the cline-pass mimo rung; P3 stale next non-1214 wording; P3 ambiguous leading rung at peak) then ACCEPT after fixes; sections 3 and 10a agree with each other and with seats.json reviewer-pro.offPeak; worker and grill seat wording untouched and consistent.",
+      "at": "2026-12-21T19:57:26.392Z"
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "16e9d62515a4e6c470a659aa1e04dd3f4fe496a18d15a5edb90d622faaaea870",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: re-review on the corrected off-peak first-rank seat (0813) of the round-2 owner-signed catalogue additions already recorded from the earlier 1214 off-peak review; no text changed since that entry (same sha256). why: owner corrected off-peak reviewer-pro to 0813 first on 2026-12-21; the additions (11 USSD states incl. mockups/ussd/reminders/, 3 v2-events states) were re-checked on the exact current bytes. rejected: leaving the earlier 1214-seat review as the only off-peak record of this catalogue change.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact current bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions only, existing states untouched; 14 signed states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case including mockups/ussd/reminders/; notes truthful and free of PII/secrets; parent-recomputed PNG digests matched.",
+      "at": "2026-12-21T19:58:57.673Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "3b6d546041a7745b04430fec88c8fa3cdffcd9789f2b6afc4a520cdbc319e0c0",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: re-review on the corrected off-peak first-rank seat (0813) of the round-2 owner-signed catalogue additions already recorded from the earlier 1214 off-peak review; no text changed since that entry (same sha256). why: owner corrected off-peak reviewer-pro to 0813 first on 2026-12-21; the additions (11 USSD states incl. mockups/ussd/reminders/, 3 v2-events states) were re-checked on the exact current bytes. rejected: leaving the earlier 1214-seat review as the only off-peak record of this catalogue change.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact current bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions only, existing states untouched; 14 signed states check coverage signed / signed.by owner / signed.at 2026-12-21 / signed.sha256 == mock.sha256; paths and sources exist with exact case including mockups/ussd/reminders/; notes truthful and free of PII/secrets; parent-recomputed PNG digests matched.",
+      "at": "2026-12-21T19:58:57.673Z"
+    },
+    {
+      "path": "documents/mock-claims/ussd.json",
+      "sha256": "13454cbe6a1107054b82c0ec1edca13e8a592beb175880f299a710bf7ef8e8d4",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/deepseek-v4-pro:0813, off-peak first rank, 2026-12-21/22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: round member-reminder-calendar re-cuts signed by owner 2026-12-22 — my-profile-regular, my-profile-non-regular and verify-profile (Profile gains Muted notifications; 42 bytes identical to 06 via shared renderer, parent-recomputed), activities-week-member-date, member-date-reminders (63b Stop toggle + read-only notices), event-reminders-muted (63c), pledge-reminders re-cut (69 gains Quiet hours), activity-detail-non-attended (10b announcement-only: no attendance, no offerings); settings/settings-nalo retargeted to target with superseded notes (Profile owns muted notifications); UN-20-SETTINGS* entries retargeted to the Profile states. why: owner signed the event-first re-cuts after the Profile restructure; 10b held until the no-offerings re-cut, then signed. rejected: keeping Alert settings as the muted home; a Give verb on announcement-only Early Bird.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): REWORK (P1 parent hash recompute for 42, P2 stale settings entries) then ACCEPT; parent recomputed all PNG digests from disk and matched (42 identical to 06 confirmed); signed states check coverage/by/at/sha; settings entries retained at target; no PII.",
+      "at": "2026-12-22T06:42:04.931Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-events.json",
+      "sha256": "61ce52c4e77f93041854edb80300bcb55f941a518d0d5eb0e0158b09cd52dc0f",
+      "reviewedBy": "reviewer-pro seat (deepseek-v4-pro build 0813, off-peak first rank, 2026-12-22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: facelift states signed by owner 2026-12-22 — 01-events-list re-cut (search + type/source/anchor/status/open-ended filters, new badges/footer), 26-events-list-filtered-period catalogued, 33-event-create-non-attended v7 (wedding_on anchor + venue-keyed manual rows; held v5 superseded unsigned), new 36-event-detail-standing-add-occurrence and 37-event-plan-preview-member-date (projected sends + warning). why: owner confirmed facelift scope rows 1-5,7,8 and signed the set; parent recomputed all PNG digests and matched. rejected: building the landing/form/detail facelift without signed drawings.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions/re-cuts only, signed fields consistent (coverage/by/at/sha), paths/sources exact case, notes truthful, no PII; parent recomputed all 8 PNG digests from disk and matched (seat shell-restricted); P2 note-wording items non-blocking.",
+      "at": "2026-12-22T09:50:30.772Z"
+    },
+    {
+      "path": "documents/mock-claims/v2-shell.json",
+      "sha256": "f531282d7bb34b1a6eb9fd9948ee758cb2ee6a9f2e7df6c63800f278643787bc",
+      "reviewedBy": "reviewer-pro seat (deepseek-v4-pro build 0813, off-peak first rank, 2026-12-22)",
+      "model": "deepseek-v4-pro",
+      "build": "0813",
+      "reason": "changes: facelift states signed by owner 2026-12-22 — 21-add-church re-cut (Wedding on beside Joined on), 19-member-overview-collapsed re-cut (Notifications Settings read-only subhead: quiet window + life-event opt-out), new 29-member-profile-history (birth/wedding/death entries, life-event vs ceremony dates). why: owner confirmed facelift scope and signed the set; parent recomputed all PNG digests and matched. rejected: officer quiet/opt-out editors this round (PATCH-only per grill Q10).",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on the exact bytes by deepseek-v4-pro build 0813 (off-peak first rank): additions/re-cuts only, signed fields consistent (coverage/by/at/sha), paths/sources exact case, notes truthful, no PII; parent recomputed all 8 PNG digests from disk and matched (seat shell-restricted); P2 note-wording items non-blocking.",
+      "at": "2026-12-22T09:50:30.772Z"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "ca16dfe055a649916c0ff4fe7671f2d66e13d9bd70339b993f94c775d74637ff",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-22 retiring deepseek-v4-pro build 0813 for the ollama provider: ollama-cloud/mistral-large-4 (PROBE_OK today) is the new off-peak first rank and reviews its own promotion; recorded via the window-seat path, historical 0813 entries untouched.",
+      "verdict": "accepted",
+      "at": "2026-12-22T11:00:18.136Z",
+      "reason": "changes: owner direction 2026-12-22 retires deepseek-v4-pro build 0813 for the ollama provider in favour of mistral-large-4 (ollama-cloud): section 3 fall-through and non-code ranking, section 10a peak-second/off-peak-first ranking, budget sentences and failure-parks sentence re-pointed to mistral-large-4. why: owner directed the ollama reviewer rung move to mistral-large-4 (probed PROBE_OK 2026-12-22); seats.json updated in the same commit. rejected: keeping 0813 as an ollama rung; altering the historical 0813 review mention in section 3a.",
+      "attestation": "Section 10a ACCEPT on the exact bytes by ollama-cloud/mistral-large-4 (off-peak first rank): sections 3 and 10a agree with seats.json reviewer-pro (peak mimo/mimo/mistral, off-peak mistral first); historical 0813 mention retained verbatim; no contradictions."
+    },
+    {
+      "path": "documents/agents/orchestrator-policy.md",
+      "sha256": "2bf79c9328ce0ad5bdfe9265f561f99aa3a3a59709be5af0ffe04ee0bc283730",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-22)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Owner direction 2026-12-22 retiring deepseek-v4-pro build 0813 for the ollama provider: ollama-cloud/mistral-large-4 (PROBE_OK today) is the new off-peak first rank and reviews its own promotion; recorded via the window-seat path, historical 0813 entries untouched.",
+      "verdict": "accepted",
+      "at": "2026-12-22T11:00:18.136Z",
+      "reason": "changes: the deepseek-v4-pro:0813 output-limit-override paragraph is replaced with the retirement note (mistral-large-4 replaced 0813 as the ollama reviewer rung 2026-12-22; 0813 retired for ollama, historical-seat-only). why: consistency with amended AGENTS.md sections 3 and 10a in the same commit. rejected: keeping the override paragraph for a retired rung.",
+      "attestation": "Section 10a ACCEPT on the exact bytes by ollama-cloud/mistral-large-4: retirement note matches amended AGENTS.md and seats.json; no other policy text changed."
     }
   ],
   "previousWindowSeats": [
     "mimo-v2.6-pro",
     "deepseek-v4.1-flash-1017",
     "deepseek-v4.1-flash:1214",
-    "deepseek-v4.1-flash-free"
+    "deepseek-v4.1-flash-free",
+    "mistral-large-4"
   ]
 }

@@ -71,6 +71,13 @@ export const ASSISTANT_ROUTES: readonly AssistantRouteDescriptor[] = [
     pageKind: 'built',
   },
   {
+    routePattern: '/events/open-ended',
+    section: 'Events',
+    label: 'Open-ended events',
+    purpose: 'Audit non-attended events with no end date and archive the stale ones.',
+    pageKind: 'built',
+  },
+  {
     routePattern: '/events/offerings',
     section: 'Events',
     label: 'Offerings',

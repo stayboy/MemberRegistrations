@@ -147,9 +147,9 @@ listing does not); the
 next model in the ranking is then admissible with the reason recorded. When the whole ranking is
 unavailable, the round **parks**; never self-review or invent a third model.
 
-`deepseek-v4-pro:0813` dispatches only with the output-limit override in
-`~/.config/opencode/opencode.json` (`limit.output = 65536`); the skill's `references/models.md` records
-why (the catalog conflates the 1M context window with the output cap).
+`mistral-large-4` (ollama-cloud) replaced `deepseek-v4-pro` build `0813` as the ollama reviewer rung
+on 2026-12-22 (owner); build `0813` is retired for the ollama provider and dispatches only as a recorded
+historical seat.
 
 ## Gates
 

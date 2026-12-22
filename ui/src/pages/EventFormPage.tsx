@@ -7,6 +7,8 @@ import {
   MessageBarBody,
   MessageBarTitle,
   Option,
+  Radio,
+  RadioGroup,
   Spinner,
   Switch,
   Table,
@@ -67,7 +69,10 @@ import {
   toUpdateEventPayload,
   validateEventForm,
   type EventFormErrors,
+  type EventFormEventType,
   type EventFormField,
+  type EventFormMemberDateField,
+  type EventFormOccurrenceSource,
   type EventFormValues,
   type EventScheduleForm,
   type OccurrenceFormValues,
@@ -453,6 +458,68 @@ export function EventFormPage() {
     setFormFailure(null);
   }
 
+  function setEventType(next: EventFormEventType): void {
+    setValues((current) => {
+      if (next === 'non_attended') {
+        return {
+          ...current,
+          eventType: next,
+          occurrenceSource: current.occurrenceSource ?? 'manual',
+          memberDateField: current.memberDateField ?? '',
+          openEnded: current.openEnded ?? false,
+          tracksMembers: false,
+          repeats: (current.occurrenceSource ?? 'manual') === 'series',
+        };
+      }
+      return {
+        ...current,
+        eventType: next,
+        tracksMembers: current.eventType === 'non_attended' ? true : current.tracksMembers,
+        repeats: current.eventType === 'non_attended' ? false : current.repeats,
+      };
+    });
+    clearError('eventType');
+    setFormFailure(null);
+  }
+
+  function setOccurrenceSource(next: EventFormOccurrenceSource): void {
+    setValues((current) => {
+      const occurrences =
+        next === 'manual' && current.occurrences.length === 0
+          ? [{ date: today, startTime: '', endTime: '', venue: '', subject: '' }]
+          : current.occurrences;
+      return {
+        ...current,
+        occurrenceSource: next,
+        memberDateField:
+          next === 'member_date'
+            ? (current.memberDateField ?? '')
+            : (current.memberDateField ?? ''),
+        repeats: next === 'series',
+        occurrences,
+      };
+    });
+    clearError('occurrenceSource');
+    clearError('memberDateField');
+    setFormFailure(null);
+  }
+
+  function setMemberDateField(next: EventFormMemberDateField): void {
+    setValues((current) => ({ ...current, memberDateField: next }));
+    clearError('memberDateField');
+    setFormFailure(null);
+  }
+
+  function setOpenEnded(next: boolean): void {
+    setValues((current) => ({
+      ...current,
+      openEnded: next,
+      endsOn: next ? '' : current.endsOn,
+    }));
+    clearError('endsOn');
+    setFormFailure(null);
+  }
+
   function setOccurrence(index: number, key: keyof OccurrenceFormValues, value: string): void {
     setValues((current) => ({
       ...current,
@@ -462,6 +529,7 @@ export function EventFormPage() {
     }));
     clearError(occurrenceErrorKey(index, key));
     clearError('occurrences');
+    setFormFailure(null);
   }
 
   function addOccurrence(): void {
@@ -470,6 +538,8 @@ export function EventFormPage() {
       date: lastDate.trim() || today,
       startTime: '',
       endTime: '',
+      venue: '',
+      subject: '',
     };
     setValues((current) => ({ ...current, occurrences: [...current.occurrences, row] }));
     clearError('occurrences');
@@ -771,10 +841,17 @@ export function EventFormPage() {
         }.`
       : null;
 
-  const title = isEdit ? 'Edit event' : 'New event';
+  const eventType = values.eventType ?? 'attended';
+  const nonAttended = eventType === 'non_attended';
+  const occurrenceSource = values.occurrenceSource ?? (nonAttended ? 'manual' : 'series');
+  const memberDateField = values.memberDateField ?? '';
+  const openEnded = values.openEnded ?? false;
+  const title = isEdit ? 'Edit event' : nonAttended ? 'New non-attended event' : 'New event';
   const description = isEdit
-    ? 'Update the event’s identity and when/where fields; once a date has history, only those stay editable.'
-    : 'The event identity, its schedule or named period, and its venue. The API mints the event number, derives the range and generates the first window.';
+    ? 'Update the event\u2019s identity and when/where fields; once a date has history, only those stay editable.'
+    : nonAttended
+      ? 'A non-attended event records dates, not people: no roster, attendance, clock-in or codes. Pledges and gifts attach to it like any event.'
+      : 'The event identity, its schedule or named period, and its venue. The API mints the event number, derives the range and generates the first window.';
 
   return (
     <PageFrame
@@ -909,6 +986,29 @@ export function EventFormPage() {
                     />
                   </Field>
 
+                  <Field
+                    label="Event type"
+                    hint={
+                      nonAttended
+                        ? 'Non-attended records dates only: no roster, attendance, clock-in or codes.'
+                        : undefined
+                    }
+                  >
+                    <RadioGroup
+                      aria-label="Event type"
+                      value={eventType}
+                      disabled={isEdit}
+                      onChange={(_, data) => {
+                        if (data.value === 'attended' || data.value === 'non_attended') {
+                          setEventType(data.value);
+                        }
+                      }}
+                    >
+                      <Radio value="attended" label="Attended" />
+                      <Radio value="non_attended" label="Non-attended" />
+                    </RadioGroup>
+                  </Field>
+
                   <AudienceSetPicker
                     value={values.audienceIds}
                     onChange={(audienceIds) => setField('audienceIds', audienceIds)}
@@ -931,16 +1031,26 @@ export function EventFormPage() {
                     />
                   </Field>
 
-                  <p className={styles.cycle}>{cycleLine}</p>
+                  <p className={styles.cycle}>
+                    {nonAttended
+                      ? `Non-attended · ${
+                          occurrenceSource === 'member_date'
+                            ? 'member dates'
+                            : occurrenceSource === 'manual'
+                              ? 'manual ceremony dates · date and venue key each occurrence'
+                              : 'series occurrences'
+                        }`
+                      : cycleLine}
+                  </p>
                 </section>
 
                 <section className={styles.section} aria-labelledby="event-dates-heading">
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionTitleRow}>
                       <h2 id="event-dates-heading" className={styles.sectionTitle}>
-                        Dates
+                        {nonAttended ? 'Schedule' : 'Dates'}
                       </h2>
-                      {isEdit ? null : (
+                      {isEdit || nonAttended ? null : (
                         <Switch
                           checked={values.repeats}
                           onChange={(_, data) => setField('repeats', data.checked)}
@@ -948,7 +1058,12 @@ export function EventFormPage() {
                         />
                       )}
                     </div>
-                    {isEdit ? (
+                    {nonAttended ? (
+                      <Text size={200} className={styles.helper}>
+                        Occurrences anchor this event’s notifications. A non-attended event never
+                        records who came.
+                      </Text>
+                    ) : isEdit ? (
                       datesHelper ? (
                         <Text size={200} className={styles.helper}>
                           {datesHelper}
@@ -963,7 +1078,245 @@ export function EventFormPage() {
                     )}
                   </div>
 
-                  {isEdit ? (
+                  {nonAttended ? (
+                    <>
+                      <Field
+                        label="Occurrence source"
+                        required
+                        validationState={errors.occurrenceSource ? 'error' : 'none'}
+                        validationMessage={errors.occurrenceSource}
+                      >
+                        <RadioGroup
+                          aria-label="Occurrence source"
+                          value={occurrenceSource}
+                          disabled={isEdit}
+                          onChange={(_, data) => {
+                            if (
+                              data.value === 'series' ||
+                              data.value === 'manual' ||
+                              data.value === 'member_date'
+                            ) {
+                              setOccurrenceSource(data.value);
+                            }
+                          }}
+                        >
+                          <Radio value="series" label="Series" />
+                          <Radio value="manual" label="Manual dates" />
+                          <Radio value="member_date" label="Member dates" />
+                        </RadioGroup>
+                      </Field>
+
+                      {occurrenceSource === 'member_date' ? (
+                        <>
+                          <Field
+                            label="Member-date anchor"
+                            required
+                            hint="Only when the source is Member dates · one live event per anchor"
+                            validationState={errors.memberDateField ? 'error' : 'none'}
+                            validationMessage={errors.memberDateField}
+                          >
+                            <RadioGroup
+                              aria-label="Member-date anchor"
+                              value={memberDateField}
+                              disabled={isEdit}
+                              onChange={(_, data) => {
+                                if (
+                                  data.value === 'dob' ||
+                                  data.value === 'joined_on' ||
+                                  data.value === 'wedding_on'
+                                ) {
+                                  setMemberDateField(data.value);
+                                }
+                              }}
+                            >
+                              <Radio value="dob" label="Birthday (dob)" />
+                              <Radio value="joined_on" label="Membership anniversary (joined on)" />
+                              <Radio value="wedding_on" label="Wedding anniversary (wedding on)" />
+                            </RadioGroup>
+                          </Field>
+                          <Text size={200} className={styles.helper}>
+                            One occurrence per eligible member per year is generated from each
+                            member’s anchored date, refreshed daily and checked against the audience
+                            on the date. Occurrences are not authored here.
+                          </Text>
+                        </>
+                      ) : null}
+
+                      {occurrenceSource === 'series' ? (
+                        <>
+                          <ScheduleBuilder
+                            value={values.schedule}
+                            onChange={patchSchedule}
+                            effectiveFrom={values.effectiveFrom}
+                            endsOn={openEnded ? '' : values.endsOn}
+                            onEndsOnChange={(endsOn) => setField('endsOn', endsOn)}
+                            errors={errors}
+                            periods={periods}
+                            periodsLoading={periodsQuery.isPending}
+                            periodsError={periodsQuery.isError}
+                          />
+                          <SchedulePreview
+                            input={previewInput}
+                            context={scheduleContext}
+                            onPreview={setPreview}
+                          />
+                        </>
+                      ) : null}
+
+                      {occurrenceSource === 'manual' ? (
+                        <>
+                          {errors.occurrences ? (
+                            <Text size={200} role="alert" className={styles.error}>
+                              {errors.occurrences}
+                            </Text>
+                          ) : null}
+                          {isEdit ? (
+                            <div className={eventStyles.tableWrap}>
+                              <Table
+                                className={styles.occurrencesTable}
+                                size="small"
+                                aria-label="Ceremonies"
+                              >
+                                <TableHeader>
+                                  <TableRow>
+                                    <TableHeaderCell>Ceremony date</TableHeaderCell>
+                                    <TableHeaderCell>Venue</TableHeaderCell>
+                                    <TableHeaderCell>Subject</TableHeaderCell>
+                                    <TableHeaderCell>Status</TableHeaderCell>
+                                  </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                  {(parent?.occurrences ?? []).map((occurrence) => (
+                                    <TableRow key={occurrence.id}>
+                                      <TableCell>{formatDate(occurrence.date)}</TableCell>
+                                      <TableCell>{occurrence.venue || '-'}</TableCell>
+                                      <TableCell>{occurrence.subject || '-'}</TableCell>
+                                      <TableCell>{occurrence.status}</TableCell>
+                                    </TableRow>
+                                  ))}
+                                </TableBody>
+                              </Table>
+                            </div>
+                          ) : (
+                            <>
+                              <div className={eventStyles.tableWrap}>
+                                <Table
+                                  className={styles.occurrencesTable}
+                                  size="small"
+                                  aria-label="Manual occurrence rows"
+                                >
+                                  <TableHeader>
+                                    <TableRow>
+                                      <TableHeaderCell>Ceremony date</TableHeaderCell>
+                                      <TableHeaderCell>Venue</TableHeaderCell>
+                                      <TableHeaderCell>Subject</TableHeaderCell>
+                                      <TableHeaderCell>
+                                        <span className={styles.visuallyHidden}>Row actions</span>
+                                      </TableHeaderCell>
+                                    </TableRow>
+                                  </TableHeader>
+                                  <TableBody>
+                                    {values.occurrences.map((row, index) => {
+                                      const dateError = errors[occurrenceErrorKey(index, 'date')];
+                                      const venueError = errors[occurrenceErrorKey(index, 'venue')];
+                                      const subjectError =
+                                        errors[occurrenceErrorKey(index, 'subject')];
+                                      return (
+                                        <TableRow key={index}>
+                                          <TableCell>
+                                            <Input
+                                              type="date"
+                                              aria-label={`Occurrence ${index + 1} date`}
+                                              value={row.date}
+                                              onChange={(_, data) =>
+                                                setOccurrence(index, 'date', data.value)
+                                              }
+                                            />
+                                            {dateError ? (
+                                              <Text
+                                                size={200}
+                                                role="alert"
+                                                className={styles.error}
+                                              >
+                                                {dateError}
+                                              </Text>
+                                            ) : null}
+                                          </TableCell>
+                                          <TableCell>
+                                            <Input
+                                              aria-label={`Occurrence ${index + 1} venue`}
+                                              placeholder="Venue"
+                                              value={row.venue ?? ''}
+                                              onChange={(_, data) =>
+                                                setOccurrence(index, 'venue', data.value)
+                                              }
+                                            />
+                                            {venueError ? (
+                                              <Text
+                                                size={200}
+                                                role="alert"
+                                                className={styles.error}
+                                              >
+                                                {venueError}
+                                              </Text>
+                                            ) : null}
+                                          </TableCell>
+                                          <TableCell>
+                                            <Input
+                                              aria-label={`Occurrence ${index + 1} subject`}
+                                              placeholder="Free text for display"
+                                              value={row.subject ?? ''}
+                                              onChange={(_, data) =>
+                                                setOccurrence(index, 'subject', data.value)
+                                              }
+                                            />
+                                            {subjectError ? (
+                                              <Text
+                                                size={200}
+                                                role="alert"
+                                                className={styles.error}
+                                              >
+                                                {subjectError}
+                                              </Text>
+                                            ) : null}
+                                          </TableCell>
+                                          <TableCell>
+                                            <Button
+                                              appearance="transparent"
+                                              className={styles.removeButton}
+                                              aria-label={`Remove occurrence ${index + 1}`}
+                                              onClick={() => removeOccurrence(index)}
+                                            >
+                                              Remove
+                                            </Button>
+                                          </TableCell>
+                                        </TableRow>
+                                      );
+                                    })}
+                                  </TableBody>
+                                </Table>
+                              </div>
+                              <Text size={200} className={styles.helper}>
+                                A ceremony is identified by its date and venue, so two ceremonies on
+                                one day at different venues coexist. The subject is free text for
+                                display; member links and life-event dates are set per occurrence on
+                                the event detail.
+                              </Text>
+                              <div>
+                                <Button
+                                  icon={<AddRegular />}
+                                  appearance="secondary"
+                                  onClick={addOccurrence}
+                                >
+                                  Add occurrence
+                                </Button>
+                              </div>
+                            </>
+                          )}
+                        </>
+                      ) : null}
+                    </>
+                  ) : isEdit ? (
                     <>
                       {scheduleLocked ? (
                         <MessageBar intent="warning">
@@ -1251,25 +1604,40 @@ export function EventFormPage() {
                   )}
                 </section>
 
-                <section className={styles.section} aria-labelledby="event-tracking-heading">
-                  <div className={styles.sectionHeader}>
-                    <h2 id="event-tracking-heading" className={styles.sectionTitle}>
-                      Tracking
-                    </h2>
-                  </div>
+                {nonAttended ? (
+                  <section className={styles.section} aria-labelledby="event-attendance-heading">
+                    <div className={styles.sectionHeader}>
+                      <h2 id="event-attendance-heading" className={styles.sectionTitle}>
+                        Attendance and offerings
+                      </h2>
+                    </div>
+                    <Text size={200} className={styles.helper}>
+                      No roster, attendance, clock-in, headcount or codes. Pledges and gifts attach
+                      to the event like any other: this is a manual non-attended event, not a
+                      member-date one, so an offering may be attached to it.
+                    </Text>
+                  </section>
+                ) : (
+                  <section className={styles.section} aria-labelledby="event-tracking-heading">
+                    <div className={styles.sectionHeader}>
+                      <h2 id="event-tracking-heading" className={styles.sectionTitle}>
+                        Tracking
+                      </h2>
+                    </div>
 
-                  <Switch
-                    checked={values.tracksMembers}
-                    disabled={isEdit}
-                    onChange={(_, data) => setField('tracksMembers', data.checked)}
-                    label="Members tracking"
-                  />
-                  <Text size={200} className={styles.helper}>
-                    {isEdit
-                      ? 'Members tracking is read-only here: flipping it changes whether future attendance is counted, and that decision is not offered as an edit.'
-                      : 'Off records a headcount only.'}
-                  </Text>
-                </section>
+                    <Switch
+                      checked={values.tracksMembers}
+                      disabled={isEdit}
+                      onChange={(_, data) => setField('tracksMembers', data.checked)}
+                      label="Members tracking"
+                    />
+                    <Text size={200} className={styles.helper}>
+                      {isEdit
+                        ? 'Members tracking is read-only here: flipping it changes whether future attendance is counted, and that decision is not offered as an edit.'
+                        : 'Off records a headcount only.'}
+                    </Text>
+                  </section>
+                )}
               </div>
 
               <aside className={styles.rail} aria-labelledby="event-when-heading">
@@ -1307,8 +1675,8 @@ export function EventFormPage() {
 
                 <div className={styles.railGrid}>
                   <Field
-                    label="Start time"
-                    required
+                    label={nonAttended ? 'Start time (optional)' : 'Start time'}
+                    required={!nonAttended}
                     validationState={errors.startTime ? 'error' : 'none'}
                     validationMessage={errors.startTime}
                   >
@@ -1331,48 +1699,79 @@ export function EventFormPage() {
                     />
                   </Field>
 
-                  <Field
-                    label="Venue type"
-                    required
-                    validationState={errors.venueType ? 'error' : 'none'}
-                    validationMessage={errors.venueType}
-                  >
-                    <Dropdown
-                      aria-label="Venue type"
-                      value={
-                        EVENT_VENUE_OPTIONS.find((option) => option.value === values.venueType)
-                          ?.label ?? 'Auditorium'
-                      }
-                      selectedOptions={[values.venueType]}
-                      onOptionSelect={(_, data) =>
-                        setField('venueType', asVenueType(data.optionValue))
-                      }
-                    >
-                      {EVENT_VENUE_OPTIONS.map((option) => (
-                        <Option key={option.value} value={option.value}>
-                          {option.label}
-                        </Option>
-                      ))}
-                    </Dropdown>
-                  </Field>
+                  {nonAttended ? (
+                    <>
+                      <Switch
+                        checked={openEnded}
+                        disabled={isEdit}
+                        onChange={(_, data) => setOpenEnded(data.checked)}
+                        label="Open-ended"
+                      />
+                      {openEnded ? null : (
+                        <Field
+                          label="Ends on (optional)"
+                          validationState={errors.endsOn ? 'error' : 'none'}
+                          validationMessage={errors.endsOn}
+                        >
+                          <Input
+                            type="date"
+                            aria-label="Ends on"
+                            value={values.endsOn}
+                            onChange={(_, data) => setField('endsOn', data.value)}
+                          />
+                        </Field>
+                      )}
+                    </>
+                  ) : null}
 
-                  <Field
-                    label="Venue name (optional)"
-                    validationState={errors.venueName ? 'error' : 'none'}
-                    validationMessage={errors.venueName}
-                  >
-                    <Input
-                      value={values.venueName}
-                      maxLength={200}
-                      onChange={(_, data) => setField('venueName', data.value)}
-                    />
-                  </Field>
+                  {nonAttended ? null : (
+                    <>
+                      <Field
+                        label="Venue type"
+                        required
+                        validationState={errors.venueType ? 'error' : 'none'}
+                        validationMessage={errors.venueType}
+                      >
+                        <Dropdown
+                          aria-label="Venue type"
+                          value={
+                            EVENT_VENUE_OPTIONS.find((option) => option.value === values.venueType)
+                              ?.label ?? 'Auditorium'
+                          }
+                          selectedOptions={[values.venueType]}
+                          onOptionSelect={(_, data) =>
+                            setField('venueType', asVenueType(data.optionValue))
+                          }
+                        >
+                          {EVENT_VENUE_OPTIONS.map((option) => (
+                            <Option key={option.value} value={option.value}>
+                              {option.label}
+                            </Option>
+                          ))}
+                        </Dropdown>
+                      </Field>
+
+                      <Field
+                        label="Venue name (optional)"
+                        validationState={errors.venueName ? 'error' : 'none'}
+                        validationMessage={errors.venueName}
+                      >
+                        <Input
+                          value={values.venueName}
+                          maxLength={200}
+                          onChange={(_, data) => setField('venueName', data.value)}
+                        />
+                      </Field>
+                    </>
+                  )}
                 </div>
 
                 <Text size={200} className={styles.helper}>
-                  {values.repeats
-                    ? 'The times apply to every date. A blank end time leaves the session open-ended.'
-                    : 'The times apply to every date that leaves them blank; a date row can set its own. A blank end time leaves that session open-ended.'}
+                  {nonAttended
+                    ? 'Leave the end date blank for an open-ended event. Open-ended events are listed for periodic audit; nothing expires automatically.'
+                    : values.repeats
+                      ? 'The times apply to every date. A blank end time leaves the session open-ended.'
+                      : 'The times apply to every date that leaves them blank; a date row can set its own. A blank end time leaves that session open-ended.'}
                 </Text>
               </aside>
             </div>

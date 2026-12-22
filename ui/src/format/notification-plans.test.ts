@@ -8,6 +8,7 @@ import type {
 } from '../api/notification-plans';
 import {
   coverageCaption,
+  groupPlanInstances,
   liveInstanceCount,
   noticeDoorDates,
   rematerialisedInstances,
@@ -306,5 +307,51 @@ describe('noticeDoorDates', () => {
       { date: '2026-12-27', cancelled: false, tag: 'scheduled' },
       { date: '2027-01-03', cancelled: false, tag: 'no notifications' },
     ]);
+  });
+});
+
+describe('groupPlanInstances by (date, venue|member) (facelift row 37)', () => {
+  it('keeps same-day different-venue occurrences in separate groups', () => {
+    const grouping = groupPlanInstances(
+      [
+        instance({ id: 'a', occurrenceDate: '2026-12-26', occurrenceVenue: 'Ridge Chapel' }),
+        instance({ id: 'b', occurrenceDate: '2026-12-26', occurrenceVenue: "St. Peter's, Tema" }),
+      ],
+      '2026-12-16',
+    );
+    const groups = grouping.entries.filter((entry) => entry.type === 'group');
+    expect(groups).toHaveLength(2);
+    expect(grouping.occurrenceCount).toBe(2);
+    expect(
+      groups.flatMap((entry) => (entry.type === 'group' ? [entry.group.venue] : [])).sort(),
+    ).toEqual(['Ridge Chapel', "St. Peter's, Tema"]);
+  });
+
+  it('never collapses same-day member-date occurrences into one mega-group', () => {
+    const grouping = groupPlanInstances(
+      [
+        instance({
+          id: 'a',
+          occurrenceDate: '2027-01-01',
+          memberNo: 'M-1006',
+          memberName: 'Kwame Asante',
+        }),
+        instance({
+          id: 'b',
+          occurrenceDate: '2027-01-01',
+          memberNo: 'M-1002',
+          memberName: 'Ama Mensah',
+        }),
+      ],
+      '2026-12-16',
+    );
+    const groups = grouping.entries.filter((entry) => entry.type === 'group');
+    expect(groups).toHaveLength(2);
+    expect(grouping.occurrenceCount).toBe(2);
+    expect(
+      groups.flatMap((entry) =>
+        entry.type === 'group' ? [`${entry.group.memberName} (${entry.group.memberNo})`] : [],
+      ),
+    ).toEqual(['Ama Mensah (M-1002)', 'Kwame Asante (M-1006)']);
   });
 });

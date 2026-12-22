@@ -20,6 +20,7 @@ import {
   type FlierReference,
 } from '../domain/notifications/render.js';
 import { flierLinks } from '../domain/notifications/flier-links.js';
+import { projectedMemberDateSends } from './member-date-projection.js';
 import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import type { PlanEventFacts } from '../domain/notifications/plan.js';
 import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js';
@@ -930,6 +931,18 @@ export class NotificationTemplateRepository {
       revision: Number(row.revision),
       count: Number(row.count),
     }));
+    // Q18: projected member-date sends for the member-date events this template's
+    // scope selects, using the head draft's schedule (eligible audience × slots/year).
+    const scoped = await this.db.query<{ id: string }>(
+      `select e.id::text as id from events e where ${scopePredicate('$1::jsonb')}`,
+      [JSON.stringify(head.scope)],
+    );
+    const schedule = Array.isArray(head.schedule) ? head.schedule : [];
+    const projection = await projectedMemberDateSends(
+      this.db,
+      scoped.map((row) => row.id),
+      schedule.map((slot) => ({ anchor: String((slot as { anchor?: unknown }).anchor ?? '') })),
+    );
     return {
       templateId: id,
       draftRevision: head.revision,
@@ -945,6 +958,7 @@ export class NotificationTemplateRepository {
         total: byRevision.reduce((total, row) => total + row.count, 0),
         byRevision,
       },
+      ...projection,
     };
   }
 
@@ -1266,6 +1280,9 @@ export class NotificationTemplateRepository {
         blocks: [],
         counts: { audience: 0, email: 0, whatsapp: 0, sms: 0, ussd: 0 },
         smsSegmentRange: { min: 0, max: 0 },
+        projectedMemberDateSends: 0,
+        memberDateSendWarning: false,
+        memberDateSendWarningThreshold: 300,
       };
     }
 
@@ -1309,6 +1326,12 @@ export class NotificationTemplateRepository {
     });
 
     const { matched, counts } = await previewCounts(this.db, sample.id, at, now);
+    const projection = await projectedMemberDateSends(
+      this.db,
+      [sample.id],
+      Array.isArray(revision.schedule) ? revision.schedule : [],
+      now,
+    );
 
     return {
       revision: revision.revision,
@@ -1318,6 +1341,7 @@ export class NotificationTemplateRepository {
       blocks,
       counts,
       smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
+      ...projection,
     };
   }
 

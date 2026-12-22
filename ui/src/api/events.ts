@@ -273,6 +273,18 @@ export interface EventOccurrenceItem {
   readonly endTime: string | null;
   readonly status: EventSessionStatus;
   readonly venueType?: EventVenueType;
+  readonly venue?: string;
+  readonly subject?: string | null;
+  readonly members?: readonly string[];
+  readonly subjects?: readonly {
+    readonly memberId: string;
+    readonly memberNo: string;
+    readonly name: string;
+    readonly lifeEventDate: string;
+  }[];
+  readonly memberId?: string | null;
+  readonly memberNo?: string | null;
+  readonly memberName?: string | null;
   readonly capture: { readonly asOf: string; readonly ended: boolean } | null;
   readonly note: string | null;
   readonly present: number;
@@ -310,6 +322,9 @@ export interface EventParentItem {
   readonly endTime: string | null;
   readonly tracksMembers: boolean;
   readonly status: EventParentStatus;
+  readonly eventType?: 'attended' | 'non_attended';
+  readonly occurrenceSource?: 'series' | 'manual' | 'member_date' | null;
+  readonly memberDateField?: 'dob' | 'joined_on' | 'wedding_on' | null;
   /** The edit guard's wire form; computed by the same function the write guard calls. */
   readonly schedule: EventScheduleGuard;
   readonly recurrence: EventRecurrence | null;
@@ -350,6 +365,11 @@ export interface CreateEventOccurrenceInput {
   readonly date: string;
   readonly startTime?: string;
   readonly endTime?: string | null;
+  readonly venue?: string | null;
+  readonly subject?: string | null;
+  readonly subjectMemberNos?: readonly string[];
+  readonly lifeEventDate?: string | null;
+  readonly lifeEventKind?: 'birth' | 'death' | 'wedding';
 }
 
 /** One schedule version, as `POST /v1/events` writes its first recurrence. */
@@ -386,11 +406,16 @@ export interface CreateEventParentInput {
   readonly audienceIds?: readonly string[];
   readonly timezone?: string;
   readonly description?: string | null;
-  readonly venueType: EventVenueType;
+  readonly venueType?: EventVenueType;
   readonly venueName?: string | null;
-  readonly startTime: string;
+  readonly startTime?: string;
   readonly endTime?: string | null;
   readonly tracksMembers?: boolean;
+  readonly eventType?: 'attended' | 'non_attended';
+  readonly occurrenceSource?: 'series' | 'manual' | 'member_date';
+  readonly memberDateField?: 'dob' | 'joined_on' | 'wedding_on' | null;
+  readonly startDate?: string;
+  readonly endDate?: string | null;
   readonly occurrences?: readonly CreateEventOccurrenceInput[];
   readonly recurrence?: CreateEventRecurrenceInput;
   readonly period?: CreateEventPeriodInput;
@@ -701,10 +726,71 @@ export async function archiveEventParent(
  */
 export interface CancelOccurrenceInput {
   readonly note: string;
+  readonly venue?: string;
 }
 
 export function eventOccurrenceCancelPath(eventId: string, date: string): string {
   return `${eventDetailPath(eventId)}/occurrences/${encodeURIComponent(date)}/cancel`;
+}
+
+export function eventOccurrenceCancelByIdPath(eventId: string, occurrenceId: string): string {
+  return `${eventDetailPath(eventId)}/occurrences/${encodeURIComponent(occurrenceId)}/cancel`;
+}
+
+export async function cancelEventOccurrenceById(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  occurrenceId: string,
+  input: CancelOccurrenceInput,
+): Promise<EventOccurrenceItem> {
+  const result = await gatewayRequest<EventOccurrenceItem>(
+    baseUrl,
+    eventOccurrenceCancelByIdPath(eventId, occurrenceId),
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The cancelled occurrence response was empty.');
+  return result;
+}
+
+/** `POST /v1/events/:id/occurrences`: add one venue-keyed manual occurrence. */
+export async function addEventOccurrence(
+  baseUrl: string,
+  sessionToken: string,
+  eventId: string,
+  input: CreateEventOccurrenceInput,
+): Promise<EventOccurrenceItem> {
+  const result = await gatewayRequest<EventOccurrenceItem>(
+    baseUrl,
+    `${eventDetailPath(eventId)}/occurrences`,
+    { method: 'POST', sessionToken, body: input },
+  );
+  if (!result) throw new ApiError(500, 'The created occurrence response was empty.');
+  return result;
+}
+
+export interface OpenEndedEventItem {
+  readonly id: string;
+  readonly eventNo: string | null;
+  readonly name: string;
+  readonly occurrenceSource: 'series' | 'manual';
+  readonly createdDate: string;
+  readonly ageDays: number;
+  readonly nextOccurrence: string | null;
+  readonly liveOfferingCount: number;
+  readonly pendingPledgeCount: number;
+}
+
+export async function listOpenEndedEvents(
+  baseUrl: string,
+  sessionToken: string,
+): Promise<readonly OpenEndedEventItem[]> {
+  const result = await gatewayRequest<{ items: OpenEndedEventItem[] }>(
+    baseUrl,
+    `${EVENTS_PATH}/open-ended`,
+    { sessionToken },
+  );
+  return result?.items ?? [];
 }
 
 export async function cancelEventOccurrence(

@@ -3,8 +3,18 @@ import { ValidationError } from '../errors/domain-errors.js';
 import type { PhoneCipher } from '../domain/phone-cipher.js';
 import { legacyProjection } from '../domain/audiences.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
-import { audienceMember } from '../repos/audience-members.js';
+import { audienceMember, audienceRegister } from '../repos/audience-members.js';
 import { audienceRules, eventAudiencesFor } from '../repos/event-audiences.js';
+import {
+  addMemberEventReminder,
+  addPledgeReminderCalendar,
+  cancelMemberEventReminder,
+  cancelPledgeReminderCalendar,
+  editMemberEventReminder,
+  editPledgeReminderCalendar,
+  listMemberCalendar,
+  memberReminderChannels,
+} from '../repos/member-reminders.js';
 import type { AudienceRule } from '../schemas/audiences.js';
 import type { AttendanceCodeRepository } from '../repos/attendance-codes.js';
 import type { ClockingRepository } from '../repos/clocking.js';
@@ -152,6 +162,13 @@ interface ActivityRow extends Row {
   session_date: string | Date;
   session_start: string | null;
   tracks_members: boolean;
+  event_type: 'attended' | 'non_attended';
+  occurrence_source: 'series' | 'manual' | 'member_date' | null;
+  member_date_field: 'dob' | 'joined_on' | 'wedding_on' | null;
+  member_id: string | null;
+  venue: string;
+  subject: string | null;
+  has_offering: boolean;
 }
 
 /** One audience's priority tier, derived from its legacy projection (A-7). */
@@ -203,7 +220,13 @@ async function activitiesBetween(
     `select e.id, e.name, e.event_no,
             o.date as session_date,
             coalesce(o.start_time, e.start_time, '') as session_start,
-            e.tracks_members
+            e.tracks_members, e.event_type, e.occurrence_source, e.member_date_field,
+            o.member_id, o.venue, o.subject,
+            exists (
+              select 1 from event_offerings f
+                join offerings off on off.id = f.offering_id and off.active
+               where f.event_id = e.id and f.detached_on is null
+            ) as has_offering
        from events e
        join event_occurrences o on o.event_id = e.id
       where e.status = 'active'
@@ -220,6 +243,13 @@ async function activitiesBetween(
   const anonymous = memberId === null;
   const visible = rows
     .filter((row) => {
+      // Member-date occurrences target their member alone; never list another
+      // member's occurrence or disclose one to anonymous callers.
+      if (row.occurrence_source === 'member_date') {
+        if (memberId === null || row.member_id !== memberId) return false;
+      } else if (row.member_id !== null) {
+        return false;
+      }
       const audiences = audiencesByEvent.get(row.id) ?? [];
       // An unauthenticated caller sees the seeded `Everyone` audience and
       // nothing else, without evaluating any rule: the set is the unit, not the
@@ -255,6 +285,14 @@ async function activitiesBetween(
     name: row.name,
     sessionDate: dateOf(row.session_date)!,
     tracksMembers: row.tracks_members,
+    eventType: row.event_type,
+    occurrenceSource: row.occurrence_source,
+    memberDateField: row.member_date_field,
+    hasOffering: row.has_offering,
+    venue: row.venue,
+    subject: row.subject,
+    memberId: row.member_id,
+    startTime: row.session_start,
   }));
 
   if (enrichHeadcount) {
@@ -477,6 +515,7 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
           amountMinor: pledge.amountMinor,
           currency: pledge.currency,
           expectedOn: pledge.expectedOn,
+          officerName: pledge.officerName,
         };
       });
     },
@@ -852,6 +891,318 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
 
     async notificationLiftBlock(memberNo, id) {
       return deps.preferences.liftBlock(memberNo, id, 'ussd', `member:${memberNo}`, {});
+    },
+
+    // -- the member's reminder calendar (round 2) ---------------------------
+
+    async notificationReminders(memberNo) {
+      const items = await listMemberCalendar(deps.db, memberNo);
+      return items.map((item) => ({
+        id: item.id,
+        kind: item.kind,
+        pledgeId: item.pledgeId,
+        eventId: item.eventId,
+        label: item.label,
+        eventName: item.eventName,
+        scheduledFor: item.scheduledFor,
+        channel: item.channel,
+        status: item.status,
+      }));
+    },
+
+    async notificationReminderChannels(memberNo) {
+      return memberReminderChannels(memberNo, deps.db);
+    },
+
+    async notificationReminderEvents(memberNo) {
+      const memberId = await requireMemberId(deps.db, memberNo);
+      const today = todayUtc();
+      const register = await audienceRegister(deps.db, today);
+      const member = register.find((entry) => entry.id === memberId);
+      if (!member) return [];
+      const rows = await deps.db.query<{
+        id: string;
+        name: string;
+        start_date: string | null;
+      }>(
+        `select e.id, e.name,
+                coalesce(
+                  case when e.event_type = 'non_attended' then e.start_date::text else null end,
+                  (select min(o.date)::text from event_occurrences o where o.event_id = e.id),
+                  (e.created_at at time zone e.timezone)::date::text
+                ) as start_date
+           from events e
+          where e.status = 'active'
+            and not (e.event_type = 'non_attended' and e.occurrence_source = 'member_date')
+            and (
+              exists (select 1 from event_occurrences o
+                       where o.event_id = e.id and o.status <> 'cancelled'
+                         and o.date >= $1::date)
+              or (e.event_type = 'non_attended' and (e.end_date is null or e.end_date >= $1::date))
+            )
+          order by start_date, e.id
+          limit 20`,
+        [today],
+      );
+      const audiences = await eventAudiencesFor(
+        deps.db,
+        rows.map((row) => row.id),
+      );
+      return rows
+        .filter((row) =>
+          memberMatchesEventAudiences(audienceRules(audiences.get(row.id) ?? []), member, today),
+        )
+        .map((row) => ({ id: row.id, name: row.name, startDate: row.start_date }));
+    },
+
+    async eventReminders(memberNo, eventId) {
+      const memberId = await requireMemberId(deps.db, memberNo);
+      const rows = await deps.db.query<{
+        id: string;
+        event_id: string;
+        event_name: string;
+        scheduled_for: string;
+        channel: 'email' | 'sms' | 'whatsapp';
+        status: 'pending' | 'failed';
+      }>(
+        `select mr.id, mr.event_id, e.name as event_name,
+                mr.scheduled_for::text as scheduled_for, mr.channel, mr.status
+           from member_event_reminders mr
+           join events e on e.id = mr.event_id
+          where mr.member_id = $1 and mr.event_id = $2
+            and mr.status in ('pending', 'failed')
+            and mr.scheduled_for >= $3::date
+          order by mr.scheduled_for, mr.id`,
+        [memberId, eventId, todayUtc()],
+      );
+      return rows.map((row) => ({
+        id: row.id,
+        kind: 'event' as const,
+        pledgeId: null,
+        eventId: row.event_id,
+        label: row.event_name,
+        eventName: row.event_name,
+        scheduledFor: row.scheduled_for,
+        channel: row.channel,
+        status: row.status,
+      }));
+    },
+
+    async pledgeReminders(memberNo, pledgeId) {
+      const memberId = await requireMemberId(deps.db, memberNo);
+      const rows = await deps.db.query<{
+        id: string;
+        pledge_id: string;
+        event_id: string;
+        event_name: string;
+        label: string;
+        scheduled_for: string;
+        channel: 'email' | 'sms' | 'whatsapp';
+        status: 'pending' | 'failed';
+      }>(
+        `select r.id, r.pledge_id, p.event_id, e.name as event_name,
+                coalesce(nullif(btrim(t.name), ''),
+                         e.name || ' - ' || coalesce(t.kind, 'other')) as label,
+                r.scheduled_for::text as scheduled_for, r.channel, r.status
+           from reminders r
+           join pledges p on p.id = r.pledge_id
+           join events e on e.id = p.event_id
+           left join lateral (
+             select name, kind from offering_terms ot
+              where ot.offering_id = p.offering_id
+              order by ot.version desc limit 1
+           ) t on true
+          where p.member_id = $1 and r.pledge_id = $2
+            and r.status in ('pending', 'failed')
+            and r.scheduled_for >= $3::date
+          order by r.scheduled_for, r.id`,
+        [memberId, pledgeId, todayUtc()],
+      );
+      return rows.map((row) => ({
+        id: row.id,
+        kind: 'pledge' as const,
+        pledgeId: row.pledge_id,
+        eventId: row.event_id,
+        label: row.label,
+        eventName: row.event_name,
+        scheduledFor: row.scheduled_for,
+        channel: row.channel,
+        status: row.status,
+      }));
+    },
+
+    async memberDateNotices(memberNo, eventId) {
+      const memberId = await requireMemberId(deps.db, memberNo);
+      const [event] = await deps.db.query<{ name: string }>(
+        'select name from events where id = $1',
+        [eventId],
+      );
+      const rows = await deps.db.query<{
+        kind: string;
+        send_at: string;
+      }>(
+        `select i.kind,
+                to_char(i.send_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI') as send_at
+           from notification_slot_instances i
+           join notification_plans p on p.id = i.plan_id
+           join event_occurrences o on o.id = i.occurrence_id
+          where p.event_id = $1 and o.member_id = $2
+            and i.kind in ('announce', 'reminder') and i.status <> 'cancelled'
+            and i.send_at >= now()
+          order by i.send_at, i.id
+          limit 4`,
+        [eventId, memberId],
+      );
+      if (rows.length > 0) {
+        return {
+          eventName: event?.name ?? '',
+          notices: rows.map((row) => ({
+            kind: row.kind === 'announce' ? ('Notice' as const) : ('Reminder' as const),
+            date: row.send_at.slice(0, 10),
+            time: row.send_at.slice(11, 16),
+          })),
+        };
+      }
+      // Fallback before a plan is in force: the member-date default 09:00 pair
+      // (day-of announce and day-before reminder) from the member's occurrence.
+      const [occurrence] = await deps.db.query<{ date: string }>(
+        `select date::text as date from event_occurrences
+          where event_id = $1 and member_id = $2 and status <> 'cancelled'
+            and date >= $3::date
+          order by date limit 1`,
+        [eventId, memberId, todayUtc()],
+      );
+      if (!occurrence) return { eventName: event?.name ?? '', notices: [] };
+      const date = occurrence.date;
+      return {
+        eventName: event?.name ?? '',
+        notices: [
+          { kind: 'Reminder', date: addDays(date, -1), time: '09:00' },
+          { kind: 'Notice', date, time: '09:00' },
+        ],
+      };
+    },
+
+    async eventMuteUntil(memberNo, eventId) {
+      const memberId = await requireMemberId(deps.db, memberNo);
+      const [row] = await deps.db.query<{ expires_at: Date | string }>(
+        `select max(expires_at) as expires_at from notification_mutes
+          where member_id = $1 and scope_type = 'event' and scope_id = $2
+            and revoked_at is null and expires_at > now()`,
+        [memberId, eventId],
+      );
+      if (!row?.expires_at) return null;
+      return row.expires_at instanceof Date
+        ? row.expires_at.toISOString()
+        : new Date(row.expires_at).toISOString();
+    },
+
+    async notificationReminderAdd(memberNo, input) {
+      const actor = `member:${memberNo}`;
+      if (input.kind === 'pledge' && input.pledgeId) {
+        const row = await addPledgeReminderCalendar(
+          deps.db,
+          memberNo,
+          input.pledgeId,
+          { scheduledFor: input.scheduledFor, channel: input.channel },
+          actor,
+          'ussd',
+        );
+        return {
+          id: row.id,
+          kind: 'pledge' as const,
+          pledgeId: row.pledgeId,
+          eventId: input.eventId ?? '',
+          label: '',
+          eventName: '',
+          scheduledFor: row.scheduledFor,
+          channel: row.channel as 'email' | 'sms' | 'whatsapp',
+          status: 'pending' as const,
+        };
+      }
+      const row = await addMemberEventReminder(
+        deps.db,
+        memberNo,
+        input.eventId ?? '',
+        { scheduledFor: input.scheduledFor, channel: input.channel },
+        actor,
+        'ussd',
+      );
+      return {
+        id: row.id,
+        kind: 'event' as const,
+        pledgeId: null,
+        eventId: row.eventId,
+        label: '',
+        eventName: '',
+        scheduledFor: row.scheduledFor,
+        channel: row.channel,
+        status: 'pending' as const,
+      };
+    },
+
+    async notificationReminderEdit(memberNo, reminder, input) {
+      const actor = `member:${memberNo}`;
+      if (reminder.kind === 'pledge') {
+        const row = await editPledgeReminderCalendar(
+          deps.db,
+          memberNo,
+          reminder.id,
+          input,
+          actor,
+          'ussd',
+        );
+        return {
+          id: row.id,
+          kind: 'pledge' as const,
+          pledgeId: row.pledgeId,
+          eventId: '',
+          label: '',
+          eventName: '',
+          scheduledFor: row.scheduledFor,
+          channel: row.channel as 'email' | 'sms' | 'whatsapp',
+          status: 'pending' as const,
+        };
+      }
+      const row = await editMemberEventReminder(
+        deps.db,
+        memberNo,
+        reminder.id,
+        input,
+        actor,
+        'ussd',
+      );
+      return {
+        id: row.id,
+        kind: 'event' as const,
+        pledgeId: null,
+        eventId: row.eventId,
+        label: '',
+        eventName: '',
+        scheduledFor: row.scheduledFor,
+        channel: row.channel,
+        status: 'pending' as const,
+      };
+    },
+
+    async notificationReminderCancel(memberNo, reminder) {
+      const actor = `member:${memberNo}`;
+      if (reminder.kind === 'pledge') {
+        const result = await cancelPledgeReminderCalendar(
+          deps.db,
+          memberNo,
+          reminder.id,
+          actor,
+          'ussd',
+        );
+        return { id: result.id, status: result.status };
+      }
+      const result = await cancelMemberEventReminder(deps.db, memberNo, reminder.id, actor, 'ussd');
+      return { id: result.id, status: result.status };
+    },
+
+    async notificationSettingsUpdate(memberNo, input) {
+      return deps.preferences.updateSettings(memberNo, input, 'ussd', `member:${memberNo}`);
     },
   };
 }

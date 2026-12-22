@@ -823,6 +823,11 @@ export interface InstanceGroup {
   readonly key: string;
   /** The occurrence date; null for the pinned `At revise` group. */
   readonly date: string | null;
+  /** Ceremony venue of a venue-keyed occurrence, when the group names one. */
+  readonly venue?: string | null;
+  /** Target member of a member-date occurrence, when the group names one. */
+  readonly memberName?: string | null;
+  readonly memberNo?: string | null;
   readonly instances: readonly NotificationPlanInstance[];
   /** The group's earliest send instant, which labels the `At revise` group. */
   readonly firstSendAt: string;
@@ -873,20 +878,35 @@ export function groupPlanInstances(
   instances: readonly NotificationPlanInstance[],
   today: string,
 ): InstanceGrouping {
-  const byDate = new Map<string, NotificationPlanInstance[]>();
+  const byKey = new Map<string, NotificationPlanInstance[]>();
   for (const instance of instances) {
-    const key = instance.occurrenceDate ?? 'revise';
-    const group = byDate.get(key) ?? [];
+    // One group per (date, venue|member): two ceremonies on one day at different
+    // venues and two members on the same birthday date never collapse into one
+    // mega-group. The undated `At revise` group keeps its single pinned key.
+    const key = instance.occurrenceDate
+      ? `${instance.occurrenceDate}|${instance.occurrenceVenue ?? ''}|${instance.memberNo ?? ''}`
+      : 'revise';
+    const group = byKey.get(key) ?? [];
     group.push(instance);
-    byDate.set(key, group);
+    byKey.set(key, group);
   }
 
-  const groups = [...byDate.entries()]
-    .map(([key, rows]) => buildGroup(key === 'revise' ? null : key, key, rows))
+  const groups = [...byKey.entries()]
+    .map(([key, rows]) => {
+      const first = rows[0];
+      const date = first?.occurrenceDate ?? null;
+      return buildGroup(date, key, rows, {
+        venue: first?.occurrenceVenue ?? null,
+        memberName: first?.memberName ?? null,
+        memberNo: first?.memberNo ?? null,
+      });
+    })
     .sort((left, right) => {
       if (left.date === null) return -1;
       if (right.date === null) return 1;
-      return left.date.localeCompare(right.date);
+      const byDate = left.date.localeCompare(right.date);
+      if (byDate !== 0) return byDate;
+      return left.key.localeCompare(right.key);
     });
 
   const entries: InstanceGroupEntry[] = [];
@@ -904,14 +924,18 @@ export function groupPlanInstances(
   });
 
   const live = instances.filter((instance) => instance.status !== 'cancelled');
-  const dates = new Set<string>();
+  const occurrenceKeys = new Set<string>();
   for (const instance of live) {
-    if (instance.occurrenceDate) dates.add(instance.occurrenceDate);
+    if (instance.occurrenceDate) {
+      occurrenceKeys.add(
+        `${instance.occurrenceDate}|${instance.occurrenceVenue ?? ''}|${instance.memberNo ?? ''}`,
+      );
+    }
   }
   return {
     entries,
     queueCount: live.length,
-    occurrenceCount: dates.size,
+    occurrenceCount: occurrenceKeys.size,
     rowCount: instances.length,
   };
 }
@@ -920,6 +944,11 @@ function buildGroup(
   date: string | null,
   key: string,
   rows: readonly NotificationPlanInstance[],
+  context: {
+    readonly venue?: string | null;
+    readonly memberName?: string | null;
+    readonly memberNo?: string | null;
+  } = {},
 ): InstanceGroup {
   const sorted = [...rows].sort((left, right) => left.sendAt.localeCompare(right.sendAt));
   const failedCount = sorted.reduce((total, instance) => total + instance.failedCount, 0);
@@ -938,6 +967,9 @@ function buildGroup(
   return {
     key,
     date,
+    venue: context.venue ?? null,
+    memberName: context.memberName ?? null,
+    memberNo: context.memberNo ?? null,
     instances: sorted,
     firstSendAt: sorted[0]?.sendAt ?? '',
     collapsed:

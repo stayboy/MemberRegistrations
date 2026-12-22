@@ -103,9 +103,19 @@ export function upcomingInstances(
  */
 export function hasFutureOccurrence(facts: PlanEventFacts, now: Date): boolean {
   const today = todayIn(facts.timezone, now);
-  return facts.occurrences.some(
-    (occurrence) => occurrence.status !== 'cancelled' && occurrence.date >= today,
-  );
+  const live = facts.occurrences.filter((occurrence) => occurrence.status !== 'cancelled');
+  if (live.length > 0) {
+    const last = live
+      .map((occurrence) => occurrence.date)
+      .reduce((latest, date) => (date > latest ? date : latest));
+    return last >= today;
+  }
+  // An occurrence-less non-attended event is future while it is open-ended or
+  // its stored endDate is today or later.
+  if (facts.eventType === 'non_attended') {
+    return facts.endDate === null || facts.endDate >= today;
+  }
+  return false;
 }
 
 /** FR-98/AC-108: the **event publish door** refuses when nothing can be scheduled. */

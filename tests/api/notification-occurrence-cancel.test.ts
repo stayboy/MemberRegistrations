@@ -83,7 +83,12 @@ beforeAll(async () => {
     (instance) => instance.kind === 'starts' && instance.occurrenceDate === firstDate,
   )!.id;
   // A fan-out that finished before the cancellation leaves pending deliveries.
-  await fanOutInstance(harness.db, fannedOutInstance);
+  await fanOutInstance(
+    harness.db,
+    fannedOutInstance,
+    {},
+    new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+  );
 });
 
 afterAll(async () => {

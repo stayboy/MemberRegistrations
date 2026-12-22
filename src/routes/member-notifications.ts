@@ -153,7 +153,7 @@ export function memberNotificationsRouter(dependencies: {
   router.put('/:memberNo/notification-settings', async (req, res) => {
     const memberNo = memberNoParamSchema.parse(req.params.memberNo);
     const input = parseWithCodes(notificationCadenceWriteSchema, req.body, CADENCE_CODES);
-    const settings = await dependencies.preferences.setCadence(
+    const settings = await dependencies.preferences.updateSettings(
       memberNo,
       input,
       'admin',

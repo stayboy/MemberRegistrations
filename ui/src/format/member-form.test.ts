@@ -680,4 +680,27 @@ describe('the second name field (MR-49)', () => {
 
     expect(errors.lastName).toBe('Other names is required.');
   });
+
+  it('round-trips the nullable wedding date through create, edit and validation', () => {
+    const created = toCreatePayload({
+      ...baseForm(),
+      memberNo: 'M-1009',
+      firstName: 'Kofi',
+      lastName: 'Mensah',
+      weddingOn: '2018-12-08',
+    });
+    expect(created.weddingOn).toBe('2018-12-08');
+    expect(toCreatePayload(baseForm()).weddingOn).toBeNull();
+
+    const original = fromMemberDetail(detail({ weddingOn: '2018-12-08' }));
+    expect(original.weddingOn).toBe('2018-12-08');
+    expect(toUpdatePayload({ ...original }, original)).toEqual({});
+    expect(toUpdatePayload({ ...original, weddingOn: '' }, original)).toEqual({
+      weddingOn: null,
+    });
+
+    expect(validateMemberForm(baseForm({ weddingOn: '2026-02-30' })).weddingOn).toBe(
+      'Wedding on must be a real date in YYYY-MM-DD form.',
+    );
+  });
 });

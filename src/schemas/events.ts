@@ -11,6 +11,12 @@ import { seriesSummarySchema } from './reference.js';
 
 export const VENUE_TYPES = ['auditorium', 'virtual', 'hybrid'] as const;
 export const EVENT_STATUSES = ['draft', 'active', 'archived'] as const;
+export const EVENT_TYPES = ['attended', 'non_attended'] as const;
+export const OCCURRENCE_SOURCES = ['series', 'manual', 'member_date'] as const;
+export const MEMBER_DATE_FIELDS = ['dob', 'joined_on', 'wedding_on'] as const;
+export const eventTypeSchema = z.enum(EVENT_TYPES);
+export const occurrenceSourceSchema = z.enum(OCCURRENCE_SOURCES);
+export const memberDateFieldSchema = z.enum(MEMBER_DATE_FIELDS);
 export const EVENT_SESSION_STATUSES = ['scheduled', 'held', 'cancelled'] as const;
 export const EVENT_SOURCES = ['series', 'manual', 'import'] as const;
 export const SESSION_SOURCES = ['import', 'manual', 'mixed', 'none'] as const;
@@ -293,6 +299,8 @@ export const eventSessionSchema = z.object({
   endTime: z.string().nullable(),
   status: eventSessionStatusSchema,
   venueType: venueTypeSchema.optional(),
+  venue: z.string().optional(),
+  subject: z.string().nullable().optional(),
   /** The latest capture of either channel, with the shared close state; null when none (FR-4b). */
   capture: z.object({ asOf: z.string(), ended: z.boolean() }).nullable(),
   /** A non-empty reason when the session is cancelled; null on a legacy cancellation. */
@@ -329,7 +337,7 @@ export const eventSchema = z.object({
   ministry: z.object({ code: z.string(), name: z.string() }).nullable(),
   timezone: z.string(),
   startDate: z.string(),
-  endDate: z.string(),
+  endDate: z.string().nullable(),
   startTime: z.string(),
   endTime: z.string().nullable(),
   venueType: venueTypeSchema,
@@ -337,6 +345,9 @@ export const eventSchema = z.object({
   description: z.string().nullable(),
   status: eventStatusSchema,
   source: z.enum(EVENT_SOURCES),
+  eventType: eventTypeSchema,
+  occurrenceSource: occurrenceSourceSchema.nullable(),
+  memberDateField: memberDateFieldSchema.nullable(),
   /** False = headcount-only; per-member attendance does not apply. */
   tracksMembers: z.boolean(),
   /** Presbyter-only events are hidden on member-facing surfaces and roster the presbyters. */
@@ -556,6 +567,13 @@ export const delegationListSchema = z.object({
  * The parent read's occurrence row: a dated child of the event, never a
  * second event. The attendance fields are the occurrence's own summary.
  */
+export const occurrenceSubjectSchema = z.object({
+  memberId: z.string(),
+  memberNo: z.string(),
+  name: z.string(),
+  lifeEventDate: z.string(),
+});
+
 export const eventOccurrenceSchema = z.object({
   id: z.string(),
   date: z.string(),
@@ -563,6 +581,12 @@ export const eventOccurrenceSchema = z.object({
   endTime: z.string().nullable(),
   status: eventSessionStatusSchema,
   venueType: venueTypeSchema.optional(),
+  /** Ceremony venue key (default ''); date + venue identify a shared occurrence. */
+  venue: z.string().optional(),
+  /** Free-text subject for display. */
+  subject: z.string().nullable().optional(),
+  /** Linked members for profile-history mapping (0/1/2); never targeting. */
+  subjects: z.array(occurrenceSubjectSchema).optional(),
   capture: z.object({ asOf: z.string(), ended: z.boolean() }).nullable(),
   note: z.string().nullable(),
   present: z.number().int(),
@@ -571,6 +595,11 @@ export const eventOccurrenceSchema = z.object({
   source: sessionSourceSchema,
   /** Read-only legacy per-instance number; null once the transition retires it. */
   legacyEventNo: z.string().nullable(),
+  /** The member a member-date occurrence targets; null on shared occurrences. */
+  memberId: z.string().nullable().optional(),
+  memberNo: z.string().nullable().optional(),
+  /** The targeted member's display name; null on shared occurrences. */
+  memberName: z.string().nullable().optional(),
 });
 
 export const eventRecurrenceSchema = z.object({
@@ -615,6 +644,18 @@ export const eventOccurrenceInputSchema = z.object({
   date: dateStringSchema,
   startTime: timeStringSchema.optional(),
   endTime: timeStringSchema.nullable().optional(),
+  /** Ceremony venue key; the occurrence is keyed by (date, venue). */
+  venue: z.string().trim().max(120).nullable().optional(),
+  /** Free-text subject for display; never targeting or addressing. */
+  subject: z.string().trim().max(300).nullable().optional(),
+  /** Linked members (0, 1 for birth/death, 2 for wedding), by member number. */
+  subjectMemberNos: z.array(memberNoParamSchema).max(2).optional(),
+  /** Alias of subjectMemberNos. */
+  linkedMemberNos: z.array(memberNoParamSchema).max(2).optional(),
+  /** Life-event date distinct from the ceremony date. */
+  lifeEventDate: dateStringSchema.nullable().optional(),
+  /** Optional explicit life-event kind; otherwise inferred from the event name. */
+  lifeEventKind: z.enum(['birth', 'death', 'wedding']).optional(),
 });
 
 export const recurrenceScheduleInputSchema = z.object({
@@ -770,11 +811,18 @@ export const createEventParentSchema = z
       .optional()
       .describe('IANA override used only to decide "today" for this event; defaults to UTC.'),
     description: z.string().max(2000).nullable().optional(),
-    venueType: venueTypeSchema,
+    venueType: venueTypeSchema.optional(),
     venueName: z.string().max(200).nullable().optional(),
-    startTime: timeStringSchema,
+    startTime: timeStringSchema.optional(),
     endTime: timeStringSchema.nullable().optional(),
     tracksMembers: z.boolean().default(true),
+    eventType: eventTypeSchema.optional(),
+    occurrenceSource: occurrenceSourceSchema.optional(),
+    memberDateField: memberDateFieldSchema.nullable().optional(),
+    /** Required for a non-attended event: its stored start date. */
+    startDate: dateStringSchema.optional(),
+    /** Nullable for a non-attended event: absent or null is open-ended. */
+    endDate: dateStringSchema.nullable().optional(),
     occurrences: z
       .array(eventOccurrenceInputSchema)
       .min(1)
@@ -793,13 +841,6 @@ export const createEventParentSchema = z
   })
   .superRefine((value, ctx) => {
     checkAudienceAlias(value, ctx);
-    if (!value.occurrences && !value.recurrence && !value.period) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['occurrences'],
-        message: 'a standalone event requires at least one occurrence, or supply a recurrence',
-      });
-    }
     if (value.period && value.occurrences) {
       ctx.addIssue({
         code: 'custom',
@@ -820,6 +861,90 @@ export const createEventParentSchema = z
         path: ['recurrence'],
         message: 'supply either occurrences or a recurrence, not both',
       });
+    }
+    if (value.eventType === 'non_attended') {
+      // non-attended rules
+      if (!value.occurrenceSource) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['occurrenceSource'],
+          message: 'a non-attended event must name its occurrenceSource',
+        });
+      }
+      if (!value.startDate) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['startDate'],
+          message: 'a non-attended event requires startDate',
+        });
+      }
+      if (value.endDate && value.startDate && value.endDate < value.startDate) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['endDate'],
+          message: 'endDate must not be before startDate',
+        });
+      }
+      if (value.occurrenceSource === 'member_date') {
+        if (!value.memberDateField) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['memberDateField'],
+            message: 'a member-date event requires memberDateField (dob or joined_on)',
+          });
+        }
+        if (value.occurrences || value.recurrence || value.period) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['occurrences'],
+            message: 'a member-date event generates its occurrences; do not supply occurrences',
+          });
+        }
+      } else {
+        if (value.memberDateField) {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['memberDateField'],
+            message: 'memberDateField applies only to a member_date event',
+          });
+        }
+        if (value.recurrence && value.occurrenceSource !== 'series') {
+          ctx.addIssue({
+            code: 'custom',
+            path: ['occurrenceSource'],
+            message: 'a recurring event uses occurrenceSource series',
+          });
+        }
+      }
+    } else {
+      if (!value.occurrences && !value.recurrence && !value.period) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['occurrences'],
+          message: 'a standalone event requires at least one occurrence, or supply a recurrence',
+        });
+      }
+      if (value.occurrenceSource !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['occurrenceSource'],
+          message: 'occurrenceSource applies only to a non-attended event',
+        });
+      }
+      if (value.memberDateField !== undefined && value.memberDateField !== null) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['memberDateField'],
+          message: 'memberDateField applies only to a member-date event',
+        });
+      }
+      if (value.startDate !== undefined || value.endDate !== undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['startDate'],
+          message: 'stored startDate/endDate apply only to a non-attended event',
+        });
+      }
     }
   });
 
@@ -887,6 +1012,8 @@ export const updateEventParentSchema = z
 /** `POST .../occurrences/{date}/cancel`: the reason is stored as the occurrence's `note`. */
 export const cancelOccurrenceSchema = z.object({
   note: z.string().trim().min(1).max(200),
+  /** Required when two occurrences share the date at different venues. */
+  venue: z.string().trim().max(120).optional(),
 });
 
 /**
@@ -1076,6 +1203,9 @@ export const eventParentSchema = z.object({
   endTime: z.string().nullable(),
   tracksMembers: z.boolean(),
   status: eventStatusSchema,
+  eventType: eventTypeSchema,
+  occurrenceSource: occurrenceSourceSchema.nullable(),
+  memberDateField: memberDateFieldSchema.nullable(),
   /** The edit guard's wire form; computed by the same function the write guard calls. */
   schedule: eventScheduleGuardSchema,
   /** The provenance of a period-created event; null for every other event. */
@@ -1131,4 +1261,21 @@ export const seriesParentQuerySchema = z.object({
   view: z.literal('parent'),
   from: dateStringSchema,
   to: dateStringSchema,
+});
+
+/** One open-ended non-attended event in the periodic admin audit list. */
+export const openEndedEventSchema = z.object({
+  id: z.string(),
+  eventNo: z.string().nullable(),
+  name: z.string(),
+  occurrenceSource: z.enum(['series', 'manual']),
+  createdDate: z.string(),
+  ageDays: z.number().int(),
+  nextOccurrence: z.string().nullable(),
+  liveOfferingCount: z.number().int(),
+  pendingPledgeCount: z.number().int(),
+});
+
+export const openEndedEventListSchema = z.object({
+  items: z.array(openEndedEventSchema),
 });

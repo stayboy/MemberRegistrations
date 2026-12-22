@@ -51,11 +51,13 @@ test.describe('shell', () => {
     await topNav.getByRole('link', { name: 'Events' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
     await expect(page).toHaveURL(/#\/events$/);
-    await expect(
-      page.getByRole('complementary', { name: 'Events navigation' }).getByRole('link', {
-        name: 'Events',
-      }),
-    ).toHaveAttribute('aria-current', 'page');
+    const eventsNav = page.getByRole('complementary', { name: 'Events navigation' });
+    await expect(eventsNav.getByRole('link', { name: 'Events', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    // The audit sits under Events beside the landing and Offerings.
+    await expect(eventsNav.getByRole('link', { name: 'Open-ended events' })).toBeVisible();
 
     await topNav.getByRole('link', { name: 'Imports' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Member database' })).toBeVisible();

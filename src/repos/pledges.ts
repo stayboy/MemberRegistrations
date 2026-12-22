@@ -21,6 +21,7 @@ import {
   insertReminderEvent,
   retryFailedReminder,
 } from './reminders.js';
+import { cancelPledgeReminderCalendar, editPledgeReminderCalendar } from './member-reminders.js';
 import type {
   AddReminderInput,
   CreatePledgeInput,
@@ -66,7 +67,10 @@ type StoredPledgeRow = PledgeRow & {
 
 type EventRow = {
   status: string;
+  event_type: string;
+  occurrence_source: string | null;
   end_date: unknown;
+  last_live_occurrence: unknown;
   occurrence_count: number | string;
   cancelled_count: number | string;
 };
@@ -349,7 +353,12 @@ export class PledgeRepository {
     }
 
     const pledgeDate = sessionDate ?? today;
-    const expiry = earliestExpiry(attachments, isoDate(event.end_date));
+    const eventEnd =
+      event.event_type === 'non_attended'
+        ? (isoDate(event.end_date) ??
+          (event.occurrence_source === 'member_date' ? null : isoDate(event.last_live_occurrence)))
+        : isoDate(event.end_date);
+    const expiry = earliestExpiry(attachments, eventEnd);
     if (expiry !== null && pledgeDate > expiry) {
       throw new OfferingExpiredError(
         `Offering ${input.offeringId} expired on ${expiry}; ${pledgeDate} is too late`,
@@ -669,6 +678,14 @@ export class PledgeRepository {
 
     try {
       const row = await this.db.transaction(async (tx) => {
+        const [live] = await tx.query<{ n: number | string }>(
+          `select count(*)::int as n from reminders
+            where pledge_id = $1 and status in ('pending', 'failed')`,
+          [id],
+        );
+        if (Number(live?.n ?? 0) >= 5) {
+          throw new ConflictError('A pledge can have at most 5 live reminders', 'reminder_cap');
+        }
         const [inserted] = await tx.query<ReminderRow>(
           `insert into reminders (pledge_id, scheduled_for, channel, status)
            values ($1, $2, $3, 'pending')
@@ -685,6 +702,8 @@ export class PledgeRepository {
           actor,
           source: 'admin',
           reason: null,
+          authorisedVia: input.authorisedVia ?? null,
+          reference: input.reference ?? null,
         });
         return inserted!;
       });
@@ -707,6 +726,72 @@ export class PledgeRepository {
     );
     if (!row) throw new NotFoundError(`Reminder ${reminderId} was not found`);
     return reminderFromRow(row);
+  }
+
+  /** Officer move/change-channel verb: supersede-edit with the mutes' authorisation pair. */
+  async moveReminder(
+    pledgeId: string,
+    reminderId: string,
+    input: {
+      scheduledFor?: string;
+      channel?: 'email' | 'sms' | 'whatsapp';
+      authorisedVia: string;
+      reference: string;
+    },
+    actor: string,
+  ): Promise<ReminderItem> {
+    const [pledge] = await this.db.query<{ member_no: string }>(
+      `select m.member_no from pledges p join members m on m.id = p.member_id where p.id = $1`,
+      [pledgeId],
+    );
+    if (!pledge) throw new NotFoundError(`Pledge ${pledgeId} was not found`);
+    const [existing] = await this.db.query<{ id: string }>(
+      `select id from reminders where id = $1 and pledge_id = $2`,
+      [reminderId, pledgeId],
+    );
+    if (!existing) throw new NotFoundError(`Reminder ${reminderId} was not found`);
+    await editPledgeReminderCalendar(
+      this.db,
+      pledge.member_no,
+      reminderId,
+      { scheduledFor: input.scheduledFor, channel: input.channel },
+      actor,
+      'admin',
+      { authorisedVia: input.authorisedVia, reference: input.reference },
+    );
+    const [row] = await this.db.query<ReminderRow>(
+      `select ${REMINDER_COLUMNS} from reminders where id = $1`,
+      [reminderId],
+    );
+    return reminderFromRow(row!);
+  }
+
+  /** Officer cancel verb: cancels the pending row with the authorisation pair. */
+  async cancelReminder(
+    pledgeId: string,
+    reminderId: string,
+    input: { authorisedVia: string; reference: string },
+    actor: string,
+  ): Promise<ReminderItem> {
+    const [pledge] = await this.db.query<{ member_no: string }>(
+      `select m.member_no from pledges p join members m on m.id = p.member_id where p.id = $1`,
+      [pledgeId],
+    );
+    if (!pledge) throw new NotFoundError(`Pledge ${pledgeId} was not found`);
+    const [existing] = await this.db.query<{ id: string }>(
+      `select id from reminders where id = $1 and pledge_id = $2`,
+      [reminderId, pledgeId],
+    );
+    if (!existing) throw new NotFoundError(`Reminder ${reminderId} was not found`);
+    await cancelPledgeReminderCalendar(this.db, pledge.member_no, reminderId, actor, 'admin', {
+      authorisedVia: input.authorisedVia,
+      reference: input.reference,
+    });
+    const [row] = await this.db.query<ReminderRow>(
+      `select ${REMINDER_COLUMNS} from reminders where id = $1`,
+      [reminderId],
+    );
+    return reminderFromRow(row!);
   }
 
   async listReminders(id: string): Promise<ReminderItem[]> {
@@ -819,8 +904,12 @@ export class PledgeRepository {
 
   private async resolveEvent(db: DbClient, eventId: string): Promise<EventRow> {
     const [row] = await db.query<EventRow>(
-      `select e.status,
-              (select max(o.date) from event_occurrences o where o.event_id = e.id) as end_date,
+      `select e.status, e.event_type, e.occurrence_source,
+              case when e.event_type = 'non_attended' then e.end_date
+                else (select max(o.date) from event_occurrences o where o.event_id = e.id)
+              end as end_date,
+              (select max(o.date) from event_occurrences o
+                where o.event_id = e.id and o.status <> 'cancelled') as last_live_occurrence,
               (select count(*) from event_occurrences o where o.event_id = e.id)
                 as occurrence_count,
               (select count(*) from event_occurrences o

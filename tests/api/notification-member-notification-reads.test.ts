@@ -48,7 +48,12 @@ async function publishAndFanOut(eventId: string, name: string): Promise<void> {
       },
     },
   });
-  await fanOutInstance(harness.db, made.instances[0]!.id);
+  await fanOutInstance(
+    harness.db,
+    made.instances[0]!.id,
+    {},
+    new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+  );
 }
 
 beforeAll(async () => {

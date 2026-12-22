@@ -29,6 +29,9 @@ export interface MemberPreferenceState {
   eventMutedKinds: Set<SkipKind>;
   periodMuted: boolean;
   cadence: Cadence;
+  quietFrom: string | null;
+  quietHours: number | null;
+  lifeEventOptOut: boolean;
 }
 
 interface ContactRow extends Row {
@@ -199,6 +202,9 @@ export async function preferenceStates(
         eventMutedKinds: new Set<SkipKind>(),
         periodMuted: false,
         cadence: 'all',
+        quietFrom: null,
+        quietHours: null,
+        lifeEventOptOut: false,
       },
     ]),
   );
@@ -245,15 +251,26 @@ export async function preferenceStates(
     }
   }
 
-  const settings = await db.query<{ member_id: string; cadence: Cadence }>(
-    `select member_id, cadence
+  const settings = await db.query<{
+    member_id: string;
+    cadence: Cadence;
+    quiet_from: string | null;
+    quiet_hours: number | null;
+    life_event_opt_out: boolean;
+  }>(
+    `select member_id, cadence, quiet_from::text as quiet_from, quiet_hours, life_event_opt_out
        from member_notification_settings
       where member_id = any($1::uuid[])`,
     [memberIds],
   );
   for (const setting of settings) {
     const state = result.get(setting.member_id);
-    if (state) state.cadence = setting.cadence;
+    if (state) {
+      state.cadence = setting.cadence;
+      state.quietFrom = setting.quiet_from ? setting.quiet_from.slice(0, 5) : null;
+      state.quietHours = setting.quiet_hours;
+      state.lifeEventOptOut = setting.life_event_opt_out === true;
+    }
   }
 
   return result;

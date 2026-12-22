@@ -23,7 +23,11 @@ import {
 } from '../domain/contacts.js';
 import { seriesStart, todayIn } from '../domain/series.js';
 import type { PhotoContentType } from '../domain/photos.js';
-import { cancelPendingRemindersForMember } from './reminders.js';
+import {
+  cancelPendingMemberEventRemindersForMember,
+  cancelPendingRemindersForMember,
+} from './reminders.js';
+import { reconcileMemberDateOccurrences } from './member-date-occurrences.js';
 import { legacyProjection } from '../domain/audiences.js';
 import type { AudienceMember } from '../domain/audience-evaluator.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
@@ -255,6 +259,7 @@ export interface MemberSummary {
   ageMonths: number | null;
   placeOfResidence: string | null;
   joinedOn: string | null;
+  weddingOn: string | null;
   isPresbyter: boolean;
   /** Null when the member holds no office; never a missing key. */
   title: PresbyterTitleDto | null;
@@ -286,6 +291,7 @@ export interface MemberDetail extends Omit<MemberSummary, 'attendance' | 'subscr
   maidenName: string | null;
   alias: string | null;
   dob: string | null;
+  weddingOn: string | null;
   addressLine: string | null;
   /** UTC date the member joined this assembly; distinct from `joinedOn`. */
   assemblyJoinedOn: string | null;
@@ -307,6 +313,17 @@ export interface MemberDetail extends Omit<MemberSummary, 'attendance' | 'subscr
   subscriptions: SubscriptionDto[];
   relationships: RelationshipDto[];
   attendance: AttendanceSeriesDto[];
+  profileHistory: Array<{
+    id: string;
+    kind: 'birth' | 'death' | 'wedding';
+    subject: string | null;
+    lifeEventDate: string;
+    ceremonyDate: string;
+    venue: string;
+    eventId: string | null;
+    occurrenceId: string | null;
+    eventName: string;
+  }>;
 }
 
 export interface ContactInput {
@@ -329,6 +346,7 @@ export interface CreateMemberInput {
   placeOfResidence?: string | null;
   addressLine?: string | null;
   joinedOn?: string | null;
+  weddingOn?: string | null;
   assemblyJoinedOn?: string | null;
   cameFrom?: string | null;
   movedOutOn?: string | null;
@@ -431,6 +449,7 @@ interface MemberRow extends Row {
   place_of_residence: string | null;
   address_line: string | null;
   joined_on: string | null;
+  wedding_on: string | null;
   assembly_joined_on: string | null;
   came_from: string | null;
   moved_out_on: string | null;
@@ -464,6 +483,7 @@ const memberColumns = {
   place_of_residence: members.placeOfResidence,
   address_line: members.addressLine,
   joined_on: members.joinedOn,
+  wedding_on: members.weddingOn,
   assembly_joined_on: members.assemblyJoinedOn,
   came_from: members.cameFrom,
   moved_out_on: members.movedOutOn,
@@ -487,7 +507,7 @@ const memberColumns = {
  */
 const MEMBER_ROW_COLUMNS = `m.id, m.member_no, m.first_name, m.last_name, m.other_names,
   m.maiden_name, m.alias, m.dob, m.gender, m.place_of_residence, m.address_line,
-  m.joined_on, m.assembly_joined_on, m.came_from, m.moved_out_on, m.moved_to_assembly,
+  m.joined_on, m.wedding_on, m.assembly_joined_on, m.came_from, m.moved_out_on, m.moved_to_assembly,
   m.is_presbyter, m.presbyter_rank, m.title_code, m.titled_on, m.membership_card_no,
   m.photo_updated_at, m.archived_at, m.purged_at, m.version,
   m.created_at, m.updated_at`;
@@ -1107,6 +1127,7 @@ export class MemberRepository {
     const gender = input.gender ?? 'undisclosed';
     if (!GENDERS.includes(gender)) throw new ValidationError('gender is not recognised');
     const joinedOn = input.joinedOn ? assertDate(input.joinedOn, 'joinedOn') : todayIn('UTC');
+    const weddingOn = input.weddingOn ? assertDate(input.weddingOn, 'weddingOn') : null;
     const assemblyJoinedOn = input.assemblyJoinedOn
       ? assertDate(input.assemblyJoinedOn, 'assemblyJoinedOn')
       : null;
@@ -1155,6 +1176,7 @@ export class MemberRepository {
           placeOfResidence: optionalText(input.placeOfResidence),
           addressLine: optionalText(input.addressLine),
           joinedOn,
+          weddingOn,
           assemblyJoinedOn,
           cameFrom: optionalText(input.cameFrom),
           movedOutOn,
@@ -1249,6 +1271,9 @@ export class MemberRepository {
     if (input.addressLine !== undefined) fields.addressLine = input.addressLine;
     if (input.joinedOn !== undefined) {
       fields.joinedOn = input.joinedOn ? assertDate(input.joinedOn, 'joinedOn') : null;
+    }
+    if (input.weddingOn !== undefined) {
+      fields.weddingOn = input.weddingOn ? assertDate(input.weddingOn, 'weddingOn') : null;
     }
     if (input.assemblyJoinedOn !== undefined) {
       fields.assemblyJoinedOn = input.assemblyJoinedOn
@@ -1349,6 +1374,12 @@ export class MemberRepository {
     if (updated.length === 0) {
       throw new ConflictError('The member was modified since the supplied ETag');
     }
+    if (input.dob !== undefined || input.joinedOn !== undefined || input.weddingOn !== undefined) {
+      // Date-edit reconciliation for member-date occurrences: unannounced future
+      // occurrences recompute, announced ones stay as history, a cleared date
+      // cancels future occurrences with a recorded reason.
+      await reconcileMemberDateOccurrences(this.db, row.id, actor);
+    }
 
     const detail = await this.findById(row.id);
     return detail!;
@@ -1386,7 +1417,15 @@ export class MemberRepository {
         })
         .where(eq(members.id, row.id));
       await cancelPendingRemindersForMember(tx, row.id, 'member_archived', actor, 'admin');
+      await cancelPendingMemberEventRemindersForMember(
+        tx,
+        row.id,
+        'member_archived',
+        actor,
+        'admin',
+      );
     });
+    await reconcileMemberDateOccurrences(this.db, row.id, actor);
   }
 
   async restore(memberNo: string, actor: string): Promise<MemberDetail> {
@@ -1409,6 +1448,7 @@ export class MemberRepository {
     if (rows.length === 0) {
       throw new ConflictError(`Member ${memberNo} is not archived, or does not exist`);
     }
+    await reconcileMemberDateOccurrences(this.db, rows[0]!.id, actor);
     const detail = await this.findById(rows[0]!.id);
     return detail!;
   }
@@ -1459,6 +1499,7 @@ export class MemberRepository {
           maidenName: null,
           alias: null,
           dob: null,
+          weddingOn: null,
           placeOfResidence: null,
           addressLine: null,
           // Free text the member or an officer typed is PII, like the address;
@@ -1485,6 +1526,28 @@ export class MemberRepository {
         })
         .where(eq(members.id, row.id));
       await cancelPendingRemindersForMember(tx, row.id, 'member_purged', actor, 'admin');
+      // PII erasure: the member's own event reminders, their ledger entries and
+      // their member-date occurrences (dob/joined_on) go; the shared event stays.
+      await tx.query(
+        `update notification_slot_instances i
+            set status = case when i.status = 'scheduled' then 'cancelled' else i.status end,
+                cancellation_code = coalesce(i.cancellation_code, 'occurrence_cancelled'),
+                cancellation_reason = coalesce(i.cancellation_reason, 'member_purged'),
+                cancelled_at = coalesce(i.cancelled_at, now()),
+                cancelled_by = coalesce(i.cancelled_by, $2),
+                finished_at = case when i.status = 'scheduled' then now() else i.finished_at end
+           from event_occurrences o
+          where o.id = i.occurrence_id and o.member_id = $1`,
+        [row.id, actor],
+      );
+      await tx.query(
+        `delete from reminder_events where member_id = $1 and reminder_kind = 'member'`,
+        [row.id],
+      );
+      await tx.query('delete from member_event_reminders where member_id = $1', [row.id]);
+      await tx.query('delete from event_occurrences where member_id = $1', [row.id]);
+      await tx.query('delete from occurrence_subjects where member_id = $1', [row.id]);
+      await tx.query('delete from member_profile_history where member_id = $1', [row.id]);
     });
   }
 
@@ -2138,7 +2201,7 @@ export class MemberRepository {
           `with inserted as (
              insert into event_occurrences (event_id, date, start_time, end_time, status)
              values ($1, $2, null, null, 'scheduled')
-             on conflict (event_id, date) do nothing
+             on conflict (event_id, date, venue) where member_id is null do nothing
              returning id
            )
            select id from inserted
@@ -2318,6 +2381,7 @@ export class MemberRepository {
       ageMonths: ageInMonths(isoDate(row.dob)),
       placeOfResidence: row.place_of_residence,
       joinedOn: isoDate(row.joined_on),
+      weddingOn: isoDate(row.wedding_on),
       isPresbyter: row.is_presbyter,
       title,
       photoUpdatedAt: isoTimestamp(row.photo_updated_at),
@@ -2339,6 +2403,7 @@ export class MemberRepository {
       guardian,
       verifiedContacts,
       confirmedAt,
+      profileHistory,
     ] = await Promise.all([
       this.contactsFor(row.id),
       this.subscriptionsFor(row.id),
@@ -2350,6 +2415,7 @@ export class MemberRepository {
       this.guardianFor(this.db, row.id),
       loadVerifiedContacts(this.db, row.id, this.countryCode),
       loadActiveConfirmation(this.db, row.id),
+      this.profileHistoryFor(row.id),
     ]);
 
     return {
@@ -2362,6 +2428,7 @@ export class MemberRepository {
       maidenName: row.maiden_name,
       alias: row.alias,
       dob: isoDate(row.dob),
+      weddingOn: isoDate(row.wedding_on),
       addressLine: row.address_line,
       assemblyJoinedOn: isoDate(row.assembly_joined_on),
       cameFrom: row.came_from,
@@ -2378,7 +2445,40 @@ export class MemberRepository {
       subscriptions,
       relationships,
       attendance,
+      profileHistory,
     };
+  }
+
+  private async profileHistoryFor(memberId: string): Promise<MemberDetail['profileHistory']> {
+    const rows = await this.db.query<{
+      id: string;
+      kind: 'birth' | 'death' | 'wedding';
+      subject: string | null;
+      life_event_date: string;
+      ceremony_date: string;
+      venue: string;
+      event_id: string | null;
+      occurrence_id: string | null;
+      event_name: string;
+    }>(
+      `select id, kind, subject, life_event_date::text as life_event_date,
+              ceremony_date::text as ceremony_date, venue, event_id, occurrence_id, event_name
+         from member_profile_history
+        where member_id = $1
+        order by life_event_date desc, id desc`,
+      [memberId],
+    );
+    return rows.map((row) => ({
+      id: row.id,
+      kind: row.kind,
+      subject: row.subject,
+      lifeEventDate: row.life_event_date,
+      ceremonyDate: row.ceremony_date,
+      venue: row.venue,
+      eventId: row.event_id,
+      occurrenceId: row.occurrence_id,
+      eventName: row.event_name,
+    }));
   }
 
   private async contactsFor(memberId: string): Promise<ContactDto[]> {

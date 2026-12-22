@@ -223,7 +223,12 @@ describe('send suppressions (FR-90..FR-94)', () => {
     ]);
     const instance = instances[0]!;
 
-    await fanOutInstance(harness.db, instance.id);
+    await fanOutInstance(
+      harness.db,
+      instance.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
 
     const before = await harness.db.query<{ channel: string; status: string }>(
       'select channel, status from notification_deliveries where instance_id = $1',
@@ -271,7 +276,12 @@ describe('send suppressions (FR-90..FR-94)', () => {
     const created = await suppress(eventId, { axis: 'channel', channel: 'sms', note: NOTE });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
 
-    await fanOutInstance(harness.db, instance.id);
+    await fanOutInstance(
+      harness.db,
+      instance.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
     const [sms] = await harness.db.query<{ id: string }>(
       `select id from notification_deliveries where instance_id = $1 and channel = 'sms'`,
       [instance.id],

@@ -1,11 +1,15 @@
 import {
   Badge,
   Button,
+  Dropdown,
+  Input,
   MessageBar,
   MessageBarBody,
   MessageBarTitle,
+  Option,
   ProgressBar,
   Spinner,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -15,9 +19,9 @@ import {
   Tag,
   Text,
 } from '@fluentui/react-components';
-import { ArrowClockwiseRegular, CalendarAddRegular } from '@fluentui/react-icons';
+import { ArrowClockwiseRegular, CalendarAddRegular, SearchRegular } from '@fluentui/react-icons';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect, type ComponentProps } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isUnauthorized } from '../api/errors';
 import {
@@ -31,6 +35,13 @@ import { useSession } from '../auth/SessionProvider';
 import { DateWindowControl, useDateWindow } from '../components/DateWindowControl';
 import { PageFrame } from '../components/PageFrame';
 import { eventStatusLabel, venueLabel } from '../format/events';
+import {
+  EMPTY_EVENTS_LIST_FILTERS,
+  eventAnchorLabel,
+  eventsFooterLabel,
+  filterEventParents,
+  isOpenEndedEvent,
+} from '../format/events-list';
 import { scheduleLabel } from '../format/series';
 import { useEventStyles } from './events-styles';
 import { useDateTimeFormat } from '../shell/DateTimeProvider';
@@ -62,6 +73,28 @@ function percentLabel(rate: number): string {
   }).format(rate);
 }
 
+function isNonAttended(event: EventParentItem): boolean {
+  return (event.eventType ?? 'attended') === 'non_attended';
+}
+
+function isMemberDate(event: EventParentItem): boolean {
+  return event.occurrenceSource === 'member_date';
+}
+
+function memberDatePhrase(event: EventParentItem): string {
+  if (event.memberDateField === 'dob') return "Each member's date of birth";
+  if (event.memberDateField === 'joined_on') return "Each member's joined date";
+  if (event.memberDateField === 'wedding_on') return "Each member's wedding date";
+  return "Each member's date";
+}
+
+function anchorCode(event: EventParentItem): string {
+  if (event.memberDateField === 'dob') return 'dob';
+  if (event.memberDateField === 'joined_on') return 'joined on';
+  if (event.memberDateField === 'wedding_on') return 'wedding on';
+  return 'member date';
+}
+
 /** The event number and, after it, the period's line or the venue the mock's first cell carries. */
 function identityLine(event: EventParentItem): string {
   const number = event.eventNo || 'No number yet';
@@ -70,18 +103,22 @@ function identityLine(event: EventParentItem): string {
       event.period.frequency === 'monthly' ? `${event.period.name} · monthly` : event.period.name;
     return `${number} · ${period}`;
   }
+  if (isNonAttended(event)) {
+    if (isMemberDate(event)) return `${number} · Member dates · ${anchorCode(event)}`;
+    if (event.occurrenceSource === 'manual') {
+      const ceremonies = event.occurrences.length;
+      return ceremonies > 0
+        ? `${number} · Manual dates · ${ceremonies} ${ceremonies === 1 ? 'ceremony' : 'ceremonies'}`
+        : `${number} · Manual dates`;
+    }
+    return `${number} · Series`;
+  }
   const venue = event.venueName?.trim() || venueLabel(event.venueType);
   return `${number} · ${venue}`;
 }
 
-/** `4 events in this window · 3 recurring · 1 period · 0 standalone`, counted from the rows. */
 function footerLabel(events: readonly EventParentItem[]): string {
-  const period = events.filter((event) => event.period !== null).length;
-  const recurring = events.filter(
-    (event) => event.period === null && event.recurrence !== null,
-  ).length;
-  const standalone = events.length - period - recurring;
-  return `${events.length} ${events.length === 1 ? 'event' : 'events'} in this window · ${recurring} recurring · ${period} period · ${standalone} standalone`;
+  return eventsFooterLabel(events);
 }
 
 /**
@@ -162,8 +199,63 @@ export function EventsListPage() {
     }
   }, [eventsQuery.error, signOut]);
 
-  const events = eventsQuery.data?.pages.flat() ?? [];
+  const events = useMemo(() => eventsQuery.data?.pages.flat() ?? [], [eventsQuery.data]);
   const loadedCount = events.length;
+  const [filters, setFilters] = useState(EMPTY_EVENTS_LIST_FILTERS);
+  const filtered = useMemo(() => filterEventParents(events, filters), [events, filters]);
+
+  function whenContent(event: EventParentItem): { main: string; sub: string } {
+    const schedule = latestSchedule(event);
+    const nextOccurrence = event.summary.nextOccurrence;
+    const startTime = event.startTime?.trim();
+    const next = event.occurrences.find(
+      (occurrence) => occurrence.date === nextOccurrence && occurrence.status !== 'cancelled',
+    );
+    const venue = next?.venue?.trim() || event.venueName?.trim() || venueLabel(event.venueType);
+    const openEnded = isOpenEndedEvent(event);
+    if (isMemberDate(event)) {
+      const main = memberDatePhrase(event);
+      if (nextOccurrence) {
+        return {
+          main,
+          sub: `Next ${formatDate(nextOccurrence)}${startTime ? ` · ${startTime}` : ''}${openEnded ? ' · open-ended' : ''}`,
+        };
+      }
+      return {
+        main: 'No future occurrence',
+        sub: `Started ${formatDate(event.startDate)} · open-ended since`,
+      };
+    }
+    if (isNonAttended(event)) {
+      const ceremonies = event.occurrences.filter(
+        (occurrence) => occurrence.status !== 'cancelled',
+      ).length;
+      const main =
+        event.occurrenceSource === 'manual'
+          ? nextOccurrence
+            ? `${ceremonies} ${ceremonies === 1 ? 'ceremony' : 'ceremonies'} · next ${formatDate(nextOccurrence)}`
+            : 'No future occurrence'
+          : schedule
+            ? scheduleLabel(schedule.rrule)
+            : nextOccurrence
+              ? `Next ${formatDate(nextOccurrence)}`
+              : 'No future occurrence';
+      const sub = nextOccurrence
+        ? `${startTime ? `${startTime} · ` : ''}${venue}${openEnded ? ' · open-ended' : ''}`
+        : `Started ${formatDate(event.startDate)}${openEnded ? ' · open-ended since' : ''}`;
+      return { main, sub };
+    }
+    if (event.recurrence) {
+      return {
+        main: schedule ? scheduleLabel(schedule.rrule) : 'Repeats',
+        sub: nextOccurrence ? `Next ${formatDate(nextOccurrence)}` : 'None in 90 days',
+      };
+    }
+    return {
+      main: formatRange(event.startDate, event.endDate ?? event.startDate),
+      sub: nextOccurrence ? `Next ${formatDate(nextOccurrence)}` : 'None in 90 days',
+    };
+  }
 
   return (
     <PageFrame
@@ -193,13 +285,113 @@ export function EventsListPage() {
     >
       <div className={styles.page}>
         <div className={styles.toolbar}>
+          <Input
+            type="search"
+            aria-label="Search events by name, event number, venue or subject"
+            placeholder="Search name, event no, venue, subject"
+            value={filters.search}
+            onChange={(_event, data) => setFilters({ ...filters, search: data.value })}
+            contentBefore={<SearchRegular />}
+          />
           <DateWindowControl
             value={window}
             onChange={setWindow}
             label="Events date window"
             hint="UTC dates · events outside this window are not shown."
           />
+          <Dropdown
+            aria-label="Event type filter"
+            value={
+              filters.eventType === 'all'
+                ? 'All types'
+                : filters.eventType === 'attended'
+                  ? 'Attended'
+                  : 'Non-attended'
+            }
+            selectedOptions={[filters.eventType]}
+            onOptionSelect={(_event, data) =>
+              setFilters({
+                ...filters,
+                eventType: (data.optionValue as typeof filters.eventType) ?? 'all',
+              })
+            }
+          >
+            <Option value="all">All types</Option>
+            <Option value="attended">Attended</Option>
+            <Option value="non_attended">Non-attended</Option>
+          </Dropdown>
+          <Dropdown
+            aria-label="Occurrence source filter"
+            value={
+              filters.occurrenceSource === 'all'
+                ? 'All sources'
+                : filters.occurrenceSource === 'series'
+                  ? 'Series'
+                  : filters.occurrenceSource === 'manual'
+                    ? 'Manual dates'
+                    : 'Member dates'
+            }
+            selectedOptions={[filters.occurrenceSource]}
+            onOptionSelect={(_event, data) =>
+              setFilters({
+                ...filters,
+                occurrenceSource: (data.optionValue as typeof filters.occurrenceSource) ?? 'all',
+              })
+            }
+          >
+            <Option value="all">All sources</Option>
+            <Option value="series">Series</Option>
+            <Option value="manual">Manual dates</Option>
+            <Option value="member_date">Member dates</Option>
+          </Dropdown>
+          <Dropdown
+            aria-label="Member-date anchor filter"
+            value={
+              filters.memberDateField === 'all'
+                ? 'All member dates'
+                : eventAnchorLabel({ memberDateField: filters.memberDateField })
+            }
+            selectedOptions={[filters.memberDateField]}
+            onOptionSelect={(_event, data) =>
+              setFilters({
+                ...filters,
+                memberDateField: (data.optionValue as typeof filters.memberDateField) ?? 'all',
+              })
+            }
+          >
+            <Option value="all">All member dates</Option>
+            <Option value="dob">Birthday (dob)</Option>
+            <Option value="joined_on">Membership anniversary (joined on)</Option>
+            <Option value="wedding_on">Wedding anniversary (wedding on)</Option>
+          </Dropdown>
+          <Dropdown
+            aria-label="Event status filter"
+            value={filters.status === 'all' ? 'All statuses' : eventStatusLabel(filters.status)}
+            selectedOptions={[filters.status]}
+            onOptionSelect={(_event, data) =>
+              setFilters({
+                ...filters,
+                status: (data.optionValue as typeof filters.status) ?? 'all',
+              })
+            }
+          >
+            <Option value="all">All statuses</Option>
+            <Option value="active">Active</Option>
+            <Option value="draft">Draft</Option>
+            <Option value="archived">Archived</Option>
+          </Dropdown>
+          <Switch
+            label="Open-ended"
+            checked={filters.openEndedOnly}
+            onChange={(_event, data) => setFilters({ ...filters, openEndedOnly: data.checked })}
+          />
         </div>
+        {loadedCount > 0 ? (
+          <Text size={200} className={styles.muted}>
+            A non-attended event records dates only, so it carries no attendance and no roster; its
+            row names the occurrence source and the anchor instead.
+          </Text>
+        ) : null}
 
         {eventsQuery.isError ? (
           <MessageBar intent="error">
@@ -233,6 +425,13 @@ export function EventsListPage() {
                 </Text>
               </div>
             )
+          ) : filtered.length === 0 ? (
+            <div className={styles.empty}>
+              <Text className={styles.emptyTitle}>No events match these filters</Text>
+              <Text size={200} className={styles.muted}>
+                Clear the search or widen the filters to see the loaded events again.
+              </Text>
+            </div>
           ) : (
             <>
               <div className={styles.tableWrap}>
@@ -249,10 +448,12 @@ export function EventsListPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {events.map((event) => {
+                    {filtered.map((event) => {
                       const { attendance, offerings } = event.summary;
                       const memberSessions = attendance.memberSessions;
-                      const schedule = latestSchedule(event);
+                      const nonAttended = isNonAttended(event);
+                      const memberDate = isMemberDate(event);
+                      const when = showsWindowFigures(event) ? whenContent(event) : null;
                       return (
                         <TableRow key={event.id}>
                           <TableCell>
@@ -261,23 +462,28 @@ export function EventsListPage() {
                                 <Link className={styles.link} to={eventHref(event.id)}>
                                   {event.name}
                                 </Link>
-                                <Badge
-                                  appearance="tint"
-                                  color={
-                                    event.period
-                                      ? 'brand'
-                                      : event.recurrence
-                                        ? 'informative'
-                                        : 'subtle'
-                                  }
-                                  size="small"
-                                >
-                                  {event.period
-                                    ? 'Period'
-                                    : event.recurrence
-                                      ? 'Repeats'
-                                      : 'Standalone'}
-                                </Badge>
+                                {nonAttended ? (
+                                  <Badge appearance="tint" color="informative" size="small">
+                                    Non-attended
+                                  </Badge>
+                                ) : event.period ? (
+                                  <Badge appearance="tint" color="brand" size="small">
+                                    Period
+                                  </Badge>
+                                ) : event.recurrence ? (
+                                  <Badge appearance="tint" color="informative" size="small">
+                                    Repeats
+                                  </Badge>
+                                ) : (
+                                  <Badge appearance="tint" color="subtle" size="small">
+                                    Standalone
+                                  </Badge>
+                                )}
+                                {memberDate ? (
+                                  <Badge appearance="tint" color="brand" size="small">
+                                    {`Member-date · ${eventAnchorLabel(event)}`}
+                                  </Badge>
+                                ) : null}
                               </div>
                               <Text size={200} className={styles.muted}>
                                 {identityLine(event)}
@@ -296,26 +502,12 @@ export function EventsListPage() {
                             </Tag>
                           </TableCell>
                           <TableCell>
-                            {showsWindowFigures(event) ? (
+                            {when ? (
                               <div className={styles.when}>
-                                {event.recurrence ? (
-                                  schedule ? (
-                                    <Text size={200}>{scheduleLabel(schedule.rrule)}</Text>
-                                  ) : null
-                                ) : (
-                                  <Text size={200}>
-                                    {formatRange(event.startDate, event.endDate ?? event.startDate)}
-                                  </Text>
-                                )}
-                                {event.summary.nextOccurrence ? (
-                                  <Text size={200}>
-                                    {`Next ${formatDate(event.summary.nextOccurrence)}`}
-                                  </Text>
-                                ) : (
-                                  <Text size={200} className={styles.muted}>
-                                    None in 90 days
-                                  </Text>
-                                )}
+                                <Text size={200}>{when.main}</Text>
+                                <Text size={200} className={styles.muted}>
+                                  {when.sub}
+                                </Text>
                               </div>
                             ) : (
                               <Text size={200} className={styles.muted}>
@@ -333,7 +525,16 @@ export function EventsListPage() {
                             )}
                           </TableCell>
                           <TableCell>
-                            {memberSessions.held === 0 ? (
+                            {nonAttended ? (
+                              <div className={styles.counts}>
+                                <Text size={200} className={styles.muted}>
+                                  —
+                                </Text>
+                                <Text size={200} className={styles.muted}>
+                                  Not tracked
+                                </Text>
+                              </div>
+                            ) : memberSessions.held === 0 ? (
                               <Text size={200} className={styles.muted}>
                                 —
                               </Text>
@@ -374,7 +575,10 @@ export function EventsListPage() {
 
               <div className={styles.listFooter}>
                 <Text size={200} className={styles.muted}>
-                  {footerLabel(events)}
+                  {footerLabel(filtered)}
+                </Text>
+                <Text size={200} className={styles.muted}>
+                  {`Showing 1-${filtered.length} of ${loadedCount}`}
                 </Text>
                 {eventsQuery.hasNextPage ? (
                   <Button

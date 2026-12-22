@@ -17,7 +17,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isUnauthorized } from '../api/errors';
-import { cancelEventOccurrence } from '../api/events';
+import { cancelEventOccurrence, cancelEventOccurrenceById } from '../api/events';
 import { useSession } from '../auth/SessionProvider';
 import { writeFailure, type WriteFailure } from '../format/write-errors';
 import { useEventStyles } from './events-styles';
@@ -47,6 +47,7 @@ export const CANCEL_REASON_REQUIRED = 'Enter a reason for cancelling this date.'
 export function CancelOccurrenceDialog({
   eventId,
   date,
+  occurrenceId,
   dateLabel,
   initialNote = '',
   planInForce,
@@ -56,6 +57,8 @@ export function CancelOccurrenceDialog({
   eventId: string;
   /** The UTC calendar date the cancel route addresses. */
   date: string;
+  /** When supplied, cancel by occurrence id (venue-keyed same-day occurrences). */
+  occurrenceId?: string;
   /** The formatted date the title and body name. */
   dateLabel: string;
   /** The note the dialog opens with; the composer passes its typed sentence. */
@@ -77,7 +80,9 @@ export function CancelOccurrenceDialog({
 
   const mutation = useMutation({
     mutationFn: (reason: string) =>
-      cancelEventOccurrence(baseUrl, token, eventId, date, { note: reason }),
+      occurrenceId
+        ? cancelEventOccurrenceById(baseUrl, token, eventId, occurrenceId, { note: reason })
+        : cancelEventOccurrence(baseUrl, token, eventId, date, { note: reason }),
   });
 
   function submit(): void {

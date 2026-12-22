@@ -24,6 +24,7 @@ export const memberImportSchema = z.object({
         gender: z.enum(['male', 'female', 'other', 'undisclosed']).optional(),
         dob: dateStringSchema.nullable().optional(),
         joinedOn: dateStringSchema.nullable().optional(),
+        weddingOn: dateStringSchema.nullable().optional(),
         placeOfResidence: optionalText(128),
         addressLine: optionalText(256),
         isPresbyter: z.boolean().optional(),

@@ -77,7 +77,12 @@ beforeAll(async () => {
     schedule: [{ kind: 'announce', anchor: 'revision', offsetMinutes: 0 }],
   });
   instanceId = made.instances[0]!.id;
-  await fanOutInstance(harness.db, instanceId);
+  await fanOutInstance(
+    harness.db,
+    instanceId,
+    {},
+    new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+  );
 
   const rows = await harness.db.query<{ id: string; channel: string }>(
     'select id, channel from notification_deliveries where instance_id = $1',

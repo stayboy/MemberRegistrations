@@ -135,6 +135,9 @@ export interface NotificationPlanInstance {
   readonly kind: NotificationPlanInstanceKind;
   readonly revision: number;
   readonly occurrenceDate: string | null;
+  readonly occurrenceVenue?: string | null;
+  readonly memberNo?: string | null;
+  readonly memberName?: string | null;
   readonly sendAt: string;
   readonly deliveryAt: string | null;
   readonly status: NotificationPlanInstanceStatus;

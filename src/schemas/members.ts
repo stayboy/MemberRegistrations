@@ -62,6 +62,7 @@ export const createMemberSchema = z.object({
   placeOfResidence: z.string().trim().min(1).max(200),
   addressLine: z.string().max(300).nullable().optional(),
   joinedOn: dateStringSchema.nullable().optional(),
+  weddingOn: dateStringSchema.nullable().optional(),
   assemblyJoinedOn: dateStringSchema.nullable().optional(),
   cameFrom: z.string().max(200).nullable().optional(),
   movedOutOn: dateStringSchema.nullable().optional(),
@@ -93,6 +94,7 @@ export const updateMemberSchema = z.object({
   placeOfResidence: z.string().max(200).nullable().optional(),
   addressLine: z.string().max(300).nullable().optional(),
   joinedOn: dateStringSchema.nullable().optional(),
+  weddingOn: dateStringSchema.nullable().optional(),
   assemblyJoinedOn: dateStringSchema.nullable().optional(),
   cameFrom: z.string().max(200).nullable().optional(),
   movedOutOn: dateStringSchema.nullable().optional(),
@@ -320,6 +322,7 @@ export const memberSummarySchema = z.object({
   ageMonths: z.number().int().nullable(),
   placeOfResidence: z.string().nullable(),
   joinedOn: z.string().nullable(),
+  weddingOn: z.string().nullable().optional(),
   isPresbyter: z.boolean(),
   title: presbyterTitleSchema.nullable(),
   /** The instant the profile photo was stored, or null when there is none (MR-18). */
@@ -375,6 +378,7 @@ export const memberDetailSchema = memberSummarySchema.extend({
   maidenName: z.string().nullable(),
   alias: z.string().nullable(),
   dob: z.string().nullable(),
+  weddingOn: z.string().nullable(),
   addressLine: z.string().nullable(),
   assemblyJoinedOn: z.string().nullable(),
   cameFrom: z.string().nullable(),
@@ -392,6 +396,22 @@ export const memberDetailSchema = memberSummarySchema.extend({
   subscriptions: z.array(subscriptionSchema),
   relationships: z.array(relationshipSchema),
   attendance: z.array(attendanceSeriesSchema),
+  /** Life-event entries written from ceremonies (birth/death/wedding). */
+  profileHistory: z
+    .array(
+      z.object({
+        id: z.string(),
+        kind: z.enum(['birth', 'death', 'wedding']),
+        subject: z.string().nullable(),
+        lifeEventDate: z.string(),
+        ceremonyDate: z.string(),
+        venue: z.string(),
+        eventId: z.string().nullable(),
+        occurrenceId: z.string().nullable(),
+        eventName: z.string(),
+      }),
+    )
+    .optional(),
 });
 
 export const memberListSchema = z.object({

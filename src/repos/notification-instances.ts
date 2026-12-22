@@ -39,8 +39,11 @@ interface EventRow extends Row {
   period_id: string | null;
   start_time: string | null;
   end_time: string | null;
+  event_type: string;
+  occurrence_source: string | null;
+  member_date_field: string | null;
   start_date: string;
-  end_date: string;
+  end_date: string | null;
 }
 
 interface PlanRow extends Row {
@@ -137,9 +140,18 @@ export function toInstance(row: InstanceRow): NotificationInstance {
  */
 export async function sweepOccurrenceCancelled(
   client: DbClient,
-  input: { eventId: string; date: string; note: string; actor: string; now?: Date },
+  input: {
+    eventId: string;
+    date: string;
+    note: string;
+    actor: string;
+    now?: Date;
+    /** When supplied, only this occurrence's instances sweep (venue-keyed same-day occurrences). */
+    occurrenceId?: string;
+  },
 ): Promise<{ cancelled: number; skippedDeliveries: number }> {
   const now = input.now ?? new Date();
+  const occurrenceId = input.occurrenceId ?? null;
   const cancelled = await client.query<{ id: string }>(
     `update notification_slot_instances i
         set status = case when i.status = 'scheduled' then 'cancelled' else i.status end,
@@ -155,11 +167,12 @@ export async function sweepOccurrenceCancelled(
         and o.event_id = p.event_id
         and o.date = $2
         and i.occurrence_date = $2
+        and ($6::uuid is null or i.occurrence_id = $6::uuid)
         and i.change_notice_id is null
         and i.status in ('scheduled', 'fanning_out')
         and i.cancellation_code is null
       returning i.id`,
-    [input.eventId, input.date, input.note, now, input.actor],
+    [input.eventId, input.date, input.note, now, input.actor, occurrenceId],
   );
 
   const skipped = await client.query<{ id: string }>(
@@ -170,10 +183,11 @@ export async function sweepOccurrenceCancelled(
         and p.id = i.plan_id
         and p.event_id = $1
         and i.occurrence_date = $2
+        and ($3::uuid is null or i.occurrence_id = $3::uuid)
         and i.change_notice_id is null
         and d.status = 'pending'
       returning d.id`,
-    [input.eventId, input.date],
+    [input.eventId, input.date, occurrenceId],
   );
 
   return { cancelled: cancelled.length, skippedDeliveries: skipped.length };
@@ -188,14 +202,19 @@ export class NotificationInstanceRepository {
   private async eventContext(client: DbClient, eventId: string): Promise<EventRow> {
     const [event] = await client.query<EventRow>(
       `select e.id, e.name, e.status, e.timezone, e.period_id, e.start_time, e.end_time,
-              coalesce(
-                (select min(o.date) from event_occurrences o where o.event_id = e.id),
-                (e.created_at at time zone e.timezone)::date
-              )::text as start_date,
-              coalesce(
-                (select max(o.date) from event_occurrences o where o.event_id = e.id),
-                (e.created_at at time zone e.timezone)::date
-              )::text as end_date
+              e.event_type, e.occurrence_source, e.member_date_field,
+              case when e.event_type = 'non_attended' then e.start_date::text
+                else coalesce(
+                  (select min(o.date) from event_occurrences o where o.event_id = e.id),
+                  (e.created_at at time zone e.timezone)::date
+                )::text
+              end as start_date,
+              case when e.event_type = 'non_attended' then e.end_date::text
+                else coalesce(
+                  (select max(o.date) from event_occurrences o where o.event_id = e.id),
+                  (e.created_at at time zone e.timezone)::date
+                )::text
+              end as end_date
          from events e
         where e.id = $1`,
       [eventId],
@@ -206,15 +225,17 @@ export class NotificationInstanceRepository {
 
   private async facts(client: DbClient, event: EventRow): Promise<PlanEventFacts> {
     const occurrences = await client.query<{
+      id: string;
       date: string;
       start_time: string | null;
       end_time: string | null;
       status: string;
+      member_id: string | null;
     }>(
-      `select date::text as date, start_time, end_time, status
+      `select id, date::text as date, start_time, end_time, status, member_id
          from event_occurrences
         where event_id = $1
-        order by date`,
+        order by date, id`,
       [event.id],
     );
     return {
@@ -223,11 +244,16 @@ export class NotificationInstanceRepository {
       startTime: event.start_time,
       endTime: event.end_time,
       timezone: event.timezone,
+      eventType: event.event_type === 'non_attended' ? 'non_attended' : 'attended',
+      occurrenceSource: (event.occurrence_source ?? null) as PlanEventFacts['occurrenceSource'],
+      memberDateField: (event.member_date_field ?? null) as PlanEventFacts['memberDateField'],
       occurrences: occurrences.map((occurrence) => ({
+        id: occurrence.id,
         date: occurrence.date,
         startTime: occurrence.start_time,
         endTime: occurrence.end_time,
         status: occurrence.status,
+        memberId: occurrence.member_id ?? null,
       })),
     };
   }
@@ -315,14 +341,36 @@ export class NotificationInstanceRepository {
     // index on `(plan_id, revision, slot_id)` where the occurrence date is null
     // is the guard, and the bare `ON CONFLICT DO NOTHING` below absorbs the
     // repeat it reports.
-    const occurrences = new Map(
-      (
-        await client.query<{ id: string; date: string }>(
-          'select id, date::text as date from event_occurrences where event_id = $1',
-          [eventId],
-        )
-      ).map((row) => [row.date, row.id]),
+    const occurrenceRows = await client.query<{
+      id: string;
+      date: string;
+      member_id: string | null;
+      created_at: Date | string;
+    }>(
+      `select id, date::text as date, member_id, created_at
+         from event_occurrences where event_id = $1 order by date, id`,
+      [eventId],
     );
+    const occurrences = new Map<string, string>();
+    const memberOccurrences = new Map<string, string>();
+    const createdAtById = new Map<string, Date>();
+    for (const row of occurrenceRows) {
+      if (row.member_id) memberOccurrences.set(`${row.date}|${row.member_id}`, row.id);
+      else if (!occurrences.has(row.date)) occurrences.set(row.date, row.id);
+      createdAtById.set(
+        row.id,
+        row.created_at instanceof Date ? row.created_at : new Date(row.created_at),
+      );
+    }
+    // An occurrence created after the plan revision came into force is a late
+    // occurrence; its instances are recorded as late-materialised.
+    const [revisionRow] = await client.query<{ made_in_force_at: Date | string | null }>(
+      'select made_in_force_at from notification_plan_revisions where plan_id = $1 and revision = $2',
+      [planId, revision],
+    );
+    const madeInForceAt = revisionRow?.made_in_force_at
+      ? new Date(revisionRow.made_in_force_at)
+      : null;
     // FR-22: each horizon instance freezes the revision's resolved design row.
     const designRows = await client.query<{ id: string; design_key: string; token: string | null }>(
       `select id, design_key, token from event_fliers where plan_id = $1 and revision = $2`,
@@ -343,11 +391,22 @@ export class NotificationInstanceRepository {
           ? designKeyFor(slotRow.kind, slotRow.position_in_kind)
           : DESIGN_DEFAULT_KEY;
       const flierId = resolveDesign(designs, slotKey).entry?.id ?? null;
+      const occurrenceId = entry.occurrenceId
+        ? entry.occurrenceId
+        : entry.occurrenceDate
+          ? entry.memberId
+            ? (memberOccurrences.get(`${entry.occurrenceDate}|${entry.memberId}`) ?? null)
+            : (occurrences.get(entry.occurrenceDate) ?? null)
+          : null;
+      const late =
+        occurrenceId !== null &&
+        madeInForceAt !== null &&
+        (createdAtById.get(occurrenceId)?.getTime() ?? 0) > madeInForceAt.getTime();
       const [inserted] = await client.query<{ id: string }>(
         `insert into notification_slot_instances
            (plan_id, slot_id, kind, revision, occurrence_id, occurrence_date, send_at,
-            delivery_at, flier_id, status)
-         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'scheduled')
+            delivery_at, flier_id, status, late_materialised)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,'scheduled',$10)
          on conflict do nothing
          returning id`,
         [
@@ -355,11 +414,12 @@ export class NotificationInstanceRepository {
           slotIdByOrder.get(entry.sortOrder) ?? null,
           entry.kind,
           revision,
-          entry.occurrenceDate ? (occurrences.get(entry.occurrenceDate) ?? null) : null,
+          occurrenceId,
           entry.occurrenceDate,
           entry.instant,
           applySendPolicy(entry.instant, entry.kind, defaults.sendMode, defaults),
           flierId,
+          late,
         ],
       );
       if (inserted) created += 1;

@@ -186,7 +186,12 @@ beforeAll(async () => {
         },
       },
     });
-    await fanOutInstance(harness.db, made.instances[0]!.id);
+    await fanOutInstance(
+      harness.db,
+      made.instances[0]!.id,
+      {},
+      new Date(new Date().toISOString().slice(0, 10) + 'T12:00:00Z'),
+    );
   }
 
   // Fix the order: the Communion message is the newest pending row.
@@ -252,7 +257,7 @@ describe('the inbox', () => {
     expect(inbox.text).toContain('3 Notice 3 - 3 Dec');
     expect(inbox.text).not.toContain('Notice 2 -');
     expect(inbox.text).toContain('0 More');
-    expect(inbox.text).toContain('8 Settings');
+    expect(inbox.text).toContain('8 Profile');
 
     const next = await frame(session.sessionId, phone, '0', 3, ip);
     expect(next.state).toBe('notifications');
@@ -419,21 +424,24 @@ describe('the mute', () => {
     const ip = '10.9.3.2';
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
-    const settings = await frame(session.sessionId, phone, '8', 3, ip);
+    const profile = await frame(session.sessionId, phone, '8', 3, ip);
+    expect(profile.state).toBe('profile');
+    expect(profile.text).toContain('2 Muted notifications');
+    const settings = await frame(session.sessionId, phone, '2', 4, ip);
     expect(settings.state).toBe('notifications.settings');
     expect(settings.text).toContain('1 Muted');
     expect(settings.text).toContain('2 Blocked');
 
-    const mutes = await frame(session.sessionId, phone, '1', 4, ip);
+    const mutes = await frame(session.sessionId, phone, '1', 5, ip);
     expect(mutes.state).toBe('notifications.muted_items');
     expect(mutes.text).toContain('Communion Week');
     const key = rowKey(mutes.text, 'Communion Week');
 
-    const detail = await frame(session.sessionId, phone, key, 5, ip);
+    const detail = await frame(session.sessionId, phone, key, 6, ip);
     expect(detail.state).toBe('notifications.mute');
     expect(detail.text).toContain('1 Unmute');
 
-    const back = await frame(session.sessionId, phone, '1', 6, ip);
+    const back = await frame(session.sessionId, phone, '1', 7, ip);
     expect(back.state).toBe('notifications.muted_items');
     expect(back.text).not.toContain('Communion Week');
 
@@ -480,8 +488,9 @@ describe('the mute', () => {
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
-    const mutes = await frame(session.sessionId, phone, '1', 4, ip);
-    const detail = await frame(session.sessionId, phone, rowKey(mutes.text, 'Youth Night'), 5, ip);
+    await frame(session.sessionId, phone, '2', 4, ip);
+    const mutes = await frame(session.sessionId, phone, '1', 5, ip);
+    const detail = await frame(session.sessionId, phone, rowKey(mutes.text, 'Youth Night'), 6, ip);
     expect(detail.state).toBe('notifications.mute');
 
     await harness.db.query(
@@ -490,7 +499,7 @@ describe('the mute', () => {
       [id],
     );
 
-    const refused = await frame(session.sessionId, phone, '1', 6, ip);
+    const refused = await frame(session.sessionId, phone, '1', 7, ip);
     expect(refused.state).toBe('notifications.muted_items');
     expect(refused.text.split('\n')[0]).toBe('Ended');
   });
@@ -502,7 +511,8 @@ describe('the settings and a block', () => {
     const ip = '10.9.4.1';
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
-    const settings = await frame(session.sessionId, phone, '8', 3, ip);
+    await frame(session.sessionId, phone, '8', 3, ip);
+    const settings = await frame(session.sessionId, phone, '2', 4, ip);
     expect(settings.state).toBe('notifications.settings');
     expect(settings.text).toContain('1 Muted');
     expect(settings.text).toContain('2 Blocked');
@@ -517,22 +527,23 @@ describe('the settings and a block', () => {
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
+    await frame(session.sessionId, phone, '2', 4, ip);
 
-    const blocked = await frame(session.sessionId, phone, '2', 4, ip);
+    const blocked = await frame(session.sessionId, phone, '2', 5, ip);
     expect(blocked.state).toBe('notifications.blocked');
     expect(blocked.text).toContain('1 Add block');
     expect(blocked.text).toContain('None');
 
-    const channels = await frame(session.sessionId, phone, '1', 5, ip);
+    const channels = await frame(session.sessionId, phone, '1', 6, ip);
     expect(channels.state).toBe('notifications.block_channel');
     expect(channels.text).toContain('1 Email');
     expect(channels.text).toContain('2 WhatsApp');
     expect(channels.text).toContain('3 SMS');
     expect(channels.text).not.toContain('USSD');
 
-    const duration = await frame(session.sessionId, phone, '3', 6, ip);
+    const duration = await frame(session.sessionId, phone, '3', 7, ip);
     expect(duration.state).toBe('notifications.duration');
-    const done = await frame(session.sessionId, phone, '1', 7, ip);
+    const done = await frame(session.sessionId, phone, '1', 8, ip);
     expect(done.state).toBe('notifications.block_done');
     expect(done.text).toContain('SMS');
     expect(done.text).toContain('Blocked');
@@ -571,7 +582,7 @@ describe('the settings and a block', () => {
     expect(senders.emails.at(-1)!.body).toBe(notice!.body_text);
 
     // The back from the confirmation re-reads the inbox, so the notice is a row.
-    const inbox = await frame(session.sessionId, phone, '9', 8, ip);
+    const inbox = await frame(session.sessionId, phone, '9', 9, ip);
     expect(inbox.state).toBe('notifications');
     expect(inbox.text).toContain('SMS blocked');
   });
@@ -582,16 +593,17 @@ describe('the settings and a block', () => {
     const session = await start(phone, ip);
     await frame(session.sessionId, phone, '5', 2, ip);
     await frame(session.sessionId, phone, '8', 3, ip);
-    const blocked = await frame(session.sessionId, phone, '2', 4, ip);
+    await frame(session.sessionId, phone, '2', 4, ip);
+    const blocked = await frame(session.sessionId, phone, '2', 5, ip);
     expect(blocked.text).toContain('SMS');
     const key = rowKey(blocked.text, 'SMS');
     expect(key).toBe('2');
 
-    const detail = await frame(session.sessionId, phone, key, 5, ip);
+    const detail = await frame(session.sessionId, phone, key, 6, ip);
     expect(detail.state).toBe('notifications.block');
     expect(detail.text).toContain('1 Unblock');
 
-    const back = await frame(session.sessionId, phone, '1', 6, ip);
+    const back = await frame(session.sessionId, phone, '1', 7, ip);
     expect(back.state).toBe('notifications.blocked');
     expect(back.text).toContain('None');
 

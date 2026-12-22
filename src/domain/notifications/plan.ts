@@ -30,19 +30,25 @@ export interface PlanSlotInput {
 }
 
 export interface PlanOccurrenceFact {
+  id?: string;
   date: string;
   startTime: string | null;
   endTime: string | null;
   status: string;
+  memberId?: string | null;
 }
 
 export interface PlanEventFacts {
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   startTime: string | null;
   endTime: string | null;
   timezone: string;
   occurrences: PlanOccurrenceFact[];
+  /** Round 2: non-attended events and their occurrence source. Default `attended`. */
+  eventType?: 'attended' | 'non_attended';
+  occurrenceSource?: 'series' | 'manual' | 'member_date' | null;
+  memberDateField?: 'dob' | 'joined_on' | null;
 }
 
 export interface ResolvedSlotInstant {
@@ -53,6 +59,9 @@ export interface ResolvedSlotInstant {
   offsetMinutes: number;
   /** The occurrence date the instant belongs to; null for event-anchored slots. */
   occurrenceDate: string | null;
+  /** The member-date occurrence id and target member; null for shared occurrences. */
+  occurrenceId?: string | null;
+  memberId?: string | null;
   instant: Date;
 }
 
@@ -128,6 +137,12 @@ function eventAnchor(
       instant: zonedWallClockToUtc(clock.date, clock.time, facts.timezone),
     };
   }
+  if (facts.endDate === null) {
+    throw new ValidationError(
+      'slots: an event_end anchor cannot resolve on an open-ended event',
+      'slot_anchor_unresolved',
+    );
+  }
   const clock = wallClock(facts.endDate, facts.endTime ?? facts.startTime ?? '00:00');
   return {
     occurrenceDate: null,
@@ -160,19 +175,24 @@ export function resolveSlot(
   }
 
   const starts = slot.anchor === 'occurrence_start';
+  const memberDate = facts.eventType === 'non_attended' && facts.occurrenceSource === 'member_date';
   return facts.occurrences
     .filter((occurrence) => occurrence.status !== 'cancelled')
     .map((occurrence) => {
+      // Member-date occurrences default to 09:00 local when no start time is set.
+      const defaultStart = memberDate ? '09:00' : '00:00';
       const clock = starts
-        ? wallClock(occurrence.date, occurrence.startTime ?? facts.startTime ?? '00:00')
+        ? wallClock(occurrence.date, occurrence.startTime ?? facts.startTime ?? defaultStart)
         : wallClock(
             occurrence.date,
-            occurrence.endTime ?? facts.endTime ?? facts.startTime ?? '00:00',
+            occurrence.endTime ?? facts.endTime ?? facts.startTime ?? defaultStart,
           );
       const instant = zonedWallClockToUtc(clock.date, clock.time, facts.timezone);
       return {
         ...slot,
         occurrenceDate: occurrence.date,
+        occurrenceId: occurrence.id ?? null,
+        memberId: occurrence.memberId ?? null,
         instant: shift(instant, slot.offsetMinutes),
       };
     });
@@ -182,7 +202,9 @@ export function resolveSlot(
 export function assertNoDuplicateInstants(resolved: readonly ResolvedSlotInstant[]): void {
   const seen = new Map<string, ResolvedSlotInstant>();
   for (const entry of resolved) {
-    const key = `${entry.occurrenceDate ?? ''}|${entry.instant.toISOString()}`;
+    // A member-date occurrence is identified by its occurrence id, so two
+    // members sharing a calendar date remain distinct instants.
+    const key = `${entry.occurrenceId ?? entry.occurrenceDate ?? ''}|${entry.instant.toISOString()}`;
     const previous = seen.get(key);
     if (previous) {
       throw new ValidationError(
@@ -228,11 +250,124 @@ export function assertSlots(
       'invalid_slot_count',
     );
   }
-  assertSlotAnchors(slots);
+  const eventType = facts.eventType ?? 'attended';
+  const source = facts.occurrenceSource ?? null;
+  const hasOccurrences = facts.occurrences.some((entry) => entry.status !== 'cancelled');
+
+  if (eventType === 'attended') {
+    assertSlotAnchors(slots);
+  } else {
+    const memberDate = source === 'member_date';
+    slots.forEach((slot, index) => {
+      const allowed = memberDate
+        ? slot.kind === 'announce'
+          ? ['revision', 'event_start', 'occurrence_start']
+          : slot.kind === 'reminder'
+            ? ['event_start', 'event_end', 'occurrence_start', 'occurrence_end']
+            : []
+        : slot.kind === 'announce'
+          ? ['revision', 'event_start', 'occurrence_start']
+          : slot.kind === 'reminder'
+            ? ['event_start', 'event_end', 'occurrence_start', 'occurrence_end']
+            : slot.kind === 'starts'
+              ? source === 'series' || source === 'manual'
+                ? ['occurrence_start']
+                : []
+              : ['event_end'];
+      if (!allowed.includes(slot.anchor)) {
+        throw new ValidationError(
+          `slots.${index}.anchor: ${slot.kind} may be anchored to ${allowed.length ? allowed.join(', ') : '(none for this event)'}`,
+          'invalid_slot_anchor',
+        );
+      }
+      if (
+        (slot.anchor === 'occurrence_start' || slot.anchor === 'occurrence_end') &&
+        !hasOccurrences
+      ) {
+        throw new ValidationError(
+          `slots.${index}.anchor: an occurrence anchor needs occurrences on the event`,
+          'invalid_slot_anchor',
+        );
+      }
+      if (slot.anchor === 'event_end' && facts.endDate === null) {
+        throw new ValidationError(
+          `slots.${index}.anchor: an event_end anchor cannot resolve on an open-ended event`,
+          'slot_anchor_unresolved',
+        );
+      }
+    });
+  }
+
   const resolved = slots.flatMap((slot, sortOrder) =>
     resolveSlot({ ...slot, sortOrder }, facts, now),
   );
   assertNoDuplicateInstants(resolved);
+
+  if (eventType === 'non_attended') {
+    const memberDate = source === 'member_date';
+    if (memberDate) {
+      const announces = slots.filter((slot) => slot.kind === 'announce');
+      const reminders = slots.filter((slot) => slot.kind === 'reminder');
+      if (announces.length !== 1 || reminders.length > 1) {
+        throw new ValidationError(
+          'slots: a member-date plan carries exactly one announce and at most one reminder slot',
+          'member_date_slots',
+        );
+      }
+      // Per occurrence the reminder must precede the announce.
+      const byOccurrence = new Map<string, ResolvedSlotInstant[]>();
+      for (const entry of resolved) {
+        if (entry.occurrenceDate === null) continue;
+        const group = byOccurrence.get(entry.occurrenceDate) ?? [];
+        group.push(entry);
+        byOccurrence.set(entry.occurrenceDate, group);
+      }
+      for (const entries of byOccurrence.values()) {
+        const reminderEntry = entries.find((entry) => entry.kind === 'reminder');
+        const announceEntry = entries.find((entry) => entry.kind === 'announce');
+        if (
+          reminderEntry &&
+          announceEntry &&
+          reminderEntry.instant.getTime() >= announceEntry.instant.getTime()
+        ) {
+          throw new ValidationError(
+            `slots: the member-date reminder on ${reminderEntry.occurrenceDate} must precede the announce`,
+            'reminder_before_announce',
+          );
+        }
+      }
+    } else {
+      const hasAnnounce = slots.some((slot) => slot.kind === 'announce');
+      if (!hasAnnounce) {
+        throw new ValidationError(
+          'slots: a series/manual non-attended plan must have at least one announce slot',
+          'announce_required',
+        );
+      }
+      // Per occurrence frame (or the event frame when occurrence-less), every
+      // announce resolves strictly before every reminder.
+      const frames = new Map<string, ResolvedSlotInstant[]>();
+      for (const entry of resolved) {
+        const frame = entry.occurrenceDate ?? 'event';
+        const group = frames.get(frame) ?? [];
+        group.push(entry);
+        frames.set(frame, group);
+      }
+      for (const entries of frames.values()) {
+        const announces = entries.filter((entry) => entry.kind === 'announce');
+        const reminders = entries.filter((entry) => entry.kind === 'reminder');
+        if (announces.length === 0 || reminders.length === 0) continue;
+        const lastAnnounce = Math.max(...announces.map((entry) => entry.instant.getTime()));
+        const firstReminder = Math.min(...reminders.map((entry) => entry.instant.getTime()));
+        if (lastAnnounce >= firstReminder) {
+          throw new ValidationError(
+            'slots: every announce must resolve before the reminders of its occurrence',
+            'reminder_before_announce',
+          );
+        }
+      }
+    }
+  }
   return resolved;
 }
 

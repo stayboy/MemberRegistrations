@@ -73,7 +73,7 @@ async function insertEvent(input: {
     await harness.db.query(
       `insert into event_occurrences (event_id, date, start_time, end_time, status, note)
        values ($1,$2,$3,$4,$5,$6)
-       on conflict (event_id, date) do update
+       on conflict (event_id, date, venue) where member_id is null do update
          set start_time = excluded.start_time,
              end_time = excluded.end_time,
              status = excluded.status,
@@ -233,7 +233,7 @@ beforeAll(async () => {
   await harness.db.query(
     `insert into event_occurrences (event_id, date, start_time, end_time, status)
      values ($1,$2,'09:00',null,'scheduled'), ($1,$3,'09:00',null,'scheduled')
-     on conflict (event_id, date) do nothing`,
+     on conflict (event_id, date, venue) where member_id is null do nothing`,
     [draftSeriesId, held1, held2],
   );
   await harness.db.query(`update events set status = 'draft' where id = $1`, [draftSeriesId]);

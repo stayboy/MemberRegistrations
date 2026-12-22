@@ -226,10 +226,12 @@ export class ClockingRepository {
   private async requireSession(eventId: string, sessionDate: string): Promise<void> {
     const [event] = await this.db.query<{
       status: string;
+      event_type: string;
       occurrence_id: string | null;
       occurrence_status: string | null;
     }>(
       `select e.status,
+              coalesce(to_jsonb(e)->>'event_type', 'attended') as event_type,
               o.id as occurrence_id, o.status as occurrence_status
          from events e
          left join event_occurrences o on o.event_id = e.id and o.date = $2
@@ -239,6 +241,12 @@ export class ClockingRepository {
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
     if (event.status === 'archived') {
       throw new ConflictError('An archived event is read-only');
+    }
+    if (event.event_type === 'non_attended') {
+      throw new ValidationError(
+        'A non-attended event has no clock-in or attendance',
+        'non_attended_event',
+      );
     }
     if (!event.occurrence_id) {
       throw new ValidationError(`Event ${eventId} has no session on ${sessionDate}`);

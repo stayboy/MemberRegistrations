@@ -89,6 +89,9 @@ export interface MemberNotificationSettings {
   readonly displayName: string;
   readonly cadence: 'all' | 'essential' | 'minimal';
   readonly updatedAt: string | null;
+  readonly quietFrom?: string | null;
+  readonly quietHours?: number | null;
+  readonly lifeEventOptOut?: boolean;
   readonly mutes: readonly NotificationPreferenceRow[];
   readonly blocks: readonly NotificationPreferenceRow[];
 }
@@ -208,6 +211,9 @@ export async function getMemberNotificationSettings(
     displayName: result.displayName,
     cadence: result.cadence,
     updatedAt: result.updatedAt ?? null,
+    quietFrom: result.quietFrom ?? null,
+    quietHours: result.quietHours ?? null,
+    lifeEventOptOut: result.lifeEventOptOut === true,
     mutes: [...(result.mutes ?? [])],
     blocks: [...(result.blocks ?? [])],
   };

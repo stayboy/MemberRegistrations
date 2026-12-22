@@ -219,6 +219,9 @@ export interface NotificationTemplatePreview {
     ussd: number;
   }>;
   readonly smsSegmentRange: Readonly<{ min: number; max: number }>;
+  readonly projectedMemberDateSends?: number;
+  readonly memberDateSendWarning?: boolean;
+  readonly memberDateSendWarningThreshold?: number;
 }
 
 /** The create's whole write: revision 1 as a draft, carrying what the client copied. */
@@ -437,6 +440,9 @@ export interface NotificationTemplatePublishPreview {
     readonly total: number;
     readonly byRevision: readonly NotificationTemplatePublishPlanCount[];
   };
+  readonly projectedMemberDateSends?: number;
+  readonly memberDateSendWarning?: boolean;
+  readonly memberDateSendWarningThreshold?: number;
 }
 
 export function notificationTemplatePublishPreviewPath(id: string): string {

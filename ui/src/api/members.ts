@@ -252,6 +252,20 @@ export interface MemberDetail extends Omit<MemberSummary, 'attendance' | 'subscr
   readonly alias: string | null;
   readonly dob: string | null;
   readonly addressLine: string | null;
+  /** Nullable wedding date; drives wedding-anniversary member-date notices. */
+  readonly weddingOn?: string | null;
+  /** Life-event entries written from ceremonies (birth/death/wedding). */
+  readonly profileHistory?: readonly {
+    readonly id: string;
+    readonly kind: 'birth' | 'death' | 'wedding';
+    readonly subject: string | null;
+    readonly lifeEventDate: string;
+    readonly ceremonyDate: string;
+    readonly venue: string;
+    readonly eventId: string | null;
+    readonly occurrenceId: string | null;
+    readonly eventName: string;
+  }[];
   /** UTC date the member joined this assembly; distinct from `joinedOn`. */
   readonly assemblyJoinedOn: string | null;
   readonly cameFrom: string | null;
@@ -297,6 +311,7 @@ export interface MemberInput {
   readonly placeOfResidence?: string | null;
   readonly addressLine?: string | null;
   readonly joinedOn?: string | null;
+  readonly weddingOn?: string | null;
   /** The four membership facts (FR-29, API 2026-11-17); blank submits `null`. */
   readonly assemblyJoinedOn?: string | null;
   readonly cameFrom?: string | null;

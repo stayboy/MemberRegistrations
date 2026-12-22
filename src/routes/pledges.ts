@@ -5,10 +5,12 @@ import type { PledgeRepository } from '../repos/pledges.js';
 import { assertDate } from '../domain/contacts.js';
 import {
   addReminderSchema,
+  cancelReminderSchema,
   createPledgeSchema,
   dishonorSchema,
   honorSchema,
   listPledgesQuerySchema,
+  moveReminderSchema,
   reassignSchema,
   settleSchema,
 } from '../schemas/pledges.js';
@@ -101,6 +103,43 @@ export function pledgesRouter(repo: PledgeRepository): Router {
     const id = idSchema.parse(req.params.id);
     const reminderId = idSchema.parse(req.params.reminderId);
     const reminder = await repo.retryReminder(id, reminderId, actor(req));
+    noStore(res);
+    res.json(reminder);
+  });
+
+  // Officer move / change-channel and cancel verbs carry the mutes' authorisation pair.
+  router.post('/:id/reminders/:reminderId/move', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const reminderId = idSchema.parse(req.params.reminderId);
+    const input = moveReminderSchema.parse(req.body);
+    const reminder = await repo.moveReminder(id, reminderId, input, actor(req));
+    noStore(res);
+    res.json(reminder);
+  });
+
+  router.patch('/:id/reminders/:reminderId', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const reminderId = idSchema.parse(req.params.reminderId);
+    const input = moveReminderSchema.parse(req.body);
+    const reminder = await repo.moveReminder(id, reminderId, input, actor(req));
+    noStore(res);
+    res.json(reminder);
+  });
+
+  router.post('/:id/reminders/:reminderId/cancel', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const reminderId = idSchema.parse(req.params.reminderId);
+    const input = cancelReminderSchema.parse(req.body);
+    const reminder = await repo.cancelReminder(id, reminderId, input, actor(req));
+    noStore(res);
+    res.json(reminder);
+  });
+
+  router.delete('/:id/reminders/:reminderId', async (req, res) => {
+    const id = idSchema.parse(req.params.id);
+    const reminderId = idSchema.parse(req.params.reminderId);
+    const input = cancelReminderSchema.parse(req.body);
+    const reminder = await repo.cancelReminder(id, reminderId, input, actor(req));
     noStore(res);
     res.json(reminder);
   });

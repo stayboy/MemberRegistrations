@@ -1,6 +1,7 @@
 import type { Db, DbClient } from '../db/sql.js';
 import { assertDate } from '../domain/contacts.js';
 import {
+  ConflictError,
   EventNotActiveError,
   InvalidExceptionDateError,
   NotFoundError,
@@ -444,17 +445,43 @@ type AttachmentRow = TermsRow & {
 type EventContextRow = {
   id: string;
   name: string;
+  event_type: string;
+  occurrence_source: string | null;
   end_date: unknown;
+  last_live_occurrence: unknown;
   occurrence_dates: unknown;
 };
 
 type EventGuardRow = {
   id: string;
   status: string;
+  event_type: string;
+  occurrence_source: string | null;
   end_date: unknown;
+  last_live_occurrence: unknown;
   occurrence_count: number | string;
   cancelled_count: number | string;
 };
+
+/**
+ * The effective event end for the offering expiry chain: for a non-attended
+ * event the stored endDate, or the last non-cancelled occurrence for an
+ * open-ended event that has occurrences; null when neither exists.
+ */
+function effectiveEventEnd(row: {
+  event_type?: string;
+  occurrence_source?: string | null;
+  end_date: unknown;
+  last_live_occurrence?: unknown;
+}): string | null {
+  if (row.event_type === 'non_attended') {
+    const stored = isoDate(row.end_date);
+    if (stored) return stored;
+    if (row.occurrence_source === 'member_date') return null;
+    return isoDate(row.last_live_occurrence ?? null);
+  }
+  return isoDate(row.end_date);
+}
 
 type SummaryContributionRow = {
   currency: string;
@@ -1049,8 +1076,12 @@ export class OfferingRepository {
   ): Promise<OfferingAttachmentItem> {
     return this.db.transaction(async (tx) => {
       const [event] = await tx.query<EventGuardRow>(
-        `select e.id, e.status,
-                (select max(o.date) from event_occurrences o where o.event_id = e.id) as end_date,
+        `select e.id, e.status, e.event_type, e.occurrence_source,
+                case when e.event_type = 'non_attended' then e.end_date
+                  else (select max(o.date) from event_occurrences o where o.event_id = e.id)
+                end as end_date,
+                (select max(o.date) from event_occurrences o
+                  where o.event_id = e.id and o.status <> 'cancelled') as last_live_occurrence,
                 (select count(*) from event_occurrences o where o.event_id = e.id)
                   as occurrence_count,
                 (select count(*) from event_occurrences o
@@ -1061,7 +1092,12 @@ export class OfferingRepository {
       );
       if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
 
-      const endDate = requiredDate(event.end_date);
+      if (event.event_type === 'non_attended' && event.occurrence_source === 'member_date') {
+        throw new ConflictError(
+          'Event-level offerings are not accepted on a member-date event',
+          'member_date_offerings',
+        );
+      }
       const allCancelled =
         Number(event.occurrence_count) > 0 &&
         Number(event.cancelled_count) === Number(event.occurrence_count);
@@ -1070,7 +1106,8 @@ export class OfferingRepository {
           `Event ${eventId} is cancelled or archived and cannot take offerings`,
         );
       }
-      if (endDate < todayUtcDate()) {
+      const endDate = effectiveEventEnd(event);
+      if (endDate !== null && endDate < todayUtcDate()) {
         throw new EventNotActiveError(`Event ${eventId} has already ended`);
       }
 
@@ -1079,7 +1116,7 @@ export class OfferingRepository {
       const availableUntil = input.availableUntil
         ? assertDate(input.availableUntil, 'availableUntil')
         : null;
-      if (availableUntil !== null && availableUntil < endDate) {
+      if (availableUntil !== null && endDate !== null && availableUntil < endDate) {
         throw new ValidationError(
           `availableUntil ${availableUntil} must be on or after the event end ${endDate}`,
         );
@@ -1320,8 +1357,12 @@ export async function eventOfferingsFor(
   if (eventIds.length === 0) return result;
 
   const events = await db.query<EventContextRow>(
-    `select e.id, e.name,
-            (select max(o.date) from event_occurrences o where o.event_id = e.id) as end_date,
+    `select e.id, e.name, e.event_type, e.occurrence_source,
+            case when e.event_type = 'non_attended' then e.end_date
+              else (select max(o.date) from event_occurrences o where o.event_id = e.id)
+            end as end_date,
+            (select max(o.date) from event_occurrences o
+              where o.event_id = e.id and o.status <> 'cancelled') as last_live_occurrence,
             coalesce(
               (select jsonb_agg(o.date order by o.date)
                  from event_occurrences o where o.event_id = e.id),
@@ -1410,7 +1451,7 @@ export async function eventOfferingsFor(
       const availableUntil = effectiveAvailableUntil({
         attachmentAvailableUntil: isoDate(attachment.attachment_available_until),
         termsAvailableUntil: terms.availableUntil,
-        eventEndDate: requiredDate(event.end_date),
+        eventEndDate: effectiveEventEnd(event),
       });
       const exceptions = [...(effective.get(attachment.attachment_id)?.values() ?? [])]
         .filter((exception) => sessionDates.has(exception.date))

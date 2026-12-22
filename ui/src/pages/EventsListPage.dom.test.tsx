@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EventParentItem, EventWindowSummary } from '../api/events';
@@ -346,7 +346,9 @@ describe('EventsListPage parent read', () => {
     renderList();
 
     expect(
-      await screen.findByText('4 events in this window · 3 recurring · 0 period · 1 standalone'),
+      await screen.findByText(
+        '4 events in this window · 4 attended · 0 non-attended · 0 member-date · 0 open-ended',
+      ),
     ).toBeVisible();
   });
 
@@ -424,5 +426,52 @@ describe('EventsListPage parent read', () => {
     expect(within(row!).getAllByText('—')).toHaveLength(2);
     expect(within(row!).queryByText(/cancelled/)).toBeNull();
     expect(within(row!).queryByText(/^Next /)).toBeNull();
+  });
+
+  it('shows the Non-attended badge, the anchor badge and Not tracked for a non-attended row', async () => {
+    listRows.current = [
+      parent({
+        id: 'evt-birthday',
+        eventNo: 'EVT-2026-043',
+        name: 'Birthday blessing',
+        status: 'active',
+        eventType: 'non_attended',
+        occurrenceSource: 'member_date',
+        memberDateField: 'dob',
+        endDate: null,
+        tracksMembers: false,
+        venueName: null,
+        occurrences: [],
+        summary: {
+          ...SUMMARY,
+          nextOccurrence: '2027-01-01',
+          attendance: {
+            ...SUMMARY.attendance,
+            memberSessions: { held: 0, expected: 0, present: 0, rate: null },
+            lastHeld: null,
+          },
+        },
+      }),
+    ];
+    renderList();
+
+    const row = (await screen.findByText('Birthday blessing')).closest('tr');
+    expect(row).not.toBeNull();
+    expect(within(row!).getByText('Non-attended')).toBeVisible();
+    expect(within(row!).getByText('Member-date · Birthday')).toBeVisible();
+    expect(within(row!).getByText("Each member's date of birth")).toBeVisible();
+    expect(within(row!).getByText(/open-ended/)).toBeVisible();
+    expect(within(row!).getByText('Not tracked')).toBeVisible();
+    expect(within(row!).getByText('EVT-2026-043 · Member dates · dob')).toBeVisible();
+  });
+
+  it('filters the rows by search and shows the empty filter state', async () => {
+    renderList();
+    expect(await screen.findByText('Strategic Conference')).toBeVisible();
+    const search = screen.getByRole('searchbox', {
+      name: 'Search events by name, event number, venue or subject',
+    });
+    fireEvent.change(search, { target: { value: 'zzz-no-match' } });
+    expect(screen.getByText('No events match these filters')).toBeVisible();
   });
 });

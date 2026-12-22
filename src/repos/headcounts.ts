@@ -514,15 +514,21 @@ export class HeadcountRepository {
     const [event] = await this.db.query<{
       id: string;
       timezone: string;
+      event_type: string;
       occurrence_id: string | null;
     }>(
-      `select e.id, e.timezone, o.id as occurrence_id
+      `select e.id, e.timezone,
+              coalesce(to_jsonb(e)->>'event_type', 'attended') as event_type,
+              o.id as occurrence_id
          from events e
          left join event_occurrences o on o.event_id = e.id and o.date = $2
         where e.id = $1`,
       [eventId, sessionDate],
     );
     if (!event) throw new NotFoundError(`Event ${eventId} was not found`);
+    if (event.event_type === 'non_attended') {
+      throw new ValidationError('A non-attended event has no headcount', 'non_attended_event');
+    }
     if (!event.occurrence_id) {
       throw new NotFoundError(`Event ${eventId} has no session on ${sessionDate}`);
     }

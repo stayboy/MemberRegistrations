@@ -270,4 +270,25 @@ describe('MemberNotificationsPanel', () => {
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Inbox' })).toBeVisible();
   });
+
+  it('renders the Settings subhead read-only: quiet window and life-event opt-out', async () => {
+    STATE.settings = {
+      ...SETTINGS,
+      quietFrom: '22:00',
+      quietHours: 4,
+      lifeEventOptOut: true,
+    };
+    renderPanel();
+
+    expect(await screen.findByText('Settings')).toBeVisible();
+    expect(screen.getByText('Quiet hours')).toBeVisible();
+    expect(
+      screen.getByText(/22:00-02:00, church time · held, never dropped · set in USSD/),
+    ).toBeVisible();
+    expect(screen.getByText('Life-event notices')).toBeVisible();
+    expect(screen.getByText(/Off, at the member's request/)).toBeVisible();
+    // Display only: no editor controls for quiet hours or opt-out.
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+  });
 });
