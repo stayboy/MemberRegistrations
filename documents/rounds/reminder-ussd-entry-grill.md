@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - grill round written by the `grill-flash` seat; owner answers next                                            |
+| Status                 | ACCEPTED - owner answered 2026-12-22; spec amendment + re-approval next                                             |
 | Tier                   | 1                                                                                                                   |
 | Mode                   | `attended`                                                                                                          |
 | Base                   | `19c1cb2`                                                                                                           |
@@ -138,6 +138,60 @@ Cost: a spec review and re-approval (about half a day, `reviewer-pro` off-peak l
 
 **Not in this round's frontier** (they hang off answers above, so they wait): the round-3 "Coming up" list's content and placement, the officer celebrations digest, an explicit officer-triggered broadcast, and per-ministry member-date events. The birthday-vs-anniversary field split is settled (Q1-Q2 of `life-events-occurrence-grill`).
 
+## Answers
+
+Answered by the owner, 2026-12-22. The owner's exact words: "Q2: honest opinion, event notifications are muted
+by the user. profile of user, should contain all muted notifications. restructure to fit user behaviour / all
+other yes".
+
+| Question   | Answer                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| Q1, Q3-Q12 | Yes - accepted as recommended                                                                |
+| Q2         | No - **not** as recommended. Muted notifications belong to the member's Profile (see below). |
+
+**Q2, the owner's decision:** the profile of the user should contain all muted notifications, restructured to fit
+user behaviour - so Profile is the home for muted items and blocked channels, and the Alert settings home as drawn
+does not stand.
+
+Settled decisions carried into the spec amendment:
+
+- **Q1:** reminders are entered from the thing they belong to - `69` for a pledge's rows, `63` for an event's
+  member-added rows; the aggregate list, the settings `3 Reminders` line and the `reminder_kind`/`reminder_event`
+  choosers go.
+- **Q2 (owner's direction):** Profile is the home for all muted notifications - muted items and blocked channels -
+  and the inbox's Alert settings home does not stand.
+- **Q3:** quiet hours is reached from `63` as drawn and from `69` (a fifth line); both open `70`; settings does not
+  regain it.
+- **Q4:** the persistent `life_event_opt_out` lives on the member's own member-date event and its reminders screen;
+  option (a) as recommended.
+- **Q5:** `series`/`manual` non-attended occurrences stay in Activities; a `member_date` event lists only the
+  caller's own occurrence; a non-attended detail drops the attendance summary and keeps Give and Reminders.
+- **Q6:** every new or changed screen gets a signed drawing before the worker's USSD slice; a re-cut goes through
+  `target` and is re-signed (attended round, no §17 auto-sign).
+- **Q7:** `6 Mute this event` on `63` opens the existing duration screen and returns to a muted `63`; the lift stays
+  on the existing muted screen.
+- **Q8:** the add flow adopts `65` as drawn - one screen, typed date, channel list, `0 Save` - with the context
+  preselected; the kind and event choosers go.
+- **Q9:** each screen lists only its own rows; the cap refusal names its scope (per pledge / per event); one ledger
+  table keeps both kinds.
+- **Q10:** officer surface stays `PATCH`-only this round, with a backlog line for the panel control.
+- **Q11:** a `pledges.detail` screen (`1 Pay now / 2 Reminders`) sits between the list and the confirm.
+- **Q12:** the answers amend the spec and take the §2 re-approval, then the worker re-points the USSD states on this
+  branch; the migration, tick and quiet-hours hold logic stay.
+
+**Q2's settled direction, with the consequences this round already mapped** (notes for the spec amendment, not new
+questions): `mockups/ussd/55-settings.png` no longer describes a live home - the catalogue entry is retired or
+retargeted by the mock round rather than silently dropped, and its 2026-12-13 signature does not carry over. The
+signed Profile states `06-my-profile-regular.png` and `07-my-profile-non-regular.png` (2026-12-13) are re-cut to
+carry the muted-notifications entry and are re-signed by the owner. The parent edges move from
+`notifications.settings` to `profile`, and `notifications.muted_items`, `notifications.blocked`, `notifications.mute`
+and the block screens keep their drawings and re-parent there; mutes written inline (`6 Mute this event` on `63`,
+`2 Mute this event` on an inbox row) are seen and lifted in Profile. The spec's N-11 wording that names Alert
+settings, and the inbox's `8` entry, are amended with the reminder bullet Q1 and the quiet-hours clauses Q3 already
+change. Q3's quiet-hours home and Q4's opt-out home are unaffected by Q2.
+
+The spec amendment and its re-approval are the next step; no code is authorised by this section.
+
 ## Plan
 
 Goal: map the design tree around USSD reminder entry and the persistent life-event opt-out now that Settings is out, and put the whole frontier to the owner in one numbered round.
@@ -170,14 +224,15 @@ gate-run 2026-12-21T20:08:40.361Z profile=fast steps=3/4 lines=28 bytes=2258
 
 ## Acceptance
 
-| Criterion | Met | Evidence                            | Verdict                 |
-| --------- | --- | ----------------------------------- | ----------------------- |
-| AC1       | yes | `## Grill`, Q1-Q12                  | pending owner's answers |
-| AC2       | yes | Q1-Q12 name the blocking branches   | pending owner's answers |
-| AC3       | yes | `## Seats`, `## Context` citations  | pending owner's answers |
-| AC4       | yes | this file is the round's only write | pending owner's answers |
+| Criterion | Met | Evidence                            | Verdict                      |
+| --------- | --- | ----------------------------------- | ---------------------------- |
+| AC1       | yes | `## Grill`, Q1-Q12                  | ACCEPTED (owner, 2026-12-22) |
+| AC2       | yes | Q1-Q12 name the blocking branches   | ACCEPTED (owner, 2026-12-22) |
+| AC3       | yes | `## Seats`, `## Context` citations  | ACCEPTED (owner, 2026-12-22) |
+| AC4       | yes | this file is the round's only write | ACCEPTED (owner, 2026-12-22) |
 
-The round is accepted when the owner's answers are recorded here and in the spec, and the parent has presented the seat's round rather than a paraphrase.
+The round is accepted: the owner's answers are recorded under `## Answers`. The remaining step is theirs to
+sequence - the answers amend the spec and take the §2 re-approval before any code moves.
 
 ## Mock sign-off
 
