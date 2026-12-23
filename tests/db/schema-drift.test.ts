@@ -32,6 +32,8 @@ import {
   subscriptionPayments,
   subscriptionProducts,
   subscriptions,
+  ussdFeatureBlockEvents,
+  ussdScreenBlocks,
   ussdSessions,
 } from '../../src/db/schema.js';
 import type { Db } from '../../src/db/sql.js';
@@ -199,6 +201,8 @@ describe('ORM schema drift', () => {
     ['subscription_claims', subscriptionClaims],
     ['subscription_coverage', subscriptionCoverage],
     ['ussd_sessions', ussdSessions],
+    ['ussd_screen_blocks', ussdScreenBlocks],
+    ['ussd_feature_block_events', ussdFeatureBlockEvents],
     ['headcount_modes', headcountModes],
     ['headcount_buckets', headcountBuckets],
     ['event_session_headcounts', eventSessionHeadcounts],

@@ -258,6 +258,14 @@ export const ASSISTANT_ROUTES: readonly AssistantRouteDescriptor[] = [
   },
   // Admin
   {
+    routePattern: '/admin/ussd-menu',
+    section: 'Admin',
+    label: 'USSD menu',
+    purpose:
+      'Block or unblock USSD menu domains and child screens church-wide, with the append-only audit history.',
+    pageKind: 'built',
+  },
+  {
     routePattern: '/admin/ministries',
     section: 'Admin',
     label: 'Ministries',

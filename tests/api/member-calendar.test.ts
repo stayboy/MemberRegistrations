@@ -612,7 +612,9 @@ describe('quiet hours and settings', () => {
       `select id from reminders where pledge_id = $1 and scheduled_for = $2`,
       [pledge.body.id, todayUtc()],
     );
-    const quietNow = new Date('2026-12-21T23:00:00Z'); // 00:00 in Africa/Lagos, inside 22-02
+    // 00:00 in Africa/Lagos on today's calendar date, inside 22-02; derived from
+    // the current UTC date so the due reminder is today's whatever day the suite runs.
+    const quietNow = new Date(`${shiftDate(todayUtc(), -1)}T23:00:00Z`);
     await runNotificationTick(harness.db, queue, quietNow);
     const row = await harness.db.query<{ status: string }>(
       'select status from reminders where id = $1',

@@ -16,6 +16,7 @@ export interface ConfirmDialogProps {
   readonly confirmLabel?: string;
   readonly cancelLabel?: string;
   readonly busy?: boolean;
+  readonly unmountOnClose?: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
@@ -39,6 +40,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   busy = false,
+  unmountOnClose = true,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -51,6 +53,7 @@ export function ConfirmDialog({
       contentClassName={styles.content}
       pending={busy}
       closeBlocked={busy}
+      unmountOnClose={unmountOnClose}
       confirmLabel={confirmLabel}
       cancelLabel={cancelLabel}
       onConfirm={onConfirm}

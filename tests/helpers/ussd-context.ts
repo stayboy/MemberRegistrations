@@ -198,13 +198,32 @@ export function notificationsContext(): Partial<UssdContext> {
   };
 }
 
-/** The inbox with no messages: `notifications.empty` and `8 Settings` at both budgets. */
+/** The inbox with no messages: `notifications.empty`, `7 Upcoming` and `8 Profile`. */
 export function emptyInboxContext(): UssdContext {
   return {
     ...contextFor('notifications'),
     notifications: [],
     notificationCursor: undefined,
     pendingCount: 0,
+  };
+}
+
+/** The Upcoming fixture: four scheduled sends so the 182 page (3) and 120 page (2) both page. */
+export function upcomingRows(): NonNullable<UssdContext['upcoming']> {
+  return [
+    { eventName: 'Annual Harvest Gathering', kind: 'reminder', date: '2027-01-12' },
+    { eventName: 'Ama birthday', kind: 'announce', date: '2027-01-19' },
+    { eventName: 'Youth Night', kind: 'change', date: '2027-01-24' },
+    { eventName: 'Choir Practice', kind: 'last', date: '2027-02-01' },
+  ];
+}
+
+/** The Upcoming list with no rows: `Upcoming` and `Nothing upcoming` with the standard footer. */
+export function emptyUpcomingContext(): UssdContext {
+  return {
+    ...contextFor('notifications.upcoming'),
+    upcoming: [],
+    upcomingPage: 0,
   };
 }
 
@@ -414,6 +433,8 @@ export function contextFor(state: (typeof STATES)[number]): UssdContext {
     ],
     welfareServicesPage: 0,
     welfareSubscription: { id: 's-00000000-0000-0000-0000-000000000000', paidBy: 'member' },
+    upcoming: upcomingRows(),
+    upcomingPage: 0,
     ...notificationsContext(),
   };
 

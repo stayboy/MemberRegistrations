@@ -21,6 +21,7 @@ const CODE_TITLES: Readonly<Record<string, string>> = {
   recurrence_locked: 'The schedule cannot change',
   status: 'The API refused this status change',
   reason_required: 'A reason is required',
+  stale_selection: 'The selection changed',
   // The notification template's own refusals (FR-64, FR-70, FR-87, FR-88, FR-89).
   template_name_in_use: 'That name is already in use',
   template_revision_stale: 'The draft moved since you opened it',

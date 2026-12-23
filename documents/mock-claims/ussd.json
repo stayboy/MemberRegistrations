@@ -74,30 +74,32 @@
     "inbox": {
       "mock": {
         "path": "mockups/ussd/48-inbox.png",
-        "sha256": "b17338a072db3373a7ed8becee86d8a10ed932e9040c1e6b526cb5cb0d94c2f0",
+        "sha256": "6a0f6282966b2b7be46383d9fc41ab2263f28a27336d4311cf2acaf2b8650719",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "b17338a072db3373a7ed8becee86d8a10ed932e9040c1e6b526cb5cb0d94c2f0"
-      }
+        "at": "2026-12-22",
+        "sha256": "6a0f6282966b2b7be46383d9fc41ab2263f28a27336d4311cf2acaf2b8650719"
+      },
+      "note": "re-cut 2026-12-22 in round `ussd-feature-blocks` (owner-signed). Signed by the owner 2026-12-22."
     },
     "inbox-empty": {
       "mock": {
         "path": "mockups/ussd/49-inbox-empty.png",
-        "sha256": "454941e921ccd73d273aa1526245b578990b5850161b2c1fa3c13553cdf341b4",
+        "sha256": "0c25934014ad6f53c0dde2f3cd2a26fc5e4ed600c635e81328818a7f5035a491",
         "source": "mockups/ussd/simulator.html"
       },
       "baseline": null,
       "coverage": "signed",
       "signed": {
         "by": "owner",
-        "at": "2026-12-13",
-        "sha256": "454941e921ccd73d273aa1526245b578990b5850161b2c1fa3c13553cdf341b4"
-      }
+        "at": "2026-12-22",
+        "sha256": "0c25934014ad6f53c0dde2f3cd2a26fc5e4ed600c635e81328818a7f5035a491"
+      },
+      "note": "re-cut 2026-12-22 in round `ussd-feature-blocks` (owner-signed). Signed by the owner 2026-12-22."
     },
     "item-summary": {
       "mock": {
@@ -556,6 +558,61 @@
         "sha256": "bd5a5c9f87d1fc425dbf3cb74d2ac4a8825397e92eb76297329aa5034d2ee8c5"
       },
       "note": "new 2026-12-21: bounded daily quiet window reached from the event reminder screen; owner-signed"
+    },
+    "blocked-member-menu": {
+      "mock": {
+        "path": "mockups/ussd/66-blocked-member-menu.png",
+        "sha256": "2d8b9e6cd8a2f4b31d9fbcae7857145ed7bfe81e08dc66d5bed4a0a854aaf86b",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "2d8b9e6cd8a2f4b31d9fbcae7857145ed7bfe81e08dc66d5bed4a0a854aaf86b"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): the blocked member menu. Signed by the owner 2026-12-22."
+    },
+    "upcoming": {
+      "mock": {
+        "path": "mockups/ussd/reminders/71-upcoming.png",
+        "sha256": "3549be7ff4865d762efeb2b179d32b9bbd33c8f4414e35a7df4a8c34305d1266",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "3549be7ff4865d762efeb2b179d32b9bbd33c8f4414e35a7df4a8c34305d1266"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): Upcoming — the caller's scheduled plan sends within the 90-day horizon, soonest first. Signed by the owner 2026-12-22."
+    },
+    "upcoming-empty": {
+      "mock": {
+        "path": "mockups/ussd/reminders/72-upcoming-empty.png",
+        "sha256": "ef7e27f87de367b6c3ef00406ca06a74f5df29173c37863faf91534f568199eb",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "signed",
+      "signed": {
+        "by": "owner",
+        "at": "2026-12-22",
+        "sha256": "ef7e27f87de367b6c3ef00406ca06a74f5df29173c37863faf91534f568199eb"
+      },
+      "note": "new 2026-12-22 in round `ussd-feature-blocks` (owner-signed): Upcoming empty ('Nothing upcoming'). Signed by the owner 2026-12-22."
+    },
+    "68-ussd-feature-blocks": {
+      "mock": {
+        "path": "mockups/ussd/68-ussd-feature-blocks.png",
+        "sha256": "6f3ccd8743617ebdacd04993d3da27068979ce8fa694b336c18a49005559e6de",
+        "source": "mockups/ussd/simulator.html"
+      },
+      "baseline": null,
+      "coverage": "target",
+      "note": "superseded 2026-12-22 by the v2-shell Admin landing set (30/30b/30c); v3 image unsigned and retained for history"
     }
   },
   "inventory": [

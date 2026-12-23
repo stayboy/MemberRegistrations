@@ -1873,3 +1873,32 @@ export const notificationPreferenceEvents = pgTable(
     ),
   ],
 );
+
+/** 0049: the current blocked child screens (one row per blocked screen). */
+export const ussdScreenBlocks = pgTable(
+  'ussd_screen_blocks',
+  {
+    screenKey: text('screen_key').primaryKey(),
+    domain: text('domain').notNull(),
+    blocked: boolean('blocked').notNull().default(true),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('ussd_screen_blocks_domain').on(table.domain)],
+);
+
+/** 0049: append-only feature-block audit (one row per screen per batch). */
+export const ussdFeatureBlockEvents = pgTable(
+  'ussd_feature_block_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    screenKey: text('screen_key').notNull(),
+    domain: text('domain').notNull(),
+    blocked: boolean('blocked').notNull(),
+    actor: text('actor').notNull(),
+    reason: text('reason'),
+    batchId: uuid('batch_id').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('ussd_feature_block_events_newest').on(table.at.desc(), table.id.desc())],
+);

@@ -258,6 +258,12 @@ export const SECTIONS: readonly NavSection[] = [
         description: 'Maintain the ministry list used by member records.',
       },
       {
+        label: 'USSD menu',
+        path: '/admin/ussd-menu',
+        icon: DocumentBulletListRegular,
+        description: 'Block or unblock USSD menu domains and child screens church-wide.',
+      },
+      {
         label: 'API connection',
         path: '/connect',
         icon: PlugConnectedRegular,

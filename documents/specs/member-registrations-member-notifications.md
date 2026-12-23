@@ -1,12 +1,12 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **APPROVED 2026-12-22 (combined amendment) by the owner** — §2 review ACCEPT
-(on `deepseek-v4-pro` build `0813`) (base approved 2026-12-21, seven-pass review ACCEPT at
-`1d6ea49`; life-events occurrence amendment approved 2026-12-21; this amendment: reminder
-USSD-entry grill + funeral/wedding/naming grill answered 2026-12-22 — event-first entry,
-Profile muted home, standing life events, profile-history mapping, `wedding_on`). No code is
-authorised by this text beyond the build rounds named in its delivery order; each opens under
-its own gates (migration §17, wire, USSD review).
+**Status:** **APPROVED 2026-12-22 (selection-granularity delta) by the owner — §2 review ACCEPT** (approved as
+amended earlier on 2026-12-22 after §2 review ACCEPT; silent-bulk + Coming-up/landing amendments
+§2-ACCEPTED and owner-approved; this delta: parent+child selection granularity, per-screen audit,
+in-dialog deselect/growth, Upcoming rename — owner mock corrections 2026-12-22; §2 review on
+`mistral-large-4` ACCEPT with quoted-byte confirmation). No code is authorised by this text
+beyond the build rounds named in its delivery order; each opens under its own gates
+(migration §17, wire, USSD review).
 
 ## Problem Statement
 
@@ -55,7 +55,7 @@ own reminder calendar inside it:
    silently dropped; `starts` alerts and change notices bypass quiet hours as time-critical.
 6. **Admin USSD feature blocks.** An officer may block whole USSD domains church-wide for budget
    reasons (required reason, append-only audit); blocked domains disappear from the member menu,
-   and a stale session hitting one gets a plain notice. Blocks are manual policy, independent of
+   and a stale session inside one goes silent back to the main menu — no notice at all. Blocks are manual policy, independent of
    plan caps.
 
 ## User Stories
@@ -84,7 +84,7 @@ own reminder calendar inside it:
 22. As an officer, I want an Early Bird Sunday as a non-attended weekly event (07:00 start, reminder the day before), so that members are nudged to be early without tracking who was.
 23. As an officer, I want member-date events (birthdays and membership anniversaries) whose occurrences come from each member's date, announced to that member and reminded beforehand, so that no attendance fiction is needed.
 24. As an officer, I want open-ended non-attended events listed for my periodic audit, so that stale projects are archived by a human decision, not by silent expiry.
-25. As an administrator for budget, I want to block a whole USSD domain (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members see a plain "ask the office" notice, never our budget reasoning.
+25. As an administrator for budget, I want to block whole USSD domains (e.g. Offerings) church-wide with a reason, so that a costly surface can be switched off without disabling USSD entirely — and members simply never see it (no notice, never our budget reasoning).
 26. As a member, I want blocked USSD features hidden from my menu rather than erroring, so that my phone only offers what the church currently affords.
 27. As a member, I want every dispatched reminder in my inbox like any other church message, so that I can re-read it, mute its event from it, and see one history in one place.
 28. As a member, I want to find my reminders where they belong — my pledge's reminders from the pledge, and my added event reminders from the event (event-plan reminders are not listed there; they arrive as inbox messages), so that I can judge whether the church is nagging or helping from the thing itself.
@@ -252,7 +252,7 @@ member_id is null` and `(event_id, date, member_id) where member_id is not null`
   `ussd`); officer move/cancel carry the authorisation pair. `6 Mute this event` opens the
   existing duration screen and returns to a muted `63` reading `6 Notices off until <date>`.
   Event-plan reminders (including member-date notices) are not listed or editable here —
-  mutes/blocks govern them; the read-only Coming up list arrives in round 3.
+  mutes/blocks govern them; the read-only Upcoming list arrives in round 3.
 - **Profile owns muted notifications (2026-12-22).** All muted notifications live under the
   member's **Profile**: muted items and blocked channels are entered from Profile, and mutes
   written inline (`6 Mute this event`, inbox `2 Mute this event`) are seen and lifted there.
@@ -339,17 +339,69 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   content rule (SP-FR-8): this spec counts messages, never segments, for metering. The publish
   preview shows projected member-date sends (eligible audience count × slots per year) with a
   warning above a threshold; there is no hard cap.
-- **Admin USSD feature blocks (new feature).** Blockable set = the seven top-level USSD domains
-  (Offerings, Activities, Attendance, Welfare, Notifications, Profile, Register). Any
-  authenticated officer (V2 has no admin role) may block/unblock a domain church-wide with a
-  **required reason**; current state + append-only `ussd_feature_block_events` audit (feature,
-  blocked flag, actor, reason, timestamp), readable on the officer surface. Blocked domains are
-  omitted from the member menu (remaining keys renumber); a stale session submitting inside a
-  blocked domain gets `error.feature_blocked` ("Not available. Ask the office.") and returns to
-  the main menu. The budget reason is never shown to members. Blocks are **manual policy,
-  independent of service-plan caps** (carriers bill per session, not per feature; hiding a feature
-  does not reduce a session's charge) — the monthly USSD session cap remains the separate SP-FR-4
-  gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
+- **Admin USSD feature blocks (new feature; silent + bulk, 2026-12-22).** Blockable set = the
+  seven top-level USSD domains (Offerings, Activities, Attendance, Welfare, Notifications,
+  Profile, Register). Any authenticated officer (V2 has no admin role) may block/unblock domains
+  church-wide from the **web portal** (USSD sessions are charged per session by the provider, so a
+  domain the church no longer uses still costs money while reachable — the rationale is
+  officer-side only and is never shown to members). Blocking is **bulk-capable**: the officer
+  selects parent domains and/or individual child screens and blocks those units with a **single
+  required reason** (a parent checkbox selects/deselects all its children, with tri-state derived
+  state — Open / Partial (some children hidden) / Blocked (every child hidden); child checkboxes
+  act individually; unblocking stays per-unit from its row); the action writes one append-only
+  `ussd_feature_block_events` audit row **per blocked screen** sharing the reason, actor and
+  timestamp (feature/screen, blocked flag, actor, reason, timestamp), readable on the officer surface, with current state derived alongside. Blocking a
+  whole domain (the parent menu) **blocks all its child screens**. Blocked domains are omitted
+  from the member menu silently (remaining keys renumber) with **no notice anywhere**: a stale
+  session inside a blocked domain (or any child of it) returns silently to the main menu — no
+  error copy, no domain name, no reason. Blocks are **manual policy, independent of
+  service-plan caps** (carriers bill per session, not per feature; hiding a feature does not
+  reduce a session charge already open) — the monthly USSD session cap remains the separate
+  SP-FR-4 gate when its writer is built, and `USSD_ENABLED` remains the only global off switch.
+  The officer home is the portal **Admin / USSD menu** landing (`#/admin/ussd-menu`, `PageFrame` +
+  Fluent `Table`): one caption, then the seven domains in member-menu order (checkbox on open
+  domains and their child screens (parent checkbox tri-state selects/deselects all children, child checkboxes act individually, header select-all for open units, disabled when a parent is fully blocked), derived read-only child-screen count, Open/Partial/Blocked badge (derived from children hidden), per-row `Unblock` on blocked rows), one visible `Block selected (N)` primary verb, and
+  the audit history as the lower panel (When/Domain/Action/Officer/Reason, newest first, latest 50,
+  `No menu changes yet` when empty; spinner while loading, error `MessageBar` with Retry, success
+  `MessageBar` after writes; the table is always visible). `Block selected` opens a confirmation
+  `Dialog` enumerating **every selected menu grouped by domain** (each child screen listed, each
+  deselectable in-dialog with the count/confirm following the in-dialog selection), stating the
+  silent-hide cascade (a whole domain hides all its child screens; a single screen hides only
+  itself), with a trimmed required reason `Textarea` (1–500 chars; `422 reason_required` /
+  `422 reason_too_long`; confirm disabled until valid; no optimistic update). The dialog grows
+  vertically with the enumerated list over a tinted backdrop scrim; past its viewport cap the list
+  scrolls internally while title, consequence, reason and actions stay put. The batch is **atomic**: the server validates
+  all selected screen keys and current state in one transaction and refuses the whole batch
+  (`409 stale_selection` or `422`, zero audit rows) when any is already blocked or unknown; storage
+  failure rolls back entirely and the dialog keeps selection and reason. Unblocking stays
+  **per-domain only** via the row's lightweight confirm (names the domain, warns children return
+  silently, no reason field; audit row `blocked=false` with null reason shown `-`; no bulk
+  unblock in v1). This supersedes any earlier block-and-unblock required-reason wording: a reason
+  is required for blocking only.
+- **Upcoming list (USSD, read-only; 2026-12-22).** The Notifications inbox carries a
+  fixed `7 Upcoming` action opening a read-only list of upcoming plan sends addressed to the
+  caller (blocking Notifications hides inbox and Upcoming silently together, keys renumbered, no
+  fallback entry in Profile or the main menu, and no eighth blockable key). The list reads
+  materialised `scheduled` `notification_slot_instances` with `send_at >= now()` on active events
+  within the existing 90-day materialisation horizon (no horizon caption). Caller-only: ordinary
+  instances where the caller matches the event audience at the occurrence date (or event start),
+  plus member-date occurrences whose `member_id` is the caller — never another member's occurrence
+  and never a guardian-linked dependent's notices. Kinds: every scheduled plan kind (`announce`,
+  `reminder`, `starts`, `last`, including member-date notices) plus future scheduled `change`
+  notices; pledge reminders and member-added rows stay on their editable `69`/`63` screens, and no
+  past or sent history appears. Each row shows the event name (truncated to the frame budget), the
+  kind label (`Notice` for announce, `Reminder`, `Starts`, `Last call`, `Change`) and the
+  scheduled date (`send_at`'s UTC calendar date) — no channels and no clock time. Dispatch skip
+  gates are evaluated at each send's instant (channel block, member-date `life_event_opt_out`,
+  event mute incl. narrowing, period mute, cadence, destination): rows that would be skipped are
+  dropped, blocked channels omitted, and quiet-held rows stay on their slot date with no marker.
+  Ordering is soonest-first by `send_at` with deterministic ties (event name, kind, instance id),
+  paged with `0 More` at the existing notification page sizes (three rows at 182, two at 120 — the
+  inbox itself trims to the 120 page size) under a plain `Upcoming` heading with no total count.
+  Rows are inert display lines (no row selection; only `0 More`, `9 Back`, `00 Main` accept
+  input), and any input on a stale Upcoming frame while Notifications is blocked returns silently
+  to the main menu discarding page state. Empty state: `Upcoming` + `Nothing upcoming` with the
+  standard footer only.
 - **Channels.** Reminder delivery channels are `email|sms|whatsapp` only; `ussd` leaves the
   reminder channel vocabulary (it is an inbox body, not a delivery channel). Destination
   resolution is the existing own-then-guardian chain for every send.
@@ -391,8 +443,21 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   mother's history, death into the deceased's, ceremony date distinct from life-event date,
   relative linked-member case, subject-link shapes 0/1/2 (wedding two spouses) and purge erases mapped entries and subject links only), `wedding_on` anniversary
   generation, audience-only receipt and disclosure.
-- Test feature blocks in USSD: blocked domain absent from menu; stale-session action returns
-  `error.feature_blocked`; audit rows written with reason; unblock restores.
+- Test feature blocks in USSD: blocked domain absent from menu silently (keys renumbered, no
+  notice screen); stale session inside a blocked domain — and inside any child of a blocked parent
+  domain — returns silently to the main menu with no error copy and no reason; bulk block of
+  multiple parents/screens with one required reason writes one audit row per blocked screen sharing
+  reason/actor/time (parent tri-state + child selection + in-dialog deselect covered); unblock restores; a block with no reason is refused. Portal landing: table
+  selection (open domains only), confirmation dialog (domains + child counts named, confirm
+  disabled until trimmed reason 1–500, `422` codes), atomic stale-selection refusal with zero
+  writes and refresh, per-domain unblock confirm with null-reason audit row, audit panel latest 50
+  with empty caption, loading/error/success states.
+- Test Upcoming: inbox `7 Upcoming` entry (120 frame trade; inbox trims to two rows at 120), materialised scheduled-only rows
+  within 90 days, caller-only audience/member-date targeting (second member's birthday and
+  guardian dependent absent), `change` rows included, event+kind+date rows with no channels/time,
+  skip-gate filtering at send instant (mute/block expiring before vs after, cadence, no
+  destination, quiet-held on slot date), soonest-first `0 More` paging 3/2 with deterministic ties,
+  inert rows with silent stale return under blocked Notifications, empty `Nothing upcoming`.
 - Test both drivers (PGlite + pg) for every schema change (event type, quiet columns, kind
   extension, partial index, ledger tables), per AGENTS §12.
 
@@ -473,3 +538,27 @@ where status in ('pending','failed')`; the reminder ledger references it by id. 
   mother's, death into the deceased's; ceremony date distinct from life-event date; linked-member
   case for relatives; purge scope extended). Status: amended — awaiting §2 review and owner
   re-approval.
+
+- **2026-12-22 (silent bulk blocking).** Owner direction superseding the notice wording:
+  blocked USSD menus go silent with no notice (the `error.feature_blocked` screen is deleted;
+  stale sessions return silently to the main menu), blocking is managed from the web portal and
+  is bulk-capable (multiple domains, one required reason, one audit row per domain), and blocking
+  a parent domain blocks all its children. Status: amended — awaiting §2 review and owner
+  re-approval.
+
+- **2026-12-22 (Coming-up placement + portal landing).** Owner-answered grill
+  `coming-up-placement-grill` (Q17–Q24 landing/multi-block all yes; original Q1–Q12 re-posed —
+  Q2/Q4/Q12 settled by earlier decisions, re-posed 1–8 all yes). Coming up lives as fixed
+  `7 Coming up` on the Notifications inbox over materialised scheduled instances (caller-only,
+  skip-gated at send instant, soonest-first paging, inert rows, silent stale return, `Nothing
+coming up` empty state). Blocking manages from the portal Admin/USSD-menu landing (Fluent Table,
+  multi-select, confirmation dialog with shared required reason 1–500, atomic batch refusal,
+  per-domain unblock confirm, audit panel latest 50). Status: amended — awaiting §2 review and
+  owner re-approval.
+
+- **2026-12-22 (selection granularity + Upcoming rename).** Owner mock corrections: the portal
+  landing allows **parent-domain and child-screen selection** (not child-only strictly), the
+  confirmation dialog enumerates every selected menu with in-dialog deselect and grows vertically
+  over a tinted backdrop, audit rows are per blocked screen sharing the batch reason/actor/time,
+  and the list is renamed Coming up -> **Upcoming** (`7 Upcoming`, `Nothing upcoming`); the inbox
+  trims to the 120 page size. Status: amended — awaiting §2 review and owner re-approval.
