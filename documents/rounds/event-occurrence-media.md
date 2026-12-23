@@ -53,7 +53,7 @@ Interview capture (2026-12-23): the `to-spec` seat wrote `documents/specs/member
 
 Grill round (2026-12-23, `documents/rounds/event-occurrence-media-grill.md`): grill-flash seat on `ollama-cloud/deepseek-v4.1-flash:1214` (off-peak; `grill-me` resolved) returned 26 questions with recommendations and costs; owner answered Q1–Q26 all yes with the Q4 delta (officer-set scheduled trigger allowed explicitly; trigger templates use variables — Q14). Answers recorded by the seat.
 
-Spec amended to the settled decisions (status AMENDED 2026-12-23 — awaiting §2 review and owner re-approval).
+Spec amended to the settled decisions; §2 review on `ollama-cloud/mistral-large-4` (off-peak lead): **ACCEPT** with one P2 (guardian gap branch settled into build round 1) and three P3s (scheduled-open tick wording, SP-FR-4 cross-spec amendment lines, future-only scheduled instant) — all fixed and confirmed ACCEPT. Status: awaiting owner approval.
 
 ## Acceptance
 
@@ -61,7 +61,7 @@ Pending — awaiting §2 review and owner approval of the amended spec; no build
 
 ## Review
 
-Seat: pending — §2 review of the amended spec follows (off-peak lead `mistral-large-4`).
+Seat: consistent — §2 review by `ollama-cloud/mistral-large-4` (off-peak lead): ACCEPT, four fixes confirmed ACCEPT; no P1.
 
 ## Deviations
 

@@ -1,9 +1,10 @@
 # Spec - Event-occurrence triggers and instance media
 
-**Status:** **AMENDED 2026-12-23 — awaiting §2 review and owner re-approval** (DRAFT 2026-12-23
+**Status:** **AMENDED 2026-12-23 — §2 review ACCEPT; awaiting owner approval** (DRAFT 2026-12-23
 captured by the `interview` verb with the `to-spec` skill; grill round `event-occurrence-media-grill`
-answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4 with the scheduled-trigger delta). No code is
-authorised by this text until §2 review and the owner's approval; each build round then opens under
+answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4 with the scheduled-trigger delta; §2 review on
+`mistral-large-4` ACCEPT with four fixes confirmed). No code is
+authorised by this text until the owner approves; each build round then opens under
 its own named §17 gates.
 
 **Source:** Owner brief (2026-12-23), captured by the `interview` verb with the `to-spec` skill in round
@@ -186,9 +187,10 @@ attached to that occurrence:
   changing FR-4b's live rule (events FR-4b and headcount HC-6 explicitly amended for this marker).
   **Scheduled open:** the officer may explicitly set a scheduled open instant for an occurrence, and
   the trigger goes off at that set time through the tick/materialiser path; the schedule must be set
-  explicitly by the user — no default or automatic schedule (the user is in charge and aware).
-  Manual Mark opened is allowed once on an active event's non-cancelled occurrence dated today in the
-  event timezone; no back-dated opening. **Correction:** an appended `opening_voided` row
+  explicitly by the user — no default or automatic schedule (the user is in charge and aware), and a
+  scheduled open instant must be in the future; it is never back-dated. Manual Mark opened is allowed
+  once on an active event's non-cancelled occurrence dated today in the event timezone; no
+  back-dated opening. **Correction:** an appended `opening_voided` row
   (actor/at/reason) voids the open fact and suppresses the pending trigger if it has not fanned out;
   once a notice has sent it cannot be unsent — both facts remain and no second automatic notice is
   sent (an officer may send a change notice). A repeated Mark opened returns the existing fact and
@@ -224,9 +226,10 @@ attached to that occurrence:
   plan revision never sends retroactively. Every trigger instance carries occurrence id/date so
   FR-96's occurrence-cancel sweep and archive sweep include it.
 - **Timing and quiet hours (Q10).** `occurrence_opened` and `media_posted` enqueue immediately on the
-  officer's commit; `activity_start` is emitted by the notification tick with the same <=15-minute
-  cadence floor as `starts` (a coarser deployed trigger refuses/holds the plan opening like
-  `starts`). Opened and activity-start are time-critical and bypass quiet hours and the church send
+  officer's commit, while an officer-set scheduled open fires from the notification tick at its set
+  instant; `activity_start` is emitted by the tick with the same <=15-minute cadence floor as
+  `starts` (a coarser deployed trigger refuses/holds the plan opening like `starts`). Opened (manual
+  or scheduled) and activity-start are time-critical and bypass quiet hours and the church send
   window like `starts`; `media_posted` is held to the first opening outside quiet hours and the
   church window like `announce`/`reminder`.
 - **Recipients (Q11).** Every trigger notice resolves recipients from the event-audience intersection
@@ -281,8 +284,8 @@ attached to that occurrence:
   returning 404 for hidden occurrences, with no public listing or directory. A direct guardian of an
   under-18 member sees the child's occurrence media under A-4 (only a direct `guardian` edge; chained
   guardians out of scope), while guardian-routed trigger deliveries follow N-4. Anonymous USSD
-  callers get no media list or read. The existing USSD guardian visibility gap is reconciled in this
-  build (or guardian media access explicitly deferred).
+  callers get no media list or read. The existing USSD guardian visibility gap is reconciled in
+  build round 1 under the auth/visibility gate.
 - **Discovery surfaces (Q20).** USSD `Activities -> event` gains a **Media** action only when that
   occurrence has at least one published non-expired item, opening a new `activities.media` screen
   listing titles/types (and a short `/m/` URL or "link sent by SMS") within the screen budget. Inbox
@@ -320,7 +323,10 @@ attached to that occurrence:
   refuse an instance atomically with `plan_allowance` when any channel's allowance is short. For a
   trigger, the open/post/sub-activity fact still commits, but no inbox or delivery rows are written
   for the refused notice, the trigger instance records `plan_allowance`, and the response/officer
-  surface names the shortfall; existing plan slots follow the same refusal from now on.
+  surface names the shortfall; existing plan slots follow the same refusal from now on. This amends
+  the event-notifications fan-out and service-plans SP-FR-4 texts (plan slots now refuse
+  `plan_allowance` on shortfall, alongside FR-4b/HC-6); those cross-spec amendment lines land with
+  build round 1.
 - **Privacy, purge and retention (Q25).** Occurrence-media rows and stored bytes are church-owned
   shared assets, not member-owned: purging a member leaves the event, its sub-activities and its
   attachments intact for other members while purge continues to erase the member's own notification
