@@ -3700,4 +3700,266 @@ create index if not exists ussd_feature_block_events_newest
   on ussd_feature_block_events (at desc, id desc);
 `,
   },
+  {
+    version: '0050_occurrence_media_engine',
+    sql: `
+-- Build round 1 of member-registrations-event-occurrence-media.md: occurrence
+-- opened/void facts, sub-activities, occurrence media + immutable revisions,
+-- append-only trigger sources and slot-less trigger instances, and the trigger
+-- kinds on the send-control / mute / cancellation axes. Additive on both drivers.
+
+create table if not exists occurrence_open_facts (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete cascade,
+  kind text not null,
+  opened_at timestamptz,
+  opened_by text,
+  scheduled boolean not null default false,
+  scheduled_for timestamptz,
+  actor text not null,
+  at timestamptz not null default now(),
+  reason text,
+  constraint occurrence_open_facts_kind_check
+    check (kind in ('scheduled', 'scheduled_cleared', 'occurrence_opened', 'opening_voided')),
+  constraint occurrence_open_facts_opened_shape_check
+    check (
+      (kind = 'occurrence_opened' and opened_at is not null and opened_by is not null)
+      or (kind <> 'occurrence_opened' and opened_at is null and opened_by is null)
+    ),
+  constraint occurrence_open_facts_scheduled_shape_check
+    check (
+      (kind = 'scheduled' and scheduled_for is not null and scheduled = false)
+      or (kind = 'scheduled_cleared' and scheduled_for is null and scheduled = false)
+      or (kind = 'occurrence_opened' and scheduled = (scheduled_for is not null))
+      or (kind = 'opening_voided' and scheduled = false and scheduled_for is null
+          and reason is not null and char_length(btrim(reason)) between 1 and 500)
+    )
+);
+create index if not exists occurrence_open_facts_occurrence
+  on occurrence_open_facts (occurrence_id, at, id);
+
+create table if not exists occurrence_sub_activities (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete cascade,
+  name text not null,
+  start_time time not null,
+  end_time time,
+  status text not null default 'scheduled',
+  start_set_at timestamptz not null default now(),
+  cancelled_at timestamptz,
+  cancelled_by text,
+  cancel_reason text,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  updated_by text not null,
+  updated_at timestamptz not null default now(),
+  constraint occurrence_sub_activities_status_check
+    check (status in ('scheduled', 'cancelled')),
+  constraint occurrence_sub_activities_name_check
+    check (char_length(btrim(name)) between 1 and 200),
+  constraint occurrence_sub_activities_time_check
+    check (end_time is null or end_time > start_time),
+  constraint occurrence_sub_activities_cancel_pair_check
+    check (
+      (status = 'cancelled') = (cancelled_at is not null)
+      and (status = 'cancelled') = (cancelled_by is not null)
+    )
+);
+create index if not exists occurrence_sub_activities_occurrence
+  on occurrence_sub_activities (occurrence_id, start_time, id);
+
+create table if not exists occurrence_media_items (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete cascade,
+  sub_activity_id uuid references occurrence_sub_activities(id) on delete cascade,
+  kind text not null,
+  title text not null,
+  description text,
+  status text not null default 'draft',
+  visible_until timestamptz,
+  token text not null,
+  posted_at timestamptz,
+  posted_by text,
+  withdrawn_at timestamptz,
+  withdrawn_by text,
+  withdraw_reason text,
+  copied_from_item_id uuid references occurrence_media_items(id) on delete set null,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  updated_by text not null,
+  updated_at timestamptz not null default now(),
+  constraint occurrence_media_items_kind_check check (kind in ('link', 'pdf')),
+  constraint occurrence_media_items_status_check
+    check (status in ('draft', 'published', 'withdrawn')),
+  constraint occurrence_media_items_title_check
+    check (char_length(btrim(title)) between 1 and 200),
+  constraint occurrence_media_items_description_check
+    check (description is null or char_length(description) <= 280),
+  constraint occurrence_media_items_token_check
+    check (token ~ '^[a-f0-9]{64}$'),
+  constraint occurrence_media_items_posted_shape_check
+    check (
+      (status = 'draft' and posted_at is null and posted_by is null)
+      or (status in ('published', 'withdrawn') and posted_at is not null and posted_by is not null)
+    ),
+  constraint occurrence_media_items_withdrawn_shape_check
+    check (
+      (status = 'withdrawn') = (withdrawn_at is not null)
+      and (status = 'withdrawn') = (withdrawn_by is not null)
+    ),
+  constraint occurrence_media_items_token_key unique (token)
+);
+create index if not exists occurrence_media_items_occurrence
+  on occurrence_media_items (occurrence_id, created_at, id);
+
+create table if not exists occurrence_media_revisions (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid not null references occurrence_media_items(id) on delete cascade,
+  revision int not null,
+  kind text not null,
+  title text not null,
+  description text,
+  link_url text,
+  storage text,
+  storage_key text,
+  bytes bytea,
+  content_type text,
+  byte_size int,
+  sha256 text,
+  created_by text not null,
+  created_at timestamptz not null default now(),
+  constraint occurrence_media_revisions_revision_check check (revision > 0),
+  constraint occurrence_media_revisions_kind_check check (kind in ('link', 'pdf')),
+  constraint occurrence_media_revisions_kind_payload_check
+    check (
+      (
+        kind = 'link'
+        and link_url is not null
+        and link_url ~* '^https://'
+        and char_length(link_url) <= 2048
+        and storage is null and storage_key is null and bytes is null
+        and content_type is null and byte_size is null and sha256 is null
+      )
+      or (
+        kind = 'pdf'
+        and link_url is null
+        and storage in ('s3', 'db')
+        and content_type = 'application/pdf'
+        and byte_size is not null and byte_size > 0 and byte_size <= 10485760
+        and sha256 is not null
+        and ((storage = 'db') = (bytes is not null))
+        and ((storage = 's3') = (storage_key is not null))
+      )
+    ),
+  constraint occurrence_media_revisions_item_revision_key unique (item_id, revision)
+);
+create index if not exists occurrence_media_revisions_item
+  on occurrence_media_revisions (item_id, revision desc);
+
+create table if not exists occurrence_trigger_sources (
+  id uuid primary key default gen_random_uuid(),
+  occurrence_id uuid not null references event_occurrences(id) on delete cascade,
+  kind text not null,
+  source_id uuid not null,
+  sub_activity_id uuid references occurrence_sub_activities(id) on delete set null,
+  media_item_id uuid references occurrence_media_items(id) on delete set null,
+  media_revision_id uuid references occurrence_media_revisions(id) on delete set null,
+  occurred_at timestamptz not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  constraint occurrence_trigger_sources_kind_check
+    check (kind in ('occurrence_opened', 'activity_start', 'media_posted')),
+  constraint occurrence_trigger_sources_kind_shape_check
+    check (
+      (kind = 'occurrence_opened' and sub_activity_id is null
+        and media_item_id is null and media_revision_id is null)
+      or (kind = 'activity_start' and sub_activity_id is not null
+        and media_item_id is null and media_revision_id is null)
+      or (kind = 'media_posted' and sub_activity_id is null
+        and media_item_id is not null and media_revision_id is not null)
+    ),
+  constraint occurrence_trigger_sources_key unique (kind, source_id)
+);
+create index if not exists occurrence_trigger_sources_occurrence
+  on occurrence_trigger_sources (occurrence_id, occurred_at, id);
+
+-- Slot-less trigger instances extend the existing instance table. The source
+-- link is nullable on delete (an occurrence rewrite can drop its facts), so the
+-- shape check only insists a trigger instance carries neither slot nor notice.
+alter table notification_slot_instances
+  add column if not exists trigger_source_id uuid
+    references occurrence_trigger_sources(id) on delete set null;
+
+alter table notification_slot_instances drop constraint if exists notification_slot_instances_kind_check;
+alter table notification_slot_instances add constraint notification_slot_instances_kind_check
+  check (
+    kind in (
+      'announce', 'reminder', 'starts', 'last', 'change',
+      'occurrence_opened', 'activity_start', 'media_posted'
+    )
+  );
+
+alter table notification_slot_instances drop constraint if exists notification_slot_instances_slot_or_notice_check;
+alter table notification_slot_instances add constraint notification_slot_instances_slot_or_notice_check
+  check (
+    (kind = 'change' and change_notice_id is not null and slot_id is null
+      and trigger_source_id is null)
+    or (kind in ('announce', 'reminder', 'starts', 'last')
+      and slot_id is not null and change_notice_id is null and trigger_source_id is null)
+    or (kind in ('occurrence_opened', 'activity_start', 'media_posted')
+      and slot_id is null and change_notice_id is null)
+  );
+
+alter table notification_slot_instances drop constraint if exists notification_slot_instances_cancellation_code_check;
+alter table notification_slot_instances add constraint notification_slot_instances_cancellation_code_check
+  check (
+    cancellation_code is null
+    or cancellation_code in
+      ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled',
+       'plan_allowance', 'trigger_voided')
+  );
+
+create unique index if not exists notification_slot_instances_trigger_key
+  on notification_slot_instances (plan_id, kind, trigger_source_id)
+  where trigger_source_id is not null;
+
+-- Trigger instances do not share the slot instant key: an activity_start may
+-- land at the same instant as a planned starts slot (or a schedule be set at
+-- it) and each has its own idempotency key. The slot key applies to slot and
+-- change instances only (trigger_source_id is null).
+drop index if exists notification_slot_instances_key;
+create unique index notification_slot_instances_key
+  on notification_slot_instances (
+    plan_id,
+    coalesce(occurrence_id, '00000000-0000-0000-0000-000000000000'::uuid),
+    coalesce(occurrence_date, '0001-01-01'::date),
+    send_at
+  )
+  where status <> 'cancelled' and trigger_source_id is null;
+
+-- Trigger kinds join the muteable and suppressible axes.
+alter table event_notification_suppressions drop constraint if exists event_notification_suppressions_kind_check;
+alter table event_notification_suppressions add constraint event_notification_suppressions_kind_check
+  check (
+    kind is null or kind in (
+      'announce', 'reminder', 'starts', 'last',
+      'occurrence_opened', 'activity_start', 'media_posted'
+    )
+  );
+
+alter table notification_mutes drop constraint if exists notification_mutes_kinds_check;
+alter table notification_mutes add constraint notification_mutes_kinds_check
+  check (
+    kinds is null
+    or (
+      scope_type = 'event'
+      and cardinality(kinds) between 1 and 7
+      and kinds <@ array[
+        'announce', 'reminder', 'starts', 'last',
+        'occurrence_opened', 'activity_start', 'media_posted'
+      ]
+    )
+  );
+`,
+  },
 ];

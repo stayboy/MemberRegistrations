@@ -531,7 +531,10 @@ keep a separate Attendance section, that is Q1.
   timezone, per the live definition in the API spec's import section. An occurrence with no capture shows
   "No capture yet", and a cancelled occurrence never shows "Live"; one that is not ended shows
   "Cancelled · 10:42 GMT" with its capture time. The UI MUST NOT read a stored live flag or ask the
-  operator to declare "live".
+  operator to declare "live". An explicit **opened** marker recorded under the occurrence-media spec
+  (2026-12-23) — an officer's Mark opened or an explicitly officer-set scheduled open instant — may be
+  shown separately as "Opened · time" without changing this live/not-started/past/ended rule; it is not
+  a stored live flag and does not end the session.
 - FR-5: A recurring event MUST appear as **one row** with a **Repeats** mark, showing its name, audience,
   a human-readable schedule and archived state from `GET /v1/events`, and its **next occurrence** from
   the occurrences that read returns: the first occurrence on or after today in the event timezone,
@@ -1587,6 +1590,11 @@ recurrence. S-Q3, S-Q4, S-Q6, S-Q7 and S-Q8 stand.
   spec.
 
 ## Change log
+
+- **2026-12-23 (occurrence opened marker; occurrence-media spec).** FR-4b notes the explicit opened
+  marker from `member-registrations-event-occurrence-media.md` (Mark opened or officer-set scheduled
+  open) shows separately as "Opened · time"; the derived live/not-started/past split, End session and
+  the prohibition on reading a stored live flag are unchanged.
 
 - 2026-12-08 (owner: "i want the offering in now" / "all yes"): the event detail's offerings return as the
   **Active offerings** list - one row per non-detached attachment with Offering, Kind, Currency, Available

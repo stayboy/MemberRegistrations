@@ -36,11 +36,35 @@ export const NOTIFICATION_BODY_VARIABLES = [
 export const NOTIFICATION_FLIER_URL_VARIABLE = 'flierUrl' as const;
 export const NOTIFICATION_FLIER_IMAGE_VARIABLE = 'flierImage' as const;
 
+/** Trigger content's closed additions (event-occurrence-media Q14). */
+export const NOTIFICATION_TRIGGER_VARIABLES = [
+  'subActivityName',
+  'mediaTitle',
+  'mediaUrl',
+] as const;
+export type NotificationTriggerVariable = (typeof NOTIFICATION_TRIGGER_VARIABLES)[number];
+
 export type NotificationBodyVariable = (typeof NOTIFICATION_BODY_VARIABLES)[number];
 export type NotificationVariable =
   | NotificationBodyVariable
   | typeof NOTIFICATION_FLIER_URL_VARIABLE
-  | typeof NOTIFICATION_FLIER_IMAGE_VARIABLE;
+  | typeof NOTIFICATION_FLIER_IMAGE_VARIABLE
+  | NotificationTriggerVariable;
+
+/** Trigger email content: the sixteen plus the three trigger names; no flier names. */
+export const TRIGGER_EMAIL_BODY_VARIABLES: readonly string[] = [
+  ...NOTIFICATION_BODY_VARIABLES,
+  ...NOTIFICATION_TRIGGER_VARIABLES,
+];
+export const TRIGGER_EMAIL_TEXT_VARIABLES: readonly string[] = TRIGGER_EMAIL_BODY_VARIABLES;
+export const TRIGGER_SMS_VARIABLES: readonly string[] = TRIGGER_EMAIL_BODY_VARIABLES;
+export const TRIGGER_USSD_VARIABLES: readonly string[] = TRIGGER_EMAIL_BODY_VARIABLES;
+/** WhatsApp carries title and sub-activity name only: no URL in its parameters (Q14). */
+export const TRIGGER_WHATSAPP_VARIABLES: readonly string[] = [
+  ...NOTIFICATION_BODY_VARIABLES,
+  'subActivityName',
+  'mediaTitle',
+];
 
 /** The email body: the sixteen, plus the absolute link and the inline poster. */
 export const EMAIL_BODY_VARIABLES: readonly string[] = [
@@ -82,6 +106,10 @@ export interface NotificationValues {
   /** The instance's occurrence date, and the event's final date. */
   occurrenceDate?: string | null;
   eventEndDate?: string | null;
+  /** Trigger content's closed names (event-occurrence-media Q14). */
+  subActivityName?: string | null;
+  mediaTitle?: string | null;
+  mediaUrl?: string | null;
   flierUrl: string | null;
 }
 

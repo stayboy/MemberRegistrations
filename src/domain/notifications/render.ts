@@ -3,6 +3,7 @@ import { GSM_BASIC, GSM_EXTENSION, septets, toGsm7 } from '../gsm7.js';
 import {
   EMAIL_BODY_VARIABLES,
   EMAIL_TEXT_VARIABLES,
+  NOTIFICATION_BODY_VARIABLES,
   NOTIFICATION_FLIER_IMAGE_VARIABLE,
   NOTIFICATION_FLIER_URL_VARIABLE,
   SMS_VARIABLES,
@@ -143,11 +144,15 @@ export function assertFlierImageAlone(document: EmailNode): void {
   visit(document, null);
 }
 
-function renderTextNode(node: EmailNode, values: NotificationValues): string {
+function renderTextNode(
+  node: EmailNode,
+  values: NotificationValues,
+  allowed: readonly string[] = EMAIL_BODY_VARIABLES,
+): string {
   // The stored text is escaped first, then each variable value is escaped as it
   // is substituted, so neither the author nor a member's name can inject markup.
   let html = escapeHtml(node.text ?? '');
-  html = substituteHtml(html, values, EMAIL_BODY_VARIABLES);
+  html = substituteHtml(html, values, allowed);
   for (const mark of [...(node.marks ?? [])].reverse()) {
     switch (mark.type) {
       case 'bold':
@@ -197,40 +202,41 @@ function renderNode(
   values: NotificationValues,
   flier: FlierReference | null,
   placeholder: PosterPlaceholder | null,
+  allowed: readonly string[] = EMAIL_BODY_VARIABLES,
 ): string {
   switch (node.type) {
     case 'doc':
       return (node.content ?? [])
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('');
     case 'paragraph':
       if (isFlierImageParagraph(node)) return renderPoster(values, flier, placeholder);
       return `<p style="margin:0 0 12px">${(node.content ?? [])
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('')}</p>`;
     case 'heading': {
       const level = node.attrs?.level === 3 ? 3 : 2;
       return `<h${level} style="margin:18px 0 8px;font-size:${level === 3 ? 17 : 20}px">${(
         node.content ?? []
       )
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('')}</h${level}>`;
     }
     case 'text':
-      return renderTextNode(node, values);
+      return renderTextNode(node, values, allowed);
     case 'hardBreak':
       return '<br>';
     case 'bulletList':
       return `<ul style="margin:0 0 12px;padding-left:20px">${(node.content ?? [])
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('')}</ul>`;
     case 'orderedList':
       return `<ol style="margin:0 0 12px;padding-left:20px">${(node.content ?? [])
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('')}</ol>`;
     case 'listItem':
       return `<li>${(node.content ?? [])
-        .map((child) => renderNode(child, values, flier, placeholder))
+        .map((child) => renderNode(child, values, flier, placeholder, allowed))
         .join('')}</li>`;
     case 'image':
       return `<img src="${escapeHtml(String(node.attrs?.src ?? ''))}" alt="${escapeHtml(
@@ -340,18 +346,35 @@ function emailShell(bodyHtml: string, values: NotificationValues, replyTo: strin
  * public origin. A `placeholder` is preview-only (FR-78): it stands in for a
  * poster the slot cannot resolve, and no delivery passes one.
  */
+export interface EmailVariableSets {
+  subject?: readonly string[];
+  body?: readonly string[];
+  text?: readonly string[];
+}
+
 export function renderEmail(
   content: EmailTemplateContent,
   values: NotificationValues,
   flier: FlierReference | null,
   replyTo: string | null,
   placeholder: PosterPlaceholder | null = null,
+  variables: EmailVariableSets = {},
 ): RenderedEmail {
   const document = validateEmailDocument(content.body);
   assertFlierImageAlone(document);
-  const bodyHtml = renderNode(document, values, flier, placeholder);
-  const subject = substitutePlain(content.subject, values).replaceAll(/[\r\n]+/g, ' ');
-  const text = substitutePlain(content.bodyText, values, EMAIL_TEXT_VARIABLES);
+  const bodyHtml = renderNode(
+    document,
+    values,
+    flier,
+    placeholder,
+    variables.body ?? EMAIL_BODY_VARIABLES,
+  );
+  const subject = substitutePlain(
+    content.subject,
+    values,
+    variables.subject ?? undefined,
+  ).replaceAll(/[\r\n]+/g, ' ');
+  const text = substitutePlain(content.bodyText, values, variables.text ?? EMAIL_TEXT_VARIABLES);
   return {
     subject,
     html: emailShell(bodyHtml, values, replyTo),
@@ -382,6 +405,7 @@ export function renderWhatsApp(
   content: WhatsAppTemplateContent,
   values: NotificationValues,
   flier: FlierReference | null,
+  allowedParameters: readonly string[] = NOTIFICATION_BODY_VARIABLES,
 ): RenderedWhatsApp {
   const entries = Object.entries(content.parameterMap);
   if (entries.length === 0) {
@@ -417,7 +441,7 @@ export function renderWhatsApp(
     .map(([name, slot]) => ({
       name,
       slot,
-      value: substitutePlain(`{{${name}}}`, values),
+      value: substitutePlain(`{{${name}}}`, values, allowedParameters),
     }))
     .sort((left, right) => left.slot - right.slot);
 
@@ -453,8 +477,12 @@ export function smsSegments(body: string): RenderedSms {
   return { body, encoding: gsm7 ? 'gsm7' : 'ucs2', length, segments };
 }
 
-export function renderSms(bodyText: string, values: NotificationValues): RenderedSms {
-  return smsSegments(substitutePlain(bodyText, values, SMS_VARIABLES));
+export function renderSms(
+  bodyText: string,
+  values: NotificationValues,
+  allowed: readonly string[] = SMS_VARIABLES,
+): RenderedSms {
+  return smsSegments(substitutePlain(bodyText, values, allowed));
 }
 
 /** FR-57's measured count and whether it exceeds the church's `sms_max_segments`. */
@@ -527,8 +555,9 @@ export function renderUssd(
   bodyText: string,
   values: NotificationValues,
   budget: number = DEFAULT_USSD_BUDGET,
+  allowed: readonly string[] = NOTIFICATION_BODY_VARIABLES,
 ): RenderedUssd {
-  const body = toGsm7(substitutePlain(bodyText, values));
+  const body = toGsm7(substitutePlain(bodyText, values, allowed));
   return { body, screens: paginateUssd(body, budget), budget };
 }
 
@@ -574,7 +603,8 @@ export function renderDerivedInbox(
   bodyText: string,
   values: NotificationValues,
   budget: number = DEFAULT_USSD_BUDGET,
+  allowed: readonly string[] = SMS_VARIABLES,
 ): RenderedUssd {
-  const body = toGsm7(substitutePlain(bodyText, values, SMS_VARIABLES));
+  const body = toGsm7(substitutePlain(bodyText, values, allowed));
   return { body, screens: paginateUssd(body, budget), budget };
 }

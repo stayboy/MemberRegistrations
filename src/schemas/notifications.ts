@@ -15,12 +15,35 @@ export const NOTIFICATION_SLOT_KINDS = ['announce', 'reminder', 'starts', 'last'
 export type NotificationSlotKind = (typeof NOTIFICATION_SLOT_KINDS)[number];
 
 /**
- * The kinds a mute may be narrowed to (N-10, FR-27). The set is the four
- * muteable slot kinds: a `change` notice is never muteable, so a narrowed
- * mute never suppresses one.
+ * The occurrence trigger kinds (member-registrations-event-occurrence-media.md
+ * Q1–Q3, Q13): slot-less instances in the same engine, with their own template
+ * content, mute/suppression kinds and skip/cadence classification.
  */
-export const NOTIFICATION_MUTE_KINDS = NOTIFICATION_SLOT_KINDS;
-export type NotificationMuteKind = NotificationSlotKind;
+export const NOTIFICATION_TRIGGER_KINDS = [
+  'occurrence_opened',
+  'activity_start',
+  'media_posted',
+] as const;
+export type NotificationTriggerKind = (typeof NOTIFICATION_TRIGGER_KINDS)[number];
+
+/** Every kind a template revision or send-control axis may carry. */
+export const NOTIFICATION_CONTENT_KINDS = [
+  ...NOTIFICATION_SLOT_KINDS,
+  ...NOTIFICATION_TRIGGER_KINDS,
+] as const;
+export type NotificationContentKind = (typeof NOTIFICATION_CONTENT_KINDS)[number];
+
+/** Every instance kind: the four slots, the change notice and the three triggers. */
+export const NOTIFICATION_INSTANCE_KINDS = [...NOTIFICATION_CONTENT_KINDS, 'change'] as const;
+export type NotificationInstanceKind = (typeof NOTIFICATION_INSTANCE_KINDS)[number];
+
+/**
+ * The kinds a mute may be narrowed to (N-10, FR-27; event-occurrence-media Q13).
+ * The set is every muteable content kind: a `change` notice is never muteable,
+ * so a narrowed mute never suppresses one.
+ */
+export const NOTIFICATION_MUTE_KINDS = NOTIFICATION_CONTENT_KINDS;
+export type NotificationMuteKind = NotificationContentKind;
 
 /**
  * How the member authorised a preference write (FR-50). The lift wire also
@@ -338,7 +361,7 @@ export type NotificationDefaults = z.infer<typeof notificationDefaultsSchema>;
 export const notificationInstanceSchema = z.object({
   id: z.string(),
   planId: z.string(),
-  kind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']),
+  kind: z.enum(NOTIFICATION_INSTANCE_KINDS),
   revision: z.number().int().positive(),
   occurrenceDate: z.string().nullable(),
   /** Ceremony venue of the occurrence (venue-keyed same-day occurrences). */
@@ -359,7 +382,14 @@ export const notificationInstanceSchema = z.object({
   noticeId: z.string().nullable(),
   /** Why the instance stopped, and who stopped it (FR-9, FR-90, FR-96). */
   cancellationCode: z
-    .enum(['occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled'])
+    .enum([
+      'occurrence_cancelled',
+      'kind_suppressed',
+      'slot_suppressed',
+      'plan_cancelled',
+      'plan_allowance',
+      'trigger_voided',
+    ])
     .nullable(),
   cancellationReason: z.string().nullable(),
   cancelledAt: z.string().nullable(),
@@ -754,7 +784,7 @@ export const notificationDeliveryRowSchema = notificationDeliverySchema.extend({
    * The instance's kind: the slot the delivery came from (`announce`,
    * `reminder`, `starts`, `last`) or a `change` notice (FR-49, AC-53).
    */
-  kind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']),
+  kind: z.enum(NOTIFICATION_INSTANCE_KINDS),
   /**
    * The member's read instant on the message this delivery's send recorded
    * (FR-51, AC-55): null until the member reads it, and null for a non-sent row
@@ -787,8 +817,8 @@ export const notificationInboxMessageSchema = z.object({
   instanceId: z.string().nullable(),
   /** The reminder the message came from (`reminder:<id>`); null for other kinds. */
   reminderId: z.string().nullable(),
-  /** The slot the message came from; null for a system message. */
-  slotKind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']).nullable(),
+  /** The instance kind the message came from; null for a system message. */
+  slotKind: z.enum(NOTIFICATION_INSTANCE_KINDS).nullable(),
   /** The instant its instance was due, which the drawer dates the message by; null for a system message. */
   sentAt: z.string().nullable(),
   createdAt: z.string(),
@@ -1130,7 +1160,7 @@ export const notificationPlanRowSchema = z
     templateDescription: z.string().nullable(),
     templateRevision: z.number().int().positive().nullable(),
     nextSendAt: z.string().nullable(),
-    nextSendKind: z.enum(['announce', 'reminder', 'starts', 'last', 'change']).nullable(),
+    nextSendKind: z.enum(NOTIFICATION_INSTANCE_KINDS).nullable(),
     audienceCount: z.number().int().nonnegative(),
   })
   .strict();
@@ -1148,7 +1178,7 @@ export type NotificationPlanList = z.infer<typeof notificationPlanListSchema>;
 
 /** Send suppressions (FR-90..FR-94). The axes and their values are closed sets. */
 export const suppressionAxisSchema = z.enum(['kind', 'slot', 'channel']);
-export const suppressionKindSchema = z.enum(['announce', 'reminder', 'starts', 'last']);
+export const suppressionKindSchema = z.enum(NOTIFICATION_CONTENT_KINDS);
 export const suppressionChannelSchema = z.enum(['email', 'sms', 'whatsapp']);
 
 export const eventNotificationSuppressionSchema = z.object({
@@ -1351,7 +1381,10 @@ const notificationTemplateKindContentReadSchema = notificationTemplateKindConten
  */
 export const notificationTemplateContentSchema = z
   .object({
-    kinds: z.partialRecord(z.enum(NOTIFICATION_SLOT_KINDS), notificationTemplateKindContentSchema),
+    kinds: z.partialRecord(
+      z.enum(NOTIFICATION_CONTENT_KINDS),
+      notificationTemplateKindContentSchema,
+    ),
     /** An override copies the inherited text and then stands alone. */
     slotOverrides: z.record(z.string(), notificationTemplateKindContentSchema).optional(),
   })
@@ -1365,7 +1398,7 @@ export const notificationTemplateContentSchema = z
 export const notificationTemplateContentReadSchema = notificationTemplateContentSchema
   .extend({
     kinds: z.partialRecord(
-      z.enum(NOTIFICATION_SLOT_KINDS),
+      z.enum(NOTIFICATION_CONTENT_KINDS),
       notificationTemplateKindContentReadSchema,
     ),
     slotOverrides: z.record(z.string(), notificationTemplateKindContentReadSchema).optional(),
@@ -1437,8 +1470,8 @@ export const notificationTemplateListRowSchema = z
     state: z.enum(NOTIFICATION_TEMPLATE_ROW_STATES),
     /** The head revision's number, which the landing shows as the revision count. */
     headRevision: z.number().int().positive(),
-    /** The kinds the head revision carries. */
-    kinds: z.array(z.enum(NOTIFICATION_SLOT_KINDS)),
+    /** The content kinds the head revision carries. */
+    kinds: z.array(z.enum(NOTIFICATION_CONTENT_KINDS)),
     /** The content channels the head revision carries across every kind. */
     channels: z.array(z.enum(NOTIFICATION_CHANNELS)),
     scope: notificationTemplateScopeSchema,
@@ -1634,6 +1667,19 @@ export const notificationTemplatePreviewBlockSchema = z
  * null together for the `revision` anchor, and `resolvedAt` alone is null for an
  * occurrence anchor with no live occurrence (`occurrenceCount` 0).
  */
+/** One trigger kind rendered for one content channel with sample sub-activity/media values (Q14). */
+export const notificationTemplateTriggerPreviewBlockSchema = z
+  .object({
+    kind: z.enum(NOTIFICATION_TRIGGER_KINDS),
+    channel: z.enum(NOTIFICATION_CHANNELS),
+    subject: z.string().nullable(),
+    body: z.string(),
+    screens: z.array(z.string()),
+    html: z.string().nullable(),
+    templateName: z.string().nullable(),
+  })
+  .strict();
+
 export const notificationTemplatePreviewSlotSchema = z
   .object({
     slotId: z.string(),
@@ -1652,6 +1698,8 @@ export const notificationTemplatePreviewSchema = z
     /** One entry per schedule slot, in schedule order (FR-78). */
     slots: z.array(notificationTemplatePreviewSlotSchema),
     blocks: z.array(notificationTemplatePreviewBlockSchema),
+    /** Trigger kinds defined on the revision, rendered with sample values (Q14). */
+    triggers: z.array(notificationTemplateTriggerPreviewBlockSchema).optional(),
     counts: z
       .object({
         audience: z.number().int().nonnegative(),
@@ -1692,6 +1740,7 @@ export const notificationPlanPreviewSchema = z
     sampleEventTimezone: z.string().nullable(),
     slots: z.array(notificationTemplatePreviewSlotSchema),
     blocks: z.array(notificationPlanPreviewBlockSchema),
+    triggers: z.array(notificationTemplateTriggerPreviewBlockSchema).optional(),
     counts: z
       .object({
         audience: z.number().int().nonnegative(),
@@ -1757,6 +1806,9 @@ export type NotificationTemplateInForceList = z.infer<typeof notificationTemplat
 export type NotificationTemplatePreviewBlock = z.infer<
   typeof notificationTemplatePreviewBlockSchema
 >;
+export type NotificationTemplateTriggerPreviewBlock = z.infer<
+  typeof notificationTemplateTriggerPreviewBlockSchema
+>;
 export type NotificationTemplatePreviewSlot = z.infer<typeof notificationTemplatePreviewSlotSchema>;
 export type NotificationTemplatePreview = z.infer<typeof notificationTemplatePreviewSchema>;
 
@@ -1819,7 +1871,7 @@ function canonicalJson(value: unknown): string {
 }
 
 /** One kind's payloads as the write schema models them, which is what a save stores. */
-type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationSlotKind]>;
+type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationContentKind]>;
 
 /**
  * The **stored** shape of a revision's content: the same payloads with the email
@@ -1848,7 +1900,7 @@ export function storedContent(
 
   const kinds: NotificationTemplateContent['kinds'] = {};
   for (const [kind, entry] of Object.entries(content.kinds) as Array<
-    [NotificationSlotKind, StoredPayload | undefined]
+    [NotificationContentKind, StoredPayload | undefined]
   >) {
     const stored = payload(entry);
     if (stored) kinds[kind] = stored;

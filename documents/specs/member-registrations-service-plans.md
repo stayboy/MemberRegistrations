@@ -158,7 +158,10 @@ No route does its own arithmetic. Enforcement points, exhaustively:
   reservation row for this admission is **deleted** and the claim is **released back to
   `scheduled`**, atomically, leaving no `service_usage` rows behind (so the partial unique index
   never blocks a later retry from re-admitting cleanly), stating the shortfall per channel ("SMS
-  needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion.
+  needs 2,400 units; 1,100 remain"). An admitted instance always runs to completion. Slot-less **trigger instances** from the occurrence-media
+  spec (2026-12-23) — kinds `occurrence_opened`, `activity_start`, `media_posted` — are admitted by this
+  same fan-out admission: a refusal records `plan_allowance` on the trigger instance while the trigger
+  source fact stands and writes no inbox or delivery rows; existing plan slots obey the same refusal.
 - **AI:** `/v1/assistant/chat` before the model call (assistant R5, SP-FR-7) — refused into the
   assistant spec's existing degrade (`200 { mode: 'palette', notice: 'quota_exhausted' }`).
 - **USSD:** when the `channel_in` writer exists (USSD returned), a new session is admitted by

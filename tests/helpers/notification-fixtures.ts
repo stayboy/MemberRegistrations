@@ -27,13 +27,22 @@ export type FixturePayload = {
   ussd?: { bodyText: string };
 };
 
+export type FixtureKind =
+  | 'announce'
+  | 'reminder'
+  | 'starts'
+  | 'last'
+  | 'occurrence_opened'
+  | 'activity_start'
+  | 'media_posted';
+
 export interface TemplateSeed {
   name?: string;
   description?: string;
   scope?: { include: Array<{ type: string; id: string }>; exclude: unknown[] };
   schedule?: FixtureSchedule;
   content?: {
-    kinds: Partial<Record<'announce' | 'reminder' | 'starts' | 'last', FixturePayload>>;
+    kinds: Partial<Record<FixtureKind, FixturePayload>>;
     slotOverrides?: Record<string, FixturePayload>;
   };
   archived?: boolean;

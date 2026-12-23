@@ -8,6 +8,7 @@ import {
   FlierTooLargeError,
   ImportError,
   NotFoundError,
+  PdfTooLargeError,
   PaymentFailedError,
   PhotoTooLargeError,
   PreconditionFailedError,
@@ -134,6 +135,11 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   }
 
   if (error instanceof FlierTooLargeError) {
+    sendProblem(res, 413, 'Payload too large', error.message, error.code);
+    return;
+  }
+
+  if (error instanceof PdfTooLargeError) {
     sendProblem(res, 413, 'Payload too large', error.message, error.code);
     return;
   }

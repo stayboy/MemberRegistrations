@@ -64,7 +64,9 @@ The operator records a headcount from the **activity detail** (`#/events/:id`), 
 - **HC-6** `ended` is a **session-level**, **explicit** fact, not a lane's: an administrator's **End
   session** closes every lane for writing and the history of every lane stays readable. A headcount never
   ends the session, and neither does a regular import capture: only the explicit **End session** (the
-  end-only attendance import) closes it. Nothing enforces a close: a session may stay open indefinitely.
+  end-only attendance import) closes it. Nothing enforces a close: a session may stay open indefinitely. An occurrence **opened** marker from
+  the occurrence-media spec (explicit Mark opened or officer-set scheduled open, 2026-12-23) is neither a
+  close nor part of `ended`; **End session** remains the only close.
 
 ## 2. Modes and buckets are reference data
 

@@ -1,17 +1,17 @@
 # Round - occurrence-media-engine (build round 1 of 3: data, API, shared fan-out/metering, member read, /m route)
 
-|                        |                                                                                                                                 |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — gates named by owner (migration + wire + auth/visibility/security review, 2026-12-23); worker slice in progress          |
-| Tier                   | 2 — migration + wire contract + auth/visibility/security + independent review                                                   |
-| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                     |
-| Base                   | `d2701ba` (merged `main` after PR #392)                                                                                         |
-| Review rounds          | 1 (spec review of `member-registrations-event-occurrence-media.md`; §2 ACCEPT on `mistral-large-4`; owner approved 2026-12-23)  |
-| Gate runs in parent    | 1                                                                                                                               |
-| Spec                   | `documents/specs/member-registrations-event-occurrence-media.md` (APPROVED 2026-12-23)                                          |
-| Workers                | `single`                                                                                                                        |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice, peak); parent ollama-cloud/deepseek-v4.1-flash:1214 (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                               |
+|                        |                                                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — slice implemented, gates green, Tier 2 + auth/visibility/security review ACCEPT (2026-12-23); owner push/pr/merge words pending |
+| Tier                   | 2 — migration + wire contract + auth/visibility/security + independent review                                                          |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                            |
+| Base                   | `d2701ba` (merged `main` after PR #392)                                                                                                |
+| Review rounds          | 1 (spec review of `member-registrations-event-occurrence-media.md`; §2 ACCEPT on `mistral-large-4`; owner approved 2026-12-23)         |
+| Gate runs in parent    | 1                                                                                                                                      |
+| Spec                   | `documents/specs/member-registrations-event-occurrence-media.md` (APPROVED 2026-12-23)                                                 |
+| Workers                | `single`                                                                                                                               |
+| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice, peak); parent ollama-cloud/deepseek-v4.1-flash:1214 (integration)        |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                      |
 
 Worktree `wt-occ-r1`, branch `feat/occurrence-media-engine`, cut from `d2701ba`.
 
@@ -112,16 +112,20 @@ Base (branch cut from merged `main` `d2701ba`, 2026-12-23):
 
 gate-run 2026-12-23T16:16:45.851Z profile=docs steps=4/4 lines=4 bytes=731
 
-Slice verification pending.
+Worker slice: 38 new tests (migration both drivers, API, trigger engine, USSD guardian reconciliation, policy unit) + updated suites; worker `verify:fast` 3/4 with one 15 s load timeout (`announce-once-migration`) isolated 4/4; after review fixes `verify:fast` **4/4** (2070 passed / 83 skipped, `gate-run 2026-12-23T17:20:34.229Z profile=fast steps=4/4 lines=4 bytes=910`). Parent run racing red-first tests noted, then clean parent run: `gate-run 2026-12-23T17:24:39.218Z profile=fast steps=4/4 lines=4 bytes=910`. `npm run smoke`: **PASS** (compiled server on PGlite, 2026-12-23). `npm run build` PASS (worker).
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent at Tier 2 (2026-12-23) after independent review ACCEPT + security gate PASS + confirmation ACCEPT. Gates named by the owner (migration + wire + auth/visibility/security review). Commit is the parent integration step; push, PR and merge await the owner's words.
+
+Deferred to rounds 2–3: portal event detail/template editor UI + mocks (round 2), USSD Media screen + inbox/activity-detail re-cut + mocks (round 3). Cross-spec amendment lines (events FR-4b, headcount HC-6, service-plans SP-FR-4, event-notifications Trigger instance + changelogs) landed in this round and were confirmed coherent by the reviewer.
 
 ## Review
 
-Seat: pending — the Tier 2 review and the named auth/visibility/security review follow the slice.
+Seat: consistent — Tier 2 + named auth/visibility/security review by `ollama-cloud/mimo-v2.6-pro` (peak lead, independent of worker `cline-pass/cline-pass/deepseek-v4.1-flash-1214`): **ACCEPT**, security gate **PASS** (256-bit tokens, short-prefix ambiguity 404, no open redirect, PDF sniff/10 MiB/headers/nosniff/private no-store, link 302 live-checked no-store, 404/410 no leak, member-scoped bearer/404/no-store). One P2 (`withdraw` missing read-only guard) and four P3s (hidden media 410-before-state ordering, preview eventId pairing, unused param, credentialed links) were fixed red-first and confirmed **ACCEPT**; cross-spec amendment lines confirmed coherent.
 
 ## Deviations
+
+- Peak seats used (17:xx local): worker `cline-pass 1214` (free rung exhausted today), reviewer `mimo-v2.6-pro`; off-peak leads apply after 18:00.
 
 - Opened directly on the owner's "Go to round" (2026-12-23) after the spec landed (`#391`).

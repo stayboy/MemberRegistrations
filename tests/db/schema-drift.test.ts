@@ -25,6 +25,11 @@ import {
   members,
   ministries,
   ministryPositions,
+  occurrenceMediaItems,
+  occurrenceMediaRevisions,
+  occurrenceOpenFacts,
+  occurrenceSubActivities,
+  occurrenceTriggerSources,
   presbyterTitles,
   registrationRequests,
   subscriptionClaims,
@@ -192,6 +197,11 @@ describe('ORM schema drift', () => {
     ['event_recurrence_versions', eventRecurrenceVersions],
     ['event_recurrence_exceptions', eventRecurrenceExceptions],
     ['event_occurrences', eventOccurrences],
+    ['occurrence_open_facts', occurrenceOpenFacts],
+    ['occurrence_sub_activities', occurrenceSubActivities],
+    ['occurrence_media_items', occurrenceMediaItems],
+    ['occurrence_media_revisions', occurrenceMediaRevisions],
+    ['occurrence_trigger_sources', occurrenceTriggerSources],
     ['member_status_events', memberStatusEvents],
     ['first_time_visitor_identities', firstTimeVisitorIdentities],
     ['event_offerings', eventOfferings],
@@ -381,6 +391,19 @@ describe('ORM schema drift', () => {
       sortByName(schemaIndexes(memberVerificationCodes)),
     );
     expect(await dbColumns(db, 'member_confirmations')).toEqual(schemaColumns(memberConfirmations));
+  });
+
+  it('matches the occurrence-media migration tables and constraints', async () => {
+    for (const [name, table] of [
+      ['occurrence_open_facts', occurrenceOpenFacts],
+      ['occurrence_sub_activities', occurrenceSubActivities],
+      ['occurrence_media_items', occurrenceMediaItems],
+      ['occurrence_media_revisions', occurrenceMediaRevisions],
+      ['occurrence_trigger_sources', occurrenceTriggerSources],
+    ] as Array<[string, PgTable]>) {
+      expect(await dbForeignKeys(db, name)).toEqual(schemaForeignKeys(table));
+      expect(await dbCheckNames(db, name)).toEqual(schemaCheckNames(table));
+    }
   });
 
   it('fails on a deliberate column mismatch', async () => {

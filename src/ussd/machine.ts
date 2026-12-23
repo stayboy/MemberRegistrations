@@ -347,7 +347,15 @@ export interface UssdMemberDateNotice {
 /** One read-only Upcoming row: event label, plan kind and send_at's UTC date. */
 export interface UssdUpcomingRow {
   eventName: string;
-  kind: 'announce' | 'reminder' | 'starts' | 'last' | 'change';
+  kind:
+    | 'announce'
+    | 'reminder'
+    | 'starts'
+    | 'last'
+    | 'change'
+    | 'occurrence_opened'
+    | 'activity_start'
+    | 'media_posted';
   /** `YYYY-MM-DD` in UTC. */
   date: string;
 }
@@ -1860,6 +1868,11 @@ function upcomingKindLabel(kind: UssdUpcomingRow['kind']): string {
       return t('notifications.kind_last');
     case 'change':
       return t('notifications.kind_change');
+    case 'occurrence_opened':
+    case 'activity_start':
+      return t('notifications.kind_starts');
+    case 'media_posted':
+      return t('notifications.kind_announce');
   }
 }
 

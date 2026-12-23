@@ -27,6 +27,7 @@ import { flierLinks } from '../domain/notifications/flier-links.js';
 import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import {
   buildPreviewBlocks,
+  buildTriggerPreviewBlocks,
   frozenPreviewDefaults,
   previewCounts,
   previewSlotList,
@@ -803,6 +804,22 @@ export class NotificationPlanRepository {
    * Everything before the write is computed from the same resolution the
    * materialiser inserts, so a refusal leaves no row.
    */
+  /** Activity-start content promises a tick within the same 15-minute cadence floor as `starts`. */
+  private activityStartNeedsFineCadence(content: unknown): boolean {
+    if (this.triggerMinutes <= 15) return false;
+    if (!content || typeof content !== 'object') return false;
+    const kinds = (content as { kinds?: Record<string, unknown> }).kinds;
+    return Boolean(kinds && kinds.activity_start);
+  }
+
+  private assertTriggerContentCanHonourCadence(content: unknown): void {
+    if (!this.activityStartNeedsFineCadence(content)) return;
+    throw new ConflictError(
+      `The deployed notification trigger runs every ${this.triggerMinutes} minutes; activity_start content needs 15 minutes or finer`,
+      'cadence_too_coarse',
+    );
+  }
+
   private async materialise(
     client: DbClient,
     eventId: string,
@@ -818,6 +835,7 @@ export class NotificationPlanRepository {
     const schedule = effectiveSchedule(ready.schedule, facts);
     const inputs = planSlotInputs(schedule);
     assertTriggerCanHonourStarts(inputs, this.triggerMinutes);
+    this.assertTriggerContentCanHonourCadence(ready.content);
     const resolved = withinHorizon(futureInstances(assertSlots(inputs, facts, now), now), now);
     assertEventHasFutureOccurrence(facts, now);
 
@@ -1151,6 +1169,7 @@ export class NotificationPlanRepository {
         if (newest.revision === inForce.template_revision) {
           return this.detail(tx, { event, facts });
         }
+        this.assertTriggerContentCanHonourCadence(newest.content);
         const currentSlots = await this.slots(tx, plan.id, inForce.revision);
         if (sameSchedule(currentSlots, effectiveSchedule(newest.schedule, facts))) {
           // An identical schedule moves no instance: that stays a Re-freeze.
@@ -1312,6 +1331,7 @@ export class NotificationPlanRepository {
     }
 
     // 3. The structural faults hold rather than refuse.
+    if (this.activityStartNeedsFineCadence(picked.ready.content)) return null;
     const schedule = effectiveSchedule(picked.ready.schedule, facts);
     const inputs = planSlotInputs(schedule);
     if (structuralOpenFault(inputs, facts, now, this.triggerMinutes)) return null;
@@ -1914,6 +1934,12 @@ export class NotificationPlanRepository {
 
     const { matched, counts } = await previewCounts(this.db, eventId, at, now);
     const projection = await projectedMemberDateSends(this.db, [eventId], schedule, now);
+    const triggerBlocks = buildTriggerPreviewBlocks({
+      content,
+      values: baseValues,
+      replyTo: frozenDefaults.emailReplyTo,
+      publicBaseUrl: this.publicBaseUrl,
+    });
 
     return {
       revision: inForce.revision,
@@ -1921,6 +1947,7 @@ export class NotificationPlanRepository {
       sampleEventTimezone: event.timezone,
       slots,
       blocks,
+      ...(triggerBlocks.length > 0 ? { triggers: triggerBlocks } : {}),
       counts,
       smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
       ...projection,

@@ -286,6 +286,29 @@ import {
   ussdMenuUnblockInputSchema,
   ussdMenuUnblockResultSchema,
 } from './schemas/ussd-menu.js';
+import {
+  markOccurrenceOpenInputSchema,
+  markOccurrenceOpenResultSchema,
+  memberOccurrenceMediaSchema,
+  occurrenceMediaCreateSchema,
+  occurrenceMediaItemSchema,
+  occurrenceMediaListSchema,
+  occurrenceMediaMutationResultSchema,
+  occurrenceMediaPatchSchema,
+  occurrenceMediaPostInputSchema,
+  occurrenceMediaReplaceSchema,
+  occurrenceMediaWithdrawInputSchema,
+  occurrenceOpenStateSchema,
+  setScheduledOpenInputSchema,
+  subActivityCancelInputSchema,
+  subActivityCreateInputSchema,
+  subActivityListSchema,
+  subActivitySchema,
+  subActivityUpdateInputSchema,
+  triggerPreviewSchema,
+  voidOccurrenceOpenInputSchema,
+  voidOccurrenceOpenResultSchema,
+} from './schemas/occurrence-media.js';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -1836,6 +1859,27 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         UssdMenuBlockResult: toSchema(ussdMenuBlockResultSchema, 'output'),
         UssdMenuUnblockInput: toSchema(ussdMenuUnblockInputSchema, 'input'),
         UssdMenuUnblockResult: toSchema(ussdMenuUnblockResultSchema, 'output'),
+        MarkOccurrenceOpen: toSchema(markOccurrenceOpenInputSchema, 'input'),
+        OccurrenceOpenState: toSchema(occurrenceOpenStateSchema, 'output'),
+        MarkOccurrenceOpenResult: toSchema(markOccurrenceOpenResultSchema, 'output'),
+        SetScheduledOpen: toSchema(setScheduledOpenInputSchema, 'input'),
+        VoidOccurrenceOpen: toSchema(voidOccurrenceOpenInputSchema, 'input'),
+        VoidOccurrenceOpenResult: toSchema(voidOccurrenceOpenResultSchema, 'output'),
+        SubActivityCreate: toSchema(subActivityCreateInputSchema, 'input'),
+        SubActivityUpdate: toSchema(subActivityUpdateInputSchema, 'input'),
+        SubActivityCancel: toSchema(subActivityCancelInputSchema, 'input'),
+        SubActivity: toSchema(subActivitySchema, 'output'),
+        SubActivityList: toSchema(subActivityListSchema, 'output'),
+        OccurrenceMediaCreate: toSchema(occurrenceMediaCreateSchema, 'input'),
+        OccurrenceMediaPatch: toSchema(occurrenceMediaPatchSchema, 'input'),
+        OccurrenceMediaReplace: toSchema(occurrenceMediaReplaceSchema, 'input'),
+        OccurrenceMediaPost: toSchema(occurrenceMediaPostInputSchema, 'input'),
+        OccurrenceMediaWithdraw: toSchema(occurrenceMediaWithdrawInputSchema, 'input'),
+        OccurrenceMediaItem: toSchema(occurrenceMediaItemSchema, 'output'),
+        OccurrenceMediaList: toSchema(occurrenceMediaListSchema, 'output'),
+        OccurrenceMediaMutationResult: toSchema(occurrenceMediaMutationResultSchema, 'output'),
+        TriggerPreview: toSchema(triggerPreviewSchema, 'output'),
+        MemberOccurrenceMedia: toSchema(memberOccurrenceMediaSchema, 'output'),
       },
     },
     paths: {
@@ -5441,7 +5485,7 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         post: {
           summary: 'Mute an event or a period for 30, 90 or 365 days',
           description:
-            'Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409 - a narrowed mute and a whole-event mute replace each other the same way. A period mute covers every event in that period, now and later. An **event** mute may carry `kinds`: a non-empty subset of `announce`, `reminder`, `starts` and `last` that narrows the mute to those kinds; all four is the whole event and is stored as no narrowing, an empty list is `422 invalid_kinds`, and kinds without an event scope (a period mute) are `422 invalid_mute_narrowing`. A narrowed mute never suppresses a `change` notice. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`; an officer’s create also carries the member’s authorisation pair, `authorisedVia` (`in_person` or `phone`) and a non-empty `reference`, which travel together - one without the other is the generic `422 validation_error` - and a member’s own USSD create sends neither. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
+            'Mutes one event or one named period for `durationDays` and answers the created row, whose `scope` is the name snapshotted at creation and whose `expiresAt` is the end date. An existing live mute on the same scope is **revoked first**, so a repeat create answers 201 with a new row rather than a 409 - a narrowed mute and a whole-event mute replace each other the same way. A period mute covers every event in that period, now and later. An **event** mute may carry `kinds`: a non-empty subset of `announce`, `reminder`, `starts`, `last`, `occurrence_opened`, `activity_start` and `media_posted` that narrows the mute to those kinds; all seven is the whole event and is stored as no narrowing, an empty list is `422 invalid_kinds`, and kinds without an event scope (a period mute) are `422 invalid_mute_narrowing`. A narrowed mute never suppresses a `change` notice. The write is audited in `notification_preference_events` with the actor from `X-Actor-Id`; an officer’s create also carries the member’s authorisation pair, `authorisedVia` (`in_person` or `phone`) and a non-empty `reference`, which travel together - one without the other is the generic `422 validation_error` - and a member’s own USSD create sends neither. An unknown scope is `422 event_not_found` or `422 period_not_found`; an out-of-set `scopeType` or `durationDays` is `422 invalid_scope_type` or `422 invalid_duration`; an unknown member is a 404. The response carries `Cache-Control: no-store`.',
           parameters: [actorHeader],
           requestBody: {
             required: true,
@@ -6919,6 +6963,393 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/trigger-preview': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: 'Preview projected recipients and channels for a trigger kind',
+          description:
+            'Server-computed projection at the occurrence date: audience recipients, per-channel reachable counts, SMS reach against `sms_confirm_threshold` and whether the typed acknowledgement is required. Returns `willNotify: false` and a reason (`no_plan`, `no_content`, `not_eligible`, `suppressed`) with the message "No trigger notice will send." when no notice would send. Counts only; never a member list. `Cache-Control: no-store`.',
+          parameters: [
+            {
+              name: 'kind',
+              in: 'query',
+              required: true,
+              schema: {
+                type: 'string',
+                enum: ['occurrence_opened', 'activity_start', 'media_posted'],
+              },
+            },
+          ],
+          responses: {
+            200: json('The projected recipient and channel counts.', 'TriggerPreview'),
+            401: unauthorized,
+            404: notFound,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/open': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: 'Read the occurrence opened and scheduled-open state',
+          description:
+            'The current unvoided `occurrence_opened` fact, the explicit future scheduled open instant, and the latest void fact, all derived from the append-only facts. `Cache-Control: no-store`.',
+          responses: {
+            200: json('The occurrence opened state.', 'OccurrenceOpenState'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        post: {
+          summary: 'Mark an occurrence opened now',
+          description:
+            'Records an append-only `occurrence_opened` fact (`opened_at` server instant, `opened_by` actor) on an active event\'s non-cancelled shared occurrence dated today in the event timezone. Repeated calls return the existing fact and send nothing; re-opening after a void records the fact but does not notify again in v1. Above `sms_confirm_threshold` the action requires the typed `acknowledgement`; with no plan or content for `occurrence_opened` the fact still commits and `notice.reason` names `no_plan`/`no_content` ("No trigger notice will send."). Creates a slot-less trigger instance when the trigger fires and reports any plan-allowance shortfall in `notice.shortfall`. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: {
+              'application/json': { schema: ref('MarkOccurrenceOpen') },
+            },
+          },
+          responses: {
+            201: json('The opened fact and trigger notice result.', 'MarkOccurrenceOpenResult'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/open-schedule': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        put: {
+          summary: 'Set an explicit future scheduled open instant',
+          description:
+            'Appends a `scheduled` open fact with a future-only instant (validated server-side; past or equal instants answer `422 scheduled_open_in_past`). The notification tick fires the scheduled open at that instant on an active non-cancelled occurrence. No default schedule is ever created. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('SetScheduledOpen') } },
+          },
+          responses: {
+            200: json(
+              'The occurrence opened state with the scheduled instant.',
+              'OccurrenceOpenState',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+        delete: {
+          summary: 'Clear the explicit scheduled open instant',
+          description:
+            'Appends a `scheduled_cleared` fact; idempotent when no schedule is active. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          responses: {
+            200: json(
+              'The occurrence opened state with no scheduled instant.',
+              'OccurrenceOpenState',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/open/void': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        post: {
+          summary: 'Void the current occurrence opening with a reason',
+          description:
+            'Appends an `opening_voided` fact (actor, at, required reason) and suppresses the pending `occurrence_opened` trigger if it has not fanned out (`suppressedInstance: true`). A sent notice cannot be unsent; no second automatic notice follows and re-opening after a void does not notify again in v1. Repeated void is idempotent. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('VoidOccurrenceOpen') } },
+          },
+          responses: {
+            200: json(
+              'The voided state and whether a pending instance was suppressed.',
+              'VoidOccurrenceOpenResult',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/sub-activities': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: "List an occurrence's sub-activities",
+          description:
+            'Occurrence-owned children with their inherited venue, ordered by start time. `Cache-Control: no-store`.',
+          responses: {
+            200: json('The sub-activity list.', 'SubActivityList'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        post: {
+          summary: 'Create a sub-activity on an occurrence',
+          description:
+            'Creates a `scheduled` child with a required name and start time and optional end time (must be after start), actor/timestamps and inherited venue. Allowed on draft or active events; archived events and cancelled occurrences are read-only. No automatic change notice and no trigger for a start already in the past. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('SubActivityCreate') } },
+          },
+          responses: {
+            201: json('The created sub-activity.', 'SubActivity'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/sub-activities/{subActivityId}': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('subActivityId')],
+        patch: {
+          summary: 'Edit a scheduled sub-activity',
+          description:
+            'Edits name, start time or end time. Retiming before the start retimes the tick job; a start set after its instant records no trigger. A cancelled sub-activity is read-only (`409 sub_activity_cancelled`). `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('SubActivityUpdate') } },
+          },
+          responses: {
+            200: json('The updated sub-activity.', 'SubActivity'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/sub-activities/{subActivityId}/cancel': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('subActivityId')],
+        post: {
+          summary: 'Cancel a sub-activity',
+          description:
+            'Sets status `cancelled` with actor/at and optional reason; a cancelled sub-activity never fires `activity_start` and is idempotent. No automatic change notice is sent in v1. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: { 'application/json': { schema: ref('SubActivityCancel') } },
+          },
+          responses: {
+            200: json('The cancelled sub-activity.', 'SubActivity'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/media': {
+        parameters: [idParam('eventId'), idParam('occurrenceId')],
+        get: {
+          summary: "List an occurrence's media items",
+          description:
+            'All media items owned by the occurrence or its sub-activities, including drafts and withdrawn history, with token URLs. `Cache-Control: no-store`.',
+          responses: {
+            200: json('The occurrence media list.', 'OccurrenceMediaList'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+        post: {
+          summary: 'Create a draft occurrence media item (link or PDF)',
+          description:
+            'A JSON body creates a draft HTTPS `link` (max 2048 chars, validated, never fetched). An `application/pdf` raw body (max 10 MiB, `%PDF-` magic bytes sniffed) creates a draft PDF with metadata in query parameters (`title`, `description`, `subActivityId`, `visibleUntil`, `copyToFutureOccurrences`). Overflowing PDFs answer `413 pdf_too_large`, non-PDFs `400 unsupported_pdf`. `copyToFutureOccurrences: true` creates separate draft rows with their own tokens for future scheduled non-cancelled occurrences. Archived events and cancelled occurrences are read-only (`409`). `Cache-Control: no-store`.',
+          parameters: [
+            actorHeader,
+            { name: 'title', in: 'query', schema: { type: 'string' } },
+            { name: 'description', in: 'query', schema: { type: 'string' } },
+            { name: 'subActivityId', in: 'query', schema: { type: 'string' } },
+            { name: 'visibleUntil', in: 'query', schema: { type: 'string', format: 'date-time' } },
+            { name: 'copyToFutureOccurrences', in: 'query', schema: { type: 'boolean' } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': { schema: ref('OccurrenceMediaCreate') },
+              'application/pdf': { schema: { type: 'string', format: 'binary' } },
+            },
+          },
+          responses: {
+            201: json('The created draft item.', 'OccurrenceMediaMutationResult'),
+            400: badRequest,
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            413: problem('The PDF exceeds the 10 MiB limit (pdf_too_large).'),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/media/{mediaId}': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('mediaId')],
+        patch: {
+          summary: 'Edit occurrence media metadata',
+          description:
+            'Edits title, description (max 280 chars), sub-activity ownership or `visibleUntil`. Editing posted metadata never retriggers `media_posted`. A withdrawn item is read-only (`409 media_withdrawn`). `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: ref('OccurrenceMediaPatch') } },
+          },
+          responses: {
+            200: json('The updated item.', 'OccurrenceMediaMutationResult'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/media/{mediaId}/replace': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('mediaId')],
+        post: {
+          summary: 'Replace media content with a new immutable revision under the same token',
+          description:
+            'Appends revision n+1 under the stable item token (JSON `linkUrl` or raw `application/pdf` with optional `title`/`description` query parameters) without retriggering `media_posted`. Old revisions remain stored and immutable. `Cache-Control: no-store`.',
+          parameters: [
+            actorHeader,
+            { name: 'title', in: 'query', schema: { type: 'string' } },
+            { name: 'description', in: 'query', schema: { type: 'string' } },
+          ],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': { schema: ref('OccurrenceMediaReplace') },
+              'application/pdf': { schema: { type: 'string', format: 'binary' } },
+            },
+          },
+          responses: {
+            200: json('The item at its new revision.', 'OccurrenceMediaMutationResult'),
+            400: badRequest,
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            413: problem('The PDF exceeds the 10 MiB limit (pdf_too_large).'),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/media/{mediaId}/post': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('mediaId')],
+        post: {
+          summary: 'Post a draft occurrence media item',
+          description:
+            'Publishes the item (`posted_at`/`posted_by` set) and fires `media_posted` once, creating a slot-less trigger instance when the event is active, a plan revision is in force and the frozen template has `media_posted` content. Needs an active event and non-cancelled occurrence; allowed before or after the occurrence end. Above `sms_confirm_threshold` requires the typed `acknowledgement`. Repeated Post is idempotent and sends nothing new; with no plan/content the publication commits and `notice` says "No trigger notice will send."; a plan-allowance shortfall is named in `notice.shortfall` while the publication still commits. `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: { 'application/json': { schema: ref('OccurrenceMediaPost') } },
+          },
+          responses: {
+            200: json(
+              'The posted item and trigger notice result.',
+              'OccurrenceMediaMutationResult',
+            ),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/events/{eventId}/occurrences/{occurrenceId}/media/{mediaId}/withdraw': {
+        parameters: [idParam('eventId'), idParam('occurrenceId'), idParam('mediaId')],
+        post: {
+          summary: 'Withdraw a posted occurrence media item',
+          description:
+            'Marks the item `withdrawn` with actor/at and optional reason; the capability token stops serving immediately (410) and the member listing excludes it. Idempotent; history and bytes are retained. Only a posted item can be withdrawn (`409 media_not_published` for a draft). `Cache-Control: no-store`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: false,
+            content: { 'application/json': { schema: ref('OccurrenceMediaWithdraw') } },
+          },
+          responses: {
+            200: json('The withdrawn item.', 'OccurrenceMediaMutationResult'),
+            401: unauthorized,
+            404: notFound,
+            409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/members/{memberNo}/occurrences/{occurrenceId}/media': {
+        parameters: [memberNoParam, idParam('occurrenceId')],
+        get: {
+          summary: 'List occurrence media available to a member at the occurrence date',
+          description:
+            "Member-scoped read (bearer-authenticated; anonymous callers have no listing). Evaluates the event audience at the occurrence date for the member, and for an under-18 member's direct guardian per A-4 (only the direct `guardian` edge). Hidden, cancelled, archived or member-date occurrences answer the same 404. Returns only published non-expired items with their `/m/{token}` and short `/m/{16-hex}` capability URLs; never exposes other members' data. `Cache-Control: no-store`.",
+          responses: {
+            200: json('The member-visible occurrence media.', 'MemberOccurrenceMedia'),
+            401: unauthorized,
+            404: notFound,
+          },
+        },
+      },
+
+      '/m/{token}': {
+        parameters: [
+          {
+            name: 'token',
+            in: 'path',
+            required: true,
+            schema: { type: 'string', pattern: '^[a-f0-9]{16,64}$' },
+          },
+        ],
+        get: {
+          summary: 'Public occurrence-media capability route',
+          description:
+            'The public, unauthenticated capability route outside `/v1`: the unguessable token (full 64-hex or short 16-hex prefix) is the only credential and the response never carries member data. A live PDF streams with `Content-Type: application/pdf`, `Content-Disposition: attachment`, `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`. A live link answers `302` to the stored HTTPS target with `Cache-Control: no-store` after a live token check. Withdrawn or expired items answer `410`; unknown, draft, cancelled-occurrence or archived-event tokens answer `404`.',
+          security: [],
+          responses: {
+            200: {
+              description: 'The PDF bytes.',
+              headers: {
+                'Content-Type': { schema: { type: 'string', enum: ['application/pdf'] } },
+                'Content-Disposition': { schema: { type: 'string', enum: ['attachment'] } },
+                'X-Content-Type-Options': { schema: { type: 'string', enum: ['nosniff'] } },
+                'Cache-Control': { schema: { type: 'string', enum: ['private, no-store'] } },
+              },
+              content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } },
+            },
+            302: {
+              description: 'Redirect to the stored HTTPS link target.',
+              headers: {
+                Location: { schema: { type: 'string' } },
+                'Cache-Control': { schema: { type: 'string', enum: ['no-store'] } },
+              },
+            },
+            404: notFound,
+            410: problem('The media is withdrawn or expired (media_gone).'),
           },
         },
       },

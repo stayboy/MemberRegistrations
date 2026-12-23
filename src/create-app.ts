@@ -85,6 +85,14 @@ import { notificationPageRouter } from './routes/notification-page.js';
 import { memberNotificationsRouter } from './routes/member-notifications.js';
 import { memberRemindersRouter } from './routes/member-reminders.js';
 import { notificationTemplatesRouter } from './routes/notification-templates.js';
+import { occurrenceMediaRouter } from './routes/occurrence-media.js';
+import { memberOccurrenceMediaRouter } from './routes/member-occurrence-media.js';
+import { publicMediaRouter } from './routes/public-media.js';
+import { OccurrenceOpenRepository } from './repos/occurrence-openings.js';
+import { OccurrenceSubActivityRepository } from './repos/occurrence-sub-activities.js';
+import { OccurrenceMediaRepository } from './repos/occurrence-media.js';
+import { loadOccurrenceContext } from './repos/occurrence-shared.js';
+import { previewTrigger } from './repos/occurrence-triggers.js';
 import { NotificationPlanRepository } from './repos/notification-plans.js';
 import { NotificationTemplateRepository } from './repos/notification-templates.js';
 import { NotificationInstanceRepository } from './repos/notification-instances.js';
@@ -94,9 +102,10 @@ import { NotificationChangeRepository } from './repos/notification-change-notice
 import { NotificationPreferenceRepository } from './repos/notification-preferences.js';
 import { NotificationDigestRepository } from './repos/notification-digest.js';
 import type { Queue } from './queue/port.js';
-import { createDbFlierStore } from './storage/db.js';
-import { createS3FlierStore } from './storage/s3.js';
+import { createDbAssetStore, createDbFlierStore } from './storage/db.js';
+import { createS3AssetStore, createS3FlierStore } from './storage/s3.js';
 import type { FlierStore } from './storage/flier-store.js';
+import type { AssetStore } from './storage/asset-store.js';
 import { buildUssdAdapters } from './ussd/adapters.js';
 import { createUssdServices } from './ussd/services.js';
 import { VerificationService } from './verification/service.js';
@@ -139,6 +148,8 @@ export interface AppOptions {
   };
   /** The flier store (N-9); the default follows `FLIER_STORE`, then the register. */
   flierStore?: FlierStore;
+  /** The shared asset store for occurrence media; defaults to the same config. */
+  assetStore?: AssetStore;
   /**
    * The queue publish and retry enqueue into (N-8). The API never starts
    * pg-boss itself; a test injects a double, and the worker's tick is the
@@ -239,6 +250,21 @@ export function createApp(options: AppOptions): Express {
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
         })
       : createDbFlierStore(options.db));
+  const assetStore: AssetStore =
+    options.assetStore ??
+    (process.env.FLIER_STORE === 's3' &&
+    process.env.S3_ENDPOINT &&
+    process.env.S3_BUCKET &&
+    process.env.S3_ACCESS_KEY_ID &&
+    process.env.S3_SECRET_ACCESS_KEY
+      ? createS3AssetStore({
+          endpoint: process.env.S3_ENDPOINT,
+          bucket: process.env.S3_BUCKET,
+          region: process.env.S3_REGION ?? 'us-east-1',
+          accessKeyId: process.env.S3_ACCESS_KEY_ID,
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY,
+        })
+      : createDbAssetStore());
   // Built before the notification repositories: the preference write's block
   // notice and the failure digest both deliver through this one port.
   const senders =
@@ -284,6 +310,13 @@ export function createApp(options: AppOptions): Express {
   // the preference write's notice uses, whose email adapter is the Resend one
   // in production and a capturing double in tests.
   const notificationDigest = new NotificationDigestRepository(options.db, senders.email);
+  const occurrenceOpenings = new OccurrenceOpenRepository(options.db, options.notificationQueue);
+  const occurrenceSubActivities = new OccurrenceSubActivityRepository(options.db);
+  const occurrenceMedia = new OccurrenceMediaRepository(
+    options.db,
+    assetStore,
+    options.notificationQueue,
+  );
 
   const authConfig: AuthConfig = { ...DEFAULT_AUTH_CONFIG, ...options.authConfig };
   const auth = new AuthService(new AuthRepository(options.db), authConfig);
@@ -457,6 +490,22 @@ export function createApp(options: AppOptions): Express {
   contributionsRoutes.use('/groups', paymentGroupsRouter(paymentGroups));
 
   const v1 = Router();
+  // Occurrence-level authoring and the member-scoped occurrence media read
+  // (member-registrations-event-occurrence-media.md, build round 1). Registered
+  // before the event and member routers so the nested paths reach them.
+  v1.use(
+    '/events',
+    occurrenceMediaRouter({
+      openings: occurrenceOpenings,
+      subActivities: occurrenceSubActivities,
+      media: occurrenceMedia,
+      preview: async (eventId, occurrenceId, kind) => {
+        await loadOccurrenceContext(options.db, eventId, occurrenceId);
+        return previewTrigger(options.db, occurrenceId, kind);
+      },
+    }),
+  );
+  v1.use('/members', memberOccurrenceMediaRouter(occurrenceMedia));
   // Mounted at the root so it owns both /offerings and the event/series
   // attachment paths without a second router for each parent.
   v1.use(offeringsRouter(offerings));
@@ -530,6 +579,9 @@ export function createApp(options: AppOptions): Express {
   app.use('/fliers', publicFliersRouter(notificationPlans));
   // N-9's short SMS form: the same public poster, addressed by a 16-hex prefix.
   app.use('/f', publicShortFliersRouter(notificationPlans));
+  // The occurrence-media capability route (Q17): outside /v1, token-only, no
+  // member data; PDFs stream with attachment/nosniff/no-store, links 302.
+  app.use('/m', publicMediaRouter(occurrenceMedia));
 
   // Browser routes: CORS first, so OPTIONS never reaches a session check.
   app.use('/auth', corsMiddleware(corsOrigins), authRouter(auth, mailer, logger));
