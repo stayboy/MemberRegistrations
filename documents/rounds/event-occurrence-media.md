@@ -49,17 +49,19 @@ Base (branch cut from merged `main` `7933ebe`, 2026-12-23):
 
 gate-run 2026-12-23T08:21:16.593Z profile=docs steps=4/4 lines=4 bytes=738
 
-Interview capture (2026-12-23): the `to-spec` seat wrote `documents/specs/member-registrations-event-occurrence-media.md` — status DRAFT pending the grill round, with Vocabulary, Problem Statement, Solution, 35 User Stories, Implementation Decisions framed as existing seams, Testing Decisions, Out of Scope and Further Notes; 18 open questions flagged for the grill seat (trigger set, explicit-open instant, sub-activity model, posted semantics, trigger timing/suppression, engine shape, recipients, gates, content/channels, records/metering, attachment level/kinds/storage/lifecycle, discovery surfaces, authoring permissions, naming, gates).
+Interview capture (2026-12-23): the `to-spec` seat wrote `documents/specs/member-registrations-event-occurrence-media.md` (DRAFT pending grill; Vocabulary, Problem, Solution, 35 stories, seam-framed decisions, tests, out-of-scope, 18 flagged items).
 
-Grill round on the draft: pending.
+Grill round (2026-12-23, `documents/rounds/event-occurrence-media-grill.md`): grill-flash seat on `ollama-cloud/deepseek-v4.1-flash:1214` (off-peak; `grill-me` resolved) returned 26 questions with recommendations and costs; owner answered Q1–Q26 all yes with the Q4 delta (officer-set scheduled trigger allowed explicitly; trigger templates use variables — Q14). Answers recorded by the seat.
+
+Spec amended to the settled decisions (status AMENDED 2026-12-23 — awaiting §2 review and owner re-approval).
 
 ## Acceptance
 
-Pending.
+Pending — awaiting §2 review and owner approval of the amended spec; no build round is authorised yet (three chained build rounds proposed at Q26, gates to be named per round).
 
 ## Review
 
-Seat: pending — the draft goes to the grill round; spec review follows the answers.
+Seat: pending — §2 review of the amended spec follows (off-peak lead `mistral-large-4`).
 
 ## Deviations
 

@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                          |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN - grill round presented 2026-12-23; awaiting the owner's answers                                                                    |
+| Status                 | ACCEPTED - owner answered 2026-12-23; spec amendment + re-approval next                                                                  |
 | Tier                   | 2 - grill round feeding the future Tier 2 build                                                                                          |
 | Mode                   | `attended`                                                                                                                               |
 | Base                   | `39fc7a1`                                                                                                                                |
@@ -390,3 +390,29 @@ n/a - no surface changed; this is a documents-only grill round.
   wrote the frontier and the parent integrates it into the Tier 2 build round whose diff sets the R4 floor.
 - The `mockups/` folder is git-ignored and absent from this worktree; the signed mock is recorded from the
   committed catalogue `documents/mock-claims/ussd.json`, as `documents/rounds/README.md` requires.
+
+## Answers
+
+Answered by the owner, 2026-12-23. The owner's exact words:
+
+> "For grill results: / Q4: agreed. Allow scheduled trigger to go off at set time. This schedule must be set explicitly ny user. Intent is to ensure user is in charge and aware. Templates to set message content for triggers must be defined to use variables for forming notification message. If template already noted in grill, ignore. / All other yes"
+
+| Question      | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q1-Q3, Q5-Q26 | Yes - accepted as recommended. Q14 already defines the trigger template variables `{{subActivityName}}`, `{{mediaTitle}}` and `{{mediaUrl}}`; the owner's template note points at Q14.                                                                                                                                                                                                                                                                                                                     |
+| Q4            | Accepted with the owner's addition (recorded verbatim above): the explicit officer `Mark opened` act stands as recommended, AND a scheduled trigger may go off at a set time, with that schedule set explicitly by the user/officer (intent: the user is in charge and aware). The earlier "no future auto-open" restriction is replaced by an explicit officer-set scheduled open/trigger instant handled by the tick/materialiser path; templates for triggers define the message content via variables. |
+
+Settled decisions carried into the spec amendment:
+
+- **Q1-Q3, Q5-Q26:** accepted as recommended (yes). Q14's trigger template variables
+  `{{subActivityName}}`, `{{mediaTitle}}` and `{{mediaUrl}}` already satisfy the owner's template note; the
+  owner asked to ignore the note if already covered in the grill.
+- **Q4:** accepted with the owner's addition. The explicit officer `Mark opened` act stands (Q4 as
+  recommended), AND a **scheduled trigger may go off at a set time**, with that schedule **set explicitly by
+  the user/officer** - the intent is that the user is in charge and aware. The earlier "no future auto-open"
+  restriction is replaced by an explicit officer-set scheduled open/trigger instant handled by the
+  tick/materialiser path; templates for triggers define the message content via variables. The "scheduled
+  future `open_at`" item deferred under "Not in this round's frontier" is therefore brought into scope by the
+  owner's answer and must be carried into the spec amendment and build slice.
+
+The spec amendment and its re-approval are the next step; no code is authorised by this section.
