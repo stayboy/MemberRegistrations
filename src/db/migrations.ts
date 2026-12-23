@@ -3668,4 +3668,36 @@ alter table notification_deliveries
   );
 `,
   },
+  {
+    version: '0049_ussd_feature_blocks',
+    sql: `
+-- Round 3 of the member-notifications spec: admin USSD feature blocks.
+-- Current state is one row per blocked child screen; the audit table is
+-- append-only and records one row per screen with a shared batch id,
+-- actor, reason (nullable on unblock) and timestamp. Additive on both drivers.
+
+create table if not exists ussd_screen_blocks (
+  screen_key text primary key,
+  domain text not null,
+  blocked boolean not null default true,
+  updated_by text not null,
+  updated_at timestamptz not null default now()
+);
+create index if not exists ussd_screen_blocks_domain
+  on ussd_screen_blocks (domain);
+
+create table if not exists ussd_feature_block_events (
+  id uuid primary key default gen_random_uuid(),
+  screen_key text not null,
+  domain text not null,
+  blocked boolean not null,
+  actor text not null,
+  reason text,
+  batch_id uuid not null,
+  at timestamptz not null default now()
+);
+create index if not exists ussd_feature_block_events_newest
+  on ussd_feature_block_events (at desc, id desc);
+`,
+  },
 ];

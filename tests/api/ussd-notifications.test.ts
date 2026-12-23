@@ -238,13 +238,13 @@ describe('the member menu', () => {
 
 describe('the inbox', () => {
   beforeAll(async () => {
-    // Five pending notices: one page of three, then `0 More`.
+    // Five pending notices: the inbox trims to the two-row shape at both budgets.
     for (let index = 0; index < 5; index += 1) {
       await seedSystem('M-USD-INBOX', `Notice ${index + 1}`, `2026-12-0${index + 1}T09:00:00Z`);
     }
   });
 
-  it('lists three rows, carries the pending head and pages with 0 More', async () => {
+  it('lists two rows, carries the pending head and pages with 0 More', async () => {
     const phone = PHONE.inboxA;
     const ip = '10.9.1.1';
     const session = await start(phone, ip);
@@ -254,17 +254,22 @@ describe('the inbox', () => {
     expect(inbox.text.split('\n')[0]).toBe('Notifications - 5 new');
     expect(inbox.text).toContain('1 Notice 5 - 5 Dec');
     expect(inbox.text).toContain('2 Notice 4 - 4 Dec');
-    expect(inbox.text).toContain('3 Notice 3 - 3 Dec');
-    expect(inbox.text).not.toContain('Notice 2 -');
+    expect(inbox.text).not.toContain('Notice 3 -');
     expect(inbox.text).toContain('0 More');
+    expect(inbox.text).toContain('7 Upcoming');
     expect(inbox.text).toContain('8 Profile');
 
     const next = await frame(session.sessionId, phone, '0', 3, ip);
     expect(next.state).toBe('notifications');
-    expect(next.text).toContain('1 Notice 2 - 2 Dec');
-    expect(next.text).toContain('2 Notice 1 - 1 Dec');
-    expect(next.text).not.toContain('0 More');
-    expect(next.text.length).toBeLessThanOrEqual(182);
+    expect(next.text).toContain('1 Notice 3 - 3 Dec');
+    expect(next.text).toContain('2 Notice 2 - 2 Dec');
+    expect(next.text).toContain('0 More');
+
+    const last = await frame(session.sessionId, phone, '0', 4, ip);
+    expect(last.state).toBe('notifications');
+    expect(last.text).toContain('1 Notice 1 - 1 Dec');
+    expect(last.text).not.toContain('0 More');
+    expect(last.text.length).toBeLessThanOrEqual(182);
   });
 
   it('drops the pending count to a plain Notifications head at zero', async () => {

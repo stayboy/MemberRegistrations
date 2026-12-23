@@ -1,17 +1,17 @@
 # Round - ussd-feature-blocks (round 3: admin USSD feature blocks + Coming up list)
 
-|                        |                                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — granularity delta APPROVED (2026-12-22); worker slice in progress                                               |
-| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                         |
-| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                            |
-| Base                   | `78e478b` (merged `main` after PR #388)                                                                                |
-| Review rounds          | 1 (spec `member-notifications-spec` APPROVED as amended 2026-12-22; §2 reviews ACCEPT on the amendments)               |
-| Gate runs in parent    | 1                                                                                                                      |
-| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED as amended 2026-12-22)                        |
-| Workers                | `single`                                                                                                               |
-| Implementer            | worker cline-pass/cline-pass/deepseek-v4.1-flash-1214 (slice, peak); parent opencode/muse-ember-1.1-free (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                      |
+|                        |                                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — slice implemented, gates green, Tier 2 ACCEPT (2026-12-23); owner push/pr/merge words pending                      |
+| Tier                   | 2 — migration + wire contract + USSD flow + independent review                                                            |
+| Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                               |
+| Base                   | `78e478b` (merged `main` after PR #388)                                                                                   |
+| Review rounds          | 1 (spec `member-notifications-spec` APPROVED as amended 2026-12-22; §2 reviews ACCEPT on the amendments)                  |
+| Gate runs in parent    | 1                                                                                                                         |
+| Spec                   | `documents/specs/member-registrations-member-notifications.md` (APPROVED as amended 2026-12-22)                           |
+| Workers                | `single`                                                                                                                  |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1214 (slice); parent cline-pass/cline-pass/deepseek-v4.1-flash-1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                         |
 
 Worktree `wt-notif-r3`, branch `feat/ussd-feature-blocks`, cut from `78e478b` (rounds 1–2 merged;
 round worktrees removed).
@@ -80,6 +80,21 @@ entries are protected (`documents/mock-claims/*.json`): written through `protect
 reviewed under §10a, hash re-pinned in one commit. Reminder-related states keep the group-folder
 convention (`mockups/ussd/reminders/`).
 
+## Mock sign-off
+
+| Mock                                               | State                       | Coverage          | Basis                                                       |
+| -------------------------------------------------- | --------------------------- | ----------------- | ----------------------------------------------------------- |
+| `mockups/ussd/66-blocked-member-menu.png`          | blocked-member-menu         | signed 2026-12-22 | silent absence, keys renumbered                             |
+| `mockups/v2-shell/30-admin-ussd-menu.png`          | 30-admin-ussd-menu          | signed 2026-12-22 | Admin landing, parent+child selection, batch history        |
+| `mockups/v2-shell/30b-admin-ussd-menu-confirm.png` | 30b-admin-ussd-menu-confirm | signed 2026-12-22 | dialog enumerates all selected, deselect, growth + backdrop |
+| `mockups/v2-shell/30c-admin-ussd-menu-blocked.png` | 30c-admin-ussd-menu-blocked | signed 2026-12-22 | post-bulk success                                           |
+| `mockups/ussd/48-inbox.png`                        | inbox                       | signed 2026-12-22 | 7 Upcoming, 120 trim (114/120)                              |
+| `mockups/ussd/49-inbox-empty.png`                  | inbox-empty                 | signed 2026-12-22 | 7 Upcoming                                                  |
+| `mockups/ussd/reminders/71-upcoming.png`           | upcoming                    | signed 2026-12-22 | Upcoming list                                               |
+| `mockups/ussd/reminders/72-upcoming-empty.png`     | upcoming-empty              | signed 2026-12-22 | Nothing upcoming                                            |
+
+Mock coverage: claimed 8 (round-3 states signed 2026-12-22) · e2e-only 0 · deferred 0 · prose 0
+
 ## Grill
 
 Spec frontier settled by the spec round + three grill rounds (life-events, reminder-entry,
@@ -99,23 +114,32 @@ owner words for push/pr/merge.
 
 ## Verification
 
-Base (branch cut from merged main 8e478b, 2026-12-22):
+Base (branch cut from merged `main` `78e478b`, 2026-12-22):
 
 gate-run 2026-12-22T12:51:53.565Z profile=fast steps=3/4 lines=28 bytes=2785
 
-That run lost 2 tests in ests/api/notification-fanout.test.ts to 15 s load timeouts (1996 passed / 2 failed / 82 skipped); isolated re-run: 1 file, 10/10 passed (2026-12-22).
+That run lost 2 tests in `tests/api/notification-fanout.test.ts` to 15 s load timeouts (1996 passed / 2 failed / 82 skipped); isolated re-run: 1 file, 10/10 passed (2026-12-22).
 
-Slice verification pending.
+Worker slice: `gate-run 2026-12-23T05:29:28.603Z profile=fast steps=3/4 lines=24 bytes=1686` — 2027 passed / 83 skipped / 1 failed (`event-audiences-migration` 15 s load timeout); isolated re-run 3/3 passed (4.01 s). Targeted backend 117 passed / 1 skipped; UI DOM AdminUssdMenuPage 9/9, router/OpenEnded 6/6, navigation 16/16; ui typecheck/lint/format PASS; openapi snapshot `--check` current.
+
+Parent final gate: `gate-run 2026-12-23T05:40:22.572Z profile=fast steps=3/4 lines=19 bytes=1329` — `event-periods-write` failed at file load (`UNKNOWN: unknown error, read` in exceljs, 0 tests run under load; 2012 passed / 83 skipped), isolated re-run 1 file 16/16 passed (3.64 s).
+
+Parent `npm run smoke`: **PASS** (compiled server on PGlite, 2026-12-23).
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent at Tier 2 (2026-12-23) after independent review ACCEPT. Migration, wire and USSD gates named by the owner; three spec amendments (silent bulk blocking, Coming-up/Upcoming + portal landing, selection-granularity delta) each §2-ACCEPTED and owner-approved. Slice commit is the parent integration step; push, PR and merge await the owner's words.
+
+Deferred / notes: officer reminder-verbs UI (PATCH-only), sessionless-pledge redesign, members birthday filter, inbox 48/49 label re-cut now done in this round; 67 notice state retired; P3 notes: per-row Upcoming evaluation round-trips (acceptable at 90-day caller-only scale), message row width 18→16 at 120 (signed frame trade).
 
 ## Review
 
-Seat: pending — the Tier 2 review (and the named USSD review) follows the slice.
+Seat: consistent — Tier 2 + USSD review by `ollama-cloud/mistral-large-4` (off-peak `reviewer-pro` first rank, independent of worker `ollama-cloud/deepseek-v4.1-flash:1214`): **ACCEPT**, no P1/P2 findings; P3 notes recorded (per-candidate Upcoming evaluation queries at scale; 120 inbox row width 18→16 as signed). Earlier review attempt hit a worktree permission boundary; after the session moved into `wt-notif-r3` the full diff (22 modified + 10 new files) was reviewed against the approved spec, grill answers and signed catalogues. The named USSD review is satisfied by the same pass over the USSD flow and USSD mocks.
 
 ## Deviations
+
+- Off-peak worker fallback: free opencode 1214 rung failed today (usage limit, disabled) → `ollama-cloud/deepseek-v4.1-flash:1214`; reviewer lead mistral-large-4. Session moved into `wt-notif-r3` before the Tier 2 review so the seat could read the round tree.
+- Silent blocking supersedes the earlier `error.feature_blocked` notice (owner 2026-12-22); the 67 notice mock was retired pre-catalogue.
 
 - Opened directly on the owner's "go onto round 3" (2026-12-22); round 2 merged (#388) and its
   worktree removed first.

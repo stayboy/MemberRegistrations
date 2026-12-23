@@ -15,6 +15,7 @@ import type {
 } from '../schemas/notifications.js';
 import { full, t, type GlossaryKey } from './glossary.js';
 import { compactDate, money, parseAmount, parseUssdDate, shortDate, truncate } from './format.js';
+import { domainState, isStateBlocked, type UssdDomainKey, type UssdScreenKey } from './screens.js';
 
 /** Every state the shipped menu tree can occupy, in registry order. */
 export const STATES = [
@@ -60,6 +61,7 @@ export const STATES = [
   'attendance.delegate_reason',
   'attendance.done',
   'notifications',
+  'notifications.upcoming',
   'notifications.item',
   'notifications.body',
   'notifications.duration',
@@ -285,6 +287,8 @@ export interface UssdSessionInfo {
     confirmed: boolean;
   } | null;
   anonymous: boolean;
+  /** The child screens an officer has blocked church-wide (round 3). */
+  blockedScreens?: readonly UssdScreenKey[];
   /** The channel's declared paged-list sizes; the reference is 3 events, 5 offerings and 3 notifications. */
   pageSize?: { events: number; offerings: number; notifications: number };
   /**
@@ -338,6 +342,14 @@ export interface UssdMemberDateNotice {
   kind: 'Notice' | 'Reminder';
   date: string;
   time: string;
+}
+
+/** One read-only Upcoming row: event label, plan kind and send_at's UTC date. */
+export interface UssdUpcomingRow {
+  eventName: string;
+  kind: 'announce' | 'reminder' | 'starts' | 'last' | 'change';
+  /** `YYYY-MM-DD` in UTC. */
+  date: string;
 }
 export interface CreateGroupInput {
   memberNo?: string;
@@ -442,6 +454,10 @@ export interface UssdServices {
   ): Promise<NotificationInboxList>;
   /** N-11: the member's stored settings and the live mutes and blocks. */
   notificationSettings(memberNo: string): Promise<MemberNotificationSettings>;
+  /** Round 3: the caller's materialised scheduled sends, soonest first, gated at send time. */
+  notificationUpcoming(memberNo: string): Promise<UssdUpcomingRow[]>;
+  /** Round 3: the child screens an officer has blocked church-wide. */
+  ussdBlockedScreens(): Promise<UssdScreenKey[]>;
   /** N-11: the event's period, when it carries one the summary can mute. */
   notificationPeriod(eventId: string | null): Promise<{ id: string; name: string } | null>;
   /** N-11: `1 Open` marks read on the keypress, never inside a render. */
@@ -612,6 +628,11 @@ export interface UssdContext {
   eventMuteUntil?: string | null;
   selectedEventReminderContext?: { id: string; name: string };
   memberDateField?: 'dob' | 'joined_on' | 'wedding_on' | null;
+  // -- round 3: Upcoming and screen-origin tracking for feature blocks -------
+  upcoming?: UssdUpcomingRow[];
+  upcomingPage?: number;
+  /** Which child screen opened the current derived state, for block staleness. */
+  screenOrigin?: UssdScreenKey;
 }
 
 export interface UssdOption {
@@ -875,6 +896,7 @@ const PARENTS: Record<UssdState, UssdState | null> = {
   'attendance.delegate_reason': 'attendance.delegate',
   'attendance.done': 'main',
   notifications: 'main',
+  'notifications.upcoming': 'notifications',
   'notifications.item': 'notifications',
   'notifications.body': 'notifications.item',
   'notifications.duration': 'notifications.item',
@@ -1069,24 +1091,67 @@ function offeringById(context: UssdContext, id: string): UssdOffering | undefine
   return context.offerings?.find((offering) => offering.id === id);
 }
 
+interface OfferingsEntry {
+  key: string;
+  action: 'give' | 'pledge' | 'pledges' | 'payments';
+  screen: UssdScreenKey;
+  label: GlossaryKey;
+}
+
+function offeringsEntries(session: UssdSessionInfo): OfferingsEntry[] {
+  const candidates: Array<{
+    action: OfferingsEntry['action'];
+    screen: UssdScreenKey;
+    label: GlossaryKey;
+  }> = session.anonymous
+    ? [{ action: 'give', screen: 'offerings.give', label: 'action.give' }]
+    : [
+        { action: 'give', screen: 'offerings.give', label: 'action.give' },
+        { action: 'pledge', screen: 'offerings.pledge', label: 'action.pledge' },
+        { action: 'pledges', screen: 'offerings.pledges', label: 'action.my_pledges' },
+        { action: 'payments', screen: 'offerings.payments', label: 'action.my_payments' },
+      ];
+  return candidates
+    .filter((entry) => screenIsOpen(session, entry.screen))
+    .map((entry, index) => ({ ...entry, key: String(index + 1) }));
+}
+
 function renderedOfferings(context: UssdContext, session: UssdSessionInfo): Rendered {
   const event = context.event;
   const head = [...noticeLines(context), truncate('event', event?.name ?? '')];
-  const actions: string[] = [`1 ${t('action.give')}`];
-  const options: UssdOption[] = [{ key: '1', label: t('action.give') }];
-  if (!session.anonymous) {
-    actions.push(
-      `2 ${t('action.pledge')}`,
-      `3 ${t('action.my_pledges')}`,
-      `4 ${t('action.my_payments')}`,
-    );
-    options.push(
-      { key: '2', label: t('action.pledge') },
-      { key: '3', label: t('action.my_pledges') },
-      { key: '4', label: t('action.my_payments') },
-    );
-  }
+  const entries = offeringsEntries(session);
+  const actions = entries.map((entry) => `${entry.key} ${t(entry.label)}`);
+  const options = entries.map((entry) => ({ key: entry.key, label: t(entry.label) }));
   return fittedScreen('offerings', context, session, { head, actions, data: [], options });
+}
+
+interface AttendanceEntry {
+  key: string;
+  action: 'day' | 'period' | 'present' | 'clocking';
+  screen: UssdScreenKey;
+  label: GlossaryKey;
+}
+
+function attendanceEntries(session: UssdSessionInfo, context: UssdContext): AttendanceEntry[] {
+  const candidates: Array<{
+    action: AttendanceEntry['action'];
+    screen: UssdScreenKey;
+    label: GlossaryKey;
+  }> = [
+    { action: 'day', screen: 'attendance.day', label: 'attendance.day' },
+    { action: 'period', screen: 'attendance.period', label: 'attendance.period' },
+    { action: 'present', screen: 'attendance.present', label: 'attendance.present' },
+  ];
+  if (context.memberContext?.isPresbyter) {
+    candidates.push({
+      action: 'clocking',
+      screen: 'attendance.clocking',
+      label: 'attendance.clocking',
+    });
+  }
+  return candidates
+    .filter((entry) => screenIsOpen(session, entry.screen))
+    .map((entry, index) => ({ ...entry, key: String(index + 1) }));
 }
 
 function renderedAmount(context: UssdContext, session: UssdSessionInfo): Rendered {
@@ -1438,9 +1503,10 @@ function renderedWelfareList(context: UssdContext, session: UssdSessionInfo): Re
   const actions: string[] = [];
   const data: string[] = [];
   const options: UssdOption[] = [];
+  const subscribeOpen = screenIsOpen(session, 'welfare.product');
   if (all.length === 0) {
     data.push(t('welfare.not_eligible'));
-  } else {
+  } else if (subscribeOpen) {
     visible.forEach((product, index) => {
       const key = String(index + 1);
       const name = truncate('offering', product.name);
@@ -1452,8 +1518,10 @@ function renderedWelfareList(context: UssdContext, session: UssdSessionInfo): Re
     actions.push(`0 ${t('nav.more')}`);
     options.push({ key: '0', label: t('nav.more') });
   }
-  actions.push(`8 ${t('welfare.my_services')}`);
-  options.push({ key: '8', label: t('welfare.my_services') });
+  if (screenIsOpen(session, 'welfare.my_services')) {
+    actions.push(`8 ${t('welfare.my_services')}`);
+    options.push({ key: '8', label: t('welfare.my_services') });
+  }
   return fittedScreen('welfare.list', context, session, {
     head,
     actions,
@@ -1612,6 +1680,23 @@ function notificationPageSize(session: UssdSessionInfo): number {
   return Math.max(1, session.pageSize?.notifications ?? 3);
 }
 
+/** The signed inbox is the 120-safe shape at both budgets: two rows, older behind 0 More. */
+function inboxPageSize(session: UssdSessionInfo): number {
+  return Math.min(2, notificationPageSize(session));
+}
+
+function blockedOf(session: UssdSessionInfo): ReadonlySet<UssdScreenKey> {
+  return new Set(session.blockedScreens ?? []);
+}
+
+function screenIsOpen(session: UssdSessionInfo, key: UssdScreenKey): boolean {
+  return !blockedOf(session).has(key);
+}
+
+function domainIsVisible(session: UssdSessionInfo, domain: UssdDomainKey): boolean {
+  return domainState(domain, blockedOf(session)) !== 'blocked';
+}
+
 function channelLabel(channel: 'email' | 'whatsapp' | 'sms' | null | undefined): string {
   if (channel === 'email') return t('notifications.channel_email');
   if (channel === 'whatsapp') return t('notifications.channel_whatsapp');
@@ -1659,7 +1744,8 @@ function messageTitle(message: NotificationInboxMessage): string {
  * machine lays every screen out to, so a frame that declares 150 narrows too.
  */
 function messageRowWidth(session: UssdSessionInfo): number {
-  return screenBudget(session) >= 182 ? 24 : 18;
+  // The fixed `7 Upcoming` action spends about two characters per row at 120.
+  return screenBudget(session) >= 182 ? 24 : 16;
 }
 
 /** `truncate` with a caller-chosen width, for the one dynamic width that is not fixed. */
@@ -1726,7 +1812,7 @@ export function packBody(
 }
 
 function renderedNotifications(context: UssdContext, session: UssdSessionInfo): Rendered {
-  const all = (context.notifications ?? []).slice(0, notificationPageSize(session));
+  const all = (context.notifications ?? []).slice(0, inboxPageSize(session));
   const pending = context.pendingCount ?? 0;
   const heading =
     pending > 0
@@ -1749,9 +1835,80 @@ function renderedNotifications(context: UssdContext, session: UssdSessionInfo): 
     actions.push(`0 ${t('nav.more')}`);
     options.push({ key: '0', label: t('nav.more') });
   }
-  actions.push(`8 ${t('menu.profile')}`);
-  options.push({ key: '8', label: t('menu.profile') });
+  if (screenIsOpen(session, 'notifications.upcoming')) {
+    actions.push(`7 ${t('notifications.upcoming')}`);
+    options.push({ key: '7', label: t('notifications.upcoming') });
+  }
+  if (screenIsOpen(session, 'profile.profile')) {
+    actions.push(`8 ${t('menu.profile')}`);
+    options.push({ key: '8', label: t('menu.profile') });
+  }
   return fittedScreen('notifications', context, session, { head, actions, data: [], options });
+}
+
+const UPCOMING_NAME_WIDTH = 17;
+
+function upcomingKindLabel(kind: UssdUpcomingRow['kind']): string {
+  switch (kind) {
+    case 'announce':
+      return t('notifications.kind_announce');
+    case 'reminder':
+      return t('notifications.kind_reminder');
+    case 'starts':
+      return t('notifications.kind_starts');
+    case 'last':
+      return t('notifications.kind_last');
+    case 'change':
+      return t('notifications.kind_change');
+  }
+}
+
+const UPCOMING_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+] as const;
+
+/** `12 Jan` from a UTC calendar date: the signed Upcoming row carries no year. */
+function upcomingDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const month = Number(match[2]);
+  return `${Number(match[3])} ${UPCOMING_MONTHS[month - 1] ?? match[2]}`;
+}
+
+function renderedUpcoming(context: UssdContext, session: UssdSessionInfo): Rendered {
+  const all = context.upcoming ?? [];
+  const size = notificationPageSize(session);
+  const page = context.upcomingPage ?? 0;
+  const visible = all.slice(page * size, (page + 1) * size);
+  const more = all.length > (page + 1) * size;
+  const head = [...noticeLines(context), t('notifications.upcoming')];
+  const data: string[] = [];
+  if (all.length === 0) {
+    data.push(t('notifications.nothing_upcoming'));
+  } else {
+    for (const row of visible) {
+      data.push(
+        `${truncateTo(row.eventName, UPCOMING_NAME_WIDTH)}${SEPARATOR}${upcomingKindLabel(row.kind)}${SEPARATOR}${upcomingDate(row.date)}`,
+      );
+    }
+  }
+  return fittedScreen('notifications.upcoming', context, session, {
+    head,
+    actions: [],
+    data,
+    more,
+  });
 }
 
 function renderedNotificationItem(context: UssdContext, session: UssdSessionInfo): Rendered {
@@ -2317,10 +2474,14 @@ function listActivities(
   const actions: string[] = [];
   const options: UssdOption[] = [];
 
+  const weekOpen = screenIsOpen(session, 'activities.week');
+  const dateOpen = screenIsOpen(session, 'activities.date');
   if (zero) {
     if (state === 'activities.week') {
-      actions.push(`1 ${t('activities.a_date')}`);
-      options.push({ key: '1', label: t('activities.a_date') });
+      if (dateOpen) {
+        actions.push(`1 ${t('activities.a_date')}`);
+        options.push({ key: '1', label: t('activities.a_date') });
+      }
     } else {
       if (context.activitiesNext) {
         head.push(nextEventLine(context.activitiesNext, context.activitiesDate ?? todayIso()));
@@ -2329,8 +2490,14 @@ function listActivities(
       } else {
         head.push(t('label.no_upcoming'));
       }
-      actions.push(`2 ${t('activities.this_week')}`);
-      options.push({ key: '2', label: t('activities.this_week') });
+      if (weekOpen) {
+        actions.push(`2 ${t('activities.this_week')}`);
+        options.push({ key: '2', label: t('activities.this_week') });
+      }
+      if (dateOpen) {
+        actions.push(`8 ${t('activities.a_date')}`);
+        options.push({ key: '8', label: t('activities.a_date') });
+      }
     }
     return fittedScreen(state, context, session, { head, actions, data: [], options });
   }
@@ -2340,11 +2507,11 @@ function listActivities(
     actions.push(activityLine(index + 1, activity));
     options.push({ key, label: truncate('event', activity.name) });
   });
-  if (all.length > (page + 1) * size || more) {
+  if ((all.length > (page + 1) * size || more) && weekOpen) {
     actions.push(`0 ${t('nav.more')}`);
     options.push({ key: '0', label: t('nav.more') });
   }
-  if (state === 'activities') {
+  if (state === 'activities' && dateOpen) {
     actions.push(`8 ${t('activities.a_date')}`);
     options.push({ key: '8', label: t('activities.a_date') });
   }
@@ -2384,19 +2551,9 @@ function renderedAttendance(
   const actions: string[] = [];
   const options: UssdOption[] = [];
   if (withActions) {
-    actions.push(
-      `1 ${t('attendance.day')}`,
-      `2 ${t('attendance.period')}`,
-      `3 ${t('attendance.present')}`,
-    );
-    options.push(
-      { key: '1', label: t('attendance.day') },
-      { key: '2', label: t('attendance.period') },
-      { key: '3', label: t('attendance.present') },
-    );
-    if (context.memberContext?.isPresbyter) {
-      actions.push(`4 ${t('attendance.clocking')}`);
-      options.push({ key: '4', label: t('attendance.clocking') });
+    for (const entry of attendanceEntries(session, context)) {
+      actions.push(`${entry.key} ${t(entry.label)}`);
+      options.push({ key: entry.key, label: t(entry.label) });
     }
     return fittedScreen('attendance', context, session, { head, actions, data, options });
   }
@@ -2436,7 +2593,7 @@ function renderedAttendanceEvent(context: UssdContext, session: UssdSessionInfo)
   }
   const actions: string[] = [];
   const options: UssdOption[] = [];
-  if (!report?.memberPresent) {
+  if (!report?.memberPresent && screenIsOpen(session, 'attendance.present')) {
     actions.push(`1 ${t('attendance.present')}`);
     options.push({ key: '1', label: t('attendance.present') });
   }
@@ -2488,7 +2645,7 @@ function renderedProfile(context: UssdContext, session: UssdSessionInfo): Render
     actions.push(`1 ${full('action.verify_contact')}`);
     options.push({ key: '1', label: full('action.verify_contact') });
   }
-  if (session.member) {
+  if (session.member && screenIsOpen(session, 'notifications.settings')) {
     actions.push(`2 ${t('profile.muted_notifications')}`);
     options.push({ key: '2', label: t('profile.muted_notifications') });
   }
@@ -2674,6 +2831,36 @@ function renderedRegister(
   );
 }
 
+const DOMAIN_MENU_KEY: Record<UssdDomainKey, GlossaryKey> = {
+  offerings: 'menu.offerings',
+  activities: 'menu.activities',
+  attendance: 'menu.attendance',
+  welfare: 'menu.welfare',
+  notifications: 'menu.notifications',
+  profile: 'menu.profile',
+  register: 'menu.register',
+};
+
+interface MainMenuEntry {
+  key: string;
+  label: string;
+  action: UssdDomainKey | 'exit';
+}
+
+function mainMenuEntries(session: UssdSessionInfo): MainMenuEntry[] {
+  const order: UssdDomainKey[] = session.anonymous
+    ? ['register', 'offerings', 'activities', 'attendance']
+    : ['offerings', 'activities', 'attendance', 'welfare', 'notifications', 'profile'];
+  const visible = order.filter((domain) => domainIsVisible(session, domain));
+  const entries: MainMenuEntry[] = visible.map((domain, index) => ({
+    key: String(index + 1),
+    label: t(DOMAIN_MENU_KEY[domain]),
+    action: domain,
+  }));
+  entries.push({ key: String(entries.length + 1), label: t('menu.exit'), action: 'exit' });
+  return entries;
+}
+
 /**
  * The pure screen renderer. Everything it needs is in the context; `services`
  * is part of the signature so a later state can read without widening it.
@@ -2687,25 +2874,14 @@ export function render(
   switch (state) {
     case 'main': {
       const head = [...noticeLines(context), t('nav.main')];
-      const entries = session.anonymous
-        ? [
-            { key: '1', label: t('menu.register') },
-            { key: '2', label: t('menu.offerings') },
-            { key: '3', label: t('menu.activities') },
-            { key: '4', label: t('menu.attendance') },
-            { key: '5', label: t('menu.exit') },
-          ]
-        : [
-            { key: '1', label: t('menu.offerings') },
-            { key: '2', label: t('menu.activities') },
-            { key: '3', label: t('menu.attendance') },
-            { key: '4', label: t('menu.welfare') },
-            { key: '5', label: t('menu.notifications') },
-            { key: '6', label: t('menu.profile') },
-            { key: '7', label: t('menu.exit') },
-          ];
+      const entries = mainMenuEntries(session);
       const actions = entries.map((entry) => `${entry.key} ${entry.label}`);
-      return fittedScreen('main', context, session, { head, actions, data: [], options: entries });
+      return fittedScreen('main', context, session, {
+        head,
+        actions,
+        data: [],
+        options: entries.map((entry) => ({ key: entry.key, label: entry.label })),
+      });
     }
     case 'offerings':
       return renderedOfferings(context, session);
@@ -2848,6 +3024,8 @@ export function render(
       return renderedAttendanceDone(context);
     case 'notifications':
       return renderedNotifications(context, session);
+    case 'notifications.upcoming':
+      return renderedUpcoming(context, session);
     case 'notifications.item':
       return renderedNotificationItem(context, session);
     case 'notifications.body':
@@ -2941,6 +3119,7 @@ async function openActivities(
   services: UssdServices,
   session: UssdSessionInfo,
   date: string,
+  screenOrigin: UssdScreenKey = 'activities.today',
 ): Promise<AdvanceResult> {
   const { viewer, memberContext } = await activityViewer(session, services);
   const activities = await services.activities(date, viewer);
@@ -2955,6 +3134,7 @@ async function openActivities(
       activitiesMore: activities.moreThisWeek,
       activitiesNext: activities.next,
       activity: undefined,
+      screenOrigin,
       notice: undefined,
     },
     done: false,
@@ -2976,6 +3156,7 @@ async function openWeek(
       memberContext: memberContext ?? { isPresbyter: false, presbyterRank: null },
       weekActivities: week,
       weekPage: 0,
+      screenOrigin: 'activities.week',
       notice: undefined,
     },
     done: false,
@@ -3167,7 +3348,7 @@ async function openNotifications(
   const inbox = await services.notificationInbox(
     session.member!.memberNo,
     cursor,
-    notificationPageSize(session),
+    inboxPageSize(session),
   );
   return {
     state: 'notifications',
@@ -3180,6 +3361,25 @@ async function openNotifications(
       selectedMessage: undefined,
       notificationPeriod: undefined,
       bodyPage: undefined,
+      notice: undefined,
+    },
+    done: false,
+  };
+}
+
+async function openUpcoming(
+  context: UssdContext,
+  services: UssdServices,
+  session: UssdSessionInfo,
+): Promise<AdvanceResult> {
+  const upcoming = await services.notificationUpcoming(session.member!.memberNo);
+  return {
+    state: 'notifications.upcoming',
+    context: {
+      ...baseContext(context),
+      upcoming,
+      upcomingPage: 0,
+      screenOrigin: 'notifications.upcoming',
       notice: undefined,
     },
     done: false,
@@ -3371,6 +3571,12 @@ export async function advance(
   services: UssdServices,
 ): Promise<AdvanceResult> {
   const value = input.trim();
+  const blocked = blockedOf(session);
+  // A stale frame inside a blocked screen or domain returns silently to the
+  // main menu, discarding page state: no notice, no domain name, no reason.
+  if (isStateBlocked(state, context, blocked)) {
+    return { state: 'main', context: baseContext(context), done: false };
+  }
 
   if (value === '00') {
     return { state: 'main', context: baseContext(context), done: false };
@@ -3445,7 +3651,9 @@ export async function advance(
   }
 
   if (state === 'main') {
-    if ((session.anonymous && value === '5') || (!session.anonymous && value === '7')) {
+    const entry = mainMenuEntries(session).find((candidate) => candidate.key === value);
+    if (!entry) return invalid(state, context, 'error.invalid_choice');
+    if (entry.action === 'exit') {
       return {
         state: 'main',
         context: baseContext(context),
@@ -3455,14 +3663,14 @@ export async function advance(
     }
 
     if (session.anonymous) {
-      if (value === '1') {
+      if (entry.action === 'register') {
         return {
           state: 'register.code',
           context: { ...baseContext(context), notice: undefined },
           done: false,
         };
       }
-      if (value === '2') {
+      if (entry.action === 'offerings') {
         const event = await services.currentEvent();
         if (!event) return noEvent(context, 'main');
         return {
@@ -3471,9 +3679,11 @@ export async function advance(
           done: false,
         };
       }
-      if (value === '3') return openActivities(context, services, session, todayIso());
+      if (entry.action === 'activities') {
+        return openActivities(context, services, session, todayIso());
+      }
       // Attendance needs a member; the anonymous entry answers Invalid choice.
-      if (value === '4') {
+      if (entry.action === 'attendance') {
         return {
           state: 'error',
           context: {
@@ -3487,7 +3697,7 @@ export async function advance(
       return invalid(state, context, 'error.invalid_choice');
     }
 
-    if (value === '1') {
+    if (entry.action === 'offerings') {
       const event = await services.currentEvent();
       if (!event) return noEvent(context, 'main');
       return {
@@ -3496,17 +3706,47 @@ export async function advance(
         done: false,
       };
     }
-    if (value === '2') return openActivities(context, services, session, todayIso());
-    if (value === '3') return openAttendance(context, services, session);
-    if (value === '4') return openWelfare(context, services, session);
-    if (value === '5') return openNotifications(context, services, session);
-    if (value === '6') return openProfile(context, services, session);
-    void value;
+    if (entry.action === 'activities') {
+      if (screenIsOpen(session, 'activities.today')) {
+        return openActivities(context, services, session, todayIso());
+      }
+      if (screenIsOpen(session, 'activities.week')) {
+        return openWeek(context, services, session, todayIso());
+      }
+      return {
+        state: 'activities.date',
+        context: { ...baseContext(context), screenOrigin: 'activities.date', notice: undefined },
+        done: false,
+      };
+    }
+    if (entry.action === 'attendance') return openAttendance(context, services, session);
+    if (entry.action === 'welfare') {
+      if (screenIsOpen(session, 'welfare.list')) return openWelfare(context, services, session);
+      if (screenIsOpen(session, 'welfare.my_services')) {
+        return openWelfareServices(context, services, session);
+      }
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    if (entry.action === 'notifications') {
+      if (screenIsOpen(session, 'notifications.inbox')) {
+        return openNotifications(context, services, session);
+      }
+      if (screenIsOpen(session, 'notifications.upcoming')) {
+        return openUpcoming(context, services, session);
+      }
+      if (screenIsOpen(session, 'notifications.settings')) {
+        return openNotificationSettings(context, services, session);
+      }
+      return invalid(state, context, 'error.invalid_choice');
+    }
+    if (entry.action === 'profile') return openProfile(context, services, session);
     return invalid(state, context, 'error.invalid_choice');
   }
 
   if (state === 'offerings') {
-    if (value === '1') {
+    const entry = offeringsEntries(session).find((candidate) => candidate.key === value);
+    if (!entry) return invalid(state, context, 'error.invalid_choice');
+    if (entry.action === 'give') {
       return {
         state: session.anonymous ? 'offerings.name' : 'offerings.amount',
         context: {
@@ -3522,7 +3762,7 @@ export async function advance(
       };
     }
     if (session.anonymous) return invalid(state, context, 'error.invalid_choice');
-    if (value === '2') {
+    if (entry.action === 'pledge') {
       return {
         state: 'offerings.amount',
         context: {
@@ -3537,7 +3777,7 @@ export async function advance(
         done: false,
       };
     }
-    if (value === '3') {
+    if (entry.action === 'pledges') {
       const pledges = await services.listPledges(session.member!.memberNo);
       if (pledges.length === 0) {
         return {
@@ -3564,7 +3804,7 @@ export async function advance(
         done: false,
       };
     }
-    if (value === '4') {
+    if (entry.action === 'payments') {
       const summary = await services.paymentsSummary(session.member!.memberNo);
       return {
         state: 'payments.summary',
@@ -3939,27 +4179,48 @@ export async function advance(
         return openActivities(context, services, session, context.activitiesNext.date);
       }
       if (value === '2') {
+        if (!screenIsOpen(session, 'activities.week')) {
+          return invalid(state, context, 'error.invalid_choice');
+        }
         return openWeek(context, services, session, context.activitiesDate ?? todayIso());
+      }
+      if (value === '8' && screenIsOpen(session, 'activities.date')) {
+        return {
+          state: 'activities.date',
+          context: { ...context, screenOrigin: 'activities.date', notice: undefined },
+          done: false,
+        };
       }
       return invalid(state, context, 'error.invalid_choice');
     }
 
     if (value === '0') {
-      if (!more) return invalid(state, context, 'error.invalid_choice');
+      if (!more || !screenIsOpen(session, 'activities.week')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
       const week = await services.activitiesWeek(
         context.activitiesDate ?? todayIso(),
         (await activityViewer(session, services)).viewer,
       );
       return {
         state: 'activities.week',
-        context: { ...context, weekActivities: week, weekPage: 0, notice: undefined },
+        context: {
+          ...context,
+          weekActivities: week,
+          weekPage: 0,
+          screenOrigin: 'activities.week',
+          notice: undefined,
+        },
         done: false,
       };
     }
     if (value === '8') {
+      if (!screenIsOpen(session, 'activities.date')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
       return {
         state: 'activities.date',
-        context: { ...context, notice: undefined },
+        context: { ...context, screenOrigin: 'activities.date', notice: undefined },
         done: false,
       };
     }
@@ -3973,6 +4234,8 @@ export async function advance(
         activity,
         activitiesDate: activity.sessionDate,
         activitiesBack: 'activities',
+        screenOrigin:
+          context.screenOrigin === 'activities.date' ? 'activities.date' : 'activities.today',
         attendanceSession: {
           id: activity.id,
           name: activity.name,
@@ -3990,10 +4253,10 @@ export async function advance(
     const page = context.weekPage ?? 0;
     const more = week.length > (page + 1) * size;
     if (week.length === 0) {
-      if (value === '1') {
+      if (value === '1' && screenIsOpen(session, 'activities.date')) {
         return {
           state: 'activities.date',
-          context: { ...context, notice: undefined },
+          context: { ...context, screenOrigin: 'activities.date', notice: undefined },
           done: false,
         };
       }
@@ -4018,6 +4281,7 @@ export async function advance(
         activity,
         activitiesDate: activity.sessionDate,
         activitiesBack: 'activities.week',
+        screenOrigin: 'activities.week',
         attendanceSession: {
           id: activity.id,
           name: activity.name,
@@ -4032,7 +4296,7 @@ export async function advance(
   if (state === 'activities.date') {
     const date = parseUssdDate(value, '0000-01-01');
     if (!date) return invalid(state, context, 'error.invalid_date');
-    return openActivities(context, services, session, date);
+    return openActivities(context, services, session, date, 'activities.date');
   }
 
   if (state === 'activities.event') {
@@ -4107,24 +4371,42 @@ export async function advance(
   }
 
   if (state === 'attendance') {
-    if (value === '1') {
-      return { state: 'attendance.day', context: { ...context, notice: undefined }, done: false };
+    if (value === '4' && !context.memberContext?.isPresbyter) {
+      return {
+        state: 'error',
+        context: {
+          ...context,
+          returnState: 'attendance',
+          messageKey: 'error.not_senior',
+          notice: undefined,
+        },
+        done: false,
+      };
     }
-    if (value === '2') {
+    const entry = attendanceEntries(session, context).find((candidate) => candidate.key === value);
+    if (!entry) return invalid(state, context, 'error.invalid_choice');
+    if (entry.action === 'day') {
+      return {
+        state: 'attendance.day',
+        context: { ...context, screenOrigin: 'attendance.day', notice: undefined },
+        done: false,
+      };
+    }
+    if (entry.action === 'period') {
       return {
         state: 'attendance.period',
-        context: { ...context, notice: undefined },
+        context: { ...context, screenOrigin: 'attendance.period', notice: undefined },
         done: false,
       };
     }
-    if (value === '3') {
+    if (entry.action === 'present') {
       return {
         state: 'attendance.code',
-        context: { ...context, notice: undefined },
+        context: { ...context, screenOrigin: 'attendance.present', notice: undefined },
         done: false,
       };
     }
-    if (value === '4') {
+    if (entry.action === 'clocking') {
       if (!context.memberContext?.isPresbyter) {
         return {
           state: 'error',
@@ -4139,7 +4421,7 @@ export async function advance(
       }
       return {
         state: 'attendance.clocking',
-        context: { ...context, notice: undefined },
+        context: { ...context, screenOrigin: 'attendance.clocking', notice: undefined },
         done: false,
       };
     }
@@ -4158,6 +4440,7 @@ export async function advance(
         attendanceDate: date,
         attendanceFrom: date,
         attendanceTo: date,
+        screenOrigin: 'attendance.day',
         notice: undefined,
       },
       done: false,
@@ -4183,6 +4466,7 @@ export async function advance(
         attendanceSummary: summary,
         attendanceFrom: from,
         attendanceTo: today,
+        screenOrigin: 'attendance.period',
         notice: undefined,
       },
       done: false,
@@ -4194,13 +4478,15 @@ export async function advance(
   }
 
   if (state === 'attendance.event') {
-    if (value !== '1') return invalid(state, context, 'error.invalid_choice');
+    if (value !== '1' || !screenIsOpen(session, 'attendance.present')) {
+      return invalid(state, context, 'error.invalid_choice');
+    }
     if (context.attendanceEvent?.memberPresent) {
       return invalid(state, context, 'error.already_clocked');
     }
     return {
       state: 'attendance.code',
-      context: { ...context, notice: undefined },
+      context: { ...context, screenOrigin: 'attendance.present', notice: undefined },
       done: false,
     };
   }
@@ -4521,7 +4807,15 @@ export async function advance(
         done: false,
       };
     }
-    if (value === '8') return openWelfareServices(context, services, session);
+    if (value === '8') {
+      if (!screenIsOpen(session, 'welfare.my_services')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return openWelfareServices(context, services, session);
+    }
+    if (!screenIsOpen(session, 'welfare.product')) {
+      return invalid(state, context, 'error.invalid_choice');
+    }
     if (!/^\d+$/.test(value)) return invalid(state, context, 'error.invalid_choice');
     const index = Number(value);
     if (index < 1 || index > visible.length) {
@@ -4683,7 +4977,21 @@ export async function advance(
         context.notificationCursor,
       );
     }
-    if (value === '8') return openProfile(context, services, session);
+    if (value === '7') {
+      if (!screenIsOpen(session, 'notifications.upcoming')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return openUpcoming(context, services, session);
+    }
+    if (value === '8') {
+      if (!screenIsOpen(session, 'profile.profile')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return openProfile(context, services, session);
+    }
+    if (!screenIsOpen(session, 'notifications.item')) {
+      return invalid(state, context, 'error.invalid_choice');
+    }
     const index = parseIndex(value, all.length);
     const message = index === null ? undefined : all[index - 1];
     if (!message) return invalid(state, context, 'error.invalid_choice');
@@ -4700,6 +5008,24 @@ export async function advance(
       },
       done: false,
     };
+  }
+
+  if (state === 'notifications.upcoming') {
+    if (value === '0') {
+      const all = context.upcoming ?? [];
+      const size = notificationPageSize(session);
+      const page = context.upcomingPage ?? 0;
+      if (!(all.length > (page + 1) * size)) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
+      return {
+        state,
+        context: { ...context, upcomingPage: page + 1, notice: undefined },
+        done: false,
+      };
+    }
+    // Rows are inert display lines; only 0, 9 and 00 accept input.
+    return invalid(state, context, 'error.invalid_choice');
   }
 
   if (state === 'notifications.item') {
@@ -5385,6 +5711,9 @@ export async function advance(
 
   if (state === 'profile') {
     if (value === '2' && session.member) {
+      if (!screenIsOpen(session, 'notifications.settings')) {
+        return invalid(state, context, 'error.invalid_choice');
+      }
       return openNotificationSettings(context, services, session);
     }
     // MR-54/MR-55: only the offered action is accepted; a hidden action (already

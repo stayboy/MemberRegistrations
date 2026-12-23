@@ -68,6 +68,7 @@ import { subscriptionsRouter } from './routes/subscriptions.js';
 import { verificationRouter, publicVerificationRouter } from './routes/verification.js';
 import { devUssdRouter } from './routes/dev-ussd.js';
 import { ussdRouter } from './routes/ussd.js';
+import { ussdMenuRouter } from './routes/ussd-menu.js';
 import {
   notificationPlansRouter,
   notificationPlansLandingRouter,
@@ -512,6 +513,7 @@ export function createApp(options: AppOptions): Express {
   // Registered before /events so /events/:eventId/codes reaches this router.
   v1.use(attendanceCodesRouter(attendanceCodes));
   v1.use('/events', eventsRouter(events, clocking, headcounts, offeringCounts));
+  v1.use('/ussd-menu', ussdMenuRouter(options.db));
   v1.use('/registration-requests', registrationRequestsRouter(registrationRequests));
   v1.use('/shepherding', shepherdingRouter(shepherding));
 

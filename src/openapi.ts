@@ -276,6 +276,16 @@ import {
   subscriptionPaymentListSchema,
   subscriptionPaymentSchema,
 } from './schemas/subscriptions.js';
+import {
+  ussdMenuAuditEntrySchema,
+  ussdMenuBlockInputSchema,
+  ussdMenuBlockResultSchema,
+  ussdMenuDomainSchema,
+  ussdMenuLandingSchema,
+  ussdMenuScreenSchema,
+  ussdMenuUnblockInputSchema,
+  ussdMenuUnblockResultSchema,
+} from './schemas/ussd-menu.js';
 
 type JsonSchema = Record<string, unknown>;
 
@@ -1468,6 +1478,62 @@ const legacySeriesExample = {
   exceptions: [{ date: '2026-12-27', kind: 'cancelled', note: 'Christmas break' }],
 };
 
+const ussdMenuLandingExample = {
+  domains: [
+    {
+      key: 'offerings',
+      label: 'Offerings',
+      state: 'partial',
+      childCount: 4,
+      blockedCount: 3,
+      screens: [
+        { key: 'offerings.give', label: 'Give', blocked: true },
+        { key: 'offerings.pledge', label: 'Pledge', blocked: true },
+        { key: 'offerings.pledges', label: 'My pledges', blocked: true },
+        { key: 'offerings.payments', label: 'My payments', blocked: false },
+      ],
+    },
+    {
+      key: 'notifications',
+      label: 'Notifications',
+      state: 'open',
+      childCount: 4,
+      blockedCount: 0,
+      screens: [
+        { key: 'notifications.inbox', label: 'Inbox', blocked: false },
+        { key: 'notifications.item', label: 'Item', blocked: false },
+        { key: 'notifications.settings', label: 'Alert settings', blocked: false },
+        { key: 'notifications.upcoming', label: 'Upcoming', blocked: false },
+      ],
+    },
+  ],
+  audit: [
+    {
+      id: '6f4d6a3e-2a0c-4a4b-9c2e-3f4a5b6c7d8e',
+      batchId: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      domain: 'offerings',
+      domainLabel: 'Offerings',
+      screenKey: 'offerings.give',
+      screenLabel: 'Give',
+      blocked: true,
+      actor: 'officer-1',
+      reason: 'Carrier budget: trim menus',
+      at: '2026-12-22T09:41:00.000Z',
+    },
+  ],
+  auditTotal: 1,
+};
+
+const ussdMenuBlockResultExample = {
+  blocked: ['offerings.give', 'offerings.pledge'],
+  batchId: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+};
+
+const ussdMenuUnblockResultExample = {
+  unblocked: ['offerings.give'],
+  batchId: '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+};
+
 export function buildOpenApiDocument(): Record<string, unknown> {
   return {
     openapi: '3.1.0',
@@ -1762,6 +1828,14 @@ export function buildOpenApiDocument(): Record<string, unknown> {
         ),
         NotificationPlanPreviewBlock: toSchema(notificationPlanPreviewBlockSchema, 'output'),
         NotificationPlanPreview: toSchema(notificationPlanPreviewSchema, 'output'),
+        UssdMenuScreen: toSchema(ussdMenuScreenSchema, 'output'),
+        UssdMenuDomain: toSchema(ussdMenuDomainSchema, 'output'),
+        UssdMenuAuditEntry: toSchema(ussdMenuAuditEntrySchema, 'output'),
+        UssdMenuLanding: toSchema(ussdMenuLandingSchema, 'output'),
+        UssdMenuBlockInput: toSchema(ussdMenuBlockInputSchema, 'input'),
+        UssdMenuBlockResult: toSchema(ussdMenuBlockResultSchema, 'output'),
+        UssdMenuUnblockInput: toSchema(ussdMenuUnblockInputSchema, 'input'),
+        UssdMenuUnblockResult: toSchema(ussdMenuUnblockResultSchema, 'output'),
       },
     },
     paths: {
@@ -4762,6 +4836,97 @@ export function buildOpenApiDocument(): Record<string, unknown> {
             401: unauthorized,
             404: notFound,
             409: conflict,
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/ussd-menu': {
+        get: {
+          summary: 'Read the church-wide USSD menu blocks and their audit',
+          description:
+            'Returns the seven top-level USSD domains in member-menu order with their child screens, the derived Open/Partial/Blocked state and child counts, and the latest 50 append-only audit rows newest first. Blocks are manual policy, independent of plan caps, and the officer-facing reason is never shown to members. Cache-Control: no-store.',
+          responses: {
+            200: {
+              description: 'The domains, screens and latest audit rows.',
+              content: {
+                'application/json': {
+                  schema: ref('UssdMenuLanding'),
+                  examples: { current: { value: ussdMenuLandingExample } },
+                },
+              },
+            },
+            401: unauthorized,
+          },
+        },
+      },
+
+      '/v1/ussd-menu/block': {
+        post: {
+          summary: 'Block one or more USSD child screens with one shared reason',
+          description:
+            'Blocks every named child screen church-wide with one trimmed required reason (1-500 characters; `422 reason_required` / `422 reason_too_long`). The batch is atomic: every key must be known and currently open in one transaction, and any unknown or already-blocked key refuses the whole batch with `409 stale_selection` and zero audit rows. Each blocked screen writes one append-only audit row sharing the reason, actor (X-Actor-Id), timestamp and batch id.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: ref('UssdMenuBlockInput'),
+                examples: {
+                  bulk: {
+                    value: {
+                      screenKeys: ['offerings.give', 'offerings.pledge'],
+                      reason: 'Carrier budget: trim menus',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'The blocked screen keys and the shared batch id.',
+              content: {
+                'application/json': {
+                  schema: ref('UssdMenuBlockResult'),
+                  examples: { blocked: { value: ussdMenuBlockResultExample } },
+                },
+              },
+            },
+            401: unauthorized,
+            409: problem('One or more selected screens are already blocked or unknown.'),
+            422: validation,
+          },
+        },
+      },
+
+      '/v1/ussd-menu/unblock': {
+        post: {
+          summary: 'Unblock one USSD child screen',
+          description:
+            'Unblocks one child screen with no reason; the append-only audit row records `blocked=false` and a null reason, with the actor (X-Actor-Id), timestamp and a batch id. An unknown screen key is `422 validation_error`; a screen that is not currently blocked is `409 stale_selection`.',
+          parameters: [actorHeader],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: ref('UssdMenuUnblockInput'),
+                examples: { one: { value: { screenKey: 'offerings.give' } } },
+              },
+            },
+          },
+          responses: {
+            200: {
+              description: 'The unblocked screen key and its batch id.',
+              content: {
+                'application/json': {
+                  schema: ref('UssdMenuUnblockResult'),
+                  examples: { unblocked: { value: ussdMenuUnblockResultExample } },
+                },
+              },
+            },
+            401: unauthorized,
+            409: problem('The screen is not currently blocked.'),
             422: validation,
           },
         },

@@ -54,4 +54,17 @@ describe('contextual section resolution', () => {
     const ussd = SECTIONS.find((section) => section.id === 'ussd');
     expect(ussd?.items.map((item) => item.path)).not.toContain('/ussd/headcount');
   });
+
+  it('places USSD menu in Admin after Ministries', () => {
+    const admin = SECTIONS.find((section) => section.id === 'admin');
+    expect(admin?.items.map((item) => item.label)).toEqual([
+      'Ministries',
+      'USSD menu',
+      'API connection',
+      'Settings',
+    ]);
+    expect(navItemForPath('/admin/ussd-menu').label).toBe('USSD menu');
+    expect(sectionForPath('/admin/ussd-menu').id).toBe('admin');
+    expect(titleForPath('/admin/ussd-menu')).toBe('USSD menu');
+  });
 });

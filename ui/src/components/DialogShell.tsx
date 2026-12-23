@@ -46,6 +46,8 @@ export interface DialogShellProps {
   readonly pendingLabel?: string;
   /** Refuses the close while a request is in flight (`ConfirmDialog`'s rule). */
   readonly closeBlocked?: boolean;
+  /** Unmount the surface as soon as the dialog closes instead of waiting out the exit motion. */
+  readonly unmountOnClose?: boolean;
   readonly onConfirm?: () => void;
   readonly onCancel: () => void;
   /** A layout class for `DialogContent`, so a caller keeps its own body. */
@@ -64,6 +66,7 @@ export function DialogShell({
   confirmDisabled = false,
   pendingLabel,
   closeBlocked = false,
+  unmountOnClose = true,
   onConfirm,
   onCancel,
   contentClassName,
@@ -72,6 +75,7 @@ export function DialogShell({
   return (
     <Dialog
       open={open}
+      unmountOnClose={unmountOnClose}
       onOpenChange={(_, data) => {
         if (!data.open && !closeBlocked) onCancel();
       }}

@@ -133,6 +133,11 @@ const PlansLandingPage = lazy(() =>
     default: page,
   })),
 );
+const AdminUssdMenuPage = lazy(() =>
+  import('../pages/AdminUssdMenuPage').then(({ AdminUssdMenuPage: page }) => ({
+    default: page,
+  })),
+);
 const EventPlanPage = lazy(() =>
   import('../pages/notifications/EventPlanPage').then(({ EventPlanPage: page }) => ({
     default: page,
@@ -285,6 +290,7 @@ export const router = createHashRouter([
           { path: 'ussd/claims', element: <UssdClaimsPage /> },
           { path: 'ussd/simulator', element: <UssdSimulatorPage /> },
           { path: 'admin/ministries', element: placeholder('admin', '/admin/ministries') },
+          { path: 'admin/ussd-menu', element: <AdminUssdMenuPage /> },
           {
             // The Notifications sub-nav's **Defaults** hand-off; the Admin editor
             // owns this page, so the Admin section owns the route (FR-31/FR-49).

@@ -82,7 +82,12 @@ describe('USSD screen budget (182 and 120)', () => {
 
 describe('the notification empty states', () => {
   const cases: Array<[string, () => UssdContext, GlossaryKey, string[]]> = [
-    ['notifications', emptyInboxContext, 'notifications.empty', ['8 Profile', '9 Back']],
+    [
+      'notifications',
+      emptyInboxContext,
+      'notifications.empty',
+      ['7 Upcoming', '8 Profile', '9 Back'],
+    ],
     ['notifications.muted_items', emptyMutedContext, 'notifications.no_mutes', ['9 Back']],
   ];
 

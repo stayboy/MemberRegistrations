@@ -27,6 +27,8 @@ import type { PaymentGroupRepository } from '../repos/payment-groups.js';
 import type { PledgeRepository } from '../repos/pledges.js';
 import type { NotificationPreferenceRepository } from '../repos/notification-preferences.js';
 import { eventPeriodId } from '../repos/notification-recipients.js';
+import { listUpcomingSends } from '../repos/member-upcoming.js';
+import { listBlockedScreenKeys } from '../repos/ussd-feature-blocks.js';
 import { periodById } from '../domain/periods.js';
 import { EVENT_PERIOD_IDS, type EventPeriodId } from '../schemas/events.js';
 import {
@@ -863,6 +865,14 @@ export function createUssdServices(deps: UssdServiceDeps): UssdServices {
 
     async notificationSettings(memberNo) {
       return deps.preferences.settingsFor(memberNo);
+    },
+
+    async notificationUpcoming(memberNo) {
+      return listUpcomingSends(deps.db, memberNo);
+    },
+
+    async ussdBlockedScreens() {
+      return [...(await listBlockedScreenKeys(deps.db))];
     },
 
     async notificationPeriod(eventId) {

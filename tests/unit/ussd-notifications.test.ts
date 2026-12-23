@@ -136,15 +136,15 @@ describe('the inbox row', () => {
     expect(rendered.text.split('\n')[0]).toBe('Notifications');
   });
 
-  it('narrows the row name to 18 at 120 and keeps two rows inside the budget', () => {
+  it('narrows the row name to 16 at 120 and keeps two rows plus Upcoming inside the budget', () => {
     const messages = notificationMessages();
-    const eighteen = 'Convention Opening';
-    expect(eighteen).toHaveLength(18);
+    const sixteen = 'Convention Openi';
+    expect(sixteen).toHaveLength(16);
     const context: UssdContext = {
       ...contextFor('notifications'),
       notifications: [
-        { ...messages[0]!, eventName: eighteen },
-        { ...messages[1]!, eventName: eighteen },
+        { ...messages[0]!, eventName: sixteen },
+        { ...messages[1]!, eventName: sixteen },
       ],
       pendingCount: 2,
       notificationCursor: undefined,
@@ -154,13 +154,14 @@ describe('the inbox row', () => {
 
     expect(rendered.text.length).toBeLessThanOrEqual(120);
     expect(isGsm7(rendered.text)).toBe(true);
-    expect(rendered.text).toContain(`1 ${eighteen} - 9 Nov`);
-    expect(rendered.text).toContain(`2 ${eighteen} - 9 Nov`);
+    expect(rendered.text).toContain(`1 ${sixteen} - 9 Nov`);
+    expect(rendered.text).toContain(`2 ${sixteen} - 9 Nov`);
+    expect(rendered.text).toContain('7 Upcoming');
     // The 24-character width at 182 would put this frame over the budget.
     expect(rendered.text).not.toContain('...');
   });
 
-  it('truncates a 24-character name to the 18-character row width at 120', () => {
+  it('truncates a 24-character name to the 16-character row width at 120', () => {
     const messages = notificationMessages();
     const wide = 'Convention Opening Night';
     expect(wide).toHaveLength(24);
@@ -173,7 +174,7 @@ describe('the inbox row', () => {
 
     const rendered = render('notifications', context, sessionFor(120), services);
 
-    expect(rendered.text).toContain('1 Convention Open... - 9 Nov');
+    expect(rendered.text).toContain('1 Convention Op... - 9 Nov');
     expect(rendered.text.length).toBeLessThanOrEqual(120);
   });
 

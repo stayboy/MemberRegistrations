@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { ValidationError } from '../errors/domain-errors.js';
 import type { UssdRepository, UssdSessionRow } from '../repos/ussd.js';
 import { t } from './glossary.js';
+import { isStateBlocked, type UssdScreenKey } from './screens.js';
 import {
   advance,
   render,
@@ -73,12 +74,14 @@ function sessionInfo(
   member: Awaited<ReturnType<UssdRepository['findOwnedMember']>>,
   pageSize: { events: number; offerings: number; notifications: number },
   budget: number,
+  blockedScreens: readonly UssdScreenKey[],
 ): UssdSessionInfo {
   return {
     phone,
     phoneHash,
     member,
     anonymous: member === null,
+    blockedScreens,
     pageSize,
     budget,
   };
@@ -108,7 +111,16 @@ export async function runUssdFrame(
   }
 
   const member = await repo.findOwnedMember(phone);
-  const info = sessionInfo(phone, phoneHash, member, options.pageSize, options.budget);
+  const blockedScreens = services.ussdBlockedScreens ? await services.ussdBlockedScreens() : [];
+  const blockedSet = new Set(blockedScreens);
+  const info = sessionInfo(
+    phone,
+    phoneHash,
+    member,
+    options.pageSize,
+    options.budget,
+    blockedScreens,
+  );
   const input = frame.input.trim();
 
   let session: UssdSessionRow | null = null;
@@ -143,7 +155,14 @@ export async function runUssdFrame(
   let rendered: Rendered;
   let done = false;
 
-  if (expiredNotice) {
+  if (isStateBlocked(state, context, blockedSet)) {
+    // A stale session inside a blocked screen or domain returns silently to
+    // the main menu, with no notice, domain name or reason.
+    state = 'main';
+    context = {};
+    rendered = render('main', context, info, services);
+    if (input !== '') lastInputSeq = frame.seq;
+  } else if (expiredNotice) {
     const main = render('main', {}, info, services);
     state = 'main';
     context = {};
@@ -163,7 +182,12 @@ export async function runUssdFrame(
     context = result.context;
     lastInputSeq = frame.seq;
     done = result.done;
-    if (result.text !== undefined) {
+    if (isStateBlocked(state, context, blockedSet)) {
+      state = 'main';
+      context = {};
+      done = false;
+      rendered = render('main', context, info, services);
+    } else if (result.text !== undefined) {
       rendered = { state, text: result.text, done, options: [], context };
     } else {
       rendered = render(state, context, info, services);

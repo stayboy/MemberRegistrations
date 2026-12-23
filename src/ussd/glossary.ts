@@ -324,6 +324,16 @@ export const GLOSSARY = {
     short: 'No attendance or offerings',
   },
   'activities.pick_one_open': { full: 'Pick one to open', short: 'Pick one to open' },
+  'notifications.upcoming': { full: 'Upcoming', short: 'Upcoming' },
+  'notifications.nothing_upcoming': {
+    full: 'Nothing upcoming',
+    short: 'Nothing upcoming',
+  },
+  'notifications.kind_announce': { full: 'Notice', short: 'Notice' },
+  'notifications.kind_reminder': { full: 'Reminder', short: 'Reminder' },
+  'notifications.kind_starts': { full: 'Starts', short: 'Starts' },
+  'notifications.kind_last': { full: 'Last call', short: 'Last call' },
+  'notifications.kind_change': { full: 'Change', short: 'Change' },
 } as const satisfies Record<string, { full: string; short: string }>;
 
 export type GlossaryKey = keyof typeof GLOSSARY;

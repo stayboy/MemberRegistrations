@@ -56,6 +56,10 @@ describe('the Notifications routes', () => {
     expect(paths).toContain('admin/defaults');
   });
 
+  it('registers the Admin USSD menu landing', () => {
+    expect(paths).toContain('admin/ussd-menu');
+  });
+
   it('redirects /notifications to the landing', () => {
     const notifications = findRoute(tree, 'notifications');
     expect(notifications).toBeDefined();

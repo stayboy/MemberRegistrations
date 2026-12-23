@@ -23423,6 +23423,296 @@
           "memberDateSendWarningThreshold"
         ],
         "additionalProperties": false
+      },
+      "UssdMenuScreen": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "boolean"
+          }
+        },
+        "required": ["key", "label", "blocked"],
+        "additionalProperties": false
+      },
+      "UssdMenuDomain": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "partial", "blocked"]
+          },
+          "childCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "blockedCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "screens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "blocked": {
+                  "type": "boolean"
+                }
+              },
+              "required": ["key", "label", "blocked"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["key", "label", "state", "childCount", "blockedCount", "screens"],
+        "additionalProperties": false
+      },
+      "UssdMenuAuditEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "domainLabel": {
+            "type": "string"
+          },
+          "screenKey": {
+            "type": "string"
+          },
+          "screenLabel": {
+            "type": "string"
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "actor": {
+            "type": "string"
+          },
+          "reason": {
+            "type": ["string", "null"]
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "batchId",
+          "domain",
+          "domainLabel",
+          "screenKey",
+          "screenLabel",
+          "blocked",
+          "actor",
+          "reason",
+          "at"
+        ],
+        "additionalProperties": false
+      },
+      "UssdMenuLanding": {
+        "type": "object",
+        "properties": {
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["open", "partial", "blocked"]
+                },
+                "childCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "blockedCount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "screens": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "blocked": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["key", "label", "blocked"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["key", "label", "state", "childCount", "blockedCount", "screens"],
+              "additionalProperties": false
+            }
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "batchId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "domainLabel": {
+                  "type": "string"
+                },
+                "screenKey": {
+                  "type": "string"
+                },
+                "screenLabel": {
+                  "type": "string"
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "actor": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": ["string", "null"]
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "batchId",
+                "domain",
+                "domainLabel",
+                "screenKey",
+                "screenLabel",
+                "blocked",
+                "actor",
+                "reason",
+                "at"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "auditTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["domains", "audit", "auditTotal"],
+        "additionalProperties": false
+      },
+      "UssdMenuBlockInput": {
+        "type": "object",
+        "properties": {
+          "screenKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": ["string", "null"]
+          }
+        },
+        "required": ["screenKeys"]
+      },
+      "UssdMenuBlockResult": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["blocked", "batchId"],
+        "additionalProperties": false
+      },
+      "UssdMenuUnblockInput": {
+        "type": "object",
+        "properties": {
+          "screenKey": {
+            "type": "string"
+          }
+        },
+        "required": ["screenKey"]
+      },
+      "UssdMenuUnblockResult": {
+        "type": "object",
+        "properties": {
+          "unblocked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "batchId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": ["unblocked", "batchId"],
+        "additionalProperties": false
       }
     }
   },
@@ -34277,6 +34567,282 @@
           },
           "409": {
             "description": "The request conflicts with the current state.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ussd-menu": {
+      "get": {
+        "summary": "Read the church-wide USSD menu blocks and their audit",
+        "description": "Returns the seven top-level USSD domains in member-menu order with their child screens, the derived Open/Partial/Blocked state and child counts, and the latest 50 append-only audit rows newest first. Blocks are manual policy, independent of plan caps, and the officer-facing reason is never shown to members. Cache-Control: no-store.",
+        "responses": {
+          "200": {
+            "description": "The domains, screens and latest audit rows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UssdMenuLanding"
+                },
+                "examples": {
+                  "current": {
+                    "value": {
+                      "domains": [
+                        {
+                          "key": "offerings",
+                          "label": "Offerings",
+                          "state": "partial",
+                          "childCount": 4,
+                          "blockedCount": 3,
+                          "screens": [
+                            {
+                              "key": "offerings.give",
+                              "label": "Give",
+                              "blocked": true
+                            },
+                            {
+                              "key": "offerings.pledge",
+                              "label": "Pledge",
+                              "blocked": true
+                            },
+                            {
+                              "key": "offerings.pledges",
+                              "label": "My pledges",
+                              "blocked": true
+                            },
+                            {
+                              "key": "offerings.payments",
+                              "label": "My payments",
+                              "blocked": false
+                            }
+                          ]
+                        },
+                        {
+                          "key": "notifications",
+                          "label": "Notifications",
+                          "state": "open",
+                          "childCount": 4,
+                          "blockedCount": 0,
+                          "screens": [
+                            {
+                              "key": "notifications.inbox",
+                              "label": "Inbox",
+                              "blocked": false
+                            },
+                            {
+                              "key": "notifications.item",
+                              "label": "Item",
+                              "blocked": false
+                            },
+                            {
+                              "key": "notifications.settings",
+                              "label": "Alert settings",
+                              "blocked": false
+                            },
+                            {
+                              "key": "notifications.upcoming",
+                              "label": "Upcoming",
+                              "blocked": false
+                            }
+                          ]
+                        }
+                      ],
+                      "audit": [
+                        {
+                          "id": "6f4d6a3e-2a0c-4a4b-9c2e-3f4a5b6c7d8e",
+                          "batchId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+                          "domain": "offerings",
+                          "domainLabel": "Offerings",
+                          "screenKey": "offerings.give",
+                          "screenLabel": "Give",
+                          "blocked": true,
+                          "actor": "officer-1",
+                          "reason": "Carrier budget: trim menus",
+                          "at": "2026-12-22T09:41:00.000Z"
+                        }
+                      ],
+                      "auditTotal": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ussd-menu/block": {
+      "post": {
+        "summary": "Block one or more USSD child screens with one shared reason",
+        "description": "Blocks every named child screen church-wide with one trimmed required reason (1-500 characters; `422 reason_required` / `422 reason_too_long`). The batch is atomic: every key must be known and currently open in one transaction, and any unknown or already-blocked key refuses the whole batch with `409 stale_selection` and zero audit rows. Each blocked screen writes one append-only audit row sharing the reason, actor (X-Actor-Id), timestamp and batch id.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UssdMenuBlockInput"
+              },
+              "examples": {
+                "bulk": {
+                  "value": {
+                    "screenKeys": ["offerings.give", "offerings.pledge"],
+                    "reason": "Carrier budget: trim menus"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The blocked screen keys and the shared batch id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UssdMenuBlockResult"
+                },
+                "examples": {
+                  "blocked": {
+                    "value": {
+                      "blocked": ["offerings.give", "offerings.pledge"],
+                      "batchId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One or more selected screens are already blocked or unknown.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request body or query parameters.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ussd-menu/unblock": {
+      "post": {
+        "summary": "Unblock one USSD child screen",
+        "description": "Unblocks one child screen with no reason; the append-only audit row records `blocked=false` and a null reason, with the actor (X-Actor-Id), timestamp and a batch id. An unknown screen key is `422 validation_error`; a screen that is not currently blocked is `409 stale_selection`.",
+        "parameters": [
+          {
+            "name": "X-Actor-Id",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UssdMenuUnblockInput"
+              },
+              "examples": {
+                "one": {
+                  "value": {
+                    "screenKey": "offerings.give"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The unblocked screen key and its batch id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UssdMenuUnblockResult"
+                },
+                "examples": {
+                  "unblocked": {
+                    "value": {
+                      "unblocked": ["offerings.give"],
+                      "batchId": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The screen is not currently blocked.",
             "content": {
               "application/problem+json": {
                 "schema": {
