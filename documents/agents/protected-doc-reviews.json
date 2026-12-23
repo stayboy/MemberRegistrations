@@ -595,6 +595,17 @@
       "at": "2026-12-22T22:05:07.164Z",
       "reason": "changes: round-3 Admin landing set signed by owner 2026-12-22 — new 30-admin-ussd-menu (tri-state parents + child checkboxes, batch history example), 30b-admin-ussd-menu-confirm (enumerates every selected menu with in-dialog deselect, dialog grows vertically with internal list scroll, tinted backdrop), 30c-admin-ussd-menu-blocked (post-bulk success, batch audit rows). why: owner signed after corrections (parent+child selection, dialog enumeration/deselect, growth/backdrop); parent recomputed all PNG digests and matched. rejected: per-row inline block composers; domain-only selection.",
       "attestation": "Section 10a ACCEPT (conditional on parent verification, closed) by mistral-large-4: signed fields consistent, sibling html sources, parent recomputed the 3 PNG digests and matched; no PII/secrets."
+    },
+    {
+      "path": ".github/merge-policy.md",
+      "sha256": "8a6b07afa6789e73000a420ac08408530cddf0db33030ef3e49a870f57010929",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mistral-large-4, off-peak first rank, 2026-12-23)",
+      "model": "mistral-large-4",
+      "fallbackReason": "Off-peak §10a lead per the 2026-12-22 ranking (build 0813 retired for ollama; mistral-large-4 first). Re-reviews the interview row extracted from the stale chore/interview-verb worktree onto current main bytes; the earlier 2026-12-21 1214-seat review covered a stale base and is superseded by this entry.",
+      "reason": "changes: one new Verb-glossary row after `restore`: `interview` captures an external source (article, interview or paper) into a spec draft with the `to-spec` skill, then grills it — read the source, write the draft spec under documents/specs/ in repo spec format including its Vocabulary, then run a grill-me round before any implementation; no commit/push/PR/merge/code change is authorised by the word itself. why: owner direction 2026-12-23, make out the interview verb from the stale chore/interview-verb branch and resume the parked feature with it. rejected: defining the verb in AGENTS.md instead of the glossary it owns; implied git/code rights.",
+      "verdict": "accepted",
+      "attestation": "Section 10a ACCEPT on exact current bytes by mistral-large-4 (off-peak lead): additive one-row change after restore, row style matches neighbours and the authorises/never phrasing; aligns with §§2, 9, 16, 17 and to-spec/documents/specs + Vocabulary convention; Prettier clean; no other lines touched.",
+      "at": "2026-12-23T08:16:59.843Z"
     }
   ],
   "previousWindowSeats": [
