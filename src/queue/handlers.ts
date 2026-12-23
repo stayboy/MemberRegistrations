@@ -18,6 +18,7 @@ import {
   dispatchDueMemberEventReminders,
 } from '../repos/member-reminders.js';
 import { generateMemberDateOccurrences } from '../repos/member-date-occurrences.js';
+import { sweepOccurrenceTriggers } from '../repos/occurrence-triggers.js';
 
 export { NOTIFICATION_REMINDER_KIND };
 
@@ -111,6 +112,10 @@ export async function runNotificationTick(
   queue: Queue,
   now: Date = new Date(),
 ): Promise<number> {
+  // The occurrence trigger sweep first: due scheduled opens and activity starts
+  // create their slot-less instances, which the due sweep below enqueues in the
+  // same tick. Each source records once, so a repeated tick is a no-op.
+  await sweepOccurrenceTriggers({ db, queue }, now);
   const instances = new NotificationInstanceRepository(db);
   let enqueued = 0;
 

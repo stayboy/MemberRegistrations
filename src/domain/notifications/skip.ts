@@ -18,7 +18,15 @@ export type SkipReason =
   | 'cadence_filtered'
   | 'no_contact';
 
-export type SkipKind = 'announce' | 'reminder' | 'starts' | 'last' | 'change';
+export type SkipKind =
+  | 'announce'
+  | 'reminder'
+  | 'starts'
+  | 'last'
+  | 'change'
+  | 'occurrence_opened'
+  | 'activity_start'
+  | 'media_posted';
 
 export interface OccurrenceCadence {
   /** The occurrence has a `starts` instance in the published plan. */
@@ -46,7 +54,16 @@ export function cadenceAllows(
   if (cadence === 'all') return true;
   if (cadence === 'essential') return kind !== 'reminder';
 
-  if (kind === 'starts' || kind === 'last') return true;
+  // Essential-like triggers ride minimal like `starts`; media_posted is
+  // announce-like and is filtered on minimal (event-occurrence-media Q13).
+  if (
+    kind === 'starts' ||
+    kind === 'last' ||
+    kind === 'occurrence_opened' ||
+    kind === 'activity_start'
+  )
+    return true;
+  if (kind === 'media_posted') return false;
   if (!occurrence.hasStarts && occurrence.isFirst) return true;
   if (!occurrence.hasLast && occurrence.isLast) return true;
   return false;

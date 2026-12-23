@@ -4,6 +4,7 @@ import type { PhoneCipher } from '../domain/phone-cipher.js';
 import { legacyProjection } from '../domain/audiences.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
 import { audienceMember, audienceRegister } from '../repos/audience-members.js';
+import { occurrenceVisibleViaDirectMinor } from '../repos/occurrence-visibility.js';
 import { audienceRules, eventAudiencesFor } from '../repos/event-audiences.js';
 import {
   addMemberEventReminder,
@@ -243,33 +244,43 @@ async function activitiesBetween(
   );
 
   const anonymous = memberId === null;
-  const visible = rows
-    .filter((row) => {
-      // Member-date occurrences target their member alone; never list another
-      // member's occurrence or disclose one to anonymous callers.
-      if (row.occurrence_source === 'member_date') {
-        if (memberId === null || row.member_id !== memberId) return false;
-      } else if (row.member_id !== null) {
-        return false;
-      }
-      const audiences = audiencesByEvent.get(row.id) ?? [];
+  const visible: Array<{
+    row: ActivityRow;
+    tier: number;
+    date: string;
+  }> = [];
+  for (const row of rows) {
+    // Member-date occurrences target their member alone; never list another
+    // member's occurrence or disclose one to anonymous callers.
+    if (row.occurrence_source === 'member_date') {
+      if (memberId === null || row.member_id !== memberId) continue;
+    } else if (row.member_id !== null) {
+      continue;
+    }
+    const audiences = audiencesByEvent.get(row.id) ?? [];
+    const date = dateOf(row.session_date)!;
+    let allowed = false;
+    if (anonymous) {
       // An unauthenticated caller sees the seeded `Everyone` audience and
       // nothing else, without evaluating any rule: the set is the unit, not the
       // primary row. A caller whose record exists but is outside the register
       // at these dates sees nothing.
-      if (anonymous) return audiences.length === 1 && audiences[0]!.systemKey === 'everyone';
-      if (!member) return false;
-      return memberMatchesEventAudiences(
-        audienceRules(audiences),
-        member,
-        dateOf(row.session_date)!,
-      );
-    })
-    .map((row) => ({
+      allowed = audiences.length === 1 && audiences[0]!.systemKey === 'everyone';
+    } else if (member) {
+      allowed = memberMatchesEventAudiences(audienceRules(audiences), member, date);
+      // A-4 guardian visibility: a direct guardian sees a minor's shared
+      // occurrence when the minor matches the audience at that date.
+      if (!allowed && row.occurrence_source !== 'member_date') {
+        allowed = await occurrenceVisibleViaDirectMinor(db, memberId!, row.id, date);
+      }
+    }
+    if (!allowed) continue;
+    visible.push({
       row,
-      tier: activityTier(audienceRules(audiencesByEvent.get(row.id) ?? []), memberCodes),
-      date: dateOf(row.session_date)!,
-    }));
+      tier: activityTier(audienceRules(audiences), memberCodes),
+      date,
+    });
+  }
 
   // The SQL cannot rank by the tier because the tier is derived from the rule,
   // so the ordering the screen reads is applied here, once.

@@ -1353,6 +1353,223 @@ export const notificationChangeNotices = pgTable(
   ],
 );
 
+/**
+ * 0050: append-only occurrence open/void facts (member-registrations-event-occurrence-media.md
+ * Q4–Q5). `scheduled` records the officer's explicit future open, `scheduled_cleared`
+ * its explicit cancellation, `occurrence_opened` the fact (manual or tick-fired, with
+ * its scheduled flag and instant), and `opening_voided` the correction with a reason.
+ */
+export const occurrenceOpenFacts = pgTable(
+  'occurrence_open_facts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    openedAt: timestamp('opened_at', { withTimezone: true }),
+    openedBy: text('opened_by'),
+    scheduled: boolean('scheduled').notNull().default(false),
+    scheduledFor: timestamp('scheduled_for', { withTimezone: true }),
+    actor: text('actor').notNull(),
+    at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+    reason: text('reason'),
+  },
+  (table) => [
+    index('occurrence_open_facts_occurrence').on(table.occurrenceId, table.at, table.id),
+    check(
+      'occurrence_open_facts_kind_check',
+      sql`${table.kind} in ('scheduled', 'scheduled_cleared', 'occurrence_opened', 'opening_voided')`,
+    ),
+    check(
+      'occurrence_open_facts_opened_shape_check',
+      sql`(${table.kind} = 'occurrence_opened' and ${table.openedAt} is not null and ${table.openedBy} is not null) or (${table.kind} <> 'occurrence_opened' and ${table.openedAt} is null and ${table.openedBy} is null)`,
+    ),
+    check(
+      'occurrence_open_facts_scheduled_shape_check',
+      sql`(${table.kind} = 'scheduled' and ${table.scheduledFor} is not null and ${table.scheduled} = false) or (${table.kind} = 'scheduled_cleared' and ${table.scheduledFor} is null and ${table.scheduled} = false) or (${table.kind} = 'occurrence_opened' and ${table.scheduled} = (${table.scheduledFor} is not null)) or (${table.kind} = 'opening_voided' and ${table.scheduled} = false and ${table.scheduledFor} is null and ${table.reason} is not null and char_length(btrim(${table.reason})) between 1 and 500)`,
+    ),
+  ],
+);
+
+/** 0050: occurrence-owned sub-activities (Q6–Q7); venue is inherited from the occurrence. */
+export const occurrenceSubActivities = pgTable(
+  'occurrence_sub_activities',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    startTime: time('start_time').notNull(),
+    endTime: time('end_time'),
+    status: text('status').notNull().default('scheduled'),
+    startSetAt: timestamp('start_set_at', { withTimezone: true }).notNull().defaultNow(),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    cancelledBy: text('cancelled_by'),
+    cancelReason: text('cancel_reason'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('occurrence_sub_activities_occurrence').on(table.occurrenceId, table.startTime, table.id),
+    check(
+      'occurrence_sub_activities_status_check',
+      sql`${table.status} in ('scheduled', 'cancelled')`,
+    ),
+    check(
+      'occurrence_sub_activities_name_check',
+      sql`char_length(btrim(${table.name})) between 1 and 200`,
+    ),
+    check(
+      'occurrence_sub_activities_time_check',
+      sql`${table.endTime} is null or ${table.endTime} > ${table.startTime}`,
+    ),
+    check(
+      'occurrence_sub_activities_cancel_pair_check',
+      sql`(${table.status} = 'cancelled') = (${table.cancelledAt} is not null) and (${table.status} = 'cancelled') = (${table.cancelledBy} is not null)`,
+    ),
+  ],
+);
+
+/** 0050: one occurrence-media item (link or PDF), owned by one occurrence or sub-activity. */
+export const occurrenceMediaItems = pgTable(
+  'occurrence_media_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'cascade' }),
+    subActivityId: uuid('sub_activity_id').references(() => occurrenceSubActivities.id, {
+      onDelete: 'cascade',
+    }),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    status: text('status').notNull().default('draft'),
+    visibleUntil: timestamp('visible_until', { withTimezone: true }),
+    token: text('token').notNull(),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    postedBy: text('posted_by'),
+    withdrawnAt: timestamp('withdrawn_at', { withTimezone: true }),
+    withdrawnBy: text('withdrawn_by'),
+    withdrawReason: text('withdraw_reason'),
+    copiedFromItemId: uuid('copied_from_item_id'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedBy: text('updated_by').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'occurrence_media_items_copied_from_item_id_fkey',
+      columns: [table.copiedFromItemId],
+      foreignColumns: [table.id],
+    }).onDelete('set null'),
+    unique('occurrence_media_items_token_key').on(table.token),
+    index('occurrence_media_items_occurrence').on(table.occurrenceId, table.createdAt, table.id),
+    check('occurrence_media_items_kind_check', sql`${table.kind} in ('link', 'pdf')`),
+    check(
+      'occurrence_media_items_status_check',
+      sql`${table.status} in ('draft', 'published', 'withdrawn')`,
+    ),
+    check(
+      'occurrence_media_items_title_check',
+      sql`char_length(btrim(${table.title})) between 1 and 200`,
+    ),
+    check(
+      'occurrence_media_items_description_check',
+      sql`${table.description} is null or char_length(${table.description}) <= 280`,
+    ),
+    check('occurrence_media_items_token_check', sql`${table.token} ~ '^[a-f0-9]{64}$'`),
+    check(
+      'occurrence_media_items_posted_shape_check',
+      sql`(${table.status} = 'draft' and ${table.postedAt} is null and ${table.postedBy} is null) or (${table.status} in ('published', 'withdrawn') and ${table.postedAt} is not null and ${table.postedBy} is not null)`,
+    ),
+    check(
+      'occurrence_media_items_withdrawn_shape_check',
+      sql`(${table.status} = 'withdrawn') = (${table.withdrawnAt} is not null) and (${table.status} = 'withdrawn') = (${table.withdrawnBy} is not null)`,
+    ),
+  ],
+);
+
+/** 0050: immutable content revisions; a replacement appends revision n+1 under the same token. */
+export const occurrenceMediaRevisions = pgTable(
+  'occurrence_media_revisions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => occurrenceMediaItems.id, { onDelete: 'cascade' }),
+    revision: integer('revision').notNull(),
+    kind: text('kind').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    linkUrl: text('link_url'),
+    storage: text('storage'),
+    storageKey: text('storage_key'),
+    bytes: bytea('bytes'),
+    contentType: text('content_type'),
+    byteSize: integer('byte_size'),
+    sha256: text('sha256'),
+    createdBy: text('created_by').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('occurrence_media_revisions_item_revision_key').on(table.itemId, table.revision),
+    index('occurrence_media_revisions_item').on(table.itemId, table.revision.desc()),
+    check('occurrence_media_revisions_revision_check', sql`${table.revision} > 0`),
+    check('occurrence_media_revisions_kind_check', sql`${table.kind} in ('link', 'pdf')`),
+    check(
+      'occurrence_media_revisions_kind_payload_check',
+      sql`(${table.kind} = 'link' and ${table.linkUrl} is not null and ${table.linkUrl} ~* '^https://' and char_length(${table.linkUrl}) <= 2048 and ${table.storage} is null and ${table.storageKey} is null and ${table.bytes} is null and ${table.contentType} is null and ${table.byteSize} is null and ${table.sha256} is null) or (${table.kind} = 'pdf' and ${table.linkUrl} is null and ${table.storage} in ('s3', 'db') and ${table.contentType} = 'application/pdf' and ${table.byteSize} is not null and ${table.byteSize} > 0 and ${table.byteSize} <= 10485760 and ${table.sha256} is not null and ((${table.storage} = 'db') = (${table.bytes} is not null)) and ((${table.storage} = 's3') = (${table.storageKey} is not null)))`,
+    ),
+  ],
+);
+
+/** 0050: append-only trigger source facts, one per opened fact, sub-activity start and posted item. */
+export const occurrenceTriggerSources = pgTable(
+  'occurrence_trigger_sources',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    occurrenceId: uuid('occurrence_id')
+      .notNull()
+      .references(() => eventOccurrences.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    sourceId: uuid('source_id').notNull(),
+    subActivityId: uuid('sub_activity_id').references(() => occurrenceSubActivities.id, {
+      onDelete: 'set null',
+    }),
+    mediaItemId: uuid('media_item_id').references(() => occurrenceMediaItems.id, {
+      onDelete: 'set null',
+    }),
+    mediaRevisionId: uuid('media_revision_id').references(() => occurrenceMediaRevisions.id, {
+      onDelete: 'set null',
+    }),
+    occurredAt: timestamp('occurred_at', { withTimezone: true }).notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique('occurrence_trigger_sources_key').on(table.kind, table.sourceId),
+    index('occurrence_trigger_sources_occurrence').on(
+      table.occurrenceId,
+      table.occurredAt,
+      table.id,
+    ),
+    check(
+      'occurrence_trigger_sources_kind_check',
+      sql`${table.kind} in ('occurrence_opened', 'activity_start', 'media_posted')`,
+    ),
+    check(
+      'occurrence_trigger_sources_kind_shape_check',
+      sql`(${table.kind} = 'occurrence_opened' and ${table.subActivityId} is null and ${table.mediaItemId} is null and ${table.mediaRevisionId} is null) or (${table.kind} = 'activity_start' and ${table.subActivityId} is not null and ${table.mediaItemId} is null and ${table.mediaRevisionId} is null) or (${table.kind} = 'media_posted' and ${table.subActivityId} is null and ${table.mediaItemId} is not null and ${table.mediaRevisionId} is not null)`,
+    ),
+  ],
+);
+
 export const notificationSlotInstances = pgTable(
   'notification_slot_instances',
   {
@@ -1386,6 +1603,8 @@ export const notificationSlotInstances = pgTable(
     flierId: uuid('flier_id'),
     /** True when a late occurrence materialised a slot after the plan opened (0048). */
     lateMaterialised: boolean('late_materialised').notNull().default(false),
+    /** 0050: the append-only trigger source a slot-less trigger instance came from. */
+    triggerSourceId: uuid('trigger_source_id'),
   },
   (table) => [
     foreignKey({
@@ -1413,9 +1632,14 @@ export const notificationSlotInstances = pgTable(
       columns: [table.flierId],
       foreignColumns: [eventFliers.id],
     }),
+    foreignKey({
+      name: 'notification_slot_instances_trigger_source_id_fkey',
+      columns: [table.triggerSourceId],
+      foreignColumns: [occurrenceTriggerSources.id],
+    }),
     check(
       'notification_slot_instances_kind_check',
-      sql`${table.kind} in ('announce', 'reminder', 'starts', 'last', 'change')`,
+      sql`${table.kind} in ('announce', 'reminder', 'starts', 'last', 'change', 'occurrence_opened', 'activity_start', 'media_posted')`,
     ),
     check(
       'notification_slot_instances_status_check',
@@ -1423,7 +1647,7 @@ export const notificationSlotInstances = pgTable(
     ),
     check(
       'notification_slot_instances_slot_or_notice_check',
-      sql`(${table.slotId} is not null) <> (${table.changeNoticeId} is not null)`,
+      sql`(${table.kind} = 'change' and ${table.changeNoticeId} is not null and ${table.slotId} is null and ${table.triggerSourceId} is null) or (${table.kind} in ('announce', 'reminder', 'starts', 'last') and ${table.slotId} is not null and ${table.changeNoticeId} is null and ${table.triggerSourceId} is null) or (${table.kind} in ('occurrence_opened', 'activity_start', 'media_posted') and ${table.slotId} is null and ${table.changeNoticeId} is null)`,
     ),
     check(
       'notification_slot_instances_change_kind_check',
@@ -1431,7 +1655,7 @@ export const notificationSlotInstances = pgTable(
     ),
     check(
       'notification_slot_instances_cancellation_code_check',
-      sql`${table.cancellationCode} is null or ${table.cancellationCode} in ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled')`,
+      sql`${table.cancellationCode} is null or ${table.cancellationCode} in ('occurrence_cancelled', 'kind_suppressed', 'slot_suppressed', 'plan_cancelled', 'plan_allowance', 'trigger_voided')`,
     ),
     uniqueIndex('notification_slot_instances_key')
       .on(
@@ -1440,7 +1664,7 @@ export const notificationSlotInstances = pgTable(
         sql`coalesce(${table.occurrenceDate}, '0001-01-01'::date)`,
         table.sendAt,
       )
-      .where(sql`${table.status} <> 'cancelled'`),
+      .where(sql`${table.status} <> 'cancelled' and ${table.triggerSourceId} is null`),
     index('notification_slot_instances_due')
       .on(table.status, table.sendAt)
       .where(sql`${table.status} = 'scheduled'`),
@@ -1448,6 +1672,10 @@ export const notificationSlotInstances = pgTable(
     uniqueIndex('notification_slot_instances_announce_once')
       .on(table.planId, table.revision, table.slotId)
       .where(sql`${table.occurrenceDate} is null and ${table.slotId} is not null`),
+    /** 0050: one slot-less trigger instance per plan, kind and source. */
+    uniqueIndex('notification_slot_instances_trigger_key')
+      .on(table.planId, table.kind, table.triggerSourceId)
+      .where(sql`${table.triggerSourceId} is not null`),
   ],
 );
 
@@ -1673,7 +1901,7 @@ export const eventNotificationSuppressions = pgTable(
     ),
     check(
       'event_notification_suppressions_kind_check',
-      sql`${table.kind} is null or ${table.kind} in ('announce', 'reminder', 'starts', 'last')`,
+      sql`${table.kind} is null or ${table.kind} in ('announce', 'reminder', 'starts', 'last', 'occurrence_opened', 'activity_start', 'media_posted')`,
     ),
     check(
       'event_notification_suppressions_channel_check',
@@ -1833,7 +2061,7 @@ export const notificationMutes = pgTable(
     check('notification_mutes_source_check', sql`${table.source} in ('ussd', 'admin')`),
     check(
       'notification_mutes_kinds_check',
-      sql`${table.kinds} is null or (${table.scopeType} = 'event' and cardinality(${table.kinds}) between 1 and 4 and ${table.kinds} <@ array['announce', 'reminder', 'starts', 'last'])`,
+      sql`${table.kinds} is null or (${table.scopeType} = 'event' and cardinality(${table.kinds}) between 1 and 7 and ${table.kinds} <@ array['announce', 'reminder', 'starts', 'last', 'occurrence_opened', 'activity_start', 'media_posted'])`,
     ),
     uniqueIndex('notification_mutes_live')
       .on(table.memberId, table.scopeType, table.scopeId)

@@ -19,11 +19,23 @@ import {
 import { flierLinks } from '../domain/notifications/flier-links.js';
 import { DEFAULT_PUBLIC_BASE_URL } from '../config/env.js';
 import {
+  NOTIFICATION_BODY_VARIABLES,
   resolvedValues,
+  TRIGGER_EMAIL_BODY_VARIABLES,
+  TRIGGER_EMAIL_TEXT_VARIABLES,
+  TRIGGER_SMS_VARIABLES,
+  TRIGGER_USSD_VARIABLES,
+  TRIGGER_WHATSAPP_VARIABLES,
   weekdayName,
   wholeDaysBetween,
   type NotificationValues,
 } from '../domain/notifications/variables.js';
+import { shortMediaToken } from '../domain/occurrence-media.js';
+import {
+  admitInstanceMetering,
+  syncInstanceMetering,
+  syncInstanceMeteringAll,
+} from './service-metering.js';
 import { reminderPositions, type ReminderInstant } from '../domain/notifications/plan.js';
 import {
   cadenceAllows,
@@ -98,6 +110,8 @@ interface InstanceRow extends Row {
   inbox_skipped: boolean;
   /** FR-22: the resolved design row this instance froze (0043). */
   flier_id: string | null;
+  /** 0050: the append-only trigger source a slot-less trigger instance came from. */
+  trigger_source_id: string | null;
 }
 
 interface NoticeRow extends Row {
@@ -198,7 +212,7 @@ function toDelivery(row: DeliveryRow): NotificationDelivery {
 const INSTANCE_SQL = `
   select i.id, i.plan_id, i.kind, i.revision, i.slot_id, i.occurrence_date::text as occurrence_date,
          i.occurrence_id, o.member_id as occurrence_member_id,
-         i.status, i.change_notice_id, i.inbox_skipped, i.flier_id,
+         i.status, i.change_notice_id, i.inbox_skipped, i.flier_id, i.trigger_source_id,
          p.event_id, e.event_type, e.occurrence_source,
          e.name as event_name, e.timezone as event_timezone, e.venue_name,
          e.period_name, e.period_id, e.start_time, e.end_time,
@@ -303,6 +317,54 @@ interface BodyContext {
   /** The reminder's 1-based position in its run-up and the run-up's size (FR-14). */
   reminderNumber: string | null;
   reminderCount: string | null;
+  /** Trigger content values (event-occurrence-media Q14). */
+  triggerKind: SkipKind | null;
+  subActivityName: string | null;
+  mediaTitle: string | null;
+  mediaUrlFull: string | null;
+  mediaUrlShort: string | null;
+}
+
+interface TriggerSourceRow extends Row {
+  kind: string;
+  payload: unknown;
+}
+
+function triggerValues(
+  source: TriggerSourceRow | null,
+  publicBaseUrl: string,
+): {
+  triggerKind: string | null;
+  subActivityName: string | null;
+  mediaTitle: string | null;
+  mediaUrlFull: string | null;
+  mediaUrlShort: string | null;
+} {
+  if (!source) {
+    return {
+      triggerKind: null,
+      subActivityName: null,
+      mediaTitle: null,
+      mediaUrlFull: null,
+      mediaUrlShort: null,
+    };
+  }
+  const payload =
+    source.payload && typeof source.payload === 'object'
+      ? (source.payload as Record<string, unknown>)
+      : {};
+  const subActivityName =
+    typeof payload.subActivityName === 'string' ? payload.subActivityName : null;
+  const mediaTitle = typeof payload.mediaTitle === 'string' ? payload.mediaTitle : null;
+  const token = typeof payload.mediaToken === 'string' ? payload.mediaToken : null;
+  const base = publicBaseUrl.replace(/\/+$/, '');
+  return {
+    triggerKind: source.kind,
+    subActivityName,
+    mediaTitle,
+    mediaUrlFull: token ? `${base}/m/${token}` : null,
+    mediaUrlShort: token ? `${base}/m/${shortMediaToken(token)}` : null,
+  };
 }
 
 async function bodyContext(
@@ -332,6 +394,13 @@ async function bodyContext(
     : null;
   const snapshot = frozen?.default_snapshot ?? {};
   const churchName = (snapshot.churchName as string) ?? 'The Church';
+  const [triggerSource] = instance.trigger_source_id
+    ? await client.query<TriggerSourceRow>(
+        `select kind, payload from occurrence_trigger_sources where id = $1`,
+        [instance.trigger_source_id],
+      )
+    : [];
+  const trigger = triggerValues(triggerSource ?? null, publicBaseUrl);
 
   if (instance.kind === 'change' && instance.change_notice_id) {
     const notice = await loadNotice(client, instance.change_notice_id);
@@ -353,6 +422,11 @@ async function bodyContext(
       noticeWhatsapp: noticeDocument(notice).whatsapp !== undefined,
       reminderNumber: null,
       reminderCount: null,
+      triggerKind: null,
+      subActivityName: null,
+      mediaTitle: null,
+      mediaUrlFull: null,
+      mediaUrlShort: null,
     };
   }
 
@@ -394,6 +468,11 @@ async function bodyContext(
     noticeWhatsapp: false,
     reminderNumber: reminder.number,
     reminderCount: reminder.count,
+    triggerKind: (trigger.triggerKind as SkipKind | null) ?? null,
+    subActivityName: trigger.subActivityName,
+    mediaTitle: trigger.mediaTitle,
+    mediaUrlFull: trigger.mediaUrlFull,
+    mediaUrlShort: trigger.mediaUrlShort,
   };
 }
 
@@ -469,23 +548,32 @@ function instanceValues(
     daysToGo: wholeDaysBetween(instance.occurrence_date ?? context.date, context.date),
     reminderNumber: context.reminderNumber,
     reminderCount: context.reminderCount,
+    subActivityName: context.subActivityName,
+    mediaTitle: context.mediaTitle,
+    mediaUrl: null,
   });
 }
 
 /**
- * The same values with the flier in the form the channel renders (N-9): email
- * text names the absolute long URL, SMS and the derived inbox the short
- * first-party one. The poster's `src` comes from the reference, not this field.
+ * The same values with the flier and trigger media URL in the form the channel
+ * renders (N-9, event-occurrence-media Q14): email names the absolute long
+ * URL, SMS and the derived inbox the short first-party one.
  */
-function withFlier(
+function withLinks(
   values: NotificationValues,
   flier: FlierReference | null,
+  context: BodyContext,
   form: 'long' | 'short',
 ): NotificationValues {
   return {
     ...values,
     flierUrl: flier ? (form === 'long' ? flier.url : flier.shortUrl) : null,
+    mediaUrl: form === 'long' ? context.mediaUrlFull : context.mediaUrlShort,
   };
+}
+
+function isTriggerKind(kind: string | null): boolean {
+  return kind === 'occurrence_opened' || kind === 'activity_start' || kind === 'media_posted';
 }
 
 function renderBody(
@@ -494,10 +582,27 @@ function renderBody(
   instance: InstanceRow,
   context: BodyContext,
 ): string {
-  const values = withFlier(instanceValues(memberRow, instance, context), context.flier, 'short');
-  return context.bodyDerived
-    ? renderDerivedInbox(template, values, DEFAULT_USSD_BUDGET).body
-    : renderUssd(template, values, DEFAULT_USSD_BUDGET).body;
+  const values = withLinks(
+    instanceValues(memberRow, instance, context),
+    context.flier,
+    context,
+    'short',
+  );
+  const trigger = isTriggerKind(context.triggerKind);
+  if (context.bodyDerived) {
+    return renderDerivedInbox(
+      template,
+      values,
+      DEFAULT_USSD_BUDGET,
+      trigger ? TRIGGER_SMS_VARIABLES : undefined,
+    ).body;
+  }
+  return renderUssd(
+    template,
+    values,
+    DEFAULT_USSD_BUDGET,
+    trigger ? TRIGGER_USSD_VARIABLES : NOTIFICATION_BODY_VARIABLES,
+  ).body;
 }
 
 interface FanOutDependencies {
@@ -556,14 +661,16 @@ export async function fanOutInstance(
       })()
     : await recipientsAt(db, previewInstance.event_id, occurrenceDate);
 
-  // Quiet hours hold at fan-out admission for announce/reminder/last: recompute
-  // the opening outside the member's quiet hours and the church window, record
-  // it as the instance's delivery_at, and leave the status scheduled.
+  // Quiet hours hold at fan-out admission for announce/reminder/last and
+  // media_posted: recompute the opening outside the member's quiet hours and
+  // the church window, record it as the instance's delivery_at, and leave the
+  // status scheduled. Opened/activity-start bypass quiet hours like starts.
   if (
     members.length > 0 &&
     (previewInstance.kind === 'announce' ||
       previewInstance.kind === 'reminder' ||
-      previewInstance.kind === 'last')
+      previewInstance.kind === 'last' ||
+      previewInstance.kind === 'media_posted')
   ) {
     const [defaultsRow] = await db.query<{
       send_mode: 'always' | 'window' | 'daily';
@@ -640,6 +747,40 @@ export async function fanOutInstance(
   );
   // FR-22: the inbox row copies the instance's frozen design reference verbatim.
   const payload = payloadForChannel(context.content, context.slotId, instance.kind);
+
+  // SP-FR-4 shared admission (Q24): reserve one channel_out unit per projected
+  // delivery channel before any inbox or delivery row is written. Any channel
+  // short refuses the whole instance atomically with plan_allowance.
+  const projected: Record<'email' | 'sms' | 'whatsapp', number> = {
+    email: 0,
+    sms: 0,
+    whatsapp: 0,
+  };
+  for (const entry of members) {
+    const destinations = resolved.destinations.get(entry.id) ?? new Map();
+    for (const channel of DELIVERY_CHANNELS) {
+      const hasTemplate =
+        instance.kind === 'change'
+          ? channel !== 'whatsapp' || context.noticeWhatsapp
+          : payload?.[channel] !== undefined;
+      if (hasTemplate && destinations.has(channel)) projected[channel] += 1;
+    }
+  }
+  const admission = await admitInstanceMetering(db, instance.id, projected, now);
+  if (!admission.admitted) {
+    await db.query(
+      `update notification_slot_instances
+          set status = 'cancelled', finished_at = $2,
+              cancellation_code = coalesce(cancellation_code, 'plan_allowance'),
+              cancellation_reason = coalesce(cancellation_reason, $3),
+              cancelled_at = coalesce(cancelled_at, $2),
+              cancelled_by = coalesce(cancelled_by, 'system')
+        where id = $1 and status <> 'sent'
+          and cancellation_code is null`,
+      [instance.id, now, admission.message ?? 'The active plan allowance is exhausted.'],
+    );
+    return;
+  }
 
   // Inbox first, in 500-row batches, one transaction per batch (N-8). This
   // runs before any delivery and before any provider call (FR-7, FR-40). A slot
@@ -734,6 +875,9 @@ export async function fanOutInstance(
       where id = $1 and cancellation_code is null`,
     [instance.id, now, members.length, context.body === null],
   );
+  // Finalise the reserved units to the actual sent count (0 at this instant;
+  // each delivery settles it as it is sent, skipped, failed or cancelled).
+  await syncInstanceMeteringAll(db, instance.id, now);
 
   const queue = dependencies.queue;
   if (queue) {
@@ -790,9 +934,11 @@ async function cadenceContext(
   // occurrence is its own frame, so two members sharing a date stay separate.
   const siblings = await client.query<{ id: string; kind: string }>(
     // A notice is not part of the cadence shape (FR-10): counting it would let a
-    // sent notice take a date's first or last stand-in away from a slot.
+    // sent notice take a date's first or last stand-in away from a slot. Trigger
+    // instances are classified on their own axis and never displace slot slots.
     `select id, kind from notification_slot_instances
-      where plan_id = $1 and status <> 'cancelled' and kind <> 'change'
+      where plan_id = $1 and status <> 'cancelled'
+        and kind in ('announce', 'reminder', 'starts', 'last')
         and (
           ($3::uuid is not null and occurrence_id = $3::uuid)
           or ($3::uuid is null and $2::date is not null
@@ -854,6 +1000,7 @@ export async function deliverNotification(
         where id = $1 and status = 'pending'`,
       [deliveryId],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     return;
   }
 
@@ -867,6 +1014,7 @@ export async function deliverNotification(
         where id = $1 and status = 'pending'`,
       [deliveryId],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     return;
   }
 
@@ -889,6 +1037,7 @@ export async function deliverNotification(
       `update notification_deliveries set status = 'skipped', skip_reason = 'no_contact' where id = $1`,
       [deliveryId],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     return;
   }
 
@@ -922,6 +1071,7 @@ export async function deliverNotification(
         where id = $1`,
       [deliveryId, skip],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     return;
   }
 
@@ -936,6 +1086,7 @@ export async function deliverNotification(
         where id = $1`,
       [deliveryId],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     return;
   }
 
@@ -974,6 +1125,7 @@ export async function deliverNotification(
         where id = $1`,
       [deliveryId, now, target.contactId, target.masked],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
   } catch (error) {
     const code = error instanceof NotificationSendError ? error.code : 'transport_unavailable';
     const attempts = Number(current.attempts) + 1;
@@ -984,6 +1136,7 @@ export async function deliverNotification(
         where id = $1`,
       [deliveryId, terminal ? 'failed' : 'pending', code],
     );
+    await syncInstanceMetering(db, current.instance_id, current.channel, now);
     if (code === 'transport_unavailable') throw error;
   }
 }
@@ -1056,6 +1209,7 @@ async function payloadFor(
     otherNames: memberRow.other_names,
   };
   const values = instanceValues(renderMember, instance, context);
+  const trigger = isTriggerKind(context.triggerKind);
 
   if (channel === 'email') {
     if (!payload?.email) return { text: body };
@@ -1065,9 +1219,17 @@ async function payloadFor(
         body: payload.email.body as unknown as EmailNode,
         bodyText: payload.email.bodyText,
       },
-      withFlier(values, context.flier, 'long'),
+      withLinks(values, context.flier, context, 'long'),
       context.flier,
       context.emailReplyTo,
+      null,
+      trigger
+        ? {
+            subject: TRIGGER_EMAIL_BODY_VARIABLES,
+            body: TRIGGER_EMAIL_BODY_VARIABLES,
+            text: TRIGGER_EMAIL_TEXT_VARIABLES,
+          }
+        : {},
     );
     // FR-14/N-9: the poster is drawn through the body's `{{flierImage}}`; email
     // attaches nothing, so the officer's placement is the only one.
@@ -1090,6 +1252,7 @@ async function payloadFor(
       },
       values,
       context.flier,
+      trigger ? TRIGGER_WHATSAPP_VARIABLES : NOTIFICATION_BODY_VARIABLES,
     );
     return {
       template: {
@@ -1102,7 +1265,11 @@ async function payloadFor(
 
   return {
     text: payload?.sms
-      ? renderSms(payload.sms.bodyText, withFlier(values, context.flier, 'short')).body
+      ? renderSms(
+          payload.sms.bodyText,
+          withLinks(values, context.flier, context, 'short'),
+          trigger ? TRIGGER_SMS_VARIABLES : undefined,
+        ).body
       : body,
   };
 }
@@ -1524,6 +1691,7 @@ interface ReplaySourceRow extends Row {
   event_status: string;
   occurrence_status: string | null;
   period_id: string | null;
+  trigger_source_id: string | null;
 }
 
 const REPLAY_SQL = `
@@ -1533,6 +1701,7 @@ const REPLAY_SQL = `
          d.replay_of, d.anonymised_at,
          i.kind, i.change_notice_id, i.status as instance_status, i.cancellation_code,
          i.occurrence_date::text as occurrence_date, i.occurrence_id, i.plan_id,
+         i.trigger_source_id,
          p.event_id, e.status as event_status, e.period_id,
          o.status as occurrence_status
     from notification_deliveries d
@@ -1637,6 +1806,59 @@ export async function replayDelivery(
   // no own date anchors to the event's start.
   const anchor = original.occurrence_date ?? (await eventStartDate(db, original.event_id));
   if (anchor < now.toISOString().slice(0, 10)) checks.push('past_occurrence');
+
+  // A trigger delivery replays only while its source is still eligible: an
+  // opened fact not voided, a sub-activity still scheduled, media still posted
+  // and unexpired (event-occurrence-media Q23).
+  if (original.trigger_source_id !== null) {
+    const [source] = await db.query<{
+      id: string;
+      kind: string;
+      source_id: string;
+      occurrence_id: string;
+      sub_activity_id: string | null;
+      media_item_id: string | null;
+    }>(
+      `select id, kind, source_id, occurrence_id, sub_activity_id, media_item_id
+         from occurrence_trigger_sources where id = $1`,
+      [original.trigger_source_id],
+    );
+    if (!source) {
+      checks.push('trigger_source_missing');
+    } else if (source.kind === 'occurrence_opened') {
+      const [latest] = await db.query<{ id: string; kind: string }>(
+        `select id, kind from occurrence_open_facts
+          where occurrence_id = $1 and kind in ('occurrence_opened', 'opening_voided')
+          order by at desc, id desc limit 1`,
+        [source.occurrence_id],
+      );
+      if (!latest || latest.kind !== 'occurrence_opened' || latest.id !== source.source_id) {
+        checks.push('trigger_source_voided');
+      }
+    } else if (source.kind === 'activity_start') {
+      const [activity] = await db.query<{ status: string }>(
+        `select status from occurrence_sub_activities where id = $1`,
+        [source.sub_activity_id],
+      );
+      if (!activity || activity.status !== 'scheduled') {
+        checks.push('trigger_source_cancelled');
+      }
+    } else if (source.kind === 'media_posted') {
+      const [media] = await db.query<{
+        status: string;
+        visible_until: Date | string | null;
+      }>(`select status, visible_until from occurrence_media_items where id = $1`, [
+        source.media_item_id,
+      ]);
+      if (
+        !media ||
+        media.status !== 'published' ||
+        (media.visible_until !== null && new Date(media.visible_until).getTime() <= now.getTime())
+      ) {
+        checks.push('trigger_source_withdrawn');
+      }
+    }
+  }
 
   if (checks.length > 0) {
     throw new ConflictError(

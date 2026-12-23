@@ -14,7 +14,23 @@ import { zonedWallClockToUtc } from './plan.js';
 export type SendMode = 'always' | 'window' | 'daily';
 
 /** The kinds the policy defers; `change` is a notice, not a slot. */
-export type SendKind = 'announce' | 'reminder' | 'starts' | 'last' | 'change';
+export type SendKind =
+  | 'announce'
+  | 'reminder'
+  | 'starts'
+  | 'last'
+  | 'change'
+  | 'occurrence_opened'
+  | 'activity_start'
+  | 'media_posted';
+
+/** Time-critical kinds bypass the church window like `starts` (Q10). */
+export const TIME_CRITICAL_KINDS: readonly string[] = [
+  'starts',
+  'change',
+  'occurrence_opened',
+  'activity_start',
+];
 
 export interface SendPolicyDefaults {
   sendFrom: string;
@@ -87,7 +103,7 @@ export function applySendPolicy(
   }
 
   // `window`
-  if (kind === 'starts' || kind === 'change') return new Date(instant.getTime());
+  if (TIME_CRITICAL_KINDS.includes(kind)) return new Date(instant.getTime());
 
   const from = clockMinutes(defaults.sendFrom);
   const to = clockMinutes(defaults.sendTo);

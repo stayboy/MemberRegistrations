@@ -92,8 +92,16 @@ const DAY_MS = 86_400_000;
 /** The best-unblocked-channel order (Q6): a local constant, not `DELIVERY_CHANNELS`. */
 const NOTICE_CHANNEL_ORDER: readonly DeliveryChannel[] = ['email', 'whatsapp', 'sms'];
 
-/** The canonical order a narrowing is stored in (N-10, FR-27). */
-const MUTE_KIND_ORDER: readonly NotificationMuteKind[] = ['announce', 'reminder', 'starts', 'last'];
+/** The canonical order a narrowing is stored in (N-10, FR-27; event-occurrence-media Q13). */
+const MUTE_KIND_ORDER: readonly NotificationMuteKind[] = [
+  'announce',
+  'reminder',
+  'starts',
+  'last',
+  'occurrence_opened',
+  'activity_start',
+  'media_posted',
+];
 
 const CHANNEL_LABEL: Record<DeliveryChannel, string> = {
   email: 'Email',

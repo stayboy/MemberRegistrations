@@ -416,6 +416,13 @@ whose inbox row is that record whenever one is written (FR-7).
 - **Slot instance** - a slot resolved to one date and time (one per occurrence for occurrence-anchored slots). The
   unit the fan-out job turns into inbox messages. Its status is `scheduled | fanning_out | sent | cancelled |
 failed`; a **delivery** carries the separate set `pending | sending | sent | failed | skipped`.
+- **Trigger instance (occurrence-media spec, 2026-12-23)** — a slot-less instance of kind
+  `occurrence_opened` | `activity_start` | `media_posted` created at the trigger instant from an
+  append-only trigger source linked to the occurrence; it runs through the same fan-out, gates, inbox,
+  deliveries, retry and SP-FR-4 admission as slots, and requires a plan in force and trigger content in
+  the frozen revision (no content ⇒ no notice, the fact is recorded). Its content kinds sit beside
+  `announce | reminder | starts | last` in the frozen revision with the closed variables
+  `{{subActivityName}}`, `{{mediaTitle}}`, `{{mediaUrl}}` (mediaUrl refused in WhatsApp parameters).
 - **Change notice** - a notice about one **date** of an event, authored by an officer under FR-19 and composed under
   FR-83, on its own append-only row with the required `occurrence_date`. It is an **instance** of kind `change` with
   **no slot**, and never a **content kind**: a template revision carries `announce | reminder | starts | last` only, so
@@ -3906,6 +3913,12 @@ migration and API rounds and are exempt, because none of them alters a screen.
   tripwire over an untracked artefact, not proof.
 
 ## Change log
+
+- **2026-12-23 (trigger instances; occurrence-media spec).** Vocabulary gains **Trigger instance**:
+  slot-less occurrence trigger kinds `occurrence_opened`, `activity_start`, `media_posted` run through the
+  same fan-out, gates, inbox, deliveries, retry and SP-FR-4 admission; trigger content kinds and variables
+  (`{{subActivityName}}`, `{{mediaTitle}}`, `{{mediaUrl}}`; mediaUrl refused in WhatsApp parameters) live
+  in the frozen revision; existing slots unchanged.
 
 - **2026-12-15 (the wizard Preview gate).** FR-78 gains the wizard step's save gate: the Preview step renders the stored
   revision only, reached by Save and preview once the wizard's own save is the stored head, with the unsaved-edits

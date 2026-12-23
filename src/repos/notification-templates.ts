@@ -6,6 +6,11 @@ import {
   EMAIL_TEXT_VARIABLES,
   NOTIFICATION_BODY_VARIABLES,
   SMS_VARIABLES,
+  TRIGGER_EMAIL_BODY_VARIABLES,
+  TRIGGER_EMAIL_TEXT_VARIABLES,
+  TRIGGER_SMS_VARIABLES,
+  TRIGGER_USSD_VARIABLES,
+  TRIGGER_WHATSAPP_VARIABLES,
   assertKnownVariables,
   resolvedValues,
   weekdayName,
@@ -27,6 +32,7 @@ import { designKeyFor, resolveDesign } from '../domain/notifications/designs.js'
 import { compilePublishSummary } from '../domain/notifications/publish-summary.js';
 import {
   buildPreviewBlocks,
+  buildTriggerPreviewBlocks,
   frozenPreviewDefaults,
   previewCounts,
   previewSlotList,
@@ -42,6 +48,9 @@ import {
   notificationTemplateScheduleSchema,
   notificationTemplateScopeSchema,
   storedContent,
+  NOTIFICATION_CONTENT_KINDS,
+  NOTIFICATION_TRIGGER_KINDS,
+  type NotificationContentKind,
   type NotificationSlotKind,
   type NotificationTemplateContent,
   type NotificationTemplateCreate,
@@ -65,7 +74,7 @@ import type { Db, DbClient, Row } from '../db/sql.js';
 import { decodeCursor, encodeCursor, cursorTimestampSchema } from './cursors.js';
 
 const CHANNEL_ORDER = ['email', 'whatsapp', 'sms', 'ussd'] as const;
-const KIND_ORDER = ['announce', 'reminder', 'starts', 'last'] as const;
+const KIND_ORDER = NOTIFICATION_CONTENT_KINDS;
 const VENUE_TYPE_LABELS: Record<string, string> = {
   auditorium: 'Auditorium',
   virtual: 'Virtual',
@@ -234,14 +243,14 @@ function emptyScope(): NotificationTemplateScope {
 }
 
 function kindChannels(
-  payload: NotificationTemplateContent['kinds'][NotificationSlotKind] | undefined,
+  payload: NotificationTemplateContent['kinds'][NotificationContentKind] | undefined,
 ): string[] {
   if (!payload) return [];
   return CHANNEL_ORDER.filter((channel) => payload[channel] !== undefined);
 }
 
 /** The `kind -> channel -> payload` bodies a revision carries, in a stable order. */
-function contentKinds(content: NotificationTemplateContent): NotificationSlotKind[] {
+function contentKinds(content: NotificationTemplateContent): NotificationContentKind[] {
   return KIND_ORDER.filter((kind) => content.kinds[kind] !== undefined);
 }
 
@@ -264,7 +273,7 @@ function emailTexts(node: EmailNode): string[] {
 }
 
 /** One kind's payloads as the write schema models them, which is what a save stores. */
-type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationSlotKind]>;
+type StoredPayload = NonNullable<NotificationTemplateContent['kinds'][NotificationContentKind]>;
 
 /**
  * FR-61's generation step: an email payload saved with a body and **no**
@@ -290,7 +299,7 @@ function withGeneratedEmailText(content: NotificationTemplateContent): Notificat
 
   const kinds: NotificationTemplateContent['kinds'] = {};
   for (const [kind, entry] of Object.entries(content.kinds) as Array<
-    [NotificationSlotKind, StoredPayload | undefined]
+    [NotificationContentKind, StoredPayload | undefined]
   >) {
     const generated = payload(entry);
     if (generated) kinds[kind] = generated;
@@ -561,35 +570,65 @@ export class NotificationTemplateRepository {
   }
 
   private assertPayloadVariables(
-    payload: NotificationTemplateContent['kinds'][NotificationSlotKind],
+    payload: NotificationTemplateContent['kinds'][NotificationContentKind],
+    kind: NotificationContentKind,
   ): void {
     if (!payload) return;
+    const trigger = (NOTIFICATION_TRIGGER_KINDS as readonly string[]).includes(kind);
     if (payload.email) {
       const document = validateEmailDocument(payload.email.body);
-      // The email body is the only surface that may name both flier variables;
-      // `{{flierImage}}` must stand alone in its paragraph (FR-14, 2026-12-12).
-      assertFlierImageAlone(document);
-      assertKnownVariables(payload.email.subject);
-      for (const text of emailTexts(document)) assertKnownVariables(text, EMAIL_BODY_VARIABLES);
-      if (payload.email.bodyText !== undefined) {
-        assertKnownVariables(payload.email.bodyText, EMAIL_TEXT_VARIABLES);
+      if (trigger) {
+        assertKnownVariables(payload.email.subject, TRIGGER_EMAIL_BODY_VARIABLES);
+        for (const text of emailTexts(document)) {
+          assertKnownVariables(text, TRIGGER_EMAIL_BODY_VARIABLES);
+        }
+        if (payload.email.bodyText !== undefined) {
+          assertKnownVariables(payload.email.bodyText, TRIGGER_EMAIL_TEXT_VARIABLES);
+        }
+      } else {
+        // The email body is the only surface that may name both flier variables;
+        // `{{flierImage}}` must stand alone in its paragraph (FR-14, 2026-12-12).
+        assertFlierImageAlone(document);
+        assertKnownVariables(payload.email.subject);
+        for (const text of emailTexts(document)) assertKnownVariables(text, EMAIL_BODY_VARIABLES);
+        if (payload.email.bodyText !== undefined) {
+          assertKnownVariables(payload.email.bodyText, EMAIL_TEXT_VARIABLES);
+        }
       }
     }
     if (payload.whatsapp) {
+      const allowed = trigger ? TRIGGER_WHATSAPP_VARIABLES : NOTIFICATION_BODY_VARIABLES;
       for (const name of Object.keys(payload.whatsapp.parameterMap)) {
-        if (!(NOTIFICATION_BODY_VARIABLES as readonly string[]).includes(name)) {
+        if (trigger && name === 'mediaUrl') {
+          throw new ValidationError(
+            'mediaUrl is not allowed in WhatsApp parameters; use subActivityName or mediaTitle',
+            'media_url_not_allowed',
+          );
+        }
+        if (!(allowed as readonly string[]).includes(name)) {
           throw new ValidationError(`unknown_variable: {{${name}}}`, 'unknown_variable');
         }
       }
     }
-    if (payload.sms) assertKnownVariables(payload.sms.bodyText, SMS_VARIABLES);
-    if (payload.ussd) assertKnownVariables(payload.ussd.bodyText);
+    if (payload.sms) {
+      assertKnownVariables(payload.sms.bodyText, trigger ? TRIGGER_SMS_VARIABLES : SMS_VARIABLES);
+    }
+    if (payload.ussd) {
+      assertKnownVariables(
+        payload.ussd.bodyText,
+        trigger ? TRIGGER_USSD_VARIABLES : NOTIFICATION_BODY_VARIABLES,
+      );
+    }
   }
 
   private assertContentVariables(content: NotificationTemplateContent): void {
-    for (const payload of Object.values(content.kinds)) this.assertPayloadVariables(payload);
+    for (const [kind, payload] of Object.entries(content.kinds) as Array<
+      [NotificationContentKind, NotificationTemplateContent['kinds'][NotificationContentKind]]
+    >) {
+      this.assertPayloadVariables(payload, kind);
+    }
     for (const payload of Object.values(content.slotOverrides ?? {})) {
-      this.assertPayloadVariables(payload);
+      this.assertPayloadVariables(payload, 'announce');
     }
   }
 
@@ -608,7 +647,7 @@ export class NotificationTemplateRepository {
   }
 
   private assertNonEmptyBodies(
-    payload: NotificationTemplateContent['kinds'][NotificationSlotKind],
+    payload: NotificationTemplateContent['kinds'][NotificationContentKind],
     where?: string,
   ): void {
     if (!payload) return;
@@ -1333,12 +1372,19 @@ export class NotificationTemplateRepository {
       now,
     );
 
+    const triggerBlocks = buildTriggerPreviewBlocks({
+      content: revision.content,
+      values,
+      replyTo,
+      publicBaseUrl: this.publicBaseUrl,
+    });
     return {
       revision: revision.revision,
       sampleEventId: sample.id,
       sampleEventTimezone: sample.timezone,
       slots,
       blocks,
+      ...(triggerBlocks.length > 0 ? { triggers: triggerBlocks } : {}),
       counts,
       smsSegmentRange: previewSmsSegmentRange(smsBodies, matched),
       ...projection,

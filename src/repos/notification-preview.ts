@@ -16,14 +16,21 @@ import {
   resolveSlot,
   type PlanEventFacts,
 } from '../domain/notifications/plan.js';
-import type {
-  NotificationTemplateContent,
-  NotificationTemplatePreview,
-  NotificationTemplatePreviewSlot,
-  NotificationTemplateScheduleSlot,
+import {
+  NOTIFICATION_TRIGGER_KINDS,
+  type NotificationTemplateContent,
+  type NotificationTemplatePreview,
+  type NotificationTemplatePreviewSlot,
+  type NotificationTemplateScheduleSlot,
+  type NotificationTemplateTriggerPreviewBlock,
 } from '../schemas/notifications.js';
 import { memberMatchesEventAudiences } from '../domain/event-audiences.js';
 import {
+  TRIGGER_EMAIL_BODY_VARIABLES,
+  TRIGGER_EMAIL_TEXT_VARIABLES,
+  TRIGGER_SMS_VARIABLES,
+  TRIGGER_USSD_VARIABLES,
+  TRIGGER_WHATSAPP_VARIABLES,
   SMS_VARIABLES,
   resolvedValues,
   substitutePlain,
@@ -324,6 +331,116 @@ export function buildPreviewBlocks(input: {
     }
   }
   return { blocks, smsBodies };
+}
+
+/**
+ * Trigger kinds rendered per channel with sample sub-activity/media values (Q14).
+ * The media URL is the absolute first-party capability URL: full form on email,
+ * short sixteen-hex form on SMS/USSD; WhatsApp carries the names only.
+ */
+export function buildTriggerPreviewBlocks(input: {
+  content: NotificationTemplateContent;
+  values: NotificationValues;
+  replyTo?: string | null;
+  publicBaseUrl: string;
+}): NotificationTemplateTriggerPreviewBlock[] {
+  const base = input.publicBaseUrl.replace(/\/+$/, '');
+  const token = '0123456789abcdef'.repeat(4);
+  const short = token.slice(0, 16);
+  const replyTo = input.replyTo ?? null;
+  const sample = {
+    ...input.values,
+    subActivityName: 'Sample sub-activity',
+    mediaTitle: 'Sample media',
+  };
+  const longValues: NotificationValues = {
+    ...sample,
+    mediaUrl: base ? `${base}/m/${token}` : `/m/${token}`,
+  };
+  const shortValues: NotificationValues = {
+    ...sample,
+    mediaUrl: base ? `${base}/m/${short}` : `/m/${short}`,
+  };
+  const blocks: NotificationTemplateTriggerPreviewBlock[] = [];
+  for (const kind of NOTIFICATION_TRIGGER_KINDS) {
+    const payload = input.content.kinds[kind];
+    if (!payload) continue;
+    if (payload.email) {
+      const rendered = renderEmail(
+        {
+          subject: payload.email.subject,
+          body: payload.email.body as unknown as EmailNode,
+          bodyText: payload.email.bodyText ?? '',
+        },
+        longValues,
+        null,
+        replyTo,
+        null,
+        {
+          subject: TRIGGER_EMAIL_BODY_VARIABLES,
+          body: TRIGGER_EMAIL_BODY_VARIABLES,
+          text: TRIGGER_EMAIL_TEXT_VARIABLES,
+        },
+      );
+      blocks.push({
+        kind,
+        channel: 'email',
+        subject: rendered.subject,
+        body: rendered.text,
+        screens: [],
+        html: rendered.html,
+        templateName: null,
+      });
+    }
+    if (payload.sms) {
+      const rendered = renderSms(payload.sms.bodyText, shortValues, TRIGGER_SMS_VARIABLES);
+      blocks.push({
+        kind,
+        channel: 'sms',
+        subject: null,
+        body: rendered.body,
+        screens: [],
+        html: null,
+        templateName: null,
+      });
+    }
+    const inbox = inboxSource(payload);
+    if (inbox) {
+      const rendered = inbox.derived
+        ? renderDerivedInbox(inbox.text, shortValues, DEFAULT_USSD_BUDGET, TRIGGER_SMS_VARIABLES)
+        : renderUssd(inbox.text, shortValues, DEFAULT_USSD_BUDGET, TRIGGER_USSD_VARIABLES);
+      blocks.push({
+        kind,
+        channel: 'ussd',
+        subject: null,
+        body: rendered.body,
+        screens: rendered.screens,
+        html: null,
+        templateName: null,
+      });
+    }
+    if (payload.whatsapp) {
+      const rendered = renderWhatsApp(
+        {
+          templateName: payload.whatsapp.templateName,
+          parameterMap: payload.whatsapp.parameterMap,
+        },
+        longValues,
+        null,
+        TRIGGER_WHATSAPP_VARIABLES,
+      );
+      blocks.push({
+        kind,
+        channel: 'whatsapp',
+        subject: null,
+        body: rendered.body,
+        screens: [],
+        html: null,
+        templateName: rendered.templateName,
+      });
+    }
+  }
+  return blocks;
 }
 
 export interface PreviewCountsResult {

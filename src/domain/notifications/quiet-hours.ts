@@ -108,7 +108,15 @@ export function quietHoldUntil(
   quiet: QuietHoursSettings,
   defaults: ChurchWindow,
 ): Date {
-  if (kind === 'starts' || kind === 'change') return new Date(instant.getTime());
+  // Time-critical kinds bypass quiet hours: starts, change, opened,
+  // activity-start; media_posted is held like announce/reminder.
+  if (
+    kind === 'starts' ||
+    kind === 'change' ||
+    kind === 'occurrence_opened' ||
+    kind === 'activity_start'
+  )
+    return new Date(instant.getTime());
   // Quiet hours are off when absent, but the church send window still holds:
   // outside either window the first opening is the next allowed wall-clock time.
   const local = localParts(instant, defaults.churchTimezone);

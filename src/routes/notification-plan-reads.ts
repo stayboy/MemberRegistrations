@@ -9,7 +9,16 @@ import type { NotificationChangeRepository } from '../repos/notification-change-
 import type { NotificationDeliveryRepository } from '../repos/notification-deliveries.js';
 
 const eventIdSchema = z.string().uuid();
-const kindSchema = z.enum(['announce', 'reminder', 'starts', 'last', 'change']);
+const kindSchema = z.enum([
+  'announce',
+  'reminder',
+  'starts',
+  'last',
+  'change',
+  'occurrence_opened',
+  'activity_start',
+  'media_posted',
+]);
 const statusSchema = z.enum(NOTIFICATION_DELIVERY_STATUS_FILTERS);
 
 /** A query value the client may send as absent or empty as well as present. */

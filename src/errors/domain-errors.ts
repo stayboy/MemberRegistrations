@@ -396,6 +396,20 @@ export class FlierTooLargeError extends DomainError {
   }
 }
 
+/** An occurrence-media payload is not a valid PDF or exceeds its type's limits. */
+export class UnsupportedPdfError extends BadRequestError {
+  constructor(message = 'The upload must be a PDF whose bytes start with %PDF-') {
+    super(message, 'unsupported_pdf');
+  }
+}
+
+/** An occurrence-media PDF exceeds the 10 MiB ceiling. */
+export class PdfTooLargeError extends DomainError {
+  constructor(message = 'The PDF exceeds the 10 MiB limit') {
+    super(message, 'pdf_too_large');
+  }
+}
+
 /** A membership card number already belongs to another member. */
 export class CardInUseError extends ConflictError {
   constructor(message: string) {

@@ -12,7 +12,16 @@ import type {
  * suppression stops tomorrow's send even though it arrived after the revision.
  */
 
-const KINDS = new Set(['announce', 'reminder', 'starts', 'last']);
+const KINDS = new Set([
+  'announce',
+  'reminder',
+  'starts',
+  'last',
+  'occurrence_opened',
+  'activity_start',
+  'media_posted',
+]);
+const SLOT_KINDS = new Set(['announce', 'reminder', 'starts', 'last']);
 const CHANNELS = new Set(['email', 'sms', 'whatsapp']);
 
 interface SuppressionRow extends Row {
@@ -67,7 +76,7 @@ function shape(input: SuppressionCreateInput): Shaped {
   if (input.axis === 'kind') {
     if (!input.kind || !KINDS.has(input.kind) || input.channel !== undefined) {
       throw new ValidationError(
-        'axis: a kind suppression names announce, reminder, starts or last',
+        'axis: a kind suppression names announce, reminder, starts, last, occurrence_opened, activity_start or media_posted',
         'suppression_invalid',
       );
     }
@@ -77,7 +86,7 @@ function shape(input: SuppressionCreateInput): Shaped {
     const position = input.positionInKind;
     if (
       !input.kind ||
-      !KINDS.has(input.kind) ||
+      !SLOT_KINDS.has(input.kind) ||
       position === undefined ||
       !Number.isInteger(position) ||
       position < 1 ||

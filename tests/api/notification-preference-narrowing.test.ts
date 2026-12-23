@@ -292,7 +292,7 @@ describe('the narrowing (N-10, FR-27, AC-107)', () => {
     expect(response.body.code).toBe('invalid_kinds');
   });
 
-  it('stores no narrowing when all four kinds are given', async () => {
+  it('stores no narrowing when every muteable kind is given', async () => {
     const memberNo = 'M-NAR-KIND-4';
     await createMember(memberNo, 'Adwoa', '1997-07-07');
 
@@ -303,7 +303,15 @@ describe('the narrowing (N-10, FR-27, AC-107)', () => {
         scopeType: 'event',
         scopeId: eventId,
         durationDays: 30,
-        kinds: ['announce', 'reminder', 'starts', 'last'],
+        kinds: [
+          'announce',
+          'reminder',
+          'starts',
+          'last',
+          'occurrence_opened',
+          'activity_start',
+          'media_posted',
+        ],
         authorisedVia: 'in_person',
         reference: 'Asked',
       });

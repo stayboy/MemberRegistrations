@@ -1,11 +1,13 @@
 import { createHash, createHmac } from 'node:crypto';
 import { DeliveryUnavailableError } from '../errors/domain-errors.js';
 import {
-  flierStorageKey,
-  type FlierLocator,
-  type FlierStore,
-  type FlierWrite,
-} from './flier-store.js';
+  assetStorageKey,
+  type AssetLocator,
+  type AssetNamespace,
+  type AssetStore,
+  type AssetWrite,
+} from './asset-store.js';
+import type { FlierLocator, FlierStore, FlierWrite } from './flier-store.js';
 
 /**
  * The S3-compatible adapter (N-9): the same code serves MinIO in Compose and
@@ -52,7 +54,7 @@ function amzDate(at: Date): { stamp: string; date: string } {
   return { stamp, date: stamp.slice(0, 8) };
 }
 
-export function createS3FlierStore(options: S3FlierStoreOptions): FlierStore {
+export function createS3AssetStore(options: S3FlierStoreOptions): AssetStore {
   const endpoint = options.endpoint.replace(/\/+$/, '');
   const base = new URL(endpoint);
   const bucket = options.bucket.replace(/^\/+|\/+$/g, '');
@@ -120,9 +122,14 @@ export function createS3FlierStore(options: S3FlierStoreOptions): FlierStore {
   return {
     storage: 's3',
 
-    async save(token: string, bytes: Uint8Array): Promise<FlierWrite> {
-      const key = flierStorageKey(token);
-      const response = await signedRequest('PUT', key, bytes, 'application/octet-stream');
+    async save(
+      namespace: AssetNamespace,
+      token: string,
+      bytes: Uint8Array,
+      contentType = 'application/octet-stream',
+    ): Promise<AssetWrite> {
+      const key = assetStorageKey(namespace, token);
+      const response = await signedRequest('PUT', key, bytes, contentType);
       if (!response.ok) {
         await response.text().catch(() => '');
         throw new DeliveryUnavailableError('The flier store refused the upload');
@@ -130,8 +137,8 @@ export function createS3FlierStore(options: S3FlierStoreOptions): FlierStore {
       return { storageKey: key, inlineBytes: null };
     },
 
-    async load(locator: FlierLocator): Promise<Uint8Array | null> {
-      const key = locator.storageKey ?? flierStorageKey(locator.token);
+    async load(namespace: AssetNamespace, locator: AssetLocator): Promise<Uint8Array | null> {
+      const key = locator.storageKey ?? assetStorageKey(namespace, locator.token);
       const response = await signedRequest('GET', key, null);
       if (response.status === 404) return null;
       if (!response.ok) {
@@ -141,13 +148,30 @@ export function createS3FlierStore(options: S3FlierStoreOptions): FlierStore {
       return new Uint8Array(await response.arrayBuffer());
     },
 
-    async discard(locator: FlierLocator): Promise<void> {
-      const key = locator.storageKey ?? flierStorageKey(locator.token);
+    async discard(namespace: AssetNamespace, locator: AssetLocator): Promise<void> {
+      const key = locator.storageKey ?? assetStorageKey(namespace, locator.token);
       const response = await signedRequest('DELETE', key, null);
       // A delete of an object that is already gone is the same outcome.
       if (response.ok || response.status === 404) return;
       await response.text().catch(() => '');
       throw new DeliveryUnavailableError('The flier store refused the removal');
+    },
+  };
+}
+
+/** The flier-facing adapter over the shared asset store (namespaced `fliers/`). */
+export function createS3FlierStore(options: S3FlierStoreOptions): FlierStore {
+  const assets = createS3AssetStore(options);
+  return {
+    storage: assets.storage,
+    save(token: string, bytes: Uint8Array): Promise<FlierWrite> {
+      return assets.save('fliers', token, bytes, 'application/octet-stream');
+    },
+    load(locator: FlierLocator): Promise<Uint8Array | null> {
+      return assets.load('fliers', locator);
+    },
+    discard(locator: FlierLocator): Promise<void> {
+      return assets.discard('fliers', locator);
     },
   };
 }

@@ -148,7 +148,8 @@ describe('0032_notification_send on PGlite', () => {
       "select indexdef from pg_indexes where indexname = 'notification_slot_instances_key'",
     );
     expect(row?.indexdef).toMatch(/unique index/i);
-    expect(row?.indexdef).toContain("WHERE (status <> 'cancelled'::text)");
+    expect(row?.indexdef).toContain("status <> 'cancelled'::text");
+    expect(row?.indexdef).toContain('trigger_source_id IS NULL');
     expect(row?.indexdef).toContain('COALESCE(occurrence_date');
     const [due] = await db.query<{ indexdef: string }>(
       "select indexdef from pg_indexes where indexname = 'notification_slot_instances_due'",
