@@ -124,6 +124,8 @@ Worker slice: `gate-run 2026-12-23T05:29:28.603Z profile=fast steps=3/4 lines=24
 
 Parent final gate: `gate-run 2026-12-23T05:40:22.572Z profile=fast steps=3/4 lines=19 bytes=1329` — `event-periods-write` failed at file load (`UNKNOWN: unknown error, read` in exceljs, 0 tests run under load; 2012 passed / 83 skipped), isolated re-run 1 file 16/16 passed (3.64 s).
 
+PR #389 ui fix: `ui/src/assistant/routes.ts` gained the `/admin/ussd-menu` built descriptor the capability-bundle guard requires; `npm --prefix ui run test` 771 passed; worker verify:fast 3/4 with two 15 s load flakes isolated passing (`gate-run 2026-12-23T07:48:27.894Z`).
+
 Parent `npm run smoke`: **PASS** (compiled server on PGlite, 2026-12-23).
 
 ## Acceptance
