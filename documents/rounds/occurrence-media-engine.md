@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — round 1 opened on merged `main` (2026-12-23); **awaiting the owner naming the gates**                                    |
+| Status                 | OPEN — gates named by owner (migration + wire + auth/visibility/security review, 2026-12-23); worker slice in progress          |
 | Tier                   | 2 — migration + wire contract + auth/visibility/security + independent review                                                   |
 | Mode                   | `attended` (gates named by the owner's word; verbs wait for separate words)                                                     |
 | Base                   | `d2701ba` (merged `main` after PR #392)                                                                                         |
@@ -84,6 +84,8 @@ Round-1 engine scope (all red-first, both drivers for every migration):
 
 **Neither the migration nor the wire half may be dispatched until the owner's word names them**
 (§17); the auth/visibility/security review runs in the round once named.
+
+**Owner word 2026-12-23: "Name all three (Recommended)" — migration, wire contract and auth/visibility/security review all named; worker dispatch authorised.**
 
 ## Seats
 
