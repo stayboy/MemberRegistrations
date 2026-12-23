@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — USSD offerings count</title>
+    <link rel="stylesheet" href="mock.css" />
+    <style>
+      /* The member picker, as the round-1 mock draws it: a combobox showing the
+         picked member, not a typed member number. */
+      .combo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--control-surface, #fff);
+        font-size: 13px;
+      }
+      .combo .combo-value {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .combo .combo-chevron {
+        color: var(--text-muted, #605e5c);
+        font-size: 12px;
+        line-height: 1;
+      }
+      .combo .combo-hint {
+        color: var(--text-muted, #605e5c);
+      }
+      .field .combo-caption {
+        margin: 4px 0 0;
+        font-size: 11px;
+        color: var(--text-muted, #605e5c);
+      }
+      /* The follow-up default the form learns about the picked member's shepherd. */
+      .label-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .label-row .req {
+        color: var(--bad);
+        font-weight: 600;
+      }
+      .combo.is-disabled {
+        background: var(--field);
+        color: var(--muted);
+      }
+      .combo .combo-hint {
+        color: var(--muted);
+        font-style: italic;
+      }
+      .followup {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 4px;
+        margin: 5px 0 0;
+        font-size: 11px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .followup .followup-label {
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .followup .followup-name {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .followup .followup-why {
+        color: var(--muted);
+      }
+      .followup.missing {
+        padding: 6px 8px;
+        border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--surface));
+        border-radius: 4px;
+        background: var(--warn-soft);
+      }
+      .followup.missing .followup-name {
+        color: var(--ink);
+      }
+      .btn[aria-disabled="true"] {
+        opacity: 0.5;
+        cursor: default;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#" class="active">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">EB</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>USSD</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+              <path d="M6 2.5v11" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="side-nav" aria-label="USSD submenu">
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5" cy="6" r="2.5" />
+              <path d="M7 8l5 5M10 11l1.5-1.5M12 13l1.5-1.5" />
+            </svg>
+            Codes
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="5.5" r="2.5" />
+              <path d="M2 13.5c0-2.2 1.8-4 4-4s4 1.8 4 4M12.5 5.5v4M10.5 7.5h4" />
+            </svg>
+            Registrations
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="8" r="6" />
+              <path d="M8 4.5V8l2.5 1.5" />
+            </svg>
+            Clocking
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="5.5" cy="5.5" r="2.3" />
+              <path d="M1.5 13c0-2 1.6-3.6 3.6-3.6S8.7 11 8.7 13M10.5 4a2.2 2.2 0 0 1 0 4.3M11 9.6c2 .2 3.5 1.7 3.5 3.6" />
+            </svg>
+            Headcount
+          </a>
+          <a href="#" class="active">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+              <circle cx="8" cy="8" r="2" />
+            </svg>
+            Offerings count
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" />
+              <path d="M2 6.5h12M5.5 2v3M10.5 2v3" />
+            </svg>
+            Activities
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 13.5S2 10 2 6.2A2.9 2.9 0 0 1 7.2 4.6L8 5.4l.8-.8A2.9 2.9 0 0 1 14 6.2C14 10 8 13.5 8 13.5Z" />
+            </svg>
+            Products
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="1.5" width="10" height="13" rx="1.5" />
+              <path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" />
+            </svg>
+            Claims
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="1.5" width="8" height="13" rx="1.5" />
+              <path d="M7 12.5h2" />
+            </svg>
+            Simulator <span class="hint">dev</span>
+          </a>
+        </nav>
+
+                <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+              <svg
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="5.1" />
+                <circle cx="10" cy="10" r="2.1" />
+                <g fill="currentColor" stroke="none">
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                </g>
+              </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="crumb">USSD / Offerings count</div>
+        <h1>Offerings count <span class="pill">API connected</span></h1>
+        <p class="lede">
+          The physical cash counted after a service, per event, offering and session. Count in a
+          dialog by denomination; correct later without deleting the earlier observation.
+        </p>
+
+        <div class="toolbar">
+          <div class="field">
+            <label for="event">Event</label>
+            <select id="event" class="input">
+              <option>Foundation service · 2999-01-10</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="session">Session</label>
+            <select id="session" class="input">
+              <option>2999-01-10</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="offering">Offering to count</label>
+            <select id="offering" class="input">
+              <option>Tithe · GHS</option>
+              <option>Missions · GHS</option>
+            </select>
+          </div>
+          <button class="btn">View terms</button>
+          <span class="spacer"></span>
+          <button class="btn primary">Record count</button>
+        </div>
+
+        <div class="state spinner" data-state="loading">
+          <span class="spinner-dot"></span>
+          <span>Loading offering counts…</span>
+        </div>
+
+        <div class="error" data-state="error">
+          <strong>Offering counts could not be loaded.</strong> Check the API connection and try
+          again.
+          <div class="actions"><button class="btn small">Retry</button></div>
+        </div>
+
+        <div class="row" data-state="none success correcting dialog lists offertory pledge pledge-no-shepherd pledge-shepherd-loading pledge-shepherd-error pledge-officer-reason">
+          <div class="col">
+            <div class="note" data-state="none">
+              No count recorded for this session yet. Use <strong>Record count</strong> to add the
+              first observation.
+            </div>
+
+            <section class="panel" data-state="success correcting dialog lists offertory pledge pledge-no-shepherd pledge-shepherd-loading pledge-shepherd-error pledge-officer-reason">
+              <div class="panel-head">
+                <h2>Current counted cash</h2>
+                <span class="badge accent">Current</span>
+              </div>
+              <div class="panel-body">
+                <div class="amount">
+                  <span class="value">GHS 1,200.00</span>
+                  <span class="badge">GHS</span>
+                  <span class="note">as of Jan 10, 2999, 09:00 AM · terms v1</span>
+                </div>
+                <p class="lines">GHS 20.00 × 39 · GHS 10.00 × 40 · recorded Jan 10, 2999, 09:05 AM</p>
+                <div class="actions">
+                  <button class="btn small primary">Correct</button>
+                  <button class="btn small">View terms</button>
+                  <span class="right note">Correcting keeps the asOf and supersedes this row.</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Offering count observations</h2>
+                <span class="meta">Newest first · append-only</span>
+              </div>
+
+              <div class="state" data-state="none" style="margin: 0; border: 0; border-radius: 0; padding: 20px">
+                <h2>No observations yet</h2>
+                <p>The first recorded count appears here as the current row.</p>
+              </div>
+
+              <table aria-label="Offering count observations" data-state="success correcting dialog lists offertory pledge pledge-no-shepherd pledge-shepherd-loading pledge-shepherd-error pledge-officer-reason">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Recorded</th>
+                    <th>By</th>
+                    <th>Lines</th>
+                    <th class="num">Total</th>
+                    <th>State</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>10 Jan 2999, 09:00</td>
+                    <td>10 Jan 2999, 09:05</td>
+                    <td>officer-1</td>
+                    <td>GHS 20.00 × 39 · GHS 10.00 × 40</td>
+                    <td class="num">GHS 1,200.00</td>
+                    <td><span class="badge current">Current</span></td>
+                    <td><button class="btn small">Correct</button></td>
+                  </tr>
+                  <tr>
+                    <td>10 Jan 2999, 09:00</td>
+                    <td>10 Jan 2999, 09:01</td>
+                    <td>officer-1</td>
+                    <td>GHS 20.00 × 39</td>
+                    <td class="num">GHS 780.00</td>
+                    <td><span class="badge superseded">Superseded</span></td>
+                    <td>—</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+
+        <div class="panels list-panels" data-state="none success correcting dialog lists offertory pledge pledge-no-shepherd pledge-shepherd-loading pledge-shepherd-error pledge-officer-reason">
+          <section class="panel list-panel" aria-label="Recorded offertories this session">
+            <div class="panel-head">
+              <h2>Recorded this session</h2>
+              <div class="list-actions">
+                <span class="meta">3 offertories · newest first</span>
+                <button class="btn small primary">Record offertory</button>
+                <button class="btn small" data-state="none success correcting dialog offertory pledge pledge-no-shepherd pledge-shepherd-loading pledge-shepherd-error pledge-officer-reason">Show</button>
+                <button class="btn small" data-state="lists">Hide</button>
+              </div>
+            </div>
+            <div class="list-body" data-state="lists">
+              <table aria-label="Recorded offertories this session">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Offertory</th>
+                    <th class="num">Amount</th>
+                    <th>Recorded</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Kwame Asante <span class="meta">M-1001</span></td>
+                    <td>Tithe</td>
+                    <td class="num">GHS 500.00</td>
+                    <td>09:12</td>
+                  </tr>
+                  <tr>
+                    <td>Ama Mensah <span class="meta">M-1002</span></td>
+                    <td>Missions</td>
+                    <td class="num">GHS 300.00</td>
+                    <td>09:08</td>
+                  </tr>
+                  <tr>
+                    <td>Yaw Boateng <span class="meta">M-1003</span></td>
+                    <td>Tithe</td>
+                    <td class="num">GHS 200.00</td>
+                    <td>09:04</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="panel-foot">
+                Showing 3 of 12 · <a class="link" href="#/events/offerings">View all in Offerings</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel list-panel" aria-label="Record a pledge">
+            <div class="panel-head">
+              <h2>Pledges</h2>
+              <div class="list-actions">
+                <span class="meta">Recorded here · followed up in Offerings</span>
+                <button class="btn small primary">Record pledge</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <p class="caption">
+                Pledges are member-level promises and are not counted cash. Recorded pledges appear in
+                the <a class="link" href="#/events/offerings">Offerings pledge worklist</a>.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay" data-state="dialog">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="count-dialog-title">
+            <div class="dialog-head">
+              <h2 id="count-dialog-title">Record offering count</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · 09:00 · Tithe · GHS</p>
+
+              <div>
+                <div class="group-label">GHS notes</div>
+                <div class="quickpick">
+                  <button class="btn">GHS 200</button>
+                  <button class="btn">GHS 100</button>
+                  <button class="btn">GHS 50</button>
+                  <button class="btn">GHS 20</button>
+                  <button class="btn">GHS 10</button>
+                  <button class="btn">GHS 5</button>
+                  <button class="btn">GHS 2</button>
+                  <button class="btn">GHS 1</button>
+                </div>
+                <div class="group-label">GHS coins</div>
+                <div class="quickpick">
+                  <button class="btn">GHS 0.50</button>
+                  <button class="btn">GHS 0.20</button>
+                  <button class="btn">GHS 0.10</button>
+                  <button class="btn">GHS 0.05</button>
+                </div>
+              </div>
+
+              <div class="toolbar" style="margin: 0">
+                <div class="field" style="min-width: 180px">
+                  <label for="custom">Custom denomination</label>
+                  <input id="custom" class="input" placeholder="e.g. 25.50" />
+                </div>
+                <button class="btn">+ Add row</button>
+                <span class="note">In GHS; two decimals at most. Adds one piece.</span>
+              </div>
+
+              <table aria-label="Denomination rows" style="border: 1px solid var(--line)">
+                <thead>
+                  <tr>
+                    <th>Denomination</th>
+                    <th class="num">Pieces</th>
+                    <th class="num">Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="4" class="note" style="padding: 14px 13px">
+                      No denominations yet. Use the quick-pick or add a custom row.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="totals">
+                <span class="note">Live total</span>
+                <span class="value">GHS 0.00</span>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record count</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" data-state="correcting">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="correct-dialog-title">
+            <div class="dialog-head">
+              <h2 id="correct-dialog-title">Correct offering count</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">
+                Foundation service · 2999-01-10 · 09:00 · Tithe · GHS ·
+                <span class="badge warn">Keeping asOf Jan 10, 2999, 09:00 AM</span>
+              </p>
+
+              <div>
+                <div class="group-label">GHS notes</div>
+                <div class="quickpick">
+                  <button class="btn">GHS 200</button>
+                  <button class="btn">GHS 100</button>
+                  <button class="btn">GHS 50</button>
+                  <button class="btn">GHS 20</button>
+                  <button class="btn">GHS 10</button>
+                  <button class="btn">GHS 5</button>
+                  <button class="btn">GHS 2</button>
+                  <button class="btn">GHS 1</button>
+                </div>
+                <div class="group-label">GHS coins</div>
+                <div class="quickpick">
+                  <button class="btn">GHS 0.50</button>
+                  <button class="btn">GHS 0.20</button>
+                  <button class="btn">GHS 0.10</button>
+                  <button class="btn">GHS 0.05</button>
+                </div>
+              </div>
+
+              <div class="toolbar" style="margin: 0">
+                <div class="field" style="min-width: 180px">
+                  <label for="custom-correct">Custom denomination</label>
+                  <input id="custom-correct" class="input" placeholder="e.g. 25.50" />
+                </div>
+                <button class="btn">+ Add row</button>
+                <span class="note">In GHS; two decimals at most. Adds one piece.</span>
+              </div>
+
+              <table aria-label="Denomination rows" style="border: 1px solid var(--line)">
+                <thead>
+                  <tr>
+                    <th>Denomination</th>
+                    <th class="num">Pieces</th>
+                    <th class="num">Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono">GHS 20.00</td>
+                    <td class="num"><input class="input" style="width: 70px; height: 24px" value="40" /></td>
+                    <td class="num">GHS 800.00</td>
+                    <td><button class="btn small ghost">Remove</button></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">GHS 10.00</td>
+                    <td class="num"><input class="input" style="width: 70px; height: 24px" value="40" /></td>
+                    <td class="num">GHS 400.00</td>
+                    <td><button class="btn small ghost">Remove</button></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="totals">
+                <span class="note">Live total</span>
+                <span class="value">GHS 1,200.00</span>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <span class="note" style="margin-right: auto">A correction never deletes the earlier row.</span>
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Save correction</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="overlay" data-state="offertory">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="offertory-dialog-title">
+            <div class="dialog-head">
+              <h2 id="offertory-dialog-title">Record announced offertory</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="offertory-member">Member</label>
+                  <div class="combo" id="offertory-member">
+                    <span class="combo-value"><strong>M-1042</strong> · Adjoa Mensah (M, 12y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="offertory-date">Session date</label>
+                  <input id="offertory-date" class="input" type="date" value="2999-01-10" />
+                </div>
+                <div class="field">
+                  <label for="offertory-offering">Offertory</label>
+                  <select id="offertory-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="offertory-amount">Amount</label>
+                  <input id="offertory-amount" class="input" placeholder="GHS 50.00" />
+                </div>
+              </div>
+              <p class="caption">
+                Member-announced offertory; separate from the counted cash. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> totals.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <span class="note" style="margin-right: auto">Idempotent on retry; no contact values.</span>
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record offertory</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pledge, shepherd present: the follow-up default is the member's active shepherd,
+             so the officer field is optional and empty means "that shepherd". -->
+        <div class="overlay" data-state="pledge pledge-officer-reason">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pledge-dialog-title">
+            <div class="dialog-head">
+              <h2 id="pledge-dialog-title">Record pledge</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pledge-member">Member</label>
+                  <div class="combo" id="pledge-member">
+                    <span class="combo-value"><strong>M-1042</strong> · Adjoa Mensah (M, 12y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="pledge-date">Expected on</label>
+                  <input id="pledge-date" class="input" type="date" value="2999-02-01" />
+                </div>
+                <div class="field">
+                  <label for="pledge-offering">Pledge offering</label>
+                  <select id="pledge-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pledge-amount">Amount</label>
+                  <input id="pledge-amount" class="input" placeholder="GHS 300.00" />
+                </div>
+                <div class="field span">
+                  <div class="label-row">
+                    <label for="pledge-officer">Follow-up officer</label>
+                    <span class="badge">Optional</span>
+                  </div>
+                  <div class="combo" id="pledge-officer">
+                    <span class="combo-value combo-hint">Leave empty for the member's shepherd</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="followup">
+                    <span class="followup-label">Shepherd</span>
+                    <span class="followup-name">M-1007 · Kwesi Boateng (Male, 41y)</span>
+                    <span class="followup-why"
+                      >this member's active shepherd, and the officer recorded when the field is left
+                      empty.</span
+                    >
+                  </p>
+                </div>
+              </div>
+              <p class="caption">
+                Member-level promise; followed up by an officer. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> pledge worklist.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record pledge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pledge, an officer picked: the reason the API requires travels with the officer. -->
+        <div class="overlay" data-state="pledge-officer-reason">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pledge-reason-title">
+            <div class="dialog-head">
+              <h2 id="pledge-reason-title">Record pledge</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pledge-or-member">Member</label>
+                  <div class="combo" id="pledge-or-member">
+                    <span class="combo-value"><strong>M-1042</strong> · Adjoa Mensah (M, 12y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="pledge-or-date">Expected on</label>
+                  <input id="pledge-or-date" class="input" type="date" value="2999-02-01" />
+                </div>
+                <div class="field">
+                  <label for="pledge-or-offering">Pledge offering</label>
+                  <select id="pledge-or-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pledge-or-amount">Amount</label>
+                  <input id="pledge-or-amount" class="input" placeholder="GHS 300.00" />
+                </div>
+                <div class="field span">
+                  <div class="label-row">
+                    <label for="pledge-or-officer">Follow-up officer</label>
+                    <span class="badge">Optional</span>
+                  </div>
+                  <div class="combo" id="pledge-or-officer">
+                    <span class="combo-value"><strong>M-1007</strong> · Kwesi Boateng (Male, 41y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="followup">
+                    <span class="followup-label">Shepherd</span>
+                    <span class="followup-name">M-1007 · Kwesi Boateng (Male, 41y)</span>
+                    <span class="followup-why"
+                      >this member's active shepherd; naming him here records him explicitly instead of
+                      by default.</span
+                    >
+                  </p>
+                </div>
+                <div class="field span">
+                  <label for="pledge-or-reason">Note for the follow-up officer</label>
+                  <input
+                    id="pledge-or-reason"
+                    class="input"
+                    value="Visits can only happen on Sunday afternoons."
+                  />
+                  <p class="combo-caption">
+                    Optional — up to 500 characters. Tells whoever follows up how it should be done.
+                  </p>
+                </div>
+              </div>
+              <p class="caption">
+                Member-level promise; followed up by an officer. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> pledge worklist.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record pledge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pledge, no active shepherd: the absence is shown, and the officer becomes required. -->
+        <div class="overlay" data-state="pledge-no-shepherd">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pledge-no-shepherd-title">
+            <div class="dialog-head">
+              <h2 id="pledge-no-shepherd-title">Record pledge</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pledge-ns-member">Member</label>
+                  <div class="combo" id="pledge-ns-member">
+                    <span class="combo-value"><strong>M-1188</strong> · Yaa Asantewaa (F, 34y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="pledge-ns-date">Expected on</label>
+                  <input id="pledge-ns-date" class="input" type="date" value="2999-02-01" />
+                </div>
+                <div class="field">
+                  <label for="pledge-ns-offering">Pledge offering</label>
+                  <select id="pledge-ns-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pledge-ns-amount">Amount</label>
+                  <input id="pledge-ns-amount" class="input" placeholder="GHS 300.00" />
+                </div>
+                <div class="field span">
+                  <div class="label-row">
+                    <label for="pledge-ns-officer"
+                      >Follow-up officer <span class="req" aria-hidden="true">*</span></label
+                    >
+                    <span class="badge warn">Required</span>
+                  </div>
+                  <div class="combo" id="pledge-ns-officer">
+                    <span class="combo-value combo-hint">Choose a follow-up officer</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="followup missing" role="status">
+                    <span class="followup-name">No active shepherd.</span>
+                    <span class="followup-why"
+                      >This member has no active presbyter assigned, so choose who follows up this
+                      pledge.</span
+                    >
+                  </p>
+                </div>
+              </div>
+              <p class="caption">
+                Member-level promise; followed up by an officer. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> pledge worklist.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record pledge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pledge, reading the shepherd: the officer field waits rather than guessing. -->
+        <div class="overlay" data-state="pledge-shepherd-loading">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pledge-loading-title">
+            <div class="dialog-head">
+              <h2 id="pledge-loading-title">Record pledge</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pledge-ld-member">Member</label>
+                  <div class="combo" id="pledge-ld-member">
+                    <span class="combo-value"><strong>M-1042</strong> · Adjoa Mensah (M, 12y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="pledge-ld-date">Expected on</label>
+                  <input id="pledge-ld-date" class="input" type="date" value="2999-02-01" />
+                </div>
+                <div class="field">
+                  <label for="pledge-ld-offering">Pledge offering</label>
+                  <select id="pledge-ld-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pledge-ld-amount">Amount</label>
+                  <input id="pledge-ld-amount" class="input" placeholder="GHS 300.00" />
+                </div>
+                <div class="field span">
+                  <div class="label-row">
+                    <label for="pledge-ld-officer">Follow-up officer</label>
+                    <span class="badge">Checking</span>
+                  </div>
+                  <div class="combo is-disabled" id="pledge-ld-officer" aria-disabled="true">
+                    <span class="combo-value combo-hint">Checking the member's shepherd…</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="followup">
+                    <span class="followup-why"
+                      >The field stays disabled until the member's shepherd is known, so the
+                      requirement cannot change while you are choosing.</span
+                    >
+                  </p>
+                </div>
+              </div>
+              <p class="caption">
+                Member-level promise; followed up by an officer. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> pledge worklist.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary" aria-disabled="true">Record pledge</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pledge, the shepherd read failed: the default is unknown, so the officer is required. -->
+        <div class="overlay" data-state="pledge-shepherd-error">
+          <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="pledge-error-title">
+            <div class="dialog-head">
+              <h2 id="pledge-error-title">Record pledge</h2>
+              <button class="dialog-close" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body">
+              <p class="dialog-context">Foundation service · 2999-01-10 · Tithe · GHS</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pledge-er-member">Member</label>
+                  <div class="combo" id="pledge-er-member">
+                    <span class="combo-value"><strong>M-1042</strong> · Adjoa Mensah (M, 12y)</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="combo-caption">Search by member number or name.</p>
+                </div>
+                <div class="field">
+                  <label for="pledge-er-date">Expected on</label>
+                  <input id="pledge-er-date" class="input" type="date" value="2999-02-01" />
+                </div>
+                <div class="field">
+                  <label for="pledge-er-offering">Pledge offering</label>
+                  <select id="pledge-er-offering" class="input">
+                    <option>Tithe · GHS</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="pledge-er-amount">Amount</label>
+                  <input id="pledge-er-amount" class="input" placeholder="GHS 300.00" />
+                </div>
+                <div class="field span">
+                  <div class="label-row">
+                    <label for="pledge-er-officer"
+                      >Follow-up officer <span class="req" aria-hidden="true">*</span></label
+                    >
+                    <span class="badge warn">Required</span>
+                  </div>
+                  <div class="combo" id="pledge-er-officer">
+                    <span class="combo-value combo-hint">Choose a follow-up officer</span>
+                    <span class="combo-chevron" aria-hidden="true">▾</span>
+                  </div>
+                  <p class="followup missing" role="status">
+                    <span class="followup-name">The member's shepherd could not be checked.</span>
+                    <span class="followup-why"
+                      >Choose who follows up; the officer is required until the default is
+                      known.</span
+                    >
+                  </p>
+                </div>
+              </div>
+              <p class="caption">
+                Member-level promise; followed up by an officer. Shown in the
+                <a class="link" href="#/events/offerings">Offerings</a> pledge worklist.
+              </p>
+            </div>
+            <div class="dialog-foot">
+              <button class="btn">Cancel</button>
+              <button class="btn primary">Record pledge</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const state = params.get('state') || 'success';
+      if (params.get('theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelectorAll('.switch').forEach((el) => el.classList.add('on'));
+      }
+      document.querySelectorAll('[data-state]').forEach((el) => {
+        el.hidden = !el.dataset.state.split(' ').includes(state);
+      });
+    </script>
+  </body>
+</html>

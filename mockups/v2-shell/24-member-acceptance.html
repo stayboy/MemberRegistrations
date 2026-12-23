@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — member acceptance page</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * The member acceptance page (FR-25b, member-record spec Phase 3) at `/v#t=<token>`, outside the
+       * officer app's `#/` router: public, no session credential, and NO member data before
+       * acceptance. So this file carries no officer shell - no top bar, no section sidebar, no Date
+       * and time footer - and `shell-check` is expected to fail on it by design; the recorder asserts
+       * the absence instead (see `STANDALONE_MOCKS` in scripts/mock/shell-check.mjs).
+       *
+       * The drawing follows the built page (`ui/src/portal/AcceptancePage.tsx`): a Fluent card centred
+       * on the neutral canvas, the heading, the message copy, the one field, the submit verb and the
+       * footnote - no church lockup and no destination, because the page discloses nothing about the
+       * member until the code is accepted. The masked phone therefore belongs to the success state,
+       * `24-member-acceptance-verified.html`, not to this one.
+       *
+       * Tokens and the `.btn` / `.input` primitives come from mock.css; only the page's own surfaces
+       * are declared here.
+       */
+      .accept-page {
+        min-height: 100vh;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--canvas);
+        color: var(--ink);
+        text-align: left;
+      }
+      .accept-card {
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px;
+        border-radius: 8px;
+        background: var(--surface);
+        box-shadow:
+          0 0 2px rgba(0, 0, 0, 0.12),
+          0 8px 16px rgba(0, 0, 0, 0.14);
+      }
+      .accept-card h1 {
+        display: block;
+        margin: 0;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+      }
+      .accept-copy {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--ink-2);
+      }
+      .accept-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .accept-field label {
+        font-size: 12.5px;
+        color: var(--ink);
+      }
+      /* mock.css's `.input` metric with the Fluent medium row and the tabular figures the six digits
+         are typed in. */
+      .accept-input {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+      .accept-verify {
+        align-self: flex-start;
+        height: 32px;
+      }
+      .accept-fine {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="accept-page" data-state="acceptance-page">
+      <section class="accept-card" aria-labelledby="accept-title">
+        <h1 id="accept-title">Verify your contact</h1>
+        <p class="accept-copy">
+          Enter the six-digit code from the message we sent you. The link on its own does not verify
+          anything.
+        </p>
+
+        <div class="accept-field">
+          <label for="accept-code">Six-digit code</label>
+          <input
+            id="accept-code"
+            class="input accept-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="6"
+            aria-describedby="accept-fine"
+          />
+        </div>
+
+        <button class="btn primary accept-verify" disabled>Verify my contact</button>
+
+        <p class="accept-fine" id="accept-fine">
+          This page shows no member details, and the code can be used only once.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

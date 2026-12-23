@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — Offerings landing (dashboard)</title>
+    <link rel="stylesheet" href="mock.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">EB</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+              <path d="M6 2.5v11" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="side-nav" aria-label="Events submenu">
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" />
+              <path d="M2 6.5h12M5.5 2v3M10.5 2v3" />
+            </svg>
+            Events
+          </a>
+          <a href="#">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" />
+              <path d="M2 6.5h12M5.5 2v3M10.5 2v3M4.5 9h2M9.5 9h2M4.5 11.5h2" />
+            </svg>
+            Series
+          </a>
+          <a href="#" class="active">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="1.5" y="4" width="13" height="8" rx="1.5" />
+              <circle cx="8" cy="8" r="2" />
+            </svg>
+            Offerings
+          </a>
+        </nav>
+
+                <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+              <svg
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="5.1" />
+                <circle cx="10" cy="10" r="2.1" />
+                <g fill="currentColor" stroke="none">
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                </g>
+              </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <div class="page-head">
+          <div>
+            <div class="crumb">Events / Offerings</div>
+            <h1>Offerings</h1>
+          </div>
+          <div class="head-controls">
+            <div class="quick-ranges" role="group" aria-label="Quick ranges">
+              <button class="chip active">This year</button>
+              <button class="chip">90 days</button>
+              <button class="chip">This month</button>
+              <button class="chip">Custom</button>
+            </div>
+            <div class="field">
+              <label for="from">From</label>
+              <input id="from" class="input" type="date" value="2026-01-01" />
+            </div>
+            <div class="field">
+              <label for="to">To</label>
+              <input id="to" class="input" type="date" value="2026-12-31" />
+            </div>
+            <button class="icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="error" role="alert" data-state="error">
+          <strong>Offerings could not be loaded.</strong> Check the API connection and try again.
+          <div class="actions"><button class="btn small">Retry</button></div>
+        </div>
+
+        <!-- loading: per-panel skeletons, no full-page spinner -->
+        <div data-state="loading">
+          <p class="sr-only" role="status">Loading offerings…</p>
+          <section class="kpis" aria-label="Loading window totals" aria-busy="true">
+            <article class="kpi">
+              <span class="sk sk-line"></span>
+              <span class="sk sk-value"></span>
+              <span class="sk sk-caption"></span>
+            </article>
+            <article class="kpi">
+              <span class="sk sk-line"></span>
+              <span class="sk sk-value"></span>
+              <span class="sk sk-caption"></span>
+            </article>
+            <article class="kpi">
+              <span class="sk sk-line"></span>
+              <span class="sk sk-value"></span>
+              <span class="sk sk-caption"></span>
+            </article>
+            <article class="kpi">
+              <span class="sk sk-line"></span>
+              <span class="sk sk-value"></span>
+              <span class="sk sk-caption"></span>
+            </article>
+          </section>
+
+          <section class="panel" aria-busy="true" aria-label="Loading breakdown">
+            <div class="panel-head"><span class="sk sk-title"></span></div>
+            <div class="sk-table">
+              <span class="sk sk-row"></span>
+              <span class="sk sk-row"></span>
+              <span class="sk sk-row"></span>
+            </div>
+          </section>
+
+          <section class="panel" aria-busy="true" aria-label="Loading pledge worklist">
+            <div class="panel-head"><span class="sk sk-title"></span></div>
+            <div class="sk-table">
+              <span class="sk sk-row"></span>
+              <span class="sk sk-row"></span>
+              <span class="sk sk-row"></span>
+            </div>
+          </section>
+        </div>
+
+        <!-- empty window: per-panel copy, worklist stays (unwindowed) -->
+        <div data-state="empty">
+          <section class="kpis" aria-label="Window totals">
+            <article class="kpi">
+              <span class="kpi-eyebrow">Member paid</span>
+              <span class="kpi-value">GHS 0.00</span>
+              <p class="kpi-caption">No giving in this window</p>
+            </article>
+            <article class="kpi">
+              <span class="kpi-eyebrow">Counted cash</span>
+              <span class="kpi-value">GHS 0.00</span>
+              <p class="kpi-caption">No counts in this window</p>
+            </article>
+            <article class="kpi">
+              <span class="kpi-eyebrow">Reconciliation</span>
+              <span class="kpi-value">GHS 0.00</span>
+              <p class="kpi-caption">Counted − all recorded offertories; never added</p>
+            </article>
+            <article class="kpi">
+              <span class="kpi-eyebrow">Open pledges</span>
+              <span class="kpi-value">GHS 1,800.00</span>
+              <p class="kpi-caption">3 pending · 1 overdue</p>
+            </article>
+          </section>
+
+          <section class="panel breakdown" aria-label="Breakdown">
+            <div class="panel-head">
+              <h2>Breakdown</h2>
+            </div>
+            <div class="empty-panel">
+              <p>
+                <strong>No recorded offertories in this window.</strong> Adjust From and To, or pick
+                another quick range.
+              </p>
+            </div>
+          </section>
+        </div>
+
+        <!-- success and its tab/variant states -->
+        <div data-state="success by-event by-member worklist detail">
+          <section class="kpis" data-state="success by-event by-member worklist detail" aria-label="Window totals">
+            <article class="kpi">
+              <span class="kpi-eyebrow">Member paid</span>
+              <span class="kpi-value">GHS 12,450.00</span>
+              <p class="kpi-caption">Visitors GHS 350.00 separate</p>
+            </article>
+
+            <article class="kpi">
+              <span class="kpi-eyebrow">Counted cash</span>
+              <span class="kpi-value">GHS 12,000.00</span>
+              <p class="kpi-caption">Current observation · corrections keep history</p>
+            </article>
+
+            <article class="kpi">
+              <span class="kpi-eyebrow">Reconciliation</span>
+              <div class="kpi-inline">
+                <span class="kpi-value negative">−GHS 800.00</span>
+                <span class="badge bad">Under</span>
+              </div>
+              <div
+                class="vbar"
+                role="img"
+                aria-label="Variance GHS 800.00 under. Counted GHS 12,000.00 against recorded GHS 12,800.00."
+              >
+                <span class="vbar-track"></span>
+                <span class="vbar-zero"></span>
+                <span class="vbar-fill under"></span>
+              </div>
+              <p class="kpi-caption">
+                Counted − all recorded offertories; never added.
+                <a class="link" href="#/ussd/offerings">Record a count →</a>
+              </p>
+            </article>
+
+            <article class="kpi">
+              <span class="kpi-eyebrow">Open pledges</span>
+              <span class="kpi-value">GHS 1,800.00</span>
+              <p class="kpi-caption">3 pending · 1 overdue</p>
+            </article>
+          </section>
+
+          <section class="panel breakdown" aria-label="Breakdown">
+            <div class="panel-head">
+              <h2>Breakdown</h2>
+              <div class="tabs" role="tablist" aria-label="Breakdown">
+                <button id="tab-offering" class="tab active" role="tab" aria-selected="true" aria-controls="panel-offering" data-tab="offering">
+                  By offering
+                </button>
+                <button id="tab-event" class="tab" role="tab" aria-selected="false" aria-controls="panel-event" data-tab="event">
+                  By event
+                </button>
+                <button id="tab-member" class="tab" role="tab" aria-selected="false" aria-controls="panel-member" data-tab="member">
+                  By member
+                </button>
+              </div>
+            </div>
+
+            <div id="panel-offering" role="tabpanel" aria-labelledby="tab-offering" data-state="success worklist detail">
+              <div class="table-scroll">
+                <table aria-label="Totals by offering">
+                  <thead>
+                    <tr>
+                      <th>Offering</th>
+                      <th>Share of paid</th>
+                      <th class="num">Paid</th>
+                      <th class="num">Pledged</th>
+                      <th class="num">Outstanding</th>
+                      <th class="num divider">Counted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Tithe</td>
+                      <td>
+                        <div class="share">
+                          <span class="share-track" aria-hidden="true">
+                            <span class="share-fill" style="width: 72%"></span>
+                          </span>
+                          <span class="share-pct">72%</span>
+                        </div>
+                      </td>
+                      <td class="num">GHS 9,000.00</td>
+                      <td class="num">GHS 3,000.00</td>
+                      <td class="num">GHS 1,000.00</td>
+                      <td class="num divider">GHS 9,000.00</td>
+                    </tr>
+                    <tr>
+                      <td>Missions</td>
+                      <td>
+                        <div class="share">
+                          <span class="share-track" aria-hidden="true">
+                            <span class="share-fill" style="width: 28%"></span>
+                          </span>
+                          <span class="share-pct">28%</span>
+                        </div>
+                      </td>
+                      <td class="num">GHS 3,450.00</td>
+                      <td class="num">GHS 1,800.00</td>
+                      <td class="num">GHS 800.00</td>
+                      <td class="num divider">GHS 3,000.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="panel-foot">Reconciles to the tiles above.</div>
+            </div>
+
+            <div id="panel-event" role="tabpanel" aria-labelledby="tab-event" data-state="by-event">
+              <div class="table-scroll">
+                <table aria-label="Totals by event">
+                  <thead>
+                    <tr>
+                      <th>Event</th>
+                      <th class="num">Paid</th>
+                      <th class="num">Pledged</th>
+                      <th class="num">Outstanding</th>
+                      <th class="num divider">Counted</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Sunday Service</td>
+                      <td class="num">GHS 10,450.00</td>
+                      <td class="num">GHS 4,800.00</td>
+                      <td class="num">GHS 1,800.00</td>
+                      <td class="num divider">GHS 9,000.00</td>
+                    </tr>
+                    <tr>
+                      <td>Midweek Service</td>
+                      <td class="num">GHS 2,000.00</td>
+                      <td class="num">GHS 0.00</td>
+                      <td class="num">GHS 0.00</td>
+                      <td class="num divider">GHS 3,000.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="panel-foot">Reconciles to the tiles above.</div>
+            </div>
+
+            <div id="panel-member" role="tabpanel" aria-labelledby="tab-member" data-state="by-member">
+              <div class="table-scroll">
+                <table aria-label="Totals by member">
+                  <thead>
+                    <tr>
+                      <th>Member</th>
+                      <th class="num">Paid</th>
+                      <th class="num">Pledged</th>
+                      <th class="num">Outstanding</th>
+                      <th>Last given</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Kwame Asante</strong> <span class="meta">M-1001</span></td>
+                      <td class="num">GHS 7,200.00</td>
+                      <td class="num">GHS 3,000.00</td>
+                      <td class="num">GHS 1,000.00</td>
+                      <td>4 Jan 2026</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Ama Mensah</strong> <span class="meta">M-1002</span></td>
+                      <td class="num">GHS 5,250.00</td>
+                      <td class="num">GHS 1,800.00</td>
+                      <td class="num">GHS 800.00</td>
+                      <td>3 Jan 2026</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="panel-foot">Top 10 by paid · no further page.</div>
+            </div>
+          </section>
+        </div>
+
+        <!-- worklist: visible for success tabs, the worklist variants and empty -->
+        <section
+          class="panel worklist"
+          data-state="success by-event by-member empty worklist detail"
+          aria-label="Pledge worklist"
+        >
+          <div class="panel-head">
+            <h2>Pledge worklist</h2>
+            <span class="meta">This window: 2 honored · 0 dishonored</span>
+          </div>
+          <div class="table-scroll">
+            <table aria-label="Pledge worklist">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Offering</th>
+                  <th class="num">Amount</th>
+                  <th>Expected</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="pl-row">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-controls="pledge-detail-1" aria-label="Show pledge details">
+                      <span data-state="success by-event by-member empty worklist">▸</span>
+                      <span data-state="detail">▾</span>
+                    </button>
+                    Kwame Asante <span class="meta">M-1001</span>
+                  </td>
+                  <td>Tithe</td>
+                  <td class="num">GHS 500.00</td>
+                  <td>1 Feb 2026</td>
+                  <td><span class="badge warn">Pending</span></td>
+                </tr>
+                <tr class="detail-row" id="pledge-detail-1" data-state="detail">
+                  <td colspan="5">
+                    <div class="detail-grid">
+                      <span><b>Officer</b> Ama Mensah</span>
+                      <span><b>Next reminder</b> 20 Jan 2026</span>
+                      <span><b>Pledge status</b> Pending</span>
+                      <button class="btn small">Reassign</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="pl-row">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Ama Mensah <span class="meta">M-1002</span>
+                  </td>
+                  <td>Missions</td>
+                  <td class="num">GHS 300.00</td>
+                  <td>25 Jan 2026</td>
+                  <td><span class="badge bad">Overdue</span></td>
+                </tr>
+                <tr class="pl-row">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Yaw Boateng <span class="meta">M-1003</span>
+                  </td>
+                  <td>Tithe</td>
+                  <td class="num">GHS 1,000.00</td>
+                  <td>15 Jan 2026</td>
+                  <td><span class="badge ok">Honored</span></td>
+                </tr>
+                <tr class="pl-row">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Akosua Darko <span class="meta">M-1004</span>
+                  </td>
+                  <td>Building</td>
+                  <td class="num">GHS 800.00</td>
+                  <td>5 Feb 2026</td>
+                  <td><span class="badge warn">Pending</span></td>
+                </tr>
+                <tr class="pl-row">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Esi Amankwah <span class="meta">M-1005</span>
+                  </td>
+                  <td>Tithe</td>
+                  <td class="num">GHS 200.00</td>
+                  <td>12 Feb 2026</td>
+                  <td><span class="badge warn">Pending</span></td>
+                </tr>
+                <tr class="pl-row" data-state="worklist">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Kofi Mensah <span class="meta">M-1006</span>
+                  </td>
+                  <td>Youth</td>
+                  <td class="num">GHS 250.00</td>
+                  <td>9 Feb 2026</td>
+                  <td><span class="badge ok">Honored</span></td>
+                </tr>
+                <tr class="pl-row" data-state="worklist">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Kojo Owusu <span class="meta">M-1007</span>
+                  </td>
+                  <td>Missions</td>
+                  <td class="num">GHS 200.00</td>
+                  <td>10 Dec 2025</td>
+                  <td><span class="badge bad">Dishonored</span></td>
+                </tr>
+                <tr class="pl-row" data-state="worklist">
+                  <td>
+                    <button class="expander" aria-expanded="false" aria-label="Show pledge details">▸</button>
+                    Adwoa Nyarko <span class="meta">M-1008</span>
+                  </td>
+                  <td>Welfare</td>
+                  <td class="num">GHS 400.00</td>
+                  <td>20 Nov 2025</td>
+                  <td><span class="badge ok">Honored</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-foot worklist-foot">
+            <span class="meta">All time · newest first · up to 50</span>
+            <button class="btn small" data-state="success by-event by-member empty">View all 50</button>
+            <button class="btn small" data-state="worklist">Showing 50 of 50 · Collapse</button>
+          </div>
+        </section>
+
+        <!-- USSD preview: one quiet line, no handset chrome -->
+        <section class="panel ussd-strip" data-state="success by-event by-member worklist detail empty loading" aria-label="USSD preview">
+          <div class="ussd-strip-body">
+            <div class="ussd-scroll">
+              <span class="ussd-eyebrow">USSD · upcoming</span>
+              <span class="ussd-code">*714*88#</span>
+              <span class="note">Sunday Service · 10 Jan 2999</span>
+              <span class="ussd-menu">1 Tithe · 2 Missions · 3 Building · 4 Welfare · 5 Youth · 0 More</span>
+            </div>
+            <span class="caption">Preview only; no USSD session is opened.</span>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const state = params.get('state') || 'success';
+      if (params.get('theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelectorAll('.switch').forEach((el) => el.classList.add('on'));
+      }
+
+      const tokens = new Set([state]);
+      document.querySelectorAll('[data-state]').forEach((el) => {
+        el.hidden = !el.dataset.state.split(' ').some((token) => tokens.has(token));
+      });
+
+      const tab = state === 'by-event' ? 'event' : state === 'by-member' ? 'member' : 'offering';
+      document.querySelectorAll('[data-tab]').forEach((el) => {
+        const active = el.dataset.tab === tab;
+        el.classList.toggle('active', active);
+        el.setAttribute('aria-selected', String(active));
+        el.tabIndex = active ? 0 : -1;
+      });
+
+      const firstExpander = document.querySelector('.expander');
+      if (firstExpander) firstExpander.setAttribute('aria-expanded', String(state === 'detail'));
+    </script>
+  </body>
+</html>

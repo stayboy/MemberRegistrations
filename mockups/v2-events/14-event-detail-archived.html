@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - event detail, archived</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+                                <style>
+      /* The events set, re-cut on the members grid (22-members-list-photos): sentence-case headers,
+         34 px identity tile, the row menu at the right edge, and a footer count. The shell is
+         unchanged; only the page and its grids are declared here. */
+      .mock-page { padding: 20px 26px 28px; }
+      .mock-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .mock-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .mock-title { margin: 3px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; }
+      .mock-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .audience-line { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+      .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .actions-wrap { position: relative; flex: none; }
+      .btn.menu-trigger { display: inline-flex; align-items: center; gap: 6px; }
+      .btn.menu-trigger svg { color: var(--muted); }
+      .btn.menu-trigger[aria-expanded='true'] { background: var(--field); border-color: var(--control-line); }
+      .menu {
+        position: absolute;
+        top: 34px;
+        right: 0;
+        z-index: 5;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .menu[hidden] { display: none; }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+      }
+      .menu-item svg { flex: none; color: var(--muted); }
+
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev { color: var(--muted); flex: none; }
+
+      .grid-table { table-layout: fixed; }
+      .grid-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+      }
+      .grid-table td { padding: 7px 13px; vertical-align: middle; }
+      .grid-table th:last-child,
+      .grid-table td:last-child { padding-right: 13px; padding-left: 0; text-align: right; }
+      .grid-table tbody tr:last-child td { border-bottom: 0; }
+      .grid-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .grid-tile {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        border-radius: 8px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        line-height: 1;
+      }
+      .grid-tile b { font-size: 13px; font-weight: 600; }
+      .grid-tile span { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; }
+      .grid-name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .grid-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+      a.grid-name { color: var(--brand); text-decoration: none; }
+      .grid-sub {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-badge.plain { background: var(--field); color: var(--ink-2); }
+      .grid-pill {
+        display: inline-flex;
+        align-items: center;
+        max-width: 160px;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-att { display: flex; flex-direction: column; gap: 4px; min-width: 92px; }
+      .grid-att-text { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+      .grid-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .grid-att-fill { display: block; height: 3px; border-radius: 2px; background: var(--brand); }
+      .grid-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-status.held { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.cancelled { background: var(--bad-soft); color: var(--bad); }
+      .grid-open {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .when-main { font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+      .when-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+      .foot-note { color: var(--muted); }
+      .panel { margin-bottom: 16px; }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+      .panel-note { padding: 8px 13px 0; margin: 0; font-size: 12px; color: var(--muted); }
+      .panel-verb { height: 26px; font-size: 12px; }
+
+      .kpis { margin-bottom: 16px; }
+      .kpi-label { font-size: 12.5px; line-height: 16px; color: var(--muted); }
+
+      .split-panels {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+        align-items: stretch;
+      }
+      .split-panels .panel { display: flex; flex-direction: column; margin-bottom: 0; }
+      .split-panels .panel > .panel-foot { margin-top: auto; }
+
+      .hc-total { display: block; font-size: 13px; font-weight: 600; color: var(--ink); }
+      .hc-lanes { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; }
+      .capture { display: block; font-size: 12.5px; color: var(--ink-2); }
+      .capture-note { display: block; font-size: 11px; color: var(--muted); }
+      tr.is-cancelled .capture { color: var(--bad); }
+      .dot {
+        width: 6px;
+        height: 6px;
+        display: inline-block;
+        margin-right: 6px;
+        border-radius: 50%;
+        background: var(--muted);
+        vertical-align: 1px;
+      }
+      .dot.live { background: var(--ok); }
+
+      .row-links { display: flex; align-items: center; justify-content: flex-end; gap: 2px; white-space: nowrap; }
+      .link-btn {
+        border: 0;
+        background: transparent;
+        color: var(--brand);
+        font: inherit;
+        font-size: 12px;
+        padding: 0 6px;
+      }
+      .link-btn + .link-btn { border-left: 1px solid var(--line); }
+      .link-btn:disabled { color: var(--muted); }
+      tr.is-cancelled { background: transparent; }
+      .activity-cancelled tr.is-cancelled { background: var(--bad-soft, #fdf3f2); }
+
+      /* A standalone event has no schedule and no summary tiles of its own: the summary, the KPI row
+         and the offerings panel replace them. */
+      .only-event { display: none; }
+      .activity-event .only-event { display: block; }
+      .activity-event .mock-title-row.only-event { display: flex; }
+      .activity-event .kpis.only-event { display: grid; }
+      .activity-event .only-series { display: none; }
+
+      .summary-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 24px;
+        padding: 16px 18px;
+      }
+      .summary-about h2 { margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
+      .summary-about p { margin: 0 0 10px; max-width: 640px; font-size: 13px; color: var(--ink-2); }
+      .summary-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+        margin: 0;
+      }
+      .summary-facts div { display: flex; flex-direction: column; gap: 2px; }
+      .summary-facts dt { font-size: 11px; color: var(--muted); }
+      .summary-facts dd { margin: 0; font-size: 12.5px; color: var(--ink); }
+
+      /* The two dialogs the occurrence row opens. */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      .scrim[hidden] { display: none; }
+      .dialog { overflow: hidden; }
+      #hc-dialog { width: 760px; }
+      #import-dialog { width: 720px; }
+      .dialog-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+      }
+      /* The import commit pair is the panel's own footer inside the content; the dialog's action
+         row below it holds Close (the always-focusable dismiss the accessibility fix added). */
+      .import-commit { display: flex; justify-content: flex-end; gap: 8px; }
+      .hc-sub { margin: 0; color: var(--muted); font-size: 12.5px; }
+      .state-strip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .state-text { display: flex; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+      .state-verb { height: 28px; font-size: 12.5px; }
+      .hc-group { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+      .hc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .hc-chip {
+        height: 32px;
+        padding: 0 14px;
+        border: 1px solid var(--control-line);
+        border-radius: 16px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .hc-chip.selected {
+        border-color: var(--brand);
+        background: var(--brand);
+        color: #fff;
+        font-weight: 600;
+      }
+      .hc-current { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); }
+      .asof-row { display: flex; align-items: center; gap: 10px; }
+      .asof-row label { font-size: 12px; color: var(--ink-2); }
+      .asof-run { width: 190px; }
+      .hc-input {
+        display: block;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font-size: 13px;
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .hc-lane { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+      .hc-lane-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-lane-tag {
+        padding: 0 6px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .hc-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+      .hc-field { display: flex; flex-direction: column; gap: 6px; }
+      .hc-label { font-size: 12px; color: var(--ink-2); }
+      .hc-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .hc-sum-label { font-size: 12px; color: var(--muted); }
+      .hc-sum-value { font-size: 20px; font-weight: 600; color: var(--ink); }
+      .hc-lane-note { margin: 10px 0 0; font-size: 11px; color: var(--muted); }
+      .hc-asof { margin: 0; font-size: 11.5px; color: var(--muted); }
+
+      .drop-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
+      .drop-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 18px 14px;
+        border: 1px dashed var(--control-line);
+        border-radius: 8px;
+        background: var(--field);
+        text-align: center;
+      }
+      .drop-zone svg { color: var(--muted); }
+      .drop-title { font-size: 13px; color: var(--ink); }
+      .drop-sub { font-size: 12px; color: var(--muted); }
+      .drop-browse { color: var(--brand); text-decoration: underline; }
+      .template-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .template-card .btn { align-self: flex-start; }
+      .template-note { font-size: 11.5px; color: var(--muted); }
+      .import-note { margin: 0; font-size: 12px; color: var(--muted); }
+      .import-note code { font-size: 11.5px; color: var(--ink-2); }
+      .ok-text { color: var(--ok); }
+    </style>
+
+
+
+
+
+
+
+      <style>
+      /* The event detail, redrawn from the shipped EventDetailPage. The shell, panel, grid-table,
+         kpi and empty-panel classes come from the set stylesheet; only the shapes the shipped detail
+         adds are declared here, and each one is a place this drawing can drift from the build. */
+      .detail-toolbar { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+      .detail-toolbar .field { display: flex; flex-direction: column; gap: 3px; }
+      .detail-toolbar .field > span:first-child { font-size: 12px; color: var(--muted); }
+      .read-field {
+        display: flex;
+        align-items: center;
+        height: 30px;
+        padding: 0 7px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .toolbar-hint { padding-bottom: 8px; font-size: 11.5px; color: var(--muted); }
+
+      .meta-card { margin-bottom: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+      .meta-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 16px; }
+      .meta-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .meta-label { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+      .meta-value { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--ink); }
+      .meta-desc { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+      .meta-desc p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); }
+
+      .notice { margin-bottom: 16px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--surface)); border-radius: 4px; background: var(--warn-soft); }
+      .notice b { display: block; margin-bottom: 2px; font-size: 12.5px; color: var(--ink); }
+      .notice p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+
+      /* The recurrence panel's two sub-tables share one panel header, as the build nests them. */
+      .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 13px; border-bottom: 1px solid var(--hair); }
+      .sub-head h3 { margin: 0; font-size: 12.5px; font-weight: 600; }
+      .grid-table + .sub-head { border-top: 1px solid var(--line); }
+
+      /* One lane per counted mode: its label, its own buckets, its own correction. */
+      .lanes { display: flex; flex-direction: column; gap: 7px; }
+      .lane { display: flex; flex-direction: column; }
+      .lane-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+      .lane-buckets { font-size: 11px; color: var(--muted); }
+      .lane-correct { align-self: flex-start; height: 16px; padding: 0; font-size: 11.5px; line-height: 16px; }
+      .lane-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+      .lane-actions .link-btn + .link-btn { border-left: 0; }
+      .lane-actions .link-btn:first-child { padding-left: 0; }
+      .counts-cell { display: flex; flex-direction: column; gap: 1px; font-size: 12px; color: var(--ink-2); }
+      .muted-12 { font-size: 12px; color: var(--muted); }
+      .empty-panel p + p { margin-top: 4px; }
+      .row-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; max-width: 210px; }
+      .row-actions .link-btn + .link-btn { border-left: 0; }
+      .row-reason { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+
+      /* FR-9a's destructive group opens at the separator; a disabled item stays readable. */
+      .menu-sep { height: 1px; margin: 4px 0; background: var(--line); }
+      .menu-item:disabled { color: var(--muted); }
+    </style>
+  </head>
+  <body data-state="events">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+                <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              Notifications
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+              <main class="mock-page" data-state="event-detail">
+        <div class="mock-head">
+          <div>
+            <div class="crumb">Events / Bible Study</div>
+            <h1 class="mock-title">Bible Study</h1>
+            <p class="mock-meta">Occurrences, attendance and offerings for one event, as the API derives them for the chosen window.</p>
+          </div>
+          <div class="head-controls">
+            <button class="icon-btn" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 8h-9" /><path d="M7 4.5 3.5 8 7 11.5" /></svg>
+              Back to events
+            </button>
+          </div>
+        </div>
+
+        <div class="detail-toolbar" role="group" aria-label="Event window">
+          <div class="field"><span>From</span><span class="read-field">15 Sep 2026</span></div>
+          <div class="field"><span>To</span><span class="read-field">15 Nov 2026</span></div>
+          <span class="toolbar-hint">UTC dates · the API owns today and the 90-day next occurrence.</span>
+        </div>
+
+        <section class="meta-card" aria-label="Event details">
+          <div class="meta-rows">
+              <div class="meta-row"><span class="meta-label">Event number</span><span class="meta-value">EVT-2026-009</span></div>
+              <div class="meta-row"><span class="meta-label">Audience</span><span class="meta-value">Presbyters · Members who are presbyters</span></div>
+              <div class="meta-row"><span class="meta-label">Ministry</span><span class="meta-value">—</span></div>
+              <div class="meta-row"><span class="meta-label">Timezone</span><span class="meta-value">Africa/Accra</span></div>
+              <div class="meta-row"><span class="meta-label">Venue</span><span class="meta-value"><span class="grid-badge">Auditorium</span> Upper Room</span></div>
+              <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="grid-badge plain">Archived</span></span></div>
+              <div class="meta-row"><span class="meta-label">Dates</span><span class="meta-value">15 Sep 2026 – 15 Nov 2026</span></div>
+              <div class="meta-row"><span class="meta-label">Times</span><span class="meta-value">18:30–20:00 · Africa/Accra</span></div>
+              <div class="meta-row"><span class="meta-label">Offerings</span><span class="meta-value">No offerings</span></div>
+          </div>
+          <div class="meta-desc">
+            <span class="meta-label">Description</span>
+            <p>Monthly study for the presbyterate, in the Upper Room.</p>
+          </div>
+        </section>
+
+        <div class="notice" role="status">
+          <b>This event is archived</b>
+          <p>It is read-only: occurrences, schedule versions and exceptions cannot be changed. Archiving is terminal by contract, so there is no Restore.</p>
+        </div>
+
+        <section class="kpis" aria-label="Event summary">
+          <div class="kpi"><div class="kpi-label">Next occurrence</div><div class="kpi-value">15 Dec 2026</div><div class="kpi-caption">From today, up to 90 days</div></div>
+          <div class="kpi"><div class="kpi-label">Occurrences</div><div class="kpi-value">3</div><div class="kpi-caption">in this window</div></div>
+          <div class="kpi"><div class="kpi-label">Attendance</div><div class="kpi-value">63%</div><div class="kpi-caption">4 present · Roster 8 on 15 Nov 2026</div></div>
+          <div class="kpi"><div class="kpi-label">Offerings</div><div class="kpi-value">0</div><div class="kpi-caption">No offerings attached</div></div>
+        </section>
+
+        <section class="panel" aria-label="Recurrence">
+          <div class="panel-head">
+            <h2>Recurrence</h2>
+            <span class="meta">1 schedule version · 1 exception</span>
+          </div>
+          <div class="sub-head">
+            <h3>Schedule versions</h3>
+            
+          </div>
+          <table class="grid-table" aria-label="Schedule versions">
+            <colgroup><col style="width: 26%" /><col style="width: 44%" /><col style="width: 30%" /></colgroup>
+            <thead><tr><th>Effective from</th><th>Schedule</th><th>Ends on</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>15 Jan 2026</td>
+                <td>Monthly on day 15</td>
+                <td>No end date</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sub-head">
+            <h3>Exceptions</h3>
+            
+          </div>
+          <table class="grid-table" aria-label="Exceptions">
+            <colgroup><col style="width: 24%" /><col style="width: 16%" /><col style="width: 44%" /><col style="width: 16%" /></colgroup>
+            <thead><tr><th>Date</th><th>Kind</th><th>Note</th><th><span class="sr-only">Action</span></th></tr></thead>
+            <tbody>
+              <tr>
+                <td>15 Aug 2026</td>
+                <td><span class="grid-status cancelled">Cancelled</span></td>
+                <td>Presbyters retreat</td>
+                <td>                  <span class="muted-12">Read-only</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="panel" aria-label="Event occurrences">
+          <div class="panel-head">
+            <h2>Event occurrences</h2>
+            <span class="meta">3 occurrences in this window</span>
+          </div>
+          <div class="table-scroll">
+            <table class="grid-table" aria-label="Event occurrences">
+              <colgroup>
+                <col style="width: 9%" /><col style="width: 9%" /><col style="width: 13%" />
+                <col style="width: 26%" /><col style="width: 10%" /><col style="width: 8%" />
+                <col style="width: 6%" /><col style="width: 19%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Status</th><th>Capture</th><th>Headcount</th>
+                  <th>Present / Roster</th><th>Imported rows</th><th>Source</th>
+                  <th><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody>
+              <tr>
+                <td>15 Sep 2026</td>
+                <td><span class="grid-status ">Held</span></td>
+                <td><span class="muted-12">End of session · 15 Sep 20:22</span></td>
+                <td>
+                <div class="lanes">
+                <div class="lane">
+                  <span class="lane-name">Presbyters</span>
+                  <span class="lane-buckets">Elders 4 · Deaconess 2 · Deacons 2</span>
+                  <button class="link-btn lane-correct" disabled>Correct</button>
+                </div>
+                </div>
+                <div class="lane-actions">
+                  <button class="link-btn" disabled>Record headcount</button>
+                  <button class="link-btn" disabled>Import</button>
+                  <button class="link-btn" disabled>End of session</button>
+                </div>
+                </td>
+                <td><div class="counts-cell"><span>5 present</span><span>Roster 8</span></div></td>
+                <td>5</td>
+                <td>Import</td>
+                <td>
+                  <div class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>15 Oct 2026</td>
+                <td><span class="grid-status ">Held</span></td>
+                <td><span class="muted-12">End of session · 15 Oct 20:31</span></td>
+                <td>
+                <div class="lanes">
+                <div class="lane">
+                  <span class="lane-name">Presbyters</span>
+                  <span class="lane-buckets">Elders 4 · Deaconess 2 · Deacons 2</span>
+                  <button class="link-btn lane-correct" disabled>Correct</button>
+                </div>
+                </div>
+                <div class="lane-actions">
+                  <button class="link-btn" disabled>Record headcount</button>
+                  <button class="link-btn" disabled>Import</button>
+                  <button class="link-btn" disabled>End of session</button>
+                </div>
+                </td>
+                <td><div class="counts-cell"><span>6 present</span><span>Roster 8</span></div></td>
+                <td>6</td>
+                <td>Import</td>
+                <td>
+                  <div class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td>15 Nov 2026</td>
+                <td><span class="grid-status ">Held</span></td>
+                <td><span class="muted-12">End of session · 15 Nov 20:26</span></td>
+                <td>
+                <div class="lanes">
+                <div class="lane">
+                  <span class="lane-name">Presbyters</span>
+                  <span class="lane-buckets">Elders 4 · Deaconess 2 · Deacons 2</span>
+                  <button class="link-btn lane-correct" disabled>Correct</button>
+                </div>
+                </div>
+                <div class="lane-actions">
+                  <button class="link-btn" disabled>Record headcount</button>
+                  <button class="link-btn" disabled>Import</button>
+                  <button class="link-btn" disabled>End of session</button>
+                </div>
+                </td>
+                <td><div class="counts-cell"><span>4 present</span><span>Roster 8</span></div></td>
+                <td>4</td>
+                <td>Import</td>
+                <td>
+                  <div class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  </div>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Active offerings">
+          <div class="panel-head">
+            <h2>Active offerings</h2>
+            <span class="meta">Every offering attached · current terms</span>
+          </div>
+          <div class="empty-panel">
+            <p><strong>No offerings attached</strong></p>
+            <p>Attach an offering to this event before recording giving.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

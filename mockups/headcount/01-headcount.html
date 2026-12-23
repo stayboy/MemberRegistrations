@@ -1,0 +1,1440 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — USSD headcount, read-first + dialog, nine states</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <link rel="stylesheet" href="headcount.css" />
+  </head>
+  <body>
+    <!--
+      The target operator pattern, mirroring the built Offerings page: the page
+      is read-first, the header action opens the Record dialog and a row action
+      opens the Correct dialog. No write form is ever in the page body. One
+      review page, nine independent states; the chrome and the shared
+      event-session picker are templates cloned into each `<section class="shot">`
+      so every state is a complete screen and can be captured on its own.
+    -->
+
+    <header class="gallery-head">
+      <p class="gallery-title">USSD headcount — read-first page with Record and Correct dialogs, nine states</p>
+      <p class="gallery-note">
+        Target operator pattern for <code>ui/src/pages/ussd/UssdHeadcountPage.tsx</code>, following
+        <code>UssdOfferingsPage.tsx</code>: the page reads the current observation, Roster and
+        history; the header <b>Record headcount</b> action and the row <b>Correct</b> action open
+        Fluent dialogs. Fixture event EVT-2026-001 · Sunday Service, session 8 November 2026 · 09:00;
+        officer <code>demo.officer</code>; every count is fictional. Shell and tokens reused from
+        <code>../mvp-offerings/mock.css</code>.
+      </p>
+    </header>
+
+    <template id="chrome">
+      <header class="top">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#" class="active">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">DO</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>USSD</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+                <path d="M6 2.5v11" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="side-nav" aria-label="USSD submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="8" r="2" /><path d="M7 8h7M11 8v2M13 8v2" />
+              </svg>
+              Codes
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="5" r="2" /><path d="M2.5 13c.4-2 1.8-3.2 3.5-3.2S9.1 11 9.5 13M11 5h4M13 3v4" />
+              </svg>
+              Registrations
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="5.5" /><path d="M8 4.5V8l2.5 1.5" />
+              </svg>
+              Clocking
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2" /><circle cx="11" cy="6" r="2" /><path d="M2.5 13c.3-1.8 1.5-3 3.5-3s3.2 1.2 3.5 3M9 13c.2-1.5 1.2-2.5 2.5-2.5S13.7 11.5 14 13" />
+              </svg>
+              Headcount
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" /><circle cx="8" cy="8" r="2" />
+              </svg>
+              Offerings count
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" /><path d="M2 6.5h12M5.5 2v3M10.5 2v3" />
+              </svg>
+              Activities
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 13.5S2.5 10.2 2.5 6.2A2.8 2.8 0 0 1 8 4.7a2.8 2.8 0 0 1 5.5 1.5c0 4-5.5 7.3-5.5 7.3Z" />
+              </svg>
+              Products
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2.5h6l2.5 2.5v8.5H4z" /><path d="M6 6h4M6 8.5h4M6 11h2.5" />
+              </svg>
+              Claims
+            </a>
+          </nav>
+
+                  <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+              <svg
+                viewBox="0 0 20 20"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                aria-hidden="true"
+              >
+                <circle cx="10" cy="10" r="5.1" />
+                <circle cx="10" cy="10" r="2.1" />
+                <g fill="currentColor" stroke="none">
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                  <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                </g>
+              </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+        <main></main>
+      </div>
+    </template>
+
+    <template id="picker">
+      <section class="panel" aria-label="Event session">
+        <div class="panel-body hc-picker">
+          <div class="hc-picker-row">
+            <div class="field"><label>From</label><input class="input hc-date" type="date" value="2026-10-09" /></div>
+            <div class="field"><label>To</label><input class="input hc-date" type="date" value="2027-01-08" /></div>
+            <span class="hc-picker-hint">UTC dates · the list is capped at 100 events in the window.</span>
+          </div>
+          <div class="hc-picker-row">
+            <div class="field">
+              <label>Event</label>
+              <div class="hc-dropdown hc-event">
+                <span>EVT-2026-001 · Sunday Service (4 January 2026)</span><span class="chev">⌄</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Session</label>
+              <div class="hc-dropdown hc-session">
+                <span>8 November 2026 · 09:00</span><span class="chev">⌄</span>
+              </div>
+            </div>
+          </div>
+          <p class="hc-hint-line">
+            Codes, clocking and headcounts always name one event session. Cancelled and archived
+            events, and cancelled sessions, cannot be selected.
+          </p>
+        </div>
+      </section>
+    </template>
+
+    <!-- 01 · Read-first: current observation, Roster, history; no write form -->
+    <h2 class="gallery-label">01 · Read-first</h2>
+    <section class="shot" data-state="read-first" data-capture="01-read-first" aria-label="Read-first headcount page">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:42</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </template>
+    </section>
+
+    <!-- 02 · Record dialog, Adult service -->
+    <h2 class="gallery-label">02 · Record dialog — Adult service</h2>
+    <section class="shot" data-state="record-adult" data-capture="02-record-adult" aria-label="Record a headcount, adult service">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:42</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay" role="presentation">
+          <div class="dialog hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-dialog-02">
+            <div class="dialog-head">
+              <h2 id="hc-dialog-02">Record a headcount</h2>
+              <button class="dialog-close" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body hc-form">
+              <div class="field">
+                <label>Mode</label>
+                <div class="hc-radios">
+                  <span class="radio on"><span class="radio-mark"></span>Adult service</span>
+                  <span class="radio"><span class="radio-mark"></span>Children service</span>
+                  <span class="radio"><span class="radio-mark"></span>Visitors</span>
+                  <span class="radio"><span class="radio-mark"></span>Presbyters</span>
+                </div>
+              </div>
+              <div class="field hc-asof">
+                <label>As of</label>
+                <input class="input hc-dt" type="datetime-local" value="2026-11-08T10:47" />
+                <span class="hc-hint">Defaults to now and must fall within the session day in the event timezone.</span>
+              </div>
+              <div class="hc-nums">
+                <div class="field"><label>Adult men</label><input class="input hc-num" type="number" value="62" /></div>
+                <div class="field"><label>Adult women</label><input class="input hc-num" type="number" value="71" /></div>
+                <div class="field"><label>Children (unspecified)</label><input class="input hc-num" type="number" value="9" /></div>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <span class="hc-meta footer-total">Total 142</span>
+              <button class="btn" type="button">Cancel</button>
+              <button class="btn primary" type="button">Record headcount</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- 03 · Record dialog, Presbyters lane (elder, deaconess, deacon) -->
+    <h2 class="gallery-label">03 · Record dialog — Presbyters</h2>
+    <section class="shot" data-state="record-presbyters" data-capture="03-record-presbyters" aria-label="Record a headcount, Presbyters">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:42</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay" role="presentation">
+          <div class="dialog hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-dialog-03">
+            <div class="dialog-head">
+              <h2 id="hc-dialog-03">Record a headcount</h2>
+              <button class="dialog-close" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body hc-form">
+              <div class="field">
+                <label>Mode</label>
+                <div class="hc-radios">
+                  <span class="radio"><span class="radio-mark"></span>Adult service</span>
+                  <span class="radio"><span class="radio-mark"></span>Children service</span>
+                  <span class="radio"><span class="radio-mark"></span>Visitors</span>
+                  <span class="radio on"><span class="radio-mark"></span>Presbyters</span>
+                </div>
+              </div>
+              <div class="field hc-asof">
+                <label>As of</label>
+                <input class="input hc-dt" type="datetime-local" value="2026-11-08T10:47" />
+                <span class="hc-hint">Defaults to now and must fall within the session day in the event timezone.</span>
+              </div>
+              <div class="hc-nums">
+                <div class="field"><label>Elders</label><input class="input hc-num" type="number" value="5" /></div>
+                <div class="field"><label>Deaconess</label><input class="input hc-num" type="number" value="3" /></div>
+                <div class="field"><label>Deacons</label><input class="input hc-num" type="number" value="4" /></div>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <span class="hc-meta footer-total">Total 12</span>
+              <button class="btn" type="button">Cancel</button>
+              <button class="btn primary" type="button">Record headcount</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- 04 · Correct dialog over the read-first page -->
+    <h2 class="gallery-label">04 · Correct dialog</h2>
+    <section class="shot" data-state="correct-dialog" data-capture="04-correct-dialog" aria-label="Correct the current observation">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:42</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay" role="presentation">
+          <div class="dialog hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-dialog-04">
+            <div class="dialog-head">
+              <h2 id="hc-dialog-04">Correct the current observation</h2>
+              <button class="dialog-close" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body hc-form">
+              <div class="hc-badge-row">
+                <span class="badge warn">Keeping asOf 8 November 2026, 10:42</span>
+              </div>
+              <p class="hc-meta hc-dialog-note">
+                The correction keeps 8 November 2026, 10:42 — the moment counted — and supersedes the
+                current observation without deleting it. The mode and numbers stay editable; the
+                earlier row remains valid for its asOf.
+              </p>
+              <div class="field">
+                <label>Mode</label>
+                <div class="hc-radios">
+                  <span class="radio on"><span class="radio-mark"></span>Adult service</span>
+                  <span class="radio"><span class="radio-mark"></span>Children service</span>
+                  <span class="radio"><span class="radio-mark"></span>Visitors</span>
+                  <span class="radio"><span class="radio-mark"></span>Presbyters</span>
+                </div>
+              </div>
+              <div class="hc-nums">
+                <div class="field"><label>Adult men</label><input class="input hc-num" type="number" value="62" /></div>
+                <div class="field"><label>Adult women</label><input class="input hc-num" type="number" value="71" /></div>
+                <div class="field"><label>Children (unspecified)</label><input class="input hc-num" type="number" value="9" /></div>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <span class="hc-meta footer-total">Total 142</span>
+              <button class="btn" type="button">Cancel</button>
+              <button class="btn primary" type="button">Save correction</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <!-- 05 · History: current plus two superseded rows, each valid for its own asOf -->
+    <h2 class="gallery-label">05 · Observation history</h2>
+    <section class="shot" data-state="history" data-capture="05-history" aria-label="Observation history with superseded rows">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:48</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:50</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Visitors</td>
+                      <td>Visitor men 4 · Visitor women 6 · Visitor children 2</td>
+                      <td class="hc-lane-count">12</td>
+                      <td>8 November 2026, 10:38</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:39</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Presbyters</td>
+                      <td>Elders 5 · Deaconess 3 · Deacons 4</td>
+                      <td class="hc-lane-count">12</td>
+                      <td>8 November 2026, 10:31</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:32</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:48</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:50</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 58 · Adult women 71 · Children 9</td>
+                    <td>138</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge superseded">Superseded</span></td>
+                    <td><span class="hc-meta">Valid for 8 November 2026, 10:42</span></td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:38</td>
+                    <td>Visitors</td>
+                    <td>Visitor men 4 · Visitor women 6 · Visitor children 2</td>
+                    <td>12</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:39</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:31</td>
+                    <td>Presbyters</td>
+                    <td>Elders 5 · Deaconess 3 · Deacons 4</td>
+                    <td>12</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:32</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 09:58</td>
+                    <td>Adult service</td>
+                    <td>Adult men 41 · Adult women 52 · Children 6</td>
+                    <td>99</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 09:59</span></td>
+                    <td><span class="badge superseded">Superseded</span></td>
+                    <td><span class="hc-meta">Valid for 8 November 2026, 09:58</span></td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 09:40</td>
+                    <td>Mixed (retired)</td>
+                    <td>Adult men 40 · Adult women 51 · Boys 6 · Girls 4</td>
+                    <td>101</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 09:41</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td><span class="hc-meta">Valid for 8 November 2026, 09:40</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </template>
+    </section>
+
+    <!-- 06 · Empty: no observations, Record still available -->
+    <h2 class="gallery-label">06 · Empty</h2>
+    <section class="shot" data-state="empty" data-capture="06-empty" aria-label="No observations recorded">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="empty-panel"><p>No headcount recorded for this session yet.</p></div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="empty-panel"><p>No observation for this session yet.</p></div>
+          </section>
+        </div>
+      </template>
+    </section>
+
+    <!-- 07 · Loading the observations -->
+    <h2 class="gallery-label">07 · Loading</h2>
+    <section class="shot" data-state="loading" data-capture="07-loading" aria-label="Loading headcounts">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh" disabled>
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="state spinner hc-loading">
+          <span class="spinner-dot"></span>
+          <span>Loading headcounts…</span>
+        </div>
+      </template>
+    </section>
+
+    <!-- 08 · Error: retry is the header Refresh action, not a bar button -->
+    <h2 class="gallery-label">08 · Error</h2>
+    <section class="shot" data-state="error" data-capture="08-error" aria-label="Headcounts could not be loaded">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="error hc-error">
+          <strong class="block">Headcounts could not be loaded</strong>
+          Check the API connection and try again.
+        </div>
+      </template>
+    </section>
+
+    <!-- 09 · Read-first page and the Record dialog in the dark scheme -->
+    <h2 class="gallery-label">09 · Dark</h2>
+    <section class="shot" data-state="read-first dark" data-capture="09-dark" data-theme="dark" aria-label="Read-first page and record dialog in dark scheme">
+      <template class="content">
+        <div class="page-head hc-head">
+          <div>
+            <div class="crumb">USSD / Headcount</div>
+            <h1>USSD headcount <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted attendance for one session. Every entry is an append-only observation with
+              an asOf; a correction supersedes the current row of its lane without deleting it. The
+              register-derived roster is shown separately and is never merged.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="hc-icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M3 8h10" /></svg>
+              Record headcount
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="hc-stack">
+          <div class="hc-cards">
+            <section class="panel" aria-label="Current headcounts">
+              <div class="panel-head">
+                <h2>Current headcount</h2>
+                <span class="meta">One row per lane · each with its own asOf</span>
+              </div>
+              <div class="table-scroll">
+                <table aria-label="Current headcounts">
+                  <thead>
+                    <tr>
+                      <th>Mode</th>
+                      <th>Buckets</th>
+                      <th>Count</th>
+                      <th>As of</th>
+                      <th>Recorded</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Adult service</td>
+                      <td>Adult men 62 · Adult women 71 · Children 9</td>
+                      <td class="hc-lane-count">142</td>
+                      <td>8 November 2026, 10:42</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Children service</td>
+                      <td>Boys 48 · Girls 52 · Adults 12</td>
+                      <td class="hc-lane-count">112</td>
+                      <td>8 November 2026, 10:45</td>
+                      <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                      <td>
+                        <button class="btn small" type="button">
+                          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                          Correct
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-label="Roster">
+              <div class="panel-body hc-card">
+                <span class="hc-label">Roster</span>
+                <span class="hc-code">160</span>
+                <span class="hc-meta">Register-derived attendance. Never merged with the headcount.</span>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-label="Headcount observations">
+            <div class="panel-head">
+              <h2>Observation history</h2>
+              <span class="meta">Newest first · superseded rows stay readable</span>
+            </div>
+            <div class="table-scroll">
+              <table aria-label="Headcount observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Mode</th>
+                    <th>Buckets</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>Adult service</td>
+                    <td>Adult men 62 · Adult women 71 · Children 9</td>
+                    <td>142</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 10:45</td>
+                    <td>Children service</td>
+                    <td>Boys 48 · Girls 52 · Adults 12</td>
+                    <td>112</td>
+                    <td><span class="hc-meta">demo.officer · 8 November 2026, 10:46</span></td>
+                    <td><span class="badge ok">Current</span></td>
+                    <td>
+                      <button class="btn small" type="button">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2-7.2 7.2-2.8.8.8-2.8z" /></svg>
+                        Correct
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div class="overlay" role="presentation">
+          <div class="dialog hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-dialog-09">
+            <div class="dialog-head">
+              <h2 id="hc-dialog-09">Record a headcount</h2>
+              <button class="dialog-close" type="button" aria-label="Close">✕</button>
+            </div>
+            <div class="dialog-body hc-form">
+              <div class="field">
+                <label>Mode</label>
+                <div class="hc-radios">
+                  <span class="radio on"><span class="radio-mark"></span>Adult service</span>
+                  <span class="radio"><span class="radio-mark"></span>Children service</span>
+                  <span class="radio"><span class="radio-mark"></span>Visitors</span>
+                  <span class="radio"><span class="radio-mark"></span>Presbyters</span>
+                </div>
+              </div>
+              <div class="field hc-asof">
+                <label>As of</label>
+                <input class="input hc-dt" type="datetime-local" value="2026-11-08T10:47" />
+                <span class="hc-hint">Defaults to now and must fall within the session day in the event timezone.</span>
+              </div>
+              <div class="hc-nums">
+                <div class="field"><label>Adult men</label><input class="input hc-num" type="number" value="62" /></div>
+                <div class="field"><label>Adult women</label><input class="input hc-num" type="number" value="71" /></div>
+                <div class="field"><label>Children (unspecified)</label><input class="input hc-num" type="number" value="9" /></div>
+              </div>
+            </div>
+            <div class="dialog-foot">
+              <span class="hc-meta footer-total">Total 142</span>
+              <button class="btn" type="button">Cancel</button>
+              <button class="btn primary" type="button">Record headcount</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <script>
+      const chrome = document.getElementById('chrome');
+      const picker = document.getElementById('picker');
+
+      document.querySelectorAll('section.shot').forEach((shot) => {
+        const screen = document.createElement('div');
+        screen.className = 'hc-screen';
+        screen.appendChild(chrome.content.cloneNode(true));
+
+        const main = screen.querySelector('main');
+        const content = shot.querySelector('template.content');
+        main.appendChild(content.content.cloneNode(true));
+
+        const slot = main.querySelector('[data-picker]');
+        if (slot) slot.replaceWith(picker.content.cloneNode(true));
+
+        if (shot.dataset.theme === 'dark') {
+          screen.querySelectorAll('.switch').forEach((el) => el.classList.add('on'));
+        }
+
+        shot.prepend(screen);
+        content.remove();
+      });
+    </script>
+  </body>
+</html>

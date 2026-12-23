@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Imports mock — Church Register</title>
+    <style>
+      :root {
+        --brand: #0f6cbd;
+        --brand-soft: #ebf3fc;
+        --text: #242424;
+        --muted: #616161;
+        --line: #e0e0e0;
+        --surface: #ffffff;
+        --canvas: #f5f5f5;
+        --ok: #0e7a4d;
+        --ok-soft: #e8f5ee;
+        --bad: #b3261e;
+        --bad-soft: #fdf3f2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      .app { min-height: 100vh; }
+      .top {
+        height: 56px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        padding: 0 20px 0 16px;
+        gap: 10px;
+      }
+      .brand {
+        width: 244px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+      .mark {
+        width: 30px; height: 30px; border-radius: 8px;
+        background: var(--brand); color: #fff;
+        display: grid; place-items: center; font-size: 15px;
+      }
+      .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+      .nav { margin-left: auto; display: flex; align-items: center; gap: 6px; height: 100%; }
+      .nav a {
+        color: var(--muted); text-decoration: none; padding: 0 14px;
+        height: 56px; display: flex; align-items: center;
+        border-bottom: 3px solid transparent; font-weight: 500;
+      }
+      .nav a.active { color: var(--brand); border-bottom-color: var(--brand); }
+      .avatar {
+        width: 32px; height: 32px; border-radius: 50%;
+        background: #dfe7f2; color: #234; display: grid; place-items: center;
+        font-size: 12px; font-weight: 600; margin-left: 12px;
+      }
+      .body { display: flex; min-height: calc(100vh - 56px); }
+      .side {
+        width: 260px; background: var(--surface); border-right: 1px solid var(--line);
+        padding: 16px 10px;
+      }
+      .side h2 {
+        font-size: 12px; letter-spacing: .04em; text-transform: uppercase;
+        color: var(--muted); font-weight: 600; margin: 0 0 8px 12px;
+      }
+      .side a {
+        display: flex; align-items: center; gap: 10px;
+        color: var(--text); text-decoration: none; padding: 11px 12px;
+        border-radius: 5px; margin-bottom: 2px;
+      }
+      .side a.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+      .dot { width: 16px; height: 16px; border: 1.5px solid currentColor; border-radius: 3px; opacity: .8; }
+      main { flex: 1; padding: 22px 28px; }
+      .crumb { color: var(--muted); font-size: 13px; }
+      h1 { font-size: 28px; margin: 4px 0 3px; font-weight: 600; }
+      .lead { color: var(--muted); margin: 0 0 14px; max-width: 900px; }
+      .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+        padding: 14px 16px;
+      }
+      .card h3 { margin: 0 0 4px; font-size: 15px; }
+      .card p { color: var(--muted); margin: 0 0 12px; font-size: 13px; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; }
+      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+      tr:last-child td { border-bottom: 0; }
+      .req { color: var(--brand); font-weight: 600; }
+      .opt { color: var(--muted); }
+      .btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        height: 32px; padding: 0 14px; border-radius: 5px; border: 1px solid var(--line);
+        background: var(--surface); color: var(--text); font-weight: 600; font-size: 13px;
+      }
+      .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+      .btn.ghost { border-color: transparent; background: transparent; }
+      .btn.disabled { background: #e8e8e8; border-color: #e8e8e8; color: #9b9b9b; }
+      .template { display: flex; flex-direction: column; gap: 12px; }
+      .meta { display: flex; gap: 18px; color: var(--muted); font-size: 12px; }
+      .drop {
+        margin-top: 12px; border: 1.5px dashed #b9b9b9; border-radius: 8px;
+        background: #fbfbfb; padding: 14px; display: flex; align-items: center; gap: 16px;
+      }
+      .drop .icon {
+        width: 42px; height: 42px; border-radius: 50%; background: var(--brand-soft);
+        color: var(--brand); display: grid; place-items: center; font-size: 18px;
+      }
+      .drop strong { display: block; }
+      .drop span { color: var(--muted); font-size: 12px; }
+      .drop .actions { margin-left: auto; display: flex; gap: 8px; }
+      .preview { margin-top: 12px; }
+      .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+      .pill {
+        display: inline-block; padding: 1px 8px; border-radius: 10px;
+        font-size: 12px; font-weight: 600;
+      }
+      .pill.ok { background: var(--ok-soft); color: var(--ok); }
+      .pill.bad { background: var(--bad-soft); color: var(--bad); }
+      .message {
+        display: flex; gap: 10px; align-items: flex-start; border: 1px solid #f1c8c3;
+        background: var(--bad-soft); color: #6d1b14; border-radius: 6px; padding: 10px 12px;
+        margin-bottom: 12px; font-size: 13px;
+      }
+      .row-bad td { background: #fff9f8; }
+      .footer {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line);
+      }
+      .footer .hint { color: var(--muted); font-size: 12px; }
+      .screen { display: none; }
+      .screen.on { display: block; }
+      .note { color: var(--muted); font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">✚</div>
+          <div>Church Register<small>Member registrations</small></div>
+        </div>
+        <nav class="nav">
+          <a href="#">Members</a>
+          <a href="#">Events</a>
+          <a class="active" href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#">Admin</a>
+          <div class="avatar">AM</div>
+        </nav>
+      </header>
+      <div class="body">
+        <aside class="side">
+          <h2>Section · Imports</h2>
+          <a class="active" href="#"><span class="dot"></span>Member database</a>
+          <a href="#"><span class="dot"></span>Attendance registry</a>
+          <a href="#"><span class="dot"></span>Batch lookup (this tab)</a>
+        </aside>
+
+        <main>
+          <!-- Members import -->
+          <section class="screen" id="members">
+            <div class="crumb">Imports / Member database</div>
+            <h1>Member database</h1>
+            <p class="lead">
+              Import the member database export. Rows are matched on <strong>memberNo</strong>; a blank
+              optional cell leaves the stored value unchanged. A bad file changes nothing.
+            </p>
+
+            <div class="grid">
+              <div class="card">
+                <h3>Expected columns</h3>
+                <p>Download the Excel template to get these headers and an example row.</p>
+                <table>
+                  <thead><tr><th>Column</th><th>Required</th><th>Notes</th></tr></thead>
+                  <tbody>
+                    <tr><td>memberNo</td><td class="req">Yes</td><td>The unique member number.</td></tr>
+                    <tr><td>firstName</td><td class="req">Yes</td><td></td></tr>
+                    <tr><td>lastName</td><td class="req">Yes</td><td></td></tr>
+                    <tr><td>otherNames</td><td class="opt">No</td><td>Blank leaves the value unchanged.</td></tr>
+                    <tr><td>gender</td><td class="opt">No</td><td>male · female · other · undisclosed</td></tr>
+                    <tr><td>dob</td><td class="opt">No</td><td>YYYY-MM-DD</td></tr>
+                    <tr><td>joinedOn</td><td class="opt">No</td><td>YYYY-MM-DD</td></tr>
+                    <tr><td>placeOfResidence</td><td class="opt">No</td><td></td></tr>
+                    <tr><td>addressLine</td><td class="opt">No</td><td></td></tr>
+                    <tr><td>isPresbyter</td><td class="opt">No</td><td>TRUE or FALSE</td></tr>
+                    <tr><td>phone</td><td class="opt">No</td><td>One member per number.</td></tr>
+                    <tr><td>email</td><td class="opt">No</td><td>One member per address.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card template">
+                <div>
+                  <h3>Excel template</h3>
+                  <p>The workbook has a header row, one example row and a Notes sheet.</p>
+                </div>
+                <div><span class="btn primary">⬇ Download Excel template</span></div>
+                <div class="meta"><span>.xlsx</span><span>12 columns</span><span>Header + example + Notes</span></div>
+                <div class="note">
+                  No template? The expected columns on the left are the complete contract; a CSV with
+                  the same headers is also accepted.
+                </div>
+              </div>
+            </div>
+
+            <div class="card drop">
+              <div class="icon">⬆</div>
+              <div>
+                <strong>Drop a CSV or the Excel template here</strong>
+                <span>CSV or .xlsx · up to 10,000 rows · 1 MB serialised</span>
+              </div>
+              <div class="actions"><span class="btn">Choose file</span></div>
+            </div>
+
+            <div class="card preview">
+              <div class="preview-head">
+                <div><h3>Preview</h3><span class="note">5 rows parsed · no request sent yet</span></div>
+                <span class="pill ok">5 of 5 valid</span>
+              </div>
+              <table>
+                <thead><tr><th>Row</th><th>memberNo</th><th>Name</th><th>Gender</th><th>Joined</th><th>Phone</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>M-1001</td><td>Ama Mensah</td><td>female</td><td>2026-01-01</td><td>0801 234 5678</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>2</td><td>M-1002</td><td>Kwame Boateng</td><td>male</td><td>2026-01-01</td><td>0802 345 6789</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>3</td><td>M-1003</td><td>Esi Agyeman</td><td>female</td><td>2025-11-03</td><td>—</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>4</td><td>M-1004</td><td>Kofi Appiah</td><td>male</td><td>2025-06-12</td><td>0803 456 7890</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>5</td><td>M-1005</td><td>Nana Osei</td><td>female</td><td>2024-02-18</td><td>0804 567 8901</td><td><span class="pill ok">Ready</span></td></tr>
+                </tbody>
+              </table>
+              <div class="footer">
+                <span class="hint">Duplicate memberNo in the file or an archived member fails the whole batch.</span>
+                <div><span class="btn ghost">Cancel</span> <span class="btn primary">Import 5 members</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Attendance import -->
+          <section class="screen" id="attendance">
+            <div class="crumb">Imports / Attendance registry</div>
+            <h1>Attendance registry</h1>
+            <p class="lead">
+              Import the attendance registry. Each row resolves <strong>eventno</strong> to an event and
+              <strong>date</strong> to one of its sessions; a date outside the sessions fails the whole batch.
+            </p>
+
+            <div class="grid">
+              <div class="card">
+                <h3>Expected columns</h3>
+                <p>Download the Excel template to get these headers and an example row.</p>
+                <table>
+                  <thead><tr><th>Column</th><th>Required</th><th>Notes</th></tr></thead>
+                  <tbody>
+                    <tr><td>memberno</td><td class="req">Yes</td><td>The member number from the member import.</td></tr>
+                    <tr><td>date</td><td class="req">Yes</td><td>A session date of the event; YYYY-MM-DD.</td></tr>
+                    <tr><td>eventno</td><td class="req">Yes</td><td>The event number from generation or manual creation.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card template">
+                <div>
+                  <h3>Excel template</h3>
+                  <p>The workbook has a header row, one example row and a Notes sheet.</p>
+                </div>
+                <div><span class="btn primary">⬇ Download Excel template</span></div>
+                <div class="meta"><span>.xlsx</span><span>3 columns</span><span>Header + example + Notes</span></div>
+                <div class="note">
+                  The attendance import never invents a session: generate the event first, or add the
+                  session on the event.
+                </div>
+              </div>
+            </div>
+
+            <div class="card drop">
+              <div class="icon">⬆</div>
+              <div>
+                <strong>Drop a CSV or the Excel template here</strong>
+                <span>CSV or .xlsx · up to 10,000 rows · 1 MB serialised</span>
+              </div>
+              <div class="actions"><span class="btn">Choose file</span></div>
+            </div>
+
+            <div class="card preview">
+              <div class="preview-head">
+                <div><h3>Preview</h3><span class="note">4 rows parsed · no request sent yet</span></div>
+                <span class="pill ok">4 of 4 valid</span>
+              </div>
+              <table>
+                <thead><tr><th>Row</th><th>memberno</th><th>date</th><th>eventno</th><th>Event</th><th>Source</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>M-1001</td><td>2026-10-13</td><td>EVT-2026-014</td><td>Strategic Conference</td><td>import</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>2</td><td>M-1002</td><td>2026-10-14</td><td>EVT-2026-014</td><td>Strategic Conference</td><td>import</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>3</td><td>M-1102</td><td>2026-10-14</td><td>EVT-2026-014</td><td>Strategic Conference</td><td>import</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>4</td><td>M-1008</td><td>2026-10-15</td><td>EVT-2026-014</td><td>Strategic Conference</td><td>manual</td><td><span class="pill ok">Ready</span></td></tr>
+                </tbody>
+              </table>
+              <div class="footer">
+                <span class="hint">Manual rows survive a later import; deleting an imported row suppresses re-import.</span>
+                <div><span class="btn ghost">Cancel</span> <span class="btn primary">Import 4 rows</span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Error state -->
+          <section class="screen" id="errors">
+            <div class="crumb">Imports / Attendance registry</div>
+            <h1>Attendance registry</h1>
+            <p class="lead">Preview with row-level reasons. Nothing is committed while any row is invalid.</p>
+
+            <div class="message">
+              <strong>⚠</strong>
+              <div>
+                <strong>2 rows need attention.</strong> The register is unchanged until every row is valid.
+                <div class="note">Row 4: eventno EVT-2026-099 was not found. Row 5: 2026-10-16 is not a session of EVT-2026-014.</div>
+              </div>
+            </div>
+
+            <div class="card preview">
+              <div class="preview-head">
+                <div><h3>Preview</h3><span class="note">5 rows parsed · 3 valid · 2 rejected</span></div>
+                <span class="pill bad">3 of 5 valid</span>
+              </div>
+              <table>
+                <thead><tr><th>Row</th><th>memberno</th><th>date</th><th>eventno</th><th>Event</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>M-1001</td><td>2026-10-13</td><td>EVT-2026-014</td><td>Strategic Conference</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>2</td><td>M-1002</td><td>2026-10-14</td><td>EVT-2026-014</td><td>Strategic Conference</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr><td>3</td><td>M-1102</td><td>2026-10-14</td><td>EVT-2026-014</td><td>Strategic Conference</td><td><span class="pill ok">Ready</span></td></tr>
+                  <tr class="row-bad"><td>4</td><td>M-1008</td><td>2026-10-15</td><td>EVT-2026-099</td><td>—</td><td><span class="pill bad">Unknown event number</span></td></tr>
+                  <tr class="row-bad"><td>5</td><td>M-1006</td><td>2026-10-16</td><td>EVT-2026-014</td><td>Strategic Conference</td><td><span class="pill bad">Not a session date</span></td></tr>
+                </tbody>
+              </table>
+              <div class="footer">
+                <span class="hint">Fix the file and choose it again; there is no partial commit.</span>
+                <div><span class="btn ghost">Download template</span> <span class="btn disabled">Import 3 rows</span></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script>
+      const screen = new URLSearchParams(location.search).get('screen') || 'members';
+      const el = document.getElementById(screen) || document.getElementById('members');
+      el.classList.add('on');
+      if (screen === 'attendance' || screen === 'errors') {
+        const links = document.querySelectorAll('.side a');
+        links[0].classList.remove('active');
+        links[1].classList.add('active');
+      }
+    </script>
+  </body>
+</html>

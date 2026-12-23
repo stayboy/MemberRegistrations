@@ -1,0 +1,597 @@
+{
+  "set": "chat-assistant",
+  "states": {
+    "01-shell-expanded": {
+      "live": "mockups/chat-assistant/01-shell-expanded.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "6bfc03c1b99b20b8093a78ea0888a139c1c144f118e72dd8e2d2a7b13f3ecd03",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/01-shell-expanded-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "4929492ee490799f6659da3a6e426741e7be2ed742760c8fc3a7981aba272327",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line"
+        }
+      ]
+    },
+    "02-shell-collapsed": {
+      "live": "mockups/chat-assistant/02-shell-collapsed.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "4dfe64f85c21443f0a22be5337d2253a4ff505978134558ca039ec423d229efd",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/02-shell-collapsed-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "5e671067352aa2d8f79ace97fd089122aa81b7dece7a4bbcd39d7c44c8f5479a",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line"
+        }
+      ]
+    },
+    "03-shell-menu": {
+      "live": "mockups/chat-assistant/03-shell-menu.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "0f47fd89b02aa79f00a7b9f36d218a3b5c86f9239640a38639d3b3016c38cb2b",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/03-shell-menu-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "afd4d359e63e2d586aa8fc8ebf0282465a32cbf9cce0988df77fc20d75ec2d7b",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/03-shell-menu-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "93517998353d0600427e899655da469e7a4e0fb0260853018c6a4ffd1ade3239",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line"
+        }
+      ]
+    },
+    "04-shell-360": {
+      "live": "mockups/chat-assistant/04-shell-360.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "904bf257a0826a42e0bd59d44185aa7c7e9c2293b65a6562a95deccf9a82063d",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/04-shell-360-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "176df724a7894cf2e841a18881de4086f1de653f9da5c26d0ea2093871657521",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line"
+        }
+      ]
+    },
+    "05-panel-open": {
+      "live": "mockups/chat-assistant/05-panel-open.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "f0c3081d3799fb6a805bc7de155a74c579f99b348ffa96796f26f96e34eaa638",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "0a9b3736ef012da85ed7171f8073dfcf59172af925c47713001059414e143e42",
+          "change": "three fixes: the member reply now says no contact is recorded, the Admin block offers Explain This Page's Actions, and state 05 is cut at the 1440x990 page frame",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "7228bacc389e786281f49314b765a08e472256d80be92c92b083bfeb266c2929",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "60b2d6f295bdfa258566fe385699030cea34d0e89a8a87f5b8a35b966b82777a",
+          "change": "compact level menu: the three bulky level buttons become a text-style level trigger with a three-item Fluent menu on the composer footer row",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "c4f23e4f1b18ec9cbb1c0ad2c1d6e6a7e5a6260401a5e66e14f020aee370d24b",
+          "change": "compact level menu and a squared Fluent input: the three bulky level buttons become a level trigger with a three-item menu, and the composer field gains 4 px corners",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-17",
+          "sha256": "8501ea6ec4786a39fb90916f1fef9a27c44ce13570ffc4d19bd2468cefb7168b",
+          "change": "compact level menu and a squared Fluent input: the three bulky level buttons become a level trigger with a three-item menu, and the composer field gains 4 px corners",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-17",
+          "sha256": "d63620c40b1f9f4b58baef62ad1f7c211dec2789f8a537df674fb7492a2944da",
+          "change": "roomier panel 420/560: the floating window widens to 420 px and is drawn at a fixed 560 px with the thread flexible and the composer pinned",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-17",
+          "sha256": "835172a47809943fe35df5cb577b060626c761a23099935ad04b57ea5602d565",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-17",
+          "sha256": "75862e1c4bff038829c623722e9addcc0b6ef6d9527c6c2991e8e9efe5524e13",
+          "change": "level labels renamed Quick / Thoughtful / Deep",
+          "archived": "mockups/_archive/chat-assistant/05-panel-open-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-19",
+          "sha256": "5ff6fa3e0304e7375bdc17c58aaa7003824de68a6f7231de1c3eb444b9b24a4e",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "06-panel-palette": {
+      "live": "mockups/chat-assistant/06-panel-palette.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "35c8179a7633d43912aaa390c5ef40eaa7e981f944bc2a23c5cfc9f2d0a8c569",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "46d1bff29f84d203b0a248902a197b889671c22882b0aaa0c5264e4d08055571",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "7e5026bcf1592844b8478200cbaaec3d260fbb945e95573639ffe6ca724d3dda",
+          "change": "compact level menu: the three bulky level buttons become a text-style level trigger with a three-item Fluent menu on the composer footer row",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "bfa040eeb23685b8ec8c9677a2bfe10da1578420832f58f157b27df1b1aac1ba",
+          "change": "compact level menu and a squared Fluent input: the three bulky level buttons become a level trigger with a three-item menu, and the composer field gains 4 px corners",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "67f1ac32084633ca11d354707c2bb317b14173dfe8d1b6c6b91cc08f6a4568a5",
+          "change": "roomier panel 420/560: the floating window widens to 420 px and is drawn at a fixed 560 px with the thread flexible and the composer pinned",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-17",
+          "sha256": "eef4146b9e07bb15faab205f83a294f933bcb80e80d5304bef1f35e8de104663",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-17",
+          "sha256": "3c3aed0e7ab0cf2e2f33bd956e587bc92f51bae35f7364e61714f6398881d41c",
+          "change": "level labels renamed Quick / Thoughtful / Deep",
+          "archived": "mockups/_archive/chat-assistant/06-panel-palette-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-19",
+          "sha256": "c68ab9596f474291c61156261026f261677380e72533e4c6b95713fd9dfa212a",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "07-panel-degraded": {
+      "live": "mockups/chat-assistant/07-panel-degraded.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "4fe5efb1349421c640b546ccd12922ac48c6cda9a9b79808b634eae7f8755612",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "b27aeb26a94cc9b2cd6782100a360016e2f06215bbc662e8ec5bb56aee0518b6",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "d5d9476e9d43e4baccf323abe5a7f7dfffbcd4d2de097c7c1dc54e512ad64149",
+          "change": "compact level menu: the three bulky level buttons become a text-style level trigger with a three-item Fluent menu on the composer footer row",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "1e5e90456de62daef9c74746a264a332c57a5b86cf52a9639275df93576d6f2d",
+          "change": "compact level menu and a squared Fluent input: the three bulky level buttons become a level trigger with a three-item menu, and the composer field gains 4 px corners",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "81c7e3ce7d1fa26968e789572573cf96e8310f5e4733c919c7352a6c2f461502",
+          "change": "roomier panel 420/560: the floating window widens to 420 px and is drawn at a fixed 560 px with the thread flexible and the composer pinned",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-17",
+          "sha256": "052dd27baccaeba044a058bd33d7100101a791b55c35b34188dbf3f4dcf19fd2",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-17",
+          "sha256": "f5ce17a27e1ffcedded1084d800b205ed6719dd55f77253492a2f0b2615afdcd",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/07-panel-degraded-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-17",
+          "sha256": "5a08e07e5edb4478b77c190e5e003de75c1b5e5b2cb17eeee925da624777caf6",
+          "change": "level labels renamed Quick / Thoughtful / Deep"
+        }
+      ]
+    },
+    "08-placeholder": {
+      "live": "mockups/chat-assistant/08-placeholder.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "c7f4587001b4c0bd34102fce3d51b66c52ecd3548b57045422b89151e5d8a33f",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/08-placeholder-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "6bfd2f632cb7b11282b40d85856134325253d376cd603605bebdb03d3bb68bde",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line"
+        }
+      ]
+    },
+    "09-admin-rest": {
+      "live": "mockups/chat-assistant/09-admin-rest.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "669d21498c1303744c6b81ddbda722f3c8b1a3099f616243527c3ab980b69c27",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/09-admin-rest-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "a9f28567ea3abe330ba8b93516cd4ab6e44aa84a6aa81b649a452f96650287dd",
+          "change": "three fixes: the member reply now says no contact is recorded, the Admin block offers Explain This Page's Actions, and state 05 is cut at the 1440x990 page frame",
+          "archived": "mockups/_archive/chat-assistant/09-admin-rest-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "a84abb826402b3662cf13be1ed35bd770e284df295476ce13e9fbf7c3c3134ef",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/09-admin-rest-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "05db475c4d5377c1ff6694486d9c4aef21acafd1d00cd41ae475712d08a65341",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/09-admin-rest-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "e86165356e2a17a0cb08b88fdeeb42dea8c95fd6bd2f8663d8e514fe4e4d7ba1",
+          "change": "level labels renamed Quick / Thoughtful / Deep"
+        }
+      ]
+    },
+    "10-admin-unconfigured": {
+      "live": "mockups/chat-assistant/10-admin-unconfigured.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "fb5391e05efdc6ff5ffe9cf1011df55d1c278b9ec0ae23ddec27dc50b819ab53",
+          "change": "first cut of the assistant mock set: the sidebar block, shell launcher, floating panel and the Admin priority page",
+          "archived": "mockups/_archive/chat-assistant/10-admin-unconfigured-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "996a9a14c165e235aa4faef0d4c59028c027a15380c1694270bdfeab799ab4a7",
+          "change": "three fixes: the member reply now says no contact is recorded, the Admin block offers Explain This Page's Actions, and state 05 is cut at the 1440x990 page frame",
+          "archived": "mockups/_archive/chat-assistant/10-admin-unconfigured-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "d04542ffadf49601b404da89f9b166fff0a5df4e6a5b36279e5b47e4985b7ca8",
+          "change": "sidebar suggestions pinned immediately above Date and time; composer recut to the owner's pill reference with the level control beneath and the disclaimer line",
+          "archived": "mockups/_archive/chat-assistant/10-admin-unconfigured-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "aa0fd16255bf1631aabe4aa71dda2b9ff8bff4189f8584b972e8ff19ed942c27",
+          "change": "grill answers: voice controls disabled until R6, the degraded notice is a strip above the input, admin candidate rows are editable with move controls, and only the default level must carry a candidate",
+          "archived": "mockups/_archive/chat-assistant/10-admin-unconfigured-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "d908c35b2b2a434d009b247cc1fa7ad0a89cfe0991706e9fe73c5382262b8f53",
+          "change": "level labels renamed Quick / Thoughtful / Deep"
+        }
+      ]
+    },
+    "11-flow-step": {
+      "live": "mockups/chat-assistant/11-flow-step.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "4eb78987d515e290bd1946db0e5b22856d99e6c68b54534f154e79015ad053d3",
+          "change": "add the three guided-flow states (step, validation, summary)",
+          "archived": "mockups/_archive/chat-assistant/11-flow-step-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "997fe374c916cff7fd0e9f567d445fdc5ff22d726b57023f9ca0695ba6177815",
+          "change": "guided flow: Cancel Flow action on states 11-13",
+          "archived": "mockups/_archive/chat-assistant/11-flow-step-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "10d70e0bdd085ba1ad0b5a1e6ea7ffc7e2d0b37f958b7e8db84be044e179cf4d",
+          "change": "flow: Cancel Flow moved to panel header top-right",
+          "archived": "mockups/_archive/chat-assistant/11-flow-step-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1",
+          "change": "Cancel Flow to header; flow panel 480x680",
+          "archived": "mockups/_archive/chat-assistant/11-flow-step-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "dc50da12644a60a4bff69f979f960c950198ecf1c05a21e57e2a13bec6023845",
+          "change": "compose mock.css .field/.input in the flow card (no pixel change intended)",
+          "archived": "mockups/_archive/chat-assistant/11-flow-step-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-17",
+          "sha256": "766580623e95b147a234d3ef4af0720e52a3e0be64685c9e16c7f6e8d62429a1",
+          "change": "restore the owner-signed flow cut (same pixels as v4)"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-19",
+          "sha256": "6d23f9d611977bb7f508f06a9ffa95c0c548903feef04058b7b555f6093f2055",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "12-flow-validation": {
+      "live": "mockups/chat-assistant/12-flow-validation.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "af59c8bd20fc85daca39e79a7dd5ab60789a88b87905f616c19aa76905de588c",
+          "change": "add the three guided-flow states (step, validation, summary)",
+          "archived": "mockups/_archive/chat-assistant/12-flow-validation-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "13422b7e8c337d57fadd9a9e0e45e5b71945ce67879ed96eb40bd6485dfb21ee",
+          "change": "guided flow: Cancel Flow action on states 11-13",
+          "archived": "mockups/_archive/chat-assistant/12-flow-validation-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "552e4017748dc49b8050c38ce8c432dedab0ebf60599db0cda2408952871d901",
+          "change": "flow: Cancel Flow moved to panel header top-right",
+          "archived": "mockups/_archive/chat-assistant/12-flow-validation-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c",
+          "change": "Cancel Flow to header; flow panel 480x680",
+          "archived": "mockups/_archive/chat-assistant/12-flow-validation-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-17",
+          "sha256": "70af52afe2b776f50b46d62b626851a0bc07c1a28dd66c48c3a372d691b2bea5",
+          "change": "compose mock.css .field/.input in the flow card (no pixel change intended)",
+          "archived": "mockups/_archive/chat-assistant/12-flow-validation-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-17",
+          "sha256": "7590bd3d4ecbfe1db74ee00f43ba9977a4c564102d482b0ece489294368e921c",
+          "change": "restore the owner-signed flow cut (same pixels as v4)"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-19",
+          "sha256": "e6a6fc5ac8feda94bc2e7a098f872754ce3ca33c8f25e5d7bb1cbe7f53993a3b",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "13-flow-summary": {
+      "live": "mockups/chat-assistant/13-flow-summary.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-17",
+          "sha256": "04b8ce974c172f0d9d3452aa3183170707d9213d42f3753b037397cb6aee8b82",
+          "change": "add the three guided-flow states (step, validation, summary)",
+          "archived": "mockups/_archive/chat-assistant/13-flow-summary-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-17",
+          "sha256": "0ce07549e006edf62189919272ddaff5bbf7cf518c4a43f95868a32ea2c2bb55",
+          "change": "guided flow: Cancel Flow action on states 11-13",
+          "archived": "mockups/_archive/chat-assistant/13-flow-summary-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-17",
+          "sha256": "c768ac465eb0060248d798f3444b53353d71e34ba4198c6eb39a7c29165f57ed",
+          "change": "flow: Cancel Flow moved to panel header top-right",
+          "archived": "mockups/_archive/chat-assistant/13-flow-summary-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-17",
+          "sha256": "73c2b68f24b75153dc442adda7c3f5e3ae2a56ce951b320e03c94f137a1ec066",
+          "change": "Cancel Flow to header; flow panel 480x680",
+          "archived": "mockups/_archive/chat-assistant/13-flow-summary-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-19",
+          "sha256": "0e6a3f0ce849cc0ea9ecb119248c54d40703c88d459e9a7d9cfc2d0c246c5da2",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "14-sidebar-five": {
+      "live": "mockups/chat-assistant/14-sidebar-five.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "274ed07604b25acde821dcaabb28ecd0b8497d8cdb55cd3b4155a6b8e5c861f3",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "15-view-more-dialog": {
+      "live": "mockups/chat-assistant/15-view-more-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "06707b600a20f693314417d9c9fd7e88547c1998728320abc3a51c260fb225f1",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3",
+          "archived": "mockups/_archive/chat-assistant/15-view-more-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-19",
+          "sha256": "73ae90bf9399d47b12bc8e01cdbc1503949219a6b8d803b877b8e1c927a86e10",
+          "change": "View more dialog: all eligible workflows as a context-card grid with a search box (owner, 2026-12-19)",
+          "archived": "mockups/_archive/chat-assistant/15-view-more-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-19",
+          "sha256": "e0cf6e6c428c34359d70d9a45ebd1a08fdc3bb40c2e4bf869fe204605cc4e6e6",
+          "change": "View more dialog pager: four context cards per page (Page 1 of 2), Prev/Next in the footer"
+        }
+      ]
+    },
+    "16-rail-five-menu": {
+      "live": "mockups/chat-assistant/16-rail-five-menu.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "1c014cfde34d4c23077b0411900256ec94f26d24b7f4478f369d119e2c430808",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "17-panel-360": {
+      "live": "mockups/chat-assistant/17-panel-360.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "30328c8feb3c90d079fb7622d8cd7126349bf8b28540f9d40f659f5912f2bca8",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "18-flow-reach": {
+      "live": "mockups/chat-assistant/18-flow-reach.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "544c8c547924d2e6adc82e2c82da7add0c8ddc9e88b7d8040502a4e9c3db4558",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    },
+    "19-flow-paste": {
+      "live": "mockups/chat-assistant/19-flow-paste.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-19",
+          "sha256": "904e95e9467c4c27d7726d3d47e7e703a28960aa533a197015ed2955b9edcfa7",
+          "change": "R3: required-only three-card flow (5 re-cut), five-entry sidebar/View more dialog/rail menu, 360 panel, Reach and Quick Paste states; Verify explain-only and no level menu in R3"
+        }
+      ]
+    }
+  }
+}

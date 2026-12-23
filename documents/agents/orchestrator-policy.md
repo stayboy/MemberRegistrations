@@ -191,8 +191,11 @@ historical seat.
 - Sign-off is recorded in `documents/rounds/<slug>.md` under `## Mock sign-off` — surface, mock path,
   sha256, signer, date and verdict. For a catalogued surface the row must name a set+state the catalogue
   marks `coverage: "signed"` and the round must carry a `Mock coverage: claimed … · e2e-only … ·
-deferred … · prose …` line. Because `mockups/` is git-ignored, the sha pin is a tripwire over an
-  untracked artefact, not proof. Only the owner signs a product surface as `signed`; the orchestrator records it.
+deferred … · prose …` line. Since 2026-12-23 `mockups/` is tracked in the repository (no longer
+  git-ignored), so the mock image and its signed catalogue entry are both committed; the sha pin
+  remains a tripwire over the recorded hash, not signature verification, and the guard still reads
+  the catalogue rather than hashing images. Only the owner signs a product surface as `signed`; the
+  orchestrator records it.
 - **The screen stays advisory; the guard blocks.** The coverage guard is deterministic: the denominator
   is the spec's AC headings matched by the surface's recorded `acsMatch`, the subject is the tracked
   catalogue plus its per-surface inventory, and every matched AC is `claimed | e2e-only | deferred` —
@@ -206,7 +209,7 @@ deferred … · prose …` line. Because `mockups/` is git-ignored, the sha pin 
   the round doc records the mock side as attested.
 - A mock that contradicts the spec updates the spec first.
 - No historical backfill: a surface built before this rule gets a mock when it is next changed.
-- Applies at Tiers 1-3 and FreeMode when a round changes a surface with a mock under the local, git-ignored
+- Applies at Tiers 1-3 and FreeMode when a round changes a surface with a mock under the tracked
   `mockups/**`; otherwise record "no mock". Tier 0 owes no catalogue but is not exempt from keeping a
   declared one true: an AC heading it moves needs a disposition or a recorded re-derivation, and at Tier 0
   that record is the commit body.

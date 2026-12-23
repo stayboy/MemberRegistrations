@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — add member, step 3 Relationships</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * Officer roster, refreshed in place from the v2 shell design
+       * (`mockups/_archive/v2-shell/08-shepherding-roster-v1.png`).
+       *
+       * The page is deliberately built from `mock.css` as-is: the shell, page
+       * head, KPI cards, panel and badges are the shared classes, so the
+       * rhythms match every other mock in the set. Only the differences the
+       * design itself had are declared here — sentence-case table headers, a
+       * flush table inside the panel, bare icon actions, chip-style filters —
+       * plus the roster's own surfaces (officer card, search, row flags).
+       */
+      .roster-page {
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      /* The design's field control: a filled Fluent dropdown, not a native select. */
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev {
+        color: var(--muted);
+        flex: none;
+      }
+
+      .officer-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 14px;
+        margin-bottom: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }      .officer-card .who {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .officer-card .avatar-md {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #cfe4f7;
+        color: #1b4f72;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .officer-card b {
+        display: block;
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .officer-card .who span {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      .kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 6px;
+      }
+      /* mock.css's own card metrics (100px minimum, 12/14 padding) are the
+         design's: its tiles measure 98px. No height override here. */
+      .kpi-label {
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+      /* The design marks the two attention counts in its own red, not ink. */
+      .kpi-value.attention {
+        color: #c43501;
+      }
+
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .head-controls .btn {
+        height: 32px;
+        gap: 8px;
+        padding: 0 16px;
+      }
+      .tools .search {
+        position: relative;
+        flex: none;
+        width: 300px;
+      }
+      .tools .search svg {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .tools .search input {
+        width: 100%;
+        height: 30px;
+        padding: 0 10px 0 30px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font: inherit;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .tools .show {
+        flex: none;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tools .spacer {
+        flex: 1;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+      }
+      .seg-item {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .seg-item.active {
+        border-color: var(--nav-active);
+        background: var(--nav-active);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      /* The grid keeps the design's header treatment and row rhythm. */
+      .roster-table {
+        table-layout: fixed;
+      }
+      .roster-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .roster-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .roster-table th:last-child,
+      .roster-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .roster-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+
+      .row-member {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row-member .avatar-sm {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .av-tan {
+        background: #eadfd0;
+        color: #7a4b12;
+      }
+      .av-pink {
+        background: #f4d9e8;
+        color: #8a2f61;
+      }
+      .av-grey {
+        background: #e4e4e4;
+        color: #4a4a4a;
+      }
+      .av-blue {
+        background: #cfe4f7;
+        color: #1b4f72;
+      }
+      .row-member b {
+        display: block;
+        font-size: 13px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+      .row-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--muted);
+      }
+      .flag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid var(--bad-line);
+        border-radius: 999px;
+        background: var(--bad-soft);
+        color: var(--bad-ink);
+        font-size: 10px;
+        line-height: 14px;
+        white-space: nowrap;
+      }
+      .flag.quiet {
+        border-color: color-mix(in srgb, var(--warn) 35%, var(--surface));
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
+      }
+      .row-actions svg {
+        width: 17px;
+        height: 17px;
+      }
+
+    
+      /* The members grid. Shell, page head, toolbar, panel and footer are the shared classes; only the
+         cells the members page owns are declared here. */
+      .mem-table {
+        table-layout: fixed;
+      }
+      .mem-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .mem-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .mem-table th:last-child,
+      .mem-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .mem-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .mem-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .mem-avatar {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .mem-name-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .mem-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .mem-no {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mem-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-link {
+        color: var(--brand);
+        font-size: 12.5px;
+      }
+      .mem-muted {
+        color: var(--muted);
+      }
+      .mem-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .mem-mini {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border: 1px solid var(--brand);
+        border-radius: 4px;
+        color: var(--brand);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+      .mem-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+      }
+      .mem-att {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 118px;
+      }
+      .mem-att-text {
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      .mem-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .mem-att-fill {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--brand);
+      }
+      .mem-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-open {
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .mem-connected {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        margin-left: 10px;
+        padding: 0 8px;
+        border: 1px solid var(--ok);
+        border-radius: 10px;
+        color: var(--ok);
+        font-size: 11px;
+        font-weight: 500;
+        vertical-align: middle;
+      }
+
+      /* The Sections button: the ≤860 px replacement for the top-level cluster (spec 4.2 rule 6). */
+      .sections-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        margin-left: auto;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+      }
+
+      /* The rail's dark toggle (spec 4.2 rule 5): an icon button, revealed only where the switch is not. */
+      .foot-icon {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+      }
+      .shell-collapsed .foot-row .switch {
+        display: none;
+      }
+
+      /* Spec 4.2 rules 4 and 6: the collapsed rail. Labels go, icons stay, each keeps its accessible
+         name, and the footer becomes two 34 px controls. */
+      .shell-collapsed .side {
+        width: 56px;
+      }
+      .shell-collapsed .side-title {
+        display: none;
+      }
+      .shell-collapsed .side-head {
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .side-nav a {
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        font-size: 0;
+      }
+      .shell-collapsed .foot-label,
+      .shell-collapsed .date-trigger span,
+      .shell-collapsed .date-trigger .chev,
+      .shell-collapsed .select-mini,
+      .shell-collapsed .switch-label {
+        display: none;
+      }
+      .shell-collapsed .foot-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .shell-collapsed .date-trigger {
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .foot-icon {
+        display: inline-flex;
+      }
+
+      /* Spec 4.2 rule 6 and AC-23: at 360 px the cluster becomes Sections, the sidebar is a rail, the
+         toolbar wraps and the table scrolls inside its card - the page never scrolls sideways. */
+      @media (max-width: 860px) {
+        .top {
+          padding: 0 12px;
+        }
+        .top .brand {
+          min-width: 0;
+        }
+        .top .nav {
+          display: none;
+        }
+        .sections-btn {
+          display: inline-flex;
+        }
+        .side {
+          width: 56px;
+        }
+        .side-title {
+          display: none;
+        }
+        .side-nav a {
+          justify-content: center;
+          gap: 0;
+          padding: 0;
+          font-size: 0;
+        }
+        .foot-label,
+        .date-trigger span,
+        .date-trigger .chev,
+        .select-mini,
+        .switch-label {
+          display: none;
+        }
+        .foot-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .date-trigger {
+          width: 34px;
+          height: 34px;
+          justify-content: center;
+          padding: 0;
+        }
+        .foot-row .switch {
+          display: none;
+        }
+        .foot-icon {
+          display: inline-flex;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .tools .search {
+          width: 100%;
+        }
+        .mem-table {
+          min-width: 720px;
+        }
+        .panel-foot {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="roster-page" data-state="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <button class="sections-btn">
+          Sections
+          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
+        </button>
+        <nav class="nav">
+          <a href="#" class="active">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">AM</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>Members</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+                <path d="M6.5 3.5v9" />
+                <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+              </svg>
+            </button>
+          </div>
+          <nav class="side-nav" aria-label="Members submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.6" cy="5" r="2.2" />
+                <path d="M1.6 12.4c0-2 1.8-3.3 4-3.3s4 1.3 4 3.3" />
+                <path d="M10.4 3.4a2 2 0 0 1 0 3.4M11.6 9.4c1.4.4 2.4 1.5 2.4 3" />
+              </svg>
+              All members
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6.2" cy="5.2" r="2.2" />
+                <path d="M2.2 12.6c0-2.1 1.8-3.5 4-3.5.9 0 1.8.3 2.5.8" />
+                <path d="M11.6 9.4v3.4M9.9 11.1h3.4" />
+              </svg>
+              Add member
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.4" y="3" width="11.2" height="2.8" rx="0.8" />
+                <path d="M3.4 5.8v6.4c0 .4.3.8.8.8h7.6c.5 0 .8-.4.8-.8V5.8" />
+                <path d="M6.4 8.4h3.2" />
+              </svg>
+              Archived
+            </a>
+          </nav>
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini">Fluent <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+                <button class="foot-icon" aria-label="Support">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9.5V8a5 5 0 0 1 10 0v1.5" />
+                    <rect x="2" y="9" width="3" height="4.5" rx="1.2" />
+                    <rect x="11" y="9" width="3" height="4.5" rx="1.2" />
+                  </svg>
+                </button>
+                <button class="foot-icon" aria-label="Toggle dark mode">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+
+                
+        <main>
+          <div class="flow">
+            <div class="crumb">Members / Add member</div>
+            <nav class="stepper" aria-label="Form steps">
+              <div class="step done">
+                <span class="bubble" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.4 8.4 3 3.1 6.2-6.9" /></svg></span>
+                <span class="step-label">Person and contact</span>
+              </div>
+              <span class="connector done" aria-hidden="true"></span>
+              <div class="step done">
+                <span class="bubble" aria-hidden="true"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.4 8.4 3 3.1 6.2-6.9" /></svg></span>
+                <span class="step-label">Church and involvement</span>
+              </div>
+              <span class="connector done" aria-hidden="true"></span>
+              <div class="step current">
+                <span class="bubble" aria-hidden="true">3</span>
+                <span class="step-label">Relationships</span>
+              </div>
+              <span class="connector" aria-hidden="true"></span>
+              <div class="step">
+                <span class="bubble" aria-hidden="true">4</span>
+                <span class="step-label">Review</span>
+              </div>
+            </nav>
+            <div class="form-head">
+              <div>
+                <h1>Relationships</h1>
+                <p class="form-lede">This member has no contact of their own, so a guardian is required. The guardian is how the register reaches them.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="section-head-row">
+                <div>
+                  <h2>Guardian</h2>
+                  <p class="hint-text">Only reachable adults 18 and over are listed; this member and their descendants are excluded.</p>
+                </div>
+              </div>
+              <div class="frm-field">
+                <label>Guardian <span class="req">*</span></label>
+                <div class="picker-box">
+                  <span class="frm-input empty" aria-expanded="true">Choose a guardian<svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg></span>
+                  <div class="popover" role="listbox" aria-label="Eligible guardians">
+                    <div class="opt active" role="option" aria-selected="false">
+                      <span class="who">Ama Mensah</span>
+                      <span class="meta">M-1002</span>
+                      <span class="meta">+233 24 ••• 0123</span>
+                    </div>
+                    <div class="opt" role="option" aria-selected="false">
+                      <span class="who">Efua Boateng</span>
+                      <span class="meta">M-1004</span>
+                      <span class="meta">+233 20 ••• 4471</span>
+                    </div>
+                    <div class="opt" role="option" aria-selected="false">
+                      <span class="who">Yaw Osei</span>
+                      <span class="meta">M-1007</span>
+                      <span class="meta">+233 55 ••• 2098</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="picker-space"></div>
+              </div>
+              <div class="note-line">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="8" r="6.3" /><path d="M8 7.2v4" stroke-linecap="round" /><circle cx="8" cy="4.9" r="0.7" fill="currentColor" stroke="none" /></svg>
+                <span>The member, its contacts and the guardian link are written together when Create member is chosen; a failed link creates nothing. Other relationships are added from the record afterwards.</span>
+              </div>
+            </div>
+
+            <div class="flow-nav">
+              <p class="nav-note">Choose a guardian to continue.</p>
+              <button class="flow-cancel">Cancel</button>
+              <button class="btn">Back</button>
+              <button class="btn primary" disabled>Next <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <style>
+    /*
+     * Add member, rebuilt in place from the Members page so the drawing carries the whole current
+     * shell (nav map 4.3, the Date and time footer). Only the form's own surfaces are declared here:
+     * the section card, the field grid, the labels, the success banner and the form footer. The
+     * section order and the Contacts section are FR-29a; the two help strings the retired decision
+     * carried are replaced by copy for the new section.
+     */
+    .form-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .form-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .form-head h1 {
+      margin: 6px 0 4px;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+    .form-lede {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 13.5px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+    .form-lede b {
+      color: var(--ink);
+    }
+    .success-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid #a6d7bf;
+      border-radius: 6px;
+      background: var(--ok-soft);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .success-banner .lead {
+      display: flex;
+      gap: 8px;
+    }
+    .success-banner b {
+      font-weight: 600;
+    }
+    .preview-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .preview-line .who {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .preview-line .meta {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .card .hint-text {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .frm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .frm-field label {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .frm-field label .req {
+      color: var(--bad);
+    }
+    .frm-input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--control-line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .frm-input.empty {
+      color: var(--muted);
+    }
+    .frm-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .frm-switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+    }
+    .form-foot {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .form-foot p {
+      margin: 0;
+      max-width: 58ch;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+    .form-foot .btns {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+  </style>
+  
+    <style>
+      /* Overview states, composed from mock.css; no shell override. */
+      .ov-shell { padding-bottom: 26px; }
+      .ov-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+      .ov-head h1 { margin: 0; font-size: 26px; font-weight: 600; }
+      /* The member states himself in the page head: a 32 px avatar, the title, then the verified
+         check, the Presbyter tag and the status badge, in that order. The body never repeats them. */
+      .ov-title { display: flex; align-items: center; gap: 10px; margin: 6px 0 4px; }
+      .ov-head-avatar { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #cfe4f7; color: #1b4f72; font-size: 11px; font-weight: 600; }
+      .ov-tabs { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid var(--line); margin: 16px 0; }
+      .ov-tab { padding: 8px 2px; font-size: 13px; color: var(--muted); }
+      .ov-tab.active { color: var(--ink); border-bottom: 2px solid var(--brand); font-weight: 600; }
+      .ov-contacts { margin-left: auto; }
+      .ov-nocontacts { font-size: 12px; color: var(--muted); }
+
+      /* The four cards span both panes, above the two columns. */
+      .ov-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+      .ov-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+      .ov-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+      @media (max-width: 1023px) {
+        .ov-grid { grid-template-columns: minmax(0, 1fr); }
+        .ov-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
+      .ov-card { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 16px; }
+      .ov-card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+      .ov-count { font-size: 12px; font-weight: 400; color: var(--muted); }
+      .ov-badge { display: inline-block; border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 11px; }
+      .ov-badge.ok { border-color: var(--ok); color: var(--ok); }
+      .ov-dl { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+      .ov-dl dt { font-size: 11px; color: var(--muted); }
+      .ov-dl dd { margin: 2px 0 0; font-size: 13px; }
+
+      /* The verified check beside the name: the date lives in its accessible name and tooltip. */
+      .ov-verified { display: inline-flex; }
+      .ov-verified .disc { fill: var(--brand); }
+
+      /* The Membership group: the same two-column grid as Identity, under its own heading. */
+      .ov-group { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--hair); }
+
+      /* The shepherd: the main member section's closing line. */
+      .ov-shep { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); font-size: 13px; }
+      .ov-shep .k { font-size: 11px; color: var(--muted); }
+
+      .ov-sum { margin: -4px 0 4px; font-size: 12px; color: var(--muted); }
+
+      .ov-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 13px; }
+      .ov-row:last-of-type { border-bottom: 0; }
+      .ov-row .meta { color: var(--muted); font-size: 11px; }
+      .ov-link { color: var(--brand); font-size: 12px; }
+      .ov-add { height: 30px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); padding: 0 12px; font-size: 12px; color: var(--ink); }
+      .ov-add-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .ov-field { flex: 1; display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 10px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); color: var(--muted); font-size: 12px; }
+      .ov-foot { margin-top: 10px; font-size: 11px; color: var(--muted); }
+      .ov-empty { padding: 2px 0 4px; font-size: 13px; color: var(--muted); }
+
+      /* Cards: one type shape on a faint brand wash with a brand top edge - a 20 px semibold value
+         line over a 10.5 px muted subtext line, and no caption. */
+      .ov-stat { min-height: 91px; border: 1px solid var(--line); border-top: 2px solid var(--brand); border-radius: 8px; background: var(--brand-soft); padding: 10px 12px; }
+      .ov-stat .label { font-size: 11px; color: var(--muted); }
+      /* Owner decision: the value line is the value, not emphasis, so it draws at regular weight. The
+         system font stack has no medium face - a 500 request resolves to the 600 face - so 400 is the one
+         step down that actually renders lighter. */
+      .ov-value { margin-top: 4px; font-size: 20px; font-weight: 400; line-height: 24px; color: var(--ink); }
+      .ov-value.empty { color: var(--muted); }
+      .ov-sub { margin-top: 1px; font-size: 10.5px; line-height: 13px; color: var(--muted); }
+
+      /* A card's row of labelled cells: the Attended card puts three, Shepherd calls two. */
+      .ov-cells { display: flex; gap: 20px; }
+
+      /* The drawn card geometry, held across the type change: the first row is 111 px where the
+         Attended card sits beside the other three, the narrow state's second row 91 px, as before. */
+      .ov-stat.attended { min-height: 111px; }
+    </style>
+    <style>
+      /* The step flow follows the Fluent UI Blazor 'Wizard' sample: a horizontal stepper directly
+         under the breadcrumb - numbered bubbles, a check per completed step, labels beneath - then the
+         step heading, then the navigation at the bottom right. Fluent v9.75.1 ships no Wizard or
+         Stepper, so it is composed from the house card, button and field styles
+         (documents/specs/member-registrations-member-record.md, Phase 1; MR-48). */
+      .flow { display: flex; flex-direction: column; gap: 16px; padding-bottom: 28px; }
+      .stepper { display: flex; align-items: flex-start; margin: 2px 0 2px; }
+      .step { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 6px; min-width: 112px; }
+      .bubble { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; }
+      .step.done .bubble { border-color: var(--brand); background: var(--brand); color: #fff; }
+      .step.current .bubble { border: 2px solid var(--brand); color: var(--brand); }
+      .step-label { color: var(--muted); font-size: 12.5px; line-height: 16px; text-align: center; }
+      .step.done .step-label { color: var(--ink-2); }
+      .step.current .step-label { color: var(--ink); font-weight: 600; }
+      .connector { flex: 1 1 24px; height: 1px; margin-top: 14px; background: var(--line); }
+      .connector.done { background: var(--brand); }
+      .flow-nav { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 2px; padding-top: 14px; border-top: 1px solid var(--hair); }
+      .nav-note { margin: 0 auto 0 0; color: var(--muted); font-size: 12.5px; }
+      .flow-cancel { margin-right: 8px; padding: 4px 2px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; }
+      .saved-tag { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 9px; color: var(--muted); font-size: 10.5px; font-weight: 400; vertical-align: 2px; }
+      .review-block { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+      .review-block:first-of-type { padding-top: 0; }
+      .review-block:last-of-type { border-bottom: 0; padding-bottom: 0; }
+      .review-block h2 { margin: 0; font-size: 15px; font-weight: 600; }
+      .review-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+      .changes { width: 100%; border-collapse: collapse; font-size: 13px; }
+      .changes th { padding: 7px 0; border-bottom: 1px solid var(--hair); color: var(--ink-2); font-size: 12px; font-weight: 500; text-align: left; }
+      .changes td { padding: 9px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+      .changes tr:last-child td { border-bottom: 0; }
+      .changes .was { color: var(--muted); }
+      .list { display: flex; flex-direction: column; }
+      .list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 13px; }
+      .list-row:last-of-type { border-bottom: 0; }
+      .list-row .meta { color: var(--muted); font-size: 11px; }
+      .link { color: var(--brand); font-size: 12.5px; }
+      .add-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+      .add-row .frm-input { height: 30px; }
+      .add-row .btn { flex: none; white-space: nowrap; }
+      .kv { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .kv .k { color: var(--muted); font-size: 11px; }
+      .kv .v { color: var(--ink); font-size: 13px; }
+      .section-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+      .picker-box { position: relative; }
+      .picker-space { height: 124px; }
+      .popover { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; right: 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14); }
+      .popover .opt { display: flex; align-items: baseline; gap: 8px; padding: 7px 8px; border-radius: 4px; font-size: 13px; }
+      .popover .opt.active { background: var(--nav-active); }
+      .popover .opt .who { font-weight: 600; }
+      .popover .opt .meta { color: var(--muted); font-size: 11.5px; }
+      .note-line { display: flex; align-items: flex-start; gap: 8px; padding: 9px 11px; border-radius: 4px; background: var(--field); color: var(--ink-2); font-size: 12.5px; line-height: 18px; }
+      .note-line svg { flex: none; margin-top: 1px; color: var(--brand); }
+      .frm-input.disabled { background: var(--field); color: var(--muted); }
+      .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink-2); font-size: 12px; }
+      .chip svg { flex: none; color: var(--muted); }
+      .shepherd-line { display: flex; align-items: baseline; gap: 8px; font-size: 13px; }
+      .shepherd-line .who { font-weight: 600; }
+      .shepherd-line .meta { color: var(--muted); font-size: 12px; }
+    </style>
+  </body>
+</html>

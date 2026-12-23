@@ -1,0 +1,434 @@
+{
+  "set": "offering-grid",
+  "states": {
+    "01-before-quick-pick": {
+      "live": "mockups/offering-grid/01-before-quick-pick.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "c2819a9280288329e9ad438b8711f1c974b15b423a4187073144991dabea2138",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/01-before-quick-pick-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "99c2dd0baca7643da4614da6a63b5e8df16366bf470e61cbb1a8da580e204a34",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/01-before-quick-pick-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ca5c8a41d93bd5cbf81f6d7c8036faaf0777c87f895f805583aa1c388e0b15e8",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/01-before-quick-pick-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "fd4e2b499d867c2e5539eaedd95dee3a1f3b71be9e5fa4b006017b3b013156f7",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/01-before-quick-pick-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "175b3be165991bf591c81cb173657f12dbdfbf43c4d198f1b40cabde3db4afd2",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "02-grid-blank": {
+      "live": "mockups/offering-grid/02-grid-blank.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "b28e7c314c527eb8b2a721342dd8bd01640a0daa6b0daa296099f8bfe61159a4",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/02-grid-blank-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "39bcc7d3bf8bec4ba093c4a0140e7d1446eabf86d6e0254959d5ffe35b650797",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/02-grid-blank-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "727fe8031b58838ea2c3a39e43f14481eea1b0e9048cc9ba9bc0757093e1328a",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/02-grid-blank-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "de30c861d2dc5c3f3150cee5552c628610fbd8c61c5a763592a12095bfd4b053",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/02-grid-blank-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "dce2bfe1800c623253efb97e4792b666d55b4dd7313118157bbe1b1d3736a81d",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "03-grid-filled": {
+      "live": "mockups/offering-grid/03-grid-filled.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "5ceb7e5017cd7e1fac72b8b4e5f8ca845c28fc45fd560b1a2777f220d3779463",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/03-grid-filled-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "16a6af179843a30443a41700a834f0c5b846c313e29bd82aca107784103dae51",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/03-grid-filled-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "4625d85db0aa686f07c380c3da928408aa7afcf335ee175f32111da85ae04eaa",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/03-grid-filled-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "8a19cd5e30c03efeffdb0e65ba0b18b60c791fe95ae6b76b0c311b25a7542841",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/03-grid-filled-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "e9b520d19c494a063f3e180dd17cfc48b18a029c42fa97547b7aff5de6ed1fc3",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "04-grid-invalid": {
+      "live": "mockups/offering-grid/04-grid-invalid.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "1009d6d19436b138d828397b5d54e7fcca1f946f657d460eef7e9b5316fadabd",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/04-grid-invalid-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "7031315de6f299bf2f6325e3f39930c47a67ac38981616a8a73d4a2a470bc228",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/04-grid-invalid-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b8d8ab4f2d70c54170e8138fb0664916ad30f8868b54692c1106a91c610c2a4b",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/04-grid-invalid-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "4aafeb1e1f0849f6b622be6fb3a39a92c6e0da6d49ccf4eb6d6a52e3f7ac9433",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/04-grid-invalid-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "bee2cab57dd043a493ae3220d7d60741ffe5619dd3a92d4001f4b526b2c0a16a",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "05-grid-pending": {
+      "live": "mockups/offering-grid/05-grid-pending.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "d3a4d46faccc23737892d582b74526bd92cab7e686af0a04e8a862be2f53cf4e",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/05-grid-pending-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "5bdf3b98dce90f356aef2dcfd0511258b11f22cfb1504b27efbb7ee6423de70d",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/05-grid-pending-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "5f4a438cde18a15685ffcf24d64adde20f90a4ba1dead7d929c27dd05fe27351",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/05-grid-pending-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "4299c13d21bf84cc42431b3ec056e2a6b2a9fbf4a20edd49fdb3ccd1c6c2cb4e",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/05-grid-pending-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "b727e6b2ed8c4309208f3e3d983ad1454b567506bc3560c63ea8474725826fdf",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "06-grid-error": {
+      "live": "mockups/offering-grid/06-grid-error.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "72e2fc27de0774ec6bae2a2d057f9af7cea3d0003eefbdfe2585ed39dd8e4faf",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/06-grid-error-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "1219d5d8b7ad9922708a45a740e2c17745520acbd8a04b5ba49f00a5084fc38e",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/06-grid-error-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ae88ed9115b33ca4ba4684733341050f0284468ab5c4025559e44e22ccd48446",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/06-grid-error-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "8460e9d2ad3ed16c5d5571b2acd0f86aff644703120f5fc5c324f99c8e707c33",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/06-grid-error-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "813c82d3db832d1512a4e568e439dd57b547f28f2fe490e3efe2c980b0593646",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "07-correction-oneoff": {
+      "live": "mockups/offering-grid/07-correction-oneoff.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "91e9c50953c0667a40d4c22e0cbbcb5c5d5bf235a089df72cc797461c08ecf44",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/07-correction-oneoff-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b033b2514350c7d90a880311b80867e8b43c379283fb9674987d9c57ae19f0bf",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/07-correction-oneoff-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b42f5c5ee96ddd8cbf1e829e7378df1ae8ab457e398258f6c236e745db1ef151",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/07-correction-oneoff-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "a135d3d0bf1cc2334a4e28645cdfb4fe0d8e8f2cec566fef04f749c7db285999",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/07-correction-oneoff-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "e0976b9b5fdc3a76aacde4126544a535f53c3b3f4c897a28d4301ad6c1cda9aa",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "08-custom-merge": {
+      "live": "mockups/offering-grid/08-custom-merge.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "9a8fc7d168054ca805aa20fe6b5c454e63778fdd22bd48c46e62c052243b95de",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/08-custom-merge-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "60ebd746167c68ee607fbc06351826da49b226b32d5a310e456b0d284edf7bc0",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/08-custom-merge-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "06dbd39a0be1601baf549982a5a805e3f126d321e44b5acd15fae694f5b8bfd6",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/08-custom-merge-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "a229e5d6504b2613548c314ddb81130afeacdd631988d99f13e737b8b8b1f697",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/08-custom-merge-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "c3a6cd8591bb5ab8d72b2a8997338374082ca19bb740b88f03ab3513e0979f58",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "09-unconfigured": {
+      "live": "mockups/offering-grid/09-unconfigured.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "2624aad64eef15ed92ebbe9f60fde15f56e0a2c8d613884bc15ef462a91fc3f1",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/09-unconfigured-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b4c9bbc9cb75706f53bd582b7e802e06a6705b23741bb8f5681f4466d5dcb796",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/09-unconfigured-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "dc890f5af769123c360888c50f0567d07fbb04dd65ea817da9dc70e16a8d40e8",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/09-unconfigured-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "5d00a2f400d4f4983f3c536fa1b35be795011c1f306046c1a4ace2d66099d9a9",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/09-unconfigured-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "6ec4a2dbb8c77f4382eea1d6a6d62e109c54c743c34c1628dcd118575d5229d8",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "10-all-hidden": {
+      "live": "mockups/offering-grid/10-all-hidden.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "69b4915ebd38888644829c2f31bb30570d32a3780ed38444f15087844f856c75",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/10-all-hidden-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b677559900f335a314eb7e689adcff66aa94d6b8323c86e087c8fe2490f38a60",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/10-all-hidden-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "0823b5a07ef01e6261a7afe20bcaef659a893a0172d2bf67ca6c870f7b52df69",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/10-all-hidden-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "daa02a734e93e64665dee5f0b663e720994e0f6101de71d4b1b0d34ff92706ce",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/10-all-hidden-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "eefbb5628004e9d060f46b681766449f1e6da50a270f7de718b39078a6be3832",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "11-history-hidden-line": {
+      "live": "mockups/offering-grid/11-history-hidden-line.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6699b2eee8fe612da636bd9eaa0f92aff938f26bf62f37af25325fbee40bfcca",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/offering-grid/11-history-hidden-line-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "098ff63fe5d9f3b02eb56a3b1ddb62e3f01c6da38eaa06ad6a9321396f8f65f2",
+          "change": "shell parity: the Date and time block becomes the built control (gear, format, chevron) and the format field's chevron becomes a glyph",
+          "archived": "mockups/_archive/offering-grid/11-history-hidden-line-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "3484ac8934e718d0cda6d7af45fb8da164a1b4ce78e300bbb92862a256b2afd7",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/offering-grid/11-history-hidden-line-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "1ca3b6799a42632af660aefe7d58fee941da0f50b6febeea1335c01a2eb86331",
+          "change": "FR-9a: Record count stays visible, Refresh becomes a trailing icon",
+          "archived": "mockups/_archive/offering-grid/11-history-hidden-line-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "a0f5e144ec132c04710ee749749a02bcf12f77e5d169c4f72c556f0959084813",
+          "change": "FR-9a: the refresh icon moves immediately before Record count"
+        }
+      ]
+    },
+    "12-narrow": {
+      "live": "mockups/offering-grid/12-narrow.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-14",
+          "sha256": "54330313777e8114bf7578b0275c423b55b68f240e265fb36973bdf90d03a6b7",
+          "change": "shell parity: the Date and time block becomes the built control"
+        }
+      ]
+    }
+  }
+}

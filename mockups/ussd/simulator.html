@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>USSD simulator — review mock</title>
+    <style>
+      :root {
+        --brand: #0f6cbd;
+        --brand-soft: #ebf3fc;
+        --text: #242424;
+        --muted: #616161;
+        --line: #e0e0e0;
+        --surface: #ffffff;
+        --canvas: #f5f5f5;
+        --ok: #0e7a4d;
+        --ok-soft: #e8f5ee;
+        --bad: #b3261e;
+        --bad-soft: #fdf3f2;
+        --screen: #101613;
+        --screen-text: #e8f1ec;
+        --screen-dim: #9db3a8;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font: 14px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+      }
+      .app { display: grid; grid-template-columns: 280px 1fr 360px; min-height: 100vh; }
+      aside.left { background: var(--surface); border-right: 1px solid var(--line); padding: 20px; }
+      main { padding: 28px 24px; display: grid; place-items: start center; }
+      aside.right { background: var(--surface); border-left: 1px solid var(--line); padding: 20px; }
+      h1 { font-size: 18px; margin: 0 0 4px; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 22px 0 8px; }
+      p.small { color: var(--muted); font-size: 12px; margin: 6px 0; }
+      .persona { display: flex; flex-direction: column; gap: 8px; }
+      .persona button {
+        text-align: left; border: 1px solid var(--line); background: var(--surface);
+        border-radius: 8px; padding: 10px 12px; cursor: pointer; font: inherit;
+      }
+      .persona button.active { border-color: var(--brand); background: var(--brand-soft); }
+      .persona b { display: block; }
+      .persona span { color: var(--muted); font-size: 12px; }
+      .scenario { display: flex; flex-wrap: wrap; gap: 6px; }
+      .scenario button {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 6px 10px; cursor: pointer; font: inherit; font-size: 12px;
+      }
+      .phone {
+        width: 340px; background: #1c2220; border-radius: 34px; padding: 14px;
+        box-shadow: 0 18px 45px rgba(0, 0, 0, .25);
+      }
+      .phone .topbar { display: flex; justify-content: space-between; color: #9db3a8; font-size: 11px; padding: 2px 8px 10px; }
+      .screen {
+        background: var(--screen); color: var(--screen-text); border-radius: 8px;
+        min-height: 320px; padding: 16px 14px; font: 13px/1.55 "Cascadia Mono", "Consolas", monospace;
+        white-space: pre-wrap;
+      }
+      .screen .dim { color: var(--screen-dim); }
+      .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+      .keypad button {
+        background: #2a322f; color: #eef5f1; border: 0; border-radius: 9px; padding: 13px 0;
+        font: 600 16px "Segoe UI", sans-serif; cursor: pointer;
+      }
+      .keypad button:active { background: #3a4440; }
+      .keypad .wide { grid-column: span 3; font-size: 13px; }
+      .legend { display: flex; gap: 8px; margin-top: 10px; }
+      .legend button {
+        flex: 1; border: 1px solid #3a4440; background: #232b28; color: #cfe0d6;
+        border-radius: 8px; padding: 8px; font: 12px "Segoe UI"; cursor: pointer;
+      }
+      .log { font: 12px/1.5 "Cascadia Mono", monospace; background: #fafafa; border: 1px solid var(--line); border-radius: 8px; padding: 10px; height: 520px; overflow: auto; }
+      .log div { padding: 2px 0; border-bottom: 1px dashed #eee; }
+      .log .api { color: var(--brand); }
+      .log .ok { color: var(--ok); }
+      .log .bad { color: var(--bad); }
+      .badge { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; background: var(--brand-soft); color: var(--brand); }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="left">
+        <h1>USSD simulator</h1>
+        <p class="small">Review mock. Canned data; no API. The committed record is the spec and round doc.</p>
+        <h2>Caller</h2>
+        <div class="persona" id="personas">
+          <button data-persona="anonymous" class="active"><b>Anonymous</b><span>+233 20 000 0000 · unknown number</span></button>
+          <button data-persona="member"><b>Ama Mensah</b><span>M-1002 · shepherd Yaw Owusu</span></button>
+          <button data-persona="presbyter"><b>Yaw Owusu</b><span>M-1003 · presbyter, rank 1 (head)</span></button>
+        </div>
+        <h2>Scenarios</h2>
+        <div class="scenario" id="scenarios">
+          <button data-scenario="give-split">Split gift</button>
+          <button data-scenario="give-one">Single gift</button>
+          <button data-scenario="pledge">Pledge</button>
+          <button data-scenario="activities">Activities</button>
+          <button data-scenario="redeem">Redeem pledge</button>
+          <button data-scenario="attendance">Attendance check</button>
+          <button data-scenario="punch">One-time code</button>
+          <button data-scenario="register">Anonymous registration</button>
+          <button data-scenario="subscribe">Subscriptions</button>
+          <button data-scenario="clock">Presbyter clock-in</button>
+          <button data-scenario="expected">Expected headcount</button>
+          <button data-scenario="delegate">Delegate clocking</button>
+        </div>
+        <h2>Notes</h2>
+        <p class="small">Lay-terms text comes from the API in the real flow; the simulator shows the copy under review. Split amounts follow selection order. `0` is More and `9` is Back, and the identified main menu ends with `7 Exit`, except on the two confirmation screens, which take the typed text.</p>
+      </aside>
+
+      <main>
+        <div class="phone">
+          <div class="topbar"><span>MTN · USSD</span><span id="clock">09:41</span></div>
+          <div class="screen" id="screen"></div>
+          <div class="keypad" id="keypad">
+            <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+            <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+            <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+            <button data-key="*">*</button><button data-key="0">0</button><button data-key="#">#</button>
+            <button data-key="send" class="wide">Send</button>
+          </div>
+          <div class="legend">
+            <button data-key="send">Send</button>
+            <button data-key="back">Back</button>
+            <button data-key="reset">Restart</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="right">
+        <h2>Session log</h2>
+        <div class="log" id="log"></div>
+      </aside>
+    </div>
+
+    <script>
+      const EVENTS = [
+        {
+          id: 'ev-1', name: 'Harvest Service', when: 'Sun 09 Nov, 09:00',
+          offerings: [
+            { id: 'o-1', name: 'Welfare Fund' },
+            { id: 'o-2', name: 'Building Fund' },
+            { id: 'o-3', name: 'Missions Fund' }
+          ]
+        },
+        {
+          id: 'ev-2', name: 'Youth Night', when: 'Sun 09 Nov, 18:00',
+          offerings: [
+            { id: 'o-1', name: 'Welfare Fund' },
+            { id: 'o-2', name: 'Building Fund' }
+          ]
+        }
+      ];
+      const PLEDGES = [
+        { id: 'p-1', offering: 'Building Fund', amount: 20000, expected: '30 Nov 2026' },
+        { id: 'p-2', offering: 'Welfare Fund', amount: 5000, expected: '15 Dec 2026' }
+      ];
+      const PRODUCTS = [
+        { code: 'FUNERAL', name: 'Funeral cover', premium: 2000, eligible: true, payer: 'member', period: '1 month', covers: 'Individual', dependents: 0, relationships: '', cover: 'GHS 5,000 cover on death of a covered member' },
+        { code: 'CREDIT', name: 'Credit union', premium: 5000, eligible: false, payer: 'member', period: '1 month', covers: 'Individual', dependents: 0, relationships: '', cover: 'Savings and loans', reason: 'Needs a membership card on file' },
+        { code: 'WELFARE', name: 'Welfare plan', premium: 1500, eligible: true, payer: 'member', period: '1 month', covers: 'You + 3', dependents: 3, relationships: 'spouse, child, parent', cover: 'GHS 1,000 on hospital admission' },
+        { code: 'EDUCATION', name: 'Education fund', premium: 1000, eligible: true, payer: 'member', period: '3 months', covers: 'You + 6', dependents: 6, relationships: 'child', cover: 'GHS 1,500 per term for a child in school' },
+        { code: 'MEDICAL', name: 'Medical cover', premium: 3000, eligible: true, payer: 'either', period: '12 months', covers: 'Individual', dependents: 0, relationships: '', cover: 'GHS 2,500 on specialist referral' },
+        { code: 'CHILDREN', name: "Children's welfare", premium: 0, eligible: true, payer: 'church', period: '12 months', covers: 'Individual', dependents: 0, relationships: '', cover: 'GHS 800 school support, paid by the church' }
+      ];
+      const SUBSCRIBED = [
+        { name: 'Funeral cover', status: 'Active', payer: 'you', until: '31 Dec 2026', claimed: 0 },
+        { name: 'Welfare plan', status: 'Expired', payer: 'the church', until: '31 Aug 2026', claimed: 40000 },
+        { name: 'Life Cover', status: 'Active', payer: '', until: '31 Dec 2026', claimed: 0, inherited: true, policyholder: 'Solomon', relationship: 'Husband' }
+      ];
+      const me = {
+        member: { no: 'M-1002', name: 'Ama Mensah', phone: '+233 24 555 0102' },
+        presbyter: { no: 'M-1003', name: 'Yaw Owusu', rank: 1 }
+      };
+
+      let persona = 'anonymous';
+      let state = 'main';
+      let ctx = {};
+      // The capture hook freezes the topbar clock so a PNG's bytes - and the catalogue hash that pins
+      // them - are reproducible. The interactive page keeps the ticking clock.
+      let clockFrozen = false;
+      const $ = (id) => document.getElementById(id);
+      const money = (minor) => 'GHS ' + (minor / 100).toFixed(2);
+      const priceLabel = (p) => (p.payer === 'church' ? 'Church-paid' : money(p.premium) + '/mo');
+      const name = (id) => EVENTS.flatMap((e) => e.offerings).find((o) => o.id === id)?.name ?? id;
+
+      function log(kind, text) {
+        const row = document.createElement('div');
+        row.className = kind;
+        row.textContent = text;
+        $('log').prepend(row);
+      }
+
+      function personaLabel() {
+        if (persona === 'anonymous') return 'Anonymous · +233 20 000 0000';
+        if (persona === 'member') return me.member.name + ' · ' + me.member.no;
+        return me.presbyter.name + ' · presbyter (rank 1)';
+      }
+
+      const PROFILES = {
+        member: {
+          name: 'Ama Mensah', no: 'M-1002', demo: 'Female · 34',
+          ministries: 'Choir, Ushering', status: 'Regular', ratio: '4 of 5',
+          last: '5 Oct 2026', shepherd: 'Yaw Owusu'
+        },
+        presbyter: {
+          name: 'Yaw Owusu', no: 'M-1003', demo: 'Male · 41',
+          ministries: 'Ushering', status: 'Regular', ratio: '5 of 5',
+          last: '9 Nov 2026', shepherd: 'Adjoa Boateng'
+        },
+        low: {
+          name: 'Kojo Antwi', no: 'M-1006', demo: 'Male · 29',
+          ministries: 'None', status: 'Non-Regular', ratio: '1 of 5',
+          last: '12 Oct 2026', shepherd: 'Kwame Asante'
+        }
+      };
+
+      function mainText() {
+        if (persona === 'anonymous') {
+          return [
+            'Welcome to Grace Chapel',
+            '',
+            '1 Register',
+            '2 Offerings',
+            '3 Activities',
+            '4 Attendance',
+            '',
+            '9 Exit'
+          ].join('\n');
+        }
+        return [
+          'Grace Chapel',
+          persona === 'presbyter' ? 'Yaw Owusu · presbyter' : 'Ama Mensah · M-1002',
+          '',
+          '1 Offerings',
+          '2 Activities',
+          '3 Attendance',
+          '4 Welfare & Services',
+          '5 Notifications',
+          '6 My Profile',
+          '7 Exit'
+        ].join('\n');
+      }
+
+      function submenuText(title, lines) {
+        return [title, '', ...lines, '', '9 Back'].join('\n');
+      }
+
+      // One contact resolves the channel: email, else WhatsApp, else phone. The notice names only the
+      // kind and the mask - never the full value, a code or the token (member-verification-initiation.md).
+      const DESTINATION = { channel: 'email', masked: 'a***@example.com' };
+      const CHANNEL_KIND = { email: 'Email', whatsapp: 'WhatsApp', phone: 'Phone' };
+
+      function destinationText(destination) {
+        const d = destination || DESTINATION;
+        return (CHANNEL_KIND[d.channel] || CHANNEL_KIND.email) + ' ' + d.masked;
+      }
+
+      // My Profile: the ordinary profile content, plus `1 Verify contact` for an identified member who
+      // can still start a code (member-verification-initiation.md). No other line is added, and an
+      // anonymous session never reaches this screen.
+      function profileText() {
+        const p = ctx.profile || PROFILES[persona] || PROFILES.member;
+        return [
+          'My Profile',
+          '',
+          p.name + ' · ' + p.no,
+          p.demo,
+          'Ministries: ' + p.ministries,
+          '',
+          'Attendance: ' + p.status,
+          p.ratio + ' · ' + p.last,
+          'Shepherd: ' + p.shepherd,
+          '',
+          ...(persona === 'anonymous' ? [] : ['1 Verify contact', '']),
+          '9 Back'
+        ].join('\n');
+      }
+
+      function eventsText(title) {
+        const lines = [title, ''];
+        EVENTS.forEach((e, i) => lines.push((i + 1) + ' ' + e.name + ' · ' + e.when));
+        lines.push('0 More', '', '9 Back');
+        return lines.join('\n');
+      }
+
+      function offeringsText(event, title) {
+        const lines = [title, '(' + event.name + ')', ''];
+        event.offerings.forEach((o, i) => lines.push((i + 1) + ' ' + o.name));
+        lines.push('0 More', '', '9 Back');
+        return lines.join('\n');
+      }
+
+      function render() {
+        let text = '';
+        switch (state) {
+          case 'main': text = mainText(); break;
+          case 'exit': text = 'Session ended.\nThank you.'; break;
+          case 'offerings-menu':
+            text = submenuText('Offerings', [
+              '1 Give',
+              '2 Pledge',
+              '3 My pledges',
+              '4 My payments'
+            ]);
+            break;
+          case 'profile':
+          case 'verify-profile': // the initiation screen, captured as 42-verify-profile
+            text = profileText();
+            break;
+          case 'verify-sent':
+            text = [
+              'A code was sent to',
+              destinationText(ctx.destination),
+              'Open the link we sent.',
+              '',
+              '9 Back'
+            ].join('\n');
+            break;
+          // My payments split (round `ussd-payments-split`): the summary carries the three totals and
+          // the last paid, with `1 Top events` opening the second screen. Both drawings are the 182
+          // frame; the 120 frame's short glossary forms and its drop of the last-paid line are not drawn.
+          case 'my-payments':
+            text = [
+              'My payments',
+              '',
+              'This week GHS 50.00',
+              'This quarter GHS 180.00',
+              'This year GHS 640.00',
+              'Last paid: Harvest Service - 9 Nov GHS 20.00',
+              '1 Top events',
+              '',
+              '9 Back',
+              '00 Main menu'
+            ].join('\n');
+            break;
+          case 'top-events':
+            text = [
+              'Top events this year',
+              'Harvest Service GHS 300.00',
+              'Strategic Conf. GHS 220.00',
+              'Youth Night GHS 120.00',
+              '',
+              '9 Back',
+              '00 Main menu'
+            ].join('\n');
+            break;
+          // Notifications (N-11). Hand-written from the round's copy table because the player has no
+          // notification states yet. `·` is the drawing's display separator; the machine's own frames
+          // join with ` - ` (src/domain/gsm7.ts), so these lines are not player output.
+          case 'inbox':
+            text = [
+              'Notifications · 4 new',
+              '1 Communion Service · 9 Nov',
+              '2 Youth Night · 9 Nov',
+              '3 Midweek · 7 Nov',
+              '4 SMS blocked · 9 Nov',
+              '5 Welfare plan · 5 Nov',
+              '0 More',
+              '8 Alert settings',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'inbox-empty':
+            text = [
+              'Notifications',
+              'You have no notifications',
+              '8 Alert settings',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'item-summary':
+            text = [
+              'Communion Service',
+              'Sun 09 Nov · 09:00',
+              '1 Open',
+              '2 Mute this event',
+              '3 Mute this period',
+              '4 Mark read',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'item-body':
+            text = [
+              'Communion Service',
+              'Sun 09 Nov, 09:00 · Main Hall',
+              'Join us for communion this Sunday.',
+              'A flier is in your email or WhatsApp.',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'item-body-nalo':
+            text = [
+              'Communion Service',
+              'Sun 09 Nov, 09:00',
+              'Join us for communion this',
+              'Sunday. Bring your offering.',
+              'Flier sent',
+              '0 More',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'system-summary':
+            text = ['SMS blocked', '9 Nov', '1 Open', '4 Mark read', '9 Back'].join('\n');
+            break;
+          case 'duration':
+            text = ['How long?', '1 30 days', '2 90 days', '3 A year', '9 Back'].join('\n');
+            break;
+          case 'mute-confirm':
+            text = ['Muted until 9 Dec 2026', 'Communion Service', '9 Back'].join('\n');
+            break;
+          // The handset keeps no global alert setting (round `ussd-cadence-retire`): the settings screen
+          // lists the mutes and the blocks only, and the stored cadence has no member surface.
+          case 'settings':
+            text = [
+              'Alert settings',
+              '1 Muted items',
+              '2 Blocked channels',
+              '9 Back',
+              '00 Main menu'
+            ].join('\n');
+            break;
+          case 'settings-nalo':
+            text = ['Settings', '1 Muted', '2 Blocked', '9 Back', '00 Main menu'].join('\n');
+            break;
+          // Row 1 is a narrowed mute in the built format (N-11): scope, the frame separator, the kinds
+          // label, the separator again, then the date. The narrowing joins with ` - ` (SEPARATOR), not
+          // the house middle dot, because the middle dot is not basic GSM-7 (unit 7, muteNarrowingLabel).
+          case 'muted-items':
+            text = [
+              'Muted items',
+              '1 Communion Service - reminders - 9 Dec 2026',
+              '2 Communion week · 7 Feb 2027',
+              '9 Back'
+            ].join('\n');
+            break;
+          // A muted row's detail (61) and a blocked row's detail (62): the unpick lives here, not on
+          // the list row, so each list row is only a selection.
+          case 'muted-item':
+            text = [
+              'Muted until 9 Dec 2026',
+              'Communion Service',
+              '1 Unmute',
+              '9 Back',
+              '00 Main menu'
+            ].join('\n');
+            break;
+          case 'blocked-channels':
+            text = [
+              'Blocked channels',
+              '1 Add a block',
+              '2 Email - until 9 Dec 2026',
+              '3 SMS - until 9 Dec 2026',
+              '9 Back',
+              '00 Main menu'
+            ].join('\n');
+            break;
+          case 'blocked-item':
+            text = ['SMS blocked', 'Until 9 Dec 2026', '1 Unblock', '9 Back', '00 Main menu'].join('\n');
+            break;
+          case 'block-channel':
+            text = ['Block a channel', '1 Email', '2 WhatsApp', '3 SMS', '9 Back'].join('\n');
+            break;
+          case 'block-confirm':
+            text = [
+              'SMS',
+              'Blocked until 7 Feb 2027',
+              'Inbox messages still arrive.',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'activities-today':
+            text = [
+              'Activities · today',
+              '',
+              '1 Harvest Service · 09:00',
+              '2 Youth Night · 18:00',
+              '',
+              '0 More (this week)',
+              '8 A date',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'activities-week':
+            text = [
+              'Activities · this week',
+              '',
+              '1 Harvest Service · Sun 09:00',
+              '2 Youth Night · Sun 18:00',
+              '3 Midweek · Wed 18:00',
+              '',
+              '8 A date',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'activities-date':
+            text = 'Activities\n\nEnter date DDMMYYYY\n(example 09112026)\n\n9 Back';
+            break;
+          case 'activities-list':
+            text =
+              'Activities · ' +
+              (ctx.when || 'today') +
+              '\n\n1 Harvest Service · 09:00\n2 Youth Night · 18:00\n\n9 Back';
+            break;
+          case 'activity-detail':
+            text =
+              'Harvest Service\nSun 09 Nov · 09:00\nMain Auditorium\n3 offerings · 312 expected\n\n1 Attendance summary\n2 Give to an offering\n9 Back';
+            break;
+          case 'welfare-list': {
+            const top = PRODUCTS.filter((p) => p.eligible).slice(0, 3);
+            text = ['Welfare & Services', '']
+              .concat(top.map((p, i) => (i + 1) + ' ' + p.name + ' · ' + priceLabel(p)))
+              .concat(['', '0 More', '8 My services', '9 Back'])
+              .join('\n');
+            break;
+          }
+          case 'welfare-list-all': {
+            const all = PRODUCTS.filter((p) => p.eligible);
+            text = ['Welfare & Services · all', '']
+              .concat(all.map((p, i) => (i + 1) + ' ' + p.name + ' · ' + priceLabel(p)))
+              .concat(['', '8 My services', '9 Back'])
+              .join('\n');
+            break;
+          }
+          case 'clocking-menu':
+            text = submenuText('Clocking · Harvest Service', [
+              '1 Clock in a member',
+              '2 Expected headcount',
+              '3 Delegate duty'
+            ]);
+            break;
+          case 'give-event': text = eventsText('Give · choose event'); break;
+          case 'give-amount':
+            text = 'Give to ' + ctx.event.name + '\n\nEnter amount in GHS\n(example 50)\n\n9 Back';
+            break;
+          case 'give-offerings':
+            text = offeringsText(ctx.event, 'Choose 1 or more offerings\n(example 1,2)');
+            break;
+          case 'give-split':
+            text = 'Split ' + money(ctx.amountMinor) + ' across\n' + ctx.selected.map((o, i) => (i + 1) + ' ' + o.name).join('\n') +
+              '\n\nEnter amounts in order\n(example 20,30)\n\n9 Back';
+            break;
+          case 'give-confirm':
+            text = ctx.confirmText + '\n\n1 Accept\n2 Change\n9 Back';
+            break;
+          case 'give-done':
+            text = 'Thank you. Gift received.\n\n' + ctx.confirmText + '\n\nCode ' + ctx.code + '\n\n00 Main menu';
+            break;
+          case 'give-pay':
+            text = 'Pay ' + money(ctx.amountMinor) + '\n\n1 Pay now\n2 Pledge instead\n9 Back';
+            break;
+          case 'pledge-event': text = eventsText('Pledge · choose event'); break;
+          case 'pledge-offering': text = offeringsText(ctx.event, 'Choose one offering'); break;
+          case 'pledge-amount':
+            text = 'Pledge to ' + ctx.offering.name + '\n\nEnter amount in GHS\n\n9 Back';
+            break;
+          case 'pledge-date':
+            text = 'Pledge ' + money(ctx.amountMinor) + ' to ' + ctx.offering.name + '\n\nExpected date DDMMYYYY\n(example 30112026)\n\n9 Back';
+            break;
+          case 'pledge-confirm':
+            text = 'You pledge ' + money(ctx.amountMinor) + ' to\n' + ctx.offering.name + ' by ' + ctx.dateText + '.\nFollow-up: ' + (persona === 'member' ? 'Yaw Owusu (your shepherd)' : 'Yaw Owusu') + '.\n\n1 Accept\n2 Change';
+            break;
+          case 'pledge-done':
+            text = 'Pledge recorded.\n\n' + money(ctx.amountMinor) + ' to ' + ctx.offering.name + ' by ' + ctx.dateText + '\n\nCode ' + ctx.code + '\n\n00 Main menu';
+            break;
+          case 'pledges':
+            text = ['My pledges', ''].concat(PLEDGES.map((p, i) => (i + 1) + ' ' + p.offering + ' · ' + money(p.amount) + ' · ' + p.expected))
+              .concat(['', 'Pick one to pay', '9 Back']).join('\n');
+            break;
+          case 'redeem-confirm':
+            text = 'Pay ' + money(ctx.pledge.amount) + ' now for\n' + ctx.pledge.offering + '?\n\n1 Pay now\n2 Cancel';
+            break;
+          case 'redeem-done':
+            text = 'Pledge honored.\n\n' + money(ctx.pledge.amount) + ' to ' + ctx.pledge.offering + '\nCode ' + ctx.code + '\n\n00 Main menu';
+            break;
+          case 'attendance-today':
+            text = [
+              'Attendance · today',
+              '',
+              'Harvest Service · 09:00',
+              'Recorded present 09:12',
+              'Expected register 312',
+              '',
+              '1 A specific day',
+              '2 Period summary',
+              '3 I was present (code)'
+            ]
+              .concat(persona === 'presbyter' ? ['4 Clocking'] : [])
+              .concat(['', '9 Back'])
+              .join('\n');
+            break;
+          case 'attendance-day':
+            text = 'Attendance on 02 Nov 2026\n\nHarvest Service · present\nYouth Night · not recorded\n\n4 Punch with a code\n00 Main menu';
+            break;
+          case 'attendance-period':
+            text = ['Period summary', '', '1 This month', '2 This quarter', '3 This year', '', '9 Back'].join('\n');
+            break;
+          case 'attendance-summary':
+            text = 'Your attendance · ' + ctx.period + '\n\nHarvest Service 4/4\nYouth Night 3/4\nMidweek 2/4\n\nTotal 9 of 12\n\n00 Main menu';
+            break;
+          case 'punch-code':
+            text = 'Enter the six-digit code from\nthe admin or a presbyter.\n\n9 Back';
+            break;
+          case 'punch-done':
+            text = 'Attendance punched.\n\nHarvest Service · 09 Nov 2026\nYou are recorded present.\n\n00 Main menu';
+            break;
+          case 'register-code':
+            text = 'Register at an event\n\nEnter the six-digit code from\nthe admin.\n\n9 Back';
+            break;
+          case 'register-name':
+            text = 'Code accepted · Harvest Service\n\nEnter your first name\n\n9 Back';
+            break;
+          case 'register-last':
+            text = 'Enter your last name\n\n9 Back';
+            break;
+          case 'register-done':
+            text = 'Request received.\n\nShow this reference at the desk:\n' + ctx.reference + '\n\nA back-office officer will\ncomplete your registration.\n\n00 Main menu';
+            break;
+          case 'subscriptions':
+            text = ['Welfare subscriptions', '(only ones you qualify for)', ''].concat(
+              PRODUCTS.filter((p) => p.eligible).map((p, i) => (i + 1) + ' ' + p.name + ' · ' + money(p.premium) + '/mo')
+            ).concat(['', '9 Back']).join('\n');
+            break;
+          case 'subscription-detail':
+            text = [
+              ctx.product.name,
+              '',
+              ctx.product.cover,
+              ctx.product.payer === 'church' ? 'Paid by the church' : money(ctx.product.premium) + '/mo · paid by you',
+              'Cover: ' + ctx.product.covers + (ctx.product.dependents ? ' (' + ctx.product.relationships + ')' : ''),
+              'Period: ' + ctx.product.period,
+              '',
+              '1 Subscribe',
+              '9 Back'
+            ].join('\n');
+            break;
+          case 'subscription-dependents':
+            text = ctx.product.name + '\n\nCover dependents?\nEnter number (0-' + ctx.product.dependents + ')\n\n9 Back';
+            break;
+          case 'subscription-done':
+            text =
+              'Subscribed to ' + ctx.product.name + '.\n\n' +
+              (ctx.product.payer === 'church'
+                ? 'Paid by the church for ' + ctx.product.period + '.'
+                : money(ctx.product.premium) + '/mo · paid by you.') +
+              '\nCover: ' + ctx.product.covers +
+              (ctx.dependents ? ' · ' + ctx.dependents + ' dependents' : '') +
+              '\n\n00 Main menu';
+            break;
+          case 'my-subscriptions':
+            text = ['My services', ''].concat(
+              SUBSCRIBED.map((s, i) => (i + 1) + ' ' + s.name + (s.inherited ? ' (' + s.relationship + ' · ' + s.policyholder + ')' : '') + ' · ' + s.status)
+            ).concat(['', 'Pick one for detail', '9 Back']).join('\n');
+            break;
+          case 'subscription-status':
+            text = ctx.sub.inherited
+              ? ctx.sub.name + '\n\nStatus ' + ctx.sub.status + '\nCovered by ' + ctx.sub.policyholder + ' (' + ctx.sub.relationship + ')\nUntil ' + ctx.sub.until + '\nTotal claimed ' + money(ctx.sub.claimed) + '\n\n00 Main menu'
+              : ctx.sub.name + '\n\nStatus ' + ctx.sub.status + '\nPaid by ' + ctx.sub.payer + ' · until ' + ctx.sub.until + '\nTotal claimed ' + money(ctx.sub.claimed) + '\n\n00 Main menu';
+            break;
+          case 'clock-member':
+            text = 'Clock in a member\n\nEnter member number\n(example M-1006)\n\n9 Back';
+            break;
+          case 'clock-confirm':
+            text = 'Clock in ' + ctx.memberNo + ' for\nHarvest Service · 09 Nov?\n\n1 Confirm\n2 Cancel';
+            break;
+          case 'clock-done':
+            text = 'Kojo Antwi (M-1006) is recorded\npresent for Harvest Service.\n\n00 Main menu';
+            break;
+          case 'clock-delegated':
+            text = 'You are not recorded present.\n\nClocking duty for Harvest Service\nis delegated to Kwame Asante\n(M-1004) until the session ends.\n\n00 Main menu';
+            break;
+          case 'expected-counts':
+            text = 'Expected headcount\nHarvest Service · 09 Nov\n\nEnter male,female,children\n(example 20,30,40)\n\n9 Back';
+            break;
+          case 'expected-confirm':
+            text = '20 males, 30 females, 40 children\n= 90 expected.\n\n1 Save\n2 Change';
+            break;
+          case 'expected-done':
+            text = 'Expected headcount saved.\n\nHarvest Service · 90 expected\n(20 male, 30 female, 40 children)\n\n00 Main menu';
+            break;
+          case 'delegate-choose':
+            text = 'Delegate clocking duty\nHarvest Service · 09 Nov\n\n1 Kwame Asante (M-1004)\n2 Efua Mensah (M-1007)\n\n9 Back';
+            break;
+          case 'delegate-reason':
+            text = 'Delegating to ' + ctx.delegate + '.\n\nEnter a short reason\n(example At the hospital)\n\n9 Back';
+            break;
+          case 'delegate-done':
+            text = 'Delegated.\n\n' + ctx.delegate + ' may clock in\nmembers for Harvest Service\nuntil it ends.\n\nReason: ' + ctx.reason + '\n\n00 Main menu';
+            break;
+          default: text = mainText();
+        }
+        $('screen').textContent = text;
+        $('clock').textContent = clockFrozen
+          ? '09:41'
+          : '09:4' + ((Date.now() / 1000 | 0) % 7);
+      }
+
+      function reset(nextState) {
+        state = nextState || 'main';
+        ctx = {};
+        render();
+      }
+
+      function chooseEvent(index) {
+        const event = EVENTS[index];
+        if (!event) return false;
+        ctx.event = event;
+        return true;
+      }
+
+      function parseMoney(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n) || n <= 0) return null;
+        return Math.round(n * 100);
+      }
+
+      function splitLine(selected, amounts) {
+        return 'You split ' + amounts.map((a, i) => money(a) + ' to ' + selected[i].name).join(', ') +
+          '. Total ' + money(amounts.reduce((a, b) => a + b, 0)) + '.';
+      }
+
+      function confirmSubscription() {
+        log('api', 'POST /v1/subscriptions (product' + (ctx.product.payer === 'church' ? ', church-paid' : '') + ')');
+        log('ok', 'subscribed ' + ctx.product.name);
+        state = 'subscription-done';
+      }
+
+      function handle(input) {
+        const key = input.trim();
+        if (key === '') return;
+        log('', '→ ' + key);
+
+        if (state === 'exit') {
+          state = 'main';
+          return render();
+        }
+
+        if (state === 'main') {
+          if (persona === 'anonymous') {
+            if (key === '1') { state = 'register-code'; }
+            else if (key === '2') { state = 'give-event'; }
+            else if (key === '3') { state = 'activities-today'; }
+            else if (key === '4') { state = 'attendance-today'; }
+            else if (key === '9') { state = 'exit'; }
+          } else {
+            if (key === '1') state = 'offerings-menu';
+            else if (key === '2') state = 'activities-today';
+            else if (key === '3') state = 'attendance-today';
+            else if (key === '4') state = 'welfare-list';
+            else if (key === '5') state = 'inbox';
+            else if (key === '6') state = 'profile';
+            else if (key === '7') state = 'exit';
+          }
+          return render();
+        }
+
+        // Notifications (N-11): the inbox, an item's summary and body, the shared duration screen,
+        // and the settings screens. `5` on the main menu opens the inbox; `8` opens Alert settings.
+        if (state === 'inbox') {
+          if (['1', '2', '3', '5'].includes(key)) { state = 'item-summary'; }
+          else if (key === '4') { state = 'system-summary'; }
+          else if (key === '8') { state = 'settings'; }
+          else if (key === '0') { log('api', '0 More · no older notifications'); }
+          return render();
+        }
+
+        if (state === 'item-summary') {
+          if (key === '1') state = 'item-body';
+          else if (key === '2' || key === '3') { ctx.block = false; state = 'duration'; }
+          else if (key === '4') { log('api', 'POST /v1/notifications/read'); state = 'inbox'; }
+          return render();
+        }
+
+        if (state === 'system-summary') {
+          if (key === '1') state = 'item-body';
+          else if (key === '4') { log('api', 'POST /v1/notifications/read'); state = 'inbox'; }
+          return render();
+        }
+
+        if (state === 'item-body') {
+          if (key === '0') state = 'item-summary';
+          return render();
+        }
+
+        if (state === 'duration') {
+          if (key === '1' || key === '2' || key === '3') state = ctx.block ? 'block-confirm' : 'mute-confirm';
+          return render();
+        }
+
+        if (state === 'mute-confirm') {
+          if (key === '9') state = 'inbox';
+          return render();
+        }
+
+        if (state === 'settings') {
+          if (key === '1') state = 'muted-items';
+          else if (key === '2') state = 'blocked-channels';
+          return render();
+        }
+
+        // The item details are where a mute or a block is lifted; each returns to its own list.
+        if (state === 'muted-items') {
+          if (key === '1' || key === '2') state = 'muted-item';
+          else if (key === '9') state = 'settings';
+          return render();
+        }
+
+        if (state === 'muted-item') {
+          if (key === '1') { log('api', 'DELETE /v1/me/notification-mutes/{id}'); state = 'muted-items'; }
+          else if (key === '9') state = 'muted-items';
+          return render();
+        }
+
+        if (state === 'blocked-channels') {
+          if (key === '1') state = 'block-channel';
+          else if (key === '2' || key === '3') state = 'blocked-item';
+          else if (key === '9') state = 'settings';
+          return render();
+        }
+
+        if (state === 'blocked-item') {
+          if (key === '1') { log('api', 'DELETE /v1/me/channel-blocks/{id}'); state = 'blocked-channels'; }
+          else if (key === '9') state = 'blocked-channels';
+          return render();
+        }
+
+        if (state === 'block-channel') {
+          if (key === '1' || key === '2' || key === '3') { ctx.block = true; state = 'duration'; }
+          return render();
+        }
+
+        if (state === 'block-confirm') {
+          if (key === '9') state = 'blocked-channels';
+          return render();
+        }
+
+        if (state === 'offerings-menu') {
+          if (key === '1') state = 'give-event';
+          else if (key === '2') state = 'pledge-event';
+          else if (key === '3') state = 'pledges';
+          else if (key === '4') state = 'my-payments';
+          return render();
+        }
+
+        // The payments summary's `1 Top events` opens the second screen; `9 Back` there returns to the
+        // summary, and the summary's `9 Back` returns to Offerings, where the member entered. `00 Main
+        // menu` is the footer's other key. These blocks precede the shared `9 Back` handler so the
+        // three-hop round-trip stays internal to the payments screens.
+        if (state === 'my-payments') {
+          if (key === '1') state = 'top-events';
+          else if (key === '9') state = 'offerings-menu';
+          else if (key === '00') state = 'main';
+          return render();
+        }
+
+        if (state === 'top-events') {
+          if (key === '9') state = 'my-payments';
+          else if (key === '00') state = 'main';
+          return render();
+        }
+
+        if (state === 'activities-today') {
+          if (key === '1' || key === '2') state = 'activity-detail';
+          else if (key === '0') state = 'activities-week';
+          else if (key === '8') state = 'activities-date';
+          return render();
+        }
+
+        if (state === 'activities-week') {
+          if (key === '1' || key === '2' || key === '3') state = 'activity-detail';
+          else if (key === '8') state = 'activities-date';
+          return render();
+        }
+
+        if (state === 'activities-list') {
+          if (key === '1' || key === '2') state = 'activity-detail';
+          return render();
+        }
+
+        if (state === 'activity-detail') {
+          if (key === '1') state = 'attendance-day';
+          else if (key === '2') state = 'give-event';
+          return render();
+        }
+
+        if (state === 'welfare-list') {
+          const top = PRODUCTS.filter((p) => p.eligible).slice(0, 3);
+          if (['1', '2', '3'].includes(key)) {
+            ctx.product = top[Number(key) - 1];
+            state = 'subscription-detail';
+          } else if (key === '0') state = 'welfare-list-all';
+          else if (key === '8') state = 'my-subscriptions';
+          return render();
+        }
+
+        if (state === 'welfare-list-all') {
+          const all = PRODUCTS.filter((p) => p.eligible);
+          if (/^[1-4]$/.test(key)) {
+            ctx.product = all[Number(key) - 1];
+            state = 'subscription-detail';
+          } else if (key === '8') state = 'my-subscriptions';
+          return render();
+        }
+
+        if (state === 'clocking-menu') {
+          if (key === '1') state = 'clock-member';
+          else if (key === '2') state = 'expected-counts';
+          else if (key === '3') state = 'delegate-choose';
+          return render();
+        }
+
+        // `1 Verify contact` on My Profile: the member starts the code; the page completes it. The
+        // notice takes no digits and only `9 Back`, which returns to the profile it came from.
+        if (state === 'profile' || state === 'verify-profile') {
+          if (key === '1' && persona !== 'anonymous') {
+            ctx.destination = { channel: 'email', masked: 'a***@example.com' };
+            log('api', 'POST /verification/otp · ' + destinationText(ctx.destination));
+            log('ok', 'code sent · 10 minutes');
+            state = 'verify-sent';
+          }
+          return render();
+        }
+
+        if (state === 'verify-sent') {
+          if (key === '9') state = 'profile';
+          return render();
+        }
+
+        if (key === '9' && !['give-confirm', 'pledge-confirm'].includes(state)) {
+          state = 'main';
+          return render();
+        }
+
+        switch (state) {
+          case 'register-code':
+            if (/^\d{6}$/.test(key)) { ctx.code = key; state = 'register-name'; }
+            else log('bad', 'code must be 6 digits');
+            break;
+          case 'register-name':
+            ctx.first = key; state = 'register-last';
+            break;
+          case 'register-last':
+            ctx.last = key;
+            ctx.reference = 'REG-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+            log('api', 'POST /v1/attendance-codes/redeem (registration)');
+            log('ok', 'pending request ' + ctx.reference);
+            state = 'register-done';
+            break;
+          case 'activities-date':
+            if (/^\d{8}$/.test(key)) {
+              ctx.when = key.slice(0, 2) + '/' + key.slice(2, 4) + '/' + key.slice(4);
+              state = 'activities-list';
+            } else log('bad', 'use DDMMYYYY');
+            break;
+          case 'give-event':
+            if (key === '0') { log('api', '0 More · no more events'); break; }
+            if (chooseEvent(Number(key) - 1)) state = 'give-amount';
+            break;
+          case 'give-amount': {
+            const minor = parseMoney(key);
+            if (minor) { ctx.amountMinor = minor; state = 'give-offerings'; }
+            else log('bad', 'amount must be greater than zero');
+            break;
+          }
+          case 'give-offerings': {
+            if (key === '0') { log('api', '0 More · no more offerings'); break; }
+            const picks = key.split(',').map((v) => Number(v.trim()) - 1).filter((i) => i >= 0 && i < 4);
+            const selected = [...new Set(picks)].map((i) => ctx.event.offerings[i]).filter(Boolean);
+            if (selected.length === 1) {
+              ctx.selected = selected;
+              ctx.splits = [ctx.amountMinor];
+              ctx.confirmText = 'You give ' + money(ctx.amountMinor) + ' to ' + selected[0].name + '.';
+              state = 'give-confirm';
+            } else if (selected.length > 1) {
+              ctx.selected = selected;
+              state = 'give-split';
+            } else log('bad', 'choose at least one offering');
+            break;
+          }
+          case 'give-split': {
+            const parts = key.split(',').map((v) => parseMoney(v.trim()));
+            if (parts.some((p) => !p) || parts.length !== ctx.selected.length) { log('bad', 'one amount per offering'); break; }
+            if (parts.reduce((a, b) => a + b, 0) !== ctx.amountMinor) { log('bad', 'split must equal the total'); break; }
+            ctx.splits = parts;
+            ctx.confirmText = splitLine(ctx.selected, parts);
+            state = 'give-confirm';
+            break;
+          }
+          case 'give-confirm':
+            if (key === '1') state = 'give-pay';
+            else if (key === '2') state = 'give-offerings';
+            else if (key === '9') state = 'give-amount';
+            break;
+          case 'give-pay':
+            if (key === '1') {
+              ctx.code = 'MR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+              log('api', 'POST /v1/ussd/session (commit, payment group)');
+              log('ok', 'group ' + ctx.code + ' · one charge ' + money(ctx.amountMinor));
+              state = 'give-done';
+            } else if (key === '2') {
+              ctx.code = 'MR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+              log('api', 'POST /v1/pledges (from the give flow)');
+              log('ok', 'pledge ' + ctx.code);
+              state = 'give-done';
+            }
+            break;
+          case 'give-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'pledge-event':
+            if (chooseEvent(Number(key) - 1)) state = 'pledge-offering';
+            break;
+          case 'pledge-offering': {
+            const offering = ctx.event.offerings[Number(key) - 1];
+            if (offering) { ctx.offering = offering; state = 'pledge-amount'; }
+            break;
+          }
+          case 'pledge-amount': {
+            const minor = parseMoney(key);
+            if (minor) { ctx.amountMinor = minor; state = 'pledge-date'; }
+            else log('bad', 'amount must be greater than zero');
+            break;
+          }
+          case 'pledge-date':
+            if (/^\d{8}$/.test(key)) {
+              ctx.dateText = key.slice(0, 2) + '/' + key.slice(2, 4) + '/' + key.slice(4);
+              state = 'pledge-confirm';
+            } else log('bad', 'use DDMMYYYY');
+            break;
+          case 'pledge-confirm':
+            if (key === '1') {
+              ctx.code = 'MR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+              log('api', 'POST /v1/pledges');
+              log('ok', 'pledge ' + ctx.code);
+              state = 'pledge-done';
+            } else if (key === '2') state = 'pledge-amount';
+            break;
+          case 'pledge-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'pledges': {
+            const pledge = PLEDGES[Number(key) - 1];
+            if (pledge) { ctx.pledge = pledge; state = 'redeem-confirm'; }
+            break;
+          }
+          case 'redeem-confirm':
+            if (key === '1') {
+              ctx.code = 'MR-' + Math.random().toString(36).slice(2, 8).toUpperCase();
+              log('api', 'POST /v1/pledges/' + ctx.pledge.id + '/settle');
+              log('ok', 'honored · contribution ' + ctx.code);
+              state = 'redeem-done';
+            } else state = 'pledges';
+            break;
+          case 'redeem-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'attendance-today':
+            if (key === '1') state = 'attendance-day';
+            else if (key === '2') state = 'attendance-period';
+            else if (key === '3') state = 'punch-code';
+            else if (key === '4' && persona === 'presbyter') state = 'clocking-menu';
+            break;
+          case 'attendance-day':
+            if (key === '4') state = 'punch-code';
+            else if (key === '00') state = 'main';
+            break;
+          case 'attendance-period':
+            if (['1', '2', '3'].includes(key)) {
+              ctx.period = { '1': 'this month', '2': 'this quarter', '3': 'this year' }[key];
+              state = 'attendance-summary';
+            }
+            break;
+          case 'attendance-summary':
+            if (key === '00') state = 'main';
+            break;
+          case 'punch-code':
+            if (/^\d{6}$/.test(key)) {
+              log('api', 'POST /v1/attendance-codes/redeem (attendance)');
+              log('ok', 'attendance punched');
+              state = 'punch-done';
+            } else log('bad', 'code must be 6 digits');
+            break;
+          case 'punch-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'subscriptions': {
+            const eligible = PRODUCTS.filter((p) => p.eligible);
+            const product = eligible[Number(key) - 1];
+            if (product) { ctx.product = product; state = 'subscription-detail'; }
+            break;
+          }
+          case 'subscription-detail':
+            if (key === '1') {
+              if (ctx.product.dependents > 0) state = 'subscription-dependents';
+              else {
+                ctx.dependents = 0;
+                confirmSubscription();
+              }
+            }
+            break;
+          case 'subscription-dependents': {
+            const n = Number(key);
+            if (Number.isInteger(n) && n >= 0 && n <= ctx.product.dependents) {
+              ctx.dependents = n;
+              confirmSubscription();
+            } else log('bad', 'enter 0-' + ctx.product.dependents);
+            break;
+          }
+          case 'subscription-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'my-subscriptions': {
+            const sub = SUBSCRIBED[Number(key) - 1];
+            if (sub) { ctx.sub = sub; state = 'subscription-status'; }
+            break;
+          }
+          case 'subscription-status':
+            if (key === '00') state = 'main';
+            break;
+          case 'clock-member':
+            if (key.startsWith('M-')) { ctx.memberNo = key; state = 'clock-confirm'; }
+            else log('bad', 'enter a member number');
+            break;
+          case 'clock-confirm':
+            if (key === '1') {
+              if (ctx.memberNo === 'M-1006') {
+                log('bad', 'delegate required: you are not recorded present');
+                state = 'clock-delegated';
+              } else {
+                log('api', 'POST /v1/members/' + ctx.memberNo + '/attendance');
+                log('ok', 'clocked in');
+                state = 'clock-done';
+              }
+            } else state = 'clock-member';
+            break;
+          case 'clock-done':
+          case 'clock-delegated':
+            if (key === '00') state = 'main';
+            break;
+          case 'expected-counts': {
+            const parts = key.split(',').map((v) => Number(v.trim()));
+            if (parts.length === 3 && parts.every((n) => Number.isInteger(n) && n >= 0)) {
+              ctx.counts = parts;
+              state = 'expected-confirm';
+            } else log('bad', 'enter male,female,children');
+            break;
+          }
+          case 'expected-confirm':
+            if (key === '1') {
+              log('api', 'PUT /v1/events/{event}/sessions/2026-11-09/expected');
+              log('ok', 'expected 90');
+              state = 'expected-done';
+            } else state = 'expected-counts';
+            break;
+          case 'expected-done':
+            if (key === '00') state = 'main';
+            break;
+          case 'delegate-choose':
+            if (key === '1' || key === '2') {
+              ctx.delegate = key === '1' ? 'Kwame Asante' : 'Efua Mensah';
+              state = 'delegate-reason';
+            }
+            break;
+          case 'delegate-reason':
+            ctx.reason = key;
+            log('api', 'POST /v1/events/{event}/sessions/2026-11-09/clocking-delegations');
+            log('ok', 'delegated to ' + ctx.delegate);
+            state = 'delegate-done';
+            break;
+          case 'delegate-done':
+            if (key === '00') state = 'main';
+            break;
+        }
+        render();
+      }
+
+      function typeKey(key) {
+        if (key === 'send') {
+          const send = $('keypad').dataset.pending;
+          if (send !== undefined && send !== '') handle(send);
+          else handle('1');
+          $('keypad').dataset.pending = '';
+          return;
+        }
+        if (key === 'back') {
+          if (state !== 'main') { state = 'main'; render(); }
+          return;
+        }
+        if (key === 'reset') { log('api', 'new session'); reset('main'); return; }
+        if (key === '*') {
+          $('keypad').dataset.pending = '';
+          if (state !== 'main') { state = 'main'; render(); }
+          return;
+        }
+        if (key === '#') {
+          const pending = $('keypad').dataset.pending ?? '';
+          $('keypad').dataset.pending = '';
+          handle(pending);
+          return;
+        }
+        const pending = ($('keypad').dataset.pending ?? '') + key;
+        $('keypad').dataset.pending = pending;
+        renderPending(pending);
+      }
+
+      function renderPending(pending) {
+        render();
+        $('screen').textContent += '\n\n> ' + pending;
+      }
+
+      document.querySelectorAll('#personas button').forEach((button) => {
+        button.addEventListener('click', () => {
+          document.querySelectorAll('#personas button').forEach((b) => b.classList.remove('active'));
+          button.classList.add('active');
+          persona = button.dataset.persona;
+          log('api', 'POST /v1/ussd/session · ' + personaLabel());
+          reset('main');
+        });
+      });
+
+      document.querySelectorAll('#scenarios button').forEach((button) => {
+        button.addEventListener('click', () => {
+          const flow = button.dataset.scenario;
+          reset('main');
+          if (flow === 'give-split' || flow === 'give-one') { state = 'give-event'; }
+          else if (flow === 'pledge') { state = 'offerings-menu'; }
+          else if (flow === 'activities') { state = 'activities-today'; }
+          else if (flow === 'redeem') { state = 'pledges'; }
+          else if (flow === 'attendance') { state = 'attendance'; }
+          else if (flow === 'punch') { state = 'punch-code'; }
+          else if (flow === 'register') { persona = 'anonymous'; state = 'register-code'; }
+          else if (flow === 'subscribe') { state = 'welfare-list'; }
+          else if (flow === 'clock') { persona = 'presbyter'; state = 'clocking-menu'; }
+          else if (flow === 'expected') { persona = 'presbyter'; state = 'expected-counts'; }
+          else if (flow === 'delegate') { persona = 'presbyter'; state = 'delegate-choose'; }
+          render();
+        });
+      });
+
+      document.querySelectorAll('#keypad button, .legend button').forEach((button) => {
+        button.addEventListener('click', () => typeKey(button.dataset.key));
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (/^[0-9*#]$/.test(event.key)) typeKey(event.key);
+        else if (event.key === 'Enter') typeKey('send');
+        else if (event.key === 'Backspace') typeKey('*');
+      });
+
+      log('api', 'POST /v1/ussd/session · Anonymous · +233 20 000 0000');
+      render();
+
+      // Capture hook for the review PNGs; not used by the simulator itself.
+      window.__mock = {
+        events: EVENTS,
+        products: PRODUCTS,
+        pledges: PLEDGES,
+        subscribed: SUBSCRIBED,
+        profiles: PROFILES,
+        set(nextPersona, nextState, nextCtx) {
+          clockFrozen = true;
+          persona = nextPersona;
+          state = nextState;
+          ctx = nextCtx || {};
+          render();
+        }
+      };
+    </script>
+  </body>
+</html>

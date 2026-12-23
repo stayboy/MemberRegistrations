@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — officer roster</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * Officer roster, refreshed in place from the v2 shell design
+       * (`mockups/_archive/v2-shell/08-shepherding-roster-v1.png`).
+       *
+       * The page is deliberately built from `mock.css` as-is: the shell, page
+       * head, KPI cards, panel and badges are the shared classes, so the
+       * rhythms match every other mock in the set. Only the differences the
+       * design itself had are declared here — sentence-case table headers, a
+       * flush table inside the panel, bare icon actions, chip-style filters —
+       * plus the roster's own surfaces (officer card, search, row flags).
+       */
+      .roster-page {
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      /* The design's field control: a filled Fluent dropdown, not a native select. */
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev {
+        color: var(--muted);
+        flex: none;
+      }
+
+      .officer-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 14px;
+        margin-bottom: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }      .officer-card .who {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .officer-card .avatar-md {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #cfe4f7;
+        color: #1b4f72;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .officer-card b {
+        display: block;
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .officer-card .who span {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      .kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 6px;
+      }
+      /* mock.css's own card metrics (100px minimum, 12/14 padding) are the
+         design's: its tiles measure 98px. No height override here. */
+      .kpi-label {
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+      /* The design marks the two attention counts in its own red, not ink. */
+      .kpi-value.attention {
+        color: #c43501;
+      }
+
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .head-controls .btn {
+        height: 32px;
+        gap: 8px;
+        padding: 0 16px;
+      }
+      .tools .search {
+        position: relative;
+        flex: none;
+        width: 300px;
+      }
+      .tools .search svg {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .tools .search input {
+        width: 100%;
+        height: 30px;
+        padding: 0 10px 0 30px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font: inherit;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .tools .show {
+        flex: none;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tools .spacer {
+        flex: 1;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+      }
+      .seg-item {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .seg-item.active {
+        border-color: var(--nav-active);
+        background: var(--nav-active);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      /* The grid keeps the design's header treatment and row rhythm. */
+      .roster-table {
+        table-layout: fixed;
+        min-width: 1560px;
+      }
+      /* Eleven columns do not fit 1440 px: the table scrolls inside its card and the actions column is
+         pinned to the trailing edge, as the build does. */
+      .table-scroll {
+        overflow-x: auto;
+      }
+      .roster-table th:last-child,
+      .roster-table td:last-child {
+        position: sticky;
+        right: 0;
+        background: var(--surface);
+      }
+      .roster-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .roster-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .roster-table th:last-child,
+      .roster-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .roster-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+
+      .row-member {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row-member .avatar-sm {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .av-tan {
+        background: #eadfd0;
+        color: #7a4b12;
+      }
+      .av-pink {
+        background: #f4d9e8;
+        color: #8a2f61;
+      }
+      .av-grey {
+        background: #e4e4e4;
+        color: #4a4a4a;
+      }
+      .av-blue {
+        background: #cfe4f7;
+        color: #1b4f72;
+      }
+      .row-member b {
+        display: block;
+        font-size: 13px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+      .row-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--muted);
+      }
+      .flag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid var(--bad-line);
+        border-radius: 999px;
+        background: var(--bad-soft);
+        color: var(--bad-ink);
+        font-size: 10px;
+        line-height: 14px;
+        white-space: nowrap;
+      }
+      .flag.quiet {
+        border-color: color-mix(in srgb, var(--warn) 35%, var(--surface));
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
+      }
+      .row-actions svg {
+        width: 17px;
+        height: 17px;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="roster-page" data-state="roster">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#" class="active">Shepherding</a>
+          <a href="#">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">AM</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>Shepherding</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+                <path d="M6.5 3.5v9" />
+                <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+              </svg>
+            </button>
+          </div>
+          <nav class="side-nav" aria-label="Shepherding submenu">
+            <a href="#">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="6" cy="5.5" r="2.3" />
+                <path d="M1.8 12.6c0-2.1 1.9-3.4 4.2-3.4s4.2 1.3 4.2 3.4" />
+                <path d="M10.8 4.2a2 2 0 0 1 0 3.6M12.2 12.6c0-1.5-.6-2.5-1.6-3" />
+              </svg>
+              Officers
+            </a>
+            <a href="#" class="active">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2" y="2.8" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6h12M6.2 6v7.2M9.6 8.6h2.2M9.6 11h2.2M3.8 8.6h.9M3.8 11h.9" />
+              </svg>
+              Roster
+            </a>
+            <a href="#">
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2.4 12.6V9.2M6.1 12.6V5.6M9.9 12.6V7.2" />
+                <path d="M13.2 12.6V3.4M11.2 5.4l2-2 2 2" />
+              </svg>
+              Church report
+            </a>
+          </nav>
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini">Fluent <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main>
+          <div class="page-head">
+            <div>
+              <div class="crumb">Shepherding / Roster</div>
+              <h1>Officer roster</h1>
+            </div>
+            <div class="head-controls">
+              <button class="icon-btn" aria-label="Refresh">
+              <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+              >
+              <path d="M13 8a5 5 0 1 1-1.4-3.4" />
+              <path d="M12.9 2.4v2.7h-2.7" />
+              <path d="M3 8a5 5 0 0 1 1.4-3.4" />
+              <path d="M3.1 13.6v-2.7h2.7" />
+              </svg>
+              </button>
+              <span class="dropdown" style="width: 250px">
+                This quarter
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </span>
+              <button class="btn primary">
+                <svg
+                  viewBox="0 0 16 16"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="6.6" cy="4.8" r="2.2" />
+                  <path d="M2.4 12.8c0-2.3 1.9-3.8 4.2-3.8 1 0 1.9.3 2.6.8" />
+                  <path d="M12 9.2v3.6M10.2 11h3.6" />
+                </svg>
+                Assign member
+              </button>
+            </div>
+          </div>
+          <p class="lede">
+            Ama Mensah is shepherding 7 active members. Follow up on the quiet ones first.
+          </p>
+
+          <div class="officer-card">
+            <div class="who">
+              <div class="avatar-md">AM</div>
+              <div>
+                <b>Ama Mensah</b>
+                <span>Presbyter · 7 assignments · 8 conversations</span>
+              </div>
+            </div>
+            <span class="dropdown" style="width: 240px">
+              Ama Mensah
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </span>
+          </div>
+
+          <section class="kpis" aria-label="Roster totals">
+            <div class="kpi">
+              <div class="kpi-label">Assigned</div>
+              <div class="kpi-value">7</div>
+              <div class="kpi-caption">Active assignments</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Attempts</div>
+              <div class="kpi-value">15</div>
+              <div class="kpi-caption">In this window</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Conversations</div>
+              <div class="kpi-value">8</div>
+              <div class="kpi-caption">Outcome reached</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Never called</div>
+              <div class="kpi-value attention">2</div>
+              <div class="kpi-caption">On this roster</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">Follow-ups</div>
+              <div class="kpi-value attention">4</div>
+              <div class="kpi-caption">Never or quiet &gt; 30 days</div>
+            </div>
+          </section>
+
+          <div class="tools">
+            <div class="search">
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="7" cy="7" r="4.2" />
+                <path d="m10.2 10.2 3 3" />
+              </svg>
+              <input type="search" placeholder="Search this roster" aria-label="Search this roster" />
+            </div>
+            <span class="show">Show</span>
+            <div class="seg" role="group" aria-label="Filter this roster">
+              <span class="seg-item active">All (7)</span>
+              <span class="seg-item">Never called (2)</span>
+              <span class="seg-item">Follow-up (4)</span>
+            </div>
+            
+          </div>
+
+          <div class="panel">
+            <div class="table-scroll">
+              <table class="roster-table" aria-label="Officer roster">
+                <colgroup>
+                  <col style="width: 19.98%" />
+                  <col style="width: 16.2%" />
+                  <col style="width: 9.81%" />
+                  <col style="width: 6.21%" />
+                  <col style="width: 10.08%" />
+                  <col style="width: 9%" />
+                  <col style="width: 10.98%" />
+                  <col style="width: 11.25%" />
+                  <col style="width: 6.49%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Contacts</th>
+                    <th>Residence</th>
+                    <th>Attempts</th>
+                    <th>Conversations</th>
+                    <th>Last called</th>
+                    <th>Last outcome</th>
+                    <th>Still in church</th>
+                <th>Latest feedback</th>
+                <th>Latest issue</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-tan">KA</span>
+                        <span>
+                          <b>Kofi Appiah</b>
+                          <span class="row-meta">M-1008</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>2</td>
+                    <td>Adenta</td>
+                    <td>4</td>
+                    <td>2</td>
+                    <td>28 Oct 2026</td>
+                    <td><span class="badge ok">Reached</span></td>
+                    <td><span class="badge ok">In church</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-pink">KW</span>
+                        <span>
+                          <b>Kwesi Amankwah</b>
+                          <span class="row-meta">M-1101</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>1</td>
+                    <td>Tema</td>
+                    <td>3</td>
+                    <td>1</td>
+                    <td>20 Oct 2026</td>
+                    <td><span class="badge warn">No answer</span></td>
+                    <td><span class="badge warn">Unknown</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-grey">EA</span>
+                        <span>
+                          <b>Esi Agyeman</b>
+                          <span class="row-meta">M-1102</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>2</td>
+                    <td>East Legon</td>
+                    <td>2</td>
+                    <td>2</td>
+                    <td>30 Oct 2026</td>
+                    <td><span class="badge ok">Reached</span></td>
+                    <td><span class="badge ok">In church</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-pink">NO</span>
+                        <span>
+                          <b>Nana Osei</b>
+                          <span class="row-meta"
+                            >M-1103 <span class="flag">Never called</span></span
+                          >
+                        </span>
+                      </div>
+                    </td>
+                    <td>1</td>
+                    <td>Madina</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td><span class="badge accent">Not reported</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-blue">AF</span>
+                        <span>
+                          <b>Akosua Frimpong</b>
+                          <span class="row-meta">M-1104 <span class="flag quiet">Quiet 52d</span></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>3</td>
+                    <td>Adenta</td>
+                    <td>5</td>
+                    <td>3</td>
+                    <td>12 Sept 2026</td>
+                    <td><span class="badge ok">Reached</span></td>
+                    <td><span class="badge ok">In church</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-tan">KD</span>
+                        <span>
+                          <b>Kwabena Danso</b>
+                          <span class="row-meta">M-1105 <span class="flag quiet">Quiet 32d</span></span>
+                        </span>
+                      </div>
+                    </td>
+                    <td>1</td>
+                    <td>Tema</td>
+                    <td>1</td>
+                    <td>0</td>
+                    <td>02 Oct 2026</td>
+                    <td><span class="badge warn">Wrong number</span></td>
+                    <td><span class="badge warn">Unknown</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="row-member">
+                        <span class="avatar-sm av-blue">YA</span>
+                        <span>
+                          <b>Yaa Asantewaa</b>
+                          <span class="row-meta"
+                            >M-1106 <span class="flag">Never called</span></span
+                          >
+                        </span>
+                      </div>
+                    </td>
+                    <td>1</td>
+                    <td>East Legon</td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td><span class="badge accent">Not reported</span></td>
+                                        <td><span class="muted">Weekly check-in</span></td>
+                    <td><span class="muted">—</span></td>
+<td>
+                      <div class="row-actions">
+                        <button class="icon-btn" aria-label="Log call">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M4.6 2.3H3.2c-.7 0-1.2.5-1.2 1.2v.9c0 4.9 4 8.9 8.9 8.9h.9c.7 0 1.2-.5 1.2-1.2v-1.4l-2.9-.7-1 1a8.7 8.7 0 0 1-2.8-2.8l1-1-.7-2.9Z"
+                            />
+                          </svg>
+                        </button>
+                        <button class="icon-btn" aria-label="More actions">
+                          <svg
+                            viewBox="0 0 16 16"
+                            width="16"
+                            height="16"
+                            fill="currentColor"
+                            aria-hidden="true"
+                          >
+                            <circle cx="3.4" cy="8" r="1.2" />
+                            <circle cx="8" cy="8" r="1.2" />
+                            <circle cx="12.6" cy="8" r="1.2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-foot split">
+              <span>7 assignments in this view</span>
+              <span>Calls are append-only; there is no edit or delete</span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

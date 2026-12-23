@@ -1,0 +1,185 @@
+{
+  "set": "v2-imports",
+  "states": {
+    "02-attendance-live": {
+      "live": "mockups/v2-imports/02-attendance-live.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6fc03131c699db0f2ef267a486ee8d8de25d56e5a20b00d5c125eb6c20534206",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-imports/02-attendance-live-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b1a6a1ac07582c505774397304faa8db73fbc1916f5db97e9c1a9daef3850b61",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-imports/02-attendance-live-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "f810dafea70f3c31a0c9fdfd0c9b3a31b765f8b0ef50e93510094bb75043d9c6",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-imports/02-attendance-live-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "673e4f1224873794a1b1fdac55ab6564c32ae4f7cb4bb663c1390a896f8a469c",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-imports/02-attendance-live-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "b337dfd7980071540f89d4903668b9380a6566ea78194069a21ad00266ab993a",
+          "change": "FR-9a: Refresh is a bare trailing icon, no text button and no menu",
+          "archived": "mockups/_archive/v2-imports/02-attendance-live-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "4abf39a93eaac85f2f7bf0115f163db551833490325eb1ec65e485117c8b74f5",
+          "change": "the file panel's badge names the accepted file kinds (CSV or XLSX) instead of the invented 'Import attendance' page verb"
+        }
+      ]
+    },
+    "03-attendance-ended": {
+      "live": "mockups/v2-imports/03-attendance-ended.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "f661e1f5c27b78aae752dec55e00947e675b62343334dc284f96131a8c92bf6e",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-imports/03-attendance-ended-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "587c110b95a3e9c389e4e27a490ad6dd963465e5f8a144cb000681caea1eabf6",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-imports/03-attendance-ended-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "81d4cdebee407afcabcc27d954cbb4a85efcf3e9ec36b3a8069ee03835f0ae4c",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-imports/03-attendance-ended-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "c9bb9018dbf2b1f2922d9b87912afaf6a29808ce153f35d4b61f6f61b3cf014c",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-imports/03-attendance-ended-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "ecb85c7bc428937a21ab49642d4137257460ed90e31cefb5a54638ce7a6bc253",
+          "change": "FR-9a: Refresh is a bare trailing icon, no text button and no menu",
+          "archived": "mockups/_archive/v2-imports/03-attendance-ended-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "287aac46b226dd47409e25c68e080be3b7e281fb604a852f7f2843c9512b01ce",
+          "change": "the file panel's badge names the accepted file kinds (CSV or XLSX) instead of the invented 'Import attendance' page verb"
+        }
+      ]
+    },
+    "04-attendance-past-open": {
+      "live": "mockups/v2-imports/04-attendance-past-open.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "446c94d1997230f217d3494e7ab002685c4eea3345c60b198094d708665dd91d",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-imports/04-attendance-past-open-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "fa28fe193782e0641ab001bdbbc65110cf3c9aac99a730b68b881d631bb04304",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-imports/04-attendance-past-open-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "703d9dcf4cca704f05474e0a027d7aca288599bc85d94eee10771d37fbd1c614",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-imports/04-attendance-past-open-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "b5b23e0251cc6da894931d2ab5ced599d0196519da367ab154b4f343f957784e",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-imports/04-attendance-past-open-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "5c18a8e4a69ed48471da686f456d4512f4bc28b99bcc8ce3b802fa43646bf6b3",
+          "change": "FR-9a: Refresh is a bare trailing icon, no text button and no menu",
+          "archived": "mockups/_archive/v2-imports/04-attendance-past-open-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "3072ed27e89886a9d8f017cc30ed051a0f5197c96bf01eba8102c5ef065963b9",
+          "change": "the file panel's badge names the accepted file kinds (CSV or XLSX) instead of the invented 'Import attendance' page verb"
+        }
+      ]
+    },
+    "05-attendance-not-started": {
+      "live": "mockups/v2-imports/05-attendance-not-started.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "2722835fabb3d5bf370a7714ef9b159a34e251d4e9a2e811088756de2b9e3380",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-imports/05-attendance-not-started-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "77508f7b6c70c1ed8099e1c717e9e4aa21b757db217bc758f840b146315d0463",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-imports/05-attendance-not-started-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "400dc0db8ff8212b2d4ab6678f4ac13030197e10bf7b12ed3369ae0ed1645089",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-imports/05-attendance-not-started-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "112e4c0669fb64ebe2fcd478240136b0053e71dbf42fa2c2c3c8ab3c7ff8bc86",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-imports/05-attendance-not-started-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "5ce49030df5d3377801729359291f6d85fbce0cf88b1276586a986699633b368",
+          "change": "FR-9a: Refresh is a bare trailing icon, no text button and no menu",
+          "archived": "mockups/_archive/v2-imports/05-attendance-not-started-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "64b2e8e9afbf0f1522ea10c7cddb695f044ae08b9abbaa324126509db5c4de6e",
+          "change": "the file panel's badge names the accepted file kinds (CSV or XLSX) instead of the invented 'Import attendance' page verb"
+        }
+      ]
+    }
+  }
+}

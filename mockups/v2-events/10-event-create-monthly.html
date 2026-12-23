@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - New event</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * The event form. The box (surface, border, radius), the fields, buttons, switches, badges and
+       * the page frame come from mock.css; these classes only name what the form adds, so no shared
+       * class is redefined and no wrapper shadows one the stylesheet owns.
+       */
+      .ef-head {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+        min-height: 30px;
+      }
+      .ef-head .actions {
+        margin-left: auto;
+      }
+      .ef-meta {
+        max-width: 760px;
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      /*
+       * FR-42b (event-form layout, owner 2026-11-24): two columns, never a stack. The main column
+       * carries identity, the cycle/provenance line and the schedule; the rail carries when and where.
+       * The rail's width is the stylesheet's own rail width (the .panels.wide-left column), so the form
+       * and the read surfaces agree about what "narrow" means.
+       */
+      .ef-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 16px;
+        align-items: start;
+      }
+      .ef-main,
+      .ef-rail {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+      }
+      .ef-section {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 16px 18px;
+      }
+      .ef-section h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      /* mock.css's .input is a 30 px single line; the description is the build's 2-row textarea. */
+      textarea.input {
+        height: auto;
+        min-height: 56px;
+        padding: 5px 7px;
+        line-height: 1.45;
+        resize: vertical;
+      }
+      .ef-section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 24px;
+      }
+      .ef-repeat {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .ef-hint {
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .ef-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px 16px;
+        align-items: start;
+      }
+      .ef-grid .input,
+      .ef-grid select {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .ef-grid .span {
+        grid-column: 1 / -1;
+      }
+      /*
+       * Two fields per row for the arms that keep only two (the period mode's period and frequency):
+       * the main column is ~756 px, so auto-fit would stretch them three across and leave a hole.
+       */
+      .ef-grid.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ef-label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      /*
+       * The cycle line, at the foot of Identity (FR-42b): the period's provenance or the repeating
+       * cycle, in the brand tint the event detail gives the same line, separated from the identity
+       * fields by a hairline so the order - identity, cycle, schedule - is legible without a third card.
+       */
+      .ef-cycle {
+        margin: 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--brand);
+      }
+      .ef-cycle b {
+        font-weight: 600;
+      }
+      /* The rail is one field per row: 320 px is a column, not a grid. */
+      .ef-rail .ef-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      /*
+       * The rail's start date is a derived fact, not an input (FR-42a: the form collects no range), so
+       * it is drawn in the read-only row idiom and separated from the fields beneath it.
+       */
+      .ef-start {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ef-start .ef-hint {
+        font-size: 11.5px;
+      }
+      /* The audience control: an ordered multi-select whose selected audiences keep their order, the
+         first marked primary (spec: the ordered set; the first exists for ordering, not meaning). */
+      .ef-aud-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .ef-picker {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 5px;
+        min-height: 32px;
+        padding: 3px 6px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+      }
+      .ef-aud {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        padding: 0 3px 0 8px;
+        border-radius: 12px;
+        background: var(--field);
+        font-size: 12.5px;
+        color: var(--ink);
+      }
+      .ef-aud b {
+        font-weight: 600;
+      }
+      .ef-aud .count {
+        color: var(--muted);
+      }
+      .ef-primary {
+        height: 16px;
+        padding: 0 6px;
+        border-radius: 8px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 600;
+        line-height: 16px;
+      }
+      .ef-aud button {
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .ef-add {
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .ef-picker .chev {
+        margin-left: auto;
+        color: var(--muted);
+      }
+      /* The cadence detail: the weekday set, the interval, or the monthly choice. */
+      .ef-cadence {
+        display: flex;
+        align-items: flex-end;
+        gap: 22px;
+        flex-wrap: wrap;
+      }
+      .ef-days {
+        display: flex;
+        gap: 6px;
+      }
+      .ef-day {
+        width: 34px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+      }
+      .ef-day[aria-pressed='true'] {
+        border-color: var(--brand);
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+      .ef-interval {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .ef-interval .input {
+        width: 62px;
+      }
+      .ef-choice {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12.5px;
+        color: var(--ink);
+      }
+      .ef-choice label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ef-choice .input {
+        width: 62px;
+        height: 26px;
+      }
+      .ef-choice select {
+        height: 26px;
+      }
+      /* The period mode's frequency: two radios, each with the arm it names spelled out beneath it. */
+      .ef-choice label.ef-freq {
+        align-items: flex-start;
+      }
+      .ef-freq > span {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .ef-freq b {
+        font-weight: 600;
+      }
+      .ef-mode {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      /*
+       * The preview is not an input (FR-42b): the form carries one line - range, number of dates and
+       * the first date's intersection count - and the control that opens the dialog with the table.
+       */
+      .ef-sub {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 14px;
+        border-top: 1px solid var(--line);
+      }
+      .ef-sub-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .ef-sub-head h3 {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 600;
+      }
+      .ef-preview {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .ef-preview-summary {
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      /* The preview dialog: the mock.css .dialog with the table in its body and the count marked. */
+      .ef-dates {
+        width: 100%;
+      }
+      .ef-dates th:first-child,
+      .ef-dates td:first-child {
+        width: 62%;
+      }
+      .ef-dates td {
+        height: 33px;
+      }
+      .ef-zero {
+        color: #c43501;
+        font-weight: 600;
+      }
+      /*
+       * The preview dialog's scrim, as the set's other dialogs draw it: the shell stays behind the
+       * overlay, which is why the dialog is part of the page and not a screenshot of its own.
+       */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      .scrim[hidden] {
+        display: none;
+      }
+      .ef-warn {
+        display: flex;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid color-mix(in srgb, var(--warn) 42%, var(--surface));
+        border-radius: 6px;
+        background: var(--warn-soft);
+      }
+      .ef-warn svg {
+        flex: none;
+        margin-top: 1px;
+        color: var(--warn);
+      }
+      .ef-warn-title {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .ef-warn-body {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--ink-2);
+      }
+      /* Edit mode's read-only schedule summary. */
+      .ef-rows {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 16px;
+      }
+      .ef-row-label {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .ef-row-value {
+        display: block;
+        margin-top: 3px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .ef-off {
+        opacity: 0.45;
+      }
+      /*
+       * The edit form's schedule note: saving an edited rule replaces the version in force, so the
+       * note says what is replaced - the rule and the dates it produced. Brand tinted, not a warning:
+       * it is the normal consequence of the edit, not a problem with it.
+       */
+      .ef-note {
+        display: flex;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--surface));
+        border-radius: 6px;
+        background: var(--brand-soft);
+      }
+      .ef-note svg {
+        flex: none;
+        margin-top: 1px;
+        color: var(--brand);
+      }
+      .ef-note-title,
+      .ef-lock-title {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .ef-note-body,
+      .ef-lock-body {
+        display: block;
+        margin-top: 2px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--ink-2);
+      }
+      /* The locked rule: the same builder, inert, with the specific cause above it. */
+      .ef-lock {
+        display: flex;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .ef-lock svg {
+        flex: none;
+        margin-top: 1px;
+        color: var(--muted);
+      }
+      .ef-locked {
+        opacity: 0.55;
+      }
+      .ef-locked .input,
+      .ef-locked select,
+      .ef-locked .ef-day {
+        cursor: not-allowed;
+      }
+      /*
+       * A standalone event's rows (FR-42b): a date and two optional times, and no other control.
+       * The remove control is a bare glyph - the table has no room for a labelled verb per row.
+       */
+      .ef-rows-table {
+        width: 100%;
+        max-width: 800px;
+      }
+      .ef-rows-table td {
+        height: 40px;
+      }
+      .ef-rows-table td:first-child {
+        width: 32%;
+      }
+      .ef-rows-table td:nth-child(2),
+      .ef-rows-table td:nth-child(3) {
+        width: 27%;
+      }
+      .ef-rows-table td:last-child {
+        width: 40px;
+        text-align: right;
+      }
+      .ef-rows-table .input {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .ef-remove {
+        width: 24px;
+        height: 24px;
+        display: inline-grid;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body data-state="event-create-monthly">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              Notifications
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main>
+        <div class="ef-head">
+          <nav class="crumb" aria-label="Breadcrumb">Events / New event</nav>
+          <div class="actions"><button class="btn" type="button">Cancel</button>
+            <button class="btn" type="button">Save draft</button>
+            <button class="btn primary" type="button">Save and activate</button></div>
+        </div>
+        <h1>New event</h1>
+        <p class="ef-meta">Audiences, repeat and venue for a new event. The API mints the event number and derives the range from the dates below.</p>
+
+          <form class="ef-form" novalidate>
+            <div class="ef-main">
+            <section class="panel ef-section" aria-labelledby="event-identity-heading">
+              <h2 id="event-identity-heading">Identity</h2>
+              <p class="ef-hint">The event number is minted by the server when you save, and never changes.</p>
+              <div class="ef-grid">
+                <div class="field span">
+                  <label for="event-name">Name</label>
+                  <input class="input" id="event-name" value="Last Saturday vigil" />
+                </div>
+                <div class="field span">
+                <label id="event-audience">Audience</label>
+                <div class="ef-aud-row">
+                  <div class="ef-picker" aria-labelledby="event-audience">
+                    <span class="ef-aud">
+                  <b>Adults 18+</b>
+                  <span class="count">· 96</span>
+                  <span class="ef-primary">Primary</span>
+                  <button type="button" aria-label="Remove Adults 18+"><svg
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 3 6 6M9 3 3 9" />
+                </svg></button>
+                </span>
+                <span class="ef-aud">
+                  <b>Choir</b>
+                  <span class="count">· 12</span>
+                  
+                  <button type="button" aria-label="Remove Choir"><svg
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 3 6 6M9 3 3 9" />
+                </svg></button>
+                </span>
+                    <span class="ef-add">Add audience</span>
+                    <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+                  </div>
+                  <button class="btn" type="button"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M8 3.2v9.6M3.2 8h9.6" />
+            </svg> New audience</button>
+                </div>
+                <span class="ef-hint"
+                  >A member is in the event when they match every audience; the first is the primary.
+                  Each count is the register&rsquo;s at the first resolved date, Sat 28 Nov 2026. Ministry and
+                  presbyter status are read as of today.</span
+                >
+              </div>
+                <div class="field span">
+                  <label for="event-description">Description (optional)</label>
+                  <textarea class="input" id="event-description" rows="2">The monthly vigil for the adult members of the choir.</textarea>
+                </div>
+              </div>
+              <p class="ef-cycle"><b>Repeats every month</b> on the last Saturday, from Sat 28 Nov 2026.</p>
+            </section>
+
+            <section class="panel ef-section" aria-labelledby="event-dates-heading">
+              <div class="ef-section-head">
+                <h2 id="event-dates-heading">Dates</h2>
+                <span class="ef-repeat"><span class="switch on" aria-hidden="true"></span>Repeats</span>
+              </div>
+              <p class="ef-hint">The API generates the first window from this version. The weekday or day comes from the start date in When and where; Preview dates shows the window it generates.</p>
+              <div class="ef-grid">
+                <div class="field">
+                  <label for="event-cadence">Repeats</label>
+                  <select id="event-cadence">
+                    <option>Daily</option>
+                    <option>Weekly</option>
+                    <option>Fortnightly</option>
+                    <option selected>Monthly on the day</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="event-period">Named period</label>
+                  <select id="event-period">
+                    <option selected>None</option>
+                    <option>Communion Week</option>
+                    <option>Gospel Week</option>
+                    <option>Home Cells</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="event-ends-on">Ends on (optional)</label>
+                  <input class="input" type="date" id="event-ends-on" value="2027-02-28" />
+                </div>
+              </div>
+              <div class="ef-cadence">
+                  <div class="ef-choice">
+                    <label>
+                      <input type="radio" name="ef-monthly" />
+                      On day
+                      <input class="input" type="number" min="1" max="31" value="28" aria-label="Day of the month" />
+                      of the month
+                    </label>
+                    <label>
+                      <input type="radio" name="ef-monthly" checked />
+                      On the
+                      <select aria-label="Position in the month"><option selected>Last</option><option>First</option></select>
+                      <select aria-label="Weekday"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option selected>Saturday</option><option>Sunday</option></select>
+                      of the month
+                    </label>
+                  </div>
+                  <span class="ef-hint">Monthly on the day is a fixed date, so a 31st skips short months; the positional rule takes the first or last named weekday, so a five-Saturday month still has one vigil.</span>
+                </div>
+              <p class="ef-hint">Every month on the last Saturday, from Sat 28 Nov 2026.</p>
+              <div class="ef-sub">
+                <div class="ef-sub-head">
+                  <h3>Resolved dates</h3>
+                  <div class="ef-preview">
+                    <span class="ef-preview-summary">4 dates · Sat 28 Nov 2026 – Sat 27 Feb 2027 · 5 members on 28 Nov</span>
+                    <button class="btn" type="button">Preview dates</button>
+                  </div>
+                </div>
+                
+              </div>
+            </section>
+
+            <section class="panel ef-section" aria-labelledby="event-tracking-heading">
+              <h2 id="event-tracking-heading">Tracking</h2>
+              <div class="ef-repeat">
+                <span class="switch on" aria-hidden="true"></span>
+                <span>Members tracking</span>
+              </div>
+              <p class="ef-hint">Off records a headcount only.</p>
+            </section>
+            </div>
+            <aside class="ef-rail">
+            <section class="panel ef-section" aria-labelledby="event-when-heading">
+              <h2 id="event-when-heading">When and where</h2>
+              <div class="ef-start">
+                <div class="field">
+                  <label for="event-starts-on">Starts on</label>
+                  <input class="input" type="date" id="event-starts-on" value="2026-11-28" />
+                </div>
+                <span class="ef-hint">4 dates &middot; ends Sat 27 Feb 2027</span>
+              </div>
+              <div class="ef-grid">
+                <div class="field">
+                  <label for="event-start-time">Start time</label>
+                  <input class="input" type="time" id="event-start-time" value="19:00" />
+                </div>
+                <div class="field">
+                  <label for="event-end-time">End time (optional)</label>
+                  <input class="input" type="time" id="event-end-time" value="21:00" />
+                </div>
+                <div class="field">
+                  <label for="event-venue-type">Venue type</label>
+                  <select id="event-venue-type">
+                    <option selected>Auditorium</option>
+                    <option>Virtual</option>
+                    <option>Hybrid</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="event-venue-name">Venue name (optional)</label>
+                  <input class="input" id="event-venue-name" value="Main Auditorium" />
+                </div>
+              </div>
+              <p class="ef-hint">The times apply to every date. A blank end time leaves the session open-ended.</p>
+            </section>
+            </aside>
+          </form>
+      </main>
+    </div>
+    
+  </body>
+</html>

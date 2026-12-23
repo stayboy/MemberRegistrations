@@ -1,0 +1,698 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — Offering count, quick-pick before vs single-pass grid after, twelve states</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <link rel="stylesheet" href="offering-grid.css" />
+  </head>
+  <body>
+    <!--
+      Comparison mock for `#/ussd/offerings`. The page is read-first; the count
+      entry is always a modal opened by the header Record count action or a
+      history Correct action. One state shows the current click-to-add quick-pick
+      being replaced; the rest show the accepted single-pass denomination grid
+      and its edge cases. The fixture is EVT-2026-001 · Sunday Service, offering
+      Offertory. The chrome and page are cloned/generated into each section so
+      every state is a complete screen at 1440 px, except the 360 px state.
+    -->
+
+    <header class="gallery-head">
+      <p class="gallery-title">Offering count — before quick-pick vs after single-pass grid, twelve states</p>
+      <p class="gallery-note">
+        Target for <code>ui/src/pages/ussd/UssdOfferingsPage.tsx</code> and
+        <code>OfferingCountEntry.tsx</code>. The page is read-first: <b>Record count</b> and the
+        history <b>Correct</b> action open Fluent dialogs; no write form sits in the page body.
+        Fixture event <code>EVT-2026-001 · Sunday Service</code>, session 8 November 2026 · 09:00,
+        offering <b>Offertory</b>, officer <code>demo.officer</code>. Shell and tokens reused from
+        <code>../mvp-offerings/mock.css</code>. Every value is fictional.
+      </p>
+    </header>
+
+    <template id="chrome">
+      <header class="top">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <nav class="nav">
+          <a href="#">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#" class="active">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">DO</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>USSD</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.5" y="2.5" width="13" height="11" rx="1.5" />
+                <path d="M6 2.5v11" />
+              </svg>
+            </button>
+          </div>
+
+          <nav class="side-nav" aria-label="USSD submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5" cy="8" r="2" /><path d="M7 8h7M11 8v2M13 8v2" />
+              </svg>
+              Codes
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="5" r="2" /><path d="M2.5 13c.4-2 1.8-3.2 3.5-3.2S9.1 11 9.5 13M11 5h4M13 3v4" />
+              </svg>
+              Registrations
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="5.5" /><path d="M8 4.5V8l2.5 1.5" />
+              </svg>
+              Clocking
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="6" r="2" /><circle cx="11" cy="6" r="2" /><path d="M2.5 13c.3-1.8 1.5-3 3.5-3s3.2 1.2 3.5 3M9 13c.2-1.5 1.2-2.5 2.5-2.5S13.7 11.5 14 13" />
+              </svg>
+              Headcount
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1.5" y="4" width="13" height="8" rx="1.5" /><circle cx="8" cy="8" r="2" />
+              </svg>
+              Offerings count
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.5" width="12" height="10.5" rx="1.5" /><path d="M2 6.5h12M5.5 2v3M10.5 2v3" />
+              </svg>
+              Activities
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 13.5S2.5 10.2 2.5 6.2A2.8 2.8 0 0 1 8 4.7a2.8 2.8 0 0 1 5.5 1.5c0 4-5.5 7.3-5.5 7.3Z" />
+              </svg>
+              Products
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2.5h6l2.5 2.5v8.5H4z" /><path d="M6 6h4M6 8.5h4M6 11h2.5" />
+              </svg>
+              Claims
+            </a>
+          </nav>
+
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini">Fluent                  <svg
+                    class="chev"
+                    viewBox="0 0 12 12"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                  </svg></span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main></main>
+      </div>
+    </template>
+
+    <template id="picker">
+      <section class="panel" aria-label="Event session">
+        <div class="panel-body og-picker">
+          <div class="og-picker-row">
+            <div class="field"><label>From</label><input class="input og-date" type="date" value="2026-10-09" /></div>
+            <div class="field"><label>To</label><input class="input og-date" type="date" value="2027-01-08" /></div>
+            <span class="og-picker-hint">UTC dates · the list is capped at 100 events in the window.</span>
+          </div>
+          <div class="og-picker-row">
+            <div class="field">
+              <label>Event</label>
+              <div class="og-dropdown og-event">
+                <span>EVT-2026-001 · Sunday Service (4 January 2026)</span><span class="chev">⌄</span>
+              </div>
+            </div>
+            <div class="field">
+              <label>Session</label>
+              <div class="og-dropdown og-session">
+                <span>8 November 2026 · 09:00</span><span class="chev">⌄</span>
+              </div>
+            </div>
+          </div>
+          <p class="og-hint-line">
+            Codes, clocking and counts always name one event session. Cancelled and archived events,
+            and cancelled sessions, cannot be selected.
+          </p>
+        </div>
+      </section>
+    </template>
+
+    <h2 class="gallery-label">01 · Before — click-to-add quick-pick</h2>
+    <section class="shot" data-capture="01-before-quick-pick" data-page="default" data-dialog="before" aria-label="Before, the quick-pick Record offering count dialog"></section>
+
+    <h2 class="gallery-label">02 · After — grid, every denomination blank</h2>
+    <section class="shot" data-capture="02-grid-blank" data-page="default" data-dialog="gridBlank" aria-label="After, a blank single-pass denomination grid"></section>
+
+    <h2 class="gallery-label">03 · After — grid with pieces typed</h2>
+    <section class="shot" data-capture="03-grid-filled" data-page="default" data-dialog="gridFilled" aria-label="After, a filled single-pass denomination grid"></section>
+
+    <h2 class="gallery-label">04 · After — a piece count over the cap</h2>
+    <section class="shot" data-capture="04-grid-invalid" data-page="default" data-dialog="gridInvalid" aria-label="After, an over-cap piece count with submit disabled"></section>
+
+    <h2 class="gallery-label">05 · After — saving</h2>
+    <section class="shot" data-capture="05-grid-pending" data-page="default" data-dialog="gridPending" aria-label="After, the grid saving with inputs and actions disabled"></section>
+
+    <h2 class="gallery-label">06 · After — server/API error</h2>
+    <section class="shot" data-capture="06-grid-error" data-page="default" data-dialog="gridError" aria-label="After, a server error in the footer with submit still enabled"></section>
+
+    <h2 class="gallery-label">07 · Correction — prefilled grid plus one observed one-off row</h2>
+    <section class="shot" data-capture="07-correction-oneoff" data-page="correction" data-dialog="correction" aria-label="Correct offering count with an observed one-off row"></section>
+
+    <h2 class="gallery-label">08 · Custom value — merges into a configured row</h2>
+    <section class="shot" data-capture="08-custom-merge" data-page="default" data-dialog="customMerge" aria-label="Record offering count with a custom denomination and one custom row"></section>
+
+    <h2 class="gallery-label">09 · No catalogue — USD</h2>
+    <section class="shot" data-capture="09-unconfigured" data-page="default" data-dialog="unconfigured" aria-label="Record offering count for a currency with no catalogue"></section>
+
+    <h2 class="gallery-label">10 · Every denomination hidden — GHS</h2>
+    <section class="shot" data-capture="10-all-hidden" data-page="default" data-dialog="allHidden" aria-label="Record offering count when every denomination is hidden"></section>
+
+    <h2 class="gallery-label">11 · Read-first history — a now-hidden observed line stays intact</h2>
+    <section class="shot" data-capture="11-history-hidden-line" data-page="hidden" aria-label="Read-first history with a now-hidden denomination line"></section>
+
+    <h2 class="gallery-label">12 · Narrow — the filled grid at 360 px</h2>
+    <section class="shot shot-narrow" data-capture="12-narrow" data-narrow="true" data-dialog="narrow" aria-label="The filled denomination grid at 360 px"></section>
+
+    <script>
+      const NOTE_DENOMS = [20000, 10000, 5000, 2000, 1000, 500, 200, 100];
+      const COIN_DENOMS = [50, 20, 10, 5];
+
+      function money(minor, currency = 'GHS') {
+        const abs = Math.abs(Math.round(minor));
+        const whole = Math.floor(abs / 100);
+        const cents = String(abs % 100).padStart(2, '0');
+        return `${currency} ${whole.toLocaleString('en-US')}.${cents}`;
+      }
+
+      function denomLabel(minor) {
+        return minor % 100 === 0 ? `GHS ${minor / 100}` : money(minor);
+      }
+
+      function totalOf(values, extras = []) {
+        let total = 0;
+        for (const denominationMinor of [...NOTE_DENOMS, ...COIN_DENOMS]) {
+          const raw = values[denominationMinor];
+          if (raw === undefined || raw === '') continue;
+          const pieces = Number(raw);
+          if (Number.isFinite(pieces)) total += denominationMinor * pieces;
+        }
+        for (const extra of extras) total += extra;
+        return total;
+      }
+
+      function denomCell(denominationMinor, values, options) {
+        const raw = values[denominationMinor] ?? '';
+        const bad = options.invalid === denominationMinor;
+        const disabled = options.disabled ? ' disabled' : '';
+        const invalid = bad ? ' aria-invalid="true"' : '';
+        const amount = denominationMinor * (Number(raw) || 0);
+        return `<label class="og-denom${bad ? ' bad' : ''}"><span class="og-denom-label">${denomLabel(denominationMinor)}</span><input class="input" type="number" min="0" max="1000000" inputmode="numeric"${disabled}${invalid} aria-label="Pieces of ${denomLabel(denominationMinor)}" value="${raw}" /><span class="og-denom-value">${money(amount)}</span></label>`;
+      }
+
+      function gridHtml(values, options = {}) {
+        const notes = NOTE_DENOMS.map((denominationMinor) => denomCell(denominationMinor, values, options)).join('');
+        const coins = COIN_DENOMS.map((denominationMinor) => denomCell(denominationMinor, values, options)).join('');
+        return `<div class="og-group"><div class="og-group-label">GHS notes</div><div class="og-grid">${notes}</div></div><div class="og-group"><div class="og-group-label">GHS coins</div><div class="og-grid">${coins}</div></div>`;
+      }
+
+      function context(currency = 'GHS') {
+        return `<p class="og-context">EVT-2026-001 · Sunday Service · 8 November 2026 · 09:00 · Offertory · ${currency}</p>`;
+      }
+
+      function asOfField(disabled = false) {
+        return `<div class="field"><label>As of</label><input class="input og-dt" type="datetime-local" value="2026-11-08T10:47"${disabled ? ' disabled' : ''} /><span class="og-hint">Defaults to now and must fall within the session day in the event timezone.</span></div>`;
+      }
+
+      function customField({ currency = 'GHS', value = '', disabled = false, hint } = {}) {
+        const help =
+          hint ??
+          `In ${currency}; two decimals at most. Adds one piece; a value that matches a configured row sums into it.`;
+        return `<div class="og-custom"><div class="field og-custom-field"><label>Custom denomination</label><input class="input" value="${value}" placeholder="e.g. 25.50"${disabled ? ' disabled' : ''} /></div><button class="btn" type="button"${disabled ? ' disabled' : ''}>+ Add row</button><span class="og-hint og-custom-hint">${help}</span></div>`;
+      }
+
+      function oneOffRow({ currency = 'GHS', denomination, pieces, value, disabled = false }) {
+        return `<div class="og-onerow"><div class="field"><label>Denomination</label><input class="input" value="${denomination}"${disabled ? ' disabled' : ''} /></div><div class="field"><label>Pieces</label><input class="input" type="number" min="0" max="1000000" value="${pieces}"${disabled ? ' disabled' : ''} /></div><div class="og-value"><span>Value</span><b>${money(value, currency)}</b></div><button class="btn small ghost" type="button"${disabled ? ' disabled' : ''}>Remove</button></div>`;
+      }
+
+      function dialogSurface(id, title, body, foot, extraClass = '') {
+        return `<div class="dialog og-dialog ${extraClass}" role="dialog" aria-modal="true" aria-labelledby="${id}"><div class="dialog-head"><h2 id="${id}">${title}</h2><button class="dialog-close" type="button" aria-label="Close">✕</button></div><div class="dialog-body">${body}</div><div class="dialog-foot">${foot}</div></div>`;
+      }
+
+      function overlay(id, title, body, foot) {
+        return `<div class="overlay" role="presentation">${dialogSurface(id, title, body, foot)}</div>`;
+      }
+
+      function recordDialog(config) {
+        const {
+          id,
+          title = 'Record offering count',
+          values = {},
+          disabled = false,
+          submitLabel = 'Record count',
+          submitDisabled = false,
+          footerError = '',
+          totalMinor = 0,
+          extraBody = '',
+          badge = '',
+          description = '',
+          custom = true,
+          customValue = '',
+          customDisabled = false,
+          customHint,
+          caption = '',
+          asOf = true,
+          cancelLabel = 'Cancel',
+          currency = 'GHS',
+          grid = true,
+          gridMessage = '',
+          gridError = '',
+          invalid = null,
+        } = config;
+
+        const body = [
+          context(currency),
+          badge ? `<div class="og-badge-row"><span class="badge warn">${badge}</span></div>` : '',
+          description ? `<p class="og-note">${description}</p>` : '',
+          grid ? gridHtml(values, { disabled, invalid }) : gridMessage,
+          gridError ? `<p class="og-error-text" role="alert">${gridError}</p>` : '',
+          caption ? `<p class="og-grid-caption">${caption}</p>` : '',
+          custom ? customField({ currency, value: customValue, disabled: customDisabled || disabled, hint: customHint }) : '',
+          extraBody,
+          asOf ? asOfField(disabled) : '',
+        ]
+          .filter(Boolean)
+          .join('');
+
+        const foot = `<div class="og-foot-left"><span class="og-total">Total ${money(totalMinor, currency)}</span>${footerError ? `<span class="og-error">${footerError}</span>` : ''}</div><button class="btn" type="button"${disabled ? ' disabled' : ''}>${cancelLabel}</button><button class="btn primary" type="button"${submitDisabled || disabled ? ' disabled' : ''}>${submitLabel}</button>`;
+
+        return overlay(id, title, body, foot);
+      }
+
+      const builders = {
+        before() {
+          const quick = (denominations) =>
+            denominations
+              .map((denominationMinor) => `<button class="btn" type="button">${denomLabel(denominationMinor)}</button>`)
+              .join('');
+          return overlay(
+            'og-dialog-01',
+            'Record offering count',
+            `${context()}
+            <div class="og-group"><div class="og-group-label">GHS notes</div><div class="og-quickpick">${quick(NOTE_DENOMS)}</div></div>
+            <div class="og-group"><div class="og-group-label">GHS coins</div><div class="og-quickpick">${quick(COIN_DENOMS)}</div></div>
+            <div class="og-custom"><div class="field og-custom-field"><label>Custom denomination</label><input class="input" placeholder="e.g. 25.50" /></div><button class="btn" type="button" disabled>+ Add row</button><span class="og-hint og-custom-hint">In GHS; two decimals at most. Adds one piece.</span></div>
+            <div class="og-before-table"><table aria-label="Denomination rows"><thead><tr><th>Denomination</th><th>Pieces</th><th>Value</th><th>Remove</th></tr></thead><tbody><tr><td>GHS 200</td><td><input class="input og-pieces" type="number" value="1" /></td><td>GHS 200.00</td><td><button class="btn small ghost" type="button">Remove</button></td></tr></tbody></table></div>
+            <div class="field"><label>As of</label><input class="input og-dt" type="datetime-local" value="2026-11-08T10:47" /><span class="og-hint">Defaults to now and must fall within the session day in the event timezone.</span></div>`,
+            `<div class="og-foot-left"><span class="og-total">Live total GHS 200.00</span></div><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Record count</button>`,
+          );
+        },
+
+        gridBlank() {
+          return recordDialog({
+            id: 'og-dialog-02',
+            values: {},
+            totalMinor: 0,
+            caption: '12 configured denominations; blank means not counted.',
+          });
+        },
+
+        gridFilled() {
+          const values = { 20000: '3', 10000: '7', 5000: '4', 100: '12', 50: '9' };
+          return recordDialog({
+            id: 'og-dialog-03',
+            values,
+            totalMinor: totalOf(values),
+            caption: '5 of 12 denominations counted; the blank rows stay visible.',
+          });
+        },
+
+        gridInvalid() {
+          const values = { 20000: '3', 100: '12', 5: '1000001' };
+          return recordDialog({
+            id: 'og-dialog-04',
+            values,
+            totalMinor: totalOf(values),
+            invalid: 5,
+            gridError: 'A piece count must be 1,000,000 or fewer.',
+            submitDisabled: true,
+            caption: 'The over-cap row is rejected locally; submit stays disabled until it is corrected or blanked.',
+          });
+        },
+
+        gridPending() {
+          const values = { 20000: '3', 10000: '7', 5000: '4', 100: '12', 50: '9' };
+          return recordDialog({
+            id: 'og-dialog-05',
+            values,
+            totalMinor: totalOf(values),
+            disabled: true,
+            submitLabel: 'Saving…',
+            caption: 'The observation is being written; every input and action is disabled.',
+          });
+        },
+
+        gridError() {
+          const values = { 20000: '3', 10000: '7', 5000: '4', 100: '12', 50: '9' };
+          return recordDialog({
+            id: 'og-dialog-06',
+            values,
+            totalMinor: totalOf(values),
+            footerError: 'The count could not be recorded.',
+            caption: 'A server/API error leaves the typed grid in place; submit stays enabled for a retry.',
+          });
+        },
+
+        correction() {
+          const values = {
+            20000: '3',
+            10000: '7',
+            5000: '4',
+            2000: '1',
+            1000: '3',
+            500: '2',
+            200: '1',
+            100: '12',
+            50: '9',
+            20: '4',
+            10: '6',
+            5: '2',
+          };
+          const oneOff = oneOffRow({
+            denomination: 'GHS 25.50',
+            pieces: '2',
+            value: 5100,
+          });
+          return recordDialog({
+            id: 'og-dialog-07',
+            title: 'Correct offering count',
+            values,
+            totalMinor: totalOf(values, [5100]),
+            badge: 'Keeping asOf 8 November 2026, 10:42',
+            description:
+              'The correction keeps 8 November 2026, 10:42 — the moment counted — and supersedes the current observation without deleting it. The earlier row stays readable and valid for its asOf.',
+            custom: false,
+            asOf: false,
+            submitLabel: 'Save correction',
+            caption: 'Prefilled from the current observation.',
+            extraBody: `<div class="og-group"><div class="og-group-label">One-off rows</div><div class="og-onerows">${oneOff}</div><p class="og-note warn">GHS 25.50 is hidden or absent from the current catalogue. The observed line stays editable and submits with the correction unless the operator blanks it.</p></div>`,
+          });
+        },
+
+        customMerge() {
+          const values = { 20000: '3', 10000: '7', 5000: '4', 100: '12', 50: '9' };
+          const oneOff = oneOffRow({
+            denomination: 'GHS 25.50',
+            pieces: '1',
+            value: 2550,
+          });
+          return recordDialog({
+            id: 'og-dialog-08',
+            values,
+            totalMinor: totalOf(values, [2550]),
+            customValue: '25.50',
+            customHint:
+              'A value matching a configured row sums into it; any other value becomes a one-off row.',
+            caption: '5 of 12 denominations counted; one custom row.',
+            extraBody: `<div class="og-group"><div class="og-group-label">One-off rows</div><p class="og-hint">Custom rows: 1 of 50</p><div class="og-onerows">${oneOff}</div></div>`,
+          });
+        },
+
+        unconfigured() {
+          return recordDialog({
+            id: 'og-dialog-09',
+            currency: 'USD',
+            values: {},
+            totalMinor: 8100,
+            grid: false,
+            gridMessage:
+              '<p class="og-message"><strong>No denominations are configured for USD.</strong><a href="#/admin/offering-denominations">Configure denominations</a></p>',
+            customHint: 'In USD; two decimals at most. Adds one piece.',
+            caption: 'Free-form rows only; the currency has no catalogue to show.',
+            extraBody: `<div class="og-before-table"><table aria-label="Denomination rows"><thead><tr><th>Denomination</th><th>Pieces</th><th>Value</th><th>Remove</th></tr></thead><tbody><tr><td>USD 10.00</td><td><input class="input og-pieces" type="number" value="3" /></td><td>USD 30.00</td><td><button class="btn small ghost" type="button">Remove</button></td></tr><tr><td>USD 25.50</td><td><input class="input og-pieces" type="number" value="2" /></td><td>USD 51.00</td><td><button class="btn small ghost" type="button">Remove</button></td></tr></tbody></table></div>`,
+          });
+        },
+
+        allHidden() {
+          return recordDialog({
+            id: 'og-dialog-10',
+            values: {},
+            totalMinor: 5100,
+            grid: false,
+            gridMessage:
+              '<p class="og-message"><strong>All denominations for GHS are hidden; enter one-off rows.</strong><a href="#/admin/offering-denominations">Configure denominations</a></p>',
+            caption: 'No grid: every configured denomination is hidden. One-off rows still submit.',
+            customHint: 'In GHS; two decimals at most. Adds one piece.',
+            extraBody: `<div class="og-before-table"><table aria-label="Denomination rows"><thead><tr><th>Denomination</th><th>Pieces</th><th>Value</th><th>Remove</th></tr></thead><tbody><tr><td>GHS 25.50</td><td><input class="input og-pieces" type="number" value="2" /></td><td>GHS 51.00</td><td><button class="btn small ghost" type="button">Remove</button></td></tr></tbody></table></div>`,
+          });
+        },
+
+        narrow() {
+          const values = { 20000: '3', 10000: '7', 5000: '4', 100: '12', 50: '9' };
+          const body = [
+            context(),
+            gridHtml(values),
+            '<p class="og-grid-caption">5 of 12 denominations counted; the blank rows stay visible.</p>',
+            customField({ customValue: '', hint: 'In GHS; two decimals at most. Adds one piece.' }),
+            asOfField(),
+          ].join('');
+          const foot = `<div class="og-foot-left"><span class="og-total">Total ${money(totalOf(values))}</span></div><button class="btn" type="button">Cancel</button><button class="btn primary" type="button">Record count</button>`;
+          return `<div class="og-narrow-screen"><div class="og-narrow-top"><b>Offerings count</b><span class="badge accent">GHS</span></div><div class="og-narrow-body">${dialogSurface('og-dialog-12', 'Record offering count', body, foot, 'og-dialog-narrow')}</div></div>`;
+        },
+      };
+
+      function pageHtml(variant) {
+        const hidden = variant === 'hidden';
+        const correction = variant === 'correction';
+        const totalMinor = correction ? 163100 : hidden ? 421000 : 415900;
+        const standardLines =
+          'GHS 200 × 15 · GHS 100 × 8 · GHS 50 × 5 · GHS 20 × 3 · GHS 10 × 2 · GHS 5 × 1 · GHS 2 × 3 · GHS 1 × 12 · GHS 0.50 × 9 · GHS 0.20 × 4 · GHS 0.10 × 6 · GHS 0.05 × 2';
+        const correctionLines =
+          'GHS 200 × 3 · GHS 100 × 7 · GHS 50 × 4 · GHS 20 × 1 · GHS 10 × 3 · GHS 5 × 2 · GHS 2 × 1 · GHS 1 × 12 · GHS 0.50 × 9 · GHS 0.20 × 4 · GHS 0.10 × 6 · GHS 0.05 × 2 · GHS 25.50 × 2';
+        const baseLines = correction ? correctionLines : standardLines;
+        const currentLines = hidden ? `${standardLines} · GHS 25.50 × 2` : baseLines;
+        const historyLines = hidden
+          ? `${currentLines} <span class="og-kept">Hidden line kept</span>`
+          : currentLines;
+        const hiddenNote = hidden
+          ? '<p class="og-history-note">GHS 25.50 is hidden in the current catalogue. The observed line still reads and the observation is intact; a correction re-renders it as a pre-filled one-off row.</p>'
+          : '';
+
+        return `<div class="page-head og-head">
+          <div>
+            <div class="crumb">USSD / Offerings count</div>
+            <h1>Offerings count <span class="pill">API connected</span></h1>
+            <p class="lede">
+              The counted cash for one event, offering and session. Every entry is an append-only
+              observation with an asOf; a correction supersedes the current row without deleting it
+              and keeps the moment counted. Counted cash is never merged with member or visitor
+              offertories.
+            </p>
+          </div>
+          <div class="actions">
+            <!-- FR-9a: the utility is a bare icon immediately BEFORE the verb, which holds the trailing edge. -->
+            <button class="icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn primary" type="button">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>
+              Record count
+            </button>
+          </div>
+        </div>
+
+        <div data-picker></div>
+
+        <div class="og-stack">
+          <section class="panel" aria-label="Count group">
+            <div class="panel-body">
+              <span class="og-label">Count group</span>
+              <div class="og-inline">
+                <div class="field og-offering-field"><label>Offering to count</label><div class="og-dropdown"><span>Offertory · GHS</span><span class="chev">⌄</span></div></div>
+                <button class="btn" type="button">View terms</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Current counted cash">
+            <div class="panel-head"><h2>Current counted cash</h2><span class="badge current">Current</span></div>
+            <div class="panel-body og-card">
+              <span class="og-money">${money(totalMinor)}</span>
+              <div class="og-badge-row">
+                <span class="badge accent">GHS</span>
+                <span class="og-meta">as of 8 November 2026, 10:42</span>
+                <span class="og-meta">terms v3</span>
+              </div>
+              <span class="og-meta">${currentLines}${hidden ? ' <span class="og-kept">Hidden line kept</span>' : ''} · recorded 8 November 2026, 10:44</span>
+              <div><button class="btn small" type="button">Correct</button></div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Offering count observations">
+            <div class="panel-head"><h2>Observation history</h2><span class="meta">Newest first · superseded rows stay readable</span></div>
+            <div class="table-scroll">
+              <table aria-label="Offering count observations">
+                <thead>
+                  <tr>
+                    <th>As of</th>
+                    <th>Lines</th>
+                    <th>Total</th>
+                    <th>Recorded</th>
+                    <th>State</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>8 November 2026, 10:42</td>
+                    <td>${historyLines}</td>
+                    <td>${money(totalMinor)}</td>
+                    <td><span class="og-meta">demo.officer · 8 November 2026, 10:44</span></td>
+                    <td><span class="badge current">Current</span></td>
+                    <td><button class="btn small" type="button">Correct</button></td>
+                  </tr>
+                  <tr>
+                    <td>8 November 2026, 09:58</td>
+                    <td>GHS 200 × 14 · GHS 100 × 7 · GHS 50 × 4 · GHS 20 × 2 · GHS 10 × 2 · GHS 5 × 1 · GHS 2 × 3 · GHS 1 × 10 · GHS 0.50 × 6 · GHS 0.20 × 4 · GHS 0.10 × 5 · GHS 0.05 × 2</td>
+                    <td>GHS 3,785.40</td>
+                    <td><span class="og-meta">demo.officer · 8 November 2026, 10:01</span></td>
+                    <td><span class="badge superseded">Superseded</span></td>
+                    <td><span class="og-meta">Valid for 8 November 2026, 09:58 · GHS</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            ${hiddenNote}
+            <div class="panel-foot">Counted cash is shown in GHS and is never added to member or visitor offertories.</div>
+          </section>
+
+          <div class="panels list-panels">
+            <section class="panel" aria-label="Recorded offertories this session">
+              <div class="panel-head">
+                <h2>Recorded this session</h2>
+                <div class="list-actions"><button class="btn small primary" type="button">Record offertory</button><button class="btn small" type="button">Show</button></div>
+              </div>
+              <div class="list-collapsed"><span class="og-meta">3 recorded offertories · GHS 300.00</span><span class="og-meta">Separate from the counted cash</span></div>
+            </section>
+            <section class="panel" aria-label="Pledges">
+              <div class="panel-head">
+                <h2>Pledges</h2>
+                <div class="list-actions"><button class="btn small" type="button">Record pledge</button><button class="btn small" type="button">Show</button></div>
+              </div>
+              <div class="list-collapsed"><span class="og-meta">1 active pledge linked to this session</span><span class="og-meta">Member-level, not counted cash</span></div>
+            </section>
+          </div>
+        </div>`;
+      }
+
+      const chrome = document.getElementById('chrome');
+      const picker = document.getElementById('picker');
+
+      document.querySelectorAll('section.shot').forEach((shot) => {
+        const narrow = shot.dataset.narrow === 'true';
+        const screen = document.createElement('div');
+        screen.className = narrow ? 'og-screen og-narrow' : 'og-screen';
+
+        if (narrow) {
+          screen.innerHTML = builders[shot.dataset.dialog]();
+          shot.prepend(screen);
+          return;
+        }
+
+        screen.appendChild(chrome.content.cloneNode(true));
+        const main = screen.querySelector('main');
+        main.innerHTML = pageHtml(shot.dataset.page);
+
+        const pickerSlot = main.querySelector('[data-picker]');
+        if (pickerSlot) pickerSlot.replaceWith(picker.content.cloneNode(true));
+
+        if (shot.dataset.dialog) {
+          screen.insertAdjacentHTML('beforeend', builders[shot.dataset.dialog]());
+        }
+
+        shot.prepend(screen);
+      });
+    </script>
+  </body>
+</html>

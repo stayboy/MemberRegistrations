@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - one member's page</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      .mock-page { padding: 20px 26px 28px; }
+      .mock-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+      .mock-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .mock-title { margin: 3px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; }
+      .mock-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .mock-crumb { margin-bottom: 1px; font-size: 12.5px; color: var(--muted); }
+      /* The plan page's second head line: the frozen-template link and the ownership line (FR-49). */
+      .mock-head-note { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+      .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .lock-banner { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 9px 12px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); font-size: 12.5px; color: var(--muted); }
+      .lock-banner b { color: inherit; font-weight: 600; }
+      .lock-banner .spacer { flex: 1; }
+      /* A Fluent MessageBar: the re-freeze report, and the neutral "nothing to do" line. */
+      .msgbar { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 9px 12px; border: 1px solid #b6d7f0; border-radius: 6px; background: #eff6fc; color: #0b4a7a; font-size: 12.5px; line-height: 18px; }
+      .msgbar b { font-weight: 600; }
+      .msgbar .spacer { flex: 1; }
+      .plan-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+      .plan-line .who { color: var(--muted); font-size: 12.5px; }
+      .count { font-variant-numeric: tabular-nums; }
+      .nw { white-space: nowrap; }
+      /* The member overview's stat card, verbatim: 2px brand top border on a soft tint. */
+      .tcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+      .tcard { min-height: 91px; border: 1px solid var(--line); border-top: 2px solid var(--brand); border-radius: 8px; background: var(--brand-soft); padding: 10px 12px; }
+      .tcard .label { font-size: 11px; color: var(--muted); }
+      .tcard .value { margin-top: 4px; font-size: 20px; font-weight: 400; line-height: 24px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .tcard .sub { margin-top: 1px; font-size: 10.5px; line-height: 13px; color: var(--muted); }
+      .tcard.sent { border-top-color: #0f6cbd; background: #eff6fc; }
+      .tcard.queued { border-top-color: #986f0b; background: #fdf6e7; }
+      .tcard.failures { border-top-color: #c43501; background: #fdf3ef; }
+      .tcard.failures .value { color: #c43501; }
+      .tcard.skipped { border-top-color: #5c6a77; background: #f3f6f9; }
+      .member-link { display: flex; flex-direction: column; gap: 1px; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+      .member-link b { font-weight: 600; }
+      .member-link small { color: var(--muted); font-size: 11px; }
+      .link { color: var(--brand); cursor: pointer; }
+      .member { display: flex; flex-direction: column; gap: 1px; }
+      .member b { font-weight: 600; }
+      .member small { color: var(--muted); font-size: 11px; }
+      .auth-choices { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+      .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 14px; font-size: 12.5px; }
+      .acc-grid span { display: flex; justify-content: space-between; gap: 6px; }
+      .acc-grid b { font-weight: 600; }
+      .filters .search { width: 172px; }
+      .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; }
+      .sub-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+      .slot-kind { display: inline-flex; align-items: center; gap: 6px; }
+      .chan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+      .chan-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+      .chan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .chan-count { color: var(--muted); font-size: 12px; }
+      .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+      .stat .n { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 28px; }
+      .stat .l { color: var(--muted); font-size: 11.5px; }
+      .stat.failed .n { color: #c43501; }
+      .filters { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin: 0 0 2px; padding: 0 0 10px; border-bottom: 1px solid var(--line); }
+      .filters .chip { padding: 3px 9px; font-size: 11.5px; white-space: nowrap; }
+      .filters .select-mini { white-space: nowrap; }
+      .filters .search { width: 176px; flex: none; }
+      /* The page-level filter bar (Grill 4, 2026-12-07): the landing's search first, then its chips,
+         between the page head and the panel, as the v2-shell reference arranges a grid's filters. */
+      .filter-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 2px 0 12px; }
+      .filter-bar .search { width: 300px; flex: none; }
+      .filter-bar .chips { flex: none; }
+      /* A search field carries the magnifier inside it, with the text padded clear of the glyph -
+         the reference's drawing. Scoped to the Notifications generator's own pages, never mock.css. */
+      .search { position: relative; display: flex; align-items: center; }
+      .search > svg { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+      .search .input { width: 100%; min-width: 0; padding-left: 28px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      /* The Deliveries grid carries nine columns and an action inside the rail's neighbour, so it
+         sets one size down from the shared table rhythm and pins its column widths. */
+      .grid-table.dense { table-layout: fixed; }
+      .grid-table.dense th, .grid-table.dense td { padding: 6px 8px; font-size: 11.5px; }
+      .grid-table.dense th:last-child, .grid-table.dense td:last-child { text-align: right; padding-right: 10px; }
+      .grid-table.dense td .btn.small { height: 24px; font-size: 11px; padding: 0 6px; }
+      /* The destination is one token: never let it run into Created (owner 2026-12-02). */
+      .grid-table.dense td.mono { white-space: nowrap; }
+      .panel-head .right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+      .cell-stack { display: flex; flex-direction: column; gap: 1px; }
+      .cell-stack small { color: var(--muted); font-size: 10.5px; }
+      .mail-body { border: 1px solid var(--control-line); border-radius: 6px; padding: 12px; background: var(--surface); }
+      .mail-body h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+      .mail-body p { margin: 0 0 8px; font-size: 12.5px; line-height: 19px; }
+      .mail-body .sig { margin: 0; color: var(--muted); font-size: 12px; }
+      .wa { border: 1px solid var(--control-line); border-radius: 8px; padding: 10px; background: var(--field); }
+      .wa .bubble { background: var(--surface); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 18px; }
+      .wa .hdr { display: block; border-radius: 6px; border: 1px dashed var(--control-line); padding: 18px 10px; text-align: center; color: var(--muted); font-size: 11.5px; margin-bottom: 8px; }
+      .params { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+      .params li { font-size: 12px; color: var(--muted); }
+      .params b { color: inherit; font-weight: 600; }
+      .screen-lines { border: 1px solid var(--control-line); border-radius: 6px; background: #101112; color: #e8eaed; padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; line-height: 19px; white-space: pre-wrap; }
+      .sms-body { border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); padding: 9px 11px; font-size: 12px; line-height: 18px; }
+      .seg { margin: 6px 0 0; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+      .excluded { display: flex; gap: 18px; flex-wrap: wrap; }
+      .excluded .item { min-width: 96px; }
+      .excluded .n { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .excluded .l { color: var(--muted); font-size: 11.5px; }
+      .defer { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .defer th { text-align: left; font-weight: 600; font-size: 12px; color: var(--muted); padding: 0 0 6px; }
+      .defer td { padding: 5px 0; border-top: 1px solid var(--control-line); }
+      .defer td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .ack { margin-top: 14px; }
+      .ack .field label { font-weight: 600; }
+      .ack .hint { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+      .overlay { position: fixed; inset: 0; z-index: 100; background: rgba(20, 22, 24, 0.42); display: flex; align-items: center; justify-content: center; padding: 24px; }
+      .overlay .dialog { width: 640px; max-width: 100%; }
+      /* A full-page capture paints past the viewport, so a fixed overlay leaves the lower
+         half of a long page undimmed. This variant anchors to the page instead. */
+      .overlay.page { position: absolute; align-items: flex-start; padding-top: 96px; }
+      .overlay.drawer-open { position: absolute; padding: 0; align-items: stretch; justify-content: flex-end; }
+      .drawer { width: 700px; max-width: 100%; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -14px 0 36px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+      .drawer-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+      .drawer-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+      .drawer-head .sub { margin-top: 3px; font-size: 12px; color: var(--muted); }
+      .drawer-body { padding: 14px 18px; display: flex; flex-direction: column; gap: 12px; }
+      .msg { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+      .msg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .msg-top b { font-size: 13px; }
+      .msg-meta { margin-top: 2px; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+      .msg-body { margin: 8px 0 0; padding: 9px 10px; border-left: 2px solid var(--brand); background: var(--brand-soft); font-size: 12.5px; line-height: 1.5; }
+      .msg .grid-table { margin-top: 8px; }
+      .msg .grid-table th { font-size: 10.5px; }
+      .checklist { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0; }
+      .check { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; }
+      .check .tick { color: #107c10; font-weight: 700; flex: none; }
+      .warning { display: flex; gap: 8px; margin-top: 12px; padding: 9px 11px; border-radius: 6px; border: 1px solid #f0c8b4; background: #fdf3ef; color: #6b2a12; font-size: 12px; }
+      /* The library ---------------------------------------------------------------------------- */
+      .new-wrap { position: relative; }
+      .new-menu { position: absolute; right: 0; top: 36px; z-index: 30; width: 246px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.16); }
+      .new-menu button { display: block; width: 100%; padding: 7px 9px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: 13px; text-align: left; color: var(--ink); }
+      .new-menu .sub { display: block; margin-top: 1px; font-size: 11px; color: var(--muted); }
+      .editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+      .rail { display: flex; flex-direction: column; gap: 14px; }
+      .kind-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .kind-chips .chip { border: 1px solid var(--line); background: var(--surface); }
+      .kind-chips .chip.active { background: var(--field); border-color: var(--control-line); font-weight: 600; }
+      .rt-toolbar { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; padding: 5px 6px; border: 1px solid var(--control-line); border-bottom: 0; border-radius: 6px 6px 0 0; background: var(--field); }
+      .rt-btn { min-width: 26px; height: 26px; display: inline-grid; place-items: center; padding: 0 5px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: 12px; color: var(--ink-2); }
+      .rt-btn.on { background: var(--surface); box-shadow: 0 0 0 1px var(--control-line); }
+      .rt-sep { width: 1px; height: 18px; margin: 0 3px; background: var(--control-line); }
+      .rt-body { min-height: 150px; padding: 12px 14px; border: 1px solid var(--control-line); border-radius: 0 0 6px 6px; background: var(--surface); font-size: 13px; line-height: 20px; }
+      .rt-body h4 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+      .rt-body p { margin: 0 0 8px; }
+      .plaintext { margin: 8px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 17px; white-space: pre-wrap; }
+      .var-group { margin-top: 10px; }
+      .var-group:first-child { margin-top: 0; }
+      .var-group .cap { margin-bottom: 5px; font-size: 11px; color: var(--muted); }
+      .palette { display: flex; flex-wrap: wrap; gap: 6px; }
+      .var { padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); font-size: 11.5px; color: var(--ink-2); }
+      .rev-list { display: flex; flex-direction: column; }
+      .rev { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+      .rev:first-child { border-top: 0; padding-top: 0; }
+      .rev b { font-weight: 600; }
+      .rev .who { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .scope-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+      .thumb { width: 62px; height: 62px; flex: none; display: grid; place-items: center; border: 1px dashed var(--control-line); border-radius: 6px; background: var(--field); color: var(--muted); font-size: 10px; line-height: 12px; text-align: center; }
+      .param-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 12.5px; }
+      .param-row:first-child { border-top: 0; }
+      .param-row .grip { color: var(--muted); font-size: 12px; }
+      .param-row .idx { width: 26px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      /* The preview's per-slot blocks ------------------------------------------------------------ */
+      .pv { margin-bottom: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+      .pv-head { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); background: var(--canvas); font-size: 12.5px; }
+      .pv-head .pos { font-weight: 600; }
+      .pv-head .when { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+      .pv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .pv-cell { min-height: 116px; padding: 10px 12px; border-left: 1px solid var(--hair); }
+      .pv-cell:first-child { border-left: 0; }
+      .pv-cell .lbl { margin-bottom: 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .pv-cell .pv-text { font-size: 11.5px; line-height: 17px; color: var(--ink-2); }
+      /* A link inside a cell or a crumb: no button chrome, the brand's colour. */
+      button.link, .cell-link { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-align: left; }
+      .btn[disabled] { opacity: .48; cursor: default; }
+      .plan-live { margin: -6px 0 14px; color: var(--muted); font-size: 12.5px; line-height: 18px; }
+      .plan-live b { color: var(--ink-2); font-weight: 600; }
+      /* The send controls: one live control per row with its note, author and instant, and the one
+         verb that adds another (FR-90, FR-91, FR-93). */
+      .sup-list { display: flex; flex-direction: column; }
+      .sup-row { display: grid; grid-template-columns: 132px minmax(0, 1fr) 200px 72px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--hair); font-size: 12.5px; }
+      .sup-row:first-child { border-top: 0; padding-top: 0; }
+      .sup-row .sup-ax { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+      .sup-row .sup-note { color: var(--ink-2); }
+      .sup-row .sup-who { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+      /* A channel's effective number: what will actually send, under the count it resolves. */
+      .stat .eff { margin-top: 2px; font-size: 11px; line-height: 14px; color: var(--ink-2); }
+      .stat .eff b { font-weight: 600; }
+      /* The Add control dialog's axis choice: three options, then that axis's own value (FR-90). */
+      .axis-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .axis-opt { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: inherit; font-size: 12.5px; text-align: left; color: var(--ink); cursor: pointer; }
+      .axis-opt b { font-weight: 600; }
+      .axis-opt small { font-size: 10.5px; line-height: 14px; color: var(--muted); font-weight: 400; }
+      .axis-opt.active { border-color: var(--brand); background: var(--brand-soft); }
+      .body-tag { margin: 0 0 6px; font-size: 11px; color: var(--muted); }
+      .chan-bodies { margin: 8px 0 0; }
+      /* The picker's grouped rows: a group caption, then its records. */
+      .grid-table tr.group th { padding: 9px 8px 5px; border-top: 1px solid var(--line); border-bottom: 0; background: var(--canvas); text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: none; }
+      .grid-table tr.group:first-child th { border-top: 0; }
+      .dialog .grid-table th, .dialog .grid-table td { padding: 5px 6px; font-size: 11.5px; }
+      /* ------------------------------------------------------------------------------------------
+         The template-first model. Additions only: a rule that already exists above is composed,
+         never restyled, so a carried state keeps its bytes.
+         ------------------------------------------------------------------------------------------ */
+      .kpi-value.attention { color: #c43501; }
+      /* The status line's identity: the plan revision, its frozen template and the instant it
+         went in force, on one row above the numbers. */
+      .status-id { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+      .status-id .big { font-size: 15px; font-weight: 600; }
+      .status-id .who { color: var(--muted); font-size: 12.5px; }
+      /* A numbered step in the not-revised state's reason list. */
+      .reasons { margin: 10px 0 0; padding: 0 0 0 18px; font-size: 12.5px; line-height: 19px; color: var(--ink-2); }
+      .reasons li { margin-bottom: 4px; }
+      /* Kinds above channels: the matrix of what the revision carries. */
+      .matrix { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+      .matrix th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 11.5px; color: var(--muted); font-weight: 500; }
+      .matrix td { padding: 6px 8px; border-bottom: 1px solid var(--hair); }
+      .matrix tr:last-child td { border-bottom: 0; }
+      .matrix td.mid, .matrix th.mid { text-align: center; }
+      .matrix .yes { color: var(--ink); }
+      .matrix .off { color: var(--muted); }
+      .matrix tr.selected td { background: var(--brand-soft); }
+      /* A scope chip row inside the editor's details. */
+      .detail-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+      .detail-line b { font-weight: 600; }
+      /* The editor's kind block: the chosen kind's channels, then that channel's form. */
+      .kind-block { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--hair); }
+      .kind-block:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+      .kind-block > .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+      .kind-block > .cap b { font-size: 13px; }
+      .ch-tabs { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+      .ch-tabs .chip { border: 1px solid var(--line); background: var(--surface); }
+      .ch-tabs .chip.active { background: var(--field); border-color: var(--control-line); font-weight: 600; }
+      .ch-tabs .chip .off { color: var(--muted); font-weight: 400; }
+      /* The In force rail: grouped by the frozen revision the plan holds. */
+      .frozen-group { padding: 7px 0; border-top: 1px solid var(--hair); }
+      .frozen-group:first-child { border-top: 0; padding-top: 0; }
+      .frozen-group .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); }
+      .frozen-group .cap b { color: var(--ink); font-size: 12px; font-weight: 600; }
+      .frozen-group .row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 12px; }
+      .frozen-group .row .when { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .frozen-group .row .badge { font-size: 10.5px; }
+      /* The change-notice dialog's per-channel bodies. */
+      .notice-chan { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hair); }
+      .notice-chan:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+      .notice-chan > .cap { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+      .notice-chan > .cap b { color: var(--ink); font-size: 12.5px; font-weight: 600; }
+      /* Applies to: a Divider above the block, then one compact row of capsule pills. Each pill is
+         one object in two segments - the Include or Except word in a filled left segment, then the
+         type and value - with the close control inside the right end, and the two verbs together
+         beside the list (owner 2026-12-02; FR-88, FR-89, AC-95). The pills wrap; there is no
+         shadow beyond the surface's own. */
+      .divider { height: 1px; margin: 14px 0 0; background: var(--line); }
+      .applies-verbs { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .app-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+      .app-pill { display: inline-flex; align-items: stretch; min-height: 28px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); overflow: hidden; }
+      .app-pill .seg { display: inline-flex; align-items: center; padding: 0 10px; border-right: 1px solid var(--line); background: var(--field); color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+      .app-pill.include .seg { border-right-color: color-mix(in srgb, var(--brand) 24%, var(--surface)); background: var(--brand-soft); color: var(--brand); }
+      .app-pill .txt { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px 0 11px; font-size: 12.5px; white-space: nowrap; }
+      .app-pill .txt .type { color: var(--muted); font-size: 11.5px; }
+      .app-pill .txt .dot { color: var(--muted); font-size: 11px; }
+      .app-pill .txt .val { color: var(--ink); }
+      .app-pill .rm { display: inline-grid; place-items: center; width: 26px; align-self: stretch; margin: 0; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; line-height: 1; cursor: pointer; }
+      .app-pill .rm:hover { color: var(--ink); }
+      .app-empty { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+      /* The retry selection: a Fluent checkbox column, drawn at the row's start. Only a retryable
+         failed row carries one; a terminal row has no checkbox and no retry (FR-53). */
+      .sel-cell { width: 30px; padding-right: 2px !important; }
+      .cbox { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); color: transparent; vertical-align: middle; }
+      .cbox.on { border-color: var(--brand-bg); background: var(--brand-bg); color: #fff; }
+      /* Schedule & content: one row per slot, drawn as three columns - the kind, the schedule with
+         its resolved instant, then every channel the slot carries as its own labelled line. A
+         channel that carries nothing is omitted, so three empty channels no longer hold three blank
+         columns; the inbox is the last line wherever the slot carries SMS (FR-76, owner
+         2026-12-02). The line is the link and opens the dialog on that channel. */
+      .slot-grid { display: flex; flex-direction: column; }
+      .slot-head, .slot-main { display: grid; grid-template-columns: 116px 224px minmax(0, 1fr); gap: 14px; }
+      .slot-head { padding: 0 0 5px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--ink-2); }
+      .slot-row { padding: 10px 0; border-bottom: 1px solid var(--hair); }
+      .slot-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+      .slot-main { align-items: start; }
+      /* The kind keeps its own column; the grip sits beside it. */
+      .slot-kind { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; font-weight: 600; line-height: 17px; }
+      .slot-kind .grip { flex: none; color: var(--muted); font-size: 12px; line-height: 1; }
+      /* The schedule: the offset in words is what the officer scans, so it keeps its weight and the
+         resolved instant sits muted beneath it as a consequence (owner, 2026-12-02; AC-96). */
+      .slot-when .off { font-size: 13.5px; line-height: 19px; font-weight: 600; color: var(--ink-2); }
+      .slot-when .off b { font-weight: 700; color: var(--ink); }
+      .slot-when .res { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--muted); }
+      /* The content column: one line per channel, a fixed right-aligned label gutter then the
+         snippet or the inheritance, the whole line the link. */
+      .slot-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .slot-line { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 10px; align-items: baseline; width: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: 11.5px; line-height: 15px; text-align: left; color: var(--brand); cursor: pointer; }
+      .slot-line .lbl { text-align: right; color: var(--muted); font-size: 11px; font-weight: 600; }
+      .slot-line .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .slot-line .val.inh { display: inline; color: var(--muted); text-decoration: underline dotted; text-underline-offset: 2px; }
+      .slot-line .val.none { color: var(--muted); }
+      .slot-needs { font-size: 11.5px; line-height: 15px; font-weight: 600; color: #c43501; }
+      .cell { min-width: 0; font-size: 11.5px; line-height: 15px; }
+      .snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; text-align: left; color: var(--brand); cursor: pointer; }
+      .inh { display: block; padding: 0; border: 0; background: none; font: inherit; line-height: inherit; text-align: left; color: var(--muted); text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer; }
+      .inh .src { display: block; margin-top: 1px; font-size: 10.5px; text-decoration: none; }
+      .inh.inline { display: inline; font-size: 11.5px; }
+      .none { color: var(--muted); }
+      /* The slot dialog: the Inherits / Own choice sits above the channel tabs because it decides
+         whose content the editor is editing (FR-70, owner 2026-12-02). */
+      .msg-choice { padding: 9px 11px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--field); }
+      .msg-choice .cap2 { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); }
+      .msg-choice .cap2 b { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+      .choice-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 5px; }
+      .msg-choice .note { margin: 6px 0 0; }
+      .radio { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; line-height: 20px; color: var(--ink); }
+      .radio-mark { width: 16px; height: 16px; flex-shrink: 0; display: inline-grid; place-items: center; border: 1px solid var(--control-line); border-radius: 50%; background: var(--surface); }
+      .radio.on .radio-mark { border-color: var(--brand); }
+      .radio.on .radio-mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+      .dialog .gapless { margin: 0; }
+      .caption-line { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
+      /* The Add target dialog: the type column first, then that type's own value list. */
+      .dialog .picker-body { border: 1px solid var(--control-line); border-radius: 6px; overflow: hidden; }
+      .dialog .type-list { padding: 7px; }
+      .dialog .value-list { min-height: 216px; }
+      .picker-body { display: grid; grid-template-columns: 176px minmax(0, 1fr); }
+      .type-list { border-right: 1px solid var(--line); padding: 6px; display: flex; flex-direction: column; gap: 1px; }
+      .type-opt { display: block; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; font: inherit; font-size: 12.5px; text-align: left; color: var(--ink); }
+      .type-opt.active { background: var(--field); font-weight: 600; }
+      .type-opt:disabled { color: var(--muted); }
+      .type-opt small { display: block; margin-top: 1px; font-size: 10.5px; line-height: 13px; color: var(--muted); font-weight: 400; }
+      .value-list { padding: 8px 10px; }
+      .value-list .cap2 { margin-bottom: 4px; font-size: 11px; color: var(--muted); }
+      .value-opt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 6px; border-radius: 4px; font-size: 12.5px; }
+      .value-opt:hover { background: var(--field); }
+      .value-opt .count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+      .value-opt.selected { background: var(--brand-soft); font-weight: 600; }
+      .value-opt .pick { color: var(--brand); }
+      /* The matching-events preview: a read-only list in the rail, beside the form, never a step. */
+      .aside-cap { margin: 0 0 4px; font-size: 10.5px; color: var(--muted); }
+      .match-list { display: flex; flex-direction: column; }
+      .match { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+      .match:first-child { border-top: 0; padding-top: 0; }
+      .match .nm { color: var(--ink); }
+      .match .mt { display: flex; align-items: baseline; gap: 6px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+      /* A slot's offset in words, with the instant it resolves beneath (FR-70, AC-96). */
+      .slot-words b { font-weight: 600; }
+      .slot-words small { display: block; margin-top: 1px; color: var(--muted); font-size: 11px; }
+      /* ------------------------------------------------------------------------------------------
+         The 2026-12-03 amendment: the plan page's rail, the Deliveries status select and the
+         template editor's slot-less change body (FR-32, FR-70, FR-95, AC-50, AC-92).
+         ------------------------------------------------------------------------------------------ */
+      /* The plan page's two columns: the plan line, the controls, the instances and the deliveries on
+         the left; the KPI counts, the per-channel recipients and the one-line history on the right
+         (AC-92). There is no Frozen-pair panel: those facts are on the plan line. */
+      .plan-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+      .plan-grid > .col { min-width: 0; }
+      .plan-grid .panel { margin-bottom: 14px; }
+      .rail-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+      .rail-kpis .kpi { min-height: 86px; padding: 9px 10px; }
+      .rail-kpis .kpi-value { font-size: 22px; }
+      .rail .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .rail .stat .n { font-size: 18px; line-height: 24px; }
+      /* History is a one-line disclosure in the rail - "3 earlier revisions" - not a third state
+         and not a panel (N-12, AC-92). */
+      .history-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 12.5px; }
+      .history-line .hl-title { font-weight: 600; }
+      .history-line .hl-note { margin-left: 8px; color: var(--muted); font-size: 11.5px; }
+      /* The Deliveries status control is a select, not a chip row: its derived Retryable failures
+         option carries the count in its own label (FR-32, AC-50). */
+      .dd { position: relative; }
+      .dd-trigger { height: 28px; display: inline-flex; align-items: center; gap: 8px; padding: 0 8px 0 10px; border: 1px solid var(--control-line); border-radius: 4px; background: var(--surface); font: inherit; font-size: 12px; color: var(--ink); white-space: nowrap; cursor: pointer; }
+      .dd-trigger .chev { color: var(--muted); }
+      .dd-list { position: absolute; z-index: 30; top: 33px; left: 0; min-width: 210px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+      .dd-opt { padding: 5px 8px; border-radius: 4px; font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+      .dd-opt.sel { background: var(--field); font-weight: 600; }
+      /* The template editor's change body: the revision's own content, drawn beside the slot list and
+         never as a slot (FR-70, FR-95). */
+      .change-sep { display: flex; align-items: center; gap: 10px; margin: 14px 0 6px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .change-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+      .change-grid { padding: 4px 0 2px; }
+      .change-grid .slot-kind { color: var(--ink-2); }
+      /* The preview dialog: a summary line, then its twelve compact blocks. */
+      .pv-summary { display: flex; flex-wrap: wrap; gap: 3px 14px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--field); font-size: 11.5px; color: var(--ink-2); }
+      .pv-summary b { font-weight: 600; color: var(--ink); }
+      .pv.compact { margin-bottom: 7px; }
+      .pv.compact .pv-cell { min-height: 0; padding: 6px 9px; }
+      .pv.compact .pv-head { padding: 5px 10px; }
+      /* A landing grid's trailing row menu: a kebab whose open menu carries icon-bearing items, drawn
+         under the trigger as the v2-shell reference draws it (Q9, owner 2026-12-07). */
+      .grid-table td.action { position: relative; text-align: right; padding-left: 0; }
+      .row-kebab { width: 26px; height: 26px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); }
+      .row-menu { position: absolute; right: 0; top: 32px; z-index: 5; min-width: 188px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18); text-align: left; }
+      .row-menu button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 4px; background: none; font: inherit; font-size: 12.5px; color: var(--ink); text-align: left; cursor: pointer; }
+      .row-menu button svg { flex: none; color: var(--ink-2); }
+      /* The plans landing's Plan cell: the state chip, then its in-force or cancelled date beneath. */
+      .plan-chip { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2); font-size: 11px; white-space: nowrap; }
+      .plan-chip.inforce { border-color: color-mix(in srgb, var(--ok) 35%, var(--surface)); background: var(--ok-soft); color: var(--ok); }
+      .plan-chip.cancelled { background: var(--field); color: var(--muted); }
+      .plan-cell { align-items: flex-start; }
+      /* The Template cell's second line is the template's own description (v5, FR-97/AC-106): the same
+         grey 10.5 px sub-line as every other cell-stack, kept to one line so a longer description can
+         never grow the row - it clips with an ellipsis inside the 24% column instead. */
+      .plan-desc { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      /* The plans landing's lifetime rule: one footnote under the panel, not a banner (Grill 6, Q9). */
+      .plans-foot { margin: 8px 2px 0; font-size: 11.5px; line-height: 16px; }
+      /* ------------------------------------------------------------------------------------------
+         Grill 3 (2026-12-07): the editor's Variables tab (Q6), its rail disclosures (Q6) and the
+         slot dialog's three-step wizard (Q8i). Additions only.
+         ------------------------------------------------------------------------------------------ */
+      /* The panel's tab strip - the shape 28 draws above its tabs: a row of tabs, the chosen one
+         underlined in the brand, each carrying its own count, so the two panes switch (Q6). */
+      .panel-tabs { display: flex; align-items: stretch; gap: 2px; margin: 0 0 10px; border-bottom: 1px solid var(--line); }
+      .panel-tab { position: relative; display: inline-flex; align-items: baseline; gap: 7px; padding: 5px 10px 9px; border: 0; border-radius: 4px 4px 0 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--muted); cursor: pointer; }
+      .panel-tab:hover { background: var(--field); }
+      .panel-tab .n { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .panel-tab.on { color: var(--ink); font-weight: 600; }
+      .panel-tab.on .n { color: var(--ink-2); font-weight: 400; }
+      .panel-tab.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--brand); }
+      /* The Variables tab is a reference list - the atom, what it resolves to and where - never a
+         control: the body keeps the atoms the officer typed (Q7a). */
+      .var-cap { margin: 12px 0 4px; font-size: 11px; color: var(--muted); }
+      .var-cap:first-child { margin-top: 0; }
+      .var-list { display: flex; flex-direction: column; }
+      .var-row { display: grid; grid-template-columns: 152px minmax(0, 1fr) 176px; gap: 14px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--hair); font-size: 12px; }
+      .var-row:first-child { border-top: 0; padding-top: 0; }
+      .var-row .tok { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: var(--ink); }
+      .var-row .what { color: var(--ink-2); }
+      .var-row .where { color: var(--muted); font-size: 11.5px; }
+      /* A rail disclosure: the plan page's one-line History row carries a collapsed body, so
+         Revisions and In force stay on the rail without their prose (Q6). */
+      .rail-disc .disc-body { padding: 10px 13px 12px; border: 1px solid var(--line); border-top: 0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; background: var(--surface); }
+      .rail-disc .disc-body > .note:last-child { margin-bottom: 0; }
+      /* The slot dialog's three steps, on the reason editor's vertical rail (Q8i): Message,
+         Content, Preview, with the four channel tabs inside Content. */
+      .wizard-body { display: grid; grid-template-columns: 204px minmax(0, 1fr); }
+      .v-stepper { border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; }
+      .v-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px; border-radius: 6px; }
+      .v-step.current { background: var(--field); }
+      .bubble { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--control-line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 11px; font-weight: 600; flex: 0 0 auto; }
+      .v-step.done .bubble { border-color: var(--brand); background: var(--brand); color: #fff; }
+      .v-step.current .bubble { border: 2px solid var(--brand); color: var(--brand); }
+      .v-label { display: flex; flex-direction: column; gap: 2px; padding-top: 3px; }
+      .v-label b { font-size: 12.5px; line-height: 16px; color: var(--muted); font-weight: 400; }
+      .v-step.current .v-label b { color: var(--ink); font-weight: 600; }
+      .v-step.done .v-label b { color: var(--ink-2); }
+      .v-label span { color: var(--muted); font-size: 11px; line-height: 15px; }
+      .v-connector { width: 1px; height: 16px; margin-left: 20px; background: var(--line); }
+      .wizard-pane { padding: 12px 20px 8px 18px; min-width: 0; }
+      /* The Preview step's labelled sample: the fixed event, a sample sentence, a sample recipient -
+         it writes nothing (AC-105). */
+      .sample-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px 6px 0 0; background: var(--field); font-size: 12px; color: var(--ink-2); }
+      .sample-head .lbl { padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); font-size: 10.5px; font-weight: 600; }
+      .sample-head .who { margin-left: auto; color: var(--muted); font-size: 11px; }
+      .sample-grid { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 6px 6px; background: var(--surface); }
+      .sample-cell { padding: 9px 11px; border-left: 1px solid var(--hair); border-top: 1px solid var(--hair); }
+      .sample-cell:nth-child(-n + 2) { border-top: 0; }
+      .sample-cell:nth-child(odd) { border-left: 0; }
+      .sample-cell .lbl { margin-bottom: 5px; font-size: 11px; font-weight: 600; color: var(--muted); }
+      .sample-cell .txt { font-size: 11.5px; line-height: 17px; color: var(--ink-2); }
+      .sample-cell .rec { display: block; margin-top: 5px; color: var(--muted); font-size: 10.5px; }
+      /* ------------------------------------------------------------------------------------------
+         The Add-a-slot wizard's Message step (39b, owner 2026-12-04): the kind is a fixed value, the
+         five presets are the first choice and the offset repeats the words it will write. The rail,
+         the bubbles and the foot are the slot dialog's - this is no second stepper.
+         ------------------------------------------------------------------------------------------ */
+      .preset-list { display: flex; flex-direction: column; border: 1px solid var(--control-line); border-radius: 6px; background: var(--surface); overflow: hidden; }
+      .preset-row { display: grid; grid-template-columns: 18px minmax(0, 1fr) 196px; gap: 10px; align-items: center; padding: 7px 10px; border-top: 1px solid var(--hair); font-size: 12.5px; }
+      .preset-row:first-child { border-top: 0; }
+      .preset-row.on { background: var(--brand-soft); }
+      .preset-row.on .radio-mark { border-color: var(--brand); }
+      .preset-row.on .radio-mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--brand); }
+      .preset-row .words { color: var(--ink-2); font-weight: 600; }
+      .preset-row .words b { font-weight: 700; color: var(--ink); }
+      .preset-row .res { color: var(--muted); font-size: 11px; text-align: right; white-space: nowrap; }
+      .offset-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .offset-row .input { display: inline-flex; align-items: center; justify-content: space-between; gap: 6px; width: 104px; }
+      .offset-row .input.num { width: 58px; justify-content: flex-start; }
+      .offset-row .input .chev { color: var(--muted); }
+      .offset-words { display: flex; flex-direction: column; padding-left: 12px; border-left: 1px solid var(--line); }
+      .offset-words .off { font-size: 13.5px; line-height: 19px; font-weight: 600; color: var(--ink-2); }
+      .offset-words .off b { font-weight: 700; color: var(--ink); }
+      .offset-words .res { margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+      /* ------------------------------------------------------------------------------------------
+         v7 (2026-12-10): the Kind cell's Badge and the Member cell drawn as a link. Additions only,
+         so the states this recut does not touch keep their bytes.
+         ------------------------------------------------------------------------------------------ */
+      /* Muted is a Fluent Badge in its subtle (grey) appearance; Blocked is the warning one, which
+         .badge.warn already paints. No drawn variant carries the subtle fill, so it is named here. */
+      .badge.subtle { background: var(--field); color: var(--ink-2); }
+      /* The Member cell is an anchor, not a button: the same two-line drawing with the name in the
+         brand colour and no underline - the treatment .link and .cell-link already give a link. */
+      a.member-link { color: var(--brand); text-decoration: none; }
+      /* ------------------------------------------------------------------------------------------
+         v8 (2026-12-10): 43 paginates at ten rows, and its footnote leaves the panel foot.
+         ------------------------------------------------------------------------------------------ */
+      /* The pager row is the members landing's panel foot (22): the page count on the left, the two
+         verbs at 26 px on the right with Previous disabled on page 1. */
+      .panel-foot.pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .panel-foot.pager .btn { height: 26px; }
+      .panel-foot.pager .pager-verbs { display: flex; align-items: center; gap: 6px; }
+      /* The footnote under a paginated panel keeps the muted 11.5 px line it had in the panel foot,
+         now in the plans landing's under-panel shape because the foot holds the pager. */
+      .mutes-foot { margin: 8px 2px 0; font-size: 11.5px; line-height: 16px; color: var(--muted); }
+      /* ------------------------------------------------------------------------------------------
+         v9 (2026-12-10): the page's create verb and the create dialog its two branches open
+         (Grill round 3). Additions only, so the states this recut does not touch keep their rules.
+         ------------------------------------------------------------------------------------------ */
+      /* A field's chosen value: the .input field with the drawn chevron at its trailing edge, the
+         way a Fluent Combobox and Dropdown place it - not the mid-field glyph 49's slot line prints. */
+      .field-select { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .field-select > .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      /* ------------------------------------------------------------------------------------------
+         v10 (2026-12-10): the create dialog's event branch, its text fields and the two MessageBars.
+         Additions only; each new class is scoped so no other state's bytes move.
+         ------------------------------------------------------------------------------------------ */
+      /* A dialog's multi-line field: the three-row Textarea, on the drawing 31's reason field uses.
+         Its own class, because 31 carries that drawing in its own signed stylesheet. */
+      .dialog textarea.ta { width: 100%; height: auto; min-height: 69px; resize: none; padding: 8px 10px; background: var(--surface); font-size: 12.5px; line-height: 17px; }
+      /* The line under a capped field: the hint on the left, the character count on the right. */
+      .field-note { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .field-note .counter { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      /* A MessageBar inside a dialog body sits flush - the body's own gap already spaces it. */
+      .dialog-body .msgbar { margin: 0; }
+      /* The warning intent of the same bar: Fluent changes the appearance, not the shape. */
+      .msgbar.warn { border-color: #f0c8b4; background: #fdf3ef; color: #6b2a12; }
+      /* A checkbox option is the radio row's shape with the Fluent checkbox drawing in place of the
+         circle, so the two option rows in one dialog keep one rhythm. */
+      .check-opt { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; line-height: 20px; color: var(--ink); }
+      .choice-row .check-opt .cbox { flex: 0 0 auto; }
+      /* The create dialog's setting block: one Fluent Card - a neutral hairline, the large radius,
+         its own padding and the subtle canvas tint - so the dialog reads banner, panel, then the
+         fields that describe how the preference is recorded. */
+      .set-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--canvas); }
+      /* Two fields on one line, where the pair is one decision: Channel beside Duration on the block
+         branch. */
+      .dialog-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+      /* The grouped landing: the member's own badge counts, the Covers tail, and the member page's
+         number beside its name. */
+      .status-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .cover-more { color: var(--muted); font-size: 11.5px; }
+      .id-no { color: var(--muted); font-size: 15px; font-weight: 400; font-variant-numeric: tabular-nums; }
+</style>
+  </head>
+  <body data-state="43d-member-detail">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#">Events</a>
+        <a href="#" class="active">Notifications</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Notifications</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Notifications submenu">
+            <a href="#/notifications/templates">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.6" y="2.4" width="10.8" height="11.2" rx="1.3" />
+                <path d="M5.2 5.8h5.6M5.2 8.2h5.6M5.2 10.6h3.4" />
+              </svg>
+              Templates
+            </a>
+            <a href="#/notifications/deliveries">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.4 8.1 13.5 2.9 10.4 13.2 7.4 9.1 2.4 8.1Z" />
+                <path d="M7.4 9.1 13.5 2.9" />
+              </svg>
+              Deliveries
+            </a>
+            <a href="#/notifications/plans">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.6" y="3.2" width="10.8" height="10.4" rx="1.3" />
+                <path d="M2.6 6.4h10.8M5.6 2.2v2.2M10.4 2.2v2.2" />
+                <path d="m5.6 9.5 1.6 1.6 3.2-3.3" />
+              </svg>
+              Plans
+            </a>
+            <a href="#/notifications/mutes-blocks" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+                <path d="m2.6 2.6 10.8 10.8" />
+              </svg>
+              Mutes & blocks
+            </a>
+            <a href="#/notifications/reasons">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3.4h10v9.2H3z" />
+                <path d="M5.4 6.2h5.2M5.4 8.6h5.2M5.4 11h3" />
+              </svg>
+              Reasons
+            </a>
+            <a href="#/admin/defaults">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.6 5h4.2M9.8 5h3.6M2.6 11h2.4M8 11h5.4" />
+                <circle cx="8.2" cy="5" r="1.6" />
+                <circle cx="6.4" cy="11" r="1.6" />
+              </svg>
+              Defaults
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="mock-page">
+<div class="mock-head">
+        <div>
+          <div class="mock-crumb"><button class="link">← Back to live mutes and blocks</button></div><div class="mock-title-row"><h1 class="mock-title">Adaeze Okonkwo (Female, 34y) <span class="id-no">· M-0431</span></h1></div>
+          <p class="mock-meta">3 live preferences · 2 mutes · 1 channel block · the lift for each sits on its own row.</p>
+          
+        </div>
+        <div class="head-controls"><button class="icon-btn" aria-label="Refresh"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg></button>
+          <button class="btn primary">New mute or block</button></div>
+      </div>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Live mutes and blocks</h2>
+          <span class="meta">3 in view</span>
+        </div>
+        <div class="panel-body">
+          <table class="grid-table" aria-label="Live mutes and blocks for Adaeze Okonkwo">
+            <colgroup><col style="width: 14%" /><col style="width: 38%" /><col style="width: 16%" /><col style="width: 17%" /><col style="width: 15%" /></colgroup>
+            <thead><tr><th>Status</th><th>Scope or channel</th><th>How it was set</th><th>Ends</th><th><span class="sr-only">Action</span></th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge subtle">Muted</span></td><td>Communion Week (period)</td><td>Member</td><td class="nw">12 Dec 2026</td><td class="action"><button class="btn small">Unmute</button></td></tr>
+              <tr><td><span class="badge subtle">Muted</span></td><td>Sunday Service (event)</td><td>Member</td><td class="nw">19 Dec 2026</td><td class="action"><button class="btn small">Unmute</button></td></tr>
+              <tr><td><span class="badge warn">Blocked</span></td><td>WhatsApp</td><td>Member</td><td class="nw">18 Jan 2027</td><td class="action"><button class="btn small">Unblock</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="note">The lift records the actor, the method, the reference and the time. Nothing already skipped is sent, and each preference ends by itself on its date.</p>
+      </main>
+    </div>
+  </body>
+</html>

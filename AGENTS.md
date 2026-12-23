@@ -311,8 +311,9 @@ reintroduce them silently.
 
 ## 14. Mockups
 
-- Visual mockups live in `mockups/` at the repository root, and that folder is **git-ignored**. A mock is
-  a local review artifact, not source: never commit it and never cite a versioned path for it.
+- Visual mockups live in `mockups/` at the repository root, and that folder is **tracked in the
+  repository** (owner, 2026-12-23: no longer git-ignored; checked in to origin). A mock is a
+  versioned review artifact: cite its repo path and link it from the index `documents/mock-links.md`.
 - To build or refresh one, follow `.opencode/skills/mock-build/SKILL.md`: one live image per state, the
   complete shell, numbers that describe the rows, a 1:1 comparison against the archived previous version,
   and a signed catalogue entry.
@@ -320,6 +321,8 @@ reintroduce them silently.
   states the **folder that holds the image** (mockups/<set>/, absolute when the session works in a worktree), as
   well as the state, its hash and what changed. A signature is given against a file the owner can open; an image
   the owner cannot locate is not a signature (owner, 2026-11-25).
+- `documents/mock-links.md` is the repo index of mock links: GitHub links to the mocks cut in rounds
+  and to the catalogued mock states, kept updated when mocks are cut or re-cut.
 - The durable record is the spec and the round doc. Regenerate a mock locally when a screen changes;
   `documents/` must not hold mock images.
 - Do not put real member data, contact values, bearer tokens or session credentials into a mock or its

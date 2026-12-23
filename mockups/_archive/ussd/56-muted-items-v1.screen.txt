@@ -1,0 +1,8 @@
+          case 'muted-items':
+            text = [
+              'Muted items',
+              '1 Communion Service · 9 Dec 2026',
+              '2 Communion week · 7 Feb 2027',
+              '9 Back'
+            ].join('\n');
+            break;

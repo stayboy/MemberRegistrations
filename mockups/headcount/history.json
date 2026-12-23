@@ -1,0 +1,633 @@
+{
+  "set": "headcount",
+  "states": {
+    "01-read-first": {
+      "live": "mockups/headcount/01-read-first.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "f1b4769447504629575d925c87838cb13a965783ce51140a49bbd47470ec3d37",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/01-read-first-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "a2e18783eef3018fd6b6d7fe9c51878806d9c7a9d3946ccc860f4aa265699a9a",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/01-read-first-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "131654bd7e6d7ccb828b58bf6e3c557129f8fcd971c64e2bafac313c99df4cb7",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/01-read-first-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "65f5185279551f74eb3dfcc4b4c6d668e66cb10983ba697daf86c46ee9e7ed1b",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/01-read-first-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "16998bcc453a0090374d517ffc5418a093d10bda5bff8f77768656106cbecade",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/01-read-first-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "4f19041a6771db1737439bf0e515d910e4b6c6c40673eb47e31c3348369dbce0",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "02-record-adult": {
+      "live": "mockups/headcount/02-record-adult.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "9d1bf69eadf39199ec68651810fc7c40fb14760af5489917e40742c521505379",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/02-record-adult-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "26a46425230655c3600c8cbabd509bde067019dae8916b7ad9755d58892a70b0",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/02-record-adult-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "e5937019cf49dcc43cc5811183c7c5815887408a39dbf2e2f4e27eca5eefaba5",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/02-record-adult-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "53f8a6484914864ae2eed6416833c7a6bce7b21106cead8bef80d25a9c48bf9d",
+          "change": "retired mixed: presbyters lane replaces the mixed entry; four live lanes in every dialog",
+          "archived": "mockups/_archive/headcount/02-record-adult-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "d40d02defcd9efd7216572bf9a456aada1cd87b27bf3589a6b9834b7ad3cfa7f",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/02-record-adult-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "ab2b23a26d2c8e50285115b089a7338cc7b65d777fbd368d895d3a564b1fc221",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/02-record-adult-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "853c097cad27897aa27cf908f88e67a0a886c642f4caec1d4631b3e3a51182af",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "03-record-presbyters": {
+      "live": "mockups/headcount/03-record-presbyters.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "463a62b682fe9d8d2a49fd046463ce7716d61ec7f62d2a29c423aecfbfab158a",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/03-record-mixed-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "31b28fe92054e534ac1da898a3e6196cc665bf5a4f36dcc8213a8334e7f194fc",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/03-record-mixed-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "163cf1c4fa8c420eba91f4e682d88667c2ecc0b3496cfe06b8682f96d1bef1c4",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/03-record-presbyters-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "7f38f81643eaf0d21bcab610fd94138ba37868b835c39517545b2c6830290553",
+          "change": "retired mixed: presbyters lane replaces the mixed entry; four live lanes in every dialog",
+          "archived": "mockups/_archive/headcount/03-record-presbyters-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "be01109f9c5af822cc1295995137894ef4339ec81926198b7cabfab42467ef76",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/03-record-presbyters-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "9ef1bd477f0e43ea0f2afab611e634fe3de7d6cf3cebeda50ed53d9143e63dfb",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/03-record-presbyters-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "f866d1c22648c572e9ded19fc355bb7cc9521f5eb0383616f0f09e96b7e106df",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "04-correct-dialog": {
+      "live": "mockups/headcount/04-correct-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "7b73f00fd000ec6b077e165cb6432cf7610dd0321614c7f5b02c55f32e8b0d5c",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "6f0a3c33cc5136726ed5da2fdea04febe2cc5737746f2a9378ff8e4715e6b082",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "a6862d7426cbe4397853c9a5fec3a72ee2fce12e27a0c9f2ca6337b05e57d84d",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "2bd19b195b74cee4c4fb062adc449ba467236059daddc6f5914a3941cc0ff4a3",
+          "change": "retired mixed: presbyters lane replaces the mixed entry; four live lanes in every dialog",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "e5db2231d304b1eaf8fd2578cb3469202f79341083ca3a852dcc461b98257e8c",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "be594617d355362288f5fb57fd3a6d1abeca2e3e0cc48f901b08fecd7c815b4f",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/04-correct-dialog-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "75f8552611c9d6be02eba90fb1183ac92646f83db694f8371f713477e1f8fa62",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "05-history": {
+      "live": "mockups/headcount/05-history.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "b751bc111de3021d066e3a23ec6edc9b3e8976bd364a0ef83938327eb972ff46",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/05-history-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "422443daabe40ddc24f791a4d86bf4fe5adeaa5a11cd2e2ccfc21a0de23356d0",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/05-history-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "7e7e8b865fa22dc470d0f7f2d31d2178f9471b7287b5b0e4fe37fa37bc5064dd",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/05-history-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "2b63dacfa626f66294464c5e0ac33093233d31f290effd6d7f11181509afd58f",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/05-history-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "39582f89e7cef96c20ba0de3e0b4ec9bd272e9516211489b6eb653b020003702",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/05-history-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "6bf65f7b1ab5f5b112ba842d5d8d6577ec1fb92cee2886d45578822e9874b3df",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/05-history-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "3f2612aec4bd8c68bc111aa31230b57665e6e41ce0c79883fbfd10a64d9878b5",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "06-empty": {
+      "live": "mockups/headcount/06-empty.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6665db7e2f34c06ae58209396d73fe1dfe868ed1e6af111a609a56d8a669185b",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/06-empty-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "3b3a4639d4c6084e6d5590e3fffe719cad1b0717063c6c6f6d7609266c09efe8",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/06-empty-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ce3f6764e5662a0e7251e3234fbdc13aedecbe61b26fe33033e7ac3ca0995c32",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/06-empty-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "bf2346c50f53dd1a2d7a259a1e56f5d44a9ad7364b66c23217710491ba257765",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/06-empty-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "6bfc4aab36684fa5b68544826c278b39ff3193fd5ef244f4047131eae0e561e1",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/06-empty-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "ce3f6764e5662a0e7251e3234fbdc13aedecbe61b26fe33033e7ac3ca0995c32",
+          "change": "current lanes show their buckets (HC-28)"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "d48a6ae90c5df5a5c273bd65999ea2778152b73b9dba135fee80ee1ceabeccc3",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "07-loading": {
+      "live": "mockups/headcount/07-loading.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "39672b039042be7287ae16e7004039fd6043a0c46e4b7434706d66c903332037",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/07-loading-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b1570569ec1fc87738e2c59f339aacbff15e73d67ff6e8b001e6801b3c662e7a",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/07-loading-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "c4aef167f1c467764fd83cca06980bec85d2bb5153a579e1f2e891a89b992531",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/07-loading-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "f0bfde7435026587bb4675eafd866f98b55228ce77398472860d7725d2e429ba",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/07-loading-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "718eb4e427abc879c2379732f42ba1251e1df3029316f637744d43bf45379f64",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/07-loading-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "2485fdbc859b6b783814a3b01fbf787b561efa48c2ebdc0315506d1e91e59376",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/07-loading-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "69d7621011eb7760d9405937743e9e820ee9662789eea5d849057dc9862ad80e",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "08-error": {
+      "live": "mockups/headcount/08-error.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "895c2c5bbc3b2674e114881ec09e9200ed381dbe82b59cc5b7f40d1ca19332c4",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/08-error-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "44d8d7a664824bd4777a4679fd50e4cbec3f4be8b1fa9c6acb77aa168cfb4be4",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/08-error-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "2e764697544620ff0b5d652a42dc68a310ac476340df2d5cec156da189493e2e",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/08-error-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "66d21c09ccc8cb448414f45dac5958d1db4908b7f9406c78d385c410b87d68dc",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/08-error-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "55f90a9c2e24216cb4c641e0b22bbda75fe428c709cc51dd8ef7cff681a6b613",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/08-error-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "66d21c09ccc8cb448414f45dac5958d1db4908b7f9406c78d385c410b87d68dc",
+          "change": "current lanes show their buckets (HC-28)"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "1dbf31a00f53ec3a1a53f650b956300dc341350d2c65e98b0efc83ec7a805a91",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "09-dark": {
+      "live": "mockups/headcount/09-dark.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "fff0f3796d4feee98e5e7e37f6f69e9e11f992b7ec14e2181f48e94dea34dcf6",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/09-dark-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "c2225af9c7aa0845bc365c88b24b3ba53456045c2bd5e380feaa7e9e4b6360ab",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/09-dark-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "22f516586d0e7b382dd1f6bddc61ee3236d2c267562b26e20b337d7171acd49d",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/09-dark-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "739cde82cf75d28a07d7b0a065126e49bda61fdb4f74fab4ccf29dfe4e01510a",
+          "change": "headcount lanes per recorded lane, FR-9a action row, sentence-case th",
+          "archived": "mockups/_archive/headcount/09-dark-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "a354d580e06447ad97c523a0b1d524749cd3a96749b6ae2e252037e68c4b95b2",
+          "change": "retired mixed: presbyters lane replaces the mixed entry; four live lanes in every dialog",
+          "archived": "mockups/_archive/headcount/09-dark-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "656aef7a00d96debd8e52078b4eb61b19322c9356bed6421bef70864224e2eea",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/09-dark-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "222f02f353823ea8bb8a5ab928c9bdd79e1a9776f660eca79bf42f06b37f6d90",
+          "change": "current lanes show their buckets (HC-28)",
+          "archived": "mockups/_archive/headcount/09-dark-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-15",
+          "sha256": "d759c4e7a0d1cb0cca593377890b320b1d60cc40222bc1a9538f1cdd7ccb6908",
+          "change": "FR-9a: the refresh icon moves immediately before Record headcount"
+        }
+      ]
+    },
+    "10-capture-state": {
+      "live": "mockups/headcount/10-capture-state.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "632463051aa1cc8b11610aae03def16d543457658779c2d9fdbe539266ea39a1",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/10-capture-state-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "c58d01e70e6936e6f0d866931642627c5e6798a1fed5ea902ad190ca9c44f5ba",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/10-capture-state-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "7decb836b67aa652f9ead602b5cd3275f38057edede04ca9930bf5b6546bfd2b",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/10-capture-state-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "6f507845362cf25da3fa3a879c39c4f2e778c0f3f86244b14b4a2413a0687a5d",
+          "change": "current lanes show their buckets (HC-28)"
+        }
+      ]
+    },
+    "11-children-service": {
+      "live": "mockups/headcount/11-children-service.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "863313e0a5cd5a19e44244a13c96f05a04b7406757b24666967a2eae7a24d8bd",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/11-children-service-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "e2b08a7bfe3181e643687d607eb2ef429166f5d1f5dd502e90496f264650da83",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/11-children-service-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "22c8d7c9c73f42706147a91fdfba53bfd4cd0679632b4ad1f7db15c33c10913d",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/11-children-service-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "25bfe1e99edc703a23cbae2be44940d8ded8e23186ca67c869e86b59df06f6f1",
+          "change": "current lanes show their buckets (HC-28)"
+        }
+      ]
+    },
+    "12-mixed-service": {
+      "live": "mockups/headcount/12-mixed-service.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "855c962ba780a848b5918a678175a6d361e5bd45a4d702244d382f2aa339a2b4",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/12-mixed-service-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "7ff32d0916912ef9fc271a8b29098b4151cd0a263e2bd15f7b77bc57ab3cdcf6",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/12-mixed-service-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "a9780752300557896d0f69de41c1bcec6be79987425671e2fefdd73ec6014cd9",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/12-mixed-service-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "84cb505a9c0c2ce6e697852406016afcf4354c06c684129fff3afdfbce8315a6",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/12-mixed-service-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "5cf2ec556803535f04b6169085885d3913cc905a45ee7d4750cfc0d5f921a4de",
+          "change": "retired mixed observation reads in history, not as a current lane row"
+        }
+      ]
+    },
+    "13-headcount-ended": {
+      "live": "mockups/headcount/13-headcount-ended.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "02b4cd5060731b4a3bc8ea22cfba73a5d0794ffacffe9f9bc253fe799eabf143",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/13-headcount-ended-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "a139dc760cc3f8698fa597f5c717fd1279184f14be750b469895da8cdaf0c4af",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/13-headcount-ended-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "73cef392a7046b7ec2ba5381546e064a4ac99bd958afe51300886dbab8099d53",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/13-headcount-ended-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "7e4bda32a6c3335e6894add7a846d7162c787b57560714fa3bafd7faa44fb8dd",
+          "change": "current lanes show their buckets (HC-28)"
+        }
+      ]
+    },
+    "14-headcount-not-live": {
+      "live": "mockups/headcount/14-headcount-not-live.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "aaaeae94ecfe230dd5d731dd3c90c6ee09d55dc6988e1cf33f1e3fddf7ee118c",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/headcount/14-headcount-not-live-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "15b27e4f73c457d478d93eaf51333da1bc46cc779e8ac393d894307935659a00",
+          "change": "shell parity: the collapse control, the eight submenu icons and the real Date and time / Appearance controls",
+          "archived": "mockups/_archive/headcount/14-headcount-not-live-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "6961a51ed9d178734910563d59c98b3f40135e0a8b354f6bb123dcda38e0b121",
+          "change": "headcount lanes per recorded lane, FR-9a trailing refresh icon, sentence-case th",
+          "archived": "mockups/_archive/headcount/14-headcount-not-live-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "b3adef7f109ec41a3e5f4d3397ffb23f2ec9bfab4a37e743d6e8d76e4548ca51",
+          "change": "current lanes show their buckets (HC-28)"
+        }
+      ]
+    }
+  }
+}

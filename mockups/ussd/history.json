@@ -1,0 +1,200 @@
+{
+  "set": "ussd",
+  "states": {
+    "02-member-main": {
+      "live": "mockups/ussd/02-member-main.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "355cc87ca24a9431f37425ed45cbb0b2533fc40b2673672e8d0efb86626de44f",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/02-member-main-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-09",
+          "sha256": "7370f95262a691dff1dc5a4cfaa6c03be01f038e0338c80636557d2d32225612",
+          "change": "the identified main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) on the drawing's existing layout; hand-written because the player cannot render the new menu yet"
+        }
+      ]
+    },
+    "03-presbyter-main": {
+      "live": "mockups/ussd/03-presbyter-main.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "30c5fbbd3d53590ace6e717e33b2b6f7d8354e9242369dad31267e5601cf4b70",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/03-presbyter-main-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-09",
+          "sha256": "a410a509f4bbd314121e85ad1efcebbb5a06b899e0839f2ad1bbc1712b710f85",
+          "change": "the presbyter main menu gains `5 Notifications` before `6 My Profile` and `7 Exit` (N-11) and keeps `Yaw Owusu · presbyter` as its identity line; hand-written because the player cannot render the new menu yet"
+        }
+      ]
+    },
+    "05-my-payments": {
+      "live": "mockups/ussd/05-my-payments.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "298d24621c0f08a345bac1bd2cafab7ae0ee0b303acdbcccb132029171be1442",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/05-my-payments-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-09",
+          "sha256": "056a7e317136ad338d420c02b791be313779cb1fe7ff201c42db8ba18c5ebcc6",
+          "change": "the payments summary splits out of the old one-screen list: this week / this quarter / this year, then the last paid event (Harvest Service - 9 Nov, GHS 20.00) and `1 Top events`; hand-written because the player has no head state for the summary yet; 156 characters at 182"
+        }
+      ]
+    },
+    "44-ussd-console": {
+      "live": "mockups/ussd/44-ussd-console.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "10af5801e3c64b0c92176bf09dfed25b30f7898d6db237be9302ca91b3cbd97d",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/44-ussd-console-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-22",
+          "sha256": "f805a6f36b3f6ab077db1405c157f71e1762e436b6bec2c45805f41a5924663e",
+          "change": "the console on its new default provider, Nalo (120): two frames (#1 the empty keypress, #2 `5`), the profile laid out as identity → `1 Verify contact` → data lines with the attendance and shepherd lines dropped, 103/120 characters",
+          "archived": "mockups/_archive/ussd/44-ussd-console-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-09",
+          "sha256": "4ea25e0f1085a376d230396a50e478e534c674e55cac9748876986df178efecc",
+          "change": "the member menu gains `5 Notifications` before `6 Profile` and `7 Exit` (N-11), so the profile frame is the `6` keypress; two frames (#1 the empty keypress, #2 `6`), the profile frame unchanged at 103/120 characters"
+        }
+      ]
+    },
+    "55-settings": {
+      "live": "mockups/ussd/55-settings.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6772a29584fb4f49fb5fd88aa99b712c2f7072fa8c7726d632c7b462e801238c",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/55-settings-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-10",
+          "sha256": "61e73773474cc7f1388e217bcff9bd759dd507d96cb89639e7d5fb6b00e96af2",
+          "change": "the cadence row is gone with the picker (round `ussd-cadence-retire` Q1/Q4): `1 Muted items`, `2 Blocked channels`, `9 Back`, `00 Main menu`, and the numbering closes up, so the simulator's `settings` keys open the two lists it names; 67 characters at 182"
+        }
+      ]
+    },
+    "55b-settings-nalo": {
+      "live": "mockups/ussd/55b-settings-nalo.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "c5f841262b2a04f20a78a00fff9be8ea5948ed52dff07c3d1f816e0283f98a90",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/ussd/55b-settings-nalo-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-10",
+          "sha256": "d91a65c2aec709e65157c91a1bbb4ab58587b7e79d8c3e82e475ae93dc2201c0",
+          "change": "the same re-cut at Nalo 120 on the short glossary forms: `Settings`, `1 Muted`, `2 Blocked`, `9 Back`, `00 Main menu`, with no cadence row (round `ussd-cadence-retire`); 46 characters at 120"
+        }
+      ]
+    },
+    "57-blocked-channels": {
+      "live": "mockups/ussd/57-blocked-channels.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "2c6e704960f8625b173dfc036a710e0dca10d73af299e1849919c1f5c7a05d0e",
+          "change": "the blocked-channels list drew the live block as one unnumbered row (`SMS · 7 Feb 2027`) above `1 Add a block`, so the block had no key and its detail was unreachable; hand-written because the player had no notification states yet",
+          "archived": "mockups/_archive/ussd/57-blocked-channels-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-10",
+          "sha256": "21752714efd43ca4a0426adf59f06e2e71673e3dc5ff1469b84a0a2524e32f5c",
+          "change": "re-cut so every block row is selectable: `1 Add a block` first, then the blocks numbered from `2` with their end dates (`2 Email - until 9 Dec`, `3 SMS - until 7 Feb`), and `00 Main menu` in the footer; the unnumbered row was the defect (N-11, round ussd-notification-code Q12); 92 characters at 182, hand-written because the build cannot render these states yet"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-10",
+          "sha256": "4ff897d9ecfc25e3a81afbb7d95757e8965dd1c2ccf2170a167a25891ef97abf",
+          "change": "the rows' end dates agree with the muted row `56` names (`Communion Service · 9 Dec 2026`) and with the block's own detail (`62`): `2 Email - until 9 Dec 2026` and `3 SMS - until 9 Dec 2026`, where v2 dropped the year on both and put the SMS block at 7 Feb; 102 characters at 182"
+        }
+      ]
+    },
+    "60-cadence": {
+      "retired": {
+        "at": "2026-12-10",
+        "reason": "the global cadence picker was removed from the handset (round `ussd-cadence-retire` Q1): a register-wide kind filter has no event context, so it pushed members into blocking or unmuting more than they needed; the stored `cadence` field, the `PUT` route, the contract and the cadence engine stay server-side with no member surface, and the handset has no screen to draw. The superseded image is kept at `mockups/_archive/ussd/60-cadence-v1.png`"
+      },
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-10",
+          "sha256": "5660527f4bde50883851df83b268d7c22d9e0268bd1a5018f14b40ca3be7a27c",
+          "change": "first appearance: the cadence picker `1 Cadence` opens (`1 All`, `2 Essential`, `3 Start & last`), whose choice returns to the settings screen showing the stored value (N-11, round ussd-notification-code Q12); 60 characters at 182, hand-written because the build has no `cadence` state yet",
+          "archived": "mockups/_archive/ussd/60-cadence-v1.png"
+        }
+      ]
+    },
+    "61-muted-item": {
+      "live": "mockups/ussd/61-muted-item.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-10",
+          "sha256": "20674e8fa9cbad8b9a3a796cd16e8668624b07edd48f209539fba5517b259cf2",
+          "change": "first appearance: a muted row's detail (`Muted until 9 Dec` / `Harvest Service`, `1 Unmute`) opened from `2 Muted items`, so the unpick sits on the row's own screen and not on the list (N-11, round ussd-notification-code Q12); 62 characters at 182, hand-written because the build has no muted-item state yet"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-10",
+          "sha256": "b8b8e33c253da0882d4c7494a7d9c7f94e384ca030e375ee0f6e6976cf849b85",
+          "change": "the detail names the mute `56` lists (`Communion Service`) and keeps the year on its end date (`Muted until 9 Dec 2026`), matching `54`'s confirmation and `57`/`62`; v1 named Harvest Service and dropped the year; 69 characters at 182"
+        }
+      ]
+    },
+    "62-blocked-item": {
+      "live": "mockups/ussd/62-blocked-item.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-10",
+          "sha256": "21308df4f05d2b28a782e91f67f20feb7ca1b18cce332e6a41c4899a17515298",
+          "change": "first appearance: a blocked row's detail (`SMS blocked` / `Until 9 Dec 2026`, `1 Unblock`), reached from the numbered block rows now that `57` numbers them (N-11, round ussd-notification-code Q12); 58 characters at 182, hand-written because the build has no blocked-item state yet"
+        }
+      ]
+    },
+    "56-muted-items": {
+      "live": "mockups/ussd/56-muted-items.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-11",
+          "sha256": "94abd41c30c27eb02a0653c32ba782e01ec1153f8617f2a01472121969a355c8",
+          "change": "the drawn Muted items screen before the narrowed row: two rows (1 Communion Service · 9 Dec 2026, 2 Communion week · 7 Feb 2027) with the house middle dot; recorded here as v1 when the 44 signature round re-cut it",
+          "archived": "mockups/_archive/ussd/56-muted-items-v1.png",
+          "archivedSource": "mockups/_archive/ussd/56-muted-items-v1.screen.txt",
+          "superseded": "unsigned target - re-cut as v2 for the 44 signature round (2026-12-11); the catalogue never pinned it"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-11",
+          "sha256": "4ef96a72054b56111b1d8f2fecc1d45b4b1f755be77994bf2c0c8d5ad9eb3971",
+          "change": "narrowed-mute rendering added for the 44 signature round (N-11, unit 7 muteNarrowingLabel): row 1 reads 1 Communion Service - reminders - 9 Dec 2026 in the built format - scope, the frame separator, the kinds label, the separator again, then the date - where the signed drawing named the scope alone; the row wraps once inside the drawn 37-character line, as the handset does (20-my-pledges wraps the same way) and as the machine renders it (scope, SEPARATOR, muteNarrowingLabel, SEPARATOR, compactDate); row 2 and 9 Back are unchanged and keep the house middle dot, so the frame mixes - inside the narrowed joins and · elsewhere"
+        }
+      ]
+    }
+  }
+}

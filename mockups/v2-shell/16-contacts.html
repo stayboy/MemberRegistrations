@@ -1,0 +1,1256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — members in the shell</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * Officer roster, refreshed in place from the v2 shell design
+       * (`mockups/_archive/v2-shell/08-shepherding-roster-v1.png`).
+       *
+       * The page is deliberately built from `mock.css` as-is: the shell, page
+       * head, KPI cards, panel and badges are the shared classes, so the
+       * rhythms match every other mock in the set. Only the differences the
+       * design itself had are declared here — sentence-case table headers, a
+       * flush table inside the panel, bare icon actions, chip-style filters —
+       * plus the roster's own surfaces (officer card, search, row flags).
+       */
+      .roster-page {
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      /* The design's field control: a filled Fluent dropdown, not a native select. */
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev {
+        color: var(--muted);
+        flex: none;
+      }
+
+      .officer-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 14px;
+        margin-bottom: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }      .officer-card .who {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .officer-card .avatar-md {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #cfe4f7;
+        color: #1b4f72;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .officer-card b {
+        display: block;
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .officer-card .who span {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      .kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 6px;
+      }
+      /* mock.css's own card metrics (100px minimum, 12/14 padding) are the
+         design's: its tiles measure 98px. No height override here. */
+      .kpi-label {
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+      /* The design marks the two attention counts in its own red, not ink. */
+      .kpi-value.attention {
+        color: #c43501;
+      }
+
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .head-controls .btn {
+        height: 32px;
+        gap: 8px;
+        padding: 0 16px;
+      }
+      .tools .search {
+        position: relative;
+        flex: none;
+        width: 300px;
+      }
+      .tools .search svg {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .tools .search input {
+        width: 100%;
+        height: 30px;
+        padding: 0 10px 0 30px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font: inherit;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .tools .show {
+        flex: none;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tools .spacer {
+        flex: 1;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+      }
+      .seg-item {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .seg-item.active {
+        border-color: var(--nav-active);
+        background: var(--nav-active);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      /* The grid keeps the design's header treatment and row rhythm. */
+      .roster-table {
+        table-layout: fixed;
+      }
+      .roster-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .roster-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .roster-table th:last-child,
+      .roster-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .roster-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+
+      .row-member {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row-member .avatar-sm {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .av-tan {
+        background: #eadfd0;
+        color: #7a4b12;
+      }
+      .av-pink {
+        background: #f4d9e8;
+        color: #8a2f61;
+      }
+      .av-grey {
+        background: #e4e4e4;
+        color: #4a4a4a;
+      }
+      .av-blue {
+        background: #cfe4f7;
+        color: #1b4f72;
+      }
+      .row-member b {
+        display: block;
+        font-size: 13px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+      .row-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--muted);
+      }
+      .flag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid var(--bad-line);
+        border-radius: 999px;
+        background: var(--bad-soft);
+        color: var(--bad-ink);
+        font-size: 10px;
+        line-height: 14px;
+        white-space: nowrap;
+      }
+      .flag.quiet {
+        border-color: color-mix(in srgb, var(--warn) 35%, var(--surface));
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
+      }
+      .row-actions svg {
+        width: 17px;
+        height: 17px;
+      }
+
+    
+      /* The members grid. Shell, page head, toolbar, panel and footer are the shared classes; only the
+         cells the members page owns are declared here. */
+      .mem-table {
+        table-layout: fixed;
+      }
+      .mem-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .mem-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .mem-table th:last-child,
+      .mem-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .mem-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .mem-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .mem-avatar {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .mem-name-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .mem-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .mem-no {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mem-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-link {
+        color: var(--brand);
+        font-size: 12.5px;
+      }
+      .mem-muted {
+        color: var(--muted);
+      }
+      .mem-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .mem-mini {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border: 1px solid var(--brand);
+        border-radius: 4px;
+        color: var(--brand);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+      .mem-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+      }
+      .mem-att {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 118px;
+      }
+      .mem-att-text {
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      .mem-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .mem-att-fill {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--brand);
+      }
+      .mem-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-open {
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .mem-connected {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        margin-left: 10px;
+        padding: 0 8px;
+        border: 1px solid var(--ok);
+        border-radius: 10px;
+        color: var(--ok);
+        font-size: 11px;
+        font-weight: 500;
+        vertical-align: middle;
+      }
+
+      /* The Sections button: the ≤860 px replacement for the top-level cluster (spec 4.2 rule 6). */
+      .sections-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        margin-left: auto;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+      }
+
+      /* The rail's dark toggle (spec 4.2 rule 5): an icon button, revealed only where the switch is not. */
+      .foot-icon {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+      }
+      .shell-collapsed .foot-row .switch {
+        display: none;
+      }
+
+      /* Spec 4.2 rules 4 and 6: the collapsed rail. Labels go, icons stay, each keeps its accessible
+         name, and the footer becomes two 34 px controls. */
+      .shell-collapsed .side {
+        width: 56px;
+      }
+      .shell-collapsed .side-title {
+        display: none;
+      }
+      .shell-collapsed .side-head {
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .side-nav a {
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        font-size: 0;
+      }
+      .shell-collapsed .foot-label,
+      .shell-collapsed .date-trigger span,
+      .shell-collapsed .date-trigger .chev,
+      .shell-collapsed .select-mini,
+      .shell-collapsed .switch-label {
+        display: none;
+      }
+      .shell-collapsed .foot-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .shell-collapsed .date-trigger {
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .foot-icon {
+        display: inline-flex;
+      }
+
+      /* Spec 4.2 rule 6 and AC-23: at 360 px the cluster becomes Sections, the sidebar is a rail, the
+         toolbar wraps and the table scrolls inside its card - the page never scrolls sideways. */
+      @media (max-width: 860px) {
+        .top {
+          padding: 0 12px;
+        }
+        .top .brand {
+          min-width: 0;
+        }
+        .top .nav {
+          display: none;
+        }
+        .sections-btn {
+          display: inline-flex;
+        }
+        .side {
+          width: 56px;
+        }
+        .side-title {
+          display: none;
+        }
+        .side-nav a {
+          justify-content: center;
+          gap: 0;
+          padding: 0;
+          font-size: 0;
+        }
+        .foot-label,
+        .date-trigger span,
+        .date-trigger .chev,
+        .select-mini,
+        .switch-label {
+          display: none;
+        }
+        .foot-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .date-trigger {
+          width: 34px;
+          height: 34px;
+          justify-content: center;
+          padding: 0;
+        }
+        .foot-row .switch {
+          display: none;
+        }
+        .foot-icon {
+          display: inline-flex;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .tools .search {
+          width: 100%;
+        }
+        .mem-table {
+          min-width: 720px;
+        }
+        .panel-foot {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="roster-page" data-state="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <button class="sections-btn">
+          Sections
+          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
+        </button>
+        <nav class="nav">
+          <a href="#" class="active">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">AM</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>Members</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+                <path d="M6.5 3.5v9" />
+                <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+              </svg>
+            </button>
+          </div>
+          <nav class="side-nav" aria-label="Members submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.6" cy="5" r="2.2" />
+                <path d="M1.6 12.4c0-2 1.8-3.3 4-3.3s4 1.3 4 3.3" />
+                <path d="M10.4 3.4a2 2 0 0 1 0 3.4M11.6 9.4c1.4.4 2.4 1.5 2.4 3" />
+              </svg>
+              All members
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6.2" cy="5.2" r="2.2" />
+                <path d="M2.2 12.6c0-2.1 1.8-3.5 4-3.5.9 0 1.8.3 2.5.8" />
+                <path d="M11.6 9.4v3.4M9.9 11.1h3.4" />
+              </svg>
+              Add member
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.4" y="3" width="11.2" height="2.8" rx="0.8" />
+                <path d="M3.4 5.8v6.4c0 .4.3.8.8.8h7.6c.5 0 .8-.4.8-.8V5.8" />
+                <path d="M6.4 8.4h3.2" />
+              </svg>
+              Archived
+            </a>
+          </nav>
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini">Fluent <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+                <button class="foot-icon" aria-label="Support">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9.5V8a5 5 0 0 1 10 0v1.5" />
+                    <rect x="2" y="9" width="3" height="4.5" rx="1.2" />
+                    <rect x="11" y="9" width="3" height="4.5" rx="1.2" />
+                  </svg>
+                </button>
+                <button class="foot-icon" aria-label="Toggle dark mode">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+                <main>
+          <div class="page-head">
+            <div>
+              <div class="crumb">Members / All members</div>
+              <h1>
+                Members
+                <span class="mem-connected">API connected</span>
+              </h1>
+            </div>
+            <div class="head-controls">
+              <button class="icon-btn" aria-label="Refresh">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13 8a5 5 0 1 1-1.4-3.4" />
+                  <path d="M12.9 2.4v2.7h-2.7" />
+                </svg>
+              </button>
+              <button class="btn primary">
+                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="6.6" cy="4.8" r="2.2" />
+                  <path d="M2.4 12.8c0-2.3 1.9-3.8 4.2-3.8 1 0 1.9.3 2.6.8" />
+                  <path d="M12 9.2v3.6M10.2 11h3.6" />
+                </svg>
+                Add member
+              </button>
+            </div>
+          </div>
+          <p class="lede">
+            Look up a registration, review attendance, ministries and coverage, or open a member record to make changes.
+          </p>
+
+          <div class="tools">
+            <div class="search">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.2" />
+                <path d="m10.2 10.2 3 3" />
+              </svg>
+              <input type="search" placeholder="Search name or member no." aria-label="Search members by name or member number" />
+            </div>
+            <span class="mem-switch-row">
+              <span class="switch" role="img" aria-label="Include archived, off"></span>
+              Include archived
+            </span>
+            <span class="dropdown" style="width: 190px">
+              All ministries
+              <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
+            </span>
+            <span class="dropdown" style="width: 200px">
+              All series
+              <svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
+            </span>
+            <button class="btn">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.2" />
+                <path d="m10.2 10.2 3 3" />
+              </svg>
+              Find by contact
+            </button>
+          </div>
+
+          <div class="panel">
+            <div class="table-scroll">
+              <table class="mem-table" aria-label="Members">
+                <colgroup>
+                  <col style="width: 30%" />
+                  <col style="width: 11%" />
+                  <col style="width: 15%" />
+                  <col style="width: 13%" />
+                  <col style="width: 17%" />
+                  <col style="width: 9%" />
+                  <col style="width: 5%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Contacts</th>
+                    <th>Ministries</th>
+                    <th>Subscriptions</th>
+                    <th>Attendance</th>
+                    <th>Status</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#cfe4f7;color:#1b4f72">AM</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Ama Mensah (F, 34y)</span>
+                            <span class="mem-badge">Presbyter</span>
+                          </div>
+                          <div class="mem-no">M-1001</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 3</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">CHOIR</span><span class="mem-mini">MEDIA</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Life</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="4 of 5 attended, last 26-Oct-26">
+                        <span class="mem-att-text">4/5 (26-Oct-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:80%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Ama Mensah (F, 34y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#f3ded4;color:#7a3b1d">KB</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Kwame Boateng (M, 41y)</span>
+                            <span class="mem-badge">Presbyter</span>
+                          </div>
+                          <div class="mem-no">M-1002</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 1</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">USHERS</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Life</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="5 of 5 attended, last 02-Nov-26">
+                        <span class="mem-att-text">5/5 (02-Nov-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:100%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Kwame Boateng (M, 41y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#e6d8f2;color:#4b2d6b">EO</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Efua Owusu (F, 29y)</span>
+                            <span class="mem-badge">Presbyter</span>
+                          </div>
+                          <div class="mem-no">M-1003</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 2</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">YOUTH</span><span class="mem-mini">CHOIR</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Life</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="2 of 5 attended, last 19-Oct-26">
+                        <span class="mem-att-text">2/5 (19-Oct-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:40%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Efua Owusu (F, 29y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#d7f0d9;color:#1f5c2c">KA</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Kojo Asante (M, 37y)</span>
+                            
+                          </div>
+                          <div class="mem-no">M-1004</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 1</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">MEDIA</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Credit union</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="3 of 5 attended, last 26-Oct-26">
+                        <span class="mem-att-text">3/5 (26-Oct-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:60%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Kojo Asante (M, 37y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#fbe6c4;color:#6e4a10">AS</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Abena Sarpong (F, 52y)</span>
+                            <span class="mem-badge">Presbyter</span>
+                          </div>
+                          <div class="mem-no">M-1005</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 2</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">USHERS</span><span class="mem-mini">YOUTH</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Credit union</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="5 of 5 attended, last 02-Nov-26">
+                        <span class="mem-att-text">5/5 (02-Nov-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:100%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Abena Sarpong (F, 52y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#f6d9d9;color:#7a2222">YD</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Yaw Darko (M, 24y)</span>
+                            <span class="mem-badge">Presbyter</span>
+                          </div>
+                          <div class="mem-no">M-1006</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 1</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">CHOIR</span></div></td>
+                    <td><div class="mem-group"><span class="mem-muted">—</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="1 of 4 attended, last 28-Sep-26">
+                        <span class="mem-att-text">1/4 (28-Sep-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:25%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Yaw Darko (M, 24y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="mem-cell">
+                        <span class="mem-avatar" style="background:#d7f0d9;color:#1f5c2c">KA</span>
+                        <div>
+                          <div class="mem-name-line">
+                            <span class="mem-name">Kofi Appiah (M, 45y)</span>
+                            
+                          </div>
+                          <div class="mem-no">M-1008</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="mem-link">Contacts · 2</span></td>
+                    <td><div class="mem-group"><span class="mem-mini">MEDIA</span><span class="mem-mini">USHERS</span></div></td>
+                    <td><div class="mem-group"><span class="mem-pill">Life</span></div></td>
+                    <td>
+                      <div class="mem-att" role="note" aria-label="4 of 5 attended, last 26-Oct-26">
+                        <span class="mem-att-text">4/5 (26-Oct-26)</span>
+                        <span class="mem-att-track"><span class="mem-att-fill" style="width:80%"></span></span>
+                      </div>
+                    </td>
+                    <td><span class="mem-status">Active</span></td>
+                    <td>
+                      <button class="mem-open" aria-label="More actions for Kofi Appiah (M, 45y)">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+                          <circle cx="3.4" cy="8" r="1.15" />
+                          <circle cx="8" cy="8" r="1.15" />
+                          <circle cx="12.6" cy="8" r="1.15" />
+                        </svg>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-foot" style="display: flex; align-items: center; justify-content: space-between">
+              <span>7 active members shown · cursor pagination</span>
+              <span style="display: flex; gap: 6px">
+                <button class="btn" style="height: 26px" disabled aria-label="Previous page">
+                  <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.7 2.6-3.5 3.4 3.5 3.4" /></svg>
+                  Prev
+                </button>
+                <button class="btn" style="height: 26px">
+                  Next
+                  <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.3 2.6 3.5 3.4-3.5 3.4" /></svg>
+                </button>
+              </span>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  <style>
+    /*
+     * The Contacts state: the members page with the read-only contacts dialog on top.
+     * The dialog is the drawing the build is measured against (FR-78): a 600 px surface, a privacy
+     * note with its information glyph and the exact two-sentence copy, one information affordance on
+     * each group heading, 42 px rows, and the footer's Close / Open member pair. The member identity
+     * carries the signed label (#64) and the WhatsApp value is a linked household value (FR-31), so
+     * the row behind it counts three contacts: two owned plus the link.
+     */
+    .roster-page {
+      position: relative;
+    }
+    .contacts-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 236px 20px 40px;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 20;
+    }
+    .contacts-dialog {
+      width: 600px;
+      max-width: 100%;
+    }
+    .contacts-dialog .dialog-head {
+      padding: 18px 24px 10px;
+      border-bottom: 0;
+    }
+    .contacts-dialog .dialog-head h2 {
+      font-size: 20px;
+    }
+    .contacts-dialog .dialog-body {
+      gap: 18px;
+      padding: 0 24px 20px;
+    }
+    .contacts-member {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .contacts-avatar {
+      width: 40px;
+      height: 40px;
+      font-size: 13px;
+    }
+    .contacts-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--canvas);
+      font-size: 12.5px;
+      line-height: 18px;
+    }
+    .contacts-note svg {
+      flex: none;
+      margin-top: 1px;
+      color: var(--muted);
+    }
+    .contacts-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .contact-line {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 42px;
+      padding: 0 12px;
+    }
+    .contact-line + .contact-line {
+      border-top: 1px solid var(--line);
+    }
+    .contact-kind {
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .contact-value {
+      font-size: 13px;
+      word-break: break-all;
+    }
+    .contacts-info {
+      display: inline-grid;
+      vertical-align: -2px;
+      margin-left: 4px;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--muted);
+      border-radius: 50%;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .contacts-owner {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .contacts-dialog .dialog-foot {
+      padding: 14px 24px;
+      border-top: 0;
+    }
+    .contacts-dialog .btn {
+      height: 32px;
+      padding: 0 16px;
+    }
+  </style>
+
+  <div class="contacts-overlay">
+    <div class="dialog contacts-dialog" role="dialog" aria-modal="true" aria-label="Contacts">
+      <div class="dialog-head">
+        <h2>Contacts</h2>
+      </div>
+      <div class="dialog-body">
+        <div class="contacts-member">
+          <span class="mem-avatar contacts-avatar" style="background: #cfe4f7; color: #1b4f72">AM</span>
+          <div>
+            <div class="mem-name-line">
+              <span class="mem-name">Ama Mensah (F, 34y)</span>
+              <span class="mem-badge">Presbyter</span>
+            </div>
+            <div class="mem-no">M-1001</div>
+          </div>
+        </div>
+
+        <div class="contacts-note">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 1.8 13 3.6v4.2c0 3-2.1 5.3-5 6.4-2.9-1.1-5-3.4-5-6.4V3.6z" />
+            <rect x="6" y="7.1" width="4" height="3.2" rx="0.7" />
+            <path d="M6.9 7.1v-.8a1.1 1.1 0 0 1 2.2 0v.8" stroke-linecap="round" />
+          </svg>
+          <span>Contact values are shown only after this explicit action. The members list returns a count, not the values; opening this dialog is the only way to see them here.
+            <span class="contacts-info" role="img" aria-label="Owned values belong to this member. Linked values are shared from another member and stay with its owner.">i</span>
+          </span>
+        </div>
+
+        <div class="contacts-list">
+          <div class="contact-line">
+            <span class="contact-kind">Phone</span>
+            <span class="contact-value">+233 24 555 0101</span>
+            <span class="contacts-owner">Owned</span>
+          </div>
+          <div class="contact-line">
+            <span class="contact-kind">Email</span>
+            <span class="contact-value">ama.mensah@example.com</span>
+            <span class="contacts-owner">Owned</span>
+          </div>
+          <div class="contact-line">
+            <span class="contact-kind">WhatsApp</span>
+            <span class="contact-value">+233 20 000 0009</span>
+            <span class="contacts-owner">Linked · M-1002</span>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn">Close</button>
+        <button class="btn primary">Open member</button>
+      </div>
+    </div>
+  </div>
+  </body>
+</html>

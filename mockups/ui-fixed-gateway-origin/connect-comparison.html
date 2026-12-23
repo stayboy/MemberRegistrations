@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mock — connect page, fixed gateway origin (2026-11-10)</title>
+    <style>
+      :root {
+        --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        --bg: #faf9f8;
+        --card: #ffffff;
+        --stroke: #e0e0e0;
+        --text: #242424;
+        --text2: #424242;
+        --text3: #616161;
+        --brand: #0f6cbd;
+        --brand-text: #ffffff;
+        --input: #ffffff;
+        --input-stroke: #d1d1d1;
+        --err-bg: #fdf3f4;
+        --err-stroke: #eeacb2;
+        --err-text: #b10e1c;
+        --ok-bg: #f1faf1;
+        --ok-stroke: #9fd89f;
+        --ok-text: #0e700e;
+      }
+      .dark {
+        --bg: #1b1a19;
+        --card: #252423;
+        --stroke: #444241;
+        --text: #f5f5f5;
+        --text2: #d6d6d6;
+        --text3: #adadad;
+        --brand: #115ea3;
+        --input: #1b1a19;
+        --input-stroke: #666;
+        --err-bg: #3f1a1d;
+        --err-stroke: #8a2a33;
+        --err-text: #ffb3ba;
+        --ok-bg: #17351a;
+        --ok-stroke: #2f6b34;
+        --ok-text: #a7e3a7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        background: #e8e6e4;
+        color: #242424;
+        padding: 32px;
+      }
+      h2.section {
+        font-size: 14px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #616161;
+        margin: 28px 0 12px;
+      }
+      .row {
+        display: flex;
+        gap: 32px;
+        align-items: flex-start;
+        flex-wrap: wrap;
+      }
+      .panel {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 24px;
+        width: 600px;
+        border: 1px solid #d6d4d2;
+      }
+      .dark.panel {
+        border-color: #333;
+      }
+      .caption {
+        font-size: 12px;
+        color: #616161;
+        margin: 0 0 12px;
+        font-family: var(--font);
+      }
+      .dark .caption {
+        color: #adadad;
+      }
+      .wrap {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+      .card {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+        max-width: 520px;
+        padding: 24px;
+        border: 1px solid var(--stroke);
+        border-radius: 8px;
+        background: var(--card);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14);
+      }
+      .eyebrow {
+        margin: 0;
+        color: var(--text3);
+        font-size: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+        color: var(--text);
+      }
+      .body {
+        margin: 0;
+        color: var(--text2);
+        font-size: 14px;
+        line-height: 20px;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        display: block;
+        margin-bottom: 4px;
+      }
+      .req {
+        color: #b10e1c;
+        margin-left: 2px;
+      }
+      input {
+        width: 100%;
+        height: 32px;
+        padding: 0 8px;
+        font: inherit;
+        font-size: 14px;
+        color: var(--text);
+        background: var(--input);
+        border: 1px solid var(--input-stroke);
+        border-bottom: 1px solid #616161;
+        border-radius: 4px;
+      }
+      .hint {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--text3);
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      button {
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 4px;
+        border: 1px solid var(--brand);
+        background: var(--brand);
+        color: var(--brand-text);
+        cursor: default;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid;
+        border-radius: 4px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      .bar.error {
+        background: var(--err-bg);
+        border-color: var(--err-stroke);
+        color: var(--err-text);
+      }
+      .bar.ok {
+        background: var(--ok-bg);
+        border-color: var(--ok-stroke);
+        color: var(--ok-text);
+      }
+      .note {
+        font-size: 12px;
+        color: #616161;
+        max-width: 600px;
+        line-height: 18px;
+      }
+      .narrow {
+        width: 860px;
+        background: var(--bg);
+        padding: 24px;
+        border-radius: 12px;
+        border: 1px solid #d6d4d2;
+      }
+      .narrow390 {
+        width: 390px;
+        background: var(--bg);
+        padding: 16px;
+        border-radius: 12px;
+        border: 1px solid #d6d4d2;
+      }
+    </style>
+  </head>
+  <body>
+    <h2 class="section">1 · Light — current vs proposed</h2>
+    <div class="row">
+      <div class="panel">
+        <p class="caption">CURRENT — two fields, the gateway URL is editable</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <form>
+              <div>
+                <label>Gateway URL<span class="req">*</span></label>
+                <input value="https://member-registrations-mind-logs.vercel.app" />
+                <p class="hint">The Vercel deployment that holds the API credential.</p>
+              </div>
+              <div>
+                <label>Officer email<span class="req">*</span></label>
+                <input placeholder="" />
+              </div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+              <p class="hint">
+                The address response is identical for known and unknown officers, so this form cannot
+                reveal who has an account.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="caption">PROPOSED — one field, no origin shown anywhere</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <form>
+              <div>
+                <label>Officer email<span class="req">*</span></label>
+                <input />
+              </div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+              <p class="hint">
+                The address response is identical for known and unknown officers, so this form cannot
+                reveal who has an account.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section">2 · Proposed — error and sent states</h2>
+    <div class="row">
+      <div class="panel">
+        <p class="caption">PROPOSED — gateway unreachable (probe fails)</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <div class="bar error">
+              The service is unreachable. Try again in a moment; if it persists, contact the
+              administrator.
+            </div>
+            <form>
+              <div><label>Officer email<span class="req">*</span></label><input /></div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="caption">PROPOSED — link sent</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <div class="bar ok">
+              If that address belongs to an active officer, a sign-in link has been sent. It expires in
+              15 minutes. Open the link in this browser to finish signing in.
+            </div>
+            <form>
+              <div><label>Officer email<span class="req">*</span></label><input /></div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section">3 · Dark — current vs proposed</h2>
+    <div class="row">
+      <div class="panel dark">
+        <p class="caption">CURRENT (dark)</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <form>
+              <div>
+                <label>Gateway URL<span class="req">*</span></label>
+                <input value="https://member-registrations-mind-logs.vercel.app" />
+                <p class="hint">The Vercel deployment that holds the API credential.</p>
+              </div>
+              <div><label>Officer email<span class="req">*</span></label><input /></div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel dark">
+        <p class="caption">PROPOSED (dark)</p>
+        <div class="wrap">
+          <div class="card">
+            <p class="eyebrow">Church Register</p>
+            <h1>Sign in</h1>
+            <p class="body">
+              This browser never holds the church API token. The gateway holds it and issues a
+              short-lived, revocable session for this tab.
+            </p>
+            <form>
+              <div><label>Officer email<span class="req">*</span></label><input /></div>
+              <div class="actions"><button>Email me a sign-in link</button></div>
+              <p class="hint">
+                The address response is identical for known and unknown officers, so this form cannot
+                reveal who has an account.
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="note">
+      Mock only — not the app. Colours approximate Fluent UI v9 tokens (light neutral background
+      #faf9f8/card #ffffff, dark #1b1a19/#252423, brand #0f6cbd and #115ea3). No member data, no
+      credential and no real officer address appears. The origin in the "current" panels is the
+      public deployment URL, not a secret.
+    </p>
+  </body>
+</html>

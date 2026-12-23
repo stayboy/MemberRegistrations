@@ -116,10 +116,11 @@ package name must appear in the section.
 | Surface | Mock | Capture | sha256 | Signer | Date | Verdict |
 | ------- | ---- | ------- | ------ | ------ | ---- | ------- |
 
-The **Mock** cell names the design as mockups/<set>/<file>.png - the set folder is part of the record. A signature
-request additionally names the **absolute folder on the owner’s machine**, which is a working location (the folder is
-git-ignored and per-worktree) and does not belong in this record; the state, its hash and what changed do (AGENTS.md
-section 14).
+The **Mock** cell names the design as mockups/<set>/<file>.png - the set folder is part of the record. A
+signature request additionally names the **absolute folder on the owner’s machine**, which is a working
+location (mockups/ is tracked in the repository since 2026-12-23, so the repo path is the durable
+location and `documents/mock-links.md` carries the GitHub link) and does not belong in this record; the
+state, its hash and what changed do (AGENTS.md section 14).
 
 ## Mock parity
 

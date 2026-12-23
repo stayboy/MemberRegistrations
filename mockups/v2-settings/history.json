@@ -1,0 +1,50 @@
+{
+  "set": "v2-settings",
+  "states": {
+    "01-date-time-settings": {
+      "live": "mockups/v2-settings/01-date-time-settings.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "7c1b7ed3f4256d33f801f7a7393f183f7e07336092dc2129d3c812775ce4aebf",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-settings/01-date-time-settings-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "5c40f957973567c9d9b91c9d64ea1abc534ddde5b03317cdf27fd216ef06656d",
+          "change": "rebuilt on the product shell: the app header, the Admin section head with its collapse control, icon submenu and the Date and time / Appearance footer; content unchanged",
+          "archived": "mockups/_archive/v2-settings/01-date-time-settings-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "a438472b5a9954f2ed1b0ba0bf0874ba9f82276c367ad24c5e1bd69f8816d0b3",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-settings/01-date-time-settings-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "25a599f600d6a4e8c6d50af24cd7a46cfae76aa04db1a5707d77aebfa39e9e3a",
+          "change": "the members preview card is removed: the page explains the choice, it does not re-render a register",
+          "archived": "mockups/_archive/v2-settings/01-date-time-settings-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "4c551f691b8577ce5f70c72c6404b6d06372e44e9170801946a7cc06d367beaf",
+          "change": "radios replace the dropdowns and the preview folds into the card, as the build has it (owner 2026-11-15)",
+          "archived": "mockups/_archive/v2-settings/01-date-time-settings-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "f6b66b7f834175cb372c5f4f90105f99fc4560b994f432f3ca1187b687a971be",
+          "change": "radios replace the dropdowns and the preview folds into the card (owner 2026-11-15)"
+        }
+      ]
+    }
+  }
+}

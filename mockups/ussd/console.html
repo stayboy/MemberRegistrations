@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — USSD console (local-only)</title>
+    <style>
+      /*
+       * USSD console — the local-only operator page at `#/ussd/simulator`, captured as
+       * `44-ussd-console.png` (round `ussd-console`).
+       *
+       * Sources of truth, in order:
+       *   1. `documents/specs/member-registrations-ui.md` §2.5 — the page's parts (handset and
+       *      keypad, per-frame log with request/response/state/done/wire, provider and phone
+       *      controls, `New session`/`Clear log`, the collapsible stub callback), and §4.3 for the
+       *      USSD submenu labels.
+       *   2. `ui/src/pages/ussd/UssdSimulatorPage.tsx` + `ussd-styles.ts` — the console's real
+       *      structure: a 360px/1fr grid in a dark island, a `<pre>` screen and a `<pre>`-per-frame
+       *      log, the badge set (`<provider> · <cap> chars`, Open/Done, `<len>/<cap> characters`).
+       *   3. The player itself: every frame string below is `render()` (src/ussd/machine.ts) played
+       *      with a synthetic Ama Mensah profile, verbatim — the short glossary forms (`Main`,
+       *      `Welfare`, `Profile`, `00 Main`), not the `02`/`42`/`43` drawings' long forms. The
+       *      console prints `response.text`, so the drawing follows the player.
+       *
+       * The shell is the shared mock shell (`mockups/mvp-offerings/mock.css`, mirrored inline:
+       * 56px top bar, 260px contextual sidebar, Date and time above Appearance). Inlining it is the
+       * mock's one structural departure from the other sets, because this file must stand alone.
+       *
+       * Declared differences from the built page, each one deliberate:
+       *   - the action row carries Fluent's single closed `Actions` menu, never two visible buttons:
+       *     `New session` and `Clear log` are both `kind: 'verb'`, and FR-9a/AC-50 keep two or more
+       *     verbs in that menu, which is what the page renders (one Fluent `MenuTrigger` over a
+       *     `Button`, chevron after the text). The open menu is not drawn: it is a second state;
+       *   - the provider is Nalo (120), the simulator's own default (`useState<UssdProvider>('nalo')`).
+       *     Its profile screen lays the identity out first, then the action (`1 Verify contact`), then
+       *     the data lines, and `fittedScreen` drops whole data lines from the end until the joined
+       *     text fits the frame — never cutting one mid-line. On Nalo that leaves the member number
+       *     and the ministries and drops the attendance and shepherd lines, which is what frame #2 and
+       *     the handset show. The member menu now carries `5 Notifications` before `6 Profile` and
+       *     `7 Exit` (N-11), so frame #2 is the `6` keypress; the profile frame is unchanged at
+       *     103/120;
+       *   - the session id is masked (`session …`) on frame #2. That is the mock's redaction
+       *     convention: the build prints the dev session id, which is not a credential but is never
+       *     worth putting in a screenshot;
+       *   - the character badge counts the profile's own text — 103 characters, the same
+       *     `response.text.length` the page renders (identity, `1 Verify contact`, two data lines and
+       *     the `9 Back`/`00 Main` footer), against Nalo's 120-character cap. The recorder asserts the
+       *     match, so the number cannot drift from the screen it describes;
+       *   - the handset chrome is drawn a little tighter than the build's (`34px` keys, `6px` gaps,
+       *     `10px` screen padding) so a six-line profile fits inside the fixed 900px page without
+       *     clipping. The build lets the page scroll instead, which a 1440 x 900 screenshot cannot
+       *     show, and this is the smallest compression that fits frame #2's 120-character screen.
+       */
+
+      :root {
+        --brand: #0775e4;
+        --brand-bg: #0f6cbd;
+        --brand-soft: #ebf3fc;
+        --nav-active: #ebebeb;
+        --ink: #242424;
+        --ink-2: #424242;
+        --muted: #616161;
+        --line: #e0e0e0;
+        --hair: #f0f0f0;
+        --canvas: #fafafa;
+        --surface: #ffffff;
+        --field: #f5f5f5;
+        --control-line: #c7c7c7;
+        --ok: #0e7a4d;
+        --ok-soft: #e8f5ee;
+
+        /* The dark island, from Fluent `webDarkTheme`'s own neutrals: background1 surface,
+           background3 for the screen and the log, stroke1 for controls and the handset bezel. */
+        --d-bg: #292929;
+        --d-panel: #1f1f1f;
+        --d-screen: #1f1f1f;
+        --d-field: #292929;
+        --d-line: #666666;
+        --d-ink: #ffffff;
+        --d-muted: #adadad;
+        --d-brand: #479ef5;
+        --d-primary: #115ea3;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        height: 900px;
+        overflow: hidden;
+        background: var(--canvas);
+        color: var(--ink);
+        font: 14px/20px "Segoe UI", "Segoe UI Web (West European)", -apple-system, BlinkMacSystemFont,
+          Roboto, "Helvetica Neue", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .ussd-console-mock {
+        height: 900px;
+        display: flex;
+        flex-direction: column;
+        background: var(--canvas);
+        text-align: left;
+      }
+
+      /* ---------- shell: top bar (mock.css) ---------- */
+
+      .top {
+        height: 56px;
+        flex: none;
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+        padding: 0 16px 0 20px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--line);
+      }
+      .top .brand {
+        min-width: 228px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mark {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        background: var(--brand-bg);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+      }
+      .brand-text b {
+        display: block;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.1;
+      }
+      .brand-text small {
+        display: block;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 10px;
+        line-height: 1.1;
+      }
+      .nav {
+        margin-left: auto;
+        height: 100%;
+        display: flex;
+        align-items: stretch;
+        gap: 2px;
+      }
+      .nav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .nav a.active {
+        color: var(--brand);
+        font-weight: 600;
+      }
+      .nav a.active::after {
+        content: "";
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 0;
+        height: 2px;
+        border-radius: 2px 2px 0 0;
+        background: var(--brand);
+      }
+      .account {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 10px;
+        padding-left: 14px;
+        border-left: 1px solid var(--line);
+      }
+      .avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--brand-soft);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      /* ---------- shell: sidebar (mock.css) ---------- */
+
+      .body {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+      }
+      .side {
+        width: 260px;
+        flex-shrink: 0;
+        background: var(--canvas);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .side-head {
+        height: 56px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 16px;
+      }
+      .side-title span {
+        display: block;
+        font-size: 10px;
+        line-height: 11px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .side-title b {
+        display: block;
+        margin-top: 3px;
+        font-size: 14px;
+        line-height: 1.1;
+        font-weight: 600;
+      }
+      .side-toggle {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .side-nav {
+        padding: 4px 8px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .side-nav a {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 40px;
+        padding: 0 10px;
+        border-radius: 4px;
+        color: var(--ink-2);
+        text-decoration: none;
+        font-size: 14px;
+      }
+      .side-nav a.active {
+        background: var(--nav-active);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .side-nav a.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        bottom: 9px;
+        width: 3px;
+        border-radius: 2px;
+        background: var(--brand);
+      }
+      .side-nav svg {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        color: var(--ink-2);
+      }
+      .side-nav a.active svg {
+        color: var(--ink);
+      }
+      .side-foot {
+        margin-top: auto;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .foot-block {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 10px 12px 12px;
+        border-top: 1px solid var(--line);
+      }
+      .foot-label {
+        margin: 0;
+        font-size: 10px;
+        line-height: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .foot-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--ink-2);
+      }
+      .date-trigger {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        width: 100%;
+        height: 32px;
+        padding: 0 4px 0 10px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12px;
+        text-align: left;
+      }
+      .date-trigger .chev {
+        margin-left: auto;
+        color: var(--muted);
+        flex: none;
+      }
+      .select-mini {
+        width: 128px;
+        flex: none;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        border: 0;
+        border-radius: 4px;
+        padding: 3px 6px 3px 8px;
+        font-size: 12px;
+        line-height: 16px;
+        background: var(--field);
+        color: var(--ink);
+      }
+      .switch {
+        width: 40px;
+        height: 20px;
+        border: 1px solid var(--muted);
+        border-radius: 11px;
+        background: transparent;
+        position: relative;
+        display: inline-block;
+        flex-shrink: 0;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+      .switch-label {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--ink);
+      }
+
+      /* ---------- page head ---------- */
+
+      main {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 26px 28px;
+      }
+      .action-row {
+        flex: none;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 4px;
+      }
+      .crumb {
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      .crumb b {
+        color: var(--muted);
+        font-weight: 400;
+      }
+      h1 {
+        flex: none;
+        margin: 0 0 2px;
+        font-size: 26px;
+        line-height: 1.2;
+        font-weight: 600;
+      }
+      .lede {
+        flex: none;
+        margin: 0 0 8px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      /* Fluent buttons on the light page (the page's own verbs, outside the island). */
+      .btn {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+      }
+      .btn .chev {
+        color: var(--muted);
+        flex: none;
+      }
+
+      /* ---------- the dark island ---------- */
+
+      .console {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid #525252;
+        border-radius: 8px;
+        background: var(--d-bg);
+        color: var(--d-ink);
+      }
+      .console-columns {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      /* handset */
+      .handset {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .block-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+      .block-title svg {
+        flex: none;
+        color: var(--d-muted);
+      }
+      .field label {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--d-muted);
+      }
+      .control {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px;
+        border: 1px solid var(--d-line);
+        border-radius: 4px;
+        background: var(--d-field);
+        color: var(--d-ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .control .value {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .control .chev {
+        flex: none;
+        color: var(--d-muted);
+      }
+      .control.mono {
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        letter-spacing: 0.02em;
+      }
+      .badge-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        min-height: 22px;
+      }
+      .dbadge {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        padding: 0 8px;
+        border: 1px solid var(--d-line);
+        border-radius: 999px;
+        font-size: 11px;
+        line-height: 1;
+        white-space: nowrap;
+      }
+      .dbadge.info {
+        border-color: rgba(71, 158, 245, 0.45);
+        background: rgba(71, 158, 245, 0.16);
+        color: #8fc7f9;
+      }
+      .dbadge.ok {
+        border-color: rgba(84, 196, 138, 0.45);
+        background: rgba(84, 196, 138, 0.16);
+        color: #7fdb9f;
+      }
+
+      /* the handset screen: the only raw <pre> surface on the page besides the log. Neutral dark
+         (`colorNeutralBackground3`) inside a `colorNeutralStroke1` bezel, white text — the build
+         styles it from `webDarkTheme` tokens and the drawing keeps no colour of its own. */
+      .screen {
+        flex: 1;
+        min-height: 130px;
+        margin: 0;
+        padding: 10px 14px;
+        border: 10px solid var(--d-line);
+        border-radius: 14px;
+        background: var(--d-screen);
+        color: var(--d-ink);
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        font-size: 14px;
+        line-height: 20px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow: hidden;
+      }
+
+      .hint {
+        margin: 0;
+        font-size: 11.5px;
+        line-height: 16px;
+        color: var(--d-muted);
+      }
+      .hint code {
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        font-size: 11px;
+        color: var(--d-ink);
+        white-space: nowrap;
+      }
+      /* The live state, under the screen: the same value the last frame's log line carries. */
+      .screen-state {
+        margin: -2px 0 0;
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--d-muted);
+      }
+
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .key {
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--d-line);
+        border-radius: 4px;
+        background: var(--d-field);
+        color: var(--d-ink);
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        font-size: 16px;
+      }
+
+      .entry-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .entry-row .field {
+        flex: 1;
+        min-width: 0;
+      }
+      .entry-row .control {
+        color: var(--d-muted);
+      }
+      .btn-primary {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 14px;
+        border: 1px solid var(--d-primary);
+        border-radius: 4px;
+        background: var(--d-primary);
+        color: #ffffff;
+        font: inherit;
+        font-size: 13px;
+        flex: none;
+      }
+
+      /* frame log */
+      .log-column {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .log {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        padding: 4px 10px;
+        border: 1px solid #525252;
+        border-radius: 4px;
+        background: var(--d-panel);
+      }
+      .frame {
+        padding: 5px 0;
+        border-bottom: 1px solid #3d3d3d;
+      }
+      .frame:last-child {
+        border-bottom: 0;
+      }
+      .frame pre {
+        margin: 0;
+        font-family: Consolas, "Cascadia Mono", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 15px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--d-ink);
+      }
+      .frame .meta {
+        color: var(--d-brand);
+        font-weight: 600;
+      }
+      .wire-line {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        height: 14px;
+        margin-top: 3px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--d-muted);
+      }
+      .wire-line .chev {
+        flex: none;
+      }
+
+      /* the stub callback, collapsed under both columns */
+      .wire {
+        flex: none;
+        border: 1px solid #525252;
+        border-radius: 4px;
+        background: var(--d-panel);
+      }
+      .wire summary {
+        height: 40px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+      .wire summary .chev {
+        flex: none;
+        color: var(--d-muted);
+      }
+      .wire .note {
+        margin-left: 4px;
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--d-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ussd-console-mock" data-state="shell ussd-console">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Sections">
+          <a href="#">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#" class="active">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">AM</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side" aria-label="USSD navigation">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>USSD</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+                <path d="M6.5 3.5v9" />
+                <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+              </svg>
+            </button>
+          </div>
+          <nav class="side-nav" aria-label="USSD submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.4" cy="8" r="2.4" />
+                <path d="M7.8 8h5.6M11 8v2.2M12.9 8v1.4" />
+              </svg>
+              Codes
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="2.6" width="10" height="11" rx="1.4" />
+                <path d="M6 2.6V1.8h4v.8" />
+                <path d="M6.4 8.6l1.3 1.3 2.4-2.6" />
+              </svg>
+              Registrations
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="8" r="5.6" />
+                <path d="M8 4.8V8l2.2 1.4" />
+              </svg>
+              Clocking
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="8" cy="4.4" rx="4.6" ry="1.8" />
+                <path d="M3.4 4.4v3.2c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V4.4" />
+                <path d="M3.4 7.6v3.2c0 1 2.1 1.8 4.6 1.8s4.6-.8 4.6-1.8V7.6" />
+              </svg>
+              Offerings count
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.6" y="3.6" width="10.8" height="9.4" rx="1.2" />
+                <path d="M2.6 6.6h10.8M5.6 2.4v2.4M10.4 2.4v2.4" />
+              </svg>
+              Activities
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.6 5.2 8 2.6l5.4 2.6-5.4 2.6z" />
+                <path d="M2.6 5.2v5.6L8 13.4l5.4-2.6V5.2" />
+                <path d="M8 7.8v5.6" />
+              </svg>
+              Products
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.4 2.6h9.2v10.8l-2.3-1.6-2.3 1.6-2.3-1.6-2.3 1.6z" />
+                <path d="M5.8 5.8h4.4M5.8 8.4h4.4" />
+              </svg>
+              Claims
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.4" y="1.8" width="9.2" height="12.4" rx="1.6" />
+                <path d="M6 3.8h4" />
+                <path d="M5.4 6.4h1.2M9.4 6.4h1.2M5.4 9h1.2M9.4 9h1.2M5.4 11.6h1.2M9.4 11.6h1.2" />
+              </svg>
+              Simulator
+            </a>
+          </nav>
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini"
+                  >Fluent
+                  <svg
+                    class="chev"
+                    viewBox="0 0 12 12"
+                    width="12"
+                    height="12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                  </svg>
+                </span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <main>
+          <div class="action-row">
+            <nav class="crumb" aria-label="Breadcrumb">USSD / <b>Simulator</b></nav>
+            <button class="btn" aria-haspopup="menu">
+              Actions
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+
+          <h1>USSD console</h1>
+          <p class="lede">
+            Development and local builds only — every keypress goes through POST /dev/ussd/session
+          </p>
+
+          <div class="console">
+            <div class="console-columns">
+              <section class="handset" aria-label="Handset">
+                <div class="block-title">
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="4.4" y="1.6" width="7.2" height="12.8" rx="1.6" />
+                    <path d="M6.8 3.6h2.4" />
+                  </svg>
+                  Handset
+                </div>
+
+                <div class="field">
+                  <label>Provider</label>
+                  <div class="control">
+                    <span class="value">Nalo (120 characters)</span>
+                    <svg
+                      class="chev"
+                      viewBox="0 0 12 12"
+                      width="12"
+                      height="12"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label>Phone (MSISDN)</label>
+                  <div class="control mono"><span class="value">0244000000</span></div>
+                </div>
+
+                <div class="badge-row">
+                  <span class="dbadge info">nalo · 120 chars</span>
+                  <span class="dbadge ok">Open</span>
+                  <!-- 103 = the profile's own response text, the `response.text.length` the page
+                       renders: identity, the action, two data lines and the footer, each joined
+                       with one newline. The recorder asserts it against the screen. -->
+                  <span class="dbadge info">103/120 characters</span>
+                </div>
+
+                <pre class="screen">Ama Mensah (Female, 34y)
+1 Verify contact
+Member no. MEM-0001
+Ministries Choir, Ushering
+9 Back
+00 Main</pre>
+
+                <p class="screen-state">state=profile</p>
+
+                <p class="hint">
+                  The code and the acceptance link stay in the API console — <code>docker compose logs
+                  -f app</code>.
+                </p>
+
+                <div class="keypad">
+                  <div class="key">1</div>
+                  <div class="key">2</div>
+                  <div class="key">3</div>
+                  <div class="key">4</div>
+                  <div class="key">5</div>
+                  <div class="key">6</div>
+                  <div class="key">7</div>
+                  <div class="key">8</div>
+                  <div class="key">9</div>
+                  <div class="key">*</div>
+                  <div class="key">0</div>
+                  <div class="key">#</div>
+                </div>
+
+                <div class="entry-row">
+                  <div class="field">
+                    <label>Entry</label>
+                    <div class="control"><span class="value">e.g. 1</span></div>
+                  </div>
+                  <button class="btn-primary">
+                    <svg
+                      viewBox="0 0 16 16"
+                      width="14"
+                      height="14"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.2 8 13.6 2.6 10.2 13.4 7.8 9.2z" />
+                      <path d="M7.8 9.2 13.6 2.6" />
+                    </svg>
+                    Send
+                  </button>
+                </div>
+              </section>
+
+              <section class="log-column" aria-label="Frame log">
+                <div class="block-title">
+                  Frame log
+                  <span class="dbadge info">2 frames</span>
+                </div>
+                <div class="log" role="log" aria-label="Frame log">
+                  <div class="frame">
+                    <pre><span class="meta">#1  POST /dev/ussd/session</span>
+nalo · 0244000000 · session new · input ""
+200 · 9 ms
+state=main done=false
+
+Main
+1 Offerings
+2 Activities
+3 Attendance
+4 Welfare
+5 Notifications
+6 Profile
+7 Exit</pre>
+                    <div class="wire-line">
+                      <svg
+                        class="chev"
+                        viewBox="0 0 12 12"
+                        width="9"
+                        height="9"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m4.4 2.6 3.5 3.4-3.5 3.4" />
+                      </svg>
+                      Provider wire
+                    </div>
+                  </div>
+
+                  <div class="frame">
+                    <pre><span class="meta">#2  POST /dev/ussd/session</span>
+nalo · 0244000000 · session … · input "6"
+200 · 11 ms
+state=profile done=false
+
+Ama Mensah (Female, 34y)
+1 Verify contact
+Member no. MEM-0001
+Ministries Choir, Ushering
+9 Back
+00 Main</pre>
+                    <div class="wire-line">
+                      <svg
+                        class="chev"
+                        viewBox="0 0 12 12"
+                        width="9"
+                        height="9"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.3"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m4.4 2.6 3.5 3.4-3.5 3.4" />
+                      </svg>
+                      Provider wire
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <details class="wire">
+              <summary>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="10"
+                  height="10"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m4.4 2.6 3.5 3.4-3.5 3.4" />
+                </svg>
+                Stub gateway callback
+                <span class="note"
+                  >Paste a reference from the log; the gateway signs the raw body and this page never
+                  holds the secret.</span
+                >
+              </summary>
+            </details>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -484,5 +484,5 @@ on 2026-12-15: all eleven covered screens passed with no pixel movement against 
 future gate covers more screens or the font stack changes, recalibrate against that drift before raising
 the tolerance; the committed baselines stay the record of the build.
 
-The mock folder is git-ignored and local: the durable comparison record lives in the ticket-19 round
-doc, not here.
+The mock folder is tracked in the repository (since 2026-12-23): the durable comparison record lives in
+the ticket-19 round doc, not here.
