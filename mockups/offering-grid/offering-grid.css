@@ -1,0 +1,652 @@
+/*
+ * Throwaway addition for the offering-count comparison mock. The shell, panels,
+ * tables, dialog surface and tokens come from `../mvp-offerings/mock.css`, the
+ * same sheet the headcount and hardening mocks use; nothing here re-invents
+ * chrome. This file scopes twelve independently capturable states, keeps each
+ * section at its natural height, anchors the modal backdrop to its section, and
+ * adds the single-pass denomination grid, one-off rows, custom-value cap line
+ * and the 360 px stacking state.
+ * Tracked with the rest of `mockups/` (no longer git-ignored, 2026-12-23); never ships.
+ */
+
+/* ---------- gallery of twelve independent states ---------- */
+
+.gallery-head,
+.gallery-label {
+  width: 1440px;
+}
+
+.gallery-head {
+  padding: 24px 0 2px;
+}
+
+.gallery-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.gallery-note {
+  margin: 4px 0 0;
+  max-width: 112ch;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.gallery-note code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 11px;
+}
+
+.gallery-label {
+  margin: 30px 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.shot {
+  position: relative;
+  width: 1440px;
+  flex: 0 0 auto;
+}
+
+.shot-narrow {
+  width: 360px;
+  overflow: hidden;
+}
+
+.og-screen {
+  width: 1440px;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.og-screen.og-narrow {
+  width: 360px;
+  overflow-x: hidden;
+}
+
+/* Each state is a read-first page at its own natural height. No page-height
+   stretch: the sidebar footer pins to the bottom of the content, not the
+   review viewport. */
+.shot .body {
+  min-height: 0;
+}
+
+.shot main {
+  padding: 20px 26px 28px;
+}
+
+.shot:not([data-theme="dark"]) {
+  color-scheme: light;
+}
+
+/* ---------- page content ---------- */
+
+.og-head {
+  align-items: flex-start;
+}
+
+.og-head .actions {
+  padding-top: 24px;
+}
+
+.og-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.og-label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.og-inline {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.og-offering-field {
+  min-width: 260px;
+  flex: 0 1 340px;
+}
+
+.og-dropdown {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.og-dropdown .chev {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.og-card {
+  gap: 6px;
+}
+
+.og-dt {
+  width: 220px;
+}
+
+.og-money {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.og-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.og-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.og-history-note {
+  margin: 0;
+  padding: 8px 13px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* The shared sheet keeps the Lines column on one line, which pushes the last
+   observed denomination off-screen. Let the lines wrap so a now-hidden value
+   such as GHS 25.50 × 2 stays visible in the history state. */
+table[aria-label="Offering count observations"] td:nth-child(2) {
+  white-space: normal;
+}
+
+.og-kept {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--surface));
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- shared event-session picker (same shape as headcount) ---------- */
+
+.og-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.og-picker-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.og-date {
+  width: 150px;
+}
+
+.og-event {
+  width: 360px;
+}
+
+.og-session {
+  width: 290px;
+}
+
+.og-picker-hint {
+  align-self: flex-end;
+  padding-bottom: 7px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.og-hint-line {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+/* ---------- dialog over the section ---------- */
+
+/* The shared `.overlay` is viewport-sized for a standalone page. In the
+   gallery it must cover just its own 1440 px section, so it anchors to the
+   relatively positioned `.shot` and drops the 100vh floor. */
+.shot .overlay {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  padding: 72px 20px 40px;
+  z-index: 20;
+}
+
+.shot .og-dialog {
+  width: 800px;
+}
+
+.shot .og-dialog-narrow {
+  width: 100%;
+}
+
+.og-dialog .dialog-body {
+  gap: 10px;
+}
+
+.og-dialog .dialog-head h2 {
+  font-size: 17px;
+}
+
+.og-context {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--muted);
+}
+
+.og-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--muted);
+}
+
+.og-note.warn {
+  color: var(--warn);
+}
+
+/* ---------- denomination grid ---------- */
+
+.og-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.og-group-label {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.og-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.og-denom {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.og-denom-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.og-denom .input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+}
+
+.og-denom-value {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.og-denom.bad {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.og-denom.bad .input {
+  border-color: var(--bad);
+}
+
+.og-grid-caption {
+  margin: 0;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.og-error-text {
+  margin: 0;
+  color: var(--bad);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* ---------- custom value and one-off rows ---------- */
+
+.og-custom {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.og-custom .og-custom-field {
+  flex: 0 0 168px;
+  min-width: 0;
+}
+
+.og-custom .og-custom-hint {
+  flex: 1 1 100%;
+  display: block;
+  margin-top: 0;
+}
+
+.og-hint {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted);
+}
+
+.og-rowcap {
+  margin-left: auto;
+  align-self: center;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.og-onerows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.og-onerow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 112px 130px auto;
+  align-items: end;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line));
+  border-radius: 6px;
+  background: var(--warn-soft);
+}
+
+.og-onerow .input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+}
+
+.og-onerow .og-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 5px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.og-onerow .og-value b {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.og-onerow .btn {
+  margin-bottom: 1px;
+}
+
+/* ---------- the before quick-pick and rows table ---------- */
+
+.og-quickpick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.og-quickpick .btn {
+  height: 26px;
+  min-width: 58px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+
+.og-before-table {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.og-before-table table {
+  font-size: 12.5px;
+}
+
+.og-before-table .og-pieces {
+  width: 92px;
+  height: 28px;
+}
+
+/* ---------- footer ---------- */
+
+.dialog-foot .og-foot-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-right: auto;
+}
+
+.og-total {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.og-error {
+  color: var(--bad);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.btn[disabled] {
+  opacity: 0.45;
+}
+
+.input[disabled] {
+  opacity: 0.6;
+}
+
+.og-message {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--line));
+  border-left: 3px solid var(--brand);
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.og-message a {
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* ---------- 360 px state ---------- */
+
+.og-narrow-screen {
+  width: 360px;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.og-narrow-top {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.og-narrow-top b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.og-narrow-body {
+  padding: 10px;
+}
+
+.og-narrow .og-dialog {
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.og-narrow .dialog-head,
+.og-narrow .dialog-body,
+.og-narrow .dialog-foot {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.og-narrow .dialog-head h2,
+.og-narrow .og-context,
+.og-narrow .og-note,
+.og-narrow .og-grid-caption,
+.og-narrow .og-hint {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.og-narrow .dialog-foot,
+.og-narrow .og-foot-left {
+  min-width: 0;
+}
+
+.og-narrow .og-total {
+  white-space: normal;
+}
+
+.og-narrow .og-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.og-narrow .og-denom {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.og-narrow .og-denom-label {
+  flex: 0 0 76px;
+}
+
+.og-narrow .og-denom .input {
+  width: 64px;
+  flex: 0 0 64px;
+}
+
+.og-narrow .og-denom-value {
+  margin-left: auto;
+}
+
+.og-narrow .og-custom {
+  flex-direction: column;
+}
+
+.og-narrow .og-custom .og-custom-field {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.og-narrow .og-custom .btn {
+  width: 100%;
+}
+
+.og-narrow .og-onerow {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.og-narrow .og-foot-left {
+  width: 100%;
+}
+
+.og-narrow .dialog-foot {
+  flex-wrap: wrap;
+}
+
+.og-narrow .dialog-foot .btn {
+  flex: 1;
+}
+
+@media (max-width: 1180px) {
+  .og-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

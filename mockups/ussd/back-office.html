@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>USSD back office — review mock</title>
+    <style>
+      :root {
+        --brand: #0f6cbd;
+        --brand-soft: #ebf3fc;
+        --text: #242424;
+        --muted: #616161;
+        --line: #e0e0e0;
+        --surface: #ffffff;
+        --canvas: #f5f5f5;
+        --ok: #0e7a4d;
+        --ok-soft: #e8f5ee;
+        --warn: #9a6700;
+        --warn-soft: #fff8e1;
+        --bad: #b3261e;
+        --bad-soft: #fdf3f2;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--canvas); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+      .top { height: 56px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; padding: 0 20px; gap: 10px; }
+      .mark { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 600; }
+      .brand b { display: block; }
+      .brand small { color: var(--muted); font-size: 11px; }
+      .who { margin-left: auto; color: var(--muted); font-size: 12px; }
+      .wrap { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 56px); }
+      nav { background: var(--surface); border-right: 1px solid var(--line); padding: 16px 10px; }
+      nav button { display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: 9px 10px; border-radius: 6px; cursor: pointer; font: inherit; color: var(--muted); }
+      nav button.active { background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+      main { padding: 24px 28px; }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      h2 { font-size: 14px; margin: 22px 0 8px; }
+      p.small { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+      label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+      input, select { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font: inherit; background: #fff; }
+      button.primary { background: var(--brand); color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; font: inherit; }
+      button.ghost { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+      th { color: var(--muted); font-weight: 600; font-size: 12px; }
+      .pill { border-radius: 999px; padding: 2px 9px; font-size: 11px; display: inline-block; }
+      .ok { background: var(--ok-soft); color: var(--ok); }
+      .warn { background: var(--warn-soft); color: var(--warn); }
+      .bad { background: var(--bad-soft); color: var(--bad); }
+      .muted { color: var(--muted); }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .rule { font-size: 12px; color: var(--muted); }
+      .hide { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div class="mark">G</div>
+      <div class="brand"><b>Grace Chapel</b><small>Member registrations</small></div>
+      <div class="who">Signed in as <b>Solomon (admin)</b> · shared officer session</div>
+    </div>
+    <div class="wrap">
+      <nav id="tabs">
+        <button data-tab="codes" class="active">Attendance codes</button>
+        <button data-tab="requests">Registration requests</button>
+        <button data-tab="delegation">Clocking delegation</button>
+        <button data-tab="expected">Expected headcounts</button>
+        <button data-tab="products">Welfare products</button>
+        <button data-tab="subs">Subscriptions</button>
+        <button data-tab="claims">Claims</button>
+      </nav>
+      <main>
+        <section id="codes">
+          <h1>Attendance codes</h1>
+          <p class="small">One-time, single-use, 15-minute codes bound to one event session. Only the hash is stored; the code is shown once.</p>
+          <div class="panel">
+            <div class="row">
+              <div><label>Event</label><select><option>Harvest Service · 09 Nov 2026</option><option>Youth Night · 09 Nov 2026</option></select></div>
+              <div><label>Session</label><select><option>09:00</option><option>18:00</option></select></div>
+              <div><label>Purpose</label><select><option>Attendance punch</option><option>Registration</option></select></div>
+              <button class="primary">Issue code</button>
+            </div>
+            <div class="panel" style="margin: 14px 0 0; background: var(--brand-soft); border-color: #cfe4f7;">
+              <b>Code issued once:</b> <span style="font: 700 20px 'Cascadia Mono', monospace; letter-spacing: .18em;">482 913</span>
+              <div class="rule">Give it to the member in person. It expires at 09:56 and can be used once.</div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Issued codes</h2>
+            <table>
+              <tr><th>Issued</th><th>Event / session</th><th>Purpose</th><th>Expires</th><th>Status</th><th></th></tr>
+              <tr><td>09:41 · Solomon</td><td>Harvest Service · 09:00</td><td>Attendance</td><td>09:56</td><td><span class="pill ok">Active</span></td><td><button class="ghost">Void</button></td></tr>
+              <tr><td>09:12 · Solomon</td><td>Harvest Service · 09:00</td><td>Registration</td><td>09:27</td><td><span class="pill muted">Used · REG-7K2M9Q</span></td><td></td></tr>
+              <tr><td>08:58 · Adobea</td><td>Youth Night · 18:00</td><td>Attendance</td><td>09:13</td><td><span class="pill bad">Expired</span></td><td></td></tr>
+            </table>
+          </div>
+        </section>
+
+        <section id="requests" class="hide">
+          <h1>Registration requests</h1>
+          <p class="small">Anonymous callers who redeemed a registration code. Approval creates the member through the normal member rules; rejection leaves no record.</p>
+          <div class="panel">
+            <table>
+              <tr><th>Reference</th><th>Name</th><th>Event</th><th>Code</th><th>Received</th><th></th></tr>
+              <tr>
+                <td><b>REG-7K2M9Q</b></td><td>Akua Darko</td><td>Harvest Service · 09 Nov</td><td>…482913</td><td>09:12</td>
+                <td><button class="ghost">Reject</button> <button class="primary">Approve</button></td>
+              </tr>
+              <tr>
+                <td><b>REG-3C8P1L</b></td><td>Kwesi Boateng</td><td>Harvest Service · 09 Nov</td><td>…119204</td><td>09:18</td>
+                <td><button class="ghost">Reject</button> <button class="primary">Approve</button></td>
+              </tr>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Approve request</h2>
+            <div class="row">
+              <div><label>Member number (assigned)</label><input value="M-3120" /></div>
+              <div><label>First name</label><input value="Akua" /></div>
+              <div><label>Last name</label><input value="Darko" /></div>
+              <div><label>Phone</label><input value="+233 20 444 7781" /></div>
+              <button class="primary">Create member and close request</button>
+            </div>
+            <div class="rule" style="margin-top: 8px;">The event session stays on the request for the audit trail; attendance is recorded by the code redemption, not by approval.</div>
+          </div>
+        </section>
+
+        <section id="delegation" class="hide">
+          <h1>Clocking delegation</h1>
+          <p class="small">A senior presbyter who is not recorded present for a session delegates clocking duty to another presbyter. The delegation ends with the session.</p>
+          <div class="panel">
+            <div class="row">
+              <div><label>Session</label><select><option>Harvest Service · 09 Nov 09:00</option></select></div>
+              <div><label>Delegate</label><select><option>Kwame Asante · M-1004</option><option>Efua Mensah · M-1007</option></select></div>
+              <div><label>Reason</label><input value="At the hospital" /></div>
+              <button class="primary">Delegate</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>Shepherd heads</h2>
+            <table>
+              <tr><th>Presbyter</th><th>Rank</th><th>Present?</th><th>Clocking duty</th></tr>
+              <tr><td>Yaw Owusu · M-1003</td><td>1</td><td><span class="pill bad">Not recorded</span></td><td><span class="pill warn">Delegated to Kwame Asante</span></td></tr>
+              <tr><td>Adjoa Boateng · M-1005</td><td>2</td><td><span class="pill ok">Present 09:04</span></td><td><span class="pill ok">May clock in</span></td></tr>
+            </table>
+            <div class="rule" style="margin-top: 8px;">Rank 1 is the senior-most head. Any presbyter may clock in only members they actively shepherd; the delegate may clock in anyone for this session.</div>
+          </div>
+        </section>
+
+        <section id="expected" class="hide">
+          <h1>Expected headcounts</h1>
+          <p class="small">Operator expectation per event session. The register-derived count stays separate on the attendance report.</p>
+          <div class="panel">
+            <table>
+              <tr><th>Event / session</th><th>Male</th><th>Female</th><th>Children</th><th>Total</th><th>Recorded by</th><th></th></tr>
+              <tr><td>Harvest Service · 09:00</td><td>20</td><td>30</td><td>40</td><td><b>90</b></td><td>Yaw Owusu</td><td><button class="ghost">Edit</button></td></tr>
+              <tr><td>Youth Night · 18:00</td><td>12</td><td>18</td><td>5</td><td><b>35</b></td><td>Adjoa Boateng</td><td><button class="ghost">Edit</button></td></tr>
+            </table>
+          </div>
+          <div class="panel">
+            <div class="row">
+              <div><label>Male</label><input value="20" size="5" /></div>
+              <div><label>Female</label><input value="30" size="5" /></div>
+              <div><label>Children</label><input value="40" size="5" /></div>
+              <button class="primary">Save</button>
+              <span class="rule">USSD entry is one field: <b>20,30,40</b> → "20 males, 30 females, 40 children — 90 expected".</span>
+            </div>
+          </div>
+        </section>
+
+        <section id="products" class="hide">
+          <h1>Welfare products</h1>
+          <p class="small">Welfare services with eligibility and cover rules. USSD lists only products the caller qualifies for.</p>
+          <div class="panel">
+            <table>
+              <tr><th>Product</th><th>Payer / premium</th><th>Period</th><th>Cover</th><th>Eligibility</th><th>Status</th></tr>
+              <tr>
+                <td><b>Funeral cover</b><div class="rule">GHS 5,000 cover</div></td>
+                <td>Member · GHS 20.00</td><td>1 month</td><td>Individual</td>
+                <td class="rule">Card · ≥ 90 days · verified · age 18–75</td><td><span class="pill ok">Active</span></td>
+              </tr>
+              <tr>
+                <td><b>Welfare plan</b><div class="rule">GHS 1,000 hospital admission</div></td>
+                <td>Member · GHS 15.00</td><td>1 month</td><td>You + 3 (spouse, child, parent)</td>
+                <td class="rule">≥ 30 days · female · age 18–65</td><td><span class="pill ok">Active</span></td>
+              </tr>
+              <tr>
+                <td><b>Education fund</b><div class="rule">GHS 1,500 per term</div></td>
+                <td>Member · GHS 10.00</td><td>3 months</td><td>You + 6 (child)</td>
+                <td class="rule">≥ 60 days · verified</td><td><span class="pill ok">Active</span></td>
+              </tr>
+              <tr>
+                <td><b>Medical cover</b><div class="rule">GHS 2,500 specialist referral</div></td>
+                <td>Either · GHS 30.00</td><td>12 months</td><td>Individual</td>
+                <td class="rule">Card · ≥ 180 days · verified</td><td><span class="pill ok">Active</span></td>
+              </tr>
+              <tr>
+                <td><b>Children's welfare</b><div class="rule">GHS 800 school support</div></td>
+                <td>Church-paid</td><td>12 months</td><td>Individual</td>
+                <td class="rule">≥ 30 days · age 5–17</td><td><span class="pill ok">Active</span></td>
+              </tr>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Edit product</h2>
+            <div class="row">
+              <div><label>Product</label><select><option>Welfare plan</option><option>Funeral cover</option><option>Education fund</option></select></div>
+              <div><label>Payer</label><select><option>Member</option><option>Church</option><option>Either</option></select></div>
+              <div><label>Period</label><select><option>1 month</option><option>3 months</option><option>6 months</option><option>12 months</option></select></div>
+              <div><label>Cover</label><select><option>Household</option><option>Individual</option></select></div>
+              <div><label>Max dependents</label><input value="3" size="4" /></div>
+              <div><label>Allowed relationships</label><input value="spouse, child, parent" size="22" /></div>
+            </div>
+            <div class="row" style="margin-top: 10px;">
+              <div><label>Min days a member</label><input value="30" size="6" /></div>
+              <div><label>Age from</label><input value="18" size="4" /></div>
+              <div><label>Age to</label><input value="65" size="4" /></div>
+              <div><label>Gender</label><select><option>Female</option><option>Male</option><option>Any</option></select></div>
+              <div><label>Card</label><select><option>Not required</option><option>Required</option></select></div>
+              <div><label>Verified</label><select><option>Not required</option><option>Required</option></select></div>
+              <button class="primary">Save product</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="subs" class="hide">
+          <h1>Subscriptions</h1>
+          <p class="small">Who pays, for which period, and who is covered. A covered dependent sees the plan as inherited on USSD, labelled by relationship (e.g. <b>Life Cover (Husband · Solomon)</b>).</p>
+          <div class="panel">
+            <table>
+              <tr><th>Policyholder</th><th>Product</th><th>Paid by</th><th>Period</th><th>Status</th><th>Covered members</th></tr>
+              <tr>
+                <td><b>Solomon Mensah</b><div class="rule">M-1001</div></td><td>Life cover</td>
+                <td><span class="pill ok">Member</span></td><td>Jan – Dec 2026</td><td><span class="pill ok">Active</span></td>
+                <td class="rule">Ama Mensah (spouse) · Kojo Mensah (child)</td>
+              </tr>
+              <tr>
+                <td><b>Ama Mensah</b><div class="rule">M-1002</div></td><td>Welfare plan</td>
+                <td><span class="pill warn">Church</span></td><td>Sep 2025 – Aug 2026</td><td><span class="pill bad">Expired</span></td>
+                <td class="rule">Ama Mensah</td>
+              </tr>
+              <tr>
+                <td><b>Kwame Asante</b><div class="rule">M-1004</div></td><td>Funeral cover</td>
+                <td><span class="pill ok">Member</span></td><td>Nov 2025 – Oct 2026</td><td><span class="pill ok">Active</span></td>
+                <td class="rule">Kwame Asante · Efua Mensah (child)</td>
+              </tr>
+            </table>
+          </div>
+          <div class="panel">
+            <h2>Church-paid period</h2>
+            <div class="row">
+              <div><label>Policyholder</label><select><option>Ama Mensah · M-1002</option><option>Kojo Antwi · M-1006</option></select></div>
+              <div><label>Product</label><select><option>Children's welfare</option><option>Welfare plan</option></select></div>
+              <div><label>Period</label><select><option>12 months</option><option>6 months</option><option>3 months</option></select></div>
+              <div><label>Starts</label><input value="2026-11-09" size="12" /></div>
+              <button class="primary">Start church-paid cover</button>
+            </div>
+            <div class="rule" style="margin-top: 8px;">A church-paid period records <b>paidBy = church</b>, a null premium, and no member payment. Renewal starts the next period.</div>
+          </div>
+          <div class="panel">
+            <h2>Record a member payment</h2>
+            <div class="row">
+              <div><label>Subscription</label><select><option>Solomon Mensah · Life cover</option></select></div>
+              <div><label>Amount</label><input value="20.00" size="6" /></div>
+              <div><label>Channel</label><select><option>Cash</option><option>Mobile money</option><option>USSD</option></select></div>
+              <button class="primary">Record payment</button>
+            </div>
+            <div class="rule" style="margin-top: 8px;">One row per paid period; the payment advances <b>periodEnd</b>. An unpaid period expires the cover.</div>
+          </div>
+        </section>
+
+        <section id="claims" class="hide">
+          <h1>Subscription claims</h1>
+          <p class="small">Claims are recorded here; USSD only reports the total claimed. No payout rails in V3.</p>
+          <div class="panel">
+            <div class="row">
+              <div><label>Member</label><select><option>Ama Mensah · M-1002</option></select></div>
+              <div><label>Subscription</label><select><option>Welfare plan · active</option></select></div>
+              <div><label>Amount</label><input value="400" size="6" /></div>
+              <div><label>Reason</label><input value="Hospital admission, 12 Oct" /></div>
+              <button class="primary">Record claim</button>
+            </div>
+          </div>
+          <div class="panel">
+            <table>
+              <tr><th>Member</th><th>Subscription</th><th>Amount</th><th>Reason</th><th>Status</th><th>Recorded</th></tr>
+              <tr><td>Ama Mensah</td><td>Welfare plan</td><td>GHS 400.00</td><td>Hospital admission</td><td><span class="pill ok">Paid</span></td><td>12 Oct · Solomon</td></tr>
+              <tr><td>Ama Mensah</td><td>Funeral cover</td><td>GHS 0.00</td><td class="muted">No claims</td><td class="muted">—</td><td></td></tr>
+              <tr><td>Kwame Asante</td><td>Funeral cover</td><td>GHS 5,000.00</td><td>Bereavement</td><td><span class="pill warn">Approved</span></td><td>02 Nov · Adobea</td></tr>
+            </table>
+            <div class="rule" style="margin-top: 8px;">Total claimed on USSD = sum of <b>approved + paid</b> claims for that subscription.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script>
+      const tabs = document.querySelectorAll('#tabs button');
+      tabs.forEach((button) => {
+        button.addEventListener('click', () => {
+          tabs.forEach((b) => b.classList.remove('active'));
+          button.classList.add('active');
+          document.querySelectorAll('main > section').forEach((section) => section.classList.add('hide'));
+          document.getElementById(button.dataset.tab).classList.remove('hide');
+        });
+      });
+    </script>
+  </body>
+</html>

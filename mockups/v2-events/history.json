@@ -1,0 +1,1734 @@
+{
+  "set": "v2-events",
+  "states": {
+    "08-event-detail-series": {
+      "live": "mockups/v2-events/08-event-detail-series.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "f21776afbbf9e96e43073952bb1cf500f3b52306ead212c612b6c7d8e413cf25",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "a4318b07bed6e3faedc7e0c87bb77d2d29f3401a81eec7e5ff0a4c130eb8c82f",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "168131c19fffdfd1ab5e72a4ee7dc2935b705edf4ce02ec7542dd9e1c4dd29d5",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "85901d94b29816df7014ea9840c07939ac47989a5cdeb34b0c8cd0c45ed534bd",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "da29a8c5be43813ff5f7bb58f8d7d139170936d629b8fffeb2a482fae70bc530",
+          "change": "FR-9a: Import attendance is the visible verb, Refresh is a trailing icon",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "0c4e1f0811153db2d82ba0ce6e04289c1a99dc355ec8dc70ee8a78fbe27a0af3",
+          "change": "FR-9a: the refresh icon moves immediately before the verb; the series detail groups Import attendance, Edit and Archive in one Actions menu",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "f3eff2fc4187200d4bded78c225b4a9a5d488b3fc352d19d91a7fb7ea00b469e",
+          "change": "FR-9a: Refresh leads the action run - before Back and before the verb or the Actions menu (owner 2026-11-15)",
+          "archived": "mockups/_archive/v2-events/08-event-detail-series-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-27",
+          "sha256": "d841ce8cc8903061b9823dbf306c60c14ef57bca865114ecf270f2183f991912",
+          "change": "refreshed in place (no change note given)"
+        }
+      ]
+    },
+    "04-series-detail": {
+      "live": "mockups/v2-events/04-series-detail.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "da1626bf173d3a7bbc0b5ad158bbd04477b54d24d1d2e3f477445f44cc920e59",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "2210835f2abdde4828a8ee83bc4c4863b72acdb0ce0c9c5b468a7826155a685a",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "b3047260ff1dc932ba7b04f2810f326ad2bffda0cfd76a7996dd94898a31adae",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "3774ff8f2bfc33fc24f9e9a5cd775f3703d242672836d7e4280248a4cdc0e21c",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "47189032f7180c5cfce2fe61d2e6e2bb8f736516ebe9e1e902f8c5d7aed23ce1",
+          "change": "FR-9a: the refresh icon moves immediately before the verb; the series detail groups Import attendance, Edit and Archive in one Actions menu",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "070bbe649d0d19a04d9ba3b439f3b1514442e19ce16bc9c37321ed678a72a40c",
+          "change": "FR-9a: Refresh leads the action run - before Back and before the verb or the Actions menu (owner 2026-11-15)",
+          "archived": "mockups/_archive/v2-events/04-series-detail-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-27",
+          "sha256": "1ce265dd0dc27f8a3c0aac97c971fd706c7f3ab459fc6416e960b07cb05be07c",
+          "change": "refreshed in place (no change note given)"
+        }
+      ]
+    },
+    "09-event-detail-cancelled": {
+      "live": "mockups/v2-events/09-event-detail-cancelled.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "7694767252dec489b21cbaa8e27179c15d48ff689e9af598a58330881978d96b",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "9f0498382c69126c2bbfcef4bde6f15c24fa1b01660dcb71a67cc012e112fd3d",
+          "change": "shell parity: the collapse control and the real Date and time / Appearance controls replace prose; brand casing",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "59be8d426ed06cd69ab8bca297875a1936a01402b8f42125caeba18c00f569f7",
+          "change": "nav icons added: the shell draws one per submenu item and the first sweep dropped them",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "59c75a8521924105e40eacba48d7602278931c648d305fada212d0b6f0e0e250",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "cd57476707b15b8aedb3bd0be5b670f84236b6f1b50ac7629b28b1e807e9ffbe",
+          "change": "FR-9a: Import attendance is the visible verb, Refresh is a trailing icon",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "7dd0888e3d5737d147cc08b5a0e92b022767e0a49dca9504f4fd1a0c63623b8e",
+          "change": "FR-9a: the refresh icon moves immediately before the verb; the series detail groups Import attendance, Edit and Archive in one Actions menu",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-15",
+          "sha256": "b2aacb101e87b9ae3686d497d4bf62c3b267bc981dd09e32ce092272cb854422",
+          "change": "FR-9a: Refresh leads the action run - before Back and before the verb or the Actions menu (owner 2026-11-15)",
+          "archived": "mockups/_archive/v2-events/09-event-detail-cancelled-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-27",
+          "sha256": "704501dfee0bc87d0bb40f69e3dcdac55cd13bd37d7bde5f7287aebd97d3b4f8",
+          "change": "refreshed in place (no change note given)"
+        }
+      ]
+    },
+    "03-activity-detail-series": {
+      "live": "mockups/v2-events/03-activity-detail-series.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-15",
+          "sha256": "b1606f7a9b92927b6aa62a98137595421dba7e24661fef55a1af64ecfe4012f0",
+          "change": "the activity detail for a series: kind=series, four summary tiles, schedule versions, exceptions and session rows with the row controls",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "f393e699f7cc8a145ac8b1a29952abba944e7f39bc736723ccd093e0be5f1c83",
+          "change": "the activity detail for a series: kind=series, four summary tiles, schedule versions, exceptions and session rows with the row controls",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "cccb700124cbe07ce8ae62e7b2425d58fb7167121f6bc3a82a135b3d1e1af2af",
+          "change": "the activity detail for a series: kind=series, four summary tiles, schedule versions, exceptions and session rows with the row controls",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-22",
+          "sha256": "366a23b5135c4fd773cb10035fc99c88e4f55d3a3ceb25566c229bc8ac2f7afa",
+          "change": "the event detail for a recurring event: kind=series, four summary tiles, schedule versions, exceptions and session rows that each offer the import, the headcount and the rows, with the audience and its current-state caption",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-22",
+          "sha256": "9b49c3782cd893ebc1dad5d3fccc24ef50f7f9cdd80f0df1e997c7934141e6fd",
+          "change": "the recurring event: schedule versions and exceptions side-by-side, the occurrence grid on the members pattern with the capture copy, the enabled row controls on the live row and the explicit-End-session note",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-22",
+          "sha256": "9ae912b73f5f0559153283e478151fcc4d1b920f8c1ee4fb0e75b0e0a89c554e",
+          "change": "the recurring event: schedule versions and exceptions side-by-side, the occurrence grid on the members pattern with the capture copy, the enabled row controls on the live row and the explicit-End-session note",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-22",
+          "sha256": "883839898ee785965771a886fbf358e541cbcb58cdd8e2fda37ec592364928f7",
+          "change": "the recurring event: schedule versions and exceptions side-by-side, the occurrence grid on the members pattern with the capture copy, the enabled row controls on the live row and the explicit-End-session note",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-22",
+          "sha256": "067e2139dd4400c6ef5356311651d8a446e017de182eb8ed8098f34e029d7162",
+          "change": "the recurring event: schedule versions and exceptions side-by-side, the occurrence grid on the members pattern with the capture copy, the enabled row controls on the live row and the explicit-End-session note",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-22",
+          "sha256": "ee296ee41942e12b060696bf3acb57995f0171bd2f64a94a974fe960356cc74f",
+          "change": "the recurring event: schedule versions and exceptions side-by-side, the occurrence grid on the members pattern with the capture copy, the enabled row controls on the live row and the explicit-End-session note",
+          "archived": "mockups/_archive/v2-events/03-activity-detail-series-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "b71f1dd5218ce7c599a214b9ded6a4359d17f2e905105bd42f41c691ce2cdd26",
+          "change": "the activity detail for a series: kind=series, four summary tiles, schedule versions, exceptions and session rows with the row controls"
+        }
+      ]
+    },
+    "04-activity-detail-event": {
+      "live": "mockups/v2-events/04-activity-detail-event.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-15",
+          "sha256": "01c220d7e736462f0c303557fe32b8b21cacf5a71612dfe7061ef93329817404",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "04869b386f097e79e48e105b6d60dbf9933d8bbd93af5dcba65de3dce3b30b01",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "220c3f61da41a582682f59a7b42ffeb88e2e2d182d2f9d7d56e0d68974b86a54",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "c1591c6e3901b04714982821f74ebf44f3a0f3b093d61856ca9ba685ace09838",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "bcb0c03c6e28bf4270e73ada34d4517fcbe192cd207836297aa7bcfef03cadaf",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-22",
+          "sha256": "a4404b250164b153a1aeaffd7518e3ef6d16d9c309a01a079506cf8cd0740de0",
+          "change": "the event detail for a standalone event: its dates and session rows, no schedule, and the same import entry on every occurrence (FR-8)",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-22",
+          "sha256": "1fdaf9760636a3a95b76dc9b6ea814edd85b37886762de88317d00e1fb944684",
+          "change": "the standalone event: a summary and KPI row above the members occurrence grid, the trailing row menu, the open 15 Oct row offering View rows / Record headcount / Import, and the read-only offerings panel",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-22",
+          "sha256": "65118e619eb821fccd2ac4d406c32a9765f39cecc40b99d78a043858f9c8cf23",
+          "change": "the standalone event: a summary and KPI row above the members occurrence grid, the trailing row menu, the open 15 Oct row offering View rows / Record headcount / Import, and the read-only offerings panel",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-22",
+          "sha256": "c0671da3d7318d2adb998d2dbff9644d11632659539be4c41d7ee79aa0e9934e",
+          "change": "the standalone event: a summary and KPI row above the members occurrence grid, the trailing row menu, the open 15 Oct row offering View rows / Record headcount / Import, and the read-only offerings panel",
+          "archived": "mockups/_archive/v2-events/04-activity-detail-event-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "b5b008cefe46fa672f71425aa55deba6cc8591fd593428f9a4c5840201f27333",
+          "change": "the activity detail for a standalone event: kind=event, its dates and session rows, no schedule and no import entry"
+        }
+      ]
+    },
+    "05-activity-detail-cancelled": {
+      "live": "mockups/v2-events/05-activity-detail-cancelled.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-15",
+          "sha256": "9caf89add7c2fe908c66fdaa7540ddd2adbd5d620a4f38b040ac81dcd4797788",
+          "change": "the cancelled state is a session row, not a screen: the row carries its reason and the page keeps its other sessions",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "f7f5b7c21a6c124360c3df3c4f70af18c7ec97e1416b2aa58b1cc6c117b9f20d",
+          "change": "the cancelled state is a session row, not a screen: the row carries its reason and the page keeps its other sessions",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "a7621b8390b222710d74a9b4acb971aa2e877c0db369172b2b2e6e53143927cb",
+          "change": "the cancelled state is a session row, not a screen: the row carries its reason and the page keeps its other sessions",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-22",
+          "sha256": "1b5af3707ffd5c9f84b8c0c7d4e4d99d5ea182d7d9e95d207d2e30f7245f9a91",
+          "change": "the cancelled state is a session row, not a screen: the row carries its reason and the page keeps its other sessions",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-22",
+          "sha256": "91d74320d960b5d3098aceea533f2c94fb13539a5a9a4ca2265e695383342b5e",
+          "change": "the cancelled state is a session row, not a screen: the cancelled row carries its reason and the page keeps the other sessions, on the same members grid",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-22",
+          "sha256": "ef0979e7a20bde6698155d88a6561f5f93f83ea3ccc0b8a30cf2c09763852155",
+          "change": "the cancelled state is a session row, not a screen: the cancelled row carries its reason and the page keeps the other sessions, on the same members grid",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-22",
+          "sha256": "e21c2711b46debfa06efec127e7b2a1a6d8c683afdaa8175583ae8909f5ece51",
+          "change": "the cancelled state is a session row, not a screen: the cancelled row carries its reason and the page keeps the other sessions, on the same members grid",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-22",
+          "sha256": "481150fc82986040a98809fd97e6f0ec32994035b2c15b56f080780a3f7a5927",
+          "change": "the cancelled state is a session row, not a screen: the cancelled row carries its reason and the page keeps the other sessions, on the same members grid",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-22",
+          "sha256": "e74e9bb66aa298d1e9eb1c0717930b297b379b1945f83ed5546b05537ffebac4",
+          "change": "the cancelled state is a session row, not a screen: the cancelled row carries its reason and the page keeps the other sessions, on the same members grid",
+          "archived": "mockups/_archive/v2-events/05-activity-detail-cancelled-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "c8aff7c0beec830d04aa3430aed7a5cdf3e97cc606e58028e846a2bb08f2aae0",
+          "change": "the cancelled state is a session row, not a screen: the row carries its reason and the page keeps its other sessions"
+        }
+      ]
+    },
+    "06-record-headcount-dialog": {
+      "live": "mockups/v2-events/06-record-headcount-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-15",
+          "sha256": "52fc5e29be16e8a8d93dc5d10504ad5241189dedd93473e346fc7b5d190184af",
+          "change": "the headcount capture dialog, opened from a session row: visitors (male, female, children) and presbyters (elder, deaconess, deacon), with the total derived from the lanes",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "dc28201836c80331dd392357ba3f39c2fd4b8fca9e58a3c0579ae17b054fbc4c",
+          "change": "the headcount capture dialog, opened from a session row: visitors (male, female, children) and presbyters (elder, deaconess, deacon), with the total derived from the lanes",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "c65614ecf3bba3482d6cced3208ac971d92a942266d8662c947adb9c0f89e641",
+          "change": "the headcount capture dialog, opened from a session row: visitors (male, female, children) and presbyters (elder, deaconess, deacon), with the total derived from the lanes",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-22",
+          "sha256": "aa56357ae74afe5ac516865e305d12623913d1b4631e9eb67b43ef3773f266d1",
+          "change": "the headcount capture dialog, opened from a session row: Visitor Mode with visitor men, visitor women and visitor children beside the adult lane, each lane its own observation and never summed with the attendance rows",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-22",
+          "sha256": "0ff059ff2976754b6f65f9661f08709a0be7e12b27653e855bfa51582aafb09f",
+          "change": "the headcount capture dialog, opened from a session row: Visitor Mode with visitor men, visitor women and visitor children beside the adult lane, each lane its own observation and never summed with the attendance rows",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-22",
+          "sha256": "2f355b811391a9f810226fa893fc419ccdcc690e2c8d62adefb77107e9fe39e0",
+          "change": "the headcount dialog with the round lane chips and Visitor Mode selected, its three buckets beneath, the live state strip with one explicit End session action, and the never-the-sum note (AC-61, HC-6)",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-22",
+          "sha256": "41ede1e4f99dc5cfc32f6e2407904b360e6f6e81b6a26144b6b65e3c337c22e7",
+          "change": "the headcount dialog with the round lane chips and Visitor Mode selected, its three buckets beneath, the live state strip with one explicit End session action, and the never-the-sum note (AC-61, HC-6)",
+          "archived": "mockups/_archive/v2-events/06-record-headcount-dialog-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-27",
+          "sha256": "c65614ecf3bba3482d6cced3208ac971d92a942266d8662c947adb9c0f89e641",
+          "change": "the headcount capture dialog, opened from a session row: visitors (male, female, children) and presbyters (elder, deaconess, deacon), with the total derived from the lanes"
+        }
+      ]
+    },
+    "07-import-attendance-panel": {
+      "live": "mockups/v2-events/07-import-attendance-panel.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-15",
+          "sha256": "24bd2629929219a167e1b9894e091366b56254836fae49a391d610d2d874f44f",
+          "change": "the attendance import panel, opened from a session row: the capture state for that session, the expected columns and the parsed rows before commit"
+        }
+      ]
+    },
+    "01-events-list": {
+      "live": "mockups/v2-events/01-events-list.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "cf05ebe6ba88704912873aad65be843681dd8ea1c97269966aac5e7cdf27c4d2",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-events/01-events-list-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "be2bde7cc6b5b9e65fcda41fc1bb31ed2e9fae4a8ff91472800068397f0541a0",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show",
+          "archived": "mockups/_archive/v2-events/01-events-list-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b21d7f732000f3750e73966b22f90fb9519fd2fdec524c19d9c8bd92859349e9",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show",
+          "archived": "mockups/_archive/v2-events/01-events-list-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "99379bdaea8a6a9da22330644a5fb48e28494ac9d74930751618ab97b542a5fe",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show",
+          "archived": "mockups/_archive/v2-events/01-events-list-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "ac5c1822ce7eb273c62819520df73e2f9ca072a15358ff0a519ed549fbb9fadf",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show",
+          "archived": "mockups/_archive/v2-events/01-events-list-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "16a6249fb9c59aa87737734d78b0e6478ecf3c975f6be48058e3da7e760c0699",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show",
+          "archived": "mockups/_archive/v2-events/01-events-list-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-22",
+          "sha256": "681b8b9f67927e20b5fa869be8be288e165bef01decc57c1b35e68f1967b6fb5",
+          "change": "one New event verb in the Actions menu; one row per event with its audience badge, a recurring row's schedule and next occurrence and a standalone row's dates; New series retires",
+          "archived": "mockups/_archive/v2-events/01-events-list-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-22",
+          "sha256": "876bbec40ffed59b01e62e447e7bb4959af7e28ee2921d1b00e879714681fd53",
+          "change": "one New event verb in the open Actions menu; one row per event with its audience badge, a recurring row's schedule and next occurrence and a standalone row's dates; New series retires",
+          "archived": "mockups/_archive/v2-events/01-events-list-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-22",
+          "sha256": "acc79620f43d3bdd7357f6e795cac55b215d143e9bf4bceb1618bf4f1a1dcced",
+          "change": "the members grid: the event name is the link, a trailing row menu, no separate Open, the audience and schedule columns and the footer count",
+          "archived": "mockups/_archive/v2-events/01-events-list-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-22",
+          "sha256": "7e8bc2f2a1a87f4ebf59d0111059faacf9af2ec628ad14ffdfa8da641cd94266",
+          "change": "the members grid: the event name is the link, a trailing row menu, no separate Open, the audience and schedule columns and the footer count",
+          "archived": "mockups/_archive/v2-events/01-events-list-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-22",
+          "sha256": "dfadc7ed416dcf50e821b658632484cbb41abf23758c3ce0a4793bc9192469da",
+          "change": "the members grid: the event name is the link, a trailing row menu, no separate Open, the audience and schedule columns and the footer count",
+          "archived": "mockups/_archive/v2-events/01-events-list-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-27",
+          "sha256": "22260df18165611b1f8468324e08a5ee0d84aeb1ea8ec31ed043f3d4a4408a6d",
+          "change": "rebuilt from the spec: one row per activity, a standalone event or a series, with the schedule and next occurrence the retired series list used to show"
+        }
+      ]
+    },
+    "10-event-create": {
+      "live": "mockups/v2-events/10-event-create.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-22",
+          "sha256": "b552258fe142dc4d3b91be7c412a0208790676203d3f39a0f9ec2b3310a31903",
+          "change": "the New event form: Identity, When and where, Sessions and Tracking, with the form commit/cancel pair in the header",
+          "archived": "mockups/_archive/v2-events/10-event-create-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-22",
+          "sha256": "196e06d7be00cb3c000dda1857a22ba05ddfada460a58b4d89ec32e279540635",
+          "change": "P2 review: fill the content width, move description below the identity grid, and drop the spans",
+          "archived": "mockups/_archive/v2-events/10-event-create-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-22",
+          "sha256": "97312ae383b83b204c0fb44ac10186f09d16efd87756c02e1a5459739c76ebdd",
+          "change": "owner ruling: remove the timezone field, which is handled globally",
+          "archived": "mockups/_archive/v2-events/10-event-create-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "baaed7dbd2d38f99aa77019e060630ce77bcebe31942c78ea85bd02bed358461",
+          "change": "the create form refreshed: no event number, an ordered audience set with per-audience counts, the daily/weekly/fortnightly/monthly builder, the named-period choice and the resolved dates with their intersection counts",
+          "archived": "mockups/_archive/v2-events/10-event-create-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "17dcc88f775058437ea21ed4cef2fd64d43978786a850c341b5324f210e815a2",
+          "change": "the create form refreshed: no event number, an ordered audience set with per-audience counts, the daily/weekly/fortnightly/monthly builder, the named-period choice and the resolved dates with their intersection counts",
+          "archived": "mockups/_archive/v2-events/10-event-create-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "7a5823a54210d7d1236e86bb89f2a604d87dfcd37e1ccedad8fced0693b61263",
+          "change": "the create form refreshed: no event number, an ordered audience set with per-audience counts, the daily/weekly/fortnightly/monthly builder, the named-period choice and the resolved dates with their intersection counts",
+          "archived": "mockups/_archive/v2-events/10-event-create-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-24",
+          "sha256": "59aef7da452c07f1eea310d5c170fa74db17e488fbd3ed05f280f7b76e2ae329",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the create form, weekly on MO/TH/FR",
+          "archived": "mockups/_archive/v2-events/10-event-create-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-24",
+          "sha256": "ae7c47ea3457b90a64ec53b020bc79502f57f7e6964f0a471c6be9f909a7dc97",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the create form, weekly on MO/TH/FR, its cycle line under Identity SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/10-event-create-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-24",
+          "sha256": "62cce6b18bd30b89da572437099e1054d3034f54a1fc8c283d2545f50c0a12bb",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the create form, weekly on MO/TH/FR, its cycle line under Identity",
+          "archived": "mockups/_archive/v2-events/10-event-create-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "8f9c0d586a819a6cd5f4159ea2703d53f3590a24fe45bb1fe543865311ea121d",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the create form, weekly on MO/TH/FR, its cycle line under Identity"
+        }
+      ]
+    },
+    "10-event-create-daily": {
+      "live": "mockups/v2-events/10-event-create-daily.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "9111f54ed2a7f34e355b55c94fd10f9aa43f874a29ea42d0c0b4fb3164715d18",
+          "change": "daily with an interval of 3 (\"Every 3 days\"), authored rather than refused (AC 17)",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "5afe339fb89c6a0f9e210daf599f437c2e369082d29749501d2e3f83bb5e1b0c",
+          "change": "daily with an interval of 3 (\"Every 3 days\"), authored rather than refused (AC 17)",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "4ab281fd64ad92445241711b80f30c7a08b7888d05c75f60874f86f70ecf62f5",
+          "change": "daily with an interval of 3 (\"Every 3 days\"), authored rather than refused (AC 17)",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "fd4fb67b819992f0a2754f4490c3102b497fdf05953e51efae3becdab9766463",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); daily with an interval of 3 (\"Every 3 days\")",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "ee05fb825bb6c9f2112b37dc107d18ed64717f963c1c2b2ac8abf8842017abc1",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; daily with an interval of 3 (\"Every 3 days\"), its cycle line under Identity SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "8d075b3c462f38d768297eda64680a8792b4b1bd3bf699f79cf7b4a52932582f",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; daily with an interval of 3 (\"Every 3 days\"), its cycle line under Identity",
+          "archived": "mockups/_archive/v2-events/10-event-create-daily-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-27",
+          "sha256": "433f785c3b644a600c835d4afbd6a1b64bf945d7ed1857e2967aa0e79668639b",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; daily with an interval of 3 (\"Every 3 days\"), its cycle line under Identity"
+        }
+      ]
+    },
+    "10-event-create-monthly": {
+      "live": "mockups/v2-events/10-event-create-monthly.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "917bd7afb27f641bed735a4c61fe07f5d07c49e333391d7f4da518ff93abe188",
+          "change": "monthly positional: the last Saturday of the month, with the day-of-month alternative beside it (AC 2)",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "ffcb4eed81f162b8f5c4b827e8fbac3435e0e838b44600dedc5e22d15723e4c9",
+          "change": "monthly positional: the last Saturday of the month, with the day-of-month alternative beside it (AC 2)",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "688b56c236c01847d75e8e4d3bbff7d4bdd2d27e761c71912b603154be41eff1",
+          "change": "monthly positional: the last Saturday of the month, with the day-of-month alternative beside it (AC 2)",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "bc320b810c26ce9f75ca21a256777ddaf88d0cb90fa5930e88516537778b4445",
+          "change": "monthly on the day: the day-of-month and positional choices sit beneath the cadence, and the caption says a 31st skips short months (AC 2)",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "5c3b0a32570f71ec1a71a3558006252562f8bc0339d077d5bf64761de582ea3a",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); monthly on the day, the last Saturday drawn",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "2cd33080d5955699c1b1789c63f6fa4871c02a55fb9204edbc80398d954f2f34",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; monthly on the day, the last Saturday drawn SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-24",
+          "sha256": "e9ad83ddafbeae2d203fdc2cadbcfb71bdadf84ef30659d1cf143f1a5cf1f2e6",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; monthly on the day, the last Saturday drawn",
+          "archived": "mockups/_archive/v2-events/10-event-create-monthly-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-27",
+          "sha256": "d342dbab9ee6975e95a7bcffdaf3b09c471881f196a021842eaca57282aa0406",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; monthly on the day, the last Saturday drawn"
+        }
+      ]
+    },
+    "10-event-create-period": {
+      "live": "mockups/v2-events/10-event-create-period.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "6d945b06f51c725f792bdb5a3979bd25931f1535491c4a26b2407d40eadb435c",
+          "change": "a named period chosen: Communion Week with its cycle month, the resolved range and one row per resolved date",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "77f678db63e51b29dc29ae64cf6fe28a690596e23c6e544c6089d9a6215c30e6",
+          "change": "a named period chosen: Communion Week with its cycle month, the resolved range and one row per resolved date",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "bc21f45554fb55289d89dce385c47c08e4ea9cbd2332d777dc114d7fb6d49ee0",
+          "change": "a named period chosen: Communion Week with its cycle month, the resolved range and one row per resolved date",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "0cd556a754dcef056f86f5c454f17af235720ccdb7938ff55954d30e5625524b",
+          "change": "a named period chosen: Communion Week, and the default cycle now states its rule - the next cycle, never a past one (cycle 2026-12 unchanged)",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "089a951bb640b8d080d213ddcb62cfef18c89d3a2aee876dea128abfc8dd4f34",
+          "change": "the seven counts reconciled with the same two audiences elsewhere: 7 at every date, because the Youth boundary falls on Mon 7 Dec, not 3 Dec",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "01c17f189098ac49b97a0807f1e42f598d5d384aed005a7589fe3f212216d9f3",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); a named period: Communion Week, cycle December 2026",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-24",
+          "sha256": "832bed5edd4bb897b702b6c67ae40015fdc86dd75e3850bf178603ea6adfbc65",
+          "change": "the period mode re-cut to the recurrence ruling: a frequency beside the period - One cycle selected, so the cycle month stays and no day control appears - and the resolved week in the one-line summary",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-24",
+          "sha256": "943e3ed6df4826d81ec7d7d4ad268ef157cf24fd598912cc362704a0291a1238",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the period mode's first arm - One cycle, the cycle month kept and no day control - with the provenance line \"Communion Week · 29 Nov - 5 Dec 2026\" under Identity",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-24",
+          "sha256": "16e49ee58ff43cc3d9de3aba79707ea47612580f3101e6f11cb94b40b1ec893f",
+          "change": "the settled Monday-start calendar (524a52c): the period mode's first arm resolves Communion Week, cycle December 2026, from Mon 30 Nov to Sun 6 Dec 2026 - seven dates, the provenance line \"Communion Week · 30 Nov - 6 Dec 2026\", the rule sentence and the range re-stated; the audiences, frequency and controls are unchanged",
+          "archived": "mockups/_archive/v2-events/10-event-create-period-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "54a1330e00298c55b42621ee8dbb04ac136234bc7c77790c9321164b3e0b848c",
+          "change": "the settled Monday-start calendar (524a52c): the period mode's first arm resolves Communion Week, cycle December 2026, from Mon 30 Nov to Sun 6 Dec 2026 - seven dates, the provenance line \"Communion Week · 30 Nov - 6 Dec 2026\", the rule sentence and the range re-stated; the audiences, frequency and controls are unchanged"
+        }
+      ]
+    },
+    "10-event-create-no-match": {
+      "live": "mockups/v2-events/10-event-create-no-match.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "688a0dddc55733870ae786af9e0590ab743a60cc6f160d4b0d141b3e63eb93a7",
+          "change": "an empty intersection: Visitors only beside Choir resolves to 0 at every date and the warning carries the reason (AC 13, AC 15)",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "efe3d78013a8bebef4d8a942d70c63a9aa57b0abd4df3fa22579157599392e2c",
+          "change": "an empty intersection: Visitors only beside Choir resolves to 0 at every date and the warning carries the reason (AC 13, AC 15)",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "c292c0ef1fecabd72b37fe6a9dc20a29995250413940d2299b67e4681d31cae6",
+          "change": "an empty intersection: Visitors only beside Choir resolves to 0 at every date and the warning carries the reason (AC 13, AC 15)",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "0eb9c2748d00ba18039503f72cefd847cfbea72430aac0a8a1c8ac414b7549f9",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the empty intersection keeps its warning, 0 at every date",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "38bca874a4d20c53991e76d9e5c36606f89c8cfebc87704ff0e0ce8f687d8676",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the empty intersection keeps its warning, 0 at every date SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "39a1de04452d8622aecbd9f8d5b2d61ddf46970e3d30af3226b885427fa59dde",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the empty intersection keeps its warning, 0 at every date",
+          "archived": "mockups/_archive/v2-events/10-event-create-no-match-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-27",
+          "sha256": "a384b46eb1536bb55207fedad290868dbd340ca3959d4e28c22240b27f2254d0",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the empty intersection keeps its warning, 0 at every date"
+        }
+      ]
+    },
+    "11-series-create": {
+      "live": "mockups/v2-events/11-series-create.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-22",
+          "sha256": "f1b18565619c13ae3f427725b299838ab3913143094d5df6fa49a6f624da8378",
+          "change": "the New series form: Identity with the Presbyter only toggle, and the first schedule version",
+          "archived": "mockups/_archive/v2-events/11-series-create-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-22",
+          "sha256": "2e872ec7e36721b9c9f07f12ef676a96e80e5ffcee03fc0cefee01e49a2dfe04",
+          "change": "owner ruling: remove the timezone field, which is handled globally",
+          "archived": "mockups/_archive/v2-events/11-series-create-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-27",
+          "sha256": "99c8bfe2ad37b0def870242361f7ca95e72adaab30520e59af4a14ead1b77e37",
+          "change": "the New series form: Identity with the Presbyter only toggle, and the first schedule version"
+        }
+      ]
+    },
+    "16-event-edit": {
+      "live": "mockups/v2-events/16-event-edit.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "75b1474962f5608230d9b73721966cf5ab465242307a5723b7b5b0d062c80bc9",
+          "change": "the edit state of the same form: the minted number as text, read-only dates and members tracking, one commit",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "b092acb7853d3dfe9f010a5407659879cb6d09d9f929a40b82dd36efe41a76ab",
+          "change": "the edit state of the same form: the minted number as text, read-only dates and members tracking, one commit",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "2769df9bb532689ba0993b79d2649c7b29ce335ad30dee468ebec8bd0af11653",
+          "change": "the edit state of the same form: the minted number as text, read-only dates and members tracking, one commit",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "2506586d2d153af251dd533dca6c0448dc1943cf46fa5550d92649bf770a142b",
+          "change": "the rule is editable while the event has no history: the live builder, the version-2 notice and the resolved dates, with Save changes as the only commit (AC 18)",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "d12d29a8d5dfb677ce5e80ba4c7731c816541d45be3051bf69c11059195cfce9",
+          "change": "the event type is fixed at create, so the edit form offers no Repeats switch at all; the section reads as this event's rule and saving is stated to replace the dates from Mon 30 Nov 2026 (AC 18) - this cut stated the replacement unconditionally, which a rule drawn equal to the one in force does not perform; corrected in v6",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "37059693371c5733b762a1877c88c9d8ed39d41657fbf897e36c1b0287bc8c77",
+          "change": "the same removal with the notice made conditional: saving a changed rule replaces the dates from Mon 30 Nov 2026, because an unchanged rule is not a write and the drawn builder equals the rule in force (AC 18)",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-24",
+          "sha256": "3e5c3695b53df69055d091f0a98aa0bac5e96ad9e7e34efc1457d02912466778",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the edit of a rule with no history",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-24",
+          "sha256": "1a25140db38eb3653880d356c0c80fd8a38c76b61b51a38d5080453e91f5dba8",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the edit of a rule with no history SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-24",
+          "sha256": "71ee1d0b49f49326941636c8c46b732d0a1c2cda8f66ca5fb68a46eff074c145",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the edit of a rule with no history",
+          "archived": "mockups/_archive/v2-events/16-event-edit-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-27",
+          "sha256": "8e77cc818fc667a2412f47190efd8ed7df69435c50024647f5fe997abab78b5a",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the edit of a rule with no history"
+        }
+      ]
+    },
+    "17-event-edit-locked": {
+      "live": "mockups/v2-events/17-event-edit-locked.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "640ff484a22cb5815f6981c57b22bf7658e95aad6c5a5c01f26713bd1720afce",
+          "change": "the same edit form with the guard closed: the offering at Thu 3 Dec is the stated cause, the builder is inert and the section is marked not saved (AC 18)",
+          "archived": "mockups/_archive/v2-events/17-event-edit-locked-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "5906bf446e6bf4d3ce1a123638c597e13255ac0bede896c5e0e1642ef9dde824",
+          "change": "no Repeats switch here either: the rule in force is named as the section's subject, the offering at Thu 3 Dec is the stated cause, the builder is inert and the schedule is not part of the write (AC 18)",
+          "archived": "mockups/_archive/v2-events/17-event-edit-locked-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "577d08add9588174047f222b4cccd9301bcd5d2c3cb1bd4bb4837da97a1a11c4",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the locked edit keeps its cause notice and inert builder, and its preview control stays available",
+          "archived": "mockups/_archive/v2-events/17-event-edit-locked-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "87c781a8f6cea01e8366ecf38e4e2aa6a168bb27e4473d791d4a33fcc59d62a3",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the locked edit keeps its cause notice and inert builder, and its preview control stays available SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/17-event-edit-locked-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "06c54befc8c876a0ae1b0dc280ddbd99d31dd0fa1255642dc70a954a3c6508fa",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the locked edit keeps its cause notice and inert builder, and its preview control stays available",
+          "archived": "mockups/_archive/v2-events/17-event-edit-locked-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-27",
+          "sha256": "d3a02f3d957ea933d3b81989032ebacf986fab248361e3a57f54976b4c971974",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the locked edit keeps its cause notice and inert builder, and its preview control stays available"
+        }
+      ]
+    },
+    "18-event-create-standalone": {
+      "live": "mockups/v2-events/18-event-create-standalone.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "5a582f809811dd8d94157b4f3a182832e5d0e081c62201cfa800a89bc319dc2c",
+          "change": "Repeats off: nine date rows carrying a date and two optional times, no range fields anywhere, and the server preview at the same counts (FR-42b)",
+          "archived": "mockups/_archive/v2-events/18-event-create-standalone-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "280a74b15064eafeead2523b5a3b29cb75c67222d174b4c40c65d2d462ca3a4d",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the standalone create's date rows stay the input, the resolved list moves behind the control",
+          "archived": "mockups/_archive/v2-events/18-event-create-standalone-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "cdfc7b5f4c5cd1c87445e89134bc33dc81bbc7bb903cf346acaa265db7e3b78e",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the standalone create's date rows stay the input and move into the main column, its cycle line reading \"Does not repeat\"",
+          "archived": "mockups/_archive/v2-events/18-event-create-standalone-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-27",
+          "sha256": "d73f5abca15139ddfe6ad19a5fbc167aea2eccfac0f7d3144638efe68484dd60",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the standalone create's date rows stay the input and move into the main column, its cycle line reading \"Does not repeat\""
+        }
+      ]
+    },
+    "19-event-edit-standalone": {
+      "live": "mockups/v2-events/19-event-edit-standalone.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "77fc8258a5a8e0cfd3e2a8140d14824f1e00751a23a784cc9f3f47dc8a58efb7",
+          "change": "the other half of the type-fixed ruling: a standalone event's edit form edits its nine date rows with no Repeats switch, no range and no cadence, and the type line says the choice was made at create; the rows stay editable because the event has no history (FR-42b)",
+          "archived": "mockups/_archive/v2-events/19-event-edit-standalone-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "8aa6ceee89188846ce47950b07e7b8a24b8ce749e27264c17a0412e7479d9630",
+          "change": "FR-42b preview placement: the inline resolved-dates table becomes a one-line summary (range, count, first-date count) and a Preview dates control, and the table moves into 20-event-preview-dialog (AC-63a); the standalone edit",
+          "archived": "mockups/_archive/v2-events/19-event-edit-standalone-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "e7d599efce070bdf5944a60eb8d605e934884ca8c8680c32769877177e16a622",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the standalone edit",
+          "archived": "mockups/_archive/v2-events/19-event-edit-standalone-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-27",
+          "sha256": "6ad5c142ca393fdb311f031fe1d814fb68c8eb22474e925791df526ebe5a9c37",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the standalone edit"
+        }
+      ]
+    },
+    "20-event-preview-dialog": {
+      "live": "mockups/v2-events/20-event-preview-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "43f160d37e94418a5a3cd022fc93ed8489c12bf64680d844f93064f561b1cb4c",
+          "change": "the preview dialog, open over the create form: the nine resolved dates with their intersection counts, read from the scheduler preview when the dialog opens (FR-42b, AC-63a)"
+        }
+      ]
+    },
+    "21-event-create-period-recurring": {
+      "live": "mockups/v2-events/21-event-create-period-recurring.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "0984e82bac70c7f295470cd99580bb312dc8df8f2af2530f65b10b9ed3d2e29e",
+          "change": "the period mode's second arm: Monthly with Sunday chosen for Communion Week (\"Miracle Sunday\"), the rule sentence, and the three cycles the 90-day window covers — 27 Dec 2026, 31 Jan and 28 Feb 2027 — in the one-line summary",
+          "archived": "mockups/_archive/v2-events/21-event-create-period-recurring-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "104cd4a14050f9b58fda91c319615cdcce894ae6d708d77c592c9a54c3881aec",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the rail states the derived start date above the times and venue; the period mode's second arm - Monthly with Sunday chosen for Communion Week (\"Miracle Sunday\") and its Starts on anchored at 30 Nov 2026, so the cycle line reads \"Communion Week · Sundays · monthly\", the rail starts at the first generated Sunday (27 Dec 2026) and the three cycles stay 27 Dec 2026, 31 Jan and 28 Feb 2027 SUPERSEDED IN THE SAME ROUND by the cut after it: the first pass drew the rail start date read-only, and FR-42b's \"one field, not two\" then made the rail the single start field, so the anchor moved there out of the schedule.",
+          "archived": "mockups/_archive/v2-events/21-event-create-period-recurring-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "dbc0ca61371f9dace9582f16105b9c2af7ffc9f77b2c3ac46dfc909ed76fdca0",
+          "change": "FR-42b event-form layout (owner 2026-11-24): the form is two columns - Identity with the period/cycle line directly beneath it and then the schedule in the wide main column, When and where in the 320 px right rail - replacing the single-column stack; the start date is one field and lives in the rail, so the schedule no longer repeats it; the period mode's second arm - Monthly with Sunday chosen for Communion Week (\"Miracle Sunday\") and the rail's Starts on anchored at 30 Nov 2026, which is this arm's effectiveFrom, so the cycle line reads \"Communion Week · Sundays · monthly\" and the three cycles stay 27 Dec 2026, 31 Jan and 28 Feb 2027",
+          "archived": "mockups/_archive/v2-events/21-event-create-period-recurring-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "84954df0a94872731759116ef286121cd89ae6cc7b74c89b3189f5384b7ce1ea",
+          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday as the Sunday of Communion Week, monthly, anchored at 30 Nov 2026 - the rail caption, the rule sentence and the resolved preview now name 6 Dec 2026, 3 Jan and 7 Feb 2027 (was 27 Dec, 31 Jan and 28 Feb); the cycle line, the frequency and the day control are unchanged",
+          "archived": "mockups/_archive/v2-events/21-event-create-period-recurring-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-27",
+          "sha256": "fef7f94456126b60fc3e8f02ea668d0a03891ce94cb33855a1da70a9811b7290",
+          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday as the Sunday of Communion Week, monthly, anchored at 30 Nov 2026 - the rail caption, the rule sentence and the resolved preview now name 6 Dec 2026, 3 Jan and 7 Feb 2027 (was 27 Dec, 31 Jan and 28 Feb); the cycle line, the frequency and the day control are unchanged"
+        }
+      ]
+    },
+    "22-event-detail-period": {
+      "live": "mockups/v2-events/22-event-detail-period.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "a51f43e71fce18a1a0efa73958436ad9c5260ba5a43eee54499382202c278bfd",
+          "change": "the detail of a period-created event: the provenance line (Communion Week · Miracle Sunday · monthly) beside when and where, and a schedule panel holding the period rule as three fields rather than an rrule, with the resolved dates in one line and Preview dates beside it",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "0ce40030aed211332b9620a0b54f6417073436b4a06e0f9ff4062a10254f8160",
+          "change": "the detail of a period-created event, re-cut to the provenance ruling (owner 2026-11-24): the line \"Communion Week · Sundays · monthly\" - period, day, frequency - sits directly under the title rather than beside when and where, so the event's own name is not reused as its provenance; the schedule panel still holds the period rule as three fields rather than an rrule, with the resolved dates in one line and Preview dates beside it",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "08fddd49ce9527a352ec87f1a1449a4b7f0ee50d6ab74952856799dd3d6ce8e3",
+          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday is now 6 Dec 2026, 3 Jan and 7 Feb 2027 - the meta line, the Dates tile caption, the schedule summary, cycles in this window, the first cycle's week and the sessions total re-stated; the provenance line \"Communion Week · Sundays · monthly\" names no date and is unchanged",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-27",
+          "sha256": "3b81db6890610ffa5648f101471dc574c5db12e54b9fc8ed435565a05905c076",
+          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday is now 6 Dec 2026, 3 Jan and 7 Feb 2027 - the meta line, the Dates tile caption, the schedule summary, cycles in this window, the first cycle's week and the sessions total re-stated; the provenance line \"Communion Week · Sundays · monthly\" names no date and is unchanged"
+        }
+      ]
+    },
+    "23-event-detail-period-preview": {
+      "live": "mockups/v2-events/23-event-detail-period-preview.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "8ec8ec3cf51028ca9eefc0b75bf555d4a9f5edc18310d36c41e19fa7e5867b53",
+          "change": "the preview dialog open over that detail: the three dates the period rule generated, each a stored occurrence rather than a rule computed now",
+          "archived": "mockups/_archive/v2-events/23-event-detail-period-preview-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "a5c4a4eec9eecb9de21873b65a0bad733264babdde260d90f8b892bf6a3b29a0",
+          "change": "the same dialog, unchanged in content: the detail behind it lost the provenance from its meta line, so the re-capture landed on a half-pixel offset and 8 corner pixels of the rounded edge re-rasterised (bbox 4x7 at the top-left, max channel delta 105). No text, table or control moved - the context line still names the event and its period",
+          "archived": "mockups/_archive/v2-events/23-event-detail-period-preview-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "e57b8b55f79e802f1637f7d6ed8bc6a80d645b262e5bfa82e17a8b7969ed29d7",
+          "change": "the same preview dialog re-stated to the settled Monday-start calendar (524a52c): its context line names 6 Dec 2026, 3 Jan and 7 Feb 2027 and the three stored occurrences follow; no control moved"
+        }
+      ]
+    },
+    "24-periods-list": {
+      "live": "mockups/v2-events/24-periods-list.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "0e621470663128995101a8d4034bbcd22f90df874a0d1eef2ac598b5cb8ffcc6",
+          "change": "first cut: the named-period catalogue in Admin - three seeded periods with the definition in plain words, the rule and its parameter line, the state and the count of future events scheduled into each (1 event, 3 dates for Communion Week, matching the period event the set already draws); one visible New period verb and a Show archived switch",
+          "archived": "mockups/_archive/v2-events/24-periods-list-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "60a022063f93be84340d0fcb6d56395720a91fdd9c2f0e589a23d9fc06978aaf",
+          "change": "re-cut (owner ruling): archiving leaves the dialog for the list - every row carries the one lifecycle verb in a trailing Actions column (Archive; Restore once Show archived lists an archived period), beside the unchanged Show archived switch, the three seeded periods and their counts; rows stay 78/63/63 px and the panel 348 px",
+          "archived": "mockups/_archive/v2-events/24-periods-list-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "c4947c2a115957d57c2e6db15b49059579c1fe1e64c35a425056ebef56600914",
+          "change": "re-cut (owner rulings): archiving left the dialog for the row, and the list stopped explaining itself - the Show archived caption, the panel-foot (counts, archiving, row verbs) and the Definition header's \"shown beside the choice\" clause are gone; each row keeps its one lifecycle verb (Archive; Restore once Show archived lists an archived period) in a trailing Actions column, the rows stay 78/63/63 px, and the panel is 295 px against 348 px",
+          "archived": "mockups/_archive/v2-events/24-periods-list-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "504c52a0951a9801569257c2c51967d14f9728e803cd7fe486b5dc7be0e44d25",
+          "change": "re-cut (owner ruling, ordinal model): the rule column is the position - \"every month, week 1, Sunday\", \"every month, the month before, week last, Sunday\", \"every month, week 1, Monday\" - in place of the boundary sentences and the week-before-first-weekday parameter line, which becomes a shape line (seven dates, or one date); the definitions follow the new basis (the first week of the month, the last week of the month before, the Monday of week 1), and Communion Week's count moves to 3 dates, 6 Dec 2026 - 7 Feb 2027 (was 27 Dec 2026 - 28 Feb 2027) because December 2026 begins on a Tuesday, so its week 1 opens on the 6th; 3 active, one event, Archive and Show archived unchanged; rows 78/81/63 px - Gospel Week's rule wraps at a clause boundary - and the panel 314 px against 295 px",
+          "archived": "mockups/_archive/v2-events/24-periods-list-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "6c49b89f7ddd2daf988beee8529f83cbf0bac432f21e5a2c337403a6cae2a0d8",
+          "change": "re-cut (owner rulings, 2026-11-24): the future-events count is a link into #/events?period=<id> - plain text at zero, because a link that opens an empty list is dead - and each active row's two verbs, Create event and Archive, sit in an Actions menu drawn open on the last row; the calendar is the settled Monday-start one, so the definitions and the shape line read Monday to Sunday and Communion Week counts 3 events across 30 Nov 2026 - 7 Feb 2027, the span of the three events the filtered list (26) holds; the rule column narrows 295 to 262 px and Actions widens 86 to 119 px for the trigger, and the rows stay 78/81/63 px with the panel 314 px",
+          "archived": "mockups/_archive/v2-events/24-periods-list-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-25",
+          "sha256": "09ebeeab90e215a2d11e85e763d03c778c617be52ba7d8f8fd1ad9b5471aadaa",
+          "change": "re-cut (owner ruling, 2026-11-25: it follows the events landing page): the bespoke catalogue panel retired - no \"Periods / 3\" panel head, no \"Future events\" count plus caption line and no text Actions trigger. The page head, 32 px filter row, act-table grid and 57 px rows now match 01/26 at y 80 / 160 / 208 with the thead at 209 and rows at 246 / 303 / 360; the count is the Events column link (3 -> #/events?period=communion-week, zero plain muted text) and the row's only action affordance is a kebab drawn open on the last row, holding Create event / Archive over the grid's whitespace. Definitions trimmed to the one sentence that fits two lines, keeping the Monday-start week and the closing first Sunday; the rule column keeps the ordinal tuple; 3 active and 3/0/0 events are unchanged"
+        }
+      ]
+    },
+    "25-period-edit-dialog": {
+      "live": "mockups/v2-events/25-period-edit-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "8917739ba39aa409b7ed00022dae27b4619743dbe32b85a9db5d0f3d3898c3ab",
+          "change": "first cut: the add/edit dialog over that list, editing Communion Week - name, definition with the beside-the-choice hint, rule kind (week-before-first-weekday) with its weekday and shift-back parameters, the cycle it resolves to next, the nothing-is-retroactive note and the archive toggle; drawn clean, with no 422 blank-definition state, because that would be a second dialog state",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "8ff7e9e3d1acd62626aa21d54f77805f150070620770bf8ae2020a573f744c91",
+          "change": "re-cut (owner ruling): the archive toggle is out of the dialog and onto the row, so the body is now context, name, definition with its hint, rule kind and its parameters, and the resolves-to block - 832 px tall, now 755 px in the 900 px viewport, so the page behind it reads above and below and not only to the sides; everything else unchanged",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "c90f168057a7a2d8981b80bb46ee1457b12500b4a3d5faca1a46c8ba5f13eccf",
+          "change": "re-cut (owner rulings): the dialog carries labels and the resolved-preview block only - the hints under Definition, Rule kind and the parameters, the shift/7-days note and the nothing-is-retroactive note are gone, and the definition moved to the end as an optional field (Definition (optional)), in the draft's order; body 416 px, dialog 528 px against 832 px in the first cut and 755 px after the archive removal, and the archive toggle is on the row",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "ccefb7be94a75ab17699cc7d53a217fa34de84310b2af8edef746d939201874a",
+          "change": "re-cut (owner ruling): field explanations moved into tooltips - an info affordance beside Rule kind, the weekday/shift pair and Definition, with the removed sentences inside them and the Definition card drawn open over its own textarea so the state shows the pattern; the label rows and every field keep their height, so the dialog is still 528 px (832 px in the first cut, 755 px after the archive removal, 528 px after the prose strip), and the Resolves to block stays visible",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-24",
+          "sha256": "f73cffddcf33b5e59cbeb3956c90a3dfd45555c428213481a92c78900c55a02e",
+          "change": "re-cut (owner ruling): the parameters read as sentences - Rule kind offers \"The week before the month's first weekday\" and \"One date per cycle\", the numeric Shift back (days) is replaced by a Which week radio group (the week before the month's first Sunday / the week before that / two weeks before that, storing weeksBack 0-2), the weekday select is labelled \"The month's first weekday\", and the nothing-is-retroactive sentence moved into a card on the Resolves to label; no number field and no raw kind inside the dialog, 572 px tall against 528 px before this ruling",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-24",
+          "sha256": "e1c51b62d4e38ee8ceb744608e3d45648733ff3400cfead96a8e34dd5383cfac",
+          "change": "re-cut (owner ruling, ordinal model): the parameters are the rule's position - Cadence (Every month / Every quarter), Month in quarter (quarterly only, so not drawn for Communion Week), Month (This month / The month before), Week (1, 2, 3, 4, Last) and Weekday - in one 2 x 2 grid; Rule kind and the Which week radio group retire with the offset they stored, Name stays first and the optional definition last, the three tooltips move to Week, Resolves to and Definition, and the preview re-derives to Sun 6 Dec - Sat 12 Dec 2026; dialog 528 px, body 416 px, against 572/460 before this ruling",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-24",
+          "sha256": "ec8aa61f8e60302937e055653a8782397a070f6ee5fca8ae49128ce33dc0c8c2",
+          "change": "re-cut (settled Monday-start calendar, 524a52c): Resolves to reads Mon 30 Nov - Sun 6 Dec 2026 (was Sun 6 Dec - Sat 12 Dec), the Week tooltip names the Monday-to-Sunday span, the definition reads Monday to Sunday closing on the first Sunday, and the context line counts 3 events scheduled ahead, matching the list's count; the field set, the four controls, the three tooltips and the 528 px dialog are unchanged",
+          "archived": "mockups/_archive/v2-events/25-period-edit-dialog-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-25",
+          "sha256": "e608a79e1047d5d38db30aac70ffc175faea6926878ae9f5040c14cfeabbb924",
+          "change": "background re-cut with 24 (owner ruling, 2026-11-25): the list behind the scrim is now the events-landing-page grid with every kebab closed; the dialog itself is unchanged at 528 px (head 57, body 416, foot 55), and its definition field carries the trimmed sentence the list row now shows"
+        }
+      ]
+    },
+    "26-events-list-filtered-period": {
+      "live": "mockups/v2-events/26-events-list-filtered-period.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "fd9f31cdf4ceb7df0478badbafa7c758d858f99d8dcaa3e7b8a2e6b05ba383dd",
+          "change": "new state: the events list at #/events?period=communion-week, the destination of the count link on 24 - the period as a removable filter chip (\"Period: Communion Week x\") with the result count in the page-head badge (3 events, the number 24 prints), the three events the count counted (Miracle Sunday from 22 over 6 Dec 2026 - 7 Feb 2027, and the December and January cycles, Mon 30 Nov - Sun 6 Dec 2026 and Mon 28 Dec 2026 - Sun 3 Jan 2027), each row carrying its provenance so the predicate is visible; the list follows 01-events-list's shell, page head and act-table idiom, and draws no date-window chips because the period's events are all ahead of today",
+          "archived": "mockups/_archive/v2-events/26-events-list-filtered-period-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-25",
+          "sha256": "c03d4b96ba9e215762910e3cc0cb25c728c9705dd1e7b251fef0fb727d75a9fb",
+          "change": "re-cut (owner ruling, 2026-11-25: the same kebab row menu as 24): the text \"Open\" row verb retired - the event name is the row link (EVA-ROW-MENU) and the row's only action affordance is a 26 px kebab in the trailing narrow column, at 24's position and hit box, whose card holds \"Open\" alone (EVA-NO-OPEN; the events list carries no per-row write verbs) and is drawn open on the last row exactly as 24 draws it. The 3 events badge, the Period: Communion Week chip, the three rows' provenance, counts and 57 px heights are unchanged, and the frame now matches 24 exactly: head y 80, toolbar y 160, panel y 208 (209 tall), thead y 209, rows at 245.5 / 302.5 / 359.5, triggers at x 1369 and the open card at x 1211 y 403, 184 wide SUPERSEDED IN THE SAME ROUND by the cut after it: the owner's correction removes `Open` from the kebab as well - the name is the navigation and there is no Open verb at all - and with no non-navigation event action to hold, the column is omitted rather than shipped empty.",
+          "archived": "mockups/_archive/v2-events/26-events-list-filtered-period-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-25",
+          "sha256": "852bef8a8b4184c6d65d55f5c9f363d732dbec493db9632ec2a316dd3eeaecea",
+          "change": "re-cut (owner correction, 2026-11-25): the event name is the row's navigation and there is no \"Open\" verb at all - the kebab and its \"Open\" item retire with the ruling, because 01's signed claims name no non-navigation event action and the events list carries no per-row write verbs, so an empty menu column is not shipped. The rows now end on Status and the seven data columns absorb the 56 px the kebab column took. The 3 events badge, the Period: Communion Week chip, the provenance lines, counts and 57 px rows are unchanged, and the frame still matches 24: head y 80, toolbar y 160, panel y 208 (209 tall), thead y 209, rows at 245.5 / 302.5 / 359.5",
+          "archived": "mockups/_archive/v2-events/26-events-list-filtered-period-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-25",
+          "sha256": "fb0063341f97c8de3fc97d31cb22ce6baf883a9ffdb00c6084f2d11a0da421c5",
+          "change": "re-cut (2026-11-25) onto the signed 01 members grid (dfadc7ed): date tile + identity block, Audience pill, two-line When, attendance ratio, the trailing row menu restored as 01 draws it, and the split footer - 3 events from Communion Week, 1 recurring, 2 standalone, Showing 1-3 of 3; the period chip and count badge are unchanged: 26-events-list-filtered-period",
+          "archived": "mockups/_archive/v2-events/26-events-list-filtered-period-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-27",
+          "sha256": "65845075341a75cc2acd601306115cb0ed3603fdd9673cdb87c31d4ef9e84566",
+          "change": "re-cut (owner correction, 2026-11-25): the event name is the row's navigation and there is no \"Open\" verb at all - the kebab and its \"Open\" item retire with the ruling, because 01's signed claims name no non-navigation event action and the events list carries no per-row write verbs, so an empty menu column is not shipped. The rows now end on Status and the seven data columns absorb the 56 px the kebab column took. The 3 events badge, the Period: Communion Week chip, the provenance lines, counts and 57 px rows are unchanged, and the frame still matches 24: head y 80, toolbar y 160, panel y 208 (209 tall), thead y 209, rows at 245.5 / 302.5 / 359.5"
+        }
+      ]
+    },
+    "02-event-detail": {
+      "live": "mockups/v2-events/02-event-detail.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "1d2cd1cbb86d437d6f8b9f0dd7027161e3951c533e9d3eaddd25d13ac93cea51",
+          "change": "the legacy capture of the detail before the write round: no HTML source, so it was never re-cut - kept for the 1:1 and superseded by the rebuild",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "501b07e482a8068ca675706933c75fa34564aff75b7488753585fc17f9401a27",
+          "change": "rebuilt from the shipped EventDetailPage: the date window, the meta card with the server-rendered audience summary, the four summary tiles, the Recurrence panel with Add schedule version and Add exception, the Event occurrences table with its lane-per-observation headcounts and the row controls (View rows, Record headcount, Import, End of session, Cancel), and the open Actions menu with Edit, the divider and Archive beside the bare Refresh",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "b46aab04d780309f4dc5316db3766ec8250f1b9193ec8ec31ef550b8f6ec0c50",
+          "change": "the same rebuild with the occurrence table re-cut once: the Capture column widened to 15% and Headcount to 24% so the capture line reads on two lines instead of three",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-24",
+          "sha256": "7c27535a8f4205e5025db6f0e790371fc144048e75298e187c0bd0e24f019190",
+          "change": "the same rebuild, columns rebalanced a second time (Capture 13%, Headcount 26%, Action 19%) so a lane’s bucket line and the row actions stop wrapping",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-27",
+          "sha256": "3d1ad277f5b1a12733d81d0b36fd5752f415762d04c886f5899ccae2c73d9387",
+          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-03",
+          "sha256": "72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4",
+          "change": "re-cut in round notifications-notice: the active event detail gains AC-52's Notifications summary card - In force, the plan revision, next send, the frozen pair and the SMS-off chip, with Open plan as its only control - and the stale 1480 px frame is corrected to 1440"
+        }
+      ]
+    },
+    "12-audience-dialog": {
+      "live": "mockups/v2-events/12-audience-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "5b91e33fdd23f91079659b62ef95b950ff25e37d732dc54f99a1e31a62943b7d",
+          "change": "the audience picker’s inline create dialog (FR-42c/AC-64): the Name field carrying the API’s duplicate-name refusal, the Rule operator, an attribute clause with its value control beside a presbyter clause with none, Remove on each, Add clause, the server-summary hint, and Cancel / Create audience",
+          "archived": "mockups/_archive/v2-events/12-audience-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-27",
+          "sha256": "c45feea47bef5cfd277b545a1862700deedc7f91abc2470d0aff56806f1dc1e0",
+          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged"
+        }
+      ]
+    },
+    "13-event-detail-draft": {
+      "live": "mockups/v2-events/13-event-detail-draft.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "6220afc74fba15617d4f880f27ab7282644a994d4504115e1bda9c5084bb00a0",
+          "change": "the draft parent (AC-62): Activate beside the Actions menu with Archive disabled inside it, and every occurrence row Cancel disabled with its reason shown - Activate the event before cancelling a date - while the recurrence panel keeps both add verbs",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "238bc74c6533cacd17e674a58fb206a315074afb328d896d43c39e38ed84a2b9",
+          "change": "the same draft state with the Capture and Action columns widened",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "00fec6cb44703efca2783c0ddfb948abfeb9e1fd3f529744eeb93b17007829d6",
+          "change": "the same draft state, columns rebalanced (Capture 13%, Headcount 26%, Action 19%) so the draft reason reads in two lines",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-27",
+          "sha256": "0abd36d989fb2b2fec58ccc980ee54d7c1b128375092ec7c3547dc3323ab0ee0",
+          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-03",
+          "sha256": "e3d6e5aa589ad8f4b77c4b508cc023e5973bfaf10bb7ef74528305f1dc141252",
+          "change": "re-cut in round notifications-change-kind: the draft event detail gains the Notifications summary card - Not notified yet, the draft named as the reason, one line of explanation, and the Open plan link as its only control, with no authoring verb (AC-52)",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-08",
+          "sha256": "0e29508e72f2df2cfb9795912d25e076501cfc9e0fc8ee12a15a337d2ab7cf25",
+          "change": "two-column body: the four KPI tiles become a vertical stat list in a 320 px rail above the Notifications card, the occurrence table keeps the main column at its rebalanced widths, Recurrence and Active offerings sit in one equal row, and Add schedule version / Add exception share the recurrence panel head",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-08",
+          "sha256": "32f3dc574ac9bd718e9d323e2471fbd629c2f104096d3ba4ab2836db9bdd9c69",
+          "change": "the occurrence grid adopts the landing table grammar - sentence-case 12 px headers, 45 px one-line rows and the trailing three-dot menu instead of stacked link cells; Recurrence becomes one grid under a count banner (From / Rule / Ends on / Kind) with the cancelled 27 Dec date as a pilled exception row, replacing the Schedule versions table and the empty Exceptions panel; Active offerings gains Attach offering in its head; the two-column body, the order and the rail are unchanged",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-08",
+          "sha256": "164198afc26c7716cea1fa845579c508bc9873f8cdf0d5866600784a3fb817bb",
+          "change": "fixture arithmetic fixed: the cancelled 27 Dec date is no longer generated, so the occurrence grid holds three rows (6, 13 and 20 Dec) and its head meta, the rail count (3, in this window) and the facts card (6 Dec 2026 - 20 Dec 2026) agree; the recurrence banner and its Cancelled exception row stay, and that row now explains the date the grid omits; nothing else moves",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-08",
+          "sha256": "c87ee6c40d0dfc0afcd659d701df925dee9a4047db785855be1852e3ad1c93c1",
+          "change": "the exception row carries its reason (Venue flooded) in place of \"this date is skipped\", which the Cancelled pill already says, and gains the build's trailing Remove in the grid's fifth cell under a Date header (the rule is no longer headed From); Active offerings gains the build's two attached rows - Sunday offering (Tithe, GHS, 31 Dec 2026, terms 2) and Building fund (Building, GHS, 31 Oct 2026, terms 1) badged Expired - so the identity count reads 2 (Sunday offering - Building fund) and the rail 2 attached to this event; the shell and the rest of the page are unchanged",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-16",
+          "sha256": "c1877b22f32ba93a23d7ae45d54dd0e5fc10cc5958d32195dc3acdfd7dbad650",
+          "change": "re-cut 2026-12-16 (round publish-opening-ui; AC-56/AC-62): the draft detail is named as the publish door's surface - the Notifications card states the corrected FR-98 truth (Publishing opens the plan: Activate makes the revision in force against this event's occurrences, and its announce sends at that instant; nobody is told before that act) in place of 'Activation alone never sends', and gains the matching-template caption line Matches «Sunday announcement» - ready to open, the caption source the door acts on. Activate stays the head's primary verb and the card keeps its one Open plan control; the page, the counts and the rail are otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-16",
+          "sha256": "56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the head's primary verb reads Publish, not Activate, and the one sentence that names it on the Notifications card follows. Label-only: the page, the occurrences grid, the Recurrence and offerings panels, the rail and the corrected card note and caption line are the signed re-cut's"
+        }
+      ]
+    },
+    "14-event-detail-archived": {
+      "live": "mockups/v2-events/14-event-detail-archived.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-24",
+          "sha256": "1cc159bde31a35b4320b5db2e7904b2d24cdd0dbb38833fcbdb3a99c4dda3266",
+          "change": "the archived parent (AC-62): no Actions menu and no Edit, Archive or Restore, the read-only notice above the tiles, both add verbs and the exception Remove absent, the exception row reading Read-only, and only View rows left on an occurrence",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-24",
+          "sha256": "cf400a5f241787dfa8d14b9e5989717c1fae83016b1d866097671a02bf97649c",
+          "change": "the same archived state with the Capture and Action columns widened",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-24",
+          "sha256": "5dc7d095709050f20722e0a6591d7630ee933a39566e1ca2726848cef8b49a16",
+          "change": "the same archived state, columns rebalanced (Capture 13%, Headcount 26%, Action 19%) so a lane’s bucket line stops wrapping",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-27",
+          "sha256": "bc776e61c9914e1e3d86bf30314a4ffd122b4720f4455ebef788b40aa73b2d1c",
+          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged"
+        }
+      ]
+    },
+    "27-cancel-occurrence": {
+      "live": "mockups/v2-events/27-cancel-occurrence.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-03",
+          "sha256": "0b3d7f3e04a51b77e988d1016daf7c5c7863f452adc64c8cde08739dc0f5d7ba",
+          "change": "new in round notifications-notice: the occurrence cancel confirmation over the event detail - the required reason, the count of scheduled notifications that stop, the silence line, and the offer to open the plan's composer with this date (FR-4a, AC-62, FR-96)",
+          "archived": "mockups/_archive/v2-events/27-cancel-occurrence-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-03",
+          "sha256": "1a9a2a849648bafe8f7b29395f2188d4f5a366861dba07c33929d3d4d67b10d8",
+          "change": "new in round notifications-notice: the occurrence cancel confirmation over the event detail - the required reason, the count of scheduled notifications that stop, the silence line, and the offer to open the plan's composer with this date (FR-4a, AC-62, FR-96)",
+          "archived": "mockups/_archive/v2-events/27-cancel-occurrence-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-03",
+          "sha256": "8872019be7388e768e18a1a35f59300a66d1d098350be4d12d25df5d284b565d",
+          "change": "new in round notifications-notice: the occurrence cancel confirmation over the event detail - the required reason, the count of scheduled notifications that stop, the silence line, and the offer to open the plan's composer with this date (FR-4a, AC-62, FR-96)"
+        }
+      ]
+    },
+    "13b-event-detail-offerings-empty": {
+      "live": "mockups/v2-events/13b-event-detail-offerings-empty.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-08",
+          "sha256": "bfa119c44863d550de253d62511fd0b6199e71a1dbaff6f9a06479b944449880",
+          "change": "new state: the draft detail before any offering is attached - the identity line reads None, the rail fact reads 0 / None attached, and the Active offerings panel carries its empty state (No offerings attached / Attach an offering to this event before recording giving.) with the Attach offering verb still in its head; the recurrence grid, the rail and the shell are state 13 v9 unchanged",
+          "archived": "mockups/_archive/v2-events/13b-event-detail-offerings-empty-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "ba452783ef68b37a54e4213c1b47743183c49d1f88aa5e4a3a7474c28d7bb16a",
+          "change": "re-cut 2026-12-16 (round publish-opening-ui; AC-56/AC-62): the Notifications card on this draft phrasing of the detail drops the false 'Activation alone never sends' claim - publishing opens the plan when a ready template matches, so Activate makes the revision in force and its announce sends at that instant - and gains the matching-template caption line Matches «Sunday announcement» - ready to open. The empty offerings panel, the page and the rail are otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/13b-event-detail-offerings-empty-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-16",
+          "sha256": "afe34a81d29957b34f21bef8bf452cb3024ce4cde7b2be0606e2eb3115fd586a",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the head's primary verb reads Publish, not Activate, and the Notifications card's sentence naming it follows. Label-only: the empty offerings panel, the page and the rail are the signed re-cut's"
+        }
+      ]
+    },
+    "13c-attach-offering-picker": {
+      "live": "mockups/v2-events/13c-attach-offering-picker.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-08",
+          "sha256": "2b59295078056ff96a4f08063a741d5b6c2904ff0a472695d5ae2d4ec6094eb1",
+          "change": "new state: the Attach offering picker open over the draft detail - the title, the required Offering dropdown drawn open with the three definitions the event does not already carry (Sunday offering and Building fund are filtered out because they are attached), one of them Harvest appeal greyed with the line Terms ended 3 Nov 2026 so a past-terms definition cannot be chosen, the field hint, Cancel, and the primary verb disabled until a selection; the page behind is state 13 v9 with its Actions menu closed",
+          "archived": "mockups/_archive/v2-events/13c-attach-offering-picker-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "0cd2302044524c161064c09cac71b2a66856ed254f5a80f85654eb8463f81273",
+          "change": "re-cut 2026-12-16 (round publish-opening-ui; AC-56/AC-62): the Notifications card behind the picker drops the false 'Activation alone never sends' claim - publishing opens the plan when a ready template matches, so Activate makes the revision in force and its announce sends at that instant - and gains the matching-template caption line Matches «Sunday announcement» - ready to open. The picker, its dropdown and the page are otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/13c-attach-offering-picker-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-16",
+          "sha256": "ceb0330563d2f99a836d3176a84157e92dfca68389d9c51021c3e137438678d8",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the head's primary verb behind the picker reads Publish, not Activate, and the Notifications card's sentence naming it follows. Label-only: the picker, its dropdown and the page are the signed re-cut's"
+        }
+      ]
+    },
+    "28-publish-pick-dialog": {
+      "live": "mockups/v2-events/28-publish-pick-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-16",
+          "sha256": "8fe91ca0001fef59770f97bea98d7643df71d8baabc30478eea9371b3ad9bbb6",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Activate stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "3c060cb50ea1b59f698d95d1f31aec542877b2292e0d1966804c4113bfb2e305",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Activate stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-16",
+          "sha256": "5a86cf34efad17f3be3aad87cd2b4ffbbe0a9e3b5b68128d4daa99f5a9cd098a",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Activate stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-16",
+          "sha256": "66f2cbeb08276125478d6c0bc1327bac7700d9d341f75987bcd18cbc53865323",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-16",
+          "sha256": "e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft"
+        }
+      ]
+    },
+    "29-publish-acknowledgement": {
+      "live": "mockups/v2-events/29-publish-acknowledgement.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-16",
+          "sha256": "8fe91ca0001fef59770f97bea98d7643df71d8baabc30478eea9371b3ad9bbb6",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door - the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Activate unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "d353f25da9d14103f3df94e140b7e13888780bc60ce182482c27dd36f6e7ab60",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door - the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Activate unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-16",
+          "sha256": "88b23f2f0a84da52d46c9b323b24460ee4c0d10f12493742ec1bcfb602e5fd3f",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door - the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Activate unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-16",
+          "sha256": "081f5443bb4d3ff864a05252b468370293f0c852992df6db6630b1fda0bf5571",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-16",
+          "sha256": "d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft"
+        }
+      ]
+    },
+    "30-publish-held": {
+      "live": "mockups/v2-events/30-publish-held.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-16",
+          "sha256": "62d8c0b6ec28c58b10a3085d43fa6849bfb7a8e740e0a66338880d398ded74cc",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Activate gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control",
+          "archived": "mockups/_archive/v2-events/30-publish-held-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Activate gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control"
+        }
+      ]
+    },
+    "31-publish-opened": {
+      "live": "mockups/v2-events/31-publish-opened.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-16",
+          "sha256": "82851d9ebf89942537ed03d6a53a3de37aeebd815ed462936a3c14e451bad4e2",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1",
+          "archived": "mockups/_archive/v2-events/31-publish-opened-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1"
+        }
+      ]
+    },
+    "32-publish-refused": {
+      "live": "mockups/v2-events/32-publish-refused.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-16",
+          "sha256": "fb33855a9d8edd5379379324e0bf95cc7b459d584b79040af4d4940fd676c6eb",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Activate remains offered",
+          "archived": "mockups/_archive/v2-events/32-publish-refused-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-16",
+          "sha256": "8011167db953922f594b329d88b7e9d9b5f46adf6fdbf4bb3e1efb4dd78e4a4b",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Activate remains offered",
+          "archived": "mockups/_archive/v2-events/32-publish-refused-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-16",
+          "sha256": "7d17f345f72440bed30e7802d81183189a631c9e555f3de4b17f86451d86cfb7",
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Activate remains offered",
+          "archived": "mockups/_archive/v2-events/32-publish-refused-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-16",
+          "sha256": "dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7",
+          "change": "page"
+        }
+      ]
+    }
+  },
+  "removed": [
+    {
+      "state": "27-event-detail-notifications",
+      "at": "2026-12-03T18:12:39.127Z",
+      "reason": "dangling key with no PNG and no claim; 27 is reused for the occurrence cancel confirmation, so the folder keeps one state per number"
+    }
+  ]
+}

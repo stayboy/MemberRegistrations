@@ -1,0 +1,80 @@
+/*
+ * Throwaway styling for the MVP release-hardening mocks. The shell and panel
+ * primitives come from `../mvp-offerings/mock.css`; this file only adds the
+ * event meta grid, the read-only offerings panel rows and the USSD notice.
+ */
+
+.event-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 24px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.event-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.event-meta-label {
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.event-meta-value {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+}
+
+.event-meta-value .badge {
+  margin-right: 6px;
+}
+
+.panel + .panel {
+  margin-top: 12px;
+}
+
+tr.expired td {
+  color: var(--muted);
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--surface));
+  border-radius: 8px;
+  background: var(--brand-soft);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.notice strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.notice code {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .event-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

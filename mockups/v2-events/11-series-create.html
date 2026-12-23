@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - new series</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      .mock-page {
+        padding: 24px 32px 40px;
+      }
+      .mock-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .mock-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mock-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+      }
+      .mock-meta {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      /*
+       * FR-9a: the action row leads with the bare utility icon, then the `Back` navigation
+       * control, then the `Actions` menu. The menu is a text trigger whose visible label is
+       * `Actions` and it holds the row's trailing edge.
+       */
+      .actions-wrap {
+        position: relative;
+        flex: none;
+      }
+      .btn.menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn.menu-trigger .chev {
+        font-size: 11px;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .btn.menu-trigger[aria-expanded='true'] {
+        background: var(--field);
+        border-color: var(--control-line);
+      }
+      .menu {
+        position: absolute;
+        top: 34px;
+        right: 0;
+        z-index: 5;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow:
+          0 8px 16px rgba(0, 0, 0, 0.14),
+          0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: default;
+      }
+      .menu-item:first-child {
+        background: var(--field);
+      }
+      .menu-item svg {
+        flex: none;
+        color: var(--muted);
+      }
+      .menu-divider {
+        height: 1px;
+        margin: 4px 2px;
+        background: var(--line);
+      }
+      .mock-tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 20px 0 24px;
+      }
+      .mock-tile {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        min-height: 96px;
+      }
+      .mock-tile .kpi-eyebrow {
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .mock-tile .kpi-value {
+        display: block;
+        font-size: 24px;
+        line-height: 30px;
+        font-weight: 600;
+      }
+      .mock-tile .kpi-caption {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mock-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .mock-table th,
+      .mock-table td {
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .mock-table th {
+        font-weight: 600;
+        color: var(--ink-2);
+        background: var(--surface);
+      }
+      .mock-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .mock-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--hair);
+        font-weight: 600;
+      }
+      .mock-panel-note {
+        padding: 8px 16px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    
+      /* The activity detail: one page for a series and a standalone event (owner, 2026-11-15). The shell,
+         head, tiles and panels are mock.css; these are the session row's own controls. */
+      .mock-table td.row-actions {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .link-btn {
+        border: 0;
+        background: transparent;
+        color: var(--brand);
+        font: inherit;
+        font-size: 12.5px;
+        padding: 0 6px;
+        cursor: pointer;
+      }
+      .link-btn + .link-btn {
+        border-left: 1px solid var(--line);
+      }
+      .hc-total {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-lanes {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .capture {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .capture-note {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      tr.is-cancelled .capture {
+        color: var(--bad);
+      }
+      /* A standalone event has no schedule and no summary tiles: only the occurrence rows remain. */
+      .only-event-note {
+        display: none;
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .only-event {
+        display: none;
+      }
+      .activity-event .only-event {
+        display: block;
+      }
+      .activity-event .mock-title-row.only-event {
+        display: flex;
+      }
+      .activity-event tbody.only-event {
+        display: table-row-group;
+      }
+      .activity-event .only-series {
+        display: none;
+      }
+      .activity-event .only-event-note {
+        display: block;
+      }
+      /* The cancelled state: the same page with the cancelled row first and its reason shown. */
+      .activity-cancelled tr.is-cancelled {
+        background: var(--bad-soft, #fdf3f2);
+      }
+    
+      /* The two dialogs the session row opens. Both are Fluent Dialogs in the build; the shell stays
+         behind a scrim, which is why they live in this file rather than a page of their own. */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      .scrim[hidden] {
+        display: none;
+      }
+      .dialog-body {
+        padding: 16px 20px;
+      }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .hc-sub {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .hc-group {
+        margin: 0 0 8px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .hc-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .hc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .hc-label {
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .hc-input {
+        display: block;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font-size: 13px;
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .hc-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .hc-sum-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hc-sum-value {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-sum-note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hc-asof {
+        margin: 10px 0 0;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .import-state {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .import-file {
+        width: 100%;
+        height: 40px;
+        justify-content: center;
+        border-style: dashed;
+      }
+      .import-note {
+        margin: 10px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .import-note code {
+        font-size: 11.5px;
+        color: var(--ink-2);
+      }
+      .import-preview {
+        margin-top: 12px;
+        font-size: 12.5px;
+      }
+      .ok-text {
+        color: var(--ok);
+      }
+          /* clip the dialog to its rounded corners so nothing paints past them */
+      .dialog { overflow: hidden; }
+    
+      /* The events list: one row per activity, standalone event or series (spec 4.3, FR-2/FR-5). */
+      .mock-toolbar {
+        display: flex;
+        gap: 10px;
+        margin: 0 0 16px;
+      }
+      .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 12.5px;
+      }
+      .filter-select {
+        gap: 8px;
+        justify-content: space-between;
+        min-width: 150px;
+      }
+      .filter-select .chev {
+        display: inline-block;
+        color: var(--muted);
+      }
+      .act-table td {
+        vertical-align: middle;
+      }
+      .act-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .act-meta {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .kind {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .kind-series {
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+      .kind-event {
+        background: var(--field);
+        color: var(--ink-2);
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .status-upcoming {
+        background: var(--brand-soft);
+        color: var(--brand);
+      }
+      .status-cancelled {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+    </style>
+      <style>
+      /* The New event form (FR-42a/FR-42b). The form's commit/cancel pair is a header control, not an
+         Actions menu (FR-9a), and the page draws the fields the build sends. */
+      .event-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-top: 20px;
+      }
+      .form-section {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 16px 18px;
+      }
+      .form-section h2 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .form-hint {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 14px 16px;
+        align-items: start;
+      }
+      .form-grid .input,
+      .form-grid select { width: 100%; box-sizing: border-box; }
+      .form-section > .field { margin-top: 14px; }
+      .session-table .input { height: 28px; font-size: 12.5px; }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+    </style>
+      <style>
+      .form-section textarea.input {
+        height: auto;
+        min-height: 64px;
+        padding: 6px 7px;
+        box-sizing: border-box;
+        width: 100%;
+        resize: vertical;
+      }
+    </style>
+  </head>
+  <body data-state="series-create">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+                <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              Notifications
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+              <main class="mock-page" data-state="series-create">
+          <div class="mock-head">
+            <div>
+              <div class="crumb">Events / New series</div>
+              <div class="mock-title-row">
+                <h1 class="mock-title">New series</h1>
+              </div>
+              <p class="mock-meta">Create the series and its first schedule version. Later versions are appended from the series detail.</p>
+            </div>
+            <div class="actions">
+              <button class="btn" type="button">Cancel</button>
+              <button class="btn primary" type="button">Create series</button>
+            </div>
+          </div>
+
+          <form class="event-form" novalidate>
+            <section class="form-section" aria-labelledby="series-identity">
+              <h2 id="series-identity">Identity</h2>
+              <p class="form-hint">The name is unique per ministry.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="series-name">Name</label>
+                  <input class="input" id="series-name" value="Presbyter study" />
+                </div>
+                <div class="field">
+                  <label for="series-ministry">Ministry (optional)</label>
+                  <select id="series-ministry">
+                    <option>No ministry</option>
+                    <option selected>CHR · Choir</option>
+                    <option>USH · Ushering</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label for="series-description">Description (optional)</label>
+                <textarea class="input" id="series-description" rows="3">Weekly study for the presbyters.</textarea>
+              </div>
+              <div class="field">
+                <span class="toggle-row"><span class="switch on" aria-hidden="true"></span><label>Presbyter only</label></span>
+                <span class="form-hint">Hidden on member-facing surfaces and rosters the presbyters.</span>
+              </div>
+            </section>
+
+            <section class="form-section" aria-labelledby="series-schedule">
+              <h2 id="series-schedule">First schedule version</h2>
+              <p class="form-hint">The API resolves this RRULE into occurrences. The browser never expands it.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="series-effective">Effective from</label>
+                  <input class="input" type="date" id="series-effective" value="2026-01-07" />
+                </div>
+                <div class="field">
+                  <label for="series-rrule">Recurrence rule</label>
+                  <input class="input" id="series-rrule" value="FREQ=WEEKLY;BYDAY=WE" />
+                </div>
+                <div class="field">
+                  <label for="series-ends">Ends on (optional)</label>
+                  <input class="input" type="date" id="series-ends" />
+                </div>
+              </div>
+            </section>
+          </form>
+        </main>
+    </div>
+  </body>
+</html>

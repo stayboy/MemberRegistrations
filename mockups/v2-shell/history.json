@@ -1,0 +1,1372 @@
+{
+  "set": "v2-shell",
+  "states": {
+    "08-shepherding-roster": {
+      "live": "mockups/v2-shell/08-shepherding-roster.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-14",
+          "sha256": "0fd41f414efda3716192a004ac330bac153df7d3334247ba7a2dd89f7a5d6555",
+          "change": "the v2 shell design as drawn: contact values in the grid, a 'Quiet > 30 days (2)' filter that disagrees with its own Follow-ups tile (4), and a '7 of 28 … sample rows' footer",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "f82610c5ecd84a04f3f0a0be9371f9de59e41235d7edef4ef5b9f738ba4173cc",
+          "change": "first reduced-target cut, drawn as a separate 14-roster-reduced file: contacts as a count, FR-60's 'Follow-up' label, the count in view, 'In this window' (image not kept; hash and change retained)",
+          "discarded": true
+        },
+        {
+          "version": 3,
+          "at": "2026-11-14",
+          "sha256": "6824571dc989dc5f5e8f81ff94727a499bb0ed524529cc4795d99bbd0bd9272e",
+          "change": "that cut re-drawn with the sidebar icons restored (image not kept; hash and change retained)",
+          "discarded": true
+        },
+        {
+          "version": 4,
+          "at": "2026-11-14",
+          "sha256": "3fffceab606287ddc4cb0c1d2c7159f01d974c0a8b1c13356e6b1acf8b0bc547",
+          "change": "refreshed in place for the first time — the 14- duplicate removed, officer-card name left-aligned; still carried the layout faults the next two cuts fixed",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-14",
+          "sha256": "fa9fabbd95c6ec983c01cf2e0fccf65dea043be4bf7ae203b9b29b1f052f2bad",
+          "change": "rebuilt on mock.css instead of overriding it: the page had been wrapped in .state, the dashed annotation card that centres, insets and mutes a mock state. This cut collided with .screen and broke the grid",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-14",
+          "sha256": "4b583af53cdfe40b9b36348bd1ca65a98ab9449df15bc4c8e92e0ad43daba1c4",
+          "change": "wrapper renamed from .screen (mock.css's monospace pre-wrap USSD preview) to .roster-page; grid back to 45 px rows, 7 rows consistent with the tiles, the chips and the footer",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-14",
+          "sha256": "78858d5eda8d113fd61d2645153411ddc898c895b8e63e5db02b2ca80ac8663d",
+          "change": "vertical rhythm matched to the design: 24 px after the officer card, 6 px below the tiles, so the toolbar and panel start where they did",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-14",
+          "sha256": "81a4930e4a669268b082a7f9fcbf7749d9a27556f88787a8e1b0add39df7dec7",
+          "change": "filter chips at the design's 26 px with its grey selected fill; refresh and row actions at the design's size and muted weight; table header padding matched",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-14",
+          "sha256": "0d618679378b43b6cf2bae31c29309d4a48a4ca7c51b9d95ca58bccab49bcd34",
+          "change": "Assign member at the design's 32 px with its 20 px icon; officer card at the design's 60 px height. Frame is 1440x900, the design's own frame",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-14",
+          "sha256": "89b26e516dc36ee411d950e0acb76e277da23cded466ac6027882266f0accdd6",
+          "change": "the design's card metrics and attention red; the shell's date/time block restored to the sidebar",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-14",
+          "sha256": "8dffbf8529e8473e233da2cdabda60582e9ef22b7863e284bffb2b6e64903980",
+          "change": "shell parity: the real gear glyph, the design's icon gap and the 132px format field in the date/time block",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-14",
+          "sha256": "08ca5c7905757fa101dd76afc68ab126dc08373adbcaf101488ed413929c1c5d",
+          "change": "shell parity: the gear's 22px gap, the 128px format field and the 40x20 switch the shell definition uses",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-11-14",
+          "sha256": "2e9b09252c198aeef1173f6a0852816e102aaecc50dc63a56a3096951ae938df",
+          "change": "chevrons drawn as glyphs rather than text characters, so the dropdowns match the design at 12px",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-11-15",
+          "sha256": "b5cc237e98942743bb856a1f3945c5d9a5b894eb59e379bbf6c9511fe8c23e99",
+          "change": "FR-9a: Refresh leads the page action row, before the verb",
+          "archived": "mockups/_archive/v2-shell/08-shepherding-roster-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-11-15",
+          "sha256": "098a2999ccf4e380b17228e6ce9b984d19887b08cf39e49b013722770b8a0647",
+          "change": "FR-59a: the two columns the spec requires, and a pinned actions column"
+        }
+      ]
+    },
+    "01-shell-expanded-light": {
+      "live": "mockups/v2-shell/01-shell-expanded-light.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "0df0992cdbd8073de7e01ed629c06be5a3ce01cf78a3f214feb17999a9d3cea9",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/01-shell-expanded-light-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "c2d1e0113ba13b8fed84fbf76995d613d13747360ded47b572d30524eee1da61",
+          "change": "rebuilt from the spec on the shared shell: nav is Members, Events, Imports, Shepherding, USSD, Admin; one visible verb with Refresh leading; the build toolbar",
+          "archived": "mockups/_archive/v2-shell/01-shell-expanded-light-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "d509e78e0ff03bd2393a89a6d1d3e0b57593101e48f8adaef6d935abab9586a3",
+          "change": "rebuilt from the spec on the shared shell: nav is Members, Events, Imports, Shepherding, USSD, Admin; one visible verb with Refresh leading; the build toolbar",
+          "archived": "mockups/_archive/v2-shell/01-shell-expanded-light-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "4bfb188864b316e6df431bf786618896d03783a07f4e082055f1d6851cff3cae",
+          "change": "rebuilt from the spec on the shared shell: nav is Members, Events, Imports, Shepherding, USSD, Admin; one visible verb with Refresh leading; the build toolbar"
+        }
+      ]
+    },
+    "03-shell-expanded-dark": {
+      "live": "mockups/v2-shell/03-shell-expanded-dark.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "650c1fa501d92b9a9e047d07d85f48edcbce2a6117e72820c71c9e919292439e",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/03-shell-expanded-dark-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "d4da12b2e4be617fb4eabd0c32f937d91db8dd9186ceda153b5599c8a7f1547d",
+          "change": "rebuilt from the spec on the shared shell, dark theme",
+          "archived": "mockups/_archive/v2-shell/03-shell-expanded-dark-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "58f8f3e22df73be769e2952bd7862cdda42fe0bf84792249c9655ed693b18af8",
+          "change": "rebuilt from the spec on the shared shell, dark theme",
+          "archived": "mockups/_archive/v2-shell/03-shell-expanded-dark-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "cf5c356b463cd86dd3385c5620015743cedb187d8a9c907ad2258a71e18e3f05",
+          "change": "rebuilt from the spec on the shared shell, dark theme"
+        }
+      ]
+    },
+    "05-meadow-accent": {
+      "live": "mockups/v2-shell/05-meadow-accent.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "20ad06e208e2bf36067111210e2b25858f659ebfbd3c2782cfe64c343008e07b",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/05-meadow-accent-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "bc60ca930523500f8b21a5081acbcffee9abb350eaa4c19e7d39ca13e99bcb05",
+          "change": "rebuilt from the spec on the shared shell, Meadow accent",
+          "archived": "mockups/_archive/v2-shell/05-meadow-accent-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "35eb77f092f6bd054f82b558a0c437587f4b011a877b13e10cfc92a6f683d60a",
+          "change": "rebuilt from the spec on the shared shell, Meadow accent",
+          "archived": "mockups/_archive/v2-shell/05-meadow-accent-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "c949d2d3f6e716053abc1b39796d04db0e29b076837564e685ceb01568170123",
+          "change": "rebuilt from the spec on the shared shell, Meadow accent",
+          "archived": "mockups/_archive/v2-shell/05-meadow-accent-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "3ca688ee3a6698c0c23a89433f1df8782c8fb0a86b7804017888a8581161cb16",
+          "change": "rebuilt from the spec on the shared shell, Meadow accent"
+        }
+      ]
+    },
+    "02-shell-collapsed-light": {
+      "live": "mockups/v2-shell/02-shell-collapsed-light.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "e1bae8ea99ff3afdec580de8e6fdb24d6380fb15e07336b690d03fbd5f60bb0b",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/02-shell-collapsed-light-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "c2a816379a76dbc44acf69dbadc80414d52efc656eaff89b2f9a11c58111ccd6",
+          "change": "rebuilt from the spec on the shared shell, sidebar collapsed to the 56 px rail (spec 4.2 rules 4 and 5)",
+          "archived": "mockups/_archive/v2-shell/02-shell-collapsed-light-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "d3940ebb4d23f2c792083ceb62d30e1b38592fa7a4cdf99a32109d863d5c0392",
+          "change": "rebuilt from the spec on the shared shell, sidebar collapsed to the 56 px rail (spec 4.2 rules 4 and 5)",
+          "archived": "mockups/_archive/v2-shell/02-shell-collapsed-light-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "1939e42d8b26476cb7b8c1f72a070b10484c9079ed7218331318af8617593367",
+          "change": "rebuilt from the spec on the shared shell, sidebar collapsed to the 56 px rail (spec 4.2 rules 4 and 5)",
+          "archived": "mockups/_archive/v2-shell/02-shell-collapsed-light-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "bebed85e8f90cc3d333701cff3e30764ed216c89600b3ecea0a66cb59ddeaf24",
+          "change": "rebuilt from the spec on the shared shell, sidebar collapsed to the 56 px rail (spec 4.2 rules 4 and 5)",
+          "archived": "mockups/_archive/v2-shell/02-shell-collapsed-light-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "e7b28c8f3d063fc2d2eda8a92378c615303544c68ae5060ed8186dfb4a39a302",
+          "change": "rebuilt from the spec on the shared shell, sidebar collapsed to the 56 px rail (spec 4.2 rules 4 and 5)"
+        }
+      ]
+    },
+    "06-mobile": {
+      "live": "mockups/v2-shell/06-mobile.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "5cc2a85635e53544582465254d3a21f3e772e8bb6a46aceb3e936a8f23938867",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/06-mobile-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-15",
+          "sha256": "cc243db4d7227e44ce2017dfbbd7bb4bf6cd0414d237b3605d702de71059cb8a",
+          "change": "rebuilt from the spec at 360 px: the top cluster becomes Sections, the sidebar is a rail (AC-23)",
+          "archived": "mockups/_archive/v2-shell/06-mobile-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "456e7f73e27973e687dd3f77bd1d279c0582a39c109314577b899edcad74332e",
+          "change": "rebuilt from the spec at 360 px: the top cluster becomes Sections, the sidebar is a rail (AC-23)",
+          "archived": "mockups/_archive/v2-shell/06-mobile-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "6f5939ca6fc3d92493ccca908e86ba9677011ba41502d089f73f3141222cb544",
+          "change": "rebuilt from the spec at 360 px: the top cluster becomes Sections, the sidebar is a rail (AC-23)",
+          "archived": "mockups/_archive/v2-shell/06-mobile-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "6e51a14153eb55e5befe961375610d174e87dc48f745fc7fd819de5794252190",
+          "change": "rebuilt from the spec at 360 px: the top cluster becomes Sections, the sidebar is a rail (AC-23)",
+          "archived": "mockups/_archive/v2-shell/06-mobile-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "8ab3098bb056183115d731cc466d7b0dcdafecf004939c8ae905848d3eda79fc",
+          "change": "rebuilt from the spec at 360 px: the top cluster becomes Sections, the sidebar is a rail (AC-23)"
+        }
+      ]
+    },
+    "16-contacts": {
+      "live": "mockups/v2-shell/16-contacts.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "c398bbf37d6092cb404b00856d82dd495ef9971acf237556b03a0daec0f8b1ea",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/16-contacts-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-16",
+          "sha256": "0bf1e64a6c0676cfd11e7a492c77e2d6c15e7831057b9ba8a937ffbb7b61ebf2",
+          "change": "re-cut from the moved design: the signed identity label (#64), the linked WhatsApp value (FR-31), the privacy note with its glyph, an information affordance on every group heading, a 600 px surface and 42 px rows (FR-78); the row count follows the dialog (two owned plus one link)",
+          "archived": "mockups/_archive/v2-shell/16-contacts-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-16",
+          "sha256": "7b2f4248df430343f9f2704d61ecdaac4baeb242a97eb55a656612486b873207",
+          "change": "re-cut from the moved design: the signed identity label (#64), the linked WhatsApp value (FR-31), the privacy note with its glyph, an information affordance on every group heading, a 600 px surface and 42 px rows (FR-78); the row count follows the dialog (two owned plus one link)",
+          "archived": "mockups/_archive/v2-shell/16-contacts-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-16",
+          "sha256": "206a16921a1294764aa51a483bfae4f0c0b410738ee5aa71e50f6ec9cf7ee274",
+          "change": "re-cut from the moved design: the signed identity label (#64), the linked WhatsApp value (FR-31), the privacy note with its glyph, an information affordance on every group heading, a 600 px surface and 42 px rows (FR-78); the row count follows the dialog (two owned plus one link)",
+          "archived": "mockups/_archive/v2-shell/16-contacts-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-16",
+          "sha256": "6b154603a77613c2512766a3710a93d02c823538e6804e8eec5f6b7f0388d0e6",
+          "change": "re-cut from the moved design: the signed identity label (#64), the linked WhatsApp value (FR-31), the privacy note with its glyph, an information affordance on every group heading, a 600 px surface and 42 px rows (FR-78); the row count follows the dialog (two owned plus one link)"
+        }
+      ]
+    },
+    "18-contacts-editable": {
+      "live": "mockups/v2-shell/18-contacts-editable.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-16",
+          "sha256": "fd7f379dc412b38688d775f2f64986a57270f8205e64d502c757c14ff42a7fe6",
+          "change": "first cut of the editable variant (FR-29, R9): per-row Remove on the two owned values, the add-contact form with its Kind dropdown, Value input and 409 hint, and a Close-only footer because the member detail has no Open member action; everything else is the read-only drawing",
+          "archived": "mockups/_archive/v2-shell/18-contacts-editable-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-16",
+          "sha256": "43632a5343a8b5a7b6b601f9eb1c643db3d5b9512a99fc70906ed4b276ccdbc5",
+          "change": "first cut of the editable variant (FR-29, R9): per-row Remove on the two owned values, the add-contact form with its Kind dropdown, Value input and 409 hint, and a Close-only footer because the member detail has no Open member action; everything else is the read-only drawing",
+          "archived": "mockups/_archive/v2-shell/18-contacts-editable-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-16",
+          "sha256": "b05acd5bce03f626560be80a6e6b8a377af83b29deefbe1949acf555af1d3868",
+          "change": "first cut of the editable variant (FR-29, R9): per-row Remove on the two owned values, the add-contact form with its Kind dropdown, Value input and 409 hint, and a Close-only footer because the member detail has no Open member action; everything else is the read-only drawing"
+        }
+      ]
+    },
+    "11-add-member": {
+      "live": "mockups/v2-shell/11-add-member.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "f5bfc451462f0e0dceb99d73584c994a2b41a76ad64a8ab89dc0da9d0cdadd7e",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-16",
+          "sha256": "a9b4e941bcc4504e3ecc502d66891f1f17634eb98ea5173c16cebd3235cb541f",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-16",
+          "sha256": "3bc5ce301b687ea82c1454f5df0f5e0aed685ccb7d9d552a27f3c240f44167ab",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-16",
+          "sha256": "f086cf807cf84b413e91396e975ac2e5df99cb7d38a9fa190b14a2b55c8a6aa1",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-16",
+          "sha256": "0ec838e168db346622c276b0325a8b75c49a355d9ad55a41d68af8ce90a8f0ea",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-16",
+          "sha256": "2e609ca864a431b0f9336f1e7af3c947de7887d5e8afc3009ba403b81003a8a1",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced",
+          "archived": "mockups/_archive/v2-shell/11-add-member-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-16",
+          "sha256": "c204e606d49c53c8588a69ff8dd88c2b0f67c5016aea52f7fcc69a897c9deead",
+          "change": "rebuilt from an image-only capture onto mock.css and the shared shell, then cut for FR-29a: sections Identity -> Residence -> Contacts -> Church, three optional contact fields in the one create request, the 409-against-the-field copy, and both retired create-form strings replaced"
+        }
+      ],
+      "discarded": true,
+      "discardedAt": "2026-11-18",
+      "archivedAt": "mockups/_archive/v2-shell/11-add-member-v7.png"
+    },
+    "19-member-overview-collapsed": {
+      "live": "mockups/v2-shell/19-member-overview-collapsed.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "127658d807b63dd286b13cc6dca97ad13293bd0a721bb1cb52857c278892acaa",
+          "change": "overview with ministries and subscriptions collapsed; the Ministries tab is absent",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "4b2c778468288bf70ed8e0be5db4cb3a8ec3be0790e3dd9a97370b9578981a1e",
+          "change": "overview with ministries and subscriptions collapsed; the Ministries tab is absent",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-17",
+          "sha256": "1ec330de0d58a0b41151059da03b1b14cef615ff55989ce8a9a1bae69465c0e7",
+          "change": "overview with ministries and subscriptions collapsed; the Ministries tab is absent",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-17",
+          "sha256": "1b5e018ed969487ab112ce0941ffb1df200bc1c444ae6abb976817e1e5541f87",
+          "change": "overview with ministries and subscriptions collapsed; the Ministries tab is absent",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-17",
+          "sha256": "00ec2956f24575218564f50aa5aff545458dabe7a4ff936e9416c5f66d8428aa",
+          "change": "v5: four cards across both panes, fixed Shepherd and Relationships panels on the left, ministries shown, subscriptions collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-17",
+          "sha256": "f2e34d7b4c1f93e306f19c7d21cd0a091142df0c008fbb8c16775c02894b7740",
+          "change": "v6: four brand-coloured cards across both panes, contacts on the tab row, identity card carrying card/title/verified, fixed Shepherd and Relationships panels left, ministries with roles, subscriptions collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-17",
+          "sha256": "0e18337c57c1178c2b28d41683f915213c20f730cd9da351822e52e2408d5b16",
+          "change": "v6: four brand-coloured cards across both panes, contacts on the tab row, identity card carrying card/title/verified, fixed Shepherd and Relationships panels left, ministries with roles, subscriptions collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-17",
+          "sha256": "e8eaabff33a3977134ac728f6d58c4e47ba3d00611772d84d008a03e9530a331",
+          "change": "v7: the resting overview - card values in ink on the brand wash, verified check beside the name, membership history and shepherd in the main member section, relationships fixed left, ministries and fixed subscriptions right",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-17",
+          "sha256": "10fb130ff8e3d3f5da558c433552dca3e0c2ceb8aa2fd9fbfb7bc665d91a0385",
+          "change": "v8: the Identity grid and the headed Membership grid sit one above the other with the same rhythm, the shepherd line closes the section; card values in ink on the brand wash, ministries and fixed subscriptions right, relationships fixed left",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-18",
+          "sha256": "336392bc97afc353b8bc17b077423acedc15184da0a3c6b47d90e0c516d4a5af",
+          "change": "v9: the member sits in the page head - 32 px avatar, title, verified check, Presbyter tag, Active badge - and the Identity section keeps four cells over the headed Membership grid; the Attended card reads 34 this year, 12 this quarter, 5 this month in three labelled cells",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-18",
+          "sha256": "32e9c9e354590a1cf6f19310a95b1ea7e2739c811559eef7f6952485bbf6ca93",
+          "change": "v10: the three sibling cards take the Attended card's shape - no captions, a 20 px value over a muted subtext - reading Sunday Service over 22 Nov 2026, 6 over last reached 14 Nov 2026, and Sunday Service (9x) alone; the Attended card and all four 111 px heights are unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-18",
+          "sha256": "4e10fe19213ba34984786c2cc065145d9e162488066a89a7917fa23680570ede",
+          "change": "v11: Shepherd calls is two labelled cells drawn like the Attended cells - 6x over Number of calls, 14 Nov 2025 over Last reached; the other three cards, the 111 px row and the page are unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-11-18",
+          "sha256": "ab2e955476169920757f483cc736580e1fae56c4d3b2c1256bd32f26df5487ae",
+          "change": "v12: the card value lines draw at font-weight 400 - the three Attended numbers, Sunday Service, 6x and 14 Nov 2025, Sunday Service (9x) - because the system stack has no medium face; labels, subtexts, heights and the wash are unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-12-11",
+          "sha256": "e130ef09853cd474ee3234f2ff68da29fccfa4cb4882b4bcfcee3dc7ab52a2b6",
+          "change": "re-cut 2026-12-11 in round notifications-deliveries-drawer: Notifications verb added to the head - opens MemberNotificationDrawer, FR-51 second entry point; everything else unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-11",
+          "sha256": "31c0c2281fa74324f8ba49432b41c936189a9ec6dad783bed335d81348b736f8",
+          "change": "v15: head button removed per owner refinement; Notifications lives in the Actions menu (drawn closed); overview notifications panel added - mutes/blocks summary + notification standing, FR-51",
+          "superseded": "unsigned - re-cut as v16 per the panel-content grill (owner all-yes 2026-12-11); the catalogue never pinned v15",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v15.html",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v15.png"
+        },
+        {
+          "version": 16,
+          "at": "2026-12-11",
+          "sha256": "ca25032bb64d65a6fd7e186322d00c78335291589d2eaad4e757993c5e8a46f5",
+          "change": "v16: Notifications panel re-cut per the panel-content grill (owner all-yes 2026-12-11) - the drawer standing by channel · kind · status: 1 mute · 1 block — next ends 18 Jan 2027, then 2 pending messages to the Inbox and latest Email · Announce · sent 26 Nov 2026 to Deliveries; no cadence line, lift, foot or count badge",
+          "superseded": "unsigned - re-cut as v17 per the owner sidebar-style panel refinement (2026-12-11); the catalogue never pinned v16",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v16.png",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v16.html"
+        },
+        {
+          "version": 17,
+          "at": "2026-12-11",
+          "sha256": "0b6ce427815605fd6aa9792cf3858970f90bacb95d55857a9abf41427ea0a5b6",
+          "change": "v17: Notifications panel is a sidebar-style listing per the owner refinement (2026-12-11), superseding v16 unsigned - Upcoming: the next 2 pending deliveries by kind · event — channel (Reminder · Sunday Service — Email, Announce · Communion Week — SMS); Mutes & blocks: one event mute by scope with narrowed kinds + end (Sunday Service · Announcements only — ends 19 Dec 2026) and one channel block (WhatsApp blocked — ends 18 Jan 2027); every line links toward the drawer or the detail; no cadence line, lift, foot or count badge",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v17.png",
+          "superseded": "unsigned - re-cut as v18 per the owner review (2026-12-11) of the panel typography, the Recently sent section, the via-authorisation indicator and the Read/Unread indicator; the catalogue never pinned v17",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v17.html"
+        },
+        {
+          "version": 18,
+          "at": "2026-12-11",
+          "sha256": "8e45bc9ddc4ca32c5691e9e0649af6d595cfd5f353411735905fcfb653f195ab",
+          "change": "v18: Notifications panel typography improvement, Recently sent group, via-authorisation and Read/Unread indicators (owner review, 2026-12-11) - neutral text with brand only on destination names, 14 px regular on a comfortable line; a new Recently sent group between Upcoming and Mutes & blocks (the most recent failed and sent deliveries, newest first, up to 3 lines), each sent row ending Read or Unread in the meta colour and failed rows carrying none; each Mutes & blocks line ends with its authorisation (via In person, via By phone) in the muted meta colour; content and links otherwise as v17",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v18.png",
+          "superseded": "unsigned - re-cut as v19 per the owner prominence review of the section subheads (2026-12-11); the catalogue never pinned v18",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v18.html"
+        },
+        {
+          "version": 19,
+          "at": "2026-12-11",
+          "sha256": "8d93f4666fd2a3be2cf7b3176353228eb20f034528e9b93067bc3211946a2bee",
+          "change": "v19: Notifications panel section subheads gain a 3 px brand vertical accent bar for prominence (one colour for all three: Upcoming, Recently sent, Mutes & blocks), with the subhead text stepped up to the card title family - 12 px semibold ink instead of muted grey; content and rows unchanged from v18",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v19.png",
+          "superseded": "unsigned - re-cut as v20 per the owner per-section theme review (2026-12-11); the catalogue never pinned v19",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v19.html"
+        },
+        {
+          "version": 20,
+          "at": "2026-12-11",
+          "sha256": "6539532ebe1d22fbebac5d3320fd13cda444dd13572fc3766a262b03aecea283",
+          "change": "v20: per-section themed accent bars on the Notifications section subheads - pending amber (--warn) for Upcoming, success green (--ok) for Recently sent, restriction red (--bad) for Mutes & blocks; the subhead text, rows and everything else unchanged from v19",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v20.png",
+          "superseded": "unsigned - re-cut as v21 per the owner layout refinement swapping Notifications and Relationships (2026-12-11); the catalogue never pinned v20",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v20.html"
+        },
+        {
+          "version": 21,
+          "at": "2026-12-11",
+          "sha256": "fc2140440b7cff38374a24ee3593c2423deea89f2f3c0fa54d1b7cc5689c4cc0",
+          "change": "v21: panel positions swapped per owner layout refinement (2026-12-11) - Notifications sits in the left column second slot, in the place Relationships held; Relationships moves to the top of the right column above Ministries, with Welfare & Services third; card contents, wording, themed bars and typography unchanged from v20",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-collapsed-v21.png",
+          "superseded": "unsigned - re-cut as v22 per the owner header refinement adding the Inbox button (2026-12-11); the catalogue never pinned v21",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-collapsed-v21.html"
+        },
+        {
+          "version": 22,
+          "at": "2026-12-11",
+          "sha256": "9bf7a0befc6025f23ab1679cf01afd789f5503d4ccbaf2f9d386c87c1168ea2d",
+          "change": "v22: Notifications card header gains an Inbox secondary button at its trailing edge, opening the MemberNotificationDrawer at Inbox (owner refinement, 2026-12-11); card positions, themed bars, rows and head otherwise unchanged from v21"
+        }
+      ]
+    },
+    "19-member-overview-ministries": {
+      "live": "mockups/v2-shell/19-member-overview-ministries.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "f129fac52c2b03ba6e216ae77464a7e001762786abc00b4cb9bfb75aa245c0fc",
+          "change": "ministries expanded: three assignments, add-by-code and unassign controls",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-ministries-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "5f57a544d6cd7a64064589388c8bbe24d15b195646fee020a0008ceb5de102f2",
+          "change": "ministries expanded: three assignments, add-by-code and unassign controls"
+        }
+      ]
+    },
+    "19-member-overview-subscriptions": {
+      "live": "mockups/v2-shell/19-member-overview-subscriptions.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "61d74dbec5383fe3281b629f58291aefa0ae252c1efa6cbe1fb57c71077ec4ef",
+          "change": "subscriptions expanded: two active and one expired row, View all to the surviving tab",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "b0cf926285b32177b1c9adfbfba1427683dd9338698a11820dfb0f79d9ccfd6c",
+          "change": "subscriptions expanded: two active and one expired row, View all to the surviving tab",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-17",
+          "sha256": "c2fdc8673910e9c60dfdbc912770bd1b6afab3cbeff9a8d78524623f6539a750",
+          "change": "subscriptions expanded: two active and one expired row, View all to the surviving tab",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-17",
+          "sha256": "e937dae6ff3b093a6aeed60af365336e1ae388073f9036d084e1615074c1f1f7",
+          "change": "subscriptions expanded: two active and one expired row, View all to the surviving tab",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-17",
+          "sha256": "790109941850214d573a88237e3d5aed6029f2cd4f7f7908b6f93fc5cad80be6",
+          "change": "v5: left column unchanged; subscriptions expanded with two active and one expired row, View all to the surviving tab",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-17",
+          "sha256": "a9bf1365ba8d2b6eb6f1df69836205f878b4bb60f75285a22080fb44c470e585",
+          "change": "v6: subscriptions expanded with two active and one expired row, View all to the surviving tab; the rest of the layout unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-17",
+          "sha256": "22ba2ee542cb0be291c09b4a1248e0f9c03d0164efbd86f93a9531a7eadbdddb",
+          "change": "v6: subscriptions expanded with two active and one expired row, View all to the surviving tab; the rest of the layout unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-17",
+          "sha256": "e8eaabff33a3977134ac728f6d58c4e47ba3d00611772d84d008a03e9530a331",
+          "change": "v7: subscriptions are fixed now, so this state draws the same overview as collapsed - kept as a named target until the owner names a distinct depiction or retires it",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-17",
+          "sha256": "6e417e662dad5bb155fecddb8178558a68b20e371748a827dbacf06ae97ba89f",
+          "change": "v7: the subscriptions summary line in its lapsed branch - 0 active, 2 ended or expired - with every row shown and View all; the section is fixed now, so this is the branch a resting drawing cannot show",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-17",
+          "sha256": "b37dc1ac8c643a17795af428afa3c53571c55a47e55cb0ad4b108f8ee7c17a20",
+          "change": "v8: the subscriptions summary line in its lapsed branch - 0 active, 2 ended or expired - with every row shown and View all; the section is fixed now, so this is the branch a resting drawing cannot show",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-18",
+          "sha256": "fdeff5044465c5dcf79e89192fc22576eb0d902c1007713e0b09410baa4da58e",
+          "change": "v9: the Welfare & Services panel in its lapsed branch - 0 active, 2 ended or expired - with every row shown and View all; the header carries the member, the first card the three counts",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-18",
+          "sha256": "880d4b513701782661eeb273422e22d80410d75a79fe38c854718f872f01677f",
+          "change": "v10: the same card type shape beside the Welfare & Services lapsed branch - Sunday Service over 22 Nov 2026, 6 over last reached 14 Nov 2026, Sunday Service (9x) alone",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-11-18",
+          "sha256": "46fb7c0f66f37b176dae92dec3dcc51853bfe3af2c7ef4223287f854cdc83d32",
+          "change": "v11: Shepherd calls in two labelled cells - 6x Number of calls, 14 Nov 2025 Last reached - beside the Welfare & Services lapsed branch",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-subscriptions-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-11-18",
+          "sha256": "dddbad19e94ee3ec69ac78faef31a94021814b5761b8418bb0b5bbb0ca837b2c",
+          "change": "v12: the card value lines at regular weight above the Welfare & Services lapsed branch; only the value glyphs lightened"
+        }
+      ]
+    },
+    "19-member-overview-empty": {
+      "live": "mockups/v2-shell/19-member-overview-empty.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "0a52815a0f24feddb5d4f21460d9a59851be769dcb71e9892e19e358c96dc2d1",
+          "change": "both sections empty: No ministries recorded / No subscriptions recorded",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "96ca0746baa9675dcaab9a73ec9752789df5797df674c5e93bb4ca5e444b8cb1",
+          "change": "both sections empty: No ministries recorded / No subscriptions recorded",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-17",
+          "sha256": "60c80227c89140de1b022c5b7edc8e7e574fa32a5a4cf34f892c9c99d30ff4ff",
+          "change": "both sections empty: No ministries recorded / No subscriptions recorded",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-17",
+          "sha256": "7cf62ce37fb026a4a0a7cbb64b901d75d3c6e1831edd95cd344cd7811cc8e105",
+          "change": "both sections empty: No ministries recorded / No subscriptions recorded",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-17",
+          "sha256": "893f2f91e8328c498a35dad3667348256c4abbd1989fac9673ad656e57cd2c83",
+          "change": "v5: every section empty - No shepherd assigned, No presbyter title recorded, No ministries/relationships/subscriptions recorded, No contacts, counts at 0",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-17",
+          "sha256": "3b1188934ac5d269e1484da1d4570d1305464d27b9ca954c061751638285c5fd",
+          "change": "v6: every section empty - blank membership card, No presbyter title recorded, No shepherd assigned, No ministries/relationships/subscriptions recorded, No contacts, counts at 0",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-17",
+          "sha256": "be8cd36d606cd59b3f090753a23f27aed3ad9cf2353b376dd36d1708d3cf2e69",
+          "change": "v6: every section empty - blank membership card, No presbyter title recorded, No shepherd assigned, No ministries/relationships/subscriptions recorded, No contacts, counts at 0",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-17",
+          "sha256": "e5bf9a0f1f3ee20c04e0ba2cf161877bb63077a4ed59bc6bee048c3fd33d0171",
+          "change": "v7: every section empty - no verified check, blank membership card, Not recorded on all four membership-history lines, No presbyter title recorded, No shepherd assigned, No ministries/relationships/subscriptions recorded, No contacts, muted counts at 0",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-17",
+          "sha256": "241f8a4bf2a29a6b30816bec6c4f1f2c80aca552a6c64a3a4164794622c690c8",
+          "change": "v8: every section empty - no verified check, Membership grid reading Not recorded per field with the card blank, No presbyter title recorded, No shepherd assigned, No ministries/relationships/subscriptions recorded, No contacts, muted counts at 0",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-18",
+          "sha256": "40f3d019a29f1bf1f11e05248cabfe3e09f5f86350bff76147e5c4ff12457738",
+          "change": "v9: every section empty for Ama Mensah - the header carries the initials, the name and Active only, with no verified check and no Presbyter tag; the first card reads three zeros; no ministries, relationships, welfare or contacts recorded",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-18",
+          "sha256": "5446ac6232f6662cdc80d63f3bffb77516b2e23b1e71ce1e4e023b8f2323f426",
+          "change": "v10: the three sibling cards in their empty reading - No attendance recorded in muted ink twice, 0 over No calls logged - while the Attended card stays three zeros",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-18",
+          "sha256": "2519e183d489a5d9f09d42da08147469525d236d0305cf7981e5f8b83b74acda",
+          "change": "v11: Shepherd calls reads a muted 0 over Number of calls and a muted em dash over Last reached; the other three cards are unchanged",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-empty-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-11-18",
+          "sha256": "e8be589b985c020377d1b369fe133e4dfd7ac19f3f15c177e4012fab2bf527c0",
+          "change": "v12: the muted empty values - three zeros, No attendance recorded, 0 and the em dash - also at regular weight, keeping their muted colour"
+        }
+      ]
+    },
+    "19-member-overview-narrow": {
+      "live": "mockups/v2-shell/19-member-overview-narrow.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "7bc7c80c3217596dcf2894cc230d53e6e926a1c479ad7d75165bb93a063523a0",
+          "change": "the one-column layout below 1024 px, both sections collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "e6b76f2d51d912a1aab64977887cbc6da122fdfc83ae6fd3a17c36d3e3f99e4f",
+          "change": "the one-column layout below 1024 px, both sections collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-17",
+          "sha256": "9e9983cd8a41466b1d46e79f2b465c3a5ded09c158c38ad302f21a628f03649e",
+          "change": "the one-column layout below 1024 px, both sections collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-17",
+          "sha256": "224ba71abc9fde46c3b48e54a469f10a5bd7e1572a4e8aa9cf2637b897287efb",
+          "change": "the one-column layout below 1024 px, both sections collapsed",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-17",
+          "sha256": "27a6b53c9fc48f9d54205e1e195460dbe644c5d600f546e313268cdab503e504",
+          "change": "v5: the one-column layout below 1024 px with the cards two across",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-17",
+          "sha256": "0308d8bd9e8055133ff3af0923ce20cf4bc04cafac43c926dacb8b03abae8c8b",
+          "change": "v6: the one-column layout below 1024 px with the cards two across and the contacts control on the tab row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-17",
+          "sha256": "bd5379e3956c85f729b6d35506b801c1dd1cf8ec27d704532b17813d5e6553ad",
+          "change": "v6: the one-column layout below 1024 px with the cards two across and the contacts control on the tab row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-17",
+          "sha256": "20e2f6c41dd5bc49ac6e897b8e3d547e08033288552174d96adf6b68584f9706",
+          "change": "v7: the one-column layout below 1024 px with the cards two across and the contacts control on the tab row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-17",
+          "sha256": "f0110ac43c495ce6a74cd15b267dd999dac5e42e4dd80c2234f7ff6e39dd6ceb",
+          "change": "v8: the one-column layout below 1024 px - both detail grids keep their two columns - with the cards two across and the contacts control on the tab row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-18",
+          "sha256": "5c18dea5b9cc86aeb93c6d40da36a311ab556e5d9047178312daddcf1c7dc8d7",
+          "change": "v9: the one-column layout below 1024 px - both detail grids keep their two columns - with the cards two across and the contacts control on the tab row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-18",
+          "sha256": "2d70e1f3cd2bc55dc517ec3d753b21b32a6f64f1acb33e5ba1e5a4aa049bf5c9",
+          "change": "v10: the same card type shape in the 860 px two-across layout - the first row 111 px and the second 91 px, as before",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-11-18",
+          "sha256": "f57d15fa64bab7a3d286a53d3695ed6877fd7fc724f264515ff0e7021170b385",
+          "change": "v11: Shepherd calls in two labelled cells inside the 860 px second row, which stays 91 px",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-narrow-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-11-18",
+          "sha256": "97cd90605e9d0ec73c1656751aacee49035847318cc0ec55bb6eb90a1ab2b44d",
+          "change": "v12: the card value lines at regular weight in the 860 px layout, rows still 111 px and 91 px"
+        }
+      ]
+    },
+    "19-member-overview-relationships": {
+      "live": "mockups/v2-shell/19-member-overview-relationships.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-17",
+          "sha256": "f679e460e5a1981487bd06032bb6b86d045c301b38b7b496783ec237611fdb92",
+          "change": "relationships expanded: spouse and dependent, add/remove from the overview section",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-17",
+          "sha256": "db476460a23897baca0fa4672a2e3fa8882b06e5c6c9f05c7b461958351b46a0",
+          "change": "relationships expanded: spouse and dependent, add/remove from the overview section",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-17",
+          "sha256": "d7598b8511d163d78f5b1e47d153908efbdc4927ebb9f5af8ab29f3e66bd6ef2",
+          "change": "v5: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-17",
+          "sha256": "5fe094c58fb5fac76dc257b1520a0e4addc15fc56740a73b78b8455e0b5ab9ce",
+          "change": "v6: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-17",
+          "sha256": "651e9a01a2dda2247c64b6b759cb22079c10030723634492920dea7577deb42b",
+          "change": "v6: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-17",
+          "sha256": "bf27886c2586fff3d9571803fc2e08499d20e98eb29d44a8651bbf31eb577aa3",
+          "change": "v7: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-11-17",
+          "sha256": "9703777555b0c769bad4775c6199f2d33d1a272d9b3a1fb129c2a73a02bbb22b",
+          "change": "v8: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row, below the full main member section",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-11-18",
+          "sha256": "09c7bf92f39d44c58555cc6d7de4474fc6d400ded7d713df6c022a7e9778244a",
+          "change": "v9: the fixed Relationships panel with its inline add row (member field + Add) and a remove on each row, below the full main member section",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-11-18",
+          "sha256": "39a041f4edd336aa0a1b11c4c79d97b89110360084e6d1bcf338ef73f94b1cc2",
+          "change": "v10: the three sibling cards in the Attended card's shape above the fixed Relationships panel - no captions, every value on the same line, all four cards 111 px",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-11-18",
+          "sha256": "06737e2bba2d3c0b3a3be11062ba8b99c3190cf40ca901464861fdf50fad1417",
+          "change": "v11: Shepherd calls in two labelled cells above the fixed Relationships panel; nothing else moved",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-relationships-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-11-18",
+          "sha256": "880c3e48d72d5c26188d9776d6d5e40b916da258e9cdeb7d4687dd3e583e1d8d",
+          "change": "v12: the card value lines at regular weight above the fixed Relationships panel; only the value glyphs lightened"
+        }
+      ]
+    },
+    "20-member-add-adult": {
+      "live": "mockups/v2-shell/20-member-add-adult.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "b002540ffc63594e8ed1a1434cab46c7994973ce244b2227aa8f83b4267cd40f",
+          "change": "v1: the add form for an adult with contacts - Identity through maiden name and alias, Residence, three contacts, Church with Joined on and no assembly join date, the presbyter title with its date and the membership card, two chosen ministries, a chosen shepherd and one subscription",
+          "archived": "mockups/_archive/v2-shell/20-member-add-adult-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "e68b3807b83dc9ed8780eeeb15266977f5091b4eea91bf1866b49733e3156af4",
+          "change": "v2: the add form gains the Relationships card between Shepherd and Subscription - a guardian line reading None for a member with a contact of their own, Choose guardian, and Add relationship - and the intro and footer now name the guardian in the create request",
+          "archived": "mockups/_archive/v2-shell/20-member-add-adult-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-18",
+          "sha256": "6d6e65875358763b7f99443ae59c0c3e0ea377e5ea55879f7eeb60cb342575e4",
+          "change": "v3: the Relationships card on the create form carries the guardian only - the guardian rides the create payload, the line says other relationships are added after the member exists, and the edit state keeps Select member and Add relationship"
+        }
+      ],
+      "discarded": true,
+      "discardedAt": "2026-11-18",
+      "archivedAt": "mockups/_archive/v2-shell/20-member-add-adult-v1.png"
+    },
+    "20-member-add-guardian": {
+      "live": "mockups/v2-shell/20-member-add-guardian.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "beeee8788f6b925da3f808a3e2d490fe51c53372b043c167de122ec1c11d231d",
+          "change": "v1: the add form for a member with no contact of their own - empty contact fields with the guardian note, no shepherd required, the assembly join date still absent, and a required Guardian picker listing eligible adults by name, member number and masked contact, with the save disabled",
+          "archived": "mockups/_archive/v2-shell/20-member-add-guardian-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "abceb919fc9f668eb39bec81c9f11db8eb23aba733bbbc446cb67036c15e02ed",
+          "change": "v2: the footer replaces the rejected after-the-fact link with the atomic write - the member, its contacts and the guardian link are written together, and a failed link creates nothing"
+        }
+      ],
+      "discarded": true,
+      "discardedAt": "2026-11-18",
+      "archivedAt": "mockups/_archive/v2-shell/20-member-add-guardian-v1.png"
+    },
+    "20-member-edit": {
+      "live": "mockups/v2-shell/20-member-edit.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "7463ef8785d18f8b667b3a1ca553fa6352eac5e452a9a189c62d5f1dff5779df",
+          "change": "v1: the edit form for M-1001 - identity, residence and church populated, contacts read-only under Manage contacts, ministries added and removed immediately, the shepherd line with Change, the relationship rows and the guardian line, the presbyter title and the membership card",
+          "archived": "mockups/_archive/v2-shell/20-member-edit-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "461b51b4d5fec7e56776d8ef65a51ad0da90465ba021ed5792bef073b38015dd",
+          "change": "v2: the footer adds the last-contact refusal - removing the last contact of a member with no guardian is refused with 409 as well"
+        }
+      ],
+      "discarded": true,
+      "discardedAt": "2026-11-18",
+      "archivedAt": "mockups/_archive/v2-shell/20-member-edit-v1.png"
+    },
+    "20-member-actions": {
+      "live": "mockups/v2-shell/20-member-actions.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "3ce231d24e5f7b368a10e604e3522e2928cc38b49c6ee61daa70b653bd7d0189",
+          "change": "v1: the member record action row - Edit as the one visible primary verb beside the open Actions menu holding View contacts, Assign shepherd, Add ministry, Add relationship, Add subscription, the divider, Archive and Purge"
+        }
+      ]
+    },
+    "21-add-person-contact": {
+      "live": "mockups/v2-shell/21-add-person-contact.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "23e2a4b6ebe8c65a76551e2af953377c260c1b80e8baa1bc6415bec316617d7b",
+          "change": "v1: step 1 of the three-step create flow for M-1042 - Identity, Residence and the three contacts, with the vertical rail reading Step 1 of 3, Person and contact active, and Next at its foot",
+          "archived": "mockups/_archive/v2-shell/21-add-person-contact-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "f53111a65d5e4278407e083f0e8ee67f300fae2652e91391352c9b982341fdd7",
+          "change": "v2: the horizontal stepper sits under the breadcrumb - Person and contact current, Church and involvement and Review ahead - with Back disabled and Next at the bottom right",
+          "archived": "mockups/_archive/v2-shell/21-add-person-contact-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-18",
+          "sha256": "065efebcf438d9d9256771f8f7ac42df92c745f00ef30338a0738e723cd8a9df",
+          "change": "v3: step 1 Identity carries two name boxes - First name Akosua and a required Other names holding Boateng - with the separate other-names field dropped and maiden name and alias unchanged"
+        }
+      ]
+    },
+    "21-add-church": {
+      "live": "mockups/v2-shell/21-add-church.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "fe7767710c04312d1a465188466b52cd8ad2476dc0ecb588b377d43244a32189",
+          "change": "v1: step 2 of the create flow - the Church fields with the Deaconess title, its date and the membership card, the two ministry chips, the shepherd, and Back/Next on the rail",
+          "archived": "mockups/_archive/v2-shell/21-add-church-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "85c46f2eb79a071896d3b48256d2fa1022df70394ed0c11aed9f18f9429a831b",
+          "change": "v2: step 2 current on the horizontal stepper with the first step checked, and the Back/Next pair at the bottom right"
+        }
+      ]
+    },
+    "21-add-relationships": {
+      "live": "mockups/v2-shell/21-add-relationships.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "badcc294f2023216bed1704d9f4a419dbf4da3e13197b1b5ba95ca159e3957ad",
+          "change": "v1: step 3 of the four-step flow for a member with no contact - the guardian picker open on three eligible adults, Next disabled with its reason, and the footnote that the member, its contacts and the guardian link are written together",
+          "archived": "mockups/_archive/v2-shell/21-add-relationships-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "1f5da2d0a636323e26a578bccc758f11f1147685dc76f5c33b38928b4b9cdb31",
+          "change": "v2: the four-step stepper with Relationships current and Next disabled, its reason at the left of the navigation row"
+        }
+      ]
+    },
+    "21-add-review": {
+      "live": "mockups/v2-shell/21-add-review.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "9406002643ea7657bd7bb10df5e616e03b65c50eade6a9fcb610b55060e5172d",
+          "change": "v1: the Review step of the create flow - member, contacts, church, ministries, shepherd and the guardian line, with the note that the shepherd and subscription follow the create, and Create member on the rail",
+          "archived": "mockups/_archive/v2-shell/21-add-review-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "c7dc188571d5119cd84016e3c7ed5ff3250eb801864ca686e1a1be165a036f26",
+          "change": "v2: the stepper reaches Review with the earlier steps checked, and Create member closes the navigation row"
+        }
+      ]
+    },
+    "21-edit-involvement": {
+      "live": "mockups/v2-shell/21-edit-involvement.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "a92e04014c6bc70390583458659a1d6eecc51dfae3103b958aab787f3cdc9c8f",
+          "change": "v1: step 2 of the four-step edit flow for M-1001 - Church, the ministries list with Remove and Add, and the shepherd with Change, each of the two immediate surfaces tagged Saved as you go",
+          "archived": "mockups/_archive/v2-shell/21-edit-involvement-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "1802c25c3cd72f2d8b84cf57eba7c0277338a3c89c546d7b0a3b9c202bd31260",
+          "change": "v2: the four-step stepper for the edit with Church and involvement current, and the Back/Next pair at the bottom right"
+        }
+      ]
+    },
+    "21-edit-review": {
+      "live": "mockups/v2-shell/21-edit-review.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "f1800234c623db73a40f207538fc483d83f06ce2e0115c80f14d96fa3e545718",
+          "change": "v1: the edit Review - the changed-fields table, the note that contacts, ministries and relationships were saved as you go, and Save changes on the rail",
+          "archived": "mockups/_archive/v2-shell/21-edit-review-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "357e82a2df13a1884d5aed34ef6c8053b23376910f1bed85efc2eaeec533746a",
+          "change": "v2: the edit Review current at the end of the four-step stepper, with Save changes at the bottom right"
+        }
+      ]
+    },
+    "22-member-photo-form": {
+      "live": "mockups/v2-shell/22-member-photo-form.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "6ce3ceb95b18b32dc64668b209119eee5ed2208ac14725730526d950afa25c3e",
+          "change": "v1: the edit form’s Person and contact step - the photo is a 32 px circular avatar with a muted Change beside it at the right end of the identity row, and the 512 crop lives in the dialog",
+          "archived": "mockups/_archive/v2-shell/22-member-photo-form-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-18",
+          "sha256": "cc92205028d1e2ffaff0c630ff1b96ad73ee41c7e971b44b8f296231899525b1",
+          "change": "v2: the photo returns to the left of the identity panel as a square 238 px wide and tall, its top flush with the first input and its bottom flush with the last input, with Change on the label line; the identity fields stack sits beside it and the card is the fields’ height"
+        }
+      ]
+    },
+    "22-member-photo-dialog": {
+      "live": "mockups/v2-shell/22-member-photo-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "46e25789114df7bfd0e83973671ed06cf3535e855d9d2c4619d80fa687d2135d",
+          "change": "v1: the profile photo dialog over the record - the preview beside Choose a file, Take photo and Remove, the note that the image is cropped and re-encoded before it leaves the browser, and Cancel / Save photo"
+        }
+      ]
+    },
+    "22-member-photo-camera": {
+      "live": "mockups/v2-shell/22-member-photo-camera.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "eb4845b0b67ddfb909ba4cc22826383648ed914c7958e46c288d0a9601de5f73",
+          "change": "v1: Take photo in camera mode - the live frame with its preview tag, Capture and Cancel, and the fallback copy for a denied permission, no camera or an insecure page"
+        }
+      ]
+    },
+    "22-members-list-photos": {
+      "live": "mockups/v2-shell/22-members-list-photos.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "bf9c4679b38ee6fe9b39231dd00222e4cc650e786dd9e0bb407a1b161b3888b1",
+          "change": "v1: the members list with a photo avatar on the first row and initials on the second, so the fallback is visible"
+        }
+      ]
+    },
+    "23-member-verification-badge": {
+      "live": "mockups/v2-shell/23-member-verification-badge.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "fd3da0ac53276b35a3bb3129e39ab583cf9479d469f1ecfd88b6af403cc573ee",
+          "change": "v1: the verified check badge on the record header, its tooltip naming the masked number and the date (Verified · +233 *** 01 · 18 Nov 2026), and the open Actions menu with Revoke verification above the divider and Purge last",
+          "archived": "mockups/_archive/v2-shell/23-member-verification-badge-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-19",
+          "sha256": "b307c37fdb705d2dcb383d45e29af2187783f70960bd7001ec79eb6c37bf0d1f",
+          "change": "v2: the verified record re-cut for per-contact proof - M-1001 with the check badge naming the proof and the date (Verified · Email · 18 Nov 2026) in its tooltip and accessible name, and the open Actions menu with Revoke verification above the divider, then Archive and Purge; no Verify membership or Confirm member on a verified member",
+          "archived": "mockups/_archive/v2-shell/23-member-verification-badge-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-19",
+          "sha256": "25f434a48a63dae4a064ae30a2f2b68ca48088c14c31358c7c77f824c6d249e2",
+          "change": "v3: Confirm member joins the verified member menu above the divider and before Revoke verification (MR-2: no active confirmation exists), in the build order; the badge, its tooltip and the rest of the record are unchanged",
+          "archived": "mockups/_archive/v2-shell/23-member-verification-badge-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-20",
+          "sha256": "d18a16f34d31520a6cd4bbf319d0b7a168305776865fa95941985bab957fc46d",
+          "change": "v4: M-1001 now carries a proven email and an unproven phone, so the menu offers Verify membership for the second contact - Verify membership, Confirm member and Revoke verification above the divider, then Archive and Purge; the badge, its tooltip and the rest of the record are unchanged"
+        }
+      ]
+    },
+    "23-member-verification-sent": {
+      "live": "mockups/v2-shell/23-member-verification-sent.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-18",
+          "sha256": "1649d5d74ab5c1dca2eac6c78f75f85e4a6b578648fa95e93dc281bafc222af2",
+          "change": "v1: the Verify membership dialog after the send over the unverified record - the masked WhatsApp and email destinations, the expiry, the note that the member enters the code in USSD and the officer never sees it, and a single Close",
+          "archived": "mockups/_archive/v2-shell/23-member-verification-sent-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-19",
+          "sha256": "71f1ffeacf702004f73e983a088db1f7c2e6ae2d223616efe50cebf4f8596991",
+          "change": "v2: the Verify membership dialog re-cut for the email route over the unverified record - the masked email a***@example.com, the USSD completion route My Profile > Verify contact, the expiry, and a single Close; no WhatsApp destination and no code",
+          "archived": "mockups/_archive/v2-shell/23-member-verification-sent-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-19",
+          "sha256": "6bc78de1a14c0377e3e50a2dd1f9cdb9a873e431170f23487af2a26a20cf611a",
+          "change": "v3: the send dialog names the member acceptance page as the only completion route - the masked email, the link copy and the expiry, with the USSD route retired; a single Close and no code"
+        }
+      ]
+    },
+    "23-member-verification-actions": {
+      "live": "mockups/v2-shell/23-member-verification-actions.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-19",
+          "sha256": "bbe22ec66bd9c183dafc63e2454c00276ef0e6a9c6948cf008951316ad14829c",
+          "change": "v1: the unverified record M-1002 with no badge and the open Actions menu carrying Verify membership and Confirm member above the divider, then Archive and Purge"
+        }
+      ]
+    },
+    "24-member-acceptance": {
+      "live": "mockups/v2-shell/24-member-acceptance.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-19",
+          "sha256": "3df3102a9579cdff3ba64892e023f7fa7b7c2dbe0a8363a020912f872d1ab9df",
+          "change": "v1: the public member acceptance page outside the officer shell - the heading, the SMS copy that the link alone verifies nothing, the six-digit field, Verify my number disabled until six digits, and the footnote that the page shows no member details; no member data and no code",
+          "archived": "mockups/_archive/v2-shell/24-member-acceptance-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-19",
+          "sha256": "1d914e9aed95ae64831372e349405837bdfc1397da551373ea7411b042a96295",
+          "change": "v2: the acceptance page carries the channel-neutral copy - the six-digit field and the note that the message we sent you holds the code and the link on its own verifies nothing; no member data before acceptance and no code",
+          "archived": "mockups/_archive/v2-shell/24-member-acceptance-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-19",
+          "sha256": "5e4f34b1082331a8ca49866f4dce97a5962e295a7da1ea58cae33aa2f04b16bd",
+          "change": "v3: the submit verb reads Verify my contact - the page completes an email or WhatsApp code as well as a phone one - with the channel-neutral message copy, the six-digit field and the footnote unchanged"
+        }
+      ]
+    },
+    "24-member-acceptance-verified": {
+      "live": "mockups/v2-shell/24-member-acceptance-verified.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-11-19",
+          "sha256": "2885576d652c2022c1b5dee4e9fd8dff9e06c12d717ab78c50671e16c4eea9f9",
+          "change": "v1: the acceptance page after the code is accepted - the success bar naming the masked phone +233 *** 01 as proven and the one line that closes the flow; the only state of the public page that shows member data, and only the mask",
+          "archived": "mockups/_archive/v2-shell/24-member-acceptance-verified-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-19",
+          "sha256": "605fce25d4c04e98c31d21213697bedb02746787daf38c9058b6c509b26f5b83",
+          "change": "v2: the success title reads Your contact is verified - channel-neutral now that the link reaches every channel - while the body still names the masked phone +233 *** 01 as proven and the close line is unchanged"
+        }
+      ]
+    },
+    "19-member-overview-no-notifications": {
+      "live": "mockups/v2-shell/19-member-overview-no-notifications.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-11",
+          "sha256": "97bf55bb2b4c1d7e09b9467efbc2d4b61339b2fd4e4a32cb8002c85005974da7",
+          "change": "v1: the member-overview Notifications panel in its empty standing - the title and one static line, No notifications yet, with no mutes/blocks line; first appearance of the state",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-no-notifications-v1.png",
+          "superseded": "unsigned - re-cut as v2 per the same owner layout refinement (2026-12-11); the catalogue never pinned v1",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-no-notifications-v1.html"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-11",
+          "sha256": "75661862ee2a3b312d0245e3c75bfd94e75c084dd7db43a51ca0405d989f7e0a",
+          "change": "v2: panel positions swapped per owner layout refinement (2026-12-11) - the Notifications panel sits in the left column second slot, in the place Relationships held; Relationships moves to the top of the right column above Ministries, with Welfare & Services third; the empty standing (title and No notifications yet) is unchanged from v1",
+          "archived": "mockups/_archive/v2-shell/19-member-overview-no-notifications-v2.png",
+          "superseded": "unsigned - re-cut as v3 per the same owner header refinement (2026-12-11); the catalogue never pinned v2",
+          "archivedHtml": "mockups/_archive/v2-shell/19-member-overview-no-notifications-v2.html"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-11",
+          "sha256": "d9b026c33fcc4cea429a77c3723a4e131b4b36c870d0f3876e132b63eac80876",
+          "change": "v3: Notifications card header gains an Inbox secondary button at its trailing edge, opening the MemberNotificationDrawer at Inbox (owner refinement, 2026-12-11); the empty standing and the swapped card positions otherwise unchanged from v2"
+        }
+      ]
+    }
+  }
+}

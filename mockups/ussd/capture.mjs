@@ -1,0 +1,263 @@
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const out = join(here);
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+await page.goto(pathToFileURL(join(here, 'simulator.html')).href);
+
+const ctx = await page.evaluate(() => {
+  const ev = window.__mock.events[0];
+  const selected = [ev.offerings[0], ev.offerings[1]];
+  return {
+    event: ev,
+    offering: ev.offerings[1],
+    amountMinor: 5000,
+    selected,
+    splits: [2000, 3000],
+    confirmText:
+      'You split GHS 20.00 to Welfare Fund, GHS 30.00 to Building Fund. Total GHS 50.00.',
+    code: 'MR-7K2M9Q',
+    dateText: '30/11/2026',
+    pledge: window.__mock.pledges[0],
+    product: window.__mock.products[0],
+    sub: window.__mock.subscribed[1],
+    memberNo: 'M-1006',
+    delegate: 'Kwame Asante',
+    reason: 'At the hospital',
+    period: 'this month',
+    reference: 'REG-7K2M9Q',
+    counts: [20, 30, 40],
+    lowProfile: window.__mock.profiles.low,
+    household: window.__mock.products[2],
+    church: window.__mock.products[5],
+    inherited: window.__mock.subscribed[2]
+  };
+});
+
+const shots = [
+  ['01-anonymous-main', 'anonymous', 'main', {}],
+  ['02-member-main', 'member', 'main', {}],
+  ['03-presbyter-main', 'presbyter', 'main', {}],
+  ['04-offerings-menu', 'member', 'offerings-menu', {}],
+  ['05-my-payments', 'member', 'my-payments', {}],
+  ['05b-top-events', 'member', 'top-events', {}],
+  ['06-my-profile-regular', 'member', 'profile', {}],
+  ['07-my-profile-non-regular', 'member', 'profile', { profile: ctx.lowProfile }],
+  ['08-activities-today', 'member', 'activities-today', {}],
+  ['09-activities-week', 'member', 'activities-week', {}],
+  ['10-activity-detail', 'member', 'activity-detail', {}],
+  ['11-welfare-list', 'member', 'welfare-list', {}],
+  ['12-welfare-list-all', 'member', 'welfare-list-all', {}],
+  ['13-give-events', 'member', 'give-event', {}],
+  ['14-give-amount', 'member', 'give-amount', { event: ctx.event }],
+  ['15-give-offerings', 'member', 'give-offerings', { event: ctx.event }],
+  ['16-give-split', 'member', 'give-split', {
+    event: ctx.event,
+    amountMinor: ctx.amountMinor,
+    selected: ctx.selected
+  }],
+  ['17-give-confirm-lay-terms', 'member', 'give-confirm', { confirmText: ctx.confirmText }],
+  ['18-give-done', 'member', 'give-done', { confirmText: ctx.confirmText, code: ctx.code }],
+  ['19-pledge-confirm', 'member', 'pledge-confirm', {
+    amountMinor: ctx.amountMinor,
+    offering: ctx.offering,
+    dateText: ctx.dateText
+  }],
+  ['20-my-pledges', 'member', 'pledges', {}],
+  ['21-redeem-pledge', 'member', 'redeem-confirm', { pledge: ctx.pledge }],
+  ['22-attendance-today-member', 'member', 'attendance-today', {}],
+  ['23-attendance-today-presbyter', 'presbyter', 'attendance-today', {}],
+  ['24-one-time-code', 'member', 'punch-code', {}],
+  ['25-anonymous-registered', 'anonymous', 'register-done', { reference: ctx.reference }],
+  ['26-subscription-detail', 'member', 'subscription-detail', { product: ctx.product }],
+  ['27-subscription-dependents', 'member', 'subscription-dependents', { product: ctx.household }],
+  ['28-subscription-done-church', 'member', 'subscription-done', { product: ctx.church, dependents: 0 }],
+  ['29-my-services', 'member', 'my-subscriptions', {}],
+  ['30-subscription-status-inherited', 'member', 'subscription-status', { sub: ctx.inherited }],
+  ['31-clocking-menu', 'presbyter', 'clocking-menu', {}],
+  ['32-presbyter-delegated', 'presbyter', 'clock-delegated', {}],
+  ['33-expected-counts-confirm', 'presbyter', 'expected-confirm', { counts: ctx.counts }],
+  ['34-delegate-done', 'presbyter', 'delegate-done', { delegate: ctx.delegate, reason: ctx.reason }]
+];
+
+for (const [name, persona, state, stateCtx] of shots) {
+  if (process.argv.length > 2 && !process.argv.slice(2).some((prefix) => name.startsWith(prefix))) continue;
+  await page.evaluate(
+    ([p, s, c]) => window.__mock.set(p, s, c),
+    [persona, state, stateCtx]
+  );
+  await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
+}
+
+// --- the frame guard -----------------------------------------------------------------------------
+// Every handset screen is drawn at its declared budget: 182 characters on the HMAC reference, 120 on
+// Nalo. A drawn line is display text, so `·` and the typographic marks are folded to their wire
+// spelling by the same rule `src/domain/gsm7.ts` applies (`SEPARATOR` retired the middle dot for
+// ` - `); anything that survives the fold outside the basic GSM 03.38 table would force the whole
+// frame to UCS-2, so the guard fails on it instead of silently accepting a 80-character frame.
+const REFERENCE_BUDGET = 182;
+const FRAME_BUDGET = new Map([
+  ['51b-item-body-nalo', 120],
+  ['55b-settings-nalo', 120]
+]);
+
+// One drawing predates the guard, exceeds the reference budget and sits outside every re-cut list so
+// far (round `ussd-notification-mocks` introduced the exception; round `ussd-payments-split` re-cut
+// `05` and deleted its entry). Its measured length is pinned so the exception stays visible: an edit
+// to the drawing fails here until it is re-cut to fit and the entry is deleted.
+const LEGACY_OVER_BUDGET = new Map([['12-welfare-list-all', 206]]);
+
+const GSM_BASIC = new Set(
+  (
+    '@\u00a3$\u00a5\u00e8\u00e9\u00f9\u00ec\u00f2\u00c7\n\u00d8\u00f8\r\u00c5\u00e5' +
+    '\u0394_\u03a6\u0393\u039b\u03a9\u03a0\u03a8\u03a3\u0398\u039e \u00c6\u00e6\u00df\u00c9' +
+    ' !"#\u00a4%&\'()*+,-./0123456789:;<=>?' +
+    '\u00a1ABCDEFGHIJKLMNOPQRSTUVWXYZ\u00c4\u00d6\u00d1\u00dc\u00a7\u00bf' +
+    'abcdefghijklmnopqrstuvwxyz\u00e4\u00f6\u00f1\u00fc\u00e0'
+  ).split('')
+);
+
+// The display-to-wire fold, mirroring `PUNCTUATION` in src/domain/gsm7.ts.
+const PUNCTUATION = {
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u201a': "'",
+  '\u201b': "'",
+  '\u201c': '"',
+  '\u201d': '"',
+  '\u201e': '"',
+  '\u201f': '"',
+  '\u2012': '-',
+  '\u2013': '-',
+  '\u2014': '-',
+  '\u2015': '-',
+  '\u2212': '-',
+  '\u2026': '...',
+  '\u00b7': '-',
+  '\u00a0': ' ',
+  '\u2007': ' ',
+  '\u202f': ' '
+};
+
+function wireForm(text) {
+  let folded = '';
+  for (const character of text.normalize('NFD')) {
+    if (/\p{M}/u.test(character)) continue;
+    folded += PUNCTUATION[character] ?? character;
+  }
+  return folded;
+}
+
+const failures = [];
+const legacyNotes = [];
+
+async function capturePhone(name, persona, state, stateCtx) {
+  if (process.argv.length > 2 && !process.argv.slice(2).some((prefix) => name.startsWith(prefix))) return;
+  await page.evaluate(([p, s, c]) => window.__mock.set(p, s, c), [persona, state, stateCtx]);
+  await page.locator('.phone').screenshot({ path: join(out, `${name}.png`) });
+
+  const text = await page.locator('.screen').textContent();
+  const budget = FRAME_BUDGET.get(name) ?? REFERENCE_BUDGET;
+  const legacy = LEGACY_OVER_BUDGET.get(name);
+  if (legacy !== undefined) {
+    if (text.length !== legacy) {
+      failures.push(
+        `${name}: the pinned legacy length is ${legacy}, the screen is ${text.length}; re-cut it to fit ${budget} and delete the exception`
+      );
+    }
+    legacyNotes.push(`${name} ${text.length}/${budget} (pinned legacy exception)`);
+  } else if (text.length > budget) {
+    failures.push(`${name}: ${text.length} > ${budget} characters`);
+  }
+
+  const outside = [...new Set([...wireForm(text)])].filter((character) => !GSM_BASIC.has(character));
+  if (outside.length > 0) {
+    failures.push(
+      `${name}: outside basic GSM 03.38 after the display fold: ${outside
+        .map((character) => JSON.stringify(character))
+        .join(', ')}`
+    );
+  }
+}
+
+for (const [name, persona, state, stateCtx] of shots) {
+  await capturePhone(name, persona, state, stateCtx);
+}
+
+// Back office: one PNG per tab, full page at 1280 wide.
+const admin = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+await admin.goto(pathToFileURL(join(here, 'back-office.html')).href);
+const tabs = [
+  ['35-back-office-codes', 'codes'],
+  ['36-back-office-requests', 'requests'],
+  ['37-back-office-delegation', 'delegation'],
+  ['38-back-office-expected', 'expected'],
+  ['39-back-office-products', 'products'],
+  ['40-back-office-subscriptions', 'subs'],
+  ['41-back-office-claims', 'claims']
+];
+for (const [name, tab] of tabs) {
+  if (process.argv.length > 2 && !process.argv.slice(2).some((prefix) => name.startsWith(prefix))) continue;
+  await admin.click(`#tabs button[data-tab="${tab}"]`);
+  await admin.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+}
+
+// Member-initiated verification (member-verification-initiation.md): the journey is `My Profile` with
+// `1 Verify contact` (the trigger), then the notice naming the register-chosen channel and its mask.
+// The acceptance page completes the code, so neither screen carries a prompt, a code or a token;
+// `9 Back` is the notice's only key.
+const verifyShots = [
+  ['42-verify-profile', 'member', 'verify-profile', {}],
+  ['43-verify-sent', 'member', 'verify-sent', {
+    destination: { channel: 'email', masked: 'a***@example.com' }
+  }]
+];
+for (const [name, persona, state, stateCtx] of verifyShots) {
+  await capturePhone(name, persona, state, stateCtx);
+}
+
+// Notifications (N-11): sixteen hand-written screens cut from the round's copy tables, the fourteen
+// 182 frames plus the two Nalo-120 variants. `60` (the cadence picker) was retired by round
+// `ussd-cadence-retire`; `61`-`62` are the two item details the `ussd-notification-code` round drew,
+// and `57` was re-cut there so every block row is selectable. The drawing `48` continues the set's
+// numbering at 48.
+const notificationShots = [
+  ['48-inbox', 'member', 'inbox', {}],
+  ['49-inbox-empty', 'member', 'inbox-empty', {}],
+  ['50-item-summary', 'member', 'item-summary', {}],
+  ['51-item-body', 'member', 'item-body', {}],
+  ['51b-item-body-nalo', 'member', 'item-body-nalo', {}],
+  ['52-system-summary', 'member', 'system-summary', {}],
+  ['53-duration', 'member', 'duration', {}],
+  ['54-mute-confirm', 'member', 'mute-confirm', {}],
+  ['55-settings', 'member', 'settings', {}],
+  ['55b-settings-nalo', 'member', 'settings-nalo', {}],
+  ['56-muted-items', 'member', 'muted-items', {}],
+  ['57-blocked-channels', 'member', 'blocked-channels', {}],
+  ['58-block-channel', 'member', 'block-channel', {}],
+  ['59-block-confirm', 'member', 'block-confirm', {}],
+  ['61-muted-item', 'member', 'muted-item', {}],
+  ['62-blocked-item', 'member', 'blocked-item', {}]
+];
+for (const [name, persona, state, stateCtx] of notificationShots) {
+  await capturePhone(name, persona, state, stateCtx);
+}
+
+if (failures.length > 0) {
+  await browser.close();
+  console.error(`frame guard: ${failures.length} failure(s)`);
+  for (const failure of failures) console.error(`  ${failure}`);
+  process.exit(1);
+}
+for (const note of legacyNotes) console.log(`frame guard: ${note}`);
+
+await browser.close();
+console.log(
+  `captured ${shots.length + tabs.length + verifyShots.length + notificationShots.length} screenshots in ${resolve(out)}`
+);

@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - events list, filtered to a named period</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      .mock-page { padding: 20px 26px 28px; }
+      .mock-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .mock-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .mock-title { margin: 3px 0 0; font-size: 28px; line-height: 36px; font-weight: 600; }
+      .mock-meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+      .head-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .actions-wrap { position: relative; flex: none; }
+      .btn.menu-trigger { display: inline-flex; align-items: center; gap: 6px; }
+      .btn.menu-trigger svg { color: var(--muted); }
+      .menu {
+        position: absolute;
+        top: 34px;
+        right: 0;
+        z-index: 5;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.14), 0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .menu[hidden] { display: none; }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+      }
+      .menu-item svg { flex: none; color: var(--muted); }
+
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev { color: var(--muted); flex: none; }
+
+      /* The applied period filter: the same 32 px control as the dropdowns beside it, filled with the
+         selected tone, its label in ink while "Period:" stays muted, and a drawn cross in a 20 px hit
+         box so the chip's height is untouched. */
+      .filter-chip {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 6px 0 12px;
+        border-radius: 4px;
+        background: var(--nav-active);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .filter-chip b { font-weight: 600; }
+      .filter-chip .k { color: var(--muted); }
+      .chip-remove {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        border-radius: 3px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      .grid-table { table-layout: fixed; }
+      .grid-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+      }
+      .grid-table td { padding: 7px 13px; vertical-align: middle; }
+      .grid-table th:last-child,
+      .grid-table td:last-child { padding-right: 13px; padding-left: 0; text-align: right; }
+      .grid-table tbody tr:last-child td { border-bottom: 0; }
+      .grid-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .grid-tile {
+        width: 34px;
+        height: 34px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        border-radius: 8px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        line-height: 1;
+      }
+      .grid-tile b { font-size: 13px; font-weight: 600; }
+      .grid-tile span { font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; }
+      .grid-name-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .grid-name { font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; }
+      a.grid-name { color: var(--brand); text-decoration: none; }
+      .grid-sub {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-badge.plain { background: var(--field); color: var(--ink-2); }
+      .grid-pill {
+        display: inline-flex;
+        align-items: center;
+        max-width: 160px;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grid-att { display: flex; flex-direction: column; gap: 4px; min-width: 92px; }
+      .grid-att-text { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+      .grid-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .grid-att-fill { display: block; height: 3px; border-radius: 2px; background: var(--brand); }
+      .grid-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .grid-status.held { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.upcoming { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.cancelled { background: var(--bad-soft); color: var(--bad); }
+      .grid-open {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .when-main { font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+      .when-sub { font-size: 11px; color: var(--muted); white-space: nowrap; }
+      .foot-note { color: var(--muted); }
+      .panel { margin-bottom: 16px; }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+    </style>
+  </head>
+  <body data-state="events-list-filtered-period">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              Notifications
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="mock-page">
+          <div class="mock-head">
+            <div>
+              <div class="crumb">Events / Events</div>
+              <div class="mock-title-row">
+                <h1 class="mock-title">Events</h1>
+                <!-- The result count, and the same number 24 prints beside the period: the pair is
+                     readable against each other, which is the point of the link. -->
+                <span class="badge">3 events</span>
+              </div>
+              <p class="mock-meta">Every activity the church holds: one row per event, with its audience, schedule, attendance and offerings.</p>
+            </div>
+            <div class="head-controls">
+              <button class="icon-btn" type="button" aria-label="Refresh">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+              </button>
+              <div class="actions-wrap">
+                <button class="btn menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+                  Actions
+                  <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+                </button>
+                <div class="menu" role="menu" aria-label="Actions" hidden>
+                  <button class="menu-item" role="menuitem">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.2" width="12" height="10.4" rx="1.4" /><path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4M8 8.2v3.4M6.3 9.9h3.4" /></svg>
+                    New event
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- The filter row: the applied period chip first, then the list's unset status filter. The
+               chip is the "why is the list short" answer, and its cross is how the officer clears it. -->
+          <div class="toolbar">
+            <span class="filter-chip">
+              <span><span class="k">Period:</span> <b>Communion Week</b></span>
+              <button class="chip-remove" type="button" aria-label="Remove the Communion Week filter">
+                <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="m2.5 2.5 7 7M9.5 2.5l-7 7" /></svg>
+              </button>
+            </span>
+            <span class="dropdown" style="width: 150px">All statuses <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg></span>
+          </div>
+
+          <div class="panel">
+            <div class="table-scroll">
+              <table class="grid-table" aria-label="Events">
+                <colgroup>
+                  <col style="width: 30%" />
+                  <col style="width: 14%" />
+                  <col style="width: 22%" />
+                  <col style="width: 11%" />
+                  <col style="width: 9%" />
+                  <col style="width: 9%" />
+                  <col style="width: 5%" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Audience</th>
+                    <th>When</th>
+                    <th>Attendance</th>
+                    <th>Offerings</th>
+                    <th>Status</th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+              <tr>
+                <td>
+                  <div class="grid-cell">
+                    <span class="grid-tile"><b>06</b><span>Dec</span></span>
+                    <div>
+                      <div class="grid-name-line">
+                        <a class="grid-name" href="#/events/evt-2026-042">Miracle Sunday choir ministration</a>
+                        <span class="grid-badge ">Repeats</span>
+                      </div>
+                      <div class="grid-sub">EVT-2026-042 &middot; Communion Week</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="grid-pill">Choir</span></td>
+                <td>
+                  <div class="when-main">Monthly on Sunday</div>
+                  <div class="when-sub">Next 6 Dec 2026 &middot; 09:00 &middot; Main Auditorium</div>
+                </td>
+                <td><span class="grid-att-text">12 expected</span></td>
+                <td>None</td>
+                <td><span class="grid-status ">Active</span></td>
+                <td><button class="grid-open" aria-label="More actions for Miracle Sunday choir ministration"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="grid-cell">
+                    <span class="grid-tile"><b>30</b><span>Nov</span></span>
+                    <div>
+                      <div class="grid-name-line">
+                        <a class="grid-name" href="#/events/evt-2026-045">Communion Week Evening Service</a>
+                        <span class="grid-badge plain">Standalone</span>
+                      </div>
+                      <div class="grid-sub">EVT-2026-045 &middot; Communion Week</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="grid-pill">Everyone</span></td>
+                <td>
+                  <div class="when-main">Mon 30 Nov &ndash; Sun 6 Dec 2026</div>
+                  <div class="when-sub">Main Auditorium</div>
+                </td>
+                <td><span class="foot-note">&mdash;</span></td>
+                <td>None</td>
+                <td><span class="grid-status upcoming">Upcoming</span></td>
+                <td><button class="grid-open" aria-label="More actions for Communion Week Evening Service"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button></td>
+              </tr>
+              <tr>
+                <td>
+                  <div class="grid-cell">
+                    <span class="grid-tile"><b>28</b><span>Dec</span></span>
+                    <div>
+                      <div class="grid-name-line">
+                        <a class="grid-name" href="#/events/evt-2026-046">Communion Week Teaching</a>
+                        <span class="grid-badge plain">Standalone</span>
+                      </div>
+                      <div class="grid-sub">EVT-2026-046 &middot; Communion Week</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="grid-pill">Everyone</span></td>
+                <td>
+                  <div class="when-main">Mon 28 Dec 2026 &ndash; Sun 3 Jan 2027</div>
+                  <div class="when-sub">Upper Room</div>
+                </td>
+                <td><span class="foot-note">&mdash;</span></td>
+                <td>None</td>
+                <td><span class="grid-status upcoming">Upcoming</span></td>
+                <td><button class="grid-open" aria-label="More actions for Communion Week Teaching"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="3.4" cy="8" r="1.15" /><circle cx="8" cy="8" r="1.15" /><circle cx="12.6" cy="8" r="1.15" /></svg></button></td>
+              </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="panel-foot split">
+              <span>3 events from Communion Week &middot; 1 recurring &middot; 2 standalone</span>
+              <span class="foot-note">Showing 1-3 of 3</span>
+            </div>
+          </div>
+        </main>
+    </div>
+  </body>
+</html>

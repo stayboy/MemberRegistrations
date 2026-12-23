@@ -1,0 +1,716 @@
+{
+  "set": "mvp-offerings",
+  "states": {
+    "01-offerings-landing": {
+      "live": "mockups/mvp-offerings/01-offerings-landing.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "ca2701bf277c3a8cd1cfc0b62905c101afc5c7424630bbf8bb734cd8d5b0a292",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b3161c3f207de1efa065d553e695772c9a61ccd7ec668303ce654d9b8ce8606e",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "487e552710947b42a8735eccb0e0a50d49b6b6de2af5db5835a4c8f710f075a5",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "174030ec82ae0cd31af06671f7f2949f5136f167930b0ab652b9396e345ef2d7",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-empty": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-empty.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "7926211a2e9a58400719691862c63723f8c6be887e8d8691344988ce639545ab",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-empty-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "5ab993b175ebe36be88a0739ccf4bcede9035559daa9aea25af9fabe9fb7471a",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-empty-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b738c7d68758236f4f60db0a9cbadb4a1001191da1a08d8bbd9782a63bc25967",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-empty-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "a97a09f863e4f72fd7f1dbf380c4504bc7bad76ef0a68e4bbdb171e4dd9ccb5f",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-loading": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-loading.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "cee354da07b5cc846801c4321069aee18f7efcaf5b34f1d9c9239f8e5b31590a",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-loading-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "26ba42a93a2098407ffe3944111c7f5d1d37f091bd714b6c948619bc24e6bf7b",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-loading-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ab72540f729bf6d633ff6c1c2d0ede7d23c7d502aeaceeb72052f2f77474051d",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-error": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-error.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "1a60c90c9fbad05e7e43603f77aa81405cbeb220a1b208122d2da184c61a33a7",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-error-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "06448fbe6f26297fd36a346f1fc95f51700cb2be788cc4e989e5140f604c3714",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-error-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ab3b94e51f11def59ce5bd3b5c928633eb4fdfa50dcec0b966e7caec48bcc1da",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-by-event": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-by-event.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6697b53e4de30dbfac70bb86fe333ff8a8ae3d5c9bd59f66dcae82b612a6fb2c",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-event-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "df43a00f1f54a7e910fb21516f5366c483f369001fba48f1c1987250954aaec0",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-event-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "0bb093c73646348844d00ddbb8ebc5d6fbbee75593cfeeb3765780feb4ee4f1f",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-event-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "45f9fd2b9b2eab39024df1c490072d776572241f6949599681c0b963f01934d5",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-by-member": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-by-member.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "b12cba606af799ffc8b8c2471134b7caafe6591daa3c7c655dd083dae3b6c6ec",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-member-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "a29ab5a0bee419b4b209a2d510debc608ae3d4cab64f68fc8917de933ace6dc2",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-member-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b1777e4624752e94306e169e516e7b443e3e09cdce77de95e864c75176ad2776",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-by-member-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "6c3942285db4a336332550b4642350de40926c421ec3eabd66f184c20565fba5",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-worklist": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-worklist.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "30ceb669900f7111b42de4c60f68cdaf13ef79662a5d6b900e45b6bc7ba92273",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-worklist-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "af2dd3e92b14990678983ac579a9a9574d9f64a65c4e9204630aef141adf1751",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-worklist-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "26df0a6518dceacfa1bad5ebc3608dfef8ac48c26571ba32a696ce288943eebb",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-worklist-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "8bb0f674b93357aa63227171ee0eb0ad6c4166a1ad59954ac6acc8e0e9756cbc",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-detail": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-detail.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "60592879d578ad97ad69abd8a0b7443df4797ce7d88f1b61af69c980d062da84",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-detail-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "1f25cf34051089f12a326b578cce057883970fe6fe92c8aecc3b95ac60b579df",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-detail-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b9a3c82ba8a81a5c0b4b22188cf65714a1f6f3d83c067817fa87fed3b99a1e5e",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-detail-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "3cfc07eecd6950e9068d13bcdb6f7d7278bde892e062ef69c9be82fa80750704",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-1024": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-1024.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "33099e1df08531a769ea06be7029aa680ebc866aa3a453eeb9fa269eab5b202d",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-1024-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "9c723546c1d4eafafb70afbefe8266495d6ad190283fe5f53ac2cc7767bd4209",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-1024-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "ecc63650a44174fc5300dec1385164c1ff58d7c580d7536c4a5c8d158c5cf28b",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-1024-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "63ae656d00392075ab6d67b1435e9c34e76d8a03d71fa0875993153ea27e5062",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-860": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-860.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "452c679766b2d4ae6c1b24a46dbb3b93a88d7040d52aa19477c33ea923583b4a",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-860-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "1d2d9e6264352146e14e08b273daa5307cc07795ef60a9b0ff15f4dd0636d8f7",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-860-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "0915989d718209256d30aeb8de919f7bf3a974486b9e086f509d571112811d6c",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-860-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "362a216b2bb4ea80c96fb41858d359263c939e9a7b227558985d444ea6798226",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "01-offerings-landing-dark": {
+      "live": "mockups/mvp-offerings/01-offerings-landing-dark.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "0fe0c58cae8c65d565d383d34562c6ef03468efc03cc64a1bea637994d243a8b",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-dark-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "fe1d27b0c286c41b63309c0010b3ee6508882990cd897b5801aa01af0ad4cc71",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-dark-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "b2d22a3a560187046d616c9e5614f8671b915200a548dd1187bbc7ac44b879ea",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/01-offerings-landing-dark-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "e8dcfcc746e8dd580881b69d7ccca15f0e979e1a5c04c095ceb6b8f1612b5ac0",
+          "change": "FR-9a: Refresh is a bare trailing icon, not a text button"
+        }
+      ]
+    },
+    "02-offerings-count": {
+      "live": "mockups/mvp-offerings/02-offerings-count.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "e1fd1d27b6bc2efbc3db9f40f676369db6a61a5bb2af1601711467003b2adf6a",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "278c05134e33e94de13446bab20f581eb0ad415d8a92fd7294ee06e236f55713",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "4474398ddfa2d44ccabe235befd0ef218d9506af802f88b7fc78e8a45fbe3c29",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-dialog": {
+      "live": "mockups/mvp-offerings/02-offerings-count-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6112451892d1d6b7cfe8deb6216e52962f0c49811acd43e62ade88279f639b30",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "15287025066f3b01709a6250670580e606d70831dfb653bb0be54dd27237ca89",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "1eb09a9b9ba841f1ec2ae529d65e3f171c97df79e8ff3091f393815ff20fe0dc",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-offertory": {
+      "live": "mockups/mvp-offerings/02-offerings-count-offertory.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "b422f3d9a96ff57681e0fef1befb75a52acadc0893142c62265534c41fe980b5",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-offertory-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "9a216f8b2a383a24030feb7747f618643fd692e6f8fa0e66c90cc6b6067d98d1",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-offertory-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "5f68f46e40bd31521442853a4b0cbb63576e00567b7f59d7889e40d268bd1e65",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-pledge": {
+      "live": "mockups/mvp-offerings/02-offerings-count-pledge.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "78618315981316f38ec2e2e5ce20455709dfd5efa24499f1491e963d27c80eeb",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "c5a126a0d6d2780eb367f278dbe22d1b899a34046ddaf3a65ee9e5dc8e210646",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "83790e8f81d0f937fab23885c3f34b0d9100d26c3b23babcb9f093deec073d7b",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-pledge-officer-reason": {
+      "live": "mockups/mvp-offerings/02-offerings-count-pledge-officer-reason.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "9868e5e978ae9c38b07a2302496c037b620ff7acfd8bfd3b90d6556b05405b0f",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-officer-reason-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "66bffc7872bdcf7ee4918a4deb707d46a7373252137b4b5d67b89fec37164515",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-officer-reason-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "8f16b71bb97a90eb4c9b6c12aaae0ac0dd94ae3a71ef1ed59c3c0c4374ea6164",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-pledge-no-shepherd": {
+      "live": "mockups/mvp-offerings/02-offerings-count-pledge-no-shepherd.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "537fdb1a45c37620232972254567c7b8140c810960a1c2919ee3246bea465994",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-no-shepherd-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "c52deae91051ffa1f446ff71554628b8769a0724e983cb732c4d0e611f7229bd",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-no-shepherd-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "bbd3a1b1e634abe06d4cb0c1f34786b54b412bb621e6adbd3af20f0024a0b8ce",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-pledge-shepherd-loading": {
+      "live": "mockups/mvp-offerings/02-offerings-count-pledge-shepherd-loading.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "adda8d9d21089cb2d9363d3bc5125449347aef53bb7084010ccd9853eb6afdb7",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-loading-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "d7662300a1b286c276bc1ffb3fa7490ac3c3ec06d9947fd1a0d1237bf5c79cda",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-loading-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "62f85e31991bf3b314295c7e1d3ca22fa1ecc16da6125e1b145a121c3840fb4b",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-pledge-shepherd-error": {
+      "live": "mockups/mvp-offerings/02-offerings-count-pledge-shepherd-error.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "b1d73582067c030c83518dbb5573db51139f27b057b5cda8212a9464faa68e4a",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-error-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "3438f0ec5bc1bc09637cc929810ebe305a9189878547583f8db84204c9fd3d38",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-pledge-shepherd-error-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "98f9d1bcd6887c26d7cb0a3c8d90c3cb3aedbae2a8d584add041e71640c3f51c",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-lists": {
+      "live": "mockups/mvp-offerings/02-offerings-count-lists.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "7ee4add56996df93908207147b56534cc0d9cbc194298f2c3105dcabab4fcf8d",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-lists-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "40583607651bb6cead3ecbd9d0803e657edf0e7c1e0cff83df4f0ee9d384931c",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-lists-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "fe9d521c5e9b51e5d0d0934f856a63ea1f4fc66a797e6be84bff996e26295578",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-none": {
+      "live": "mockups/mvp-offerings/02-offerings-count-none.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "5be15433227028ee22ed876024f544060757edeab3d0e3205e893cf03ef539d1",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-none-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "93d51e8e4ec1d76a0a73909e9602f719d8a36463996096a3769c6af1fecc6880",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+        }
+      ]
+    },
+    "02-offerings-count-correcting": {
+      "live": "mockups/mvp-offerings/02-offerings-count-correcting.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "6a60c537780afd7a9af69e1c8365348d24f43ba0d8ff9cf17622ebf7fa78bda1",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-correcting-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "6884c63256231793baab6da5c8cceca05e62f3782f0a056bfbf9a3087368749f",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-correcting-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "5d414c6455e28e87d2ed21bdb68713dfd4ffb4f62f7e560a9fd3e1e0514aaaad",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-loading": {
+      "live": "mockups/mvp-offerings/02-offerings-count-loading.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "02d4b87716a4215ece684854b3f935f37417c51f2572b355c9b551e4dc838700",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-loading-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "2d2a7717e0ce7699a3969974b988623ea4307d052d7357f3c222b7f35d078448",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+        }
+      ]
+    },
+    "02-offerings-count-error": {
+      "live": "mockups/mvp-offerings/02-offerings-count-error.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "638c1d2643dcc11b7c21dc65a0904b3f20a9ec84c10a5eaf3f52da754be966c2",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-error-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "52168ec3b3612b21c51c50deffa47a7573934acf22a5650f6b43548dce06eec8",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron"
+        }
+      ]
+    },
+    "02-offerings-count-dark": {
+      "live": "mockups/mvp-offerings/02-offerings-count-dark.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "062ecd0bef38b033336702a3f37f39dd8761f05884d46f6de12b712f1e561cfb",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dark-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "b7b639e8531007251f2680f22e691cf090d94bcfdbf511e09a2e577ffa65741c",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dark-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "8fe5bcd24510415420a83fbb6baa190bc5be6fc9ecde16e2e0c0173ce1041578",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "02-offerings-count-dialog-dark": {
+      "live": "mockups/mvp-offerings/02-offerings-count-dialog-dark.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "4adaba5e4718363beb74ea5becd7727e44cb95edfd9b46ef451f349eacf856b0",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-dark-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "4bce69ae5ca06a6b155a6e0b1dbff041bf6863727fcb883f63f1c3f4540a542b",
+          "change": "shell parity: the real Date and time control replaces the sun glyph and text chevron",
+          "archived": "mockups/_archive/mvp-offerings/02-offerings-count-dialog-dark-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "4da7866c553442a1b4f0d96e594707a07f5c04ff8a9d7ede0a5f6635d57b011a",
+          "change": "sentence-case table header from the shared stylesheet"
+        }
+      ]
+    },
+    "03-page-actions": {
+      "live": "mockups/mvp-offerings/03-page-actions.png",
+      "versions": [
+        {
+          "version": 1,
+          "sha256": "8b27b520ffd883c6e684a4c06b05e1496802c2fa0485dc1806fcd73704151a64",
+          "change": "unrecorded image found on disk",
+          "archived": "mockups/_archive/mvp-offerings/03-page-actions-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-11-14",
+          "sha256": "56ed50ccae71bc2b09a515693fad9b768877de14db09e6ad0e6b6eaaa09fd355",
+          "change": "shell parity: the brand wrapper, the de-annotated page and the Date and time block",
+          "archived": "mockups/_archive/mvp-offerings/03-page-actions-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-11-15",
+          "sha256": "6d4e3e1e0a1e5a87827ad9f8c640bed60481861611df564073a6bfd5438d6711",
+          "change": "sentence-case table header from the shared stylesheet",
+          "archived": "mockups/_archive/mvp-offerings/03-page-actions-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-11-15",
+          "sha256": "ce575055d06dbb2698e3deda1828d2f1ed25eae9442fcb63281fcf886fd44f7e",
+          "change": "FR-9a/AC-50: the Actions menu holds two verbs, Refresh is a trailing icon",
+          "archived": "mockups/_archive/mvp-offerings/03-page-actions-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-11-15",
+          "sha256": "435e1b3325bdd4b85bedf3cbae211072130d3ce2d615b7ac2739453bbd0fd686",
+          "change": "FR-9a: the state moves to the series detail (Import attendance / Edit / Archive), Refresh now before the menu, Back to series visible",
+          "archived": "mockups/_archive/mvp-offerings/03-page-actions-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-11-15",
+          "sha256": "01c1301ac9e640ab71ec6eee6ebffdcc563951862fb78cdcef7413286491236b",
+          "change": "FR-9a: Refresh leads the row - before Back to series and before the Actions menu (owner 2026-11-15)"
+        }
+      ]
+    }
+  }
+}

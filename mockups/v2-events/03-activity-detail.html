@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - activity detail</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      .mock-page {
+        padding: 24px 32px 40px;
+      }
+      .mock-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .mock-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mock-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+      }
+      .mock-meta {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      /*
+       * FR-9a: the action row leads with the bare utility icon, then the `Back` navigation
+       * control, then the `Actions` menu. The menu is a text trigger whose visible label is
+       * `Actions` and it holds the row's trailing edge.
+       */
+      .actions-wrap {
+        position: relative;
+        flex: none;
+      }
+      .btn.menu-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn.menu-trigger .chev {
+        font-size: 11px;
+        line-height: 1;
+        color: var(--muted);
+      }
+      .btn.menu-trigger[aria-expanded='true'] {
+        background: var(--field);
+        border-color: var(--control-line);
+      }
+      .menu {
+        position: absolute;
+        top: 34px;
+        right: 0;
+        z-index: 5;
+        min-width: 190px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow:
+          0 8px 16px rgba(0, 0, 0, 0.14),
+          0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: default;
+      }
+      .menu-item:first-child {
+        background: var(--field);
+      }
+      .menu-item svg {
+        flex: none;
+        color: var(--muted);
+      }
+      .menu-divider {
+        height: 1px;
+        margin: 4px 2px;
+        background: var(--line);
+      }
+      .mock-tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 20px 0 24px;
+      }
+      .mock-tile {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        min-height: 96px;
+      }
+      .mock-tile .kpi-eyebrow {
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .mock-tile .kpi-value {
+        display: block;
+        font-size: 24px;
+        line-height: 30px;
+        font-weight: 600;
+      }
+      .mock-tile .kpi-caption {
+        display: block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mock-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .mock-table th,
+      .mock-table td {
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .mock-table th {
+        font-weight: 600;
+        color: var(--ink-2);
+        background: var(--surface);
+      }
+      .mock-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      .mock-panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--hair);
+        font-weight: 600;
+      }
+      .mock-panel-note {
+        padding: 8px 16px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    
+      /* The activity detail: one page for a series and a standalone event (owner, 2026-11-15). The shell,
+         head, tiles and panels are mock.css; these are the session row's own controls. */
+      .mock-table td.row-actions {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .link-btn {
+        border: 0;
+        background: transparent;
+        color: var(--brand);
+        font: inherit;
+        font-size: 12.5px;
+        padding: 0 6px;
+        cursor: pointer;
+      }
+      .link-btn + .link-btn {
+        border-left: 1px solid var(--line);
+      }
+      .hc-total {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-lanes {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .capture {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .capture-note {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      tr.is-cancelled .capture {
+        color: var(--bad);
+      }
+      /* A standalone event has no schedule and no summary tiles: only the occurrence rows remain. */
+      .only-event-note {
+        display: none;
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .only-event {
+        display: none;
+      }
+      .activity-event .only-event {
+        display: block;
+      }
+      .activity-event .mock-title-row.only-event {
+        display: flex;
+      }
+      .activity-event tbody.only-event {
+        display: table-row-group;
+      }
+      .activity-event .only-series {
+        display: none;
+      }
+      .activity-event .only-event-note {
+        display: block;
+      }
+      /* The cancelled state: the same page with the cancelled row first and its reason shown. */
+      .activity-cancelled tr.is-cancelled {
+        background: var(--bad-soft, #fdf3f2);
+      }
+    
+      /* The two dialogs the session row opens. Both are Fluent Dialogs in the build; the shell stays
+         behind a scrim, which is why they live in this file rather than a page of their own. */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      .scrim[hidden] {
+        display: none;
+      }
+      .dialog-body {
+        padding: 16px 20px;
+      }
+      .dialog-foot {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--line);
+      }
+      .hc-sub {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .hc-group {
+        margin: 0 0 8px;
+        font-size: 11px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .hc-modes {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-bottom: 16px;
+      }
+      .hc-modes label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .hc-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+      .hc-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .hc-label {
+        font-size: 12.5px;
+        color: var(--ink-2);
+      }
+      .hc-input {
+        display: block;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font-size: 13px;
+        line-height: 30px;
+        color: var(--ink);
+      }
+      .hc-summary {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .hc-sum-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hc-sum-value {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .hc-sum-note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hc-asof {
+        margin: 10px 0 0;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      .import-state {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+      }
+      .import-file {
+        width: 100%;
+        height: 40px;
+        justify-content: center;
+        border-style: dashed;
+      }
+      .import-note {
+        margin: 10px 0 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .import-note code {
+        font-size: 11.5px;
+        color: var(--ink-2);
+      }
+      .import-preview {
+        margin-top: 12px;
+        font-size: 12.5px;
+      }
+      .ok-text {
+        color: var(--ok);
+      }
+          /* clip the dialog to its rounded corners so nothing paints past them */
+      .dialog { overflow: hidden; }
+    </style>
+  </head>
+  <body data-state="activity">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#" class="active">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+                <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Events</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Events submenu">
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="3.2" width="12" height="10.4" rx="1.4" />
+                <path d="M2 6.4h12M5.4 2v2.4M10.6 2v2.4" />
+              </svg>
+              Events
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 11.4V5.6a1.2 1.2 0 0 1 1.2-1.2h3l1.4 1.8h4.8a1.2 1.2 0 0 1 1.2 1.2v4a1.2 1.2 0 0 1-1.2 1.2H3.4a1.2 1.2 0 0 1-1.2-1.2Z" />
+              </svg>
+              Offerings
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 2.2a3.9 3.9 0 0 1 3.9 3.9c0 3.1 1.1 4.1 1.1 4.1H3c0 0 1.1-1 1.1-4.1A3.9 3.9 0 0 1 8 2.2Z" />
+                <path d="M6.6 12.6a1.5 1.5 0 0 0 2.8 0" />
+              </svg>
+              Notifications
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="mock-page">
+        <div class="mock-head">
+          <div>
+            <div class="crumb only-series">Events / Sunday Main English Service</div>
+            <div class="crumb only-event">Events / Strategic Conference</div>
+            <div class="mock-title-row only-series">
+              <h1 class="mock-title">Sunday Main English Service</h1>
+              <span class="badge">Active</span>
+            </div>
+            <p class="mock-meta only-series">Africa/Accra · 08:00 · Weekly on Sunday · No ministry</p>
+            <div class="mock-title-row only-event">
+              <h1 class="mock-title">Strategic Conference</h1>
+              <span class="badge">Held</span>
+            </div>
+            <p class="mock-meta only-event">13 Oct 2026 · 17:30 · Main Auditorium · Standalone</p>
+          </div>
+          <div class="actions">
+            <!-- FR-9a: the utility leads the run - before the `Back` control and before the
+                 `Actions` menu, which holds the trailing edge - so an icon never sits between
+                 two buttons. -->
+            <button class="icon-btn" type="button" aria-label="Refresh">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+            </button>
+            <button class="btn">← Back to events</button>
+            <div class="actions-wrap">
+              <button class="btn menu-trigger" aria-haspopup="menu">
+                Actions
+                <span class="chev" aria-hidden="true">⌄</span>
+              </button>
+              <div class="menu" role="menu" aria-label="Actions" hidden>
+                <button class="menu-item" role="menuitem">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v7M5 6.5 8 9.5l3-3" /><path d="M3 13h10" /></svg>
+                  Import attendance
+                </button>
+                <button class="menu-item" role="menuitem">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.4 2.9 13.1 4.6 5.6 12l-2.4.6.6-2.4Z" /><path d="M10.3 4 12 5.7" /></svg>
+                  Edit
+                </button>
+                <div class="menu-divider" role="separator"></div>
+                <button class="menu-item" role="menuitem">
+                  <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="11" height="3" rx="0.8" /><path d="M3.5 6v6.2c0 .4.3.8.8.8h7.4c.5 0 .8-.4.8-.8V6" /><path d="M6.5 8.6h3" /></svg>
+                  Archive
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mock-tiles only-series">
+          <div class="mock-tile">
+            <span class="kpi-eyebrow">Next occurrence</span>
+            <span class="kpi-value">15 Nov 2026</span>
+            <span class="kpi-caption">From today, up to 90 days</span>
+          </div>
+          <div class="mock-tile">
+            <span class="kpi-eyebrow">Occurrences</span>
+            <span class="kpi-value">12</span>
+            <span class="kpi-caption">in this window</span>
+          </div>
+          <div class="mock-tile">
+            <span class="kpi-eyebrow">Attendance</span>
+            <span class="kpi-value">75%</span>
+            <span class="kpi-caption">3 of 4 on 8 Nov 2026</span>
+          </div>
+          <div class="mock-tile">
+            <span class="kpi-eyebrow">Offerings</span>
+            <span class="kpi-value">2</span>
+            <span class="kpi-caption">GHS 5,600.00 paid this window</span>
+          </div>
+        </div>
+
+        <section class="mock-panel only-series" aria-label="Schedule versions">
+          <div class="mock-panel-head">
+            <span>Schedule versions</span>
+            <span class="badge">Add version</span>
+          </div>
+          <div class="mock-panel-note">Editing a schedule adds a version; history is never rewritten.</div>
+          <table class="mock-table">
+            <thead>
+              <tr><th>Effective from</th><th>Schedule</th><th>Ends on</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>07 Jan 2024</td><td>Weekly on Sunday</td><td>—</td></tr>
+              <tr><td>07 Jun 2026</td><td>Weekly on Sunday</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="mock-panel only-series" aria-label="Series exceptions">
+          <div class="mock-panel-head"><span>Exceptions</span><span class="badge">Add exception</span></div>
+          <table class="mock-table">
+            <thead>
+              <tr><th>Date</th><th>Kind</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>06 Sep 2026</td><td>Cancelled</td><td>Founders' Day</td></tr>
+              <tr><td>31 Oct 2026</td><td>Extra</td><td>All Saints Vigil</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="mock-panel" aria-label="Occurrences">
+          <div class="mock-panel-head">
+            <span>Occurrences</span>
+            <span class="badge">Last 90 days</span>
+          </div>
+          <div class="mock-panel-note">
+            Each row is one session. Attendance is the imported register; a headcount is the operator's own count,
+            shown with its lanes - visitors (male, female, children) and presbyters (elder, deaconess, deacon).
+          </div>
+          <table class="mock-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Start</th>
+                <th>Attendance</th>
+                <th>Headcount</th>
+                <th>Source</th>
+                <th>Session</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody class="only-series">
+              <tr>
+                <td>15 Nov 2026</td>
+                <td>08:00</td>
+                <td>—</td>
+                <td>
+                  <span class="hc-total">—</span>
+                  <span class="hc-lanes">not counted</span>
+                </td>
+                <td>—</td>
+                <td>
+                  <span class="capture">Not started · 15 Nov 06:00</span>
+                  
+                </td>
+                <td class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  <button class="link-btn">Record headcount</button>
+                  
+                </td>
+              </tr>
+              <tr>
+                <td>8 Nov 2026</td>
+                <td>08:00</td>
+                <td>3/4</td>
+                <td>
+                  <span class="hc-total">150</span>
+                  <span class="hc-lanes">V 22 (12 M · 8 F · 2 C) · P 8</span>
+                </td>
+                <td>Import · 2 rows</td>
+                <td>
+                  <span class="capture">End of session · 8 Nov 11:05</span>
+                  
+                </td>
+                <td class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  <button class="link-btn">Record headcount</button>
+                  <button class="link-btn">Import</button>
+                </td>
+              </tr>
+              <tr>
+                <td>1 Nov 2026</td>
+                <td>08:00</td>
+                <td>4/4</td>
+                <td>
+                  <span class="hc-total">164</span>
+                  <span class="hc-lanes">V 18 (9 M · 7 F · 2 C) · P 9</span>
+                </td>
+                <td>Import · 4 rows</td>
+                <td>
+                  <span class="capture">End of session · 1 Nov 10:58</span>
+                  
+                </td>
+                <td class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  <button class="link-btn">Record headcount</button>
+                  <button class="link-btn">Import</button>
+                </td>
+              </tr>
+              <tr class="is-cancelled">
+                <td>6 Sep 2026</td>
+                <td>08:00</td>
+                <td>—</td>
+                <td>
+                  <span class="hc-total">—</span>
+                  <span class="hc-lanes">not counted</span>
+                </td>
+                <td>—</td>
+                <td>
+                  <span class="capture">Cancelled · 06 Sep 07:10</span>
+                  <span class="capture-note">Founders’ Day</span>
+                </td>
+                <td class="row-actions">
+                  <button class="link-btn">View rows</button>
+                  
+                  
+                </td>
+              </tr>
+            </tbody>
+            <tbody class="only-event">
+              <tr>
+                <td>13 Oct 2026</td><td>17:30</td><td>—</td>
+                <td><span class="hc-total">—</span><span class="hc-lanes">not counted</span></td>
+                <td>—</td><td><span class="capture">Past session · 13 Oct 20:40</span></td>
+                <td class="row-actions"><button class="link-btn">View rows</button><button class="link-btn">Record headcount</button></td>
+              </tr>
+              <tr>
+                <td>14 Oct 2026</td><td>17:30</td><td>—</td>
+                <td><span class="hc-total">—</span><span class="hc-lanes">not counted</span></td>
+                <td>—</td><td><span class="capture">Past session · 14 Oct 20:35</span></td>
+                <td class="row-actions"><button class="link-btn">View rows</button><button class="link-btn">Record headcount</button></td>
+              </tr>
+              <tr>
+                <td>15 Oct 2026</td><td>17:30</td><td>—</td>
+                <td><span class="hc-total">—</span><span class="hc-lanes">not counted</span></td>
+                <td>—</td><td><span class="capture">Past session · 15 Oct 20:52</span></td>
+                <td class="row-actions"><button class="link-btn">View rows</button><button class="link-btn">Record headcount</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <div class="scrim" id="hc-scrim" hidden>
+      <div class="dialog" id="hc-dialog" role="dialog" aria-modal="true" aria-labelledby="hc-title">
+        <div class="dialog-head">
+          <h2 id="hc-title">Record headcount</h2>
+          <button class="dialog-close" aria-label="Close">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <p class="hc-sub">Sunday Main English Service · 8 Nov 2026 · 08:00</p>
+
+          <p class="hc-group">Mode</p>
+          <div class="hc-modes">
+            <label><input type="radio" name="hc-mode" checked /> Adult service</label>
+            <label><input type="radio" name="hc-mode" /> Children service</label>
+            <label><input type="radio" name="hc-mode" /> Visitors</label>
+            <label><input type="radio" name="hc-mode" /> Presbyters</label>
+          </div>
+
+          <p class="hc-group">As of</p>
+          <div class="hc-input">01/05/2026 12:00 PM</div>
+
+          <p class="hc-group">Adult service</p>
+          <div class="hc-row">
+            <label class="hc-field"><span class="hc-label">Adult men</span><span class="hc-input">0</span></label>
+            <label class="hc-field"><span class="hc-label">Adult women</span><span class="hc-input">0</span></label>
+            <label class="hc-field"><span class="hc-label">Children</span><span class="hc-input">0</span></label>
+          </div>
+
+          <div class="hc-summary">
+            <span class="hc-sum-label">Total</span>
+            <span class="hc-sum-value">0</span>
+          </div>
+          <p class="hc-asof">Defaults to now and must fall within the session day in the event timezone.</p>
+</div>
+        <div class="dialog-foot">
+          <button class="btn">Cancel</button>
+          <button class="btn primary">Record headcount</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scrim" id="import-scrim" hidden>
+      <div class="dialog" id="import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-title">
+        <div class="dialog-head">
+          <h2 id="import-title">Import attendance</h2>
+          <button class="dialog-close" aria-label="Close">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" /></svg>
+          </button>
+        </div>
+        <div class="dialog-body">
+          <p class="hc-sub">8 Nov 2026 · 08:00 · this capture will end the session</p>
+
+          <div class="import-state">
+            <span class="mock-state"><span class="mock-dot" aria-hidden="true"></span>Live · recorded 10:42</span>
+            <button class="btn">End of session</button>
+          </div>
+
+          <button class="btn import-file">Choose file · CSV or XLSX</button>
+          <p class="import-note">Expected columns: <code>memberNo</code> (required), <code>datetime</code> (optional; must fall on this date).</p>
+
+          <table class="mock-table import-preview">
+            <thead><tr><th>Row</th><th>Member</th><th>Date and time</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>2</td><td>M-1001</td><td>8 Nov 2026, 09:04</td><td><span class="ok-text">Valid</span></td></tr>
+              <tr><td>3</td><td>M-1002</td><td>8 Nov 2026, 09:06</td><td><span class="ok-text">Valid</span></td></tr>
+            </tbody>
+          </table>
+          <p class="import-note">2 rows parsed. Nothing is written until you import.</p>
+        </div>
+        <div class="dialog-foot">
+          <button class="btn">Cancel</button>
+          <button class="btn primary">Import 2 rows</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

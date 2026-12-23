@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock — members in the shell</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /*
+       * Officer roster, refreshed in place from the v2 shell design
+       * (`mockups/_archive/v2-shell/08-shepherding-roster-v1.png`).
+       *
+       * The page is deliberately built from `mock.css` as-is: the shell, page
+       * head, KPI cards, panel and badges are the shared classes, so the
+       * rhythms match every other mock in the set. Only the differences the
+       * design itself had are declared here — sentence-case table headers, a
+       * flush table inside the panel, bare icon actions, chip-style filters —
+       * plus the roster's own surfaces (officer card, search, row flags).
+       */
+      .roster-page {
+        min-height: 100vh;
+        background: var(--canvas);
+        color: var(--ink);
+        text-align: left;
+      }
+
+      /* The design's field control: a filled Fluent dropdown, not a native select. */
+      .dropdown {
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 4px;
+        background: var(--field);
+        color: var(--ink);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .dropdown .chev {
+        color: var(--muted);
+        flex: none;
+      }
+
+      .officer-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 13px 14px;
+        margin-bottom: 24px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }      .officer-card .who {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .officer-card .avatar-md {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #cfe4f7;
+        color: #1b4f72;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .officer-card b {
+        display: block;
+        font-size: 14px;
+        line-height: 18px;
+        font-weight: 600;
+      }
+      .officer-card .who span {
+        display: block;
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+
+      .kpis {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        margin-bottom: 6px;
+      }
+      /* mock.css's own card metrics (100px minimum, 12/14 padding) are the
+         design's: its tiles measure 98px. No height override here. */
+      .kpi-label {
+        font-size: 12.5px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+      /* The design marks the two attention counts in its own red, not ink. */
+      .kpi-value.attention {
+        color: #c43501;
+      }
+
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .head-controls .btn {
+        height: 32px;
+        gap: 8px;
+        padding: 0 16px;
+      }
+      .tools .search {
+        position: relative;
+        flex: none;
+        width: 300px;
+      }
+      .tools .search svg {
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .tools .search input {
+        width: 100%;
+        height: 30px;
+        padding: 0 10px 0 30px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        font: inherit;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      .tools .show {
+        flex: none;
+        font-size: 12.5px;
+        color: var(--muted);
+      }
+      .tools .spacer {
+        flex: 1;
+      }
+      .seg {
+        display: flex;
+        gap: 6px;
+      }
+      .seg-item {
+        height: 26px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      .seg-item.active {
+        border-color: var(--nav-active);
+        background: var(--nav-active);
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+
+      /* The grid keeps the design's header treatment and row rhythm. */
+      .roster-table {
+        table-layout: fixed;
+      }
+      .roster-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .roster-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .roster-table th:last-child,
+      .roster-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .roster-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .panel-foot.split {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 13px;
+        font-size: 11.5px;
+      }
+
+      .row-member {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .row-member .avatar-sm {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .av-tan {
+        background: #eadfd0;
+        color: #7a4b12;
+      }
+      .av-pink {
+        background: #f4d9e8;
+        color: #8a2f61;
+      }
+      .av-grey {
+        background: #e4e4e4;
+        color: #4a4a4a;
+      }
+      .av-blue {
+        background: #cfe4f7;
+        color: #1b4f72;
+      }
+      .row-member b {
+        display: block;
+        font-size: 13px;
+        line-height: 16px;
+        font-weight: 600;
+      }
+      .row-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        line-height: 14px;
+        color: var(--muted);
+      }
+      .flag {
+        display: inline-block;
+        padding: 0 5px;
+        border: 1px solid var(--bad-line);
+        border-radius: 999px;
+        background: var(--bad-soft);
+        color: var(--bad-ink);
+        font-size: 10px;
+        line-height: 14px;
+        white-space: nowrap;
+      }
+      .flag.quiet {
+        border-color: color-mix(in srgb, var(--warn) 35%, var(--surface));
+        background: var(--warn-soft);
+        color: var(--warn);
+      }
+      .row-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 2px;
+      }
+      .row-actions svg {
+        width: 17px;
+        height: 17px;
+      }
+
+    
+      /* The members grid. Shell, page head, toolbar, panel and footer are the shared classes; only the
+         cells the members page owns are declared here. */
+      .mem-table {
+        table-layout: fixed;
+      }
+      .mem-table th {
+        padding: 7px 13px;
+        color: var(--ink-2);
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0;
+        text-transform: none;
+      }
+      .mem-table td {
+        padding: 7px 13px;
+        vertical-align: middle;
+      }
+      .mem-table th:last-child,
+      .mem-table td:last-child {
+        padding-right: 13px;
+        padding-left: 0;
+        text-align: right;
+      }
+      .mem-table tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      .mem-cell {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+      .mem-avatar {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .mem-name-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .mem-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .mem-no {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mem-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border-radius: 9px;
+        background: var(--brand-soft);
+        color: var(--brand);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-link {
+        color: var(--brand);
+        font-size: 12.5px;
+      }
+      .mem-muted {
+        color: var(--muted);
+      }
+      .mem-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .mem-mini {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 7px;
+        border: 1px solid var(--brand);
+        border-radius: 4px;
+        color: var(--brand);
+        font-size: 10px;
+        letter-spacing: 0.04em;
+      }
+      .mem-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        color: var(--ink-2);
+        font-size: 10.5px;
+      }
+      .mem-att {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 118px;
+      }
+      .mem-att-text {
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+      .mem-att-track {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--hair);
+        overflow: hidden;
+      }
+      .mem-att-fill {
+        display: block;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--brand);
+      }
+      .mem-status {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .mem-open {
+        width: 26px;
+        height: 26px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--muted);
+      }
+      .mem-connected {
+        display: inline-flex;
+        align-items: center;
+        height: 20px;
+        margin-left: 10px;
+        padding: 0 8px;
+        border: 1px solid var(--ok);
+        border-radius: 10px;
+        color: var(--ok);
+        font-size: 11px;
+        font-weight: 500;
+        vertical-align: middle;
+      }
+
+      /* The Sections button: the ≤860 px replacement for the top-level cluster (spec 4.2 rule 6). */
+      .sections-btn {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        margin-left: auto;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+      }
+
+      /* The rail's dark toggle (spec 4.2 rule 5): an icon button, revealed only where the switch is not. */
+      .foot-icon {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+      }
+      .shell-collapsed .foot-row .switch {
+        display: none;
+      }
+
+      /* Spec 4.2 rules 4 and 6: the collapsed rail. Labels go, icons stay, each keeps its accessible
+         name, and the footer becomes two 34 px controls. */
+      .shell-collapsed .side {
+        width: 56px;
+      }
+      .shell-collapsed .side-title {
+        display: none;
+      }
+      .shell-collapsed .side-head {
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .side-nav a {
+        justify-content: center;
+        gap: 0;
+        padding: 0;
+        font-size: 0;
+      }
+      .shell-collapsed .foot-label,
+      .shell-collapsed .date-trigger span,
+      .shell-collapsed .date-trigger .chev,
+      .shell-collapsed .select-mini,
+      .shell-collapsed .switch-label {
+        display: none;
+      }
+      .shell-collapsed .foot-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+      .shell-collapsed .date-trigger {
+        width: 34px;
+        height: 34px;
+        justify-content: center;
+        padding: 0;
+      }
+      .shell-collapsed .foot-icon {
+        display: inline-flex;
+      }
+
+      /* Spec 4.2 rule 6 and AC-23: at 360 px the cluster becomes Sections, the sidebar is a rail, the
+         toolbar wraps and the table scrolls inside its card - the page never scrolls sideways. */
+      @media (max-width: 860px) {
+        .top {
+          padding: 0 12px;
+        }
+        .top .brand {
+          min-width: 0;
+        }
+        .top .nav {
+          display: none;
+        }
+        .sections-btn {
+          display: inline-flex;
+        }
+        .side {
+          width: 56px;
+        }
+        .side-title {
+          display: none;
+        }
+        .side-nav a {
+          justify-content: center;
+          gap: 0;
+          padding: 0;
+          font-size: 0;
+        }
+        .foot-label,
+        .date-trigger span,
+        .date-trigger .chev,
+        .select-mini,
+        .switch-label {
+          display: none;
+        }
+        .foot-row {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .date-trigger {
+          width: 34px;
+          height: 34px;
+          justify-content: center;
+          padding: 0;
+        }
+        .foot-row .switch {
+          display: none;
+        }
+        .foot-icon {
+          display: inline-flex;
+        }
+        .tools {
+          flex-wrap: wrap;
+        }
+        .tools .search {
+          width: 100%;
+        }
+        .mem-table {
+          min-width: 720px;
+        }
+        .panel-foot {
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="roster-page" data-state="shell">
+      <header class="top">
+        <div class="brand">
+          <div class="mark">
+            <svg
+              viewBox="0 0 20 20"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+              <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <b>Church Register</b>
+            <small>Member registrations</small>
+          </div>
+        </div>
+        <button class="sections-btn">
+          Sections
+          <svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg>
+        </button>
+        <nav class="nav">
+          <a href="#" class="active">Members</a>
+          <a href="#">Events</a>
+          <a href="#">Imports</a>
+          <a href="#">Shepherding</a>
+          <a href="#">USSD</a>
+          <a href="#">Admin</a>
+        </nav>
+        <div class="account"><span class="avatar">AM</span></div>
+      </header>
+
+      <div class="body">
+        <aside class="side">
+          <div class="side-head">
+            <div class="side-title"><span>Section</span><b>Members</b></div>
+            <button class="side-toggle" aria-label="Collapse sidebar">
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+                <path d="M6.5 3.5v9" />
+                <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+              </svg>
+            </button>
+          </div>
+          <nav class="side-nav" aria-label="Members submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.6" cy="5" r="2.2" />
+                <path d="M1.6 12.4c0-2 1.8-3.3 4-3.3s4 1.3 4 3.3" />
+                <path d="M10.4 3.4a2 2 0 0 1 0 3.4M11.6 9.4c1.4.4 2.4 1.5 2.4 3" />
+              </svg>
+              All members
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6.2" cy="5.2" r="2.2" />
+                <path d="M2.2 12.6c0-2.1 1.8-3.5 4-3.5.9 0 1.8.3 2.5.8" />
+                <path d="M11.6 9.4v3.4M9.9 11.1h3.4" />
+              </svg>
+              Add member
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.4" y="3" width="11.2" height="2.8" rx="0.8" />
+                <path d="M3.4 5.8v6.4c0 .4.3.8.8.8h7.6c.5 0 .8-.4.8-.8V5.8" />
+                <path d="M6.4 8.4h3.2" />
+              </svg>
+              Archived
+            </a>
+          </nav>
+          <div class="side-foot">
+            <div class="foot-block">
+              <p class="foot-label">Date and time</p>
+              <button class="date-trigger" aria-label="Date and time format">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  aria-hidden="true"
+                >
+                  <circle cx="10" cy="10" r="5.1" />
+                  <circle cx="10" cy="10" r="2.1" />
+                  <g fill="currentColor" stroke="none">
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+                    <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+                  </g>
+                </svg>
+                <span>Day Month Year · 24-hour</span>
+                <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg>
+              </button>
+            </div>
+            <div class="foot-block">
+              <p class="foot-label">Appearance</p>
+              <div class="foot-row">
+                <span class="select-mini">Fluent <svg
+                  class="chev"
+                  viewBox="0 0 12 12"
+                  width="12"
+                  height="12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.1"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+                </svg></span>
+                <span class="switch"></span>
+                <span class="switch-label">Dark</span>
+                <button class="foot-icon" aria-label="Support">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9.5V8a5 5 0 0 1 10 0v1.5" />
+                    <rect x="2" y="9" width="3" height="4.5" rx="1.2" />
+                    <rect x="11" y="9" width="3" height="4.5" rx="1.2" />
+                  </svg>
+                </button>
+                <button class="foot-icon" aria-label="Toggle dark mode">
+                  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M13.2 9.6A5.4 5.4 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+                <main>
+          <div class="form-shell">
+            <div class="form-head">
+              <div>
+                <div class="crumb">Members / Add member</div>
+                <h1>Add member</h1>
+                <p class="form-lede">
+                  Create a registration. The API returns 201 with a <b>Location</b> header for the new
+                  member. Contacts are entered here and travel in that one request; subscriptions are
+                  added from the member record after creation.
+                </p>
+              </div>
+              <div class="form-actions">
+                <button class="btn"><span aria-hidden="true">&larr;</span> Cancel</button>
+                <button class="btn primary"><span aria-hidden="true">+</span> Create member</button>
+              </div>
+            </div>
+
+            <div class="success-banner">
+              <span class="lead">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.4"/><path d="m5.4 8.2 1.9 1.9 3.4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span><b>Member created (mock)</b> M-1009 · Kofi Mensah would be created with 201 + Location: /v1/members/M-1009. The form is illustrative; no request is sent.</span>
+              </span>
+              <span class="mem-link">Back to members</span>
+            </div>
+
+            <div class="preview-line">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="8" cy="5.4" r="2.6"/><path d="M3.4 13c.6-2.2 2.4-3.4 4.6-3.4s4 1.2 4.6 3.4"/></svg>
+              <span class="who">Kofi Mensah</span>
+              <span class="meta">M-1009 · CHOIR · Presbyter</span>
+            </div>
+
+            <div class="card">
+              <div>
+                <h2>Identity</h2>
+                <p class="hint-text">Member number is permanent and unique. Names are required; other names and alias are optional.</p>
+              </div>
+              <div class="grid3">
+            <div class="frm-field">
+              <label>Member number <span class="req">*</span></label>
+              <span class="frm-input">M-1009</span>
+              <span class="frm-hint">1–32 letters, digits, hyphens or underscores</span>
+            </div>
+            <div class="frm-field">
+              <label>First name <span class="req">*</span></label>
+              <span class="frm-input">Kofi</span>
+              
+            </div>
+            <div class="frm-field">
+              <label>Last name <span class="req">*</span></label>
+              <span class="frm-input">Mensah</span>
+              
+            </div></div>
+              <div class="grid3">
+            <div class="frm-field">
+              <label>Other names</label>
+              <span class="frm-input">Kwame</span>
+              
+            </div>
+            <div class="frm-field">
+              <label>Gender</label>
+              <span class="frm-input">undisclosed<svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg></span>
+              
+            </div>
+            <div class="frm-field">
+              <label>Date of birth</label>
+              <span class="frm-input empty">mm/dd/yyyy</span>
+              <span class="frm-hint">UTC calendar date</span>
+            </div></div>
+            </div>
+
+            <div class="card">
+              <div>
+                <h2>Residence</h2>
+                <p class="hint-text">Residence and address are optional and are part of the create payload. Contacts have their own section below.</p>
+              </div>
+              <div class="grid2">
+            <div class="frm-field">
+              <label>Place of residence</label>
+              <span class="frm-input">Adenta</span>
+              
+            </div>
+            <div class="frm-field">
+              <label>Address line</label>
+              <span class="frm-input">House 14, 2nd Street</span>
+              
+            </div></div>
+            </div>
+
+            <div class="card">
+              <div>
+                <h2>Contacts</h2>
+                <p class="hint-text">Optional, and sent in the same <code>POST /v1/members</code> body. A value already owned by another member returns 409 against that field and keeps this form open.</p>
+              </div>
+              <div class="grid3">
+            <div class="frm-field">
+              <label>Phone</label>
+              <span class="frm-input">+233 24 555 0109</span>
+              
+            </div>
+            <div class="frm-field">
+              <label>Email</label>
+              <span class="frm-input empty">Enter an address</span>
+              
+            </div>
+            <div class="frm-field">
+              <label>WhatsApp</label>
+              <span class="frm-input empty">Enter a number</span>
+              
+            </div></div>
+            </div>
+
+            <div class="card">
+              <div>
+                <h2>Church</h2>
+                <p class="hint-text">Presbyter is a flag, not a ministry: it makes the member eligible to shepherd. Ministries are assigned by code.</p>
+              </div>
+              <div class="grid2">
+                <div class="frm-field">
+                  <label>Joined on</label>
+                  <span class="frm-input">11/03/2026</span>
+                  <span class="frm-hint">Defaults to today (UTC)</span>
+                </div>
+                <div class="frm-field">
+                  <label>Presbyter</label>
+                  <div class="frm-switch-row"><span class="switch on" role="img" aria-label="Presbyter, on"></span> Yes</div>
+                  <span class="frm-hint">Eligible to hold a shepherding roster</span>
+                </div>
+              </div>
+              <div class="frm-field">
+                <label>Ministries</label>
+                <span class="frm-input">1 selected<svg class="chev" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.6 4.3 3.4 3.5 3.4-3.5" /></svg></span>
+              </div>
+            </div>
+
+            <div class="form-foot">
+              <p>The API validates member-number uniqueness and contact uniqueness. A duplicate member number returns 409 and keeps this form open; so does a contact value another member already owns, shown against that field. Subscriptions are added from the member's Subscriptions view after creation.</p>
+              <div class="btns">
+                <button class="btn">Cancel</button>
+                <button class="btn primary"><span aria-hidden="true">+</span> Create member</button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <style>
+    /*
+     * Add member, rebuilt in place from the Members page so the drawing carries the whole current
+     * shell (nav map 4.3, the Date and time footer). Only the form's own surfaces are declared here:
+     * the section card, the field grid, the labels, the success banner and the form footer. The
+     * section order and the Contacts section are FR-29a; the two help strings the retired decision
+     * carried are replaced by copy for the new section.
+     */
+    .form-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 28px;
+    }
+    .form-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .form-head h1 {
+      margin: 6px 0 4px;
+      font-size: 26px;
+      font-weight: 600;
+    }
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+    .form-lede {
+      margin: 0;
+      max-width: 62ch;
+      font-size: 13.5px;
+      line-height: 20px;
+      color: var(--muted);
+    }
+    .form-lede b {
+      color: var(--ink);
+    }
+    .success-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 16px;
+      border: 1px solid #a6d7bf;
+      border-radius: 6px;
+      background: var(--ok-soft);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .success-banner .lead {
+      display: flex;
+      gap: 8px;
+    }
+    .success-banner b {
+      font-weight: 600;
+    }
+    .preview-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .preview-line .who {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .preview-line .meta {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 18px 22px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .card .hint-text {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .frm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .frm-field label {
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .frm-field label .req {
+      color: var(--bad);
+    }
+    .frm-input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--control-line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .frm-input.empty {
+      color: var(--muted);
+    }
+    .frm-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .frm-switch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 34px;
+    }
+    .form-foot {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .form-foot p {
+      margin: 0;
+      max-width: 58ch;
+      font-size: 12.5px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+    .form-foot .btns {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+  </style>
+  </body>
+</html>

@@ -606,6 +606,61 @@
       "verdict": "accepted",
       "attestation": "Section 10a ACCEPT on exact current bytes by mistral-large-4 (off-peak lead): additive one-row change after restore, row style matches neighbours and the authorises/never phrasing; aligns with §§2, 9, 16, 17 and to-spec/documents/specs + Vocabulary convention; Prettier clean; no other lines touched.",
       "at": "2026-12-23T08:16:59.843Z"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "831adfa7d544b9292065e6648ada5e64f88523c11ae50c552ede44592ff26570",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-23)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per §10a 2026-12-21 ranking (mimo chain); review recorded via the window-seat path.",
+      "verdict": "accepted",
+      "at": "2026-12-23T15:39:14.518Z",
+      "reason": "changes: owner direction 2026-12-23 — mocks are no longer git-ignored; mockups/ is tracked in the repository and checked in to origin. The protected text now describes mocks as tracked, versioned review artifacts citing the repo path and the new index documents/mock-links.md (GitHub links to mocks cut in rounds and catalogued states), with the sha pin checked against the committed image and the mock-parity scope reading tracked mockups/**. why: the owner directed \"Check in mocks to origin. No more git ignored\" and \"With mocks folder in origin, list links to mocks cut in rounds. Note this in repo\"; .gitignore drops /mockups/ and the store is committed in the same commit. rejected: keeping mocks git-ignored; relying on local-only copies (which lost 32 Dec 2026 states when round worktrees were removed — listed in the index for re-cut).",
+      "attestation": "Section 10a ACCEPT on current bytes by ollama-cloud/mimo-v2.6-pro (peak lead): all five protected files updated consistently (mockups tracked, index documented, sha pin wording, scope wording, baseline note); no surviving git-ignored mock claim; Prettier clean; matches the .gitignore / .prettierignore edits and documents/mock-links.md in the same commit."
+    },
+    {
+      "path": "documents/agents/orchestrator-policy.md",
+      "sha256": "e50eb426076f503cc7992baa8a93e093f88759adb54f96fedd81738fcf45934e",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-23)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per §10a 2026-12-21 ranking (mimo chain); review recorded via the window-seat path.",
+      "verdict": "accepted",
+      "at": "2026-12-23T15:39:14.518Z",
+      "reason": "changes: owner direction 2026-12-23 — mocks are no longer git-ignored; mockups/ is tracked in the repository and checked in to origin. The protected text now describes mocks as tracked, versioned review artifacts citing the repo path and the new index documents/mock-links.md (GitHub links to mocks cut in rounds and catalogued states), with the sha pin checked against the committed image and the mock-parity scope reading tracked mockups/**. why: the owner directed \"Check in mocks to origin. No more git ignored\" and \"With mocks folder in origin, list links to mocks cut in rounds. Note this in repo\"; .gitignore drops /mockups/ and the store is committed in the same commit. rejected: keeping mocks git-ignored; relying on local-only copies (which lost 32 Dec 2026 states when round worktrees were removed — listed in the index for re-cut).",
+      "attestation": "Section 10a ACCEPT on current bytes by ollama-cloud/mimo-v2.6-pro (peak lead): all five protected files updated consistently (mockups tracked, index documented, sha pin wording, scope wording, baseline note); no surviving git-ignored mock claim; Prettier clean; matches the .gitignore / .prettierignore edits and documents/mock-links.md in the same commit."
+    },
+    {
+      "path": "documents/rounds/README.md",
+      "sha256": "b8f5ab2e708c6f71482c24e56854b49299d2b492dc2e186126218916cf4e5200",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-23)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per §10a 2026-12-21 ranking (mimo chain); review recorded via the window-seat path.",
+      "verdict": "accepted",
+      "at": "2026-12-23T15:39:14.518Z",
+      "reason": "changes: owner direction 2026-12-23 — mocks are no longer git-ignored; mockups/ is tracked in the repository and checked in to origin. The protected text now describes mocks as tracked, versioned review artifacts citing the repo path and the new index documents/mock-links.md (GitHub links to mocks cut in rounds and catalogued states), with the sha pin checked against the committed image and the mock-parity scope reading tracked mockups/**. why: the owner directed \"Check in mocks to origin. No more git ignored\" and \"With mocks folder in origin, list links to mocks cut in rounds. Note this in repo\"; .gitignore drops /mockups/ and the store is committed in the same commit. rejected: keeping mocks git-ignored; relying on local-only copies (which lost 32 Dec 2026 states when round worktrees were removed — listed in the index for re-cut).",
+      "attestation": "Section 10a ACCEPT on current bytes by ollama-cloud/mimo-v2.6-pro (peak lead): all five protected files updated consistently (mockups tracked, index documented, sha pin wording, scope wording, baseline note); no surviving git-ignored mock claim; Prettier clean; matches the .gitignore / .prettierignore edits and documents/mock-links.md in the same commit."
+    },
+    {
+      "path": ".opencode/skills/mock-build/SKILL.md",
+      "sha256": "c26bc1f909fc4ae6bd623a878550ec3d0ccb0014e2acf2028ce4972008f0d8f5",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-23)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per §10a 2026-12-21 ranking (mimo chain); review recorded via the window-seat path.",
+      "verdict": "accepted",
+      "at": "2026-12-23T15:39:14.518Z",
+      "reason": "changes: owner direction 2026-12-23 — mocks are no longer git-ignored; mockups/ is tracked in the repository and checked in to origin. The protected text now describes mocks as tracked, versioned review artifacts citing the repo path and the new index documents/mock-links.md (GitHub links to mocks cut in rounds and catalogued states), with the sha pin checked against the committed image and the mock-parity scope reading tracked mockups/**. why: the owner directed \"Check in mocks to origin. No more git ignored\" and \"With mocks folder in origin, list links to mocks cut in rounds. Note this in repo\"; .gitignore drops /mockups/ and the store is committed in the same commit. rejected: keeping mocks git-ignored; relying on local-only copies (which lost 32 Dec 2026 states when round worktrees were removed — listed in the index for re-cut).",
+      "attestation": "Section 10a ACCEPT on current bytes by ollama-cloud/mimo-v2.6-pro (peak lead): all five protected files updated consistently (mockups tracked, index documented, sha pin wording, scope wording, baseline note); no surviving git-ignored mock claim; Prettier clean; matches the .gitignore / .prettierignore edits and documents/mock-links.md in the same commit."
+    },
+    {
+      "path": "ui/e2e/baseline/README.md",
+      "sha256": "602ba15b9b032e8b06ec0269be74d6c53402b0f2509f613a1ef9e44dda654ccc",
+      "reviewedBy": "reviewer-pro seat (ollama-cloud/mimo-v2.6-pro, peak lead, 2026-12-23)",
+      "model": "mimo-v2.6-pro",
+      "fallbackReason": "Peak window lead per §10a 2026-12-21 ranking (mimo chain); review recorded via the window-seat path.",
+      "verdict": "accepted",
+      "at": "2026-12-23T15:39:14.518Z",
+      "reason": "changes: owner direction 2026-12-23 — mocks are no longer git-ignored; mockups/ is tracked in the repository and checked in to origin. The protected text now describes mocks as tracked, versioned review artifacts citing the repo path and the new index documents/mock-links.md (GitHub links to mocks cut in rounds and catalogued states), with the sha pin checked against the committed image and the mock-parity scope reading tracked mockups/**. why: the owner directed \"Check in mocks to origin. No more git ignored\" and \"With mocks folder in origin, list links to mocks cut in rounds. Note this in repo\"; .gitignore drops /mockups/ and the store is committed in the same commit. rejected: keeping mocks git-ignored; relying on local-only copies (which lost 32 Dec 2026 states when round worktrees were removed — listed in the index for re-cut).",
+      "attestation": "Section 10a ACCEPT on current bytes by ollama-cloud/mimo-v2.6-pro (peak lead): all five protected files updated consistently (mockups tracked, index documented, sha pin wording, scope wording, baseline note); no surviving git-ignored mock claim; Prettier clean; matches the .gitignore / .prettierignore edits and documents/mock-links.md in the same commit."
     }
   ],
   "previousWindowSeats": [

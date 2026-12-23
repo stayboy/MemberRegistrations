@@ -5,9 +5,9 @@ description: Use when building, refreshing or auditing a visual mock under mocku
 
 # Mock build and refresh - procedure
 
-A mock is a local, git-ignored review artifact (`AGENTS.md` section 14) whose **durable record is the
-signed catalogue entry** (`documents/mock-claims/<set>.json`), not the image. This skill runs the
-build-and-refresh procedure. It does not own:
+A mock is a tracked, versioned review artifact (`AGENTS.md` section 14) whose **durable record is the
+signed catalogue entry** (`documents/mock-claims/<set>.json`), with the image committed under `mockups/`
+and linked from `documents/mock-links.md`. This skill runs the build-and-refresh procedure. It does not own:
 
 - **what to build** - the spec and the grill decide that;
 - **whether the built surface carries the mock's atoms** - that is the canonical

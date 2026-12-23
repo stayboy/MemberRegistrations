@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock - Named periods</title>
+    <link rel="stylesheet" href="../mvp-offerings/mock.css" />
+    <style>
+      /* The events landing page's frame, carried page-locally the way 01-events-list and 26 carry it:
+         mock.css owns the shell, the panel box, the buttons, the badges and the table's type, and these
+         are the page's own. The strings are 26's, measured: head at y 80, toolbar at 160, panel at 208. */
+      .mock-page {
+        padding: 24px 32px 40px;
+      }
+      .mock-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .mock-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .mock-title {
+        margin: 0;
+        font-size: 28px;
+        line-height: 36px;
+        font-weight: 600;
+      }
+      .mock-meta {
+        margin: 4px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      /* The filter row is 26's: one 32 px chip on the same 16 px foot, so the panel starts at the same
+         y in both. Show archived is the list's only filter and it reads as a control, not a caption:
+         the switch sits inside the chip rather than beside a loose label. */
+      .mock-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0 0 16px;
+      }
+      .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--control-line);
+        border-radius: 4px;
+        background: var(--surface);
+        color: var(--ink-2);
+        font-size: 12.5px;
+      }
+      .filter-toggle {
+        font: inherit;
+        font-size: 12.5px;
+        cursor: default;
+      }
+      .mock-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 20px;
+      }
+      /* The open row menu is a child of the last row's cell, so the panel's overflow clip would cut it
+         off at the panel's foot. Nothing paints past the rounded corners - the head and the cells share
+         the panel's own surface - so the clip is safe to lift on this page. */
+      .pl-panel {
+        overflow: visible;
+      }
+      .mock-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      .mock-table th,
+      .mock-table td {
+        text-align: left;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--hair);
+      }
+      .mock-table th {
+        font-weight: 600;
+        color: var(--ink-2);
+        background: var(--surface);
+      }
+      /* Six columns in px, summing to the 1114 px table, so a row cannot reflow when the kebab gains a
+         verb: identity (name over its wire id), the definition, the rule in words, the event count, the
+         state, and the trailing menu. The definition and the rule each take exactly two lines at these
+         widths - two 20 px line boxes plus the cell's 8 px padding is the landing page's 57 px row. */
+      .pl-table {
+        table-layout: fixed;
+      }
+      .pl-table th:nth-child(1) {
+        width: 190px;
+      }
+      .pl-table th:nth-child(2) {
+        width: 452px;
+      }
+      .pl-table th:nth-child(3) {
+        width: 250px;
+      }
+      .pl-table th:nth-child(4) {
+        width: 76px;
+      }
+      .pl-table th:nth-child(5) {
+        width: 90px;
+      }
+      .pl-table th:nth-child(6) {
+        width: 56px;
+      }
+      /* The row idiom is 01/26's: the name over its provenance, middle-aligned cells, one trailing
+         control at the right edge. */
+      .act-table td {
+        vertical-align: middle;
+      }
+      .act-table td.row-actions {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .act-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .act-meta {
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+      /* The two prose cells keep the body's inherited 20 px leading, so their line pair is the same
+         height as the identity block's and every row is the grid's 57 px. */
+      .act-def {
+        color: var(--ink-2);
+        line-height: 20px;
+      }
+      /* The rule is a comma-separated tuple, so it breaks between its clauses and never inside one:
+         each clause is atomic and the comma stays the break opportunity, so the words read in the order
+         the resolver reads them. */
+      .act-rule {
+        color: var(--ink);
+        line-height: 20px;
+      }
+      .rule-seg {
+        white-space: nowrap;
+      }
+      /* The count is a link when there is something to open, and plain muted text when there is not. A
+         zero link would be a dead control, so only a non-zero number is a link. */
+      .ev-count {
+        display: inline-block;
+        font-size: 13px;
+      }
+      .ev-count.zero {
+        color: var(--muted);
+      }
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
+        padding: 0 8px;
+        border-radius: 9px;
+        background: var(--ok-soft);
+        color: var(--ok);
+        font-size: 10.5px;
+        font-weight: 500;
+      }
+      .status-archived {
+        background: var(--field);
+        color: var(--muted);
+      }
+      /* The row's only action affordance is the kebab (three dots), the events landing page's row
+         menu: a 26 px borderless hit box and a bordered card on the page's shadow. It replaces the
+         text Actions trigger this list used to draw, so a period row and an event row are learned once.
+         One menu is drawn open on the last row, so the still shows its contents and the card falls into
+         the whitespace below the grid rather than over another row's kebab. */
+      .row-menu-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .row-menu-trigger {
+        display: inline-grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink-2);
+        cursor: default;
+      }
+      .row-menu-trigger[aria-expanded='true'] {
+        background: var(--field);
+      }
+      .row-menu {
+        position: absolute;
+        top: 28px;
+        right: 0;
+        z-index: 5;
+        min-width: 184px;
+        padding: 4px;
+        border: 1px solid var(--control-line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow:
+          0 8px 16px rgba(0, 0, 0, 0.14),
+          0 0 2px rgba(0, 0, 0, 0.12);
+      }
+      .row-menu[hidden] {
+        display: none;
+      }
+      .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: default;
+      }
+      /* The first item carries the hover fill: a still has to show the menu in a state, and this is the
+         item a pointer would be on as the card opens. */
+      .menu-item:first-child {
+        background: var(--field);
+      }
+      .menu-divider {
+        height: 1px;
+        margin: 4px 2px;
+        background: var(--line);
+      }
+      /* The dialog is mock.css's .dialog (560 px, head, body, foot). These classes name only what the
+         period form adds. */
+      .scrim {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgba(0, 0, 0, 0.32);
+        z-index: 40;
+      }
+      textarea.input {
+        height: auto;
+        min-height: 62px;
+        padding: 5px 7px;
+        line-height: 1.45;
+        resize: vertical;
+      }
+      /* The ordinal rule's four visible controls in one 2 x 2 grid - Cadence and Month, then Week and
+         Weekday - because "as short as the control count allows" is half the ruling (owner,
+         2026-11-24). The conditional Month in quarter is a fifth control when the cadence is
+         quarterly; it is not drawn for Communion Week, which is monthly, so this state shows four. */
+      .pe-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 14px;
+        align-items: start;
+      }
+      /* What the rule resolves to, so the officer trusts the rule rather than reading the position
+         back: the draft's reason for keeping a period declarative is that a rule can be previewed. It
+         stays in the dialog as a block, not a tooltip: it is the dates the officer checks, not prose. */
+      .pe-resolve {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 9px 12px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--field);
+      }
+      .pe-resolve .k {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .pe-resolve .v {
+        font-size: 13px;
+        color: var(--ink);
+      }
+      /* Field explanations live in tooltips, not inline prose (owner, 2026-11-24): an info affordance
+         beside the label, the sentence inside it. The label row keeps its height - the affordance is a
+         14 px circle, shorter than the 15 px label line - so the dialog's vertical rhythm is the
+         labels and the controls, nothing else. */
+      .pe-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 15px;
+      }
+      .pe-info-wrap {
+        position: relative;
+        display: inline-flex;
+      }
+      .pe-info {
+        width: 14px;
+        height: 14px;
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: var(--muted);
+      }
+      /* mock.css has no popover, so this is the dialog's own surface idiom at 12 px: a bordered card
+         with the dialog's shadow, anchored to the icon it belongs to and opening downwards. */
+      .pe-tip {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 5;
+        width: 268px;
+        padding: 8px 10px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+        color: var(--ink-2);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      .pe-tip::before {
+        content: "";
+        position: absolute;
+        top: -5px;
+        left: calc(50% - 4px);
+        width: 8px;
+        height: 8px;
+        background: var(--surface);
+        border-left: 1px solid var(--line);
+        border-top: 1px solid var(--line);
+        transform: rotate(45deg);
+      }
+      /* One card opens upwards: the note about the resolved dates explains the dates themselves, so
+         it must not cover them. Only the caret moves; the card keeps the same surface. */
+      .pe-tip.above {
+        top: auto;
+        bottom: calc(100% + 5px);
+      }
+      .pe-tip.above::before {
+        top: auto;
+        bottom: -5px;
+        border-left: 0;
+        border-top: 0;
+        border-right: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .pe-tip[hidden] {
+        display: none;
+      }
+      /* The definition is the dialog's last field and it is optional (owner, 2026-11-24): the rule is
+         the authority and the preview already says what it resolves to, so a blank definition is
+         accepted and nothing marks the field as required. The set's label style carries the word in
+         the label - "Description (optional)", "Ends on (optional)" - so this reads "Definition
+         (optional)" and needs no styling of its own; there is no muted half-label to add. */
+    </style>
+  </head>
+  <body data-state="periods-list">
+    <header class="top">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 4.2c2.4-1.1 4.6-1.1 7.5 0v11.6c-2.9-1.1-5.1-1.1-7.5 0V4.2Z" />
+            <path d="M17.5 4.2c-2.4-1.1-4.6-1.1-7.5 0v11.6c2.9-1.1 5.1-1.1 7.5 0V4.2Z" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <b>Church Register</b>
+          <small>Member registrations</small>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#">Members</a>
+        <a href="#">Events</a>
+        <a href="#">Imports</a>
+        <a href="#">Shepherding</a>
+        <a href="#">USSD</a>
+        <a href="#" class="active">Admin</a>
+      </nav>
+      <div class="account"><span class="avatar">AM</span></div>
+    </header>
+
+    <div class="body">
+      <aside class="side">
+        <div class="side-head">
+          <div class="side-title"><span>Section</span><b>Admin</b></div>
+          <button class="side-toggle" aria-label="Collapse sidebar">
+            <svg
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2.5" y="3.5" width="11" height="9" rx="1.5" />
+              <path d="M6.5 3.5v9" />
+              <path d="M9.6 6.7 8.4 8l1.2 1.3" />
+            </svg>
+          </button>
+        </div>
+        <nav class="side-nav" aria-label="Admin submenu">
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.4" cy="5.6" r="2.1" />
+                <path d="M1.8 13c0-2 1.6-3.4 3.6-3.4S9 11 9 13" />
+                <circle cx="11.4" cy="6.4" r="1.7" />
+                <path d="M10.2 9.6c2-.3 3.8 1 3.8 3.4" />
+              </svg>
+              Ministries
+            </a>
+            <a href="#">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.4 3.4h11.2l-4.4 4.8v4.6l-2.4 1.3V8.2L2.4 3.4Z" />
+              </svg>
+              Audiences
+            </a>
+            <a href="#" class="active">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.8 6.6a5.4 5.4 0 0 1 9.9-1.4" />
+                <path d="M12.9 2.6v2.7h-2.7" />
+                <path d="M13.2 9.4a5.4 5.4 0 0 1-9.9 1.4" />
+                <path d="M3.1 13.4V10.7h2.7" />
+              </svg>
+              Periods
+            </a>
+          </nav>
+        <div class="side-foot">
+          <div class="foot-block">
+            <p class="foot-label">Date and time</p>
+            <button class="date-trigger" aria-label="Date and time format">
+          <svg
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.1"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="5.1" />
+            <circle cx="10" cy="10" r="2.1" />
+            <g fill="currentColor" stroke="none">
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(45 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(90 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(135 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(180 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(225 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(270 10 10)" />
+              <rect x="9.1" y="2.1" width="1.8" height="3.4" rx="0.9" transform="rotate(315 10 10)" />
+            </g>
+          </svg>
+              <span>Day Month Year · 24-hour</span>
+              <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+            </button>
+          </div>
+          <div class="foot-block">
+            <p class="foot-label">Appearance</p>
+            <div class="foot-row">
+              <span class="select-mini">Fluent
+                <svg
+                class="chev"
+                viewBox="0 0 12 12"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m2.6 4.3 3.4 3.5 3.4-3.5" />
+              </svg>
+              </span>
+              <span class="switch"></span>
+              <span class="switch-label">Dark</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <main class="mock-page pl-page">
+        <div class="mock-head">
+          <div>
+            <div class="crumb">Admin / Periods</div>
+            <div class="mock-title-row">
+              <h1 class="mock-title">Named periods</h1>
+              <span class="badge">3 active</span>
+            </div>
+            <p class="mock-meta">The periods the event form offers by name: a rule the resolver evaluates, never a list of dates.</p>
+          </div>
+          <!-- FR-9a: exactly one page verb, so it renders as itself and no page-level menu is drawn.
+               Refresh is the surface utility before it, never a menu item. -->
+          <div class="actions">
+            <button class="icon-btn" type="button" aria-label="Refresh">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.6V5h-2.4" /></svg>
+              </button>
+            <button class="btn primary" type="button">New period</button>
+          </div>
+        </div>
+
+        <!-- The filter row where 26 puts its chips. Show archived is a chip-shaped control so the row
+             has the landing page's 32 px height, with the switch inside it. -->
+        <div class="mock-toolbar">
+          <button class="filter-chip filter-toggle" type="button" role="switch" aria-checked="false">
+            <span class="switch" aria-hidden="true"></span>
+            <span class="switch-label">Show archived</span>
+          </button>
+        </div>
+
+        <section class="mock-panel pl-panel" aria-label="Named periods">
+          <table class="mock-table act-table pl-table">
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Definition</th>
+                <th>Rule</th>
+                <th>Events</th>
+                <th>State</th>
+                <th aria-label="Actions"></th>
+              </tr>
+            </thead>
+            <tbody>
+                <tr>
+                  <td>
+                    <a class="link act-name" href="#/admin/periods/communion-week">Communion Week</a>
+                    <div class="act-meta mono">communion-week</div>
+                  </td>
+                  <td><div class="act-def">The month&rsquo;s first week, Monday to Sunday, closing on the first Sunday &mdash; the day the service is held.</div></td>
+                  <td>
+                    <div class="act-rule"><span class="rule-seg">every month</span>, <span class="rule-seg">week 1</span>, <span class="rule-seg">Sunday</span></div>
+                  </td>
+                  <td><a class="link ev-count" href="#/events?period=communion-week" aria-label="3 events use Communion Week">3</a></td>
+                  <td><span class="status-pill">Active</span></td>
+                  <td class="row-actions"><div class="row-menu-wrap">
+                      <button class="row-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Communion Week">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.2" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="8" cy="12.8" r="1.3" /></svg>
+                      </button>
+                      <div class="row-menu" role="menu" aria-label="Actions for Communion Week" hidden>
+                        <button class="menu-item" role="menuitem">Create event</button>
+                        <div class="menu-divider"></div>
+                        <button class="menu-item" role="menuitem">Archive</button>
+                      </div>
+                    </div></td>
+                </tr>
+                <tr>
+                  <td>
+                    <a class="link act-name" href="#/admin/periods/gospel-week">Gospel Week</a>
+                    <div class="act-meta mono">gospel-week</div>
+                  </td>
+                  <td><div class="act-def">The week before Communion Week &mdash; the month&rsquo;s last week, Monday to Sunday &mdash; when ministries hold their meetings.</div></td>
+                  <td>
+                    <div class="act-rule"><span class="rule-seg">every month</span>, <span class="rule-seg">the month before</span>, <span class="rule-seg">week last</span>, <span class="rule-seg">Sunday</span></div>
+                  </td>
+                  <td><span class="ev-count zero">0</span></td>
+                  <td><span class="status-pill">Active</span></td>
+                  <td class="row-actions"><div class="row-menu-wrap">
+                      <button class="row-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for Gospel Week">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.2" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="8" cy="12.8" r="1.3" /></svg>
+                      </button>
+                      <div class="row-menu" role="menu" aria-label="Actions for Gospel Week" hidden>
+                        <button class="menu-item" role="menuitem">Create event</button>
+                        <div class="menu-divider"></div>
+                        <button class="menu-item" role="menuitem">Archive</button>
+                      </div>
+                    </div></td>
+                </tr>
+                <tr>
+                  <td>
+                    <a class="link act-name" href="#/admin/periods/home-cells">Home Cells</a>
+                    <div class="act-meta mono">home-cells</div>
+                  </td>
+                  <td><div class="act-def">The Monday of Communion Week &mdash; one date, not a week &mdash; when the small groups meet.</div></td>
+                  <td>
+                    <div class="act-rule"><span class="rule-seg">every month</span>, <span class="rule-seg">week 1</span>, <span class="rule-seg">Monday</span></div>
+                  </td>
+                  <td><span class="ev-count zero">0</span></td>
+                  <td><span class="status-pill">Active</span></td>
+                  <td class="row-actions"><div class="row-menu-wrap">
+                      <button class="row-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="true" aria-label="Actions for Home Cells">
+                        <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3.2" r="1.3" /><circle cx="8" cy="8" r="1.3" /><circle cx="8" cy="12.8" r="1.3" /></svg>
+                      </button>
+                      <div class="row-menu" role="menu" aria-label="Actions for Home Cells">
+                        <button class="menu-item" role="menuitem">Create event</button>
+                        <div class="menu-divider"></div>
+                        <button class="menu-item" role="menuitem">Archive</button>
+                      </div>
+                    </div></td>
+                </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+    
+  </body>
+</html>

@@ -1,0 +1,1014 @@
+/*
+ * Assistant surfaces for round R2 (`mockups/chat-assistant/`).
+ *
+ * Only the surfaces the assistant adds are declared here - the sidebar Assistant block, the
+ * shell-level launcher, the floating chat window, the rail's menu and the Admin model-priority
+ * page. The shell, page head, panels, tables, badges, buttons and fields are the shared
+ * `mockups/mvp-offerings/mock.css` classes, unchanged. Where a Fluent variant has no rule in that
+ * stylesheet (a subtle button, a pressed-state toggle button, a warning MessageBar, a badge row),
+ * the rule below names the Fluent control it mirrors instead of inventing a second control.
+ */
+
+/* ---------- sidebar Assistant block (last region above the pinned footer) ---------- */
+
+/* The block owns the sidebar column's free space, so it sits immediately above "Date and time"
+   at 260 px, in the 56 px rail and at 360 px (owner, 2026-12-17). The footer's own
+   `margin-top: auto` is stood down for that reason only: it still ends the column and its
+   drawing is untouched. */
+.assistant-block {
+  position: relative;
+  margin: auto 8px 0;
+  padding: 12px 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.side > .side-foot {
+  margin-top: 0;
+}
+
+/* `.foot-label` gives the overline's type; the block only places it. */
+.assistant-overline {
+  margin: 0 0 4px;
+}
+
+.assistant-heading {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.assistant-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* The button's 8 px inner inset lands its label on the block's 16 px edge, so the overline,
+     the heading and the three labels share one left rhythm. */
+  margin: 0 -8px;
+}
+
+/* A Fluent `Button appearance="subtle"`: borderless, full width, label at the leading edge.
+   `.btn` draws the bordered default button, so the block declares the subtle variant it draws. */
+.assistant-btn {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assistant-btn:hover {
+  background: var(--nav-active);
+}
+
+/* `View more...` opens the remainder dialog (R3); the same subtle row as a workflow entry, in brand ink. */
+.assistant-more {
+  color: var(--brand);
+}
+
+/* R3 omits the intelligence level control until R4; 07-panel-degraded stays R2-signed (R5 target). */
+.r3-no-level .assistant-level-menu {
+  display: none;
+}
+
+/* The 56 px rail (and the ≤860 px narrow shell) collapses the block to one icon button. */
+.assistant-rail {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.assistant-rail svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* The rail's Fluent Menu: a white surface 4 px off the rail's edge, 12.5 px rows. The rail button
+   now sits at the foot of the column, so the callout opens upward from it (bottom-aligned to the
+   trigger) and leaves the shell's Date and time footer visible. */
+.assistant-menu {
+  display: none;
+  position: absolute;
+  bottom: 10px;
+  left: 60px;
+  width: 208px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  z-index: 26;
+}
+
+.assistant-menu-open .assistant-menu {
+  display: block;
+}
+
+.assistant-menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assistant-menu-item:hover {
+  background: var(--nav-active);
+}
+
+.assistant-menu-sep {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--line);
+}
+
+.shell-collapsed .assistant-overline,
+.shell-collapsed .assistant-heading,
+.shell-collapsed .assistant-actions {
+  display: none;
+}
+
+.shell-collapsed .assistant-block {
+  margin: auto 0 0;
+  padding: 10px 0;
+}
+
+.shell-collapsed .assistant-rail {
+  display: flex;
+}
+
+@media (max-width: 860px) {
+  .assistant-overline,
+  .assistant-heading,
+  .assistant-actions {
+    display: none;
+  }
+
+  .assistant-block {
+    margin: auto 0 0;
+    padding: 10px 0;
+  }
+
+  .assistant-rail {
+    display: flex;
+  }
+}
+
+/* ---------- shell launcher ---------- */
+
+/* One Fluent `Button shape="circular"`, `ChatRegular` inside, labelled `Open Assistant`. */
+.assistant-launcher {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  z-index: 30;
+}
+
+.assistant-launcher svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- floating chat window ---------- */
+
+/* The floating window (owner, 2026-12-17): 420 px wide, drawn at a fixed 560 px between a 480 px
+   floor and a 640 px ceiling; the thread is the flexible band and the composer stays pinned to the
+   bottom. Non-modal, anchored above the launcher, and at 1440 x 900 its top edge (264 px) sits
+   inside the shell with the page visible around it. */
+.assistant-panel {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 76px;
+  width: 420px;
+  height: 560px;
+  min-height: 480px;
+  max-height: 640px;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  z-index: 31;
+  overflow: hidden;
+}
+
+.assistant-open .assistant-panel {
+  display: flex;
+}
+
+/* The guided-flow states render the same window larger (owner, 2026-12-17): 480 x 680, so the
+   step cards and the summary breathe and the header's Cancel Flow keeps its room. Every other
+   state stays 420 x 560. */
+.assistant-thread-flow-step .assistant-panel,
+.assistant-thread-flow-validation .assistant-panel,
+.assistant-thread-flow-summary .assistant-panel,
+.assistant-thread-flow-reach .assistant-panel,
+.assistant-thread-flow-paste .assistant-panel {
+  width: 480px;
+  height: 680px;
+  max-height: none;
+}
+
+.assistant-panel-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 12px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.assistant-title {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.assistant-context {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+/* The disclaimer and the compact level control share one row: disclaimer left, level right
+   (owner, 2026-12-17 - the three pressed-state buttons were too bulky). */
+.assistant-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.assistant-disclaimer {
+  margin: 0;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+
+/* A bare Fluent-style menu trigger: borderless, ink-2, the current level and a chevron. */
+.assistant-level-menu {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.assistant-level-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.assistant-level-trigger:hover {
+  background: var(--nav-active);
+}
+
+.assistant-level-trigger .chev {
+  flex: none;
+  color: var(--muted);
+}
+
+/* The level menu: a Fluent surface above the trigger, three 12.5 px rows, the current one checked.
+   It clears the input container (54 px above the trigger's top: the 22 px trigger, the 8 px row
+   gap and the 40 px field, plus 6 px of clearance) so the open drawing never hides the composer,
+   and its 200 px width keeps the owning-dialog button's label clear. */
+.assistant-level-list {
+  display: none;
+  position: absolute;
+  right: -8px;
+  bottom: calc(100% + 54px);
+  width: 200px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+  z-index: 2;
+}
+
+.assistant-level-open .assistant-level-list {
+  display: block;
+}
+
+.assistant-level-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.assistant-level-item:hover {
+  background: var(--nav-active);
+}
+
+.assistant-level-item[aria-checked="true"] {
+  font-weight: 600;
+}
+
+.assistant-check {
+  flex: none;
+  color: var(--brand);
+}
+
+.assistant-check-slot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+/* The thread is the flexible band: it takes the panel's spare height and scrolls its own content. */
+.assistant-thread {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  overflow-y: auto;
+}
+
+.assistant-thread > [data-thread] {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.assistant-thread-palette .assistant-thread > [data-thread="palette"],
+.assistant-thread-degraded .assistant-thread > [data-thread="degraded"],
+.assistant-thread-verify .assistant-thread > [data-thread="verify"],
+.assistant-thread-flow-step .assistant-thread > [data-thread="flow-step"],
+.assistant-thread-flow-validation .assistant-thread > [data-thread="flow-validation"],
+.assistant-thread-flow-summary .assistant-thread > [data-thread="flow-summary"],
+.assistant-thread-flow-reach .assistant-thread > [data-thread="flow-reach"],
+.assistant-thread-flow-paste .assistant-thread > [data-thread="flow-paste"] {
+  display: flex;
+}
+
+/* The officer's opening message: a right-aligned filled bubble, the pre-prompt text. */
+.assistant-said {
+  align-self: flex-end;
+  max-width: 88%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+
+.assistant-reply {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-2);
+}
+
+.assistant-caveat {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+.assistant-cta {
+  align-self: flex-start;
+}
+
+/* ---------- guided prefill flow (deterministic client-side intake) ---------- */
+
+/* The flow is a card in the transcript: 3-4 related fields at once, labels above inputs, and its
+   own Continue / Back / Skip row. The model never authors these fields. */
+.flow-card {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.flow-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.flow-progress {
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.flow-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* A Fluent Field: mirrors mock.css .field (column layout, label above the input) at the flow
+   card's own 4 px gap. Kept as its own class so the owner-signed drawing stays byte-identical. */
+.flow-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flow-field + .flow-field {
+  margin-top: 10px;
+}
+
+/* Mirrors .field label with the flow's ink-2 11.5/15 label (the shell field label is muted 12 px). */
+.flow-label {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--ink-2);
+}
+
+.flow-req {
+  color: var(--bad);
+}
+
+/* Mirrors mock.css .input (30 px, control-line border, 4 px radius, surface, 13 px) with the
+   flow card's 8 px inline padding. */
+.flow-input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.flow-input::placeholder {
+  color: var(--muted);
+}
+
+.flow-input.invalid {
+  border-color: var(--bad);
+}
+
+.flow-error {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--bad);
+}
+
+.flow-hint {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+.flow-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* The flow's exit sits in the panel header, immediately left of the close X (flow states only):
+   a quiet muted text action, so the card's own action row keeps its breathing room. */
+.assistant-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.flow-cancel-head {
+  display: none;
+  align-items: center;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.flow-cancel-head:hover {
+  background: var(--nav-active);
+  color: var(--ink);
+}
+
+.assistant-thread-flow-step .flow-cancel-head,
+.assistant-thread-flow-validation .flow-cancel-head,
+.assistant-thread-flow-summary .flow-cancel-head,
+.assistant-thread-flow-reach .flow-cancel-head,
+.assistant-thread-flow-paste .flow-cancel-head {
+  display: inline-flex;
+}
+
+/* The Ready-to-Open summary: label over value, two columns, contacts already masked. */
+.flow-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.flow-summary dt {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+
+.flow-summary dd {
+  margin: 1px 0 0;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--ink);
+}
+
+.flow-open {
+  margin-top: 12px;
+}
+
+/* A Fluent Dropdown-like control for the Personal step's explicit gender choice (R3). */
+.flow-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.flow-placeholder {
+  color: var(--muted);
+}
+
+.flow-select .chev {
+  flex: none;
+  color: var(--muted);
+}
+
+.flow-select.invalid {
+  border-color: var(--bad);
+}
+
+/* Quick Paste pre-step textarea and the client-owned proposal block (AC-23 R3). */
+.flow-paste {
+  height: 62px;
+  padding: 6px 8px;
+  line-height: 14px;
+  font-size: 11px;
+  resize: none;
+}
+
+.flow-proposal-title {
+  margin: 0;
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.flow-proposal {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.flow-proposal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+
+.flow-proposal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.flow-proposal-grid dt {
+  font-size: 10.5px;
+  line-height: 13px;
+  color: var(--muted);
+}
+
+.flow-proposal-grid dd {
+  margin: 0 0 4px;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--ink);
+}
+
+.flow-warning {
+  margin: 8px 0 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--muted);
+}
+
+.flow-proposal-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* `View more...` DialogShell over the member record: shared mock.css `.overlay`/`.dialog` classes.
+   Owner (2026-12-19): all eligible workflows as a context-card grid with a search box, not a list. */
+.assistant-more-overlay {
+  display: none;
+  position: fixed;
+  z-index: 40;
+}
+
+.view-more-open .assistant-more-overlay {
+  display: flex;
+}
+
+.assistant-more-dialog {
+  width: 620px;
+}
+
+.assistant-more-search {
+  position: relative;
+}
+
+.assistant-more-search svg {
+  position: absolute;
+  left: 9px;
+  top: 9px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.assistant-more-search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.assistant-more-search input::placeholder {
+  color: var(--muted);
+}
+
+.assistant-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.assistant-more-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 68px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.assistant-more-card:hover {
+  background: var(--nav-active);
+}
+
+.assistant-more-card-title {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 600;
+}
+
+.assistant-more-card-desc {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted);
+}
+
+/* Pager: the workflow grid is four cards per page (two columns x two rows), Prev/Next with a page
+   indicator in the dialog footer; search filters before paging and resets to page 1 (owner, 2026-12-19). */
+.assistant-more-foot {
+  justify-content: space-between;
+}
+
+.assistant-more-pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.assistant-more-page {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* At 360 the floating panel is a full-width sheet below the top bar (AC-19 R3). */
+@media (max-width: 860px) {
+  .assistant-open .assistant-panel {
+    top: 56px;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 0;
+    border-left: 0;
+    border-radius: 0;
+    z-index: 35;
+  }
+}
+
+/* A Fluent warning MessageBar, in the thread (degraded state) and on the Admin page. */
+.assistant-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, var(--surface));
+  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.assistant-bar svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+/* The degraded notice as a persistent slim strip pinned above the input (owner, 2026-12-17 - Q6):
+   it leaves the scrolling thread and stays between the thread and the composer's field. */
+.assistant-strip {
+  display: none;
+}
+
+.assistant-thread-degraded .assistant-strip {
+  display: block;
+}
+
+.assistant-strip .assistant-bar {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  line-height: 14px;
+}
+
+/* The composer (owner, 2026-12-17, from the reference): a 40 px Fluent input container - 1 px
+   control border, 4 px corners, white surface, no shadow - holding the field, the mic and the
+   speaker; the disclaimer and the compact level control on one row beneath it. The reference's
+   plus is absent (no attachment capability in Wave 1) and its chevron is absent (a voice-options
+   menu with no Wave-1 capability); Enter sends, so no send button is drawn. */
+.assistant-compose {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.assistant-pill {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.assistant-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  resize: none;
+  overflow: hidden;
+}
+
+.assistant-input::placeholder {
+  color: var(--muted);
+}
+
+.assistant-pill .icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+/* ---------- Admin: model priority ---------- */
+
+.admin-group {
+  padding: 10px 13px 12px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.admin-group:last-child {
+  border-bottom: 0;
+}
+
+.admin-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* An editable candidate row (owner, 2026-12-17 - Q9): position, the id field, then Move Up,
+   Move Down and Remove. */
+.admin-cand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  margin-top: 6px;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.admin-cand-index {
+  min-width: 18px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The built text input: 1 px line, 4 px corners, the model id in monospace. */
+.admin-cand-input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+}
+
+.admin-group-foot {
+  display: flex;
+  margin-top: 8px;
+}
+
+.admin-tag {
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.admin-empty {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border: 1px dashed var(--control-line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.admin-signal {
+  display: none;
+}
+
+.admin-unconfigured-only,
+.admin-foot .admin-unconfigured-only {
+  display: none;
+}
+
+.admin-unconfigured .admin-unconfigured-only,
+.admin-unconfigured .admin-foot .admin-unconfigured-only {
+  display: flex;
+}
+
+.admin-unconfigured .admin-rest-only {
+  display: none;
+}
+
+.admin-unconfigured .admin-error {
+  display: block;
+}
+
+.admin-error {
+  display: none;
+  padding: 0 13px 10px;
+}
+
+.admin-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 13px;
+  font-size: 11.5px;
+}
+
+.admin-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.admin-foot .btn {
+  flex: none;
+  align-self: flex-end;
+}

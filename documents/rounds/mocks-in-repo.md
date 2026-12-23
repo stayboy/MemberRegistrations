@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — owner: "Check in mocks to origin. No more git ignored" + "list links to mocks cut in rounds. Note this in repo" (2026-12-23)                                             |
+| Status                 | OPEN — store copied + index generated; §10a review ACCEPT; committed in this round (2026-12-23); awaiting merge/push words                                                      |
 | Tier                   | 1 — governance/config + assets (no product behaviour)                                                                                                                           |
 | Mode                   | `attended` (owner direction 2026-12-23)                                                                                                                                         |
 | Base                   | `0bdbd09` (merged `main` after PR #391)                                                                                                                                         |
@@ -51,15 +51,17 @@ Base (branch cut from merged `main` `0bdbd09`, 2026-12-23):
 
 gate-run 2026-12-23T15:34:34.166Z profile=docs steps=4/4 lines=4 bytes=734
 
-Slice verification pending.
+Slice: mock store copied into `mockups/` (1626 files, ~158 MB); `.gitignore` drops `/mockups/`; `.prettierignore` adds `mockups/`; 15 mock-asset README/CSS/script files reworded from git-ignored to tracked; `documents/mock-links.md` generated (484 round sign-off links, 231 catalogue states, 32 missing listed for re-cut).
+
+Protected §10a review on `ollama-cloud/mimo-v2.6-pro` (peak lead): REWORK (P1 asset text still said git-ignored; P1 sha-pin mechanism claimed; P2 long lines) then **ACCEPT** on fixes; five record entries appended and re-pinned in the same commit; protected-doc + mock-claims + seat-rule guards **91/91**; Prettier check clean.
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent (2026-12-23) after §10a ACCEPT. Commit is the integration step; push/PR/merge next (owner: "Check in mocks to origin. No more git ignored"). 32 catalogue states lost with removed worktrees are listed in `documents/mock-links.md` for re-cut.
 
 ## Review
 
-Seat: pending — §10a protected-text review follows the protected edits.
+Seat: consistent — §10a protected-text review by `ollama-cloud/mimo-v2.6-pro` (peak lead): REWORK (2 P1 + 1 P2) then **ACCEPT** on the fixed bytes; one non-blocking residual historical wording also fixed.
 
 ## Deviations
 
