@@ -49,7 +49,9 @@ Base (branch cut from merged `main` `7933ebe`, 2026-12-23):
 
 gate-run 2026-12-23T08:21:16.593Z profile=docs steps=4/4 lines=4 bytes=738
 
-Interview slice verification pending.
+Interview capture (2026-12-23): the `to-spec` seat wrote `documents/specs/member-registrations-event-occurrence-media.md` — status DRAFT pending the grill round, with Vocabulary, Problem Statement, Solution, 35 User Stories, Implementation Decisions framed as existing seams, Testing Decisions, Out of Scope and Further Notes; 18 open questions flagged for the grill seat (trigger set, explicit-open instant, sub-activity model, posted semantics, trigger timing/suppression, engine shape, recipients, gates, content/channels, records/metering, attachment level/kinds/storage/lifecycle, discovery surfaces, authoring permissions, naming, gates).
+
+Grill round on the draft: pending.
 
 ## Acceptance
 
