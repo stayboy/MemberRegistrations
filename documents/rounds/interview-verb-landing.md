@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                                        |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Status                 | OPEN — owner: "make out the verb 'interview' from branch, and resume parked feature with it"                                                           |
+| Status                 | OPEN — §10a ACCEPT; row committed (2026-12-23); awaiting owner merge words                                                                             |
 | Tier                   | 1 — governance text only (one protected verb row), no product behaviour                                                                                |
 | Mode                   | `attended` (owner direction 2026-12-23)                                                                                                                |
 | Base                   | `7933ebe` (merged `main` after PR #389)                                                                                                                |
@@ -47,15 +47,15 @@ Base (branch cut from merged `main` `7933ebe`, 2026-12-23):
 
 gate-run 2026-12-23T08:15:04.928Z profile=docs steps=4/4 lines=4 bytes=736
 
-Slice verification pending.
+Slice: protected-doc + seat-rule guards 14/14 passed; `.github/merge-policy.md` sha256 `8a6b07afa6789e73000a420ac08408530cddf0db33030ef3e49a870f57010929` re-pinned in the same commit. §10a review on `ollama-cloud/mistral-large-4` (off-peak lead): **ACCEPT**, P1/P2 none.
 
 ## Acceptance
 
-Pending.
+**ACCEPTED** by the parent (2026-12-23) after §10a review ACCEPT. One additive verb row; committed with its record entry. Push/PR/merge await the owner's word.
 
 ## Review
 
-Seat: pending — §10a protected-text review follows the row write.
+Seat: consistent — §10a protected-text review by `ollama-cloud/mistral-large-4` (off-peak lead): **ACCEPT**, additive one-row change after `restore`, style matches neighbours, consistent with §§2/9/16/17; no P1/P2.
 
 ## Deviations
 
