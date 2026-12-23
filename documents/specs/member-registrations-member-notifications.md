@@ -1,6 +1,6 @@
 # Spec - Member notifications (event-backed reminders members can shape)
 
-**Status:** **AMENDED 2026-12-22 — §2 review ACCEPT; awaiting owner re-approval** (approved as
+**Status:** **APPROVED 2026-12-22 (selection-granularity delta) by the owner — §2 review ACCEPT** (approved as
 amended earlier on 2026-12-22 after §2 review ACCEPT; silent-bulk + Coming-up/landing amendments
 §2-ACCEPTED and owner-approved; this delta: parent+child selection granularity, per-screen audit,
 in-dialog deselect/growth, Upcoming rename — owner mock corrections 2026-12-22; §2 review on
