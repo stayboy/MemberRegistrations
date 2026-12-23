@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — interview verb resumed on the owner's parked brief (2026-12-23): `to-spec` capture, then grill                               |
+| Status                 | ACCEPTED — owner approves the amended spec (2026-12-23); §2 ACCEPT; merge + build round 1 next                                      |
 | Tier                   | 1 — spec interview round (docs only; no behaviour until spec approved + its own build rounds/gates)                                 |
 | Mode                   | `attended` (owner direction 2026-12-23: "make out the verb 'interview' from branch, and resume parked feature with it")             |
 | Base                   | `7933ebe` (merged `main` after PR #389)                                                                                             |
@@ -57,7 +57,7 @@ Spec amended to the settled decisions; §2 review on `ollama-cloud/mistral-large
 
 ## Acceptance
 
-Pending — awaiting §2 review and owner approval of the amended spec; no build round is authorised yet (three chained build rounds proposed at Q26, gates to be named per round).
+**ACCEPTED** by the owner 2026-12-23 ('Approve (Recommended)') after §2 review ACCEPT on `mistral-large-4`. The spec is approved; build proceeds in three chained rounds with the §17 gates named per round (Q26).
 
 ## Review
 

@@ -1,11 +1,10 @@
 # Spec - Event-occurrence triggers and instance media
 
-**Status:** **AMENDED 2026-12-23 — §2 review ACCEPT; awaiting owner approval** (DRAFT 2026-12-23
-captured by the `interview` verb with the `to-spec` skill; grill round `event-occurrence-media-grill`
-answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4 with the scheduled-trigger delta; §2 review on
-`mistral-large-4` ACCEPT with four fixes confirmed). No code is
-authorised by this text until the owner approves; each build round then opens under
-its own named §17 gates.
+**Status:** **APPROVED 2026-12-23 by the owner** — §2 review ACCEPT on `mistral-large-4` with
+four fixes confirmed (DRAFT 2026-12-23 captured by the `interview` verb with the `to-spec` skill;
+grill round `event-occurrence-media-grill` answered by the owner 2026-12-23 — Q1–Q26 all yes, Q4
+with the scheduled-trigger delta). Build follows in three chained rounds; each opens under its own
+named §17 gates.
 
 **Source:** Owner brief (2026-12-23), captured by the `interview` verb with the `to-spec` skill in round
 `event-occurrence-media`:
