@@ -30,6 +30,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { activeMenu } from './occ-row.mjs';
+import { menuCell } from './occ-row.mjs';
+
 const here = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(here, '13-event-detail-draft.html'), 'utf8');
 
@@ -200,6 +203,34 @@ const base = (title) => {
 const withBanner = (html, banner) => replace(html, BANNER_ANCHOR, `${banner}${BANNER_ANCHOR}`, 'banner slot');
 const withDialog = (html, dialog) => replace(html, '  </body>', `${dialog}  </body>`, 'dialog slot');
 
+/*
+ * The occurrence rows of an **active** event (owner 2026-12-24, Q2/Q4): 13 draws the draft matrix, so
+ * the two active states swap each row's menu for the active one and drop the draft's Cancel caption.
+ * The moment is 2 Dec 2026 and the three occurrences are 6, 13 and 20 Dec, so every row is a future
+ * unopened one and carries **Scheduled open**, the two panels and Cancel.
+ */
+const OCC_CAPTION_DRAFT = /\n *<p class="occ-note"><b>Cancel<\/b> is unavailable on a draft[\s\S]*?<\/p>/;
+const OCC_CAPTION_ACTIVE =
+  '\n            <p class="occ-note"><b>Scheduled open</b> takes a future instant you set, and a row keeps its compact height because every verb sits in its trailing menu; the date opens the attendance rows. The <b>Opened</b> marker is an officer\u2019s append-only fact, and <b>End of session</b> is still the only close.</p>';
+
+const withActiveOccurrences = (html) => {
+  if (!html.includes('class="occ-menu"')) throw new Error('publish: 13 carries no row menu to swap');
+  let next = html.replace(
+    /<td>(<div class="occ-actions">[\s\S]*?)<\/td>/g,
+    (cell) => {
+      const date = /aria-label="More actions for ([^"]+)"/.exec(cell);
+      if (date === null) throw new Error('publish: a row menu with no row name');
+      return cell.replace(
+        /<div class="occ-actions">[\s\S]*$/,
+        `${menuCell({ date: date[1], items: activeMenu({ future: true }) })}</td>`,
+      );
+    },
+  );
+  if (OCC_CAPTION_DRAFT.test(next)) next = next.replace(OCC_CAPTION_DRAFT, OCC_CAPTION_ACTIVE);
+  else throw new Error('publish: the draft caption moved');
+  return next;
+};
+
 /* The active detail: no Publish primary, Archive offered, Status Active. */
 const asActive = (html) => {
   const withoutPrimary = replace(html, HEAD_PRIMARY, '', 'the Publish primary');
@@ -209,7 +240,7 @@ const asActive = (html) => {
     '<button class="menu-item" role="menuitem">',
     'the disabled Archive',
   );
-  return replace(archive, STATUS_DRAFT, STATUS_ACTIVE, 'the Draft status row');
+  return withActiveOccurrences(replace(archive, STATUS_DRAFT, STATUS_ACTIVE, 'the Draft status row'));
 };
 
 /* The card a state swaps in, and the head meta above it. */

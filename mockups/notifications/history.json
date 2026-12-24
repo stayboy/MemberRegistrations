@@ -3960,6 +3960,71 @@
           "change": "new 2026-12-17 (round notifications-reasons-page, Grill Q3/Q10; amended AC-105): an email-only reason - Cancellation - venue unavailable - on its Email step, the rail reading Reason then Email then Review because no WhatsApp template is bound; its own subject carrying {{reason}}, the different-body override ticked with the email-only body, its reset to the inherited text and the click-to-insert palette under that body, and the sample email drawn on the deviated body; the backdrop is 50's reasons landing"
         }
       ]
+    },
+    "80-template-trigger-kinds": {
+      "live": "mockups/notifications/80-template-trigger-kinds.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "c9d9b122fe3f2d0a8f26c39ecbb686a72ec562458a5df48a18d0998f4875988e",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor",
+          "archived": "mockups/_archive/notifications/80-template-trigger-kinds-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "94063f44a2a01b4ff071d44b4beb4f2cc6deaaf13428a41bbdfa93c37f7ac42a",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor"
+        }
+      ]
+    },
+    "81-template-trigger-variables": {
+      "live": "mockups/notifications/81-template-trigger-variables.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "54e714896b01c2c4f5ba7f92428025a703029bd80a44610c3afa4903cb1a2fc4",
+          "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "5ae6754e5eeec90a4789f2b6d0fb309d6e5a4f4fcaa44951df1c510cf4a3d6fa",
+          "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert"
+        }
+      ]
+    },
+    "82-template-trigger-whatsapp-refused": {
+      "live": "mockups/notifications/82-template-trigger-whatsapp-refused.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "7a28e6f571f1f2e373bb29d8d008d3afe8e71447409281b5b7edf1603cf85ede",
+          "change": "new 2026-12-23 (spec Q14): the media_posted trigger WhatsApp content - the approved template media_post_v1 with two accepted parameters (mediaTitle, subActivityName) and mediaUrl struck out as refused, because WhatsApp carries the title and the sub-activity name only and v1 has no URL-button template; the error line names 422 unsupported_variable and points the link at email, SMS and inbox, and Save is unavailable"
+        }
+      ]
+    },
+    "83-template-trigger-preview": {
+      "live": "mockups/notifications/83-template-trigger-preview.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "facc7d50ea65fa782431edb4fbb1e3e41f34be9b15cc47e478c0ac835d476d6c",
+          "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone",
+          "archived": "mockups/_archive/notifications/83-template-trigger-preview-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "8d0bb4c35fef5877c356e3db6f9cca18961b168a6b716ec9103dabf65b8a6760",
+          "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone"
+        }
+      ]
     }
   },
   "retired": [

@@ -46,6 +46,35 @@ surfaces against those APIs and commits the signed portal mocks and their Playwr
   through the protected-writer and §10a review path, and only then built. The worker's UI adds DOM,
   e2e, axe and `capture.spec.ts`/`capture-verify.spec.ts` cases and the baselines in the same round.
 
+## Grill
+
+Grill seat: grill-flash ollama-cloud/deepseek-v4.1-flash:1214 (off-peak) - skill: grill-me (wrapper resolved; grilling loaded)
+
+Arrangement frontier `documents/rounds/occurrence-media-portal-arrangement-grill.md` (8 questions, each
+with a recommendation and cost). **Owner answers 2026-12-24:**
+
+- **Q1 delta:** keep the kebab. Row growth is not appreciated because it drags the page downward. **All
+  row verbs go into the per-row kebab menu** (`More actions for <date>`, `RowActionsMenu` idiom);
+  `View rows` navigation works off the occurrence date as navigation (the date cell is the link to the
+  attendance rows/occurrence view), with no inline `.row-actions` verb run. Row height stays compact;
+  the kebab holds the opening-family verb, Sub-activities, Media and Cancel (separator before Cancel),
+  omitting the kebab when it has no items; a disabled draft Cancel keeps its reason visibly shown
+  outside the closed menu (AC-62). Mocks draw at least one open kebab; the two-visible-controls
+  deviation in the Q1 recommendation is superseded by the kebab + date-navigation arrangement.
+- **Q2–Q8 accepted as recommended:** status/state verb matrix (active: Mark opened today-only,
+  Scheduled open future unopened incl. when already set, Void opening every unvoided opened occurrence,
+  Sub-activities/Media/Cancel every active non-cancelled row; draft: Sub-activities/Media preparation,
+  no opening verbs, Cancel disabled with visible reason; archived/cancelled: date nav plus read-only
+  Sub-activities/Media entries, no writes; member_date none); read-only panels stay reachable on
+  archived events/cancelled occurrences; re-cut `13` + `28`–`32`, `14`, `22`; leave `08`/`09`
+  (`09` recorded as a legacy/retire candidate in `documents/backlog.md`); every new/re-cut state is
+  recorded `target` pending owner re-signature, catalogue via `protected-writer` + §10a review,
+  baselines recaptured for the touched surfaces, worker dispatched only against owner-signed states.
+
+Settled arrangement (round-2 mock-build): occurrence rows stay compact; occurrence date is the View
+rows navigation; all occurrence verbs live in the trailing kebab menu; panels sit below the occurrence
+table.
+
 ## Gates §17 must name
 
 **No migration, wire-contract change or auth/visibility change is expected in round 2**: the round-1

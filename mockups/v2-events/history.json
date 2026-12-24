@@ -1152,7 +1152,21 @@
           "version": 4,
           "at": "2026-11-27",
           "sha256": "3b81db6890610ffa5648f101471dc574c5db12e54b9fc8ed435565a05905c076",
-          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday is now 6 Dec 2026, 3 Jan and 7 Feb 2027 - the meta line, the Dates tile caption, the schedule summary, cycles in this window, the first cycle's week and the sessions total re-stated; the provenance line \"Communion Week · Sundays · monthly\" names no date and is unchanged"
+          "change": "the settled Monday-start calendar (524a52c): Miracle Sunday is now 6 Dec 2026, 3 Jan and 7 Feb 2027 - the meta line, the Dates tile caption, the schedule summary, cycles in this window, the first cycle's week and the sessions total re-stated; the provenance line \"Communion Week · Sundays · monthly\" names no date and is unchanged",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-24",
+          "sha256": "43527afe1d2342b7cfe7eac3120c6bc2c937430d1dd2c46e076fc5ab07a8e98d",
+          "change": "re-cut 2026-12-24 (owner row-affordance ruling, Q6): the date rows take the settled affordance - the date is the row navigation and each row carries the trailing menu with the active matrix (Scheduled open on the two future dates, Sub-activities, Media, then Cancel; no opening verb on the past unopened 6 Dec row) - while the period provenance line, the rule panel and the 12-expected counts are unchanged",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-24",
+          "sha256": "aedc267eafb6df1ae1d75a3dd003c1bb29a5a6b547f42f8c8b7a4e509c7ebee9",
+          "change": "re-cut 2026-12-24 (owner row-affordance ruling, Q6): the date rows take the settled affordance - the date is the row navigation and each row carries the trailing menu with the active matrix (Scheduled open on the two future dates, Sub-activities, Media, then Cancel; no opening verb on the past unopened 6 Dec row) - while the period provenance line, the rule panel and the 12-expected counts are unchanged"
         }
       ]
     },
@@ -1367,7 +1381,35 @@
           "version": 6,
           "at": "2026-12-03",
           "sha256": "72810299b2f25367d209f8c6063b3add1ac7ed234b75049b32712c5b2419fea4",
-          "change": "re-cut in round notifications-notice: the active event detail gains AC-52's Notifications summary card - In force, the plan revision, next send, the frozen pair and the SMS-off chip, with Open plan as its only control - and the stale 1480 px frame is corrected to 1440"
+          "change": "re-cut in round notifications-notice: the active event detail gains AC-52's Notifications summary card - In force, the plan revision, next send, the frozen pair and the SMS-off chip, with Open plan as its only control - and the stale 1480 px frame is corrected to 1440",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-23",
+          "sha256": "60a1f1597086b29af257db14e7707cd80a22ce800deaa883da0a1d1a6d7c4c75",
+          "change": "re-cut 2026-12-23 in round occurrence-media-portal: the occurrence rows gain the new surface’s entry points - Sub-activities and Media on every date, Void opening on an opened one, the separate Opened · time marker beside Held (the FR-4b marker, never a close) and no Cancel-free row - with the panel caption naming what each verb does; the shell becomes the set’s mock-shell.mjs one (Notifications is a top-level section)",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v7.png"
+        },
+        {
+          "version": 8,
+          "at": "2026-12-23",
+          "sha256": "1b00fae0929944dd8bc8dc2b2789b4a62feca61152075c05fdc1fa555d0013b8",
+          "change": "re-cut 2026-12-23 in round occurrence-media-portal: the occurrence rows gain the new surface’s entry points - Sub-activities and Media on every date, Void opening on an opened one, the separate Opened · time marker beside Held (the FR-4b marker, never a close) and no Cancel-free row - with the panel caption naming what each verb does; the shell becomes the set’s mock-shell.mjs one (Notifications is a top-level section)",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "3c83d7ec7eb104de3f97acc03bcb280857fc256eaa7c66256c1fcd24dec37428",
+          "change": "re-cut 2026-12-23 in round occurrence-media-portal: the occurrence rows gain the new surface’s entry points - Sub-activities and Media on every date, Void opening on an opened one, the separate Opened · time marker beside Held (the FR-4b marker, never a close) and no Cancel-free row - with the panel caption naming what each verb does; the shell becomes the set’s mock-shell.mjs one (Notifications is a top-level section)",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "121039ff119c54210f8707d0a2fe49ebb8252c2fb1cf68e942fb91a70d33caa0",
+          "change": "re-cut 2026-12-23 in round occurrence-media-portal: the occurrence rows gain the new surface’s entry points - Sub-activities and Media on every date, Void opening on an opened one, the separate Opened · time marker beside Held (the FR-4b marker, never a close) and no Cancel-free row - with the panel caption naming what each verb does; the shell becomes the set’s mock-shell.mjs one (Notifications is a top-level section)"
         }
       ]
     },
@@ -1466,7 +1508,21 @@
           "version": 11,
           "at": "2026-12-16",
           "sha256": "56b4aea47b9d6bed582fefcbdce74ea617bc9dfcac7b66e08d83780ebdd583c4",
-          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the head's primary verb reads Publish, not Activate, and the one sentence that names it on the Notifications card follows. Label-only: the page, the occurrences grid, the Recurrence and offerings panels, the rail and the corrected card note and caption line are the signed re-cut's"
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the head's primary verb reads Publish, not Activate, and the one sentence that names it on the Notifications card follows. Label-only: the page, the occurrences grid, the Recurrence and offerings panels, the rail and the corrected card note and caption line are the signed re-cut's",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "2b845122c20ebaf182fc00c9690dfe2354da962028336731cc4d0040c3f0c995",
+          "change": "re-cut 2026-12-24 (owner row-affordance ruling, Q4): the occurrence rows drop the inline run and take the trailing row menu - the date cell is now the row’s navigation to the attendance rows, and the closed kebab holds the draft matrix, Sub-activities and Media for preparation plus Cancel disabled; because a closed menu cannot show why, the panel states that a draft has nothing cancellable yet (AC-62). The rows keep their 45 px height and nothing above the grid moves",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "ebd1d6bd91f925bb60fa27542698748a68af995eb887bc73d5dd74af982f672a",
+          "change": "re-cut 2026-12-24 (owner row-affordance ruling, Q4): the occurrence rows drop the inline run and take the trailing row menu - the date cell is now the row’s navigation to the attendance rows, and the closed kebab holds the draft matrix, Sub-activities and Media for preparation plus Cancel disabled; because a closed menu cannot show why, the panel states that a draft has nothing cancellable yet (AC-62). The rows keep their 45 px height and nothing above the grid moves"
         }
       ]
     },
@@ -1498,7 +1554,14 @@
           "version": 4,
           "at": "2026-11-27",
           "sha256": "bc776e61c9914e1e3d86bf30314a4ffd122b4720f4455ebef788b40aa73b2d1c",
-          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged"
+          "change": "shell only: the Events submenu gains Notifications, and the state is otherwise unchanged",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-24",
+          "sha256": "10feea00576ac2790d4972c6ef5ee657973a51c5be962b843351b28ee73125c3",
+          "change": "re-cut 2026-12-24 (owner row-affordance ruling, Q5): the occurrence rows drop the inline View rows run - the date is now the row’s navigation to the attendance rows - and take the trailing row menu with the two read-only entries only (Sub-activities, Media), because an archived event is read-only and offers no opening or Cancel verb; the frame moves from the legacy 1480 x 1483 to the set’s 1440 x 900 with no content change above the grid"
         }
       ]
     },
@@ -1612,6 +1675,20 @@
           "version": 5,
           "at": "2026-12-16",
           "sha256": "e16bc4019209c1e226cbf94de11756264cae324bae07f81f2b376f409d8b64e1",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-24",
+          "sha256": "824f676965c3a51146fb19741a9d8d3602f636b69b399ec7b1c9257966bc529e",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/28-publish-pick-dialog-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-24",
+          "sha256": "3a7ea6268145c58ad6668660e6f9b170d3a3e2bef782a15fa6c72918563f9ae1",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft"
         }
       ]
@@ -1651,6 +1728,20 @@
           "version": 5,
           "at": "2026-12-16",
           "sha256": "d26b5851382c95678f26b59ce09ca4e5f668b3922bb6adec831e988ab7e02c07",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-24",
+          "sha256": "c82f8ff18e1378e2a88033081f4c2eaa8f6bddc857fcc98b72383bf3b1798301",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft",
+          "archived": "mockups/_archive/v2-events/29-publish-acknowledgement-v6.png"
+        },
+        {
+          "version": 7,
+          "at": "2026-12-24",
+          "sha256": "7d664b10104c405461440677d2ae93fc2059f8adfe36320d0b09c0a56886ff70",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft"
         }
       ]
@@ -1669,7 +1760,21 @@
           "version": 2,
           "at": "2026-12-16",
           "sha256": "8cb43f4ad90463d8bd99a21a33482a8971c209dbda6a0e8c008ae1ff390376e1",
-          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Activate gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control"
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Activate gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control",
+          "archived": "mockups/_archive/v2-events/30-publish-held-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "07deb463102dffe740235a1714ec36caa7e4070ad15aa826aa401ef9bb8aa160",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Publish gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control",
+          "archived": "mockups/_archive/v2-events/30-publish-held-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-24",
+          "sha256": "abdec99f65b15d535a58587805a92c511d26d387368d354e1174336be01dc9c5",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Publish gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control"
         }
       ]
     },
@@ -1687,7 +1792,21 @@
           "version": 2,
           "at": "2026-12-16",
           "sha256": "e4aee22a4e1f0138ef052274da21b4b807eba002e7a0e74263dcc1070e54c1b0",
-          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1"
+          "change": "new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1",
+          "archived": "mockups/_archive/v2-events/31-publish-opened-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "0a5570b1498290de58829ae85fd95458116a8ce55bf72f0b1e5fc2351a1c97f2",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1",
+          "archived": "mockups/_archive/v2-events/31-publish-opened-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-24",
+          "sha256": "13052ce3722ed893d83f434f8b298b07f7be4269b4eff55c154564868932e7f6",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1"
         }
       ]
     },
@@ -1719,7 +1838,379 @@
           "version": 4,
           "at": "2026-12-16",
           "sha256": "dfccbcadddeb545e8836d55b7142ea77bf87e274844df9430e2d5db1d9b70af7",
-          "change": "page"
+          "change": "page",
+          "archived": "mockups/_archive/v2-events/32-publish-refused-v4.png"
+        },
+        {
+          "version": 5,
+          "at": "2026-12-24",
+          "sha256": "86640a95390710fee05d66ba1ce8bb4cbec3637d4669d73bc20b5b0080381e86",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Publish remains offered",
+          "archived": "mockups/_archive/v2-events/32-publish-refused-v5.png"
+        },
+        {
+          "version": 6,
+          "at": "2026-12-24",
+          "sha256": "e21f7991ccafe9172200238cc9c6ed439a399674c2a26dd9c02365de07a49b2c",
+          "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Publish remains offered"
+        }
+      ]
+    },
+    "38-occurrence-surfaces": {
+      "live": "mockups/v2-events/38-occurrence-surfaces.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "f34112e692c33e65fa838b449a32c57c51f8cba66f1e98672e25873fd8fddc2e",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q4, Q5, Q6, Q8, Q21): the active Sunday Evening Service detail - today Sun 13 Dec 2026 - with the occurrence row’s verbs drawn: Mark opened on today’s date only, Scheduled open on the future one, Void opening on the opened 6 Dec row, Sub-activities and Media on every row, and the separate Opened · 17:31 marker beside Held; the 20 Dec row carries the opening it was given (Opening set · 17:30)",
+          "archived": "mockups/_archive/v2-events/38-occurrence-surfaces-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "1865053e2754ec3d440928c67d56319af2560fcc46a14843e2cc7e8622b6c7c0",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q4, Q5, Q6, Q8, Q21): the active Sunday Evening Service detail - today Sun 13 Dec 2026 - with the occurrence row’s verbs drawn: Mark opened on today’s date only, Scheduled open on the future one, Void opening on the opened 6 Dec row, Sub-activities and Media on every row, and the separate Opened · 17:31 marker beside Held; the 20 Dec row carries the opening it was given (Opening set · 17:30)",
+          "archived": "mockups/_archive/v2-events/38-occurrence-surfaces-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "c862065ca2c0999d48948a6e3fb69d59ce8ebc9fab90244b002ba8308b8b9621",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q4, Q5, Q6, Q8, Q21): the active Sunday Evening Service detail - today Sun 13 Dec 2026 - with the occurrence row’s verbs drawn: Mark opened on today’s date only, Scheduled open on the future one, Void opening on the opened 6 Dec row, Sub-activities and Media on every row, and the separate Opened · 17:31 marker beside Held; the 20 Dec row carries the opening it was given (Opening set · 17:30)"
+        }
+      ]
+    },
+    "39-mark-opened": {
+      "live": "mockups/v2-events/39-mark-opened.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "4e5b54a583c56e46f114c63572222c7bfdc05259e73449041ec506fd65e1b9d3",
+          "change": "new 2026-12-23 (spec Q4, Q22): the Mark opened confirmation over the occurrence - occurrence/date/venue, the server-computed projected reach (128 of 150, email 97, WhatsApp 54, SMS 128, inbox 128, counts only and no member list), the frozen template that sends it, and the append-only fact the marker records",
+          "archived": "mockups/_archive/v2-events/39-mark-opened-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "4d8281134382d793d37525b5ead5ae14cb37dae331eef71508beb06d1646627c",
+          "change": "new 2026-12-23 (spec Q4, Q22): the Mark opened confirmation over the occurrence - occurrence/date/venue, the server-computed projected reach (128 of 150, email 97, WhatsApp 54, SMS 128, inbox 128, counts only and no member list), the frozen template that sends it, and the append-only fact the marker records",
+          "archived": "mockups/_archive/v2-events/39-mark-opened-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "8215f29652d1a48feb6e2e060189b02aa785e5670c3f7a7f641cf5a564155136",
+          "change": "new 2026-12-23 (spec Q4, Q22): the Mark opened confirmation over the occurrence - occurrence/date/venue, the server-computed projected reach (128 of 150, email 97, WhatsApp 54, SMS 128, inbox 128, counts only and no member list), the frozen template that sends it, and the append-only fact the marker records"
+        }
+      ]
+    },
+    "40-mark-opened-acknowledgement": {
+      "live": "mockups/v2-events/40-mark-opened-acknowledgement.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "bfd4ded9d6c7d4f254894ae68a3a0f6639ce3116307766696592932871e31cae",
+          "change": "new 2026-12-23 (spec Q22): the same dialog above sms_confirm_threshold - 128 SMS reach against the church’s 100 - so the typed acknowledgement is required: Type 128 to confirm, its hint, and Mark opened unavailable until a count is typed",
+          "archived": "mockups/_archive/v2-events/40-mark-opened-acknowledgement-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "46d51389abe747652ac0a2d27752a132e71ac1d66cdca7d34b325bb8ef1f4b03",
+          "change": "new 2026-12-23 (spec Q22): the same dialog above sms_confirm_threshold - 128 SMS reach against the church’s 100 - so the typed acknowledgement is required: Type 128 to confirm, its hint, and Mark opened unavailable until a count is typed"
+        }
+      ]
+    },
+    "41-mark-opened-no-notice": {
+      "live": "mockups/v2-events/41-mark-opened-no-notice.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "9f44187994d93f2f76a7777449662060394c78f6cc6a429bfea9a2718cafed9b",
+          "change": "new 2026-12-23 (spec Q9, Q22): the “no trigger notice will send” state - no plan in force, so the opening is still recorded, every channel reads 0, the footer’s verb becomes Record the opening, and the copy says a later plan never sends it retroactively",
+          "archived": "mockups/_archive/v2-events/41-mark-opened-no-notice-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "a710dd13033acf75aa72e10399c06f587395ba8e992498014fb0d788c6fefc2d",
+          "change": "new 2026-12-23 (spec Q9, Q22): the “no trigger notice will send” state - no plan in force, so the opening is still recorded, every channel reads 0, the footer’s verb becomes Record the opening, and the copy says a later plan never sends it retroactively",
+          "archived": "mockups/_archive/v2-events/41-mark-opened-no-notice-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "8b071f7c1e4670396851e4c15fd1c08053fdf9daa7a92881e019082b3c54b609",
+          "change": "new 2026-12-23 (spec Q9, Q22): the “no trigger notice will send” state - no plan in force, so the opening is still recorded, every channel reads 0, the footer’s verb becomes Record the opening, and the copy says a later plan never sends it retroactively"
+        }
+      ]
+    },
+    "42-scheduled-open": {
+      "live": "mockups/v2-events/42-scheduled-open.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "b7425ce642601c3d3bd69e50e213f844764a2ffe729a52c87391c11476a67e0d",
+          "change": "new 2026-12-23 (spec Q4 delta): the scheduled opening - date and time empty by rule (there is no default and no automatic schedule) in the event’s timezone, the copy that the tick fires it at the set instant and never before, the officer in charge, and the existing 20 Dec 17:30 schedule with its Clear schedule verb",
+          "archived": "mockups/_archive/v2-events/42-scheduled-open-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "31d78cf8a938bb7ccc75281d224a4c6029ce12539b02c40af70f48878116758a",
+          "change": "new 2026-12-23 (spec Q4 delta): the scheduled opening - date and time empty by rule (there is no default and no automatic schedule) in the event’s timezone, the copy that the tick fires it at the set instant and never before, the officer in charge, and the existing 20 Dec 17:30 schedule with its Clear schedule verb"
+        }
+      ]
+    },
+    "43-void-opening": {
+      "live": "mockups/v2-events/43-void-opening.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "beba46c8d265cc8baa98e0ec8d7997a701f310c31df49d60f101a2d43af5a677",
+          "change": "new 2026-12-23 (spec Q5): voiding the 6 Dec opening - the opened fact’s actor and instant, the required reason, and the effect copy: a pending trigger is suppressed, a sent notice cannot be unsent, both facts remain and no second automatic notice is sent",
+          "archived": "mockups/_archive/v2-events/43-void-opening-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "e9cda3c28460c7f5ecdf6e952d88f05a966faeecf034d6dbf102e9dcfb75c8c3",
+          "change": "new 2026-12-23 (spec Q5): voiding the 6 Dec opening - the opened fact’s actor and instant, the required reason, and the effect copy: a pending trigger is suppressed, a sent notice cannot be unsent, both facts remain and no second automatic notice is sent"
+        }
+      ]
+    },
+    "44-sub-activities": {
+      "live": "mockups/v2-events/44-sub-activities.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "77b5e6ffba783e3dd663d4e57bc996b31f12d84ecec4a6da7bd5d4c20b0da0be",
+          "change": "new 2026-12-23 (spec Q6): one occurrence’s sub-activities panel - Bible study 18:00-19:00 Scheduled and Sermon 19:00 Cancelled with its reason, the venue shown as inherited rather than owned, the Add sub-activity verb, and the note that no automatic notice tells members of a move or a cancellation",
+          "archived": "mockups/_archive/v2-events/44-sub-activities-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "2149f7af877c470b5c6866b6246617a529e29208599e88cc2fe21377b527de34",
+          "change": "new 2026-12-23 (spec Q6): one occurrence’s sub-activities panel - Bible study 18:00-19:00 Scheduled and Sermon 19:00 Cancelled with its reason, the venue shown as inherited rather than owned, the Add sub-activity verb, and the note that no automatic notice tells members of a move or a cancellation",
+          "archived": "mockups/_archive/v2-events/44-sub-activities-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "28e4c75eddbdcf443e7c194733c6eb7653ab0172bd9a93f72011662e6c2f706a",
+          "change": "new 2026-12-23 (spec Q6): one occurrence’s sub-activities panel - Bible study 18:00-19:00 Scheduled and Sermon 19:00 Cancelled with its reason, the venue shown as inherited rather than owned, the Add sub-activity verb, and the note that no automatic notice tells members of a move or a cancellation"
+        }
+      ]
+    },
+    "45-sub-activity-dialog": {
+      "live": "mockups/v2-events/45-sub-activity-dialog.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "b76adf4ea0046a753ebf5292b30a043df78dd6054124173ccce50738fefcf32f",
+          "change": "new 2026-12-23 (spec Q6, Q7): the add/edit sub-activity dialog - short required name, required start, optional end, the inherited venue read-only, and the tick copy (activity_start within 15 minutes; nothing after the start; a retime or cancel before it moves or stops the pending notice; no automatic change notice)",
+          "archived": "mockups/_archive/v2-events/45-sub-activity-dialog-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "509be11ad08e9aab4af6da1a577dac0f6f699bc69ab33436ef92e30640482b5d",
+          "change": "new 2026-12-23 (spec Q6, Q7): the add/edit sub-activity dialog - short required name, required start, optional end, the inherited venue read-only, and the tick copy (activity_start within 15 minutes; nothing after the start; a retime or cancel before it moves or stops the pending notice; no automatic change notice)"
+        }
+      ]
+    },
+    "46-sub-activity-cancel": {
+      "live": "mockups/v2-events/46-sub-activity-cancel.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "edbbda33b17c9e7aaf8eec31be98fa99b0321b48a46543f2aad149ce650faed4",
+          "change": "new 2026-12-23 (spec Q7): the cancel confirmation - cancelled and never deleted, the optional reason kept on the history, its pending activity_start notice stopped if it has not fired, and no automatic notice to members",
+          "archived": "mockups/_archive/v2-events/46-sub-activity-cancel-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "e6bbb8b23d6338c3521e972c7e6820bc47f4a966865f0121fef0744e01c866be",
+          "change": "new 2026-12-23 (spec Q7): the cancel confirmation - cancelled and never deleted, the optional reason kept on the history, its pending activity_start notice stopped if it has not fired, and no automatic notice to members"
+        }
+      ]
+    },
+    "47-occurrence-media": {
+      "live": "mockups/v2-events/47-occurrence-media.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "58181d3b70a25d3bb35cb214310e94db88be587b865aa419ab6c93b9f5c13cee",
+          "change": "new 2026-12-23 (spec Q8, Q16, Q18): the occurrence media panel - four items across draft, published and withdrawn with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision, and the row verbs Post / Edit / Replace / Withdraw; the footnote states the one-shot media_posted and the 404 a withdrawal leaves",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "4f29727090d41c6ae17a0ba83d14cfebeaadd139f28a55628c1fd704e9523f23",
+          "change": "new 2026-12-23 (spec Q8, Q16, Q18): the occurrence media panel - four items across draft, published and withdrawn with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision, and the row verbs Post / Edit / Replace / Withdraw; the footnote states the one-shot media_posted and the 404 a withdrawal leaves",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-23",
+          "sha256": "25f2ea2671a30ec93626b02b1b9f87de1a78d96de12a2d032820b9cb570dee1b",
+          "change": "new 2026-12-23 (spec Q8, Q16, Q18): the occurrence media panel - four items across draft, published and withdrawn with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision, and the row verbs Post / Edit / Replace / Withdraw; the footnote states the one-shot media_posted and the 404 a withdrawal leaves",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-24",
+          "sha256": "054b0114bd2a2d3f1805f6337bb3103613938126c82a01f8302c8b9fb9757a1e",
+          "change": "new 2026-12-23 (spec Q8, Q16, Q18): the occurrence media panel - four items across draft, published and withdrawn with title, link or PDF type, the sub-activity scope, posted and visible-until instants and the revision, and the row verbs Post / Edit / Replace / Withdraw; the footnote states the one-shot media_posted and the 404 a withdrawal leaves"
+        }
+      ]
+    },
+    "48-media-add": {
+      "live": "mockups/v2-events/48-media-add.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "9f1842b4bd8c335a377fbf577e2623fe552e1c6c051ae11b24192504b75d7661",
+          "change": "new 2026-12-23 (spec Q15, Q16, Q17): the add-item dialog - the HTTPS-link or PDF-upload choice, the link field, a short required title, the description with its 280-character count, the sub-activity scope, the optional visible-until, Copy to future occurrences with its own-token copy, and the shareable-by-link / no-member-personal-data warning",
+          "archived": "mockups/_archive/v2-events/48-media-add-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "055c291724198a824eb2dc83f6cbf5af4aa53503eef342ddfef72e538c62ab8d",
+          "change": "new 2026-12-23 (spec Q15, Q16, Q17): the add-item dialog - the HTTPS-link or PDF-upload choice, the link field, a short required title, the description with its 280-character count, the sub-activity scope, the optional visible-until, Copy to future occurrences with its own-token copy, and the shareable-by-link / no-member-personal-data warning"
+        }
+      ]
+    },
+    "49-media-post": {
+      "live": "mockups/v2-events/49-media-post.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "70c535654d007b4d78e956984b5b64e5ceefbda4d9918b940eaffabfec577548",
+          "change": "new 2026-12-23 (spec Q22): the Post confirmation for a draft PDF - occurrence and date, the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires",
+          "archived": "mockups/_archive/v2-events/49-media-post-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "0b6852deadbbb8ebed8e7772ff4e4857b438822f1634e97abb9dc88dfdc34c1e",
+          "change": "new 2026-12-23 (spec Q22): the Post confirmation for a draft PDF - occurrence and date, the projected reach per channel, the copy that the notice carries the title and the short link while WhatsApp carries the title alone and no file is attached on any channel, and the typed acknowledgement 128 SMS requires"
+        }
+      ]
+    },
+    "50-media-post-no-notice": {
+      "live": "mockups/v2-events/50-media-post-no-notice.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "945b327649eb9a0ce91c7c57cfc93aa44b26898dff289ad182c6ac5e5e60227c",
+          "change": "new 2026-12-23 (spec Q9): Post with the frozen revision carrying no media_posted content - the fact is recorded, every channel reads 0, nothing is queued, and the item is still visible at its link; Post stays available",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "7ad878d32c18c33be416a40f2d8f6eda27c271be24c6e936a40f35189cdde628",
+          "change": "new 2026-12-23 (spec Q9): Post with the frozen revision carrying no media_posted content - the fact is recorded, every channel reads 0, nothing is queued, and the item is still visible at its link; Post stays available",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "58dba0178de1ec1ddefbf346ac4335c3dc097250ded34cf63f106e0d03bd6945",
+          "change": "new 2026-12-23 (spec Q9): Post with the frozen revision carrying no media_posted content - the fact is recorded, every channel reads 0, nothing is queued, and the item is still visible at its link; Post stays available"
+        }
+      ]
+    },
+    "51-media-withdraw": {
+      "live": "mockups/v2-events/51-media-withdraw.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "4454fde8633a7c2d54d6e78cdc090e367b7b9a5b4b68980149a26f0952e213e5",
+          "change": "new 2026-12-23 (spec Q8, Q18): the withdraw dialog - the optional reason, the optional visible-until (a date keeps it live until then instead of stopping it now), and the effect copy: the link answers 404, the item leaves USSD and the member’s list, and the row and its revision are kept",
+          "archived": "mockups/_archive/v2-events/51-media-withdraw-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "ba7c822f3f632745c9050c30046b31815bc2c7c07b96eec746e40852734c7442",
+          "change": "new 2026-12-23 (spec Q8, Q18): the withdraw dialog - the optional reason, the optional visible-until (a date keeps it live until then instead of stopping it now), and the effect copy: the link answers 404, the item leaves USSD and the member’s list, and the row and its revision are kept"
+        }
+      ]
+    },
+    "52-occurrence-readonly": {
+      "live": "mockups/v2-events/52-occurrence-readonly.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-23",
+          "sha256": "42c3e7d931fccaa4ad79ad76855a548e37b8291bc9354dfdd05bd3458b31d621",
+          "change": "new 2026-12-23 (spec Q21, Q8): a cancelled occurrence read-only - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and both panels drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-23",
+          "sha256": "8beea813b18394b2f094863723a4919f65a15276f59505a310cade46c538ad60",
+          "change": "new 2026-12-23 (spec Q21, Q8): a cancelled occurrence read-only - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and both panels drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-23",
+          "sha256": "2b6858819d10c9e24fd49a82d08ee8d5905b06715da5c4336615255db2075d9d",
+          "change": "new 2026-12-23 (spec Q21, Q8): a cancelled occurrence read-only - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and both panels drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v3.png"
+        },
+        {
+          "version": 4,
+          "at": "2026-12-24",
+          "sha256": "6e35982837ad52f8425234c8576fc02c032692eedf51674b05b1902f257f532b",
+          "change": "new 2026-12-23 (spec Q21, Q8): a cancelled occurrence read-only - 20 Dec cancelled with its pending opening cleared, the banner giving the reason, and both panels drawn without a write verb and with a Read-only chip, stating that nothing is surfaced or deleted and that an archived event reads the same way"
+        }
+      ]
+    },
+    "53-occurrence-row-menu": {
+      "live": "mockups/v2-events/53-occurrence-row-menu.png",
+      "versions": [
+        {
+          "version": 1,
+          "at": "2026-12-24",
+          "sha256": "b655f100f1dd4d0f7096a58f40917de9224bf186fe95d9475a4891ec0f804ebc",
+          "change": "new 2026-12-24 (owner ruling on the row affordance): the occurrence row menu drawn open on today’s date - Mark opened, Sub-activities, Media, the separator and the destructive Cancel - with the panel’s clip lifted so the card is whole, while every other row keeps its menu closed and its compact height",
+          "archived": "mockups/_archive/v2-events/53-occurrence-row-menu-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "8a45dda9a70c95511e2b201461569615c23c48c7e478e56e40165f86ccff7719",
+          "change": "new 2026-12-24 (owner ruling on the row affordance): the occurrence row menu drawn open on today’s date - Mark opened, Sub-activities, Media, the separator and the destructive Cancel - with the panel’s clip lifted so the card is whole, while every other row keeps its menu closed and its compact height",
+          "archived": "mockups/_archive/v2-events/53-occurrence-row-menu-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "ea57fdf5fba0986a6640fc2caba30604590b2a93aacca807bff972f6d60b3c1c",
+          "change": "new 2026-12-24 (owner ruling on the row affordance): the occurrence row menu drawn open on today’s date - Mark opened, Sub-activities, Media, the separator and the destructive Cancel - with the panel’s clip lifted so the card is whole, while every other row keeps its menu closed and its compact height"
         }
       ]
     }

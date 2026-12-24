@@ -29,7 +29,7 @@ const set = 'notifications';
 // officer sees while it is open, and a page-height crop of a fixed overlay shows a dimmed page
 // beneath a dialog that has already scrolled away. 31 keeps a page capture because its dialog sits
 // over the top of the plan page, whose own rows below it are part of the claim.
-const viewportStates = new Set(['44-plan-not-revised', '49-suppression-dialog', '63-plan-design-upload', '64-plan-design-refused', '69-template-publish-dialog']);
+const viewportStates = new Set(['44-plan-not-revised', '49-suppression-dialog', '63-plan-design-upload', '64-plan-design-refused', '69-template-publish-dialog', '82-template-trigger-whatsapp-refused', '83-template-trigger-preview']);
 
 const states = [
   ['27-notifications-deliveries', 're-cut 2026-12-11 (owner-directed verb reconciliation, round notifications-deliveries-drawer; N-12/FR-53): the page verb is reworded to the spec/built Retry the retryable failures (12), replacing Retry all failed (12), because only retryable rows are offered and FR-45 forbids retrying a terminal failure; everything else is unchanged from v20'],
@@ -87,6 +87,14 @@ const states = [
   ['66-plan-deliveries', 're-cut 2026-12-16 (fixture resolution grill, owner all-yes; spec 5a11f0a9): the newer-ready line now names Revise, not Re-freeze — r8 adds the 2-day Reminder, so it changes the schedule; Revise adopts it, writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Everything else in the drawing is the previous cut’s'],
   ['68-plan-revisions', 're-cut 2026-12-16 (fixture resolution grill, owner all-yes; spec 5a11f0a9): the newer-ready line now names Revise, not Re-freeze — r8 adds the 2-day Reminder, so it changes the schedule; Revise adopts it, writes plan revision r5 and rematerialises the future instances, and sent history is untouched. Everything else in the drawing is the previous cut’s'],
   ['69-template-publish-dialog', "re-cut 2026-12-16 (inner-tabs wave under the signed pair 39 v26 / 39f v3; backdrop only, and the frame stays 1440 x 900): the page behind the publish confirmation is 39 v26 — the page-level strip landing on Schedule 4, the card under it and the rail — replacing the retired wrapper panel; the dialog, its MessageBar, the compiled list, the required reason with its counter and the disabled Publish are the previous cut’s"],
+  /*
+   * The occurrence-media round (2026-12-23): the template editor's trigger content and its closed
+   * atoms, the WhatsApp refusal, and the plan preview's three trigger kinds (spec Q9, Q14, Q22).
+   */
+  ['80-template-trigger-kinds', 'new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor'],
+  ['81-template-trigger-variables', 'new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert'],
+  ['82-template-trigger-whatsapp-refused', 'new 2026-12-23 (spec Q14): the media_posted trigger WhatsApp content - the approved template media_post_v1 with two accepted parameters (mediaTitle, subActivityName) and mediaUrl struck out as refused, because WhatsApp carries the title and the sub-activity name only and v1 has no URL-button template; the error line names 422 unsupported_variable and points the link at email, SMS and inbox, and Save is unavailable'],
+  ['83-template-trigger-preview', 'new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone'],
 ];
 
 const browser = await chromium.launch();
