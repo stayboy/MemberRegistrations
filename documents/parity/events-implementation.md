@@ -3,7 +3,7 @@
 **2026-12-01, corrected 2026-12-09.** `signed` means the owner approved the drawing and it is ready to implement. This ledger
 answers the other question, per in-scope state: is the surface **built**, **tested** and **working**?
 
-Scope: the thirty-five `v2-events` states whose drawing source is a page in this set. The notification
+Scope: the fifty-one `v2-events` states whose drawing source is a page in this set. The notification
 states drawn in `mockups/notifications/` are out of scope here: their parity is recorded in
 their own round docs until a notifications ledger exists (see `documents/backlog.md`), and
 `23`/`24-periods-list`/`25`/`26` are drawings with no build, registered against backlog line 24.
@@ -52,6 +52,23 @@ named title. A row cannot rot silently; a rename fails the gate.
 | `26-events-list-filtered-period`          | `EventsListPage.tsx`                                | `ui/src/pages/EventsListPage.dom.test.tsx` :: `filters the rows by search and shows the empty filter state`                                                                  | implemented; search, axis filters, badges, open-ended toggle, non-attended attendance cell and footer counts built and UI-tested                                                                                                                                     |
 | `36-event-detail-standing-add-occurrence` | `EventDetailPage.tsx`                               | `ui/src/pages/EventDetailPage.dom.test.tsx` :: `suppresses capture, headcount, roster and imported rows on a manual non-attended event, and opens the Add occurrence dialog` | implemented; venue-keyed non-attended occurrences, Add occurrence dialog (date, venue, subject, 0/1/2 linked members, distinct life-event date) and cancel by id built and UI-tested                                                                                 |
 | `37-event-plan-preview-member-date`       | `EventPlanPage.tsx`                                 | `tests/api/member-calendar.test.ts` :: `targets one member per occurrence and skips on life_event_opt_out after the channel block`                                           | implemented; projected member-date sends and 300-send warning on plan/template preview, plan warning UI, EventStrip badges and (date, venue                                                                                                                          | member) Instances grouping built and tested |
+
+| `38-occurrence-surfaces` | `EventDetailPage.tsx` | - | not implemented; tabbed detail with date-link rows, kebab status matrix and grid date filter drawn in round `occurrence-media-portal`, build pending owner signature |
+| `39-mark-opened` | `EventDetailPage.tsx` | - | not implemented; Mark opened confirmation with projected counts drawn, build pending |
+| `40-mark-opened-acknowledgement` | `EventDetailPage.tsx` | - | not implemented; typed acknowledgement over the SMS threshold drawn, build pending |
+| `41-mark-opened-no-notice` | `EventDetailPage.tsx` | - | not implemented; record-only no-notice opening drawn (no plan in force), build pending |
+| `42-scheduled-open` | `EventDetailPage.tsx` | - | not implemented; explicit future-only scheduled open dialog drawn, build pending |
+| `43-void-opening` | `EventDetailPage.tsx` | - | not implemented; void opening with required reason drawn, build pending |
+| `44-sub-activities` | `EventDetailPage.tsx` | - | not implemented; Sub-activities tab with inherited venue drawn, build pending |
+| `45-sub-activity-dialog` | `EventDetailPage.tsx` | - | not implemented; sub-activity add/edit dialog drawn, build pending |
+| `46-sub-activity-cancel` | `EventDetailPage.tsx` | - | not implemented; cancel sub-activity confirmation drawn, build pending |
+| `47-occurrence-media` | `EventDetailPage.tsx` | - | not implemented; Media tab Draft/Live/Ended list drawn, build pending |
+| `48-media-add` | `EventDetailPage.tsx` | - | not implemented; compact add-media dialog with PDF dropzone and Copy to future drawn, build pending |
+| `49-media-post` | `EventDetailPage.tsx` | - | not implemented; Post live confirmation with counts and typed ack drawn, build pending |
+| `50-media-post-no-notice` | `EventDetailPage.tsx` | - | not implemented; Post live with no trigger content (record-only) drawn, build pending |
+| `51-media-withdraw` | `EventDetailPage.tsx` | - | not implemented; Stop sharing confirmation drawn, build pending |
+| `52-occurrence-readonly` | `EventDetailPage.tsx` | - | not implemented; cancelled occurrence read-only panels drawn, build pending |
+| `53-occurrence-row-menu` | `EventDetailPage.tsx` | - | not implemented; open occurrence-row kebab menu drawn, build pending |
 
 ## The notification states U1a built
 

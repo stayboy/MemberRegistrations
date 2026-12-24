@@ -2,7 +2,7 @@
 
 |                        |                                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — round opened 2026-12-23; mocks to be cut and signed before worker dispatch                                                     |
+| Status                 | OPEN — 32 round-2 mock states cut, catalogued `target`, §10a ACCEPT; owner signature pending before worker dispatch                   |
 | Tier                   | 2 — multi-file UI behaviour + mocks/baselines + independent review                                                                    |
 | Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
 | Base                   | `def2beb` (merged `main` after PR #393)                                                                                               |
@@ -85,9 +85,13 @@ builds against the new states.
 
 ## Seats
 
-| Seat         | Picked (local) | Window   | Class          | Candidate probed                                        | Basis                                                        |
-| ------------ | -------------- | -------- | -------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
-| mock-builder | 2026-12-23     | off-peak | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe) | off-peak lead per seats.json; peak cline-pass serving second |
+| Seat             | Picked (local) | Window   | Class              | Candidate probed                                          | Basis                                                                                   |
+| ---------------- | -------------- | -------- | ------------------ | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| mock-builder     | 2026-12-23     | off-peak | `mock-builder`     | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe)   | off-peak lead per seats.json; peak cline-pass serving second                            |
+| grill-flash      | 2026-12-23     | off-peak | `grill-flash`      | `ollama-cloud/deepseek-v4.1-flash:1214` — answered        | arrangement grill (occurrence-row affordance), `grill-me` loaded                        |
+| mock-builder     | 2026-12-24     | peak     | `mock-builder`     | `ollama-cloud/deepseek-v4.1-flash:1017` fixture session   | already-dispatched session continued across the peak boundary; served all redraw passes |
+| protected-writer | 2026-12-24     | peak     | `protected-writer` | `cline-pass/cline-pass/deepseek-v4.1-flash-1017` — served | peak lead; catalogue target passes, re-pins and §10a note fixes                         |
+| reviewer-pro     | 2026-12-24     | peak     | `reviewer-pro`     | `ollama-cloud/mimo-v2.6-pro` — ACCEPT                     | peak lead; §10a REWORK (narrow) then confirmation ACCEPT on final bytes `347ca0c2…`     |
 
 Peak window (owner note, 2026-12-24 13:27 local): 12:00–18:00 Mon–Fri now applies to model selection for
 fresh dispatches — `worker-flash`/`grill-flash`/`git-executor` free rung first where listed (free rung
@@ -97,13 +101,54 @@ dispatched model.
 
 ## Mock sign-off
 
-Pending: round-2 portal mocks to be cut and presented for the owner's signature.
+32 round-2 states catalogued `target` in `documents/mock-claims/v2-events.json` (§10a ACCEPT on
+`347ca0c22b1e2b1eb19387b4d3a3836888020f38bca0b0357a125fd4f4338ad3`, peak `mimo-v2.6-pro`, after one narrow
+REWORK pass closed). **Owner signature pending** — no worker dispatch until signed. Image folders:
+`mockups/v2-events/` and `mockups/notifications/` (tracked in origin; base `main` links in
+`documents/mock-links.md`).
 
-Mock coverage: pending
+| Surface                 | Mock                                                             | Capture                                            | sha256                                                             | Signer  | Date | Verdict                          |
+| ----------------------- | ---------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------ | ------- | ---- | -------------------------------- |
+| event-detail            | `mockups/v2-events/02-event-detail.png`                          | pending (prev `event-detail.png`)                  | `163a12939ef04d9fd252d8f9ade29c398588846ad55f6a4bba74970496126444` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/27-cancel-occurrence.png`                     | pending                                            | `310e04e20f2c81ec478ef4982229c5d309c75fa02d24525955f63d9027d30a1d` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/13-event-detail-draft.png`                    | pending (prev `event-detail-draft.png`)            | `a2b3d5e9187633f73b55342f03eebdad524a70a401354911b35a5c5692570dc5` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/13b-event-detail-offerings-empty.png`         | pending                                            | `5a2057041f4f9af9bdc12de94eb47d839ba805a156ee8acba937431be123cf86` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/13c-attach-offering-picker.png`               | pending                                            | `a2c106cdce05c88653e0d5848a96d73d1859dc79cefd469d1d74a6efbce7a932` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/14-event-detail-archived.png`                 | pending                                            | `5a5d4b76b5757dcefbe54ee7c3061056858d250a7cbcfb64d6dcdfda79cb7df8` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/22-event-detail-period.png`                   | pending (prev `event-detail-period.png`)           | `1dd341fa1d38dafdf7daea6092a26e3234e9e54186e8b3128ee5fc317804f4f0` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/28-publish-pick-dialog.png`                   | pending (prev `event-publish-pick-dialog.png`)     | `fb4dd216a76726b7dc31432d32d654019ea189aa70218639188f6765057d81d2` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/29-publish-acknowledgement.png`               | pending (prev `event-publish-acknowledgement.png`) | `f114d9e34b843e655ea4ac5d456d5d2436e5c89ef738d75317b4d6f1040766ab` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/30-publish-held.png`                          | pending (prev `event-publish-held.png`)            | `b597589ece52c526a1f43461ac170a1656cc7c8ad7491b7804621baf8e9e6884` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/31-publish-opened.png`                        | pending (prev `event-publish-opened.png`)          | `22563615130376c0ec17d48635bdc1aeed0639726aad31c99d3085ca5c63be6d` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/32-publish-refused.png`                       | pending (prev `event-publish-refused.png`)         | `fc06efc4d6f02a22f1bf499b7af15735779ec801b90d0a68b68d3d5d12bc79d1` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/38-occurrence-surfaces.png`                   | pending                                            | `91549d91a531c8c9c5a33875d7cfb20618db9c1b94c27722d426c972daa2220f` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/39-mark-opened.png`                           | pending                                            | `d15ec14a63dbe7d58a19478dc56a138b5f99926bb6d1b3cf9f5c9043af96ec6c` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/40-mark-opened-acknowledgement.png`           | pending                                            | `73585974186f174d2fd7946287807078e1ab7922b2182220c7f6050baf7a444b` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/41-mark-opened-no-notice.png`                 | pending                                            | `4b116de393591406a5edfcf21e949392aca3a4f1fa7dbe8fc95dd54d28b00799` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/42-scheduled-open.png`                        | pending                                            | `acebcd1c45ae01611485257a93971084da8d9e863d71498aa1de919f7676ed73` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/43-void-opening.png`                          | pending                                            | `a38544616cedfc5a23e64d4978036936bbdd6110b14874cc03b99667a3896c0f` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/44-sub-activities.png`                        | pending                                            | `5ee9d78ef58ab830cc94769f7e5cf7e27f28f9cb8e60228322e1a6be40f62452` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/45-sub-activity-dialog.png`                   | pending                                            | `bfb5cfd82e30c2d17ac322d4deab7b4677d6fd4b2c5e9bfe79051f9002fa8f05` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/46-sub-activity-cancel.png`                   | pending                                            | `7016afb62012ac14ed8842f1f65e81fb26f4a0590f240c1e0ff5d8fc1785efca` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/47-occurrence-media.png`                      | pending                                            | `dbd12a711641f01af26da6370b28887081d99501ba707e60e6b287140aaf1c61` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/48-media-add.png`                             | pending                                            | `8dfe762beddde4de0bd58b0683c8c1e48c6b0d69a13c0033317312b1b491eb7c` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/49-media-post.png`                            | pending                                            | `9327269d87c5ff39a11d3d7410be6df4796e0f8c0db4f8e7dac69c26d82379be` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/50-media-post-no-notice.png`                  | pending                                            | `05ff13f2a2944249563dc9c9fa6129f4a0473af929108e575eb63930c12d15c2` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/51-media-withdraw.png`                        | pending                                            | `4d52a2cf56d32f19c604420eceba81633638b097f0a1bbf50d25eb8421343758` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/52-occurrence-readonly.png`                   | pending                                            | `7190d596e19f61b3306094072106fc36624ec80098f5d372b978dba10da2d821` | pending | -    | target — pending owner signature |
+| event-detail            | `mockups/v2-events/53-occurrence-row-menu.png`                   | pending                                            | `ce2c4be7371642bf5a63f72f7d6e5a4640d41b7852300560dd0141aebbf1897d` | pending | -    | target — pending owner signature |
+| notifications-templates | `mockups/notifications/80-template-trigger-kinds.png`            | pending                                            | `715f3c83a178b9f3a52982585c702ac262951bba14d8904acc8f49b0fcc4b20d` | pending | -    | target — pending owner signature |
+| notifications-templates | `mockups/notifications/81-template-trigger-variables.png`        | pending                                            | `b28368abc07338582f88fff5fb45a004a8a41b7637bce7c63abbbda3e8ceb72d` | pending | -    | target — pending owner signature |
+| notifications-templates | `mockups/notifications/82-template-trigger-whatsapp-refused.png` | pending                                            | `37fa58322dd9811e1eb3e991eca4e84ee231cda794c076dcb1401595c2e79de0` | pending | -    | target — pending owner signature |
+| notifications-templates | `mockups/notifications/83-template-trigger-preview.png`          | pending                                            | `94e2a3035094b24c8a565f01a38d3a4214f63b9474197f9400434848d8396552` | pending | -    | target — pending owner signature |
+
+Mock coverage: claimed 37 · e2e-only 2 · deferred 2 · prose 3 (v2-events set)
 
 ## Mock parity
 
-Pending: states not yet cut.
+Not yet compared: no build exists for the new surfaces. Baselines recapture in the worker build phase
+against these signed drawings (see Plan step 4); `previousBaseline` pointers in the catalogue preserve
+the prior baseline names for `02`, `13`, `22`, `28`–`32` until then.
 
 ## Plan
 
@@ -136,7 +181,7 @@ Acceptance criteria:
 
 Base (branch cut from merged `main` `def2beb`, 2026-12-23):
 
-gate-run 2026-12-23T19:09:33.407Z profile=docs steps=4/4 lines=4 bytes=730
+gate-run 2026-12-24T14:27:50.816Z profile=docs steps=4/4 lines=4 bytes=730
 
 ## Acceptance
 
@@ -151,3 +196,12 @@ Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pen
 - Round opened on the owner's "Go to round 2" (2026-12-23) after PR #393 merged; off-peak window
   (19:0x local). The Docker `TEST_DATABASE_URL` frontier and the earlier testing-grill Q1–Q16 are on
   hold/dropped per the owner and do not enter this round.
+- Owner mock review (2026-12-24) superseded the first arrangement in four passes: tabbed detail with
+  right-rail dashboard, then grid date filter with Next 30/60/90 toggles (preset anchoring semantics
+  still open — drawings show only the selected toggle; settle at build), uniform grid pills, per-line
+  headcount, Post live / Stop sharing wording, and the `32`-header/`80`-border defect fixes (the
+  publish generator had failed silently on a stale Draft-pill anchor).
+- §10a catalogue review: REWORK (two note contradictions) → ACCEPT on normalized sha `347ca0c2…`;
+  two P3 one-word note nits queued for the next catalogue touch (30/31 "draft detail" boilerplate on
+  active backdrops; 38 compact headcount shorthand). 23 pre-existing stale/missing older signed pins
+  (+ `06` missing source) disclosed to `documents/backlog.md`, outside this diff.
