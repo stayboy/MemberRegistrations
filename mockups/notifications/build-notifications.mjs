@@ -1903,7 +1903,7 @@ const triggerRows = [
     },
   },
   {
-    name: 'Media posted',
+    name: 'Media live',
     code: 'media_posted',
     when: 'an item is <b>posted</b>',
     resolves: 'on the commit · held to the first opening outside quiet hours',
@@ -1944,6 +1944,14 @@ ${channelLines(row, index, () => `the ${row.name} trigger`)}
 const triggerCss = `
       .slot-grid.triggers .slot-head, .slot-grid.triggers .slot-main { grid-template-columns: 150px 236px minmax(0, 1fr); }
       .slot-grid.triggers { margin-top: 2px; }
+      /* A long reference list pages at 20 names, like every grid in the set. */
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); }
+      .pager-line { font-size: 11.5px; color: var(--muted); }
+      .pager-verbs { display: flex; gap: 6px; }
+      .kind-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .kind-picker .chip { border: 1px solid var(--line); background: var(--surface); }
+      .kind-picker .chip.active { background: var(--field); border-color: var(--control-line); font-weight: 600; }
+      .kind-note { color: var(--muted); font-size: 11.5px; }
       /* A refused WhatsApp parameter: the atom is legal elsewhere, so it is struck rather than hidden. */
       .param-row.refused .mono { color: #a4262c; text-decoration: line-through; }
 `;
@@ -1957,7 +1965,7 @@ const triggerCss = `
  * ------------------------------------------------------------------------------------------ */
 const triggerWhatsAppDialog = () => `      <div class="overlay page">
         <div class="dialog" style="width: 900px">
-          <div class="dialog-head"><h2>Media posted · WhatsApp</h2><button class="dialog-close" aria-label="Close">×</button></div>
+          <div class="dialog-head"><h2>Media live · WhatsApp</h2><button class="dialog-close" aria-label="Close">×</button></div>
           <div class="wizard-body">
             <nav class="v-stepper" aria-label="Form steps">
               <div class="v-step done"><div class="bubble">${tick}</div><div class="v-label"><b>Kind</b><span>media_posted · no slot</span></div></div>
@@ -2026,15 +2034,19 @@ const triggerPreviewRow = ({ name, code, when, subject, email, sms, whatsapp, wh
               </div>`;
 
 const triggerPreviewOverlay = () => `      <div class="overlay page">
-        <div class="dialog" style="width: 1080px">
+        <div class="dialog" style="width: 980px">
           <div class="dialog-head"><h2>Preview · Sunday announcement r8</h2><button class="dialog-close" aria-label="Close">×</button></div>
           <div class="dialog-body" style="gap:8px">
-            <p class="dialog-context">The three trigger kinds, each on the four channels the revision carries, on one labelled sample. It writes nothing, calls no provider and carries no member's data.</p>
+            <p class="dialog-context">One trigger kind at a time, on the four channels the revision carries, on one labelled sample. It writes nothing, calls no provider and carries no member's data.</p>
             <div class="pv-summary">
               <span><b>${triggerSample.facts}</b></span>
-              <span>sub-activity <b>${triggerSample.sub}</b></span>
-              <span>media <b>${triggerSample.media}</b> · <span class="mono">${triggerSample.shortUrl}</span></span>
               <span><b>${triggerSample.recipients}</b> recipients · email <b>${triggerSample.email}</b> · WhatsApp <b>${triggerSample.whatsapp}</b> · SMS <b>${triggerSample.sms}</b> · inbox <b>${triggerSample.inbox}</b></span>
+            </div>
+            <div class="kind-picker" role="tablist" aria-label="Trigger kind">
+              <button class="chip active" role="tab" aria-selected="true">Occurrence opened</button>
+              <button class="chip" role="tab" aria-selected="false">Sub-activity start</button>
+              <button class="chip" role="tab" aria-selected="false">Media live</button>
+              <span class="kind-note">1 of 3 · choose a kind to read its render</span>
             </div>
 ${triggerPreviewRow({
   name: 'Occurrence opened',
@@ -2045,41 +2057,12 @@ ${triggerPreviewRow({
   sms: 'Sunday Service has started. Join us at the Auditorium.',
   whatsapp: 'service_opened_v1 · Sunday Service · 6 Dec 2026 · Auditorium',
 })}
-${triggerPreviewRow({
-  name: 'Sub-activity start',
-  code: 'activity_start',
-  when: 'Bible study reaches 09:30 · from the tick, within 15 minutes',
-  subject: 'Bible study begins now',
-  email: 'Bible study begins now, in the Auditorium.',
-  sms: 'Bible study starts now at the Auditorium.',
-  whatsapp: 'study_start_v1 · Bible study · Sunday Service · 09:30',
-})}
-${triggerPreviewRow({
-  name: 'Media posted',
-  code: 'media_posted',
-  when: 'posted at 10:15 · held to the first opening outside quiet hours',
-  subject: 'Order of service is ready',
-  email: 'Order of service is ready — /m/9c1e',
-  sms: 'Order of service: /m/9c1e',
-  whatsapp: 'media_post_v1 · Order of service · Bible study',
-  whatsappNote: 'No link parameter: WhatsApp carries the title and the sub-activity name only.',
-})}
             <p class="note" style="margin:2px 0 0"><b>No file is attached on any channel.</b> A PDF or a link is reached through its short first-party URL in the email, SMS, inbox and USSD body; WhatsApp carries the title alone, because v1 has no URL-button template. The trigger content is frozen with the revision, so this render is what a plan in force would send.</p>
           </div>
           <div class="dialog-foot"><p class="note" style="margin-right:auto">Sample values only · the occurrence, the sub-activity and the item are the sample's, not a member's.</p><button class="btn">Close</button></div>
         </div>
       </div>`;
 
-
-/* --------------------------------------------------------------------------------------------
- * 49 - the Add a send control dialog, over the in-force plan page (28).
- *
- * The axis comes first, then that axis's own value, because the three do not share one list: a kind
- * is a whole announcement on every channel, a slot is one position in a kind, and a channel is one
- * delivery surface - the inbox is not one (FR-90, FR-91). Drawn with the Slot axis chosen and the
- * second reminder named by kind and position, never by an id. The note is optional and the control
- * reaches only work not yet sent (FR-90, FR-92).
- * ------------------------------------------------------------------------------------------ */
 const suppressionOverlay = `      <div class="overlay page">
         <div class="dialog" style="width: 660px">
           <div class="dialog-head"><h2>Add a send control</h2><button class="dialog-close" aria-label="Close">×</button></div>
@@ -3118,6 +3101,7 @@ const templateEditor = ({
      46, 47, 48, 69) keep their tabs, head markup and rail, and therefore their bytes. */
   const slotsTab = revisionsInTabs ? tab === 'slots' : tab !== 'vars';
   const varsTab = tab === 'vars';
+  const triggersTab = triggerContent && tab === 'triggers';
   const revsTab = revisionsInTabs && tab === 'revs';
   const exceptRows = [['Event', 'The Carol Service']];
   const includeCount = includeRows.length === 0 ? '0 rows · global' : `${includeRows.length} include`;
@@ -3255,6 +3239,7 @@ ${revisionsInTabs
   ? `      <div class="plan-tabs editor-tabs" role="tablist" aria-label="Schedule, content and revisions">
         <button role="tab" aria-selected="${String(slotsTab)}" aria-controls="pane-schedule" id="tab-schedule">Schedule<span class="n">${editorSlots.length}</span></button>
         <button role="tab" aria-selected="${String(varsTab)}" aria-controls="pane-vars" id="tab-vars">Content Variables<span class="n">${variables.count}</span></button>
+        ${triggerContent ? `<button role="tab" aria-selected="${String(triggersTab)}" aria-controls="pane-triggers" id="tab-triggers">Triggers<span class="n">3</span></button>` : ''}
         <button role="tab" aria-selected="${String(revsTab)}" aria-controls="pane-revs" id="tab-revs">Revisions<span class="n">4</span></button>
       </div>
       <div class="panel-pane" id="pane-schedule" role="tabpanel" aria-labelledby="tab-schedule"${slotsTab ? '' : ' hidden'}>
@@ -3263,7 +3248,6 @@ ${panel(
   '',
   `${slotMatrix(editorSlots, built)}
         <p class="note" style="margin-top:10px">${built ? builtScheduleNote : 'Every row above the hairline is one slot: the kind, the offset written in words against its anchor and the instant it resolves for Sunday Service - so <b>each occurrence</b> and <b>the event</b> read differently (FR-70, AC-96) - then one labelled line per channel the slot carries. A channel with no body and no inheritance is omitted, so three empty channels take no width; the whole line opens that channel\'s editor, so nothing expands in place, and <b>Inherits</b> means the slot sends the first slot of its kind\'s content (FR-68, FR-70, FR-76). The <b>Inbox</b> is the last line wherever the slot carries SMS, reading <b>from SMS</b> or <b>own · n screens</b>, because it inherits the slot\'s SMS body unless customised; a slot with no SMS body reads <b>no SMS body</b> (FR-70, FR-84). The church’s standard shape is a <b>preset</b> in <span class="mono">notification_defaults.slots</span>: create copies its five slots and the officer edits them, so there is no pattern record, no provenance and no re-take (FR-31, FR-56). <b>Change</b> is not a slot and has no row in the schedule: the revision carries its body, and the plan offers it as a trigger with what changed and a reason (FR-70, FR-95).'}</p>
-${triggerContent ? triggerBlock() : ''}
 ${saveFootnote}`,
   '',
   '<span class="meta">4 of 20 slots · 3 kinds · 1 inherits</span><div class="right"><button class="btn small">Add a slot</button></div>',
@@ -3275,12 +3259,16 @@ ${panel(
   '',
   `        <p class="body-tag">Sixteen body names, filtered by the kinds this revision carries - a variable is typed into the body as <span class="mono">{{name}}</span>, and nothing here inserts it.</p>
 ${variables.html}
+        <div class="pager"><span class="pager-line">Showing 1–${variables.count} of ${variables.count} · 20 per page</span><span class="pager-verbs"><button class="btn small" disabled aria-disabled="true">Previous</button><button class="btn small" disabled aria-disabled="true">Next</button></span></div>
         <p class="note" style="margin:10px 0 0">A reference, not a control: the body keeps the <span class="mono">{{atoms}}</span> typed into it and nothing inserts one for you, so a name that is not on this list is refused <code>422 unknown_variable</code> at save (FR-88). <span class="mono">reminderNumber</span> and <span class="mono">reminderCount</span> resolve on a reminder body only; <span class="mono">{{flierUrl}}</span> is available to email’s plain-text alternative only and is not one of the sixteen; <span class="mono">image</span> left the node set - the flier is the image. The member atoms resolve per recipient at fan-out; every other atom is frozen into the document at send (FR-78, N-12).</p>
 ${saveFootnote}`,
   '',
   '<span class="meta">16 names · 2 groups</span>',
 )}
       </div>
+${triggerContent ? `      <div class="panel-pane" id="pane-triggers" role="tabpanel" aria-labelledby="tab-triggers"${triggersTab ? '' : ' hidden'}>
+        ${triggerBlock()}
+      </div>` : ''}
       <div class="panel-pane" id="pane-revs" role="tabpanel" aria-labelledby="tab-revs"${revsTab ? '' : ' hidden'}>
 ${panel(
   '',
@@ -5666,9 +5654,8 @@ const files = [
   [
     '80-template-trigger-kinds',
     'the template editor, the three trigger kinds under the slots',
-    templateEditor({ built: true, revisionsInTabs: true, triggerContent: true })
-      .replace(/4 slots(.{1,4})3 kinds/, '4 slots$13 triggers')
-      .replace(/4 of 20 slots(.{1,4})3 kinds/, '4 of 20 slots$13 triggers'),
+    templateEditor({ built: true, revisionsInTabs: true, triggerContent: true, tab: 'triggers' })
+      .replace(/4 slots(.{1,4})3 kinds/, '4 slots$13 triggers'),
     builtEditorCss + editorU1bCss + editorTabsCss + triggerCss,
     '',
     { section: 'notifications', active: 'Templates' },

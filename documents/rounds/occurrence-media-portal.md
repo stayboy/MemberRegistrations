@@ -89,6 +89,12 @@ builds against the new states.
 | ------------ | -------------- | -------- | -------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
 | mock-builder | 2026-12-23     | off-peak | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe) | off-peak lead per seats.json; peak cline-pass serving second |
 
+Peak window (owner note, 2026-12-24 13:27 local): 12:00–18:00 Mon–Fri now applies to model selection for
+fresh dispatches — `worker-flash`/`grill-flash`/`git-executor` free rung first where listed (free rung
+acceptable), `mock-builder`/`protected-writer` peak lead `cline-pass/cline-pass/deepseek-v4.1-flash-1017`,
+`reviewer-pro` peak lead `ollama-cloud/mimo-v2.6-pro`. A seat session already dispatched continues on its
+dispatched model.
+
 ## Mock sign-off
 
 Pending: round-2 portal mocks to be cut and presented for the owner's signature.

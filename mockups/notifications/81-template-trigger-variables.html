@@ -603,6 +603,14 @@
 
       .slot-grid.triggers .slot-head, .slot-grid.triggers .slot-main { grid-template-columns: 150px 236px minmax(0, 1fr); }
       .slot-grid.triggers { margin-top: 2px; }
+      /* A long reference list pages at 20 names, like every grid in the set. */
+      .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); }
+      .pager-line { font-size: 11.5px; color: var(--muted); }
+      .pager-verbs { display: flex; gap: 6px; }
+      .kind-picker { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .kind-picker .chip { border: 1px solid var(--line); background: var(--surface); }
+      .kind-picker .chip.active { background: var(--field); border-color: var(--control-line); font-weight: 600; }
+      .kind-note { color: var(--muted); font-size: 11.5px; }
       /* A refused WhatsApp parameter: the atom is legal elsewhere, so it is struck rather than hidden. */
       .param-row.refused .mono { color: #a4262c; text-decoration: line-through; }
 </style>
@@ -811,6 +819,7 @@
       <div class="plan-tabs editor-tabs" role="tablist" aria-label="Schedule, content and revisions">
         <button role="tab" aria-selected="false" aria-controls="pane-schedule" id="tab-schedule">Schedule<span class="n">4</span></button>
         <button role="tab" aria-selected="true" aria-controls="pane-vars" id="tab-vars">Content Variables<span class="n">19</span></button>
+        <button role="tab" aria-selected="false" aria-controls="pane-triggers" id="tab-triggers">Triggers<span class="n">3</span></button>
         <button role="tab" aria-selected="false" aria-controls="pane-revs" id="tab-revs">Revisions<span class="n">4</span></button>
       </div>
       <div class="panel-pane" id="pane-schedule" role="tabpanel" aria-labelledby="tab-schedule" hidden>
@@ -887,56 +896,6 @@
               </div>
             </div>
         <p class="note" style="margin-top:10px">Every row is one slot: the kind, the offset in words against its anchor, the instant it resolves for the first matching event, and one labelled line per channel the slot carries. A channel with no body and no inheritance is omitted. Every line opens that channel’s editor in the wizard, and the row’s <b>Edit</b> opens the slot’s message and timing. A later slot of a kind <b>inherits the first</b> slot’s message; <b>Own message</b> copies all four channels - Email, SMS, WhatsApp and Inbox - and the slot then stands alone (FR-70). A slot can be removed only while it is the last of its kind: removing an earlier one would renumber the later slots and strand the messages they own, so remove the later rows first. Slots stay in schedule order - there is no drag and no reorder.</p>
-              <div class="change-sep">Trigger content · 3 kinds, no schedule</div>
-              <div class="slot-grid triggers" aria-label="Trigger content, one row per trigger kind, with the condition it fires on and every channel it carries">
-                <div class="slot-head"><span>Kind</span><span>Fires when</span><span>Content</span></div>
-                <div class="slot-row">
-                  <div class="slot-main">
-                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">1</span><span>Occurrence opened</span></div>
-                    <div class="slot-when">
-                      <div class="off">an officer <b>marks opened</b></div>
-                      <div class="res">on the commit · or at the officer’s set instant, from the tick</div>
-                    </div>
-                    <div class="slot-content">
-                  <button class="slot-line" title="Open the Email editor for the Occurrence opened trigger"><span class="lbl">Email</span><span class="val">Sunday Service is open · join us at {{startTime}} in {{venue}}.</span></button>
-                  <button class="slot-line" title="Open the SMS editor for the Occurrence opened trigger"><span class="lbl">SMS</span><span class="val">{{eventName}} has started. Join us at {{venue}}.</span></button>
-                  <button class="slot-line" title="Open the WhatsApp editor for the Occurrence opened trigger"><span class="lbl">WhatsApp</span><span class="val">service_opened_v1 · {{eventName}}, {{eventDate}}, {{venue}}</span></button>
-                  <button class="slot-line" title="Open the Inbox editor for the Occurrence opened trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="slot-row">
-                  <div class="slot-main">
-                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">2</span><span>Sub-activity start</span></div>
-                    <div class="slot-when">
-                      <div class="off">a sub-activity’s <b>start time</b> is reached</div>
-                      <div class="res">from the tick, within 15 minutes of the start · never for a past start</div>
-                    </div>
-                    <div class="slot-content">
-                  <button class="slot-line" title="Open the Email editor for the Sub-activity start trigger"><span class="lbl">Email</span><span class="val">{{subActivityName}} begins now, in {{venue}}.</span></button>
-                  <button class="slot-line" title="Open the SMS editor for the Sub-activity start trigger"><span class="lbl">SMS</span><span class="val">{{subActivityName}} starts now at {{venue}}.</span></button>
-                  <button class="slot-line" title="Open the WhatsApp editor for the Sub-activity start trigger"><span class="lbl">WhatsApp</span><span class="val">study_start_v1 · {{subActivityName}}, {{eventName}}, {{startTime}}</span></button>
-                  <button class="slot-line" title="Open the Inbox editor for the Sub-activity start trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
-                    </div>
-                  </div>
-                </div>
-                <div class="slot-row">
-                  <div class="slot-main">
-                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">3</span><span>Media posted</span></div>
-                    <div class="slot-when">
-                      <div class="off">an item is <b>posted</b></div>
-                      <div class="res">on the commit · held to the first opening outside quiet hours</div>
-                    </div>
-                    <div class="slot-content">
-                  <button class="slot-line" title="Open the Email editor for the Media posted trigger"><span class="lbl">Email</span><span class="val">{{mediaTitle}} is ready · {{mediaUrl}}</span></button>
-                  <button class="slot-line" title="Open the SMS editor for the Media posted trigger"><span class="lbl">SMS</span><span class="val">{{mediaTitle}}: {{mediaUrl}}</span></button>
-                  <button class="slot-line" title="Open the WhatsApp editor for the Media posted trigger"><span class="lbl">WhatsApp</span><span class="val">media_post_v1 · {{mediaTitle}}, {{subActivityName}}</span></button>
-                  <button class="slot-line" title="Open the Inbox editor for the Media posted trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <p class="note" style="margin-top:10px">A trigger kind is <b>not a slot</b>: it carries no offset, no anchor and no row in the schedule, and its condition is the whole of when it fires. The three kinds are closed - <span class="mono">occurrence_opened</span>, <span class="mono">activity_start</span> and <span class="mono">media_posted</span> - and a revision defines their content beside its slots, never instead of them: a template still needs at least one scheduled slot (FR-70). <b>WhatsApp</b> carries the title and the sub-activity name only, so <span class="mono">{{mediaUrl}}</span> is refused there and allowed in email, SMS, inbox and the USSD body (Q14). <b>Sub-activity start</b> fires from the tick within 15 minutes of the start, and nothing fires for a start already past.</p>
           <p class="note" style="margin:8px 0 0">A save writes a draft <b>beside</b> the ready revision, which keeps serving until the draft is published. A template holds at most one draft: a second save before <b>Publish</b> overwrites r8 in place at the same revision number. Every save carries the revision’s <span class="mono">If-Match</span> - a stale token answers <code>409 template_revision_stale</code>, an absent one <code>422 if_match_required</code> (FR-87).</p>
         </div>
       </section>
@@ -976,10 +935,63 @@
             <div class="var-row"><span class="tok">{{mediaTitle}}</span><span class="what">The posted item's title · Order of service.</span><span class="where">media_posted · every channel</span></div>
             <div class="var-row"><span class="tok">{{mediaUrl}}</span><span class="what">The item's short first-party link · /m/9c1e.</span><span class="where">media_posted · email, SMS, inbox, USSD · refused on WhatsApp</span></div>
           </div>
+        <div class="pager"><span class="pager-line">Showing 1–19 of 19 · 20 per page</span><span class="pager-verbs"><button class="btn small" disabled aria-disabled="true">Previous</button><button class="btn small" disabled aria-disabled="true">Next</button></span></div>
         <p class="note" style="margin:10px 0 0">A reference, not a control: the body keeps the <span class="mono">{{atoms}}</span> typed into it and nothing inserts one for you, so a name that is not on this list is refused <code>422 unknown_variable</code> at save (FR-88). <span class="mono">reminderNumber</span> and <span class="mono">reminderCount</span> resolve on a reminder body only; <span class="mono">{{flierUrl}}</span> is available to email’s plain-text alternative only and is not one of the nineteen; <span class="mono">image</span> left the node set - the flier is the image. The member atoms resolve per recipient at fan-out; every other atom is frozen into the document at send (FR-78, N-12).</p>
           <p class="note" style="margin:8px 0 0">A save writes a draft <b>beside</b> the ready revision, which keeps serving until the draft is published. A template holds at most one draft: a second save before <b>Publish</b> overwrites r8 in place at the same revision number. Every save carries the revision’s <span class="mono">If-Match</span> - a stale token answers <code>409 template_revision_stale</code>, an absent one <code>422 if_match_required</code> (FR-87).</p>
         </div>
       </section>
+      </div>
+      <div class="panel-pane" id="pane-triggers" role="tabpanel" aria-labelledby="tab-triggers" hidden>
+                      <div class="change-sep">Trigger content · 3 kinds, no schedule</div>
+              <div class="slot-grid triggers" aria-label="Trigger content, one row per trigger kind, with the condition it fires on and every channel it carries">
+                <div class="slot-head"><span>Kind</span><span>Fires when</span><span>Content</span></div>
+                <div class="slot-row">
+                  <div class="slot-main">
+                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">1</span><span>Occurrence opened</span></div>
+                    <div class="slot-when">
+                      <div class="off">an officer <b>marks opened</b></div>
+                      <div class="res">on the commit · or at the officer’s set instant, from the tick</div>
+                    </div>
+                    <div class="slot-content">
+                  <button class="slot-line" title="Open the Email editor for the Occurrence opened trigger"><span class="lbl">Email</span><span class="val">Sunday Service is open · join us at {{startTime}} in {{venue}}.</span></button>
+                  <button class="slot-line" title="Open the SMS editor for the Occurrence opened trigger"><span class="lbl">SMS</span><span class="val">{{eventName}} has started. Join us at {{venue}}.</span></button>
+                  <button class="slot-line" title="Open the WhatsApp editor for the Occurrence opened trigger"><span class="lbl">WhatsApp</span><span class="val">service_opened_v1 · {{eventName}}, {{eventDate}}, {{venue}}</span></button>
+                  <button class="slot-line" title="Open the Inbox editor for the Occurrence opened trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="slot-row">
+                  <div class="slot-main">
+                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">2</span><span>Sub-activity start</span></div>
+                    <div class="slot-when">
+                      <div class="off">a sub-activity’s <b>start time</b> is reached</div>
+                      <div class="res">from the tick, within 15 minutes of the start · never for a past start</div>
+                    </div>
+                    <div class="slot-content">
+                  <button class="slot-line" title="Open the Email editor for the Sub-activity start trigger"><span class="lbl">Email</span><span class="val">{{subActivityName}} begins now, in {{venue}}.</span></button>
+                  <button class="slot-line" title="Open the SMS editor for the Sub-activity start trigger"><span class="lbl">SMS</span><span class="val">{{subActivityName}} starts now at {{venue}}.</span></button>
+                  <button class="slot-line" title="Open the WhatsApp editor for the Sub-activity start trigger"><span class="lbl">WhatsApp</span><span class="val">study_start_v1 · {{subActivityName}}, {{eventName}}, {{startTime}}</span></button>
+                  <button class="slot-line" title="Open the Inbox editor for the Sub-activity start trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
+                    </div>
+                  </div>
+                </div>
+                <div class="slot-row">
+                  <div class="slot-main">
+                    <div class="slot-kind"><span class="row-marker" aria-hidden="true">3</span><span>Media live</span></div>
+                    <div class="slot-when">
+                      <div class="off">an item is <b>posted</b></div>
+                      <div class="res">on the commit · held to the first opening outside quiet hours</div>
+                    </div>
+                    <div class="slot-content">
+                  <button class="slot-line" title="Open the Email editor for the Media live trigger"><span class="lbl">Email</span><span class="val">{{mediaTitle}} is ready · {{mediaUrl}}</span></button>
+                  <button class="slot-line" title="Open the SMS editor for the Media live trigger"><span class="lbl">SMS</span><span class="val">{{mediaTitle}}: {{mediaUrl}}</span></button>
+                  <button class="slot-line" title="Open the WhatsApp editor for the Media live trigger"><span class="lbl">WhatsApp</span><span class="val">media_post_v1 · {{mediaTitle}}, {{subActivityName}}</span></button>
+                  <button class="slot-line" title="Open the Inbox editor for the Media live trigger"><span class="lbl">Inbox</span><span class="val inh">from SMS</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="note" style="margin-top:10px">A trigger kind is <b>not a slot</b>: it carries no offset, no anchor and no row in the schedule, and its condition is the whole of when it fires. The three kinds are closed - <span class="mono">occurrence_opened</span>, <span class="mono">activity_start</span> and <span class="mono">media_posted</span> - and a revision defines their content beside its slots, never instead of them: a template still needs at least one scheduled slot (FR-70). <b>WhatsApp</b> carries the title and the sub-activity name only, so <span class="mono">{{mediaUrl}}</span> is refused there and allowed in email, SMS, inbox and the USSD body (Q14). <b>Sub-activity start</b> fires from the tick within 15 minutes of the start, and nothing fires for a start already past.</p>
       </div>
       <div class="panel-pane" id="pane-revs" role="tabpanel" aria-labelledby="tab-revs" hidden>
       <section class="panel">

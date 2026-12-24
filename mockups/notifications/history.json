@@ -3975,6 +3975,13 @@
           "version": 2,
           "at": "2026-12-23",
           "sha256": "94063f44a2a01b4ff071d44b4beb4f2cc6deaaf13428a41bbdfa93c37f7ac42a",
+          "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor",
+          "archived": "mockups/_archive/notifications/80-template-trigger-kinds-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "050c3890d679729e79d572769ab3d059f491c878ff145c85fc3e7cd8706f0cb3",
           "change": "new 2026-12-23 (round occurrence-media-portal; spec Q9, Q14): the template editor gains the three trigger kinds under the slot matrix - Occurrence opened, Sub-activity start and Media posted, each with the condition that fires it and one labelled line per channel - so a revision defines trigger content beside its four scheduled slots and never as a fifth slot; the panel meta reads 4 slots and 3 triggers, and every channel line opens that channel editor"
         }
       ]
@@ -3993,6 +4000,13 @@
           "version": 2,
           "at": "2026-12-23",
           "sha256": "5ae6754e5eeec90a4789f2b6d0fb309d6e5a4f4fcaa44951df1c510cf4a3d6fa",
+          "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert",
+          "archived": "mockups/_archive/notifications/81-template-trigger-variables-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "5999a44e502a9d624433897766b1d14337f410050f5b1636aaae51789a2a72f5",
           "change": "new 2026-12-23 (spec Q14): the Content Variables tab gains the three closed trigger atoms - subActivityName, mediaTitle and mediaUrl - in a third group that names where each resolves, and mediaUrl is marked refused on WhatsApp; nineteen body names in three groups, still a reference and never an insert"
         }
       ]
@@ -4004,6 +4018,13 @@
           "version": 1,
           "at": "2026-12-23",
           "sha256": "7a28e6f571f1f2e373bb29d8d008d3afe8e71447409281b5b7edf1603cf85ede",
+          "change": "new 2026-12-23 (spec Q14): the media_posted trigger WhatsApp content - the approved template media_post_v1 with two accepted parameters (mediaTitle, subActivityName) and mediaUrl struck out as refused, because WhatsApp carries the title and the sub-activity name only and v1 has no URL-button template; the error line names 422 unsupported_variable and points the link at email, SMS and inbox, and Save is unavailable",
+          "archived": "mockups/_archive/notifications/82-template-trigger-whatsapp-refused-v1.png"
+        },
+        {
+          "version": 2,
+          "at": "2026-12-24",
+          "sha256": "5639a7559875b8e41e87300b414179d50ecb23b959bf0761d980a318d692c615",
           "change": "new 2026-12-23 (spec Q14): the media_posted trigger WhatsApp content - the approved template media_post_v1 with two accepted parameters (mediaTitle, subActivityName) and mediaUrl struck out as refused, because WhatsApp carries the title and the sub-activity name only and v1 has no URL-button template; the error line names 422 unsupported_variable and points the link at email, SMS and inbox, and Save is unavailable"
         }
       ]
@@ -4022,6 +4043,13 @@
           "version": 2,
           "at": "2026-12-23",
           "sha256": "8d0bb4c35fef5877c356e3db6f9cca18961b168a6b716ec9103dabf65b8a6760",
+          "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone",
+          "archived": "mockups/_archive/notifications/83-template-trigger-preview-v2.png"
+        },
+        {
+          "version": 3,
+          "at": "2026-12-24",
+          "sha256": "d4a61790fcf814e555c16ce0da3141de29eb7435918ca457de6446efb8732acb",
           "change": "new 2026-12-23 (spec Q14, Q22): the preview three trigger blocks - occurrence_opened, activity_start and media_posted - each rendered on email (subject and body), SMS, WhatsApp and the inbox, on one labelled sample (Sunday Service 6 Dec 2026, Bible study, Order of service, /m/9c1e, 128 recipients), with the line that no file is attached on any channel and that WhatsApp carries the title alone"
         }
       ]

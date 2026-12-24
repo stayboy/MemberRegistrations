@@ -32,7 +32,15 @@ export const OCC_ROW_CSS = `
         background: transparent;
         color: var(--muted);
       }
-      .occ-kebab[aria-expanded='true'] { background: var(--field); color: var(--ink-2); }
+      /* The trigger while its menu is open: Fluent's subtle button in its pressed state, with a hairline
+         so the open card is visibly tied to the row it belongs to (the P2 on 53). */
+      .occ-kebab[aria-expanded='true'] {
+        background: var(--field);
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1px var(--control-line);
+      }
+      /* The row whose menu is open reads as the menu's owner. */
+      .grid-table tr.is-menu-open > td { background: var(--field); }
       .occ-menu {
         position: absolute;
         top: 30px;
@@ -134,3 +142,80 @@ export const activeMenu = ({ opened = false, today = false, future = false }) =>
 ];
 
 export const readOnlyMenu = () => [{ label: 'Sub-activities' }, { label: 'Media' }];
+
+/*
+ * The headcount cell (owner item 53): one compact line per group - "Visitors 12/8/2" - with an info
+ * glyph whose tooltip carries the words, and one `Correct` link into the correction dialog, instead
+ * of a stacked lane block with a correction under every group. `groups` is
+ * `[{ name, split, words }]`; `actions` is the attendance run (Record headcount / Import), shown only
+ * where it applies.
+ */
+const infoGlyph = (words) =>
+  `<span class="occ-i" role="img" aria-label="${words}" title="${words}">i</span>`;
+
+export const headcountCell = ({ groups = [], uncounted = '', actions = [] }) => {
+  if (groups.length === 0) {
+    return `<div class="occ-uncounted">${uncounted}</div>${
+      actions.length === 0 ? '' : `\n                  <div class="lane-actions">${actions.join('')}</div>`
+    }`;
+  }
+  const line = groups
+    .map(
+      (group) =>
+        `<span class="occ-hc"><b>${group.name}</b> <span class="split">${group.split}</span>${infoGlyph(group.words)}</span>`,
+    )
+    .join('<span class="dot">·</span>');
+  return `<div class="occ-hc-line">${line}<button class="occ-link">Correct</button></div>${
+    actions.length === 0 ? '' : `\n                  <div class="lane-actions">${actions.join('')}</div>`
+  }`;
+};
+
+const linkBtn = (label, disabled = false) =>
+  `<button class="link-btn"${disabled ? ' disabled' : ''}>${label}</button>`;
+
+/** One occurrence row: date link, pill and marker, capture, compact headcount, counts, menu. */
+export const occurrenceRow = ({
+  date,
+  href,
+  pill,
+  tone = '',
+  marker = '',
+  capture,
+  headcount,
+  present,
+  roster,
+  imported,
+  source,
+  menu,
+  menuUp = false,
+}) => `              <tr>
+                <td>${dateCell(date, href)}</td>
+                <td><div class="counts-cell"><span class="grid-status ${tone}">${pill}</span>${marker ? `<span class="when-sub">${marker}</span>` : ''}</div></td>
+                <td><span class="muted-12">${capture}</span></td>
+                <td>${headcount}</td>
+                <td><div class="counts-cell"><span>${present === null ? '—' : `${present} present`}</span>${roster === null ? '' : `<span>Roster ${roster}</span>`}</div></td>
+                <td>${imported}</td>
+                <td>${source}</td>
+                <td>${menuCell({ date, items: menu, up: menuUp })}</td>
+              </tr>`;
+
+/** The occurrences table: the set's eight columns, the trailing action holding the kebab alone. */
+export const occurrencesTable = (rows, { label = 'Event occurrences' } = {}) => `            <table class="grid-table" aria-label="${label}">
+              <colgroup>
+                <col style="width: 14%" /><col style="width: 13%" /><col style="width: 13%" />
+                <col style="width: 27%" /><col style="width: 12%" /><col style="width: 7%" />
+                <col style="width: 7%" /><col style="width: 7%" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Date</th><th>Status</th><th>Capture</th><th>Headcount</th>
+                  <th>Present / Roster</th><th>Imported</th><th>Source</th>
+                  <th><span class="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody>
+${rows.join('\n')}
+              </tbody>
+            </table>`;
+
+export { linkBtn };
