@@ -467,6 +467,24 @@
       .detail-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
       .detail-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
       /* The rail: a dashboard of four KPI tiles, two a row, then the Notifications and Offerings cards. */
+      /* Status pills (owner, 2026-12-24): shrink-to-fit, never stretched across the cell, text
+         centred, semibold, with a 1 px border in the status colour. Row heights do not change. */
+      .grid-status {
+        display: inline-flex;
+        width: fit-content;
+        max-width: 8.5rem;
+        height: 18px;
+        padding: 0 8px;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid currentColor;
+        font-weight: 600;
+      }
+      /* The event's own state, on the same pill. */
+      .grid-status.draft { background: var(--brand-soft); color: var(--brand); }
+      .grid-status.archived { background: var(--field); color: var(--ink-2); border-color: var(--control-line); }
       .ed-rail-head { margin: 0 0 8px; font-size: 11px; line-height: 14px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
       .ed-dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       /* The tile set for a 150 px column: the set's KPI hierarchy (label, value, caption) at the sizes
@@ -714,7 +732,7 @@
             <div class="meta-row"><span class="meta-label">Ministry</span><span class="meta-value">—</span></div>
             <div class="meta-row"><span class="meta-label">Timezone</span><span class="meta-value">Africa/Accra</span></div>
             <div class="meta-row"><span class="meta-label">Venue</span><span class="meta-value"><span class="grid-badge">Auditorium</span> Upper Room</span></div>
-            <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="meta-value"><span class="grid-badge plain">Archived</span></span></span></div>
+            <div class="meta-row"><span class="meta-label">Status</span><span class="meta-value"><span class="meta-value"><span class="grid-status archived">Archived</span></span></span></div>
             <div class="meta-row"><span class="meta-label">Dates</span><span class="meta-value">15 Sep 2026 – 15 Nov 2026</span></div>
             <div class="meta-row"><span class="meta-label">Times</span><span class="meta-value">18:30–20:00 · Africa/Accra</span></div>
             <div class="meta-row"><span class="meta-label">Offerings</span><span class="meta-value">No offerings</span></div>

@@ -595,7 +595,7 @@ const DRAFT_META_HEAD = [
   ['Ministry', '—'],
   ['Timezone', 'Africa/Accra'],
   ['Venue', '<span class="grid-badge">Auditorium</span> Main Auditorium'],
-  ['Status', '<span class="meta-value"><span class="grid-badge">Draft</span></span>'],
+  ['Status', '<span class="meta-value"><span class="grid-status draft">Draft</span></span>'],
   ['Dates', '6 Dec 2026 – 20 Dec 2026'],
   ['Times', '17:30–19:30 · Africa/Accra'],
 ];
@@ -669,7 +669,7 @@ const ARCHIVED_META = [
   ['Ministry', '—'],
   ['Timezone', 'Africa/Accra'],
   ['Venue', '<span class="grid-badge">Auditorium</span> Upper Room'],
-  ['Status', '<span class="meta-value"><span class="grid-badge plain">Archived</span></span>'],
+  ['Status', '<span class="meta-value"><span class="grid-status archived">Archived</span></span>'],
   ['Dates', '15 Sep 2026 – 15 Nov 2026'],
   ['Times', '18:30–20:00 · Africa/Accra'],
   ['Offerings', 'No offerings'],

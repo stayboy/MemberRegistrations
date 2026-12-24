@@ -1208,7 +1208,24 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "e57e2344ad44cd10c394ba94e786293c7b75b81b4246629e9a1c5b40b76c99cc",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the period provenance stays under the title and the period rule renders in the Recurrence tab, with its own Start / Expected / Attendance columns",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "31a13f0cad6e14d437ac5f383d29a7dbf1ec180376de2596a8d6429009e21e5c",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the period provenance stays under the title and the period rule renders in the Recurrence tab, with its own Start / Expected / Attendance columns"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the offerings content is the Offerings tab’s empty state with the period wording; the provenance line, the period rule in the Recurrence tab and the Start/Expected/Attendance table are unchanged."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1507,7 +1524,20 @@
           "version": 18,
           "at": "2026-12-24",
           "sha256": "84b6b2b7249a0b0ef814544bd2d75e295e32e07a9fedb582bc2c41eca21bc6fd",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the four occurrence rows take the tab strip and the compact headcount line, and the recurrence versions and exceptions render in the Recurrence tab",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v18.png"
+        },
+        {
+          "version": 19,
+          "at": "2026-12-24",
+          "sha256": "f87ff34bc33d78c6b0b8b142f7884123b09c96503679e8d6cb1e22e7efc231ee",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the four occurrence rows take the tab strip and the compact headcount line, and the recurrence versions and exceptions render in the Recurrence tab"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1669,7 +1699,20 @@
           "version": 20,
           "at": "2026-12-24",
           "sha256": "3327ea498c2e24a4c991ed1902da56d1af399251d29215a2ad5f723018b39193",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the draft matrix and the disabled Cancel’s reason are unchanged, and the offerings move to the rail as a compact list",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v20.png"
+        },
+        {
+          "version": 21,
+          "at": "2026-12-24",
+          "sha256": "5dbcd5eaae3e7bfec572021b3bc0f4505245d245831058f9da8914e89ce428e6",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the draft matrix and the disabled Cancel’s reason are unchanged, and the offerings move to the rail as a compact list"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1757,7 +1800,24 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "4832bffda19e8c443283a1f254e72b45eb63b4271e0854dd4e4707aa58331789",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the archived banner, the read-only matrix and the read-only Recurrence tab are unchanged",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "0618ee6cee1986dcd08b1eaa29341317915245afb932a9117ea1a76eb462200e",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the archived banner, the read-only matrix and the read-only Recurrence tab are unchanged"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: an archived event draws no Offerings tab at all (it has none attached); the read-only occurrences, sub-activities, media and recurrence tabs stand as drawn."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1824,7 +1884,20 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "5560dabc18f7f9fdf3254528ae460091e2ee17781d4a7c6ee5792e5d5a616c76",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel dialog is unchanged and stands over the new page",
+          "archived": "mockups/_archive/v2-events/27-cancel-occurrence-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "c869e4d47b5e4046d7ccc1cdf09a4af08357e99244b81f765ceb8c5a809ab55f",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel dialog is unchanged and stands over the new page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1905,7 +1978,24 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "a206a0f442207a78916def28b6bde50e77481d9ece1c784e7c671b8f53b01daa",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the rail’s offerings card is drawn in its empty state",
+          "archived": "mockups/_archive/v2-events/13b-event-detail-offerings-empty-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "60737f13b8e573ba7d7385e176b66c7274f72cc602f9eb7caeead148f1b9b7e2",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the rail’s offerings card is drawn in its empty state"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: this state selects the Offerings tab (empty) rather than showing the occurrences with an empty offerings card in the rail."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -1979,7 +2069,24 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "8cb7ed827deca6c9d2ffa5e260f18cfd1d0918fb8ade3a18a98a5c24f7d4a398",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the attach-offering picker stands over the draft page",
+          "archived": "mockups/_archive/v2-events/13c-attach-offering-picker-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "19c19497c96cd42654c750dc40f0faa3ac7813da32a11e7e0b4e996f8a177095",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the attach-offering picker stands over the draft page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: this state selects the Offerings tab and the attach-offering picker stands over it."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2076,6 +2183,12 @@
           "sha256": "3c692e7b7d231e2c7a5c68a90ffa61ccffd526013e25113f29c6d58200c255d2",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q3/Q4): the `422 template_ambiguous` door over the draft Sunday Evening Service detail - a Fluent Dropdown drawn open with the two offerable matches (Sunday announcement · r8 · ready, Evening welcome · r3 · ready), no default selection, so Publish stays unavailable; the hint names the three match refusals the pick resolves and the facts line names the event's own audience (128 of 150, Email 97, WhatsApp 54, SMS 128, Inbox 128). The detail beneath is the draft"
         }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
+        }
       ]
     },
     "29-publish-acknowledgement": {
@@ -2171,6 +2284,12 @@
           "sha256": "ca744ae9316433fe0258a6148fbb07b1ac6db321e5a382eb443d335e51ba6251",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q6): the `422 acknowledgement_required` door, reframed so the typed number reads as an arbitrary confirmation token - the field is labelled Type 128 to confirm and its help line says It's an arbitrary check that you've read the reach — not a figure to work out - and it shows the API's own sentence (This act reaches 128 SMS messages, above the 100 the church confirms; carry an acknowledgement), an empty typed-count field with its hint, and Publish unavailable until a count is typed. The event stays a draft, so the detail beneath is the draft"
         }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
+        }
       ]
     },
     "30-publish-held": {
@@ -2245,6 +2364,12 @@
           "sha256": "c3fefdf82785c5fa2dca87e2b9a7f5923c15ed8f0fa4e6a09e02d73f26a00848",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q8): active with `openedPlan: null` - the event is published (Status Active, Publish gone, Archive offered) and the warning MessageBar carries the shared coverage sentence Held - the cadence is too coarse for a starts slot, naming that nothing is in force and nothing was sent; the Notifications card reads Held with the same reason and keeps its one Open plan control"
         }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
+        }
       ]
     },
     "31-publish-opened": {
@@ -2318,6 +2443,12 @@
           "at": "2026-12-24",
           "sha256": "cdf741e6a1b85fa374df47c359c315457e352b5144f9d5a747943c30c58bd8db",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q9): the happy path after the verb - a success MessageBar naming the four openedPlan facts (Sunday announcement · r8, plan revision r1, 7 instances, 128 SMS messages) with Open plan, and the Notifications card reading Covered, in force since 2 Dec 2026 10:05, next send 5 Dec 2026 09:00, Sunday announcement r8 frozen, plan r1"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2406,6 +2537,12 @@
           "at": "2026-12-24",
           "sha256": "efeeb83e4bb7dd20b211ad4b20b371645835de287276d5eae406061889aaa505",
           "change": "re-cut 2026-12-16 (owner ruling on the publishing verb): the event detail’s verb is **Publish**, not Activate - new 2026-12-16 (round publish-opening-ui; AC-56/AC-62, grill Q5): the `422 no_matching_template` refusal over the draft detail - an error MessageBar titled with the code's own sentence (No template matches this event), the fact that the event stays a draft, and the repair pointer to Templates where the Applies to is authored; the page beneath is unchanged and Publish remains offered"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2514,7 +2651,24 @@
           "version": 15,
           "at": "2026-12-24",
           "sha256": "19719aad4a9e6355060c9d25b6a977998971701139f5bf024cd34580a683ac4f",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the compact headcount line, the date link and the trailing menu are the settled row",
+          "archived": "mockups/_archive/v2-events/38-occurrence-surfaces-v15.png"
+        },
+        {
+          "version": 16,
+          "at": "2026-12-24",
+          "sha256": "c57dd1c824738eb1b65a569058cbe29b4b7b89fb91c8fbdbea4a15b657e3bc37",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the compact headcount line, the date link and the trailing menu are the settled row"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the From/To window inputs are the built detail’s own date window (URL-backed, last 90 UTC days by default, scoping the occurrences, the dashboard counts and the next occurrence) and are drawn as the labelled read-fields with the UTC/today hint."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2588,7 +2742,20 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "2a80c3b52719f36d1a27060ca940aaec11802f9e3be1fce3e02985c8949c2e40",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Mark opened confirmation - the notice-sending state - is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/39-mark-opened-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "e1b68d643eb72a7bba1f8f45744c7dea1d1dd8f883bd56e81e9de970042e7640",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Mark opened confirmation - the notice-sending state - is unchanged over the new page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2655,7 +2822,20 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "b9151c1ff184cc5afcf7e927610a6bc36438970747ba34a6e6ef1214ef46c084",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the typed-acknowledgement state is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/40-mark-opened-acknowledgement-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "bef25dc21228b417c44e33e6f3599af0eb9358bf972b3e37094a305d8ebb7f95",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the typed-acknowledgement state is unchanged over the new page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2729,7 +2909,20 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "e552bfafe3be07cd65595afd070ad476be324d5e48f28f7e3c05349869ad324a",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; 41 is re-written so it cannot be mistaken for 39: the title is Record the opening, a warning MessageBar says no plan is in force and no trigger notice will send, the zeroed channel table is gone, and the primary verb is Record opening",
+          "archived": "mockups/_archive/v2-events/41-mark-opened-no-notice-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "72c5d50d4bfba88bbb548538a69d298e561e2eaecd360147b553532e71d8fb9b",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; 41 is re-written so it cannot be mistaken for 39: the title is Record the opening, a warning MessageBar says no plan is in force and no trigger notice will send, the zeroed channel table is gone, and the primary verb is Record opening"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2796,7 +2989,20 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "aa5a8a18fd83db20e6f92c232a85cf083b0b6f43108a00b3ee0571c814a6010d",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the scheduled-opening dialog is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/42-scheduled-open-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "b5722513ec4d0322816dac7ac56ff410abde4c1ba29dfd2be6d3d5eab15197bb",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the scheduled-opening dialog is unchanged over the new page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2863,7 +3069,20 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "9173502b7de596e414a7bf4da26957b583233a34263b1712bc7b8152cea06820",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the void-opening dialog is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/43-void-opening-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "f731d163ba63768aaf82d24670402599686ccf7f03fbea3186642edc0d3f3fec",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the void-opening dialog is unchanged over the new page"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2930,7 +3149,24 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "9e82f86d359a408881176fdd30b4ec8169c642eff7491d9d73e2a5cf9828f31e",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Sub-activities tab is selected and carries the occurrence-scoped list with its add/edit/cancel verbs",
+          "archived": "mockups/_archive/v2-events/44-sub-activities-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "ae13a41f55d50ce9668a85ec49403d903206909c83a0a4850435050837dc5c75",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Sub-activities tab is selected and carries the occurrence-scoped list with its add/edit/cancel verbs"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the tab strip now reads Occurrences · Sub-activities · Media · Offerings · Recurrence, with Sub-activities selected here."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -2990,7 +3226,20 @@
           "version": 8,
           "at": "2026-12-24",
           "sha256": "e645d474cb48518735f9c03ca9dd87322bcc5f74880ec02985772358d0063e35",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add/edit sub-activity dialog stands over the selected Sub-activities tab",
+          "archived": "mockups/_archive/v2-events/45-sub-activity-dialog-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "b3453b7c16b6c40f824e833f238c32945c9b697c795a3a663feff0ac9f6adf81",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add/edit sub-activity dialog stands over the selected Sub-activities tab"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3050,7 +3299,20 @@
           "version": 8,
           "at": "2026-12-24",
           "sha256": "2240648ae6aa48ae27d178621ea1b559fbd78ced556690815ea77be8c35932b7",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel confirmation stands over the selected Sub-activities tab",
+          "archived": "mockups/_archive/v2-events/46-sub-activity-cancel-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "120f6ff73915f7b9531632b25e120972ed1d8a952f963213b14c6882b6a206b3",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel confirmation stands over the selected Sub-activities tab"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3124,7 +3386,24 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "9358f73fe7378f632e634e86d8ca009e253ec883343e885a5bb89efa6359ef71",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "45f3c0dd8adf70368ff82c4c75a8dd856d0943e9a510a94920c79a8fb79a6767",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the Media tab sits third and Offerings fourth in the strip; the media rows read Draft / Live / Ended with Post live and Stop sharing."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3184,7 +3463,20 @@
           "version": 8,
           "at": "2026-12-24",
           "sha256": "44b893e6886136333a424052f375a72e14389356563e7953b31146e49619639e",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning",
+          "archived": "mockups/_archive/v2-events/48-media-add-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "85d77c43562e0ed2545054535b247a49bd89c55cda5309ef0ee42d0ce4a0aafd",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3244,7 +3536,24 @@
           "version": 8,
           "at": "2026-12-24",
           "sha256": "c04014be7250b40bfb2e0d2b5f1a4864151f2f4e3f5c30a26263d7d2222f5a8b",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb",
+          "archived": "mockups/_archive/v2-events/49-media-post-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "b0390091317c59bda955355bc9ddd317e66e56dd3cf351d2fb564914b87bac1a",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the row verb and the dialog read Post live, and the resulting status is Live."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3311,7 +3620,24 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "80252ef4f6d14160e2db96b00c7dc112b1d06123431188cb0940a6cffc8c771a",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "e6b8eb896d1fd7aaf0235e2e2c24b1b745806726d19266e7d573cb895ad05077",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the row verb and the dialog read Post live."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3371,7 +3697,24 @@
           "version": 8,
           "at": "2026-12-24",
           "sha256": "7ab47714967b1057d5960f16bba4f63dd92739471e427256d686b2296ff69a9d",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended",
+          "archived": "mockups/_archive/v2-events/51-media-withdraw-v8.png"
+        },
+        {
+          "version": 9,
+          "at": "2026-12-24",
+          "sha256": "7f8c393272d6c78751b435f4665498794293b8c27f3022ff54cd3672d5debc79",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the action reads Stop sharing and the resulting status is Ended (the file name keeps its original state id)."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3452,7 +3795,24 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "f00ef37c4c931d0a7114f632a4e40db9fd22982f9187c3b1d02aaee9520157c9",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "a558b017e8a3884f58accb61fc90ec801a670fc1b4c274ee7292e6a93c7eb216",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction: the tab strip carries Offerings fourth; the read-only sub-activities and media panes are as drawn."
+        },
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     },
@@ -3540,7 +3900,20 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "9eccb21319a24a8414d25f51898cbc698e0d2c0d6c9a9464e9bb1cf27e818fb1",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last",
+          "archived": "mockups/_archive/v2-events/53-occurrence-row-menu-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "9c67d5175a88f1d9a853345fe1f56c24d110768872c37c338269ce6c71b2fba2",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last"
+        }
+      ],
+      "corrections": [
+        {
+          "at": "2026-12-24",
+          "note": "correction (record only - no new image, hash unchanged): the drawing as committed carries FIVE tabs - Occurrences · Sub-activities · Media · Offerings · Recurrence - with Offerings as a main-column tab (Attach offering, the attached-offerings list with View terms/Detach and the no-offerings empty state), and the right rail holds only the four-card dashboard and the Notifications card; the note above describes the tab set at its own cut, when Offerings was a rail card and the strip had four tabs."
         }
       ]
     }

@@ -1945,6 +1945,8 @@ const triggerCss = `
       .slot-grid.triggers .slot-head, .slot-grid.triggers .slot-main { grid-template-columns: 150px 236px minmax(0, 1fr); }
       .slot-grid.triggers { margin-top: 2px; }
       /* A long reference list pages at 20 names, like every grid in the set. */
+      /* Status pills: shrink-to-fit, centred, semibold, a hairline in the status colour (owner, 2026-12-24). */
+      .badge { display: inline-flex; width: fit-content; max-width: 8.5rem; min-height: 18px; padding: 0 8px; align-items: center; justify-content: center; text-align: center; vertical-align: middle; border: 1px solid currentColor; font-weight: 600; }
       .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--hair); }
       .pager-line { font-size: 11.5px; color: var(--muted); }
       .pager-verbs { display: flex; gap: 6px; }
