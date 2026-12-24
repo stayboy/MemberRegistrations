@@ -1222,6 +1222,13 @@
           "version": 14,
           "at": "2026-12-24",
           "sha256": "b9f209ee44518adc14b2347410e3e36dd00cbca466c7ef9f302ddf139d684674",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the period provenance stays under the title and the period rule renders in the Recurrence tab, with its own Start / Expected / Attendance columns",
+          "archived": "mockups/_archive/v2-events/22-event-detail-period-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-24",
+          "sha256": "c9627d796fea6f55763fe39cbb6ab109b07ad2d1e95bcd04c9a6899edcdfc503",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the period provenance stays under the title and the period rule renders in the Recurrence tab, with its own Start / Expected / Attendance columns"
         }
       ],
@@ -1545,6 +1552,13 @@
           "version": 20,
           "at": "2026-12-24",
           "sha256": "2c0826d3fe8c7ae9404519284f0e3b6675c6b3feedd537e19cb282acc8b46222",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the four occurrence rows take the tab strip and the compact headcount line, and the recurrence versions and exceptions render in the Recurrence tab",
+          "archived": "mockups/_archive/v2-events/02-event-detail-v20.png"
+        },
+        {
+          "version": 21,
+          "at": "2026-12-24",
+          "sha256": "9b9b8e9356d564fef077c9e52ee1fbb98cc00b886a5b3172a8f04fbad680fcdc",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the four occurrence rows take the tab strip and the compact headcount line, and the recurrence versions and exceptions render in the Recurrence tab"
         }
       ],
@@ -1727,6 +1741,13 @@
           "version": 22,
           "at": "2026-12-24",
           "sha256": "105bc2718659295eed5de8cbe49bb1f6ae6b61b5addf3f7de52eb12e623725e5",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the draft matrix and the disabled Cancel’s reason are unchanged, and the offerings move to the rail as a compact list",
+          "archived": "mockups/_archive/v2-events/13-event-detail-draft-v22.png"
+        },
+        {
+          "version": 23,
+          "at": "2026-12-24",
+          "sha256": "c3ce2d742b08d059f823f0e8000a3eedb5af8fbdfabe4ad7d588d39014f43f18",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the draft matrix and the disabled Cancel’s reason are unchanged, and the offerings move to the rail as a compact list"
         }
       ],
@@ -1835,6 +1856,13 @@
           "version": 14,
           "at": "2026-12-24",
           "sha256": "4d47c5d5a4f130ef92061c065ed8d24938839aeaec02b0a53d5181b45c2cdb37",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the archived banner, the read-only matrix and the read-only Recurrence tab are unchanged",
+          "archived": "mockups/_archive/v2-events/14-event-detail-archived-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-24",
+          "sha256": "f786890ccfc7e0e8b7fde298b82213de0795093dd3c461961b443504bcd0b1b5",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the archived banner, the read-only matrix and the read-only Recurrence tab are unchanged"
         }
       ],
@@ -1926,6 +1954,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "dc3b82fd41102913247880402825a3e9a05e31b81f3ddaf80c3491db89d95f1a",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel dialog is unchanged and stands over the new page",
+          "archived": "mockups/_archive/v2-events/27-cancel-occurrence-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "3bf6c8e99997f26adb8ddfbeec2690270418035f26ba4e697aaa4d8e395c1ea6",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel dialog is unchanged and stands over the new page"
         }
       ],
@@ -2020,6 +2055,13 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "60737f13b8e573ba7d7385e176b66c7274f72cc602f9eb7caeead148f1b9b7e2",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the rail’s offerings card is drawn in its empty state",
+          "archived": "mockups/_archive/v2-events/13b-event-detail-offerings-empty-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "f7a8d8f118941fc74f977acea7e48c5ae74e300b5e39c93beb112ffc3b67808a",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the rail’s offerings card is drawn in its empty state"
         }
       ],
@@ -2118,6 +2160,13 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "f8392a5b0c7002c4928f954b2d74872eaaf9b429d0fa290b2f5d403bafcff50b",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the attach-offering picker stands over the draft page",
+          "archived": "mockups/_archive/v2-events/13c-attach-offering-picker-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "d41b9ea2b9ac5ae893dc046b77092e2c8fbd39e1503f3af509efd683ea3c7f9e",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the attach-offering picker stands over the draft page"
         }
       ],
@@ -2714,6 +2763,20 @@
           "version": 18,
           "at": "2026-12-24",
           "sha256": "4df050eeb3a41711479c28304f4e92eac2c7aa7931a247f199bc444c30ea3a22",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the compact headcount line, the date link and the trailing menu are the settled row",
+          "archived": "mockups/_archive/v2-events/38-occurrence-surfaces-v18.png"
+        },
+        {
+          "version": 19,
+          "at": "2026-12-24",
+          "sha256": "53df5ea8eae8798dcebbb718657f73da7298c33ac6410978525a39ec45d202c9",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the compact headcount line, the date link and the trailing menu are the settled row",
+          "archived": "mockups/_archive/v2-events/38-occurrence-surfaces-v19.png"
+        },
+        {
+          "version": 20,
+          "at": "2026-12-24",
+          "sha256": "dbb2f5542b6e9d7b059092b29116fb65f4f9eb54c0eaef6593825a607cfa3aec",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the compact headcount line, the date link and the trailing menu are the settled row"
         }
       ],
@@ -2812,6 +2875,13 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "d836e60fac0a9aae0b7e25fc7933dacdf62774afce83a6204e4bda0c38415cb4",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Mark opened confirmation - the notice-sending state - is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/39-mark-opened-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "e6f2da8316fc871cbdd4acd8f35c3913cd10c3ecccdf7934b4eaa4dc96dc61eb",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Mark opened confirmation - the notice-sending state - is unchanged over the new page"
         }
       ],
@@ -2899,6 +2969,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "9eabecf5bcb80207d55b5d8b5156d46128dd60e1b5ac8fc5bdcfd93f05ad9df8",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the typed-acknowledgement state is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/40-mark-opened-acknowledgement-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "30bda6816582682162feb37ac53bfe725f8b28c6fd99b46b34c839bfbaf24a10",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the typed-acknowledgement state is unchanged over the new page"
         }
       ],
@@ -2993,6 +3070,13 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "c85debd967bc05d55dd458ebb61aa24b494b584baaed0b4cb43d794b74c26b6c",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; 41 is re-written so it cannot be mistaken for 39: the title is Record the opening, a warning MessageBar says no plan is in force and no trigger notice will send, the zeroed channel table is gone, and the primary verb is Record opening",
+          "archived": "mockups/_archive/v2-events/41-mark-opened-no-notice-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "310c8506d812f3e70f3243591e21b577b5a3350855d85a7b1f83b12b686c55d3",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; 41 is re-written so it cannot be mistaken for 39: the title is Record the opening, a warning MessageBar says no plan is in force and no trigger notice will send, the zeroed channel table is gone, and the primary verb is Record opening"
         }
       ],
@@ -3080,6 +3164,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "06be31fe41936fe6f9dfe3454c4b28d42b5f322be3ce8f8d54f0dc8be2582fe1",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the scheduled-opening dialog is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/42-scheduled-open-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "fece47d395629308244bd1ba6e6e8bd71e4aa280c145a55426f41d889b8cb134",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the scheduled-opening dialog is unchanged over the new page"
         }
       ],
@@ -3167,6 +3258,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "9fe2fe06fb00fc458aca5c19b339c474bebaca7347380f490e56dce72a9ada06",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the void-opening dialog is unchanged over the new page",
+          "archived": "mockups/_archive/v2-events/43-void-opening-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "e0213d6bd8a59f6b31da83ae9620365c4883f6f082eae83b8ebb0da35455e65a",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the void-opening dialog is unchanged over the new page"
         }
       ],
@@ -3254,6 +3352,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "f30198e92fef0cb542779d9cf23b339c4df2d2c062faf49266181a73fddb2701",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Sub-activities tab is selected and carries the occurrence-scoped list with its add/edit/cancel verbs",
+          "archived": "mockups/_archive/v2-events/44-sub-activities-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "0f8492d708487e8a9e58e4601f3247977b3981fc0ff2df62a663a3897f8e63b3",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Sub-activities tab is selected and carries the occurrence-scoped list with its add/edit/cancel verbs"
         }
       ],
@@ -3331,6 +3436,13 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "b3453b7c16b6c40f824e833f238c32945c9b697c795a3a663feff0ac9f6adf81",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add/edit sub-activity dialog stands over the selected Sub-activities tab",
+          "archived": "mockups/_archive/v2-events/45-sub-activity-dialog-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "a5aea1f0ac913edf1229999f7b427a3f3ae718fc29037c0cf149123739cab921",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add/edit sub-activity dialog stands over the selected Sub-activities tab"
         }
       ],
@@ -3404,6 +3516,13 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "120f6ff73915f7b9531632b25e120972ed1d8a952f963213b14c6882b6a206b3",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel confirmation stands over the selected Sub-activities tab",
+          "archived": "mockups/_archive/v2-events/46-sub-activity-cancel-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "115d1435ed5594a21fc1ca50ded759e9b5b6d39139ab241769e3f4bf9ed83919",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancel confirmation stands over the selected Sub-activities tab"
         }
       ],
@@ -3498,6 +3617,13 @@
           "version": 12,
           "at": "2026-12-24",
           "sha256": "d5d07e0c22015c08e9529c29e2459216dd96ea337633e7868e049fd34e43f4e8",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing",
+          "archived": "mockups/_archive/v2-events/47-occurrence-media-v12.png"
+        },
+        {
+          "version": 13,
+          "at": "2026-12-24",
+          "sha256": "3bf4477544db1367e1a09d3ab3eea41c7acf43589a5f621361d8b00092ad582f",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the Media tab is selected, after Sub-activities, and its statuses read Draft / Live / Ended with the verb Stop sharing"
         }
       ],
@@ -3575,6 +3701,13 @@
           "version": 9,
           "at": "2026-12-24",
           "sha256": "85d77c43562e0ed2545054535b247a49bd89c55cda5309ef0ee42d0ce4a0aafd",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning",
+          "archived": "mockups/_archive/v2-events/48-media-add-v9.png"
+        },
+        {
+          "version": 10,
+          "at": "2026-12-24",
+          "sha256": "b224232714225944ceecc7e3d8d804f7f576e90d407ea5a3639cff7d3b4f54c3",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the add-media dialog is compact - the link and PDF choice, a PDF dropzone, title, description with its count, scope, visible-until, Copy to future occurrences and the shareable-by-link warning"
         }
       ],
@@ -3655,6 +3788,13 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "f8056b12295d9dddb5d7427909620f7a58376e88a8bfe3b98da9257a7e1049e8",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb",
+          "archived": "mockups/_archive/v2-events/49-media-post-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "425c321e8d623e6eef5975530b0773e78a28546bde16cc1471a2fe24475dcf41",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post becomes Post live in the row, the dialog title and its primary verb"
         }
       ],
@@ -3746,6 +3886,13 @@
           "version": 11,
           "at": "2026-12-24",
           "sha256": "21ed88602d6c4d3c9bf45c30a96cbb50ecc7ea6f26e9b8904c78e59f0dacc36a",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content",
+          "archived": "mockups/_archive/v2-events/50-media-post-no-notice-v11.png"
+        },
+        {
+          "version": 12,
+          "at": "2026-12-24",
+          "sha256": "67e5bd26f35d23e133039927c1c9b0aac1dadbddcb6320eaed82aad78d39cbf0",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Post live with the frozen revision carrying no media_posted content"
         }
       ],
@@ -3830,6 +3977,13 @@
           "version": 10,
           "at": "2026-12-24",
           "sha256": "11fc8c67b3292099cf2b1ac8ac1575fadd8eeccc68e6e970d12cd0640d8fe3f1",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended",
+          "archived": "mockups/_archive/v2-events/51-media-withdraw-v10.png"
+        },
+        {
+          "version": 11,
+          "at": "2026-12-24",
+          "sha256": "c6ae0dbf27764c60a96c4cbcc0f6aaae268eac6d79b6f5cf350b9a08ac479f6e",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; Withdraw becomes Stop sharing: the title, the primary verb and the copy (removed from member views at once, the link answers 404, the item and its history stay), with the status chip Ended"
         }
       ],
@@ -3935,6 +4089,13 @@
           "version": 13,
           "at": "2026-12-24",
           "sha256": "313232bedd4107c7061d71de912865591055623af98f89b07462800d5cfcbc22",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb",
+          "archived": "mockups/_archive/v2-events/52-occurrence-readonly-v13.png"
+        },
+        {
+          "version": 14,
+          "at": "2026-12-24",
+          "sha256": "f166fc3a086cf9876b2ced3bbb2196a342fb76b21f2843ba6f239498a2f8baba",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the cancelled occurrence shows the read-only Sub-activities and Media tab states with no write verb"
         }
       ],
@@ -4047,6 +4208,13 @@
           "version": 14,
           "at": "2026-12-24",
           "sha256": "f046804ac2bc8ade62000a7ab1d9e36b11786324735f4cf8edb41636a115d6ce",
+          "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last",
+          "archived": "mockups/_archive/v2-events/53-occurrence-row-menu-v14.png"
+        },
+        {
+          "version": 15,
+          "at": "2026-12-24",
+          "sha256": "6f0be42b0229a5102c7f531230b257a66186483f7569cfe26d7ef34f8152c67d",
           "change": "re-cut 2026-12-24 (owner mock review): the detail takes the two-column shape - the four summary cards and the Notifications card move into a 320 px right rail beside the main column, the description moves up under the title, and Recurrence becomes a tab (Occurrences · Sub-activities · Media · Recurrence) with the occurrences tab selected; the row menu opens downward from today’s pressed trigger with the Cancel verb last"
         }
       ],

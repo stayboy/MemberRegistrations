@@ -32,6 +32,14 @@ export const DETAIL_CSS = `
       .detail-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
       .detail-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
       /* The rail: a dashboard of four KPI tiles, two a row, then the Notifications and Offerings cards. */
+      /* The grid's window filter: presets, then the two fields the API reads, then the hint. */
+      .grid-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 13px; border-bottom: 1px solid var(--hair); }
+      .gf-label { font-size: 11px; color: var(--muted); }
+      .gf-seg { display: inline-flex; align-items: center; gap: 4px; }
+      .gf-seg .chip { height: 26px; padding: 0 10px; font-size: 11.5px; border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); }
+      .gf-seg .chip.active { background: var(--field); border-color: var(--control-line); color: var(--ink); font-weight: 600; }
+      .gf-field { display: inline-flex; align-items: center; gap: 6px; }
+      .gf-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
       /* Status pills (owner, 2026-12-24): shrink-to-fit, never stretched across the cell, text
          centred, semibold, with a 1 px border in the status colour. Row heights do not change. */
       .grid-status {
@@ -121,11 +129,27 @@ export const pageHead = ({ crumb, title, badges = '', provenance = '', descripti
           </div>
         </div>`;
 
-export const toolbar = ({ from, to, hint }) => `        <div class="detail-toolbar" role="group" aria-label="Event window">
-          <div class="field"><span>From</span><span class="read-field">${from}</span></div>
-          <div class="field"><span>To</span><span class="read-field">${to}</span></div>
-          <span class="toolbar-hint">${hint}</span>
-        </div>`;
+/*
+ * The window filter, drawn directly above the occurrences grid (owner, 2026-12-24): three preset
+ * toggles - Next 30 · Next 60 · Next 90, one selected - beside the editable From/To fields the API
+ * actually reads, with the UTC/today hint carried compactly in the bar. Next 90 is drawn selected
+ * because the default window is 90 days; what a preset sets From/To to is an open question recorded in
+ * the return, not settled here.
+ */
+export const gridFilter = ({ from, to, hint, preset = 90 }) => `            <div class="grid-filter" role="group" aria-label="Occurrence window">
+              <span class="gf-label">Window</span>
+              <div class="gf-seg" role="group" aria-label="Preset window">
+${[30, 60, 90]
+  .map(
+    (days) =>
+      `                <button class="chip${days === preset ? ' active' : ''}" aria-pressed="${days === preset}">Next ${days}</button>`,
+  )
+  .join('\n')}
+              </div>
+              <span class="gf-field"><span class="gf-label">From</span><span class="read-field">${from}</span></span>
+              <span class="gf-field"><span class="gf-label">To</span><span class="read-field">${to}</span></span>
+              <span class="gf-hint">${hint}</span>
+            </div>`;
 
 /** The tab strip. `counts` are the pane's own counts, so a tab can never disagree with its rows. */
 export const tabStrip = (active, counts) => {

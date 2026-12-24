@@ -42,7 +42,7 @@ import {
   pane,
   summaryRail,
   tabStrip,
-  toolbar,
+  gridFilter,
 } from './event-detail-layout.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -139,8 +139,6 @@ const page = (cfg) => {
   return `<main class="mock-page" data-state="${state}">
 ${pageHead({ crumb, title, badges, provenance, description, controls })}
 
-${toolbar(win)}
-
 ${banner}${identity(meta)}
 
         <div class="panels wide-left ed-grid">
@@ -155,7 +153,7 @@ ${(() => {
   }
   return order
     .filter((key) => byKey.has(key) && counts[key === 'sub' ? 'sub' : key] !== null)
-    .map((key) => pane(key, active, byKey.get(key)))
+    .map((key) => pane(key, active, (key === 'occurrences' ? gridFilter(win) + '\n' : '') + byKey.get(key)))
     .join('\n');
 })()}
             </section>
@@ -534,7 +532,7 @@ const evening = ({ active = 'occurrences', counts = { occurrences: 3, sub: 2, me
     title: 'Sunday Evening Service',
     description: 'The evening gathering: worship, the word and the week’s notices.',
     meta: EVENING_META,
-    window: { from: '6 Dec 2026', to: '20 Dec 2026', hint: 'UTC dates · today is 13 Dec 2026, the event’s own timezone is Africa/Accra.' },
+    window: { from: '6 Dec 2026', to: '20 Dec 2026', hint: 'UTC dates · today is 13 Dec 2026 · Africa/Accra' },
     controls: headControls({}),
     banner,
     active,
@@ -626,7 +624,7 @@ const draftPage = ({ offerings, offeringsMeta, offeringCount, active = 'occurren
     title: 'Sunday Evening Service',
     description: 'A second Sunday gathering for the whole church.',
     meta: [...DRAFT_META_HEAD, ['Offerings', offeringsMeta]],
-    window: { from: '1 Dec 2026', to: '31 Dec 2026', hint: 'UTC dates · the API owns today and the 90-day next occurrence.' },
+    window: { from: '1 Dec 2026', to: '31 Dec 2026', hint: 'UTC dates · today owns the window · 90 days' },
     controls: headControls({ primary: HEAD_PRIMARY, items: [EDIT_ITEM, MENU_SEP, ARCHIVE_ITEM_DISABLED] }),
     active,
     counts: { occurrences: 3, sub: 0, media: 0, offerings: offeringCount === '0' ? 0 : 2, recurrence: 2 },
@@ -681,7 +679,7 @@ const archived = () =>
     title: 'Bible Study',
     description: 'Monthly study for the presbyterate, in the Upper Room.',
     meta: ARCHIVED_META,
-    window: { from: '15 Sep 2026', to: '15 Nov 2026', hint: 'UTC dates · the API owns today and the 90-day next occurrence.' },
+    window: { from: '15 Sep 2026', to: '15 Nov 2026', hint: 'UTC dates · today owns the window · 90 days' },
     controls: `${REFRESH}
             ${BACK}
             <button class="btn"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>Import attendance</button>`,
@@ -753,7 +751,7 @@ const mainService = ({ overlay = '' } = {}) => {
     title: 'Sunday Main English Service',
     description: 'Our main Sunday gathering: worship and the word, with communion on the first Sunday of the month.',
     meta: MAIN_META,
-    window: { from: '8 Nov 2026', to: '29 Nov 2026', hint: 'UTC dates · the API owns today and the 90-day next occurrence.' },
+    window: { from: '8 Nov 2026', to: '29 Nov 2026', hint: 'UTC dates · today owns the window · 90 days' },
     controls: headControls({}),
     active: 'occurrences',
     counts: { occurrences: 4, sub: 0, media: 0, offerings: 2, recurrence: 5 },
@@ -837,7 +835,7 @@ const periodPage = () =>
       ['Times', '09:00–11:00 · Africa/Accra'],
       ['Offerings', 'No offerings'],
     ],
-    window: { from: '6 Dec 2026', to: '7 Feb 2027', hint: 'UTC dates · the rule’s 90-day window.' },
+    window: { from: '6 Dec 2026', to: '7 Feb 2027', hint: 'UTC dates · the rule’s 90-day window' },
     controls: headControls({}),
     active: 'occurrences',
     counts: { occurrences: 3, sub: 0, media: 0, offerings: 0, recurrence: 1 },

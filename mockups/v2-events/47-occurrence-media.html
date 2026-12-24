@@ -467,6 +467,14 @@
       .detail-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
       .detail-rail { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
       /* The rail: a dashboard of four KPI tiles, two a row, then the Notifications and Offerings cards. */
+      /* The grid's window filter: presets, then the two fields the API reads, then the hint. */
+      .grid-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 13px; border-bottom: 1px solid var(--hair); }
+      .gf-label { font-size: 11px; color: var(--muted); }
+      .gf-seg { display: inline-flex; align-items: center; gap: 4px; }
+      .gf-seg .chip { height: 26px; padding: 0 10px; font-size: 11.5px; border: 1px solid var(--control-line); background: var(--surface); color: var(--ink-2); }
+      .gf-seg .chip.active { background: var(--field); border-color: var(--control-line); color: var(--ink); font-weight: 600; }
+      .gf-field { display: inline-flex; align-items: center; gap: 6px; }
+      .gf-hint { margin-left: auto; font-size: 11px; color: var(--muted); }
       /* Status pills (owner, 2026-12-24): shrink-to-fit, never stretched across the cell, text
          centred, semibold, with a 1 px border in the status colour. Row heights do not change. */
       .grid-status {
@@ -725,12 +733,6 @@
           </div>
         </div>
 
-        <div class="detail-toolbar" role="group" aria-label="Event window">
-          <div class="field"><span>From</span><span class="read-field">6 Dec 2026</span></div>
-          <div class="field"><span>To</span><span class="read-field">20 Dec 2026</span></div>
-          <span class="toolbar-hint">UTC dates · today is 13 Dec 2026, the event’s own timezone is Africa/Accra.</span>
-        </div>
-
         <section class="meta-card" aria-label="Event details">
           <div class="meta-rows">
             <div class="meta-row"><span class="meta-label">Event number</span><span class="meta-value">EVT-2026-032</span></div>
@@ -756,6 +758,17 @@
             <button class="panel-tab" role="tab" id="tab-recurrence" aria-controls="pane-recurrence" aria-selected="false">Recurrence<span class="n">1</span></button>
           </div>
           <div class="panel-pane" id="pane-occurrences" role="tabpanel" aria-labelledby="tab-occurrences" hidden>
+            <div class="grid-filter" role="group" aria-label="Occurrence window">
+              <span class="gf-label">Window</span>
+              <div class="gf-seg" role="group" aria-label="Preset window">
+                <button class="chip" aria-pressed="false">Next 30</button>
+                <button class="chip" aria-pressed="false">Next 60</button>
+                <button class="chip active" aria-pressed="true">Next 90</button>
+              </div>
+              <span class="gf-field"><span class="gf-label">From</span><span class="read-field">6 Dec 2026</span></span>
+              <span class="gf-field"><span class="gf-label">To</span><span class="read-field">20 Dec 2026</span></span>
+              <span class="gf-hint">UTC dates · today is 13 Dec 2026 · Africa/Accra</span>
+            </div>
             <div class="table-scroll">
             <table class="grid-table" aria-label="Event occurrences">
               <colgroup>

@@ -79,7 +79,7 @@ const CARD_HEAD_DRAFT = '<span class="meta">read-only · nothing in force</span>
 const CARD_HEAD_HELD = '<span class="meta">active · no plan opened</span>';
 const CARD_HEAD_COVERED = '<span class="meta">active · plan r1</span>';
 
-const BANNER_ANCHOR = '        <div class="detail-toolbar" role="group" aria-label="Event window">';
+const BANNER_ANCHOR = '        <section class="meta-card" aria-label="Event details">';
 
 const css = `
       /* The publish door's dialogs, on the shell's own dialog skin (the one 27 draws). */
