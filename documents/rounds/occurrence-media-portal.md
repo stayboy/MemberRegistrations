@@ -1,17 +1,17 @@
 # Round - occurrence-media-portal (build round 2 of 3: portal event detail, template editor trigger content, plan preview, mocks/baselines)
 
-|                        |                                                                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Status                 | OPEN — 32 round-2 mocks owner-signed + §10a ACCEPT; preset anchoring open, worker dispatch next                                       |
-| Tier                   | 2 — multi-file UI behaviour + mocks/baselines + independent review                                                                    |
-| Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
-| Base                   | `def2beb` (merged `main` after PR #393)                                                                                               |
-| Review rounds          | 0                                                                                                                                     |
-| Gate runs in parent    | 0                                                                                                                                     |
-| Spec                   | `documents/specs/member-registrations-event-occurrence-media.md` (APPROVED 2026-12-23)                                                |
-| Workers                | `single`                                                                                                                              |
-| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1214 (pending dispatch, off-peak); parent ollama-cloud/deepseek-v4.1-flash:1214 (integration) |
-| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                     |
+|                        |                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Status                 | OPEN — 32 round-2 mocks owner-signed + §10a ACCEPT; worker dispatching (preset anchoring A)                                                |
+| Tier                   | 2 — multi-file UI behaviour + mocks/baselines + independent review                                                                         |
+| Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                          |
+| Base                   | `def2beb` (merged `main` after PR #393)                                                                                                    |
+| Review rounds          | 0                                                                                                                                          |
+| Gate runs in parent    | 0                                                                                                                                          |
+| Spec                   | `documents/specs/member-registrations-event-occurrence-media.md` (APPROVED 2026-12-23)                                                     |
+| Workers                | `single`                                                                                                                                   |
+| Implementer            | worker opencode/deepseek-v4.1-flash-free (portal UI slice, off-peak free rung); parent ollama-cloud/deepseek-v4.1-flash:1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                          |
 
 Worktree `wt-occ-r2`, branch `feat/occurrence-media-portal`, cut from `def2beb` (`origin/main`).
 
@@ -206,5 +206,7 @@ Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pen
   active backdrops; 38 compact headcount shorthand). 23 pre-existing stale/missing older signed pins
   (+ `06` missing source) disclosed to `documents/backlog.md`, outside this diff.
 - Owner signed all 32 states 2026-12-24 ("Sign all"); catalogue signed pass §10a ACCEPT on
-  `b233df42…`. **Open before worker dispatch:** Next 30/60/90 preset anchoring (today→today+N vs
-  event-anchored vs look-back) — drawings show only the selected toggle.
+  `b233df42…`. Preset anchoring settled 2026-12-24: owner replied "Accept" to the presented options,
+  recorded as **A** (builder-recommended): Next N sets From = today (UTC), To = today + N days; the
+  From/To fields stay editable and manual editing clears the selected chip. (Correctable before merge
+  if "Accept" meant otherwise.)
