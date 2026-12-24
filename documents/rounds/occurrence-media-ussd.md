@@ -1,0 +1,120 @@
+# Round - occurrence-media-ussd (build round 3 of 3: USSD Media screen, inbox/activity-detail re-cut, mock/baseline/glossary)
+
+|                        |                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Status                 | OPEN — round opened 2026-12-24; round-3 mocks to cut and sign before worker dispatch                                                  |
+| Tier                   | 2 — multi-file USSD behaviour + mocks/baselines + independent review                                                                  |
+| Mode                   | `attended` (mocks signed by owner; verbs wait for explicit words)                                                                     |
+| Base                   | `322972c` (merged `main` after PR #394)                                                                                               |
+| Review rounds          | 0                                                                                                                                     |
+| Gate runs in parent    | 0                                                                                                                                     |
+| Spec                   | `documents/specs/member-registrations-event-occurrence-media.md` (APPROVED 2026-12-23) + `member-registrations-ussd.md` glossary      |
+| Workers                | `single`                                                                                                                              |
+| Implementer            | worker ollama-cloud/deepseek-v4.1-flash:1214 (pending dispatch, off-peak); parent ollama-cloud/deepseek-v4.1-flash:1214 (integration) |
+| Verbs this round needs | `branch, commit, push, pr, merge`                                                                                                     |
+
+Worktree `wt-occ-r3`, branch `feat/occurrence-media-ussd`, cut from `322972c` (`origin/main`).
+
+## Context
+
+Build round **3 of 3** of the approved occurrence-media spec (Q26 delivery order; round 1 engine
+PR #393, round 2 portal UI PR #394). This round delivers the member USSD discovery surface and its
+mock/baseline/glossary record:
+
+- **USSD `Activities -> event` Media action (Q20).** The occurrence detail gains a **Media** action
+  only when that occurrence has at least one published non-expired media item (audience at occurrence
+  date, A-4 direct guardian for a minor; anonymous callers get no Media; hidden/withdrawn/expired/
+  cancelled/archived excluded). Opening it enters the new `activities.media` screen.
+- **New `activities.media` screen (Q20).** Lists occurrence media titles and types (link/PDF) with
+  the short first-party `/m/<16-hex>` URL or "link sent by SMS" within the handset screen budget;
+  read-only, paging/back to the occurrence detail; no authoring in USSD.
+- **Inbox/activity-detail re-cut (Q26).** Re-cut the USSD activity-detail state and the inbox/item
+  mocks that carry occurrence-media link lines (title + short media URL; WhatsApp title only, no URL
+  button), with the signed `mockups/ussd/` states updated in the same round.
+- **Glossary and spec (Q26).** USSD display glossary (`src/ussd/glossary.ts` and the USSD spec's
+  glossary table) gains the new static strings (Media action, screen/summary labels, "link sent by
+  SMS" etc.); the USSD spec records the screen/state and its keys, with §2 review if a behavioural
+  clause changes.
+- **Mocks first.** Round-3 USSD mock states are cut in the tracked `mockups/ussd/` store (new Media
+  screen + re-cut activity-detail/inbox states) and presented to the owner for signature; catalogue
+  `documents/mock-claims/ussd.json` updates go through protected-writer and §10a review before the
+  worker builds against signed drawings.
+
+No migration and no wire-contract change are expected: the member-scoped media read and public
+`/m/{token}` route landed in round 1; the USSD response keeps its `text`/`state` shape (the new
+screen key is a string). If a contract/schema gap appears, stop and bring the gate to the owner.
+
+## Gates §17 must name
+
+**No migration or wire-contract change is expected.** The owner's mock signature is required before
+the worker builds against the new/re-cut USSD states. If the USSD response schema or OpenAPI snapshot
+must change, stop and ask the owner to name the wire gate.
+
+## Seats
+
+| Seat         | Picked (local) | Window   | Class          | Candidate probed                                        | Basis                        |
+| ------------ | -------------- | -------- | -------------- | ------------------------------------------------------- | ---------------------------- |
+| mock-builder | 2026-12-24     | off-peak | `mock-builder` | `ollama-cloud/deepseek-v4.1-flash:1017` (pending probe) | off-peak lead per seats.json |
+
+## Mock sign-off
+
+Pending: round-3 USSD mocks to be cut and presented for the owner's signature.
+
+Mock coverage: pending
+
+## Mock parity
+
+Pending: states not yet cut.
+
+## Plan
+
+1. Cut round-3 USSD mock states in `mockups/ussd/` (new `activities.media` screen, re-cut
+   `10-activity-detail` with the conditional Media action, inbox/item media link re-cut) following
+   `.opencode/skills/mock-build/SKILL.md`; run the USSD capture and checks; present folder/states/hashes
+   to the owner for signature.
+2. Update `documents/mock-claims/ussd.json` (and any affected catalogue text) via protected-writer and
+   record the §10a review in `documents/agents/protected-doc-reviews.json` in the same commit; update
+   `documents/mock-links.md`.
+3. Dispatch the worker to build: USSD machine/repo/service/screen changes for the Media action and
+   `activities.media` screen (visibility by audience at occurrence date, A-4 guardian, anonymous
+   excluded, published non-expired only), glossary keys + USSD spec amendments, tests (USSD flow through
+   `POST /ussd/session`, budget checks, guardian/anonymous/hidden cases), and any UI/simulator test or
+   capture baseline the USSD console/simulator needs.
+4. Parent runs `verify:fast`, USSD/API tests, `smoke` if auth/visibility touched, UI gates if `ui/**`
+   touched, records baselines/parity, then Tier 2 independent review (Standards + Spec) and owner
+   merge chain.
+
+Acceptance criteria:
+
+1. USSD activity detail offers Media only when the occurrence has at least one published non-expired
+   item; no write/authoring verbs exist in USSD.
+2. `activities.media` lists titles/types and short `/m/<16-hex>` URLs (or "link sent by SMS") within
+   the handset budget, honouring audience, A-4 guardian and anonymous rules.
+3. Glossary keys and USSD spec update land with the build; no stale copy or missing key.
+4. Round-3 USSD mocks are cut, owner-signed, catalogued and any baselines compare as recorded.
+5. Tests cover the USSD flow and edge cases; no new direct dependency.
+6. No migration or wire-contract change lands without the owner naming it.
+
+## Verification
+
+Base (branch cut from merged `main` `322972c`, 2026-12-24):
+
+gate-run 2026-12-24T22:56:26.072Z profile=docs steps=4/4 lines=4 bytes=731
+
+## Acceptance
+
+Pending.
+
+## Review
+
+Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pending at round close; worker `ollama-cloud/deepseek-v4.1-flash:1214`, off-peak reviewer `ollama-cloud/mistral-large-4`).
+
+## Review
+
+Seat: consistent (placeholder — independent Tier 2 Standards + Spec review pending at round close; worker `ollama-cloud/deepseek-v4.1-flash:1214`, off-peak reviewer `ollama-cloud/mistral-large-4`).
+
+## Deviations
+
+- Round opened on the owner's "go to round 3" (2026-12-24) after PR #394 merged; off-peak window
+  (22:5x local). Docker `TEST_DATABASE_URL` frontier remains on hold and the testing grill Q1–Q16
+  remains dropped.
